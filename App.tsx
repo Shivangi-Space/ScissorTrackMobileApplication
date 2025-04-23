@@ -1,0 +1,21 @@
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import React from 'react';
+import { enableScreens } from 'react-native-screens';
+
+import AuthStack from './src/Navigation/AuthStack';
+import { AuthProvider } from './src/Screens/Context/authContext';
+import Toast from 'react-native-toast-message';
+enableScreens();
+const App = () => {
+  return (
+    <AuthProvider>
+    <GestureHandlerRootView style={{flex: 1}}>
+      <AuthStack />
+      <Toast/>
+    </GestureHandlerRootView>
+    </AuthProvider>
+    // <ListOfServices />
+  );
+};
+
+export default App;

@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "897380112763",
+    "project_id": "scissortrack-45b00",
+    "storage_bucket": "scissortrack-45b00.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897380112763:android:72cfe4dda7cca9d35485de",
+        "android_client_info": {
+          "package_name": "com.scissortrack"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "897380112763-dk4mi684tnogggo0jl857nk5ussf0dnm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.scissortrack",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "897380112763-g5d4638kp09uar9hclvd4tsgs6qn4k3h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.scissortrack",
+            "certificate_hash": "85c6c2641f810cf9037d26032e473405ec18a018"
+          }
+        },
+        {
+          "client_id": "897380112763-qtc1kqvakh88ht7resms21vb334012gp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmMXqPsQoeg1pMj3H3AB0c3IJ78A_mlkE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "897380112763-qtc1kqvakh88ht7resms21vb334012gp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

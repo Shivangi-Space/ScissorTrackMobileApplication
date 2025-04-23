@@ -1,0 +1,6 @@
+{
+    "extensions.marketplace": "https://marketplace.visualstudio.com/vscode",
+    "extensions.autoUpdate": true,
+"extensions.autoCheckUpdates": true,
+"extensions.ignoreRecommendations": false
+}

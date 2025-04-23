@@ -1,0 +1,543 @@
+import React, { useState, useEffect, useContext } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Modal,
+  Platform,
+  ScrollView,
+  KeyboardAvoidingView,
+} from 'react-native';
+import { Dropdown } from 'react-native-element-dropdown';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../Navigation/AuthStack';
+import { getAllServiceList, getAllEmployeeList } from '../../Store/Api';
+import { AuthContext } from '../Context/authContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Toast from 'react-native-toast-message';
+import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+type Props = NativeStackScreenProps<RootStackParamList, 'AddingService'>;
+
+interface Service {
+  id: string;
+  name: string;
+  amount: number;
+  count: number;
+  employeeId?: string;
+  employeeName?: string;
+  employeeCommission?: number;
+}
+
+const AddingService: React.FC<Props> = ({ navigation, route }) => {
+  const [serviceData, setServiceData] = useState<Service>({
+    id: Date.now().toString(),
+    name: '',
+    amount: 0,
+    count: 0,
+    employeeId: '',
+    employeeName: '',
+    employeeCommission: 0,
+  });
+
+  const [services, setServices] = useState<any[]>([]);
+  const [employees, setEmployees] = useState<any[]>([]);
+  const [org, setOrg]: any = useContext(AuthContext);
+  const [customerId, setCustomerId] = useState<string | null>('');
+  const [idSalon, setIdSalon] = useState<string | null>('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState({
+    service: '',
+    amount: '',
+    count: '',
+    employee: '',
+    commission: ''
+  });
+
+  useEffect(() => {
+    if (org) {
+      setIdSalon(org.salonId);
+    }
+  }, [org]);
+
+  useEffect(() => {
+    getSalonIdFromLocalStorage();
+  }, []);
+
+  useEffect(() => {
+    if (customerId && idSalon) {
+      fetchServices();
+      fetchEmployees();
+    }
+  }, [customerId, idSalon]);
+
+  const getSalonIdFromLocalStorage = async () => {
+    try {
+      const customerIdFromStorage = await AsyncStorage.getItem('customerId');
+      const salonIdFromStorage = await AsyncStorage.getItem('salonId');
+      setCustomerId(customerIdFromStorage);
+      setIdSalon(salonIdFromStorage);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const fetchServices = async () => {
+    try {
+      setIsLoading(true);
+      const response = await getAllServiceList(customerId, idSalon);
+      if (response && response.data) {
+        const formattedServices = response.data.map((service: any) => ({
+          label: service.serviceName,
+          value: service.serviceId,
+          amount: service.serviceAmount,
+          name: service.serviceName
+        }));
+        console.log('Formatted Services:', formattedServices);
+        setServices(formattedServices);
+      }
+    } catch (error) {
+      console.error('Error fetching services:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to fetch services',
+        position: 'bottom'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const fetchEmployees = async () => {
+    try {
+      setIsLoading(true);
+      const response = await getAllEmployeeList(customerId, idSalon);
+      if (response && response.data) {
+        const formattedEmployees = response.data.map((employee: any) => ({
+          label: employee.employeeName,
+          value: employee.employeeId
+        }));
+        console.log('Formatted Employees:', formattedEmployees);
+        setEmployees(formattedEmployees);
+      }
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to fetch employees',
+        position: 'bottom'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleServiceSelect = (item: any) => {
+    console.log('Selected Service:', item);
+    setServiceData({
+      ...serviceData,
+      name: item.label,
+      id: item.value,
+      amount: parseFloat(item.amount) || 0
+    });
+    setErrors(prev => ({ ...prev, service: '' }));
+  };
+
+  const handleEmployeeSelect = (item: any) => {
+    console.log('Selected Employee:', item);
+    setServiceData({
+      ...serviceData,
+      employeeId: item.value,
+      employeeName: item.label
+    });
+    setErrors(prev => ({ ...prev, employee: '' }));
+  };
+
+  const validateForm = () => {
+    let isValid = true;
+    const newErrors = {
+      service: '',
+      amount: '',
+      count: '',
+      employee: '',
+      commission: ''
+    };
+
+    if (!serviceData.name) {
+      newErrors.service = 'Please select a service';
+      isValid = false;
+    }
+
+    if (!serviceData.amount) {
+      newErrors.amount = 'Please enter an amount';
+      isValid = false;
+    }
+
+    if (!serviceData.count) {
+      newErrors.count = 'Please enter a count';
+      isValid = false;
+    }
+
+    if (!serviceData.employeeId) {
+      newErrors.employee = 'Please select an employee';
+      isValid = false;
+    }
+
+    if (!serviceData.employeeCommission) {
+      newErrors.commission = 'Please enter commission percentage';
+      isValid = false;
+    } else if (serviceData.employeeCommission > 100) {
+      newErrors.commission = 'Invalid percentage';
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
+  };
+
+  const handleSubmit = () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    // Calculate total
+    const total = serviceData.amount * serviceData.count;
+
+    // Call the onServiceAdd callback with the service data
+    if (route.params?.onServiceAdd) {
+      route.params.onServiceAdd({
+        id: serviceData.id,
+        name: serviceData.name,
+        amount: serviceData.amount,
+        count: serviceData.count,
+        employeeName: serviceData.employeeName,
+        employeeCommission: serviceData.employeeCommission
+      });
+    }
+
+    // Navigate back
+    navigation.goBack();
+  };
+
+  return (
+    <Modal
+      transparent
+      animationType="slide"
+      visible={true}
+      onRequestClose={() => navigation.goBack()}
+    >
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.modalOverlay}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView 
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            <Text style={styles.modalTitle}>Add Service</Text>
+
+            <View style={styles.inputGroup}>
+              <Dropdown
+                style={[styles.dropdown, errors.service ? styles.inputError : null]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                itemTextStyle={styles.dropdownItemText}
+                data={services}
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder="Select service *"
+                value={serviceData.id}
+                onChange={handleServiceSelect}
+                iconStyle={{
+                  tintColor: '#8A2BE2',
+                  marginRight: responsiveWidth(5),
+                }}
+                containerStyle={{
+                  borderRadius: 10,
+                  backgroundColor: '#FFFFFF',
+                  marginTop: 2
+                }}
+                activeColor="#F4F6F8"
+                dropdownPosition="bottom"
+                renderItem={(item, selected) => (
+                  <View style={{
+                    padding: responsiveHeight(1.5),
+                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                  }}>
+                    <Text style={{
+                      color: selected ? '#8A2BE2' : 'black',
+                      fontSize: responsiveFontSize(1.5)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+              />
+              {errors.service ? <Text style={styles.errorText}>{errors.service}</Text> : null}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <TextInput
+                style={[styles.input, errors.amount ? styles.inputError : null]}
+                placeholder="Enter amount *"
+                placeholderTextColor="grey"
+                keyboardType="numeric"
+                value={serviceData.amount === 0 ? '' : serviceData.amount.toString()}
+                onChangeText={(text) => {
+                  setServiceData({ ...serviceData, amount: parseFloat(text) || 0 });
+                  setErrors(prev => ({ ...prev, amount: '' }));
+                }}
+              />
+              {errors.amount ? <Text style={styles.errorText}>{errors.amount}</Text> : null}
+            </View>
+
+            <View style={styles.inputGroup}>
+  <TextInput
+    style={[styles.input, errors.count ? styles.inputError : null]}
+    placeholder="Enter count *"
+    placeholderTextColor="grey"
+    keyboardType="numeric"
+    value={serviceData.count === 0 ? '' : serviceData.count.toString()}
+    onChangeText={(text) => {
+      setServiceData({ ...serviceData, count: parseInt(text) || 0 });
+      setErrors(prev => ({ ...prev, count: '' }));
+    }}
+  />
+  {errors.count ? <Text style={styles.errorText}>{errors.count}</Text> : null}
+</View>
+
+            <View style={styles.inputGroup}>
+              <Dropdown
+                style={[styles.dropdown, errors.employee ? styles.inputError : null]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                itemTextStyle={styles.dropdownItemText}
+                data={employees}
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder="Select employee *"
+                value={serviceData.employeeId}
+                onChange={handleEmployeeSelect}
+                iconStyle={{
+                  tintColor: '#8A2BE2',
+                  marginRight: responsiveWidth(5),
+                }}
+                containerStyle={{
+                  borderRadius: 10,
+                  backgroundColor: '#FFFFFF',
+                  marginTop: 2
+                }}
+                activeColor="#F4F6F8"
+                dropdownPosition="bottom"
+                renderItem={(item, selected) => (
+                  <View style={{
+                    padding: responsiveHeight(1.5),
+                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                  }}>
+                    <Text style={{
+                      color: selected ? '#8A2BE2' : 'black',
+                      fontSize: responsiveFontSize(1.5)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+              />
+              {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <View style={styles.commissionInput}>
+                <TextInput
+                  style={[styles.commissionInputField, errors.commission ? styles.inputError : null]}
+                  placeholder="Enter commission *"
+                  placeholderTextColor="grey"
+                  keyboardType="numeric"
+                  value={serviceData.employeeCommission === 0 ? '' : serviceData.employeeCommission?.toString()}
+                  onChangeText={(text) => {
+                    const commission = parseFloat(text) || 0;
+                    setServiceData({ ...serviceData, employeeCommission: commission });
+                    // Clear commission error when typing, unless it's over 100%
+                    if (commission <= 100) {
+                      setErrors(prev => ({ ...prev, commission: '' }));
+                    } else {
+                      setErrors(prev => ({ ...prev, commission: 'Invalid percentage' }));
+                    }
+                  }}
+                />
+                <Text style={styles.percentageSign}>%</Text>
+              </View>
+              {errors.commission ? <Text style={styles.errorText}>{errors.commission}</Text> : null}
+            </View>
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={() => navigation.goBack()}>
+                <Text style={styles.buttonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, styles.submitButton]}
+                onPress={handleSubmit}>
+                <Text style={styles.buttonTextt}>Add Service</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 20,
+    width: '90%',
+    maxHeight: '90%',
+    marginTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(10),
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    color: '#333',
+    textAlign: 'left',
+  },
+  inputGroup: {
+    marginBottom: 20,
+  },
+  label: {
+    fontSize: 16,
+    marginBottom: 8,
+    color: '#333',
+    fontWeight: '500',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    color: 'grey',
+  },
+  inputt: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    color: 'grey',
+    width: '100%',
+  },
+  dropdown: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+  
+  },
+  dropdownContainer: {
+    
+    borderRadius: 8,
+ 
+    
+
+  },
+  placeholderStyle: {
+    fontSize: 16,
+    color: 'grey',
+
+ 
+  },
+  selectedTextStyle: {
+    fontSize: 16,
+    color: 'grey',
+  },
+  dropdownItemText: {
+    color: 'grey',
+    fontSize: 16,
+    
+  
+   
+  },
+  commissionInput: {
+    position: 'relative',
+    width: '100%',
+  },
+  commissionInputField: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    paddingRight: 30, // Make space for the percentage sign
+    fontSize: 16,
+    color: 'grey',
+    width: '100%',
+  },
+  percentageSign: {
+    position: 'absolute',
+    right: 12,
+    top: '50%',
+    transform: [{ translateY: -10 }],
+    fontSize: 16,
+    color: 'grey',
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+
+  },
+  button: {
+    flex: 1,
+    padding: 15,
+    borderRadius: 8,
+    marginHorizontal: 5,
+  },
+  cancelButton: {
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  submitButton: {
+    backgroundColor: '#6C33A3',
+  },
+  buttonText: {
+    color: 'grey',
+    textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  buttonTextt: {
+    color: 'white',
+    textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  inputError: {
+    borderColor: 'red',
+    borderWidth: 1,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 12,
+    marginTop: 5,
+  },
+});
+
+export default AddingService;

@@ -1,0 +1,9 @@
+{
+  "name": "scissorTrack",
+  "displayName": "scissorTrack",
+
+  "android":{
+    "softwareKeyBoardLayoutMode" : "pan"
+  }
+}
+

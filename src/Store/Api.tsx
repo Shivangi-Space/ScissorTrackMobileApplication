@@ -1,0 +1,1478 @@
+import axios from 'axios';
+import Config from 'react-native-config';
+import headers from './Headers';
+import {
+  // SIGNUP_OR_SIGNIN,
+  CREATE_SALON,
+  GET_SINGLE_VENDOR_API,
+  GET_SINGLE_PRODUCT_API,
+  GET_ALL_SALON_LIST,
+  CREATE_SERVICE,
+  CREATE_EMPLOYEE,
+  CREATE_SERVICE_CATEGORY,
+  GET_ALL_SERVICE_CATEGORY,
+  GET_ALL_EMPLOYEE_LIST,
+  GET_ALL_SERVICE_LIST,
+  CREATE_PRODUCT,
+  GET_ALL_PRODUCT,
+  CREATE_VENDOR,
+  CREATE_BRAND,
+  UPDATE_PRODUCT,
+  ERROR_API,
+  CREATE_CLIENT,
+  DELETE_SERVICE,
+  UPDATE_SERVICE,
+  UPDATE_SERVICE_CATEGORY,
+  DELETE_SERVICE_CATEGORY,
+  GET_SIGNLE_SERVICE_DATA,
+  GET_ALL_CLIENT,
+  UPDATE_CLIENT,
+  DELETE_CLIENT,
+  GET_SINLE_CLIENT,
+  GET_SINLE_EMPLOYEE,
+  DELETE_EMPLOYEE,
+  UPDATE_EMPLOYEE,
+  DELETE_PRODUCT,
+  GET_ALL_VENDOR,
+  GET_ALL_BRAND,
+  UPDATE_VENDOR,
+  UPDATE_BRAND,
+  DELETE_VENDOR,
+  DELETE_BRAND,
+  GET_ALL_CUSTOMER_DETAILS,
+  GET_CLOSING_BALANCE,
+  GET_OPENING_BALANCE,
+  CREATE_INVOICE_API,
+  GET_SINGLE_INVOICE,
+  GET_ALL_INVOICE,
+  GET_PARTICULAR_EMPLOYEE_SERVICE,
+  GET_PARTICULAR_EMPLOYEE_PRODUCT,
+  CREATE_EXPENSE,
+  GET_ALL_EXPENSES_LIST,
+  GET_SINGLE_EXPENSE,
+  GET_EMPLOYEE_SKILLS_LIST,
+  UPDATE_EXPENSE, 
+  DELETE_EXPENSE,
+  CREATE_EXPENSE_CATEGORY,
+  GET_EPENSE_CATEGORY_LIST,
+  GET_SINGLE_EXPENSE_CATEGORY,
+  UPDATE_SALON,
+  GET_TOTAL_SERVICE,
+  GET_NET_PROFIT,
+  GET_TOTAL_EARNING,
+  GET_TOTAL_EXPENSE
+} from '@env';
+import {OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE} from '@env';
+
+// Define the API headers with subscription key
+const apiHeaders = {
+  'Content-Type': 'application/json',
+  'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+};
+
+// export async function signupOrSignin(userData: any) {
+//   try {
+//     const NEW_SIGNUP_URL =
+//       'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin';
+//     const response = await axios.post(NEW_SIGNUP_URL, userData, {headers});
+//     console.log('✅ Signup/Signin Response:', response.data);
+//     return response.data;
+//   } catch (error: any) {
+//     console.error('❌ Signup/Signin Error:', error);
+//     return error;
+//   }
+// }
+
+// export async function createOrganization(formData: any) {
+//   try {
+//     const CREATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
+    
+//     // Restructure the payload to match API requirements
+//     const payload = {
+//       customerId: formData.customerId,
+//       salonName: formData.salonName,
+//       salonType: formData.salonType || 'Unisex',
+//       email: formData.email,
+//       phoneNumber: formData.phoneNumber,
+//       shopNumber: formData.shopNumber,
+//       address: formData.address,
+//       landmark: formData.landmark,
+//       city: formData.city,
+//       state: formData.state,
+//       country: formData.country,
+//       pincode: formData.pincode,
+//       currency: formData.currency,
+//       logo: formData.Logo || null
+//     };
+
+//     console.log('🚀 Sending Payload:', payload);
+
+//     // Correct API headers
+//     const apiHeaders = {
+//       ...headers,
+//       'Content-Type': 'application/json',
+//       'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+//     };
+
+//     // Make API call
+//     const response = await axios.post(CREATE_SALON_URL, payload, { headers: apiHeaders });
+
+//     console.log('✅ API Raw Response:', response.data);
+
+//     // Return success if API responds with 200
+//     if (response.data && response.status === 200) {
+//       return {
+//         success: true,
+//         data: response.data,
+//         statusCode: 200
+//       };
+//     }
+
+//     throw new Error(response.data?.message || 'Salon creation failed');
+//   } catch (error: any) {
+//     console.error('❌ API Error:', error.response?.data || error.message);
+
+//     // Check if the salon exists even after the error
+//     if (error.response?.status === 500) {
+//       console.log('⚡️ Checking if salon is created despite 500 error...');
+
+//       // Fetch the salon list to check if the newly created salon is listed
+//       const salonListResponse = await getAllSalonList(formData.customerId);
+//       if (salonListResponse?.data?.data) {
+//         const newSalon = salonListResponse.data.data.find(
+//           (salon: any) => salon.salonName.toLowerCase() === formData.salonName.toLowerCase()
+//         );
+
+//         if (newSalon) {
+//           console.log('✅ Salon found despite error:', newSalon);
+//           return {
+//             success: true,
+//             data: newSalon,
+//             statusCode: 200
+//           };
+//         }
+//       }
+//     }
+
+//     // Return error if salon not found or other errors
+//     return {
+//       success: false,
+//       error: error.response?.data || error.message,
+//       statusCode: error.response?.status || 500
+//     };
+//   }
+// }
+
+export async function createOrganization(formData: any) {
+  try {
+    const CREATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
+
+    const payload = {
+      customerId: formData.customerId,
+      salonName: formData.salonName,
+      salonType: formData.salonType || '',
+      email: formData.email,
+      phoneNumber: formData.phoneNumber,
+      shopNumber: formData.shopNumber,
+      address: formData.address,
+      landmark: formData.landmark,
+      city: formData.city,
+      state: formData.state,
+      country: formData.country,
+      pincode: formData.pincode,
+      currency: formData.currency,
+      logo: formData.Logo || null
+    };
+
+    console.log('🚀 Sending Payload:', payload);
+
+    const response = await axios.post(CREATE_SALON_URL, payload, { headers: apiHeaders });
+
+    console.log('✅ API Raw Response:', response.data);
+
+    if (response.data && response.status === 200) {
+      return {
+        success: true,
+        data: response.data,
+        statusCode: 200
+      };
+    }
+
+    throw new Error(response.data?.message || 'Salon creation failed');
+  } catch (error: any) {
+    console.error('❌ API Error:', error.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function updateSalon(salonData: any){
+  try{
+    const UPDATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/updateSalon';
+    // Prepare the payload
+    const payload = {
+      customerId: salonData.customerId,
+      salonId: salonData.salonId,
+      salonName: salonData.salonName.toLowerCase(),
+      salonType: salonData.salonType || '',
+      salonEmail: salonData.salonEmail,
+      salonAddress: salonData.salonAddress,
+      shopNumber: salonData.shopNumber,
+      landmark: salonData.landmark,
+      pincode: salonData.pincode,
+      city: salonData.city,
+      country: salonData.country,
+      state: salonData.state,
+      salonStatus: salonData.salonStatus || 'active',
+      salonLogo: salonData.salonLogo || null
+    };
+
+    console.log('📤 Updating Salon with payload:', payload);
+
+    const response = await axios.post(UPDATE_SALON_URL, payload, {
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
+    });
+
+    console.log('✅ Update Salon Response:', response.data);
+
+    if (response.data && response.status === 200) {
+      return {
+        success: true,
+        data: response.data,
+        statusCode: 200
+      };
+    }
+
+    throw new Error(response.data?.message || 'Failed to update salon');
+  } catch (error: any) {
+    console.error('❌ Update Salon Error:', error.response?.data || error.message);
+    return {
+      success: false,
+      error: error.response?.data || error.message,
+      statusCode: error.response?.status || 500
+    };
+  }
+}
+
+
+
+export async function getSalonTypeAndServiceCategory(customerId: any) {
+  try {
+    const getSalonTypeAndServiceCategoryUrl =
+      'https://scissor-track-apim-dev.azure-api.net/services/getSalonTypeAndServiceCategory';
+    const response = await axios.get(
+      `${getSalonTypeAndServiceCategoryUrl}?customerId=${customerId}`,
+      {headers},
+    );
+    // console.log(response,'getSalonTypeAndServiceCategoryyyy');
+    
+    return response.data;
+  } catch (error: any) {
+    return error;
+  }
+}
+
+
+// export async function getSalonTypeAndServiceCategory(customerId: any) {
+//   try {
+//     const getSalonTypeAndServiceCategoryUrl = 'https://scissor-track-apim-dev.azure-api.net/services/getSalonTypeAndServiceCategory';
+//     const response = await axios.get(
+//       `${getSalonTypeAndServiceCategoryUrl}?customerId=${customerId}`,
+//       {headers},
+//     );
+//     // console.log(response,'getSalonTypeAndServiceCategoryyyy');
+    
+//     return response.data;
+//   } catch (error: any) {
+//     return error;
+//   }
+// }
+
+export async function updateEmployee(employeeData: any) {
+  try {
+    const response = await axios.post(UPDATE_EMPLOYEE, employeeData, {
+      headers,
+    });
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+// export async function getAllSalonList(customerId: any) {
+//   try {
+//     const getSalonListUrl = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/getAllSalonList';
+//     const response = await axios.get(
+//       `${getSalonListUrl}?customerId=${customerId}`,
+//       {headers},
+//     );
+//     return response.data;
+//   } catch (error: any) {
+//     return error;
+//   }
+// }
+
+export async function getAllEmployeeSkillsList(customerId: string, salonId: any) {
+  try {
+    const GET_EMPLOYEE_SKILLS_LIST_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getEmployeeSkills';
+    const response = await axios.get(
+      `${GET_EMPLOYEE_SKILLS_LIST_URL}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    return error;
+  }
+}
+export async function getAllSalonList(customerId: any) {
+  try {
+    const getSalonListUrl =
+      'https://scissor-track-apim-dev.azure-api.net/salon-registration/getAllSalonList';
+    console.log('Fetching salons for customerId:', customerId);
+    
+    const response = await axios.get(
+      `${getSalonListUrl}?customerId=${customerId}`,
+      { headers: apiHeaders }
+    );
+    
+    if (response.data.statusCode === 404) {
+      return {
+        data: {
+          data: [],
+          statusCode: 200,
+          message: "No salons found"
+        }
+      };
+    }
+    
+    return response;
+  } catch (error: any) {
+    console.error('API Error:', error.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function createService(serviceFormData: any) {
+  try {
+    const CREATE_SERVICE =
+      'https://scissor-track-apim-dev.azure-api.net/services/createService';
+
+    console.log(
+      'createService Sending Data to API:',
+      JSON.stringify(serviceFormData, null, 2),
+    );
+
+    const response = await axios.post(CREATE_SERVICE, serviceFormData, {
+      headers: headers,
+    });
+
+    console.log('createService API Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error(
+      'createService API Error:',
+      error.response?.data || error.message,
+    );
+    return {
+      success: false,
+      error: error?.response?.data?.message || 'Failed to create service',
+    };
+  }
+}
+
+export async function getAllServiceList(customerId: any, salonId: any) {
+  try {
+    const GET_ALL_SERVICE_LIST =
+      'https://scissor-track-apim-dev.azure-api.net/services/getAllService';
+    const response = await axios.get(
+      `${GET_ALL_SERVICE_LIST}?customerId=${customerId}&salonId=${salonId}`,
+      {headers: apiHeaders}
+    );
+    return response.data;
+  } catch (error: any) {
+    return error;
+  }
+}
+export async function createCategoryService(
+  customerId: string, 
+  salonId: any, 
+  data: { serviceCategoryName: string } // Change field name
+) {
+  try {
+    const CREATE_CATEGORY_SERVICE =
+      'https://scissor-track-apim-dev.azure-api.net/categoryService/createCategoryService';
+
+  const response = await axios.post(
+  CREATE_CATEGORY_SERVICE,
+  JSON.stringify({
+    customerId: customerId,
+    salonId: salonId,
+    serviceCategoryName: data.serviceCategoryName,
+  }),
+      { headers }
+    );
+    console.log('🔵 Request Payload:', {
+      customerId: customerId,
+      salonId: salonId,
+      serviceCategoryName: data.serviceCategoryName,
+    });
+
+    console.log('✅ createCategoryService Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error in createCategoryService:', error.response?.data || error.message);
+    return error;
+  }
+}
+
+
+export async function createProduct(productData: any) {
+  try {
+    const response = await axios.post(CREATE_PRODUCT, productData, {
+      headers,
+    });
+    return response;
+  } catch (error: any) {}
+}
+
+
+
+export async function createEmployee(employeeData: any) {
+  try {
+    console.log('Sending Employee Data:', JSON.stringify(employeeData, null, 2));
+    const CREATE_EMPLOYEE_URL='https://scissor-track-apim-dev.azure-api.net/employeeDetails/createEmployee';
+    const response = await axios.post(CREATE_EMPLOYEE_URL, employeeData, {
+      // headers,
+      headers: {
+        'Content-Type': 'application/json',
+        'ocp-apim-subscription-key': '617db5eebdb54e3fba3e664c90d94890',
+      },
+    });
+    console.log('Api response: ', response);
+    return response;
+  } catch (error: any) {
+    console.log('Error in createEmployee api', error.response?.data || error);
+  }
+}
+
+export async function createServiceCategory(categoryData: any) {
+  console.log('📤 Creating Service Category...', categoryData);
+
+  try {
+    const response = await axios.post(CREATE_SERVICE_CATEGORY, categoryData, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
+        // Authorization: `Bearer your-auth-token`, // Replace with actual token if required
+      },
+    });
+
+    console.log('✅ Category Created:', response.data);
+    return response.data; // Ensure only data is returned
+  } catch (error: any) {
+    console.error(
+      '❌ Error creating service category:',
+      error?.response?.data || error.message,
+    );
+    console.error('📄 Full Error Details:', error.toJSON());
+
+    return {
+      success: false,
+      error: error.response?.data?.message || 'Server error',
+    };
+  }
+}
+export async function getAllServiceCategory(
+  customerId: string,
+  salonId: any
+) {
+  // console.log('📤 Fetching service categories...');
+  
+  const GET_ALL_SERVICE_CATEGORY = 'https://scissor-track-apim-dev.azure-api.net/categoryService/getAllCategoryService';
+
+  // console.log('🔹 API URL:', GET_ALL_SERVICE_CATEGORY);
+  // console.log('🔹 Params:', { customerId, salonId });
+
+  try {
+    const response = await axios.get(GET_ALL_SERVICE_CATEGORY, {
+      params: { customerId, salonId },
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
+      },
+    });
+
+    // console.log('✅ API Response:', JSON.stringify(response.data, null, 2));
+
+    if (!response.data || response.data.length === 0) {
+      // console.warn('🚨 No categories found in API response');
+    }
+
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ API Error:', error?.response?.data || error.message);
+    return { success: false, error: 'Failed to fetch service categories' };
+  }
+}
+
+export async function getAllEmployeeList(customerId: any, salonId: any) {
+  try {
+    const GET_ALL_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getAllEmployeeList';
+    
+    const response = await axios.get(
+      `${GET_ALL_EMPLOYEE_URL}?customerId=${customerId}&salonId=${salonId}`,
+      { headers: apiHeaders }
+    );
+
+    // Return the data directly instead of the whole response
+    return response.data;
+  } catch (error: any) {
+    console.error('Get All Employee List Error:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+
+export async function getAllProducts(customerId: any, salonId: any) {
+  try {
+    const response = await axios.get(
+      `${GET_ALL_PRODUCT}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    return error;
+  }
+}
+
+export async function createVendor(vendorData: any) {
+  try {
+    const response = await axios.post(CREATE_VENDOR, vendorData, {
+      headers,
+    });
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function createBrand(vendorData: any) {
+  try {
+    const response = await axios.post(CREATE_BRAND, vendorData, {
+      headers,
+    });
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function updateProduct(productData: any) {
+  try {
+    const response = await axios.post(UPDATE_PRODUCT, productData, {
+      headers,
+    });
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function createDailyService(dailyData: any) {
+  try {
+    const response = await axios.post(
+      'https://scissor-track-apim-dev.azure-api.net/st-quickSale-fnp/dailyService',
+      dailyData,
+      {
+        headers,
+      },
+    );
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function createDailyProduct(productData: any) {
+  try {
+    const response = await axios.post(
+      'https://scissor-track-apim-dev.azure-api.net/st-quickSale-fnp/quickProductSale',
+      productData,
+      {
+        headers,
+      },
+    );
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function getSingleSalon(salonId: any, customerId: any) {
+  try {
+    const response = await axios.get(
+      `${Config.GET_SINGLE_SALON}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function deleteService(serviceData: any) {
+  try {
+    const DELETE_SERVICE='https://scissor-track-apim-dev.azure-api.net/services/serviceDelete'
+    const response = await axios.post(DELETE_SERVICE, serviceData, {
+      headers,
+    });
+    console.log('🚀 ~ file: Api.tsx:392 ~ deleteService ~ response:', response);
+    
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+export async function updateService(updateServiceData: any) {
+  try { 
+    const UPDATE_SERVICE ='https://scissor-track-apim-dev.azure-api.net/services/updateService'
+    const response = await axios.post(UPDATE_SERVICE, updateServiceData, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+export async function updateServiceCategory(formData: any) {
+  try {
+    const response = await axios.post(UPDATE_SERVICE_CATEGORY, formData, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function deleteServiceCategory(formData: any) {
+  try {
+    const response = await axios.post(DELETE_SERVICE_CATEGORY, formData, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+export async function getSingleServiceData(
+  customerId: any,
+  salonId: any,
+  serviceId: any,
+) {
+  try {
+    const response = await axios.get(
+      `${GET_SIGNLE_SERVICE_DATA}?customerId=${customerId}&salonId=${salonId}&serviceId=${serviceId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function createClient(clientData: any) {
+  try {
+    const CREATE_CLIENT =
+      'https://scissor-track-apim-dev.azure-api.net/client/createClient';
+
+    const response = await axios.post(CREATE_CLIENT, clientData, { headers: apiHeaders });
+
+    console.log('Client created successfully:', response.data);
+    return response;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw error;
+  }
+}
+
+export async function getAllClientList(
+  customerId: any,
+  idSalon: any,
+  clientId: any,
+) {
+  try {
+    const GET_ALL_CLIENT =
+      'https://scissor-track-apim-dev.azure-api.net/client/readClient';
+
+    const response = await axios.get(
+      `${GET_ALL_CLIENT}?customerId=${customerId}&salonId=${idSalon}&clientId=${clientId}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('Client list fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw error;
+  }
+}
+
+export async function deleteClient(formData: any) {
+  try {
+    const DELETE_CLIENT =
+      'https://scissor-track-apim-dev.azure-api.net/client/deleteClient';
+
+    const response = await axios.post(DELETE_CLIENT, formData, {
+      headers: apiHeaders
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function updateClient(formData: any) {
+  try {
+    const UPDATE_CLIENT = 'https://scissor-track-apim-dev.azure-api.net/client/updateClient';
+    const response = await axios.post(UPDATE_CLIENT, formData, {
+      headers: apiHeaders
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function getSingleClient(
+  customerId: any,
+  salonId: any,
+  clientId: any,
+) {
+  try {
+    const GET_SINGLE_CLIENT =
+      'https://scissor-track-apim-dev.azure-api.net/client/readSingleClient';
+    const response = await axios.get(
+      `${GET_SINGLE_CLIENT}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('Single Client Data:', response.data);
+    return response.data;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw error;
+  }
+}
+export async function getSingleEmployee(
+  customerId: any,
+  salonId: any,
+  employeeId: any,
+) {
+  try {
+    const getSingleEmployeeUrl = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getEmployeeDetails'
+    const response = await axios.get(
+      `${getSingleEmployeeUrl}?customerId=${customerId}&salonId=${salonId}&employeeId=${employeeId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function deleteProduct(productDeletes: any) {
+  try {
+    const response = await axios.post(DELETE_PRODUCT, productDeletes, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function getAllVendor(customerId: any, salonId: any) {
+  try {
+    const response = await axios.get(
+      `${GET_ALL_VENDOR}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function getAllBrand(customerId: any, salonId: any) {
+  try {
+    const response = await axios.get(
+      `${GET_ALL_BRAND}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function updateVendor(vendorData: any) {
+  try {
+    const response = await axios.post(UPDATE_VENDOR, vendorData, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+export async function updateBrand(brandData: any) {
+  try {
+    const response = await axios.post(UPDATE_BRAND, brandData, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function deleteVendor(vendorDeletes: any) {
+  try {
+    const response = await axios.post(DELETE_VENDOR, vendorDeletes, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function deleteBrand(BrandDeletes: any) {
+  try {
+    const response = await axios.post(DELETE_BRAND, BrandDeletes, {
+      headers,
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function getAllCustomerDetails(customerId: any) {
+  try {
+    const response = await axios.get(
+      `${GET_ALL_CUSTOMER_DETAILS}?customerId=${customerId}`,
+      {
+        headers,
+      },
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+export async function getClosingBalances(
+  customerId: any,
+  idSalon: any,
+  invoiceDate: any,
+) {
+  try {
+    const response = await axios.get(
+      `${GET_CLOSING_BALANCE}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}`,
+      { headers: apiHeaders }
+    );
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function getOpeningBalances(customerId: any, idSalon: any) {
+  try {
+    const response = await axios.get(
+      `${GET_OPENING_BALANCE}?customerId=${customerId}&salonId=${idSalon}`,
+      { headers: apiHeaders }
+    );
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function createInvoice(invoiceData: any) {
+  try {
+    const CREATE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/createInvoice';
+    const response = await axios.post(CREATE_INVOICE_URL, invoiceData, {
+      headers: apiHeaders
+    });
+    console.log('Invoice created successfully:', response.data);
+    return response;
+  } catch (error: any) {
+    console.error('Error creating invoice:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+// export async function getSingleInvoice(
+//   customerId: any,
+//   idSalon: any,
+//   invoiceDate: any,
+//   invoiceId: any,
+// ) {
+//   try {
+//     const response = await axios.get(
+//       `${GET_SINGLE_INVOICE}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}&invoiceId=${invoiceId}`,
+//       {
+//         headers,
+//       },
+//     );
+
+//     return response;
+//   } catch (error: any) {
+//     console.log('error', error);
+//     return error;
+//   }
+// }
+export async function getSingleInvoice(
+  customerId: any,
+  salonId: any,
+  invoiceId: any,
+  invoiceDate: any,
+) {
+  try {
+    const GET_SINGLE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
+    const response = await axios.get(
+      `${GET_SINGLE_INVOICE_URL}?customerId=${customerId}&salonId=${salonId}&invoiceId=${invoiceId}&invoiceDate=${invoiceDate}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('Single invoice fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching single invoice:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getAllInvoice(
+  customerId: any,
+  idSalon: any,
+  formattedDate: any,
+) {
+  try {
+    const GET_ALL_INVOICE='https://scissor-track-apim-dev.azure-api.net/inVoice/getAllInvoice'
+    const response = await axios.get(
+      `${GET_ALL_INVOICE}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${formattedDate}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('Invoices fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching invoices:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getParticularEmployeeProduct(
+  customerId: any,
+  idSalon: any,
+  employeeId: any,
+  date: any,
+) {
+  try {
+    const response = await axios.get(
+      `${GET_PARTICULAR_EMPLOYEE_PRODUCT}?customerId=${customerId}&salonId=${idSalon}&date=${date}&employeeId=${employeeId}`,
+      {
+        headers,
+      },
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+  }
+}
+
+export async function getParticularEmployeeService(
+  customerId: any,
+  idSalon: any,
+  employeeId: any,
+  date: any,
+) {
+  try {
+    const response = await axios.get(
+      `${GET_PARTICULAR_EMPLOYEE_SERVICE}?customerId=${customerId}&salonId=${idSalon}&date=${date}&employeeId=${employeeId}`,
+      {
+        headers,
+      },
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function createErrorApi(data: any) {
+  try {
+    const response = await axios.post(ERROR_API, data, {
+      headers,
+    });
+    return response;
+  } catch (error: any) {
+    return error;
+  }
+}
+
+export async function UpdateEmployee(EmployeeData: any) {
+  try{
+    const UPDATE_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/updateEmployeeDetails';
+    const response = await axios.post(UPDATE_EMPLOYEE_URL, EmployeeData, {
+      headers,
+    }
+  );
+  console.log('Employee updated successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+
+export async function deleteEmployee(formData: any) {
+  try {
+    const DELETE_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/deleteEmployeeDetails';
+    
+    // Ensure the payload matches the required format
+    const payload = {
+      customerId: formData.customerId,
+      salonId: formData.salonId,
+      employeeId: formData.employeeId,
+      user: {},
+      employeeStatus: 'delete'
+    };
+
+    console.log('Deleting employee with payload:', payload);
+
+    const response = await axios.post(DELETE_EMPLOYEE_URL, payload, {
+      headers,
+    });
+
+    if (response.status === 200) {
+      console.log('Employee deleted successfully:', response.data);
+      return response;
+    } else {
+      throw new Error('Delete operation failed');
+    }
+  } catch (error: any) {
+    console.error('Delete Employee Error:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getSingleVendorApi(
+  customerId: any,
+  idSalon: any,
+  vendorId: any,
+) {
+  try {
+    const response = await axios.get(
+      `${GET_SINGLE_VENDOR_API}?customerId=${customerId}&salonId=${idSalon}&vendorId=${vendorId}`,
+      {
+        headers,
+      },
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function getSingleProductApi(
+  customerId: any,
+  idSalon: any,
+  productId: any,
+) {
+  try {
+    const response = await axios.get(
+      `${GET_SINGLE_PRODUCT_API}?customerId=${customerId}&salonId=${idSalon}&productId=${productId}`,
+      {
+        headers,
+      },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+export async function getAllExpensesList(
+  customerId: any,
+  salonId: any
+  // flag: any,
+) {
+  try {
+    const getAllExpensesUrl='https://scissor-track-apim-dev.azure-api.net/expense/getAllExpenses';
+    const response = await axios.get(
+      `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers,
+      },
+    );
+    console.log('Expense list fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw {error};
+  }
+}
+ 
+export async function CreateExpenses(expenseData: any) {
+  try {
+    const CREATE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/createExpense';
+    const response = await axios.post(CREATE_EXPENSE_URL, {
+      ...expenseData,
+      expenseCategoryId: expenseData.categoryId,
+      expenseCategoryName: expenseData.categoryName,
+    }, {
+      headers: headers,
+    });
+  console.log('Expense created successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+ 
+ 
+export async function getSingleExpense(
+  customerId: any,
+  salonId: any,
+  expenseId: any,
+  expenseCreatedDate: any,
+) {
+  try {
+    const GET_SINGLE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/getSingleExpense';
+    console.log('Fetching Expense:', { customerId, salonId, expenseId, expenseCreatedDate });
+    // Validate required parameters
+    if (!customerId || !salonId || !expenseId || !expenseCreatedDate) {
+      throw new Error('Missing required parameters');
+    }
+    const response = await axios.get(GET_SINGLE_EXPENSE_URL, {
+      params: {
+        customerId,
+        salonId,
+        expenseId, // Ensure this is the correct key
+        expenseCreatedDate,
+      },
+      headers, // Ensure headers are correctly defined
+    });
+    console.log('Single expense fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw error;
+  }
+}
+ 
+export async function UpdateExpense(ExpenseData: any) {
+  try{
+    const UPDATE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/updateExpense';
+    const response = await axios.post(UPDATE_EXPENSE_URL, ExpenseData, {
+      headers,
+    }
+  );
+  console.log('Expense updated successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+
+export async function DeleteExpense(deleteData: any, salonId: any, expenseId: any, expenseCreatedDate: any) {
+  try {
+    const DELETE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/deleteExpense';
+
+    // Ensure we're sending the correct payload with expenseStatus
+    const payload = {
+      ...deleteData,
+      expenseStatus: 'delete',  // Add this field to mark it for deletion
+    };
+
+    console.log('Delete Expense Payload:', payload);
+
+    const response = await axios.post(DELETE_EXPENSE_URL, payload, {
+      headers,
+    });
+
+    if (response.status === 200) {
+      console.log('Delete Expense Success:', response.data);
+      return response;
+    } else {
+      throw new Error('Delete operation failed');
+    }
+  } catch (error: any) {
+    console.error('Delete Expense Error:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function createExpenseCategory(categoryData: any) {
+  try {
+    const CREATE_EXPENSE_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/createExpenseCategory';
+    
+    // Format the request payload to match API expectations exactly
+    const payload = {
+      customerId: categoryData.customerId,
+      salonId: categoryData.salonId,
+      expenseCategoryName: categoryData.expenseCategoryName, // Changed from categoryName to expenseCategoryName
+      expenseCategoryStatus: 'active'  // Changed from categoryStatus to expenseCategoryStatus
+    };
+
+    console.log('Creating expense category:', payload);
+
+    console.log('Sending category creation request:', payload);
+
+    const response = await axios.post(CREATE_EXPENSE_CATEGORY_URL, payload, {
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json'
+      }
+    });
+    console.log('Expense category created successfully:', response.data);
+    return response;
+  } catch (error: any) {
+    if (error.response) {
+      console.error('Server Error Details:', {
+        status: error.response.status,
+        data: error.response.data,
+        message: error.response.statusText
+      });
+    }
+    throw error;
+  }
+}
+
+
+export async function getExpenseCategories(customerId: string, salonId: any) {
+  try {
+    const GET_EXPENSE_CATEGORIES_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/getExpenseCategories';
+    const response = await axios.get(GET_EXPENSE_CATEGORIES_URL, {
+      params: {
+        customerId,
+        salonId
+      },
+      headers,
+    });
+    
+    console.log('Expense categories fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching expense categories:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+export async function UpdateExpenseCategory(CategoryData: any) {
+  try{
+    const UPDATE_EXPENSE_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/updateExpenseCategory';
+    const response = await axios.post(UPDATE_EXPENSE_CATEGORY_URL, CategoryData, {
+      headers,
+    }
+  );
+  console.log('Expense category updated successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+export const getSingleExpenseCategory = async (
+  customerId: any,
+  salonId: any,
+  categoryId: any
+) => {
+  try {
+    const response = await axios.get(
+      `https://scissor-track-apim-dev.azure-api.net/expense/getSingleExpenseCategory`,
+      {
+        params: {
+          customerId,
+          salonId,
+          categoryId
+        },
+        headers,
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error('Error fetching single expense category:', error);
+    throw error;
+  }
+};
+
+export async function getTotalService(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_TOTAL_SERVICE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getDailyServiceBalance';
+    const response = await axios.get(GET_TOTAL_SERVICE_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: apiHeaders
+    });
+    
+    console.log('✅ Total Service Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching total service:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getNetProfit(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_NET_PROFIT_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getNetProfit';
+    const response = await axios.get(GET_NET_PROFIT_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: apiHeaders
+    });
+    
+    console.log('✅ Net Profit Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching net profit:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getTotalEarning(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_TOTAL_EARNING_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalEarning';
+    const response = await axios.get(GET_TOTAL_EARNING_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: apiHeaders
+    });
+    
+    console.log('✅ Total Earning Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching total earning:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getTotalExpense(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_TOTAL_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalExpense';
+    const response = await axios.get(GET_TOTAL_EXPENSE_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: apiHeaders
+    });
+    
+    console.log('✅ Total Expense Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching total expense:', error?.response?.data || error.message);
+    throw error;
+  }
+}
