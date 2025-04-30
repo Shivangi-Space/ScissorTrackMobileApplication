@@ -295,25 +295,25 @@ const handleShare = async () => {
 *Invoice Details*
 
 *Customer Information*
- Name: ${invoice.customer.name}
- Phone: ${invoice.customer.phone || '-'}
- Email: ${invoice.customer.email || '-'}
- Date: ${invoice.date}
+Name: ${invoice.customer.name}
+Phone: ${invoice.customer.phone || '-'}
+Email: ${invoice.customer.email || '-'}
+Date: ${invoice.date}
 
 *Services*
- ${invoice.services.map(service => `
- Name: ${service.name}
- Amount: ₹${formatIndianCurrency(service.amount)}
- Quantity: ${service.count}
- Total: ₹${formatIndianCurrency(service.amount * service.count)}
- ${service.employeeName ? `Employee: ${service.employeeName}` : ''}
- `).join('\n')}
+${invoice.services.map(service => `
+Name: ${service.name}
+Amount: ₹${formatIndianCurrency(service.amount)}
+Quantity: ${service.count}
+Total: ₹${formatIndianCurrency(service.amount * service.count)}
+${service.employeeName ? `Employee: ${service.employeeName}` : ''}
+`).join('\n')}
 
 *Summary*
- Subtotal: ₹${formatIndianCurrency(calculateSubtotal())}
- ${invoice.discount ? `Discount (${invoice.discount.type}): ₹${formatIndianCurrency(calculateDiscountAmount())}` : ''}
- Payment Mode: ${invoice.paymentMode}
- Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
+Subtotal: ₹${formatIndianCurrency(calculateSubtotal())}
+${invoice.discount ? `Discount (${invoice.discount.type}): ₹${formatIndianCurrency(calculateDiscountAmount())}` : ''}
+Payment Mode: ${invoice.paymentMode}
+Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
 *Thanks for visiting us!*
 `;

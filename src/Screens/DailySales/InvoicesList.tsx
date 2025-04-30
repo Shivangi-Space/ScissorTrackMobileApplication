@@ -294,111 +294,56 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
     <TouchableOpacity 
       style={styles.invoiceItem}
       onPress={async () => {
-  try {
-    console.log('Original invoice data:', item);
+        try {
+          console.log('Original invoice data:', item);
 
-    // Convert date from DD/MM/YYYY to YYYY/MM/DD format
-    const [day, month, year] = item.dateCreated.split('/');
-    const formattedDate = `${year}/${month}/${day}`;
-
-    // Fetch single invoice data with all required parameters
-    const singleInvoiceResponse = await getSingleInvoice(
-      customerId,
-      salonId,
-      item.invoiceId,
-      formattedDate  // Add the formatted date parameter
-    );
-    
-    console.log('Single Invoice API Response for ID:', item.invoiceId, {
-      params: {
-        customerId,
-        salonId,
-        invoiceId: item.invoiceId,
-        date: formattedDate
-      },
-      fullResponse: singleInvoiceResponse,
-      data: singleInvoiceResponse?.data
-    });
-
-    // Check if we got a valid response
-    if (singleInvoiceResponse?.statuscode === 404 || !singleInvoiceResponse?.data) {
-      const formattedInvoice = {
-        id: item.invoiceId || '',
-        customer: {
-          name: item.clientName || 'Unknown Client',
-          phone: item.clientPhoneNumber || 'N/A',
-          email: item.clientEmail || 'N/A'
-        },
-        services: item.services || [],
-        total: Number(item.totalInvoiceAmount) || 0,
-        discount: item.discount && item.discountType && item.discount > 0
-          ? {
+          // Format the invoice data to match InvoicePreview's expected structure
+          const formattedInvoice = {
+            id: item.invoiceId,
+            customer: {
+              name: item.clientName || 'Unknown Client',
+              phone: item.clientPhoneNumber || 'N/A',
+              email: item.clientEmail || 'N/A',
+              gender: 'Male' // Default gender
+            },
+            services: item.services?.map(service => ({
+              id: service.serviceId,
+              name: service.serviceName,
+              amount: Number(service.serviceAmount) || 0,
+              count: service.count || 1,
+              employeeName: service.employeeName,
+              employeeCommission: service.employeeCommission
+            })) || [],
+            total: Number(item.totalInvoiceAmount) || 0,
+            discount: item.discount && item.discountType ? {
               type: item.discountType.toLowerCase() as 'flat' | 'percentage',
               value: Number(item.discount)
-            }
-          : undefined,
-        paymentMode: item.paymentMethod 
-          ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase()
-          : 'Cash',
-        date: item.dateCreated || new Date().toLocaleDateString(),
-        customerId: customerId || '',
-        salonId: salonId || '',
-        clientId: item.clientId || customerId || ''
-      };
+            } : undefined,
+            paymentMode: item.paymentMethod 
+              ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase()
+              : 'Cash',
+            date: item.dateCreated || new Date().toLocaleDateString(),
+            customerId: customerId,
+            salonId: salonId,
+            clientId: item.clientId || ''
+          };
 
-      navigation.navigate('InvoiceDetailsScreen', {
-        invoiceData: formattedInvoice,
-        id: item.invoiceId,
-        customerId: customerId,
-        salonId: salonId,
-        date: item.dateCreated,
-      });
-    }
+          console.log('Formatted invoice data for preview:', formattedInvoice);
 
-    // Use data from single invoice response if available
-    const invoiceDetails = singleInvoiceResponse.data;
-    const formattedInvoice = {
-      id: invoiceDetails.invoiceId || item.invoiceId || '',
-      customer: {
-        name: invoiceDetails.clientName || item.clientName || 'Unknown Client',
-        phone: invoiceDetails.clientPhoneNumber || item.clientPhoneNumber || 'N/A',
-        email: invoiceDetails.clientEmail || item.clientEmail || 'N/A'
-      },
-      services: invoiceDetails.services || item.services || [],
-      total: Number(invoiceDetails.totalInvoiceAmount || item.totalInvoiceAmount) || 0,
-      discount: invoiceDetails.discount && invoiceDetails.discountType && invoiceDetails.discount > 0
-        ? {
-            type: invoiceDetails.discountType.toLowerCase() as 'flat' | 'percentage',
-            value: Number(invoiceDetails.discount)
-          }
-        : undefined,
-      paymentMode: invoiceDetails.paymentMethod 
-        ? invoiceDetails.paymentMethod.charAt(0).toUpperCase() + invoiceDetails.paymentMethod.slice(1).toLowerCase()
-        : 'Cash',
-      date: invoiceDetails.dateCreated || item.dateCreated || new Date().toLocaleDateString(),
-      customerId: customerId || '',
-      salonId: salonId || '',
-      clientId: invoiceDetails.clientId || item.clientId || customerId || ''
-    };
-
-    console.log('Formatted invoice data:', formattedInvoice);
-
-    navigation.navigate('InvoiceDetailsScreen', {
-      invoiceData: formattedInvoice,
-      id: item.invoiceId,
-      customerId: customerId,
-      salonId: salonId,
-      date: invoiceDetails.dateCreated || item.dateCreated,
-    });
-  } catch (error) {
-    console.error('Error fetching single invoice:', error);
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to fetch invoice details',
-      position: 'bottom'
-    });
-  }
-}}
+          // Navigate to InvoicePreview with the formatted data
+          navigation.navigate('InvoicePreview', {
+            invoice: formattedInvoice,
+            mode: 'view'
+          });
+        } catch (error) {
+          console.error('Error formatting invoice data:', error);
+          Toast.show({
+            type: 'error',
+            text1: 'Failed to load invoice details',
+            position: 'bottom'
+          });
+        }
+      }}
     >
       <View style={styles.invoiceItemContent}>
         <Text style={styles.invoiceItemTitle}>{item.clientName || '-'}</Text>

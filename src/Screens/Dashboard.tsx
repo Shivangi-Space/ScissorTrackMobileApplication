@@ -793,109 +793,107 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
     }
   }, [salonId, customerId]);
 
+  const formatInvoiceDate = (dateStr: string | Date) => {
+    if (!dateStr) return 'No Date';
+    
+    try {
+      let date: Date;
+      
+      if (dateStr instanceof Date) {
+        date = dateStr;
+      } else if (typeof dateStr === 'string') {
+        // If already in DD/MM/YYYY format, return as is
+        if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+          return dateStr;
+        }
+        // Handle other formats
+        if (dateStr.includes('/')) {
+          const [day, month, year] = dateStr.split('/');
+          date = new Date(`${year}-${month}-${day}`);
+        } else if (dateStr.includes('-')) {
+          date = new Date(dateStr);
+        } else {
+          return dateStr;
+        }
+      } else {
+        return String(dateStr);
+      }
+      
+      if (isNaN(date.getTime())) {
+        return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
+      }
+      
+      // Format as DD/MM/YYYY
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      
+      return `${day}/${month}/${year}`;
+    } catch (error) {
+      console.error('Error formatting date:', dateStr, error);
+      return dateStr.toString();
+    }
+  };
+
   return (
-    <>
-      <View style={styles.container}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: 20,
-            backgroundColor: '#fff',
-            top: 10,
-          }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.navigate('SalonProfile', {
-                  salonData: {
-                    salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
-                    phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
-                    email: salonData?.email || org?.salonEmail,
-                    country: salonData?.country || org?.country,
-                    state: salonData?.state || org?.state,
-                    city: salonData?.city || org?.city,
-                    landmark: salonData?.landmark || org?.landmark,
-                    shopNumber: salonData?.shopNumber || org?.shopNumber,
-                    pincode: salonData?.pincode || org?.pincode,
-                    address: salonData?.address || org?.salonAddress,
-                    Logo: salonData?.Logo || null,
-                  }
-                });
-              }}>
-              {/* <Image
-                source={require('../assets/Images/salon-image.png')}
-                style={{width: 50, height: 50, borderRadius: 20, marginRight: 10}}
-              /> */}
-
-              {salonData?.Logo ? (
-                <Image
-                  source={{ uri: salonData.Logo }}
-                  style={{ width: 45, height: 45, borderRadius: 25, marginRight: 10 }}
-                  resizeMode="cover"
-                />
-              ) : (
-                <View style={{
-                  width: 45,
-                  height: 45,
-                  borderRadius: 25,
-                  marginRight: 10,
-                  backgroundColor: '#6C33A3',
-                  justifyContent: 'center',
-                  alignItems: 'center'
-                }}>
-                  <Text style={{
-                    color: '#FFFFFF',
-                    fontSize: 24,
-                    fontWeight: 'bold'
-                  }}>
-                    {/* {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S').charAt(0).toUpperCase()} */}
-                    {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S')
-                      .split(' ')
-                      .slice(0, 2) // Take only first two words
-                      .map((word: string) => word.charAt(0).toUpperCase())
-                      .join('')}
-                  </Text>
-                </View>
-              )}
-            </TouchableOpacity>
-            <Text
-              style={{ fontSize: 18, fontWeight: '600', color: 'rgb(0, 0, 0)' }}>
-              {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')
-                .split(' ')
-                .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
-                .join(' ')}
-            </Text>
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+        <View style={styles.dashboardHeaderCard}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View>
+              {/* <Text style={styles.dashboardTitle}>Dashboard</Text> */}
+              <Text style={styles.dashboardTitle}>{(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')}</Text>
+            </View>
+            <View style={styles.avatarCircle}>
+              <Text style={styles.avatarInitials}>
+                {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S')
+                  .split(' ')
+                  .slice(0, 2)
+                  .map((word) => word.charAt(0).toUpperCase())
+                  .join('')}
+              </Text>
+            </View>
           </View>
-
-          {/* Notification button */}
-          {/* <TouchableOpacity>
-            <Image
-              source={require('../assets/Icons/bell.png')}
-              style={{width: 40, height: 40, borderRadius: 20, marginRight: 10}}
-            />
-          </TouchableOpacity> */}
+          <View style={styles.rangeButtonRow}>
+            {['Today', 'Week', 'Month'].map((range) => (
+              <TouchableOpacity
+                key={range}
+                style={[styles.rangeButton, selectedRange === range && styles.rangeButtonSelected]}
+                onPress={() => handleRangeSelection(range)}
+              >
+                <Text style={[styles.rangeButtonText, selectedRange === range && styles.rangeButtonTextSelected]}>{range}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
-        <View style={styles.containerr}>
-  {ranges.map(range => (
-    <TouchableOpacity
-      key={range}
-      style={[
-        styles.buttonn,
-        selectedRange === range && styles.selectedButtonn,
-      ]}
-      onPress={() => handleRangeSelection(range)}>
-      <Text
-        style={[
-          styles.buttonTextt,
-          selectedRange === range && styles.selectedTextt,
-        ]}>
-        {range}
-      </Text>
-    </TouchableOpacity>
-  ))}
-</View>
+
+        {/* Cards Section - 2x2 grid */}
+        <View style={styles.cardsGrid}>
+          <View style={styles.cardRow}>
+            <View style={styles.dashboardCard}>
+              <Image source={require('../assets/Icons/Expence.png')} style={styles.cardIcon} />
+              <Text style={styles.cardValue}>{cardData.expense || '0'}</Text>
+              <Text style={styles.cardLabel}>Expense</Text>
+            </View>
+            <View style={styles.dashboardCard}>
+              <Image source={require('../assets/Icons/Earnings.png')} style={styles.cardIcon} />
+              <Text style={styles.cardValue}>{cardData.earnings || '0'}</Text>
+              <Text style={styles.cardLabel}>Today's Earnings</Text>
+            </View>
+          </View>
+          <View style={styles.cardRow}>
+            <View style={styles.dashboardCard}>
+              <Image source={require('../assets/Images/Wallet.png')} style={styles.cardIcon} />
+              <Text style={styles.cardValue}>{cardData.serviceIncome || '0'}</Text>
+              <Text style={styles.cardLabel}>Service Income</Text>
+            </View>
+            <View style={styles.dashboardCard}>
+              <Image source={require('../assets/Icons/netprofit.png')} style={styles.cardIcon} />
+              <Text style={styles.cardValue}>{cardData.netProfit || '0'}</Text>
+              <Text style={styles.cardLabel}>Net Profit</Text>
+            </View>
+          </View>
+        </View>
 
         {/* Display Selected Services */}
         {selectedMainServices.length > 0 && (
@@ -917,7 +915,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
         )}
 
         <View style={styles.containBox}>
-          <View style={{ marginTop: 20, alignItems: 'center' }}>
+          {/* <View style={{ marginTop: 20, alignItems: 'center' }}>
             <View style={{ flexDirection: 'row' }}>
               <View style={[styles.cards, { paddingVertical: responsiveHeight(1) }]}>
                 <Image
@@ -944,7 +942,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                       numberOfLines={1}
                       ellipsizeMode="tail"
                       style={[styles.CardsAmount, { fontSize: getAdjustedFontSize(cardData.expense) }]}>
-                      {/* {todayData.expense} */}
+                    
                       {cardData.expense || '0'}
                     </Text>
                   </View>
@@ -958,11 +956,11 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                 <View>
                   <View style={{ flexDirection: 'row' }}>
                   <Text style={[styles.txtcards, { fontSize: responsiveFontSize(1.4) }]}>
-          {selectedRange === 'Today' && "Today's Earnings"}
-          {selectedRange === '1 Week' && "Week Earnings"}
-          {selectedRange === '1 Month' && "Month Earnings"}
-          {selectedRange === 'Custom' && "Earnings"}
-        </Text>
+                {selectedRange === 'Today' && "Today's Earnings"}
+                 {selectedRange === '1 Week' && "Week Earnings"}
+                  {selectedRange === '1 Month' && "Month Earnings"}
+                  {selectedRange === 'Custom' && "Earnings"}
+                </Text>
                   </View>
                   <View
                     style={{
@@ -1017,7 +1015,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                           fontSize: getAdjustedFontSize(cardData.serviceIncome),
                         },
                       ]}>
-                      {/* {employees?.count ? employees?.count : 0} */}
+                    
                       {cardData.serviceIncome || '0'}
                     </Text>
                   </View>
@@ -1055,57 +1053,68 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                           ),
                         },
                       ]}>
-                      {/* {customers?.count ? customers?.count : 0} */}
+                    
                       {cardData.netProfit || '0'}
                     </Text>
                   </View>
                 </View>
               </View>
             </View>
-          </View>
-
-          <View style={styles.containerInvoice}>
-            {/* <Text style={styles.headerText}>Recent Invoices</Text> */}
-          </View>
+          </View> */}
 
           <View style={styles.containerrr}>
-            {/* Table Header */}
             <View style={styles.headerRowww}>
-              <Text style={[styles.headerTexttt]}>Recent Invoices</Text>
-              {/* <Text style={[styles.headerTexttt, { right: responsiveHeight(3) }]}>Amount</Text> */}
+              <Text style={styles.headerTexttt}>Recent Invoices</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('ViewAllInvoices')}>
+                <Text style={styles.viewAllText}>View All</Text>
+              </TouchableOpacity>
             </View>
-            {/* <ScrollView
-              showsVerticalScrollIndicator={true}>
-
-              {loadingEmployees ? (
+            <ScrollView 
+              style={styles.invoiceScrollView}
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+            >
+              {isLoading ? (
                 <View style={styles.emptyStateee}>
                   <ActivityIndicator size="large" color="#6643b5" />
                 </View>
-              ) : employeeData && employeeData.length > 0 ? (
-                // Data View
-                <View>
-                  {employeeData.map((employee, index) => (
-                    <View key={employee.employeeId || index} style={styles.dataRow}>
-                      <View style={styles.nameCell}>
-                        <View
-                          style={[
-                            styles.avatar,
-                            { backgroundColor: employee.avatarColor },
+              ) : filteredInvoiceData && filteredInvoiceData.length > 0 ? (
+                <View style={styles.invoiceListContainer}>
+                  {filteredInvoiceData.map((invoice: any, index: number) => (
+                    <TouchableOpacity 
+                      key={invoice.invoiceId || index} 
+                      style={styles.invoiceRow}
+                      onPress={() => handleNavigateForInVoiceDetials(invoice.invoiceId)}
+                    >
+                      <View style={styles.invoiceMainContent}>
+                        <Text style={styles.invoiceName}>
+                          {invoice.clientName || 'Customer'}
+                        </Text>
+                        <Text style={styles.invoiceDate}>
+                          {formatInvoiceDate(invoice.dateCreated)}
+                        </Text>
+                      </View>
+                      <View style={styles.invoiceAmountSection}>
+                        <Text style={styles.invoiceAmount}>
+                          ₹{invoice.totalInvoiceAmount || '0'}
+                        </Text>
+                        <View style={[
+                          styles.statusBadge,
+                          invoice.status === 'paid' ? styles.statusPaid :
+                          invoice.status === 'pending' ? styles.statusPending :
+                          styles.statusOverdue
+                        ]}>
+                          <Text style={[
+                            styles.statusText,
+                            invoice.status === 'paid' ? styles.statusTextPaid :
+                            invoice.status === 'pending' ? styles.statusTextPending :
+                            styles.statusTextOverdue
                           ]}>
-                          <Text style={styles.avatarText}>
-                            {employee.name.charAt(0)}
+                            {invoice.status || 'pending'}
                           </Text>
                         </View>
-                        <Text style={styles.nameText}>{employee.name}</Text>
                       </View>
-                      <Text style={styles.salaryText}>₹ {employee.salary}</Text>
-                      <TouchableOpacity
-                        onPress={() => navigation.navigate('SingleEmployee', {
-                          employeeId: employee.employeeId
-                        })}
-                      >
-                      </TouchableOpacity>
-                    </View>
+                    </TouchableOpacity>
                   ))}
                 </View>
               ) : (
@@ -1117,109 +1126,71 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                   </Text>
                 </View>
               )}
-            </ScrollView> */}
-
-<ScrollView showsVerticalScrollIndicator={true}>
-  {isLoading ? (
-    <View style={styles.emptyStateee}>
-      <ActivityIndicator size="large" color="#6643b5" />
-    </View>
-  ) : filteredInvoiceData && filteredInvoiceData.length > 0 ? (
-    <View>
-      {filteredInvoiceData.map((invoice: any, index: number) => (
-        <TouchableOpacity 
-          key={invoice.invoiceId || index} 
-          style={styles.dataRow}
-          // onPress={() => handleNavigateForInVoiceDetials(invoice.invoiceId)}
-        >
-          <View style={styles.nameCell}>
-            <View
-              style={[
-                styles.avatar,
-                { backgroundColor: '#6643b5' },
-              ]}>
-              <Text style={styles.avatarText}>
-                {invoice.clientName?.charAt(0) || 'C'}
-              </Text>
-            </View>
-            <View>
-              <Text style={styles.nameText}>
-                {invoice.clientName || 'Customer'}
-              </Text>
-              {/* <Text style={styles.dateText}>
-                {invoice.dateCreated || 'No Date'}
-              </Text> */}
-            </View>
-          </View>
-          <Text style={styles.salaryText}>
-            ₹ {invoice.totalInvoiceAmount || '0'}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  ) : (
-    <View style={styles.emptyStateee}>
-      <Text style={styles.emptyTitleee}>No invoices added yet</Text>
-      <Text style={styles.emptyDescriptionnn}>
-        Looks like you haven't added any invoice yet.
-        {'\n'}Add invoice to view the list here!
-      </Text>
-    </View>
-  )}
-</ScrollView>
+            </ScrollView>
           </View>
         </View>
 
-        {/* Custom Exit Modal */}
-        <Modal
-          isVisible={isExitModalVisible}
-          onBackdropPress={() => setIsExitModalVisible(false)}
-          backdropOpacity={0.5}
-          animationIn="fadeIn"
-          animationOut="fadeOut"
-          useNativeDriver={true}
-          hideModalContentWhileAnimating={true}  // Add this line
-          animationInTiming={300}  // Add this line
-          animationOutTiming={300}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContainer}>
-              <Text style={styles.modalText}>
-                Are you sure you want to exit ScissorTrack?
-              </Text>
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.cancelButton]}
-                  onPress={() => setIsExitModalVisible(false)}>
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.deleteButton]}
-                  onPress={handleExitApp}>
-                  <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
-                </TouchableOpacity>
-              </View>
+        {/* Performance Section */}
+        <View style={styles.performanceCard}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.performanceTitle}>Performance</Text>
+            <Text style={styles.performanceMenu}>...</Text>
+          </View>
+          <View style={styles.performanceRow}>
+            <Text style={styles.performanceLabelInactive}>Monthly Revenue</Text>
+            <Text style={styles.performanceValueBlue}>$32000/$40000</Text>
+          </View>
+          <View style={styles.performanceBarBackground}>
+            <View style={[styles.performanceBar, { width: '80%', backgroundColor: '#1abc9c' }]} />
+          </View>
+          <View style={styles.performanceRow}>
+            <Text style={styles.performanceLabel}>Active Clients</Text>
+            <Text style={styles.performanceValueBlue}>145/200</Text>
+          </View>
+          <View style={styles.performanceBarBackground}>
+            <View style={[styles.performanceBar, { width: '72%', backgroundColor: '#4F8CFF' }]} />
+          </View>
+          <View style={styles.performanceRow}>
+            <Text style={styles.performanceLabel}>Services Completed</Text>
+            <Text style={styles.performanceValueBlue}>280/300</Text>
+          </View>
+          <View style={styles.performanceBarBackground}>
+            <View style={[styles.performanceBar, { width: '93%', backgroundColor: '#7D6BFF' }]} />
+          </View>
+        </View>
+      </ScrollView>
+      {/* Modals remain outside the ScrollView */}
+      <Modal
+        isVisible={isExitModalVisible}
+        onBackdropPress={() => setIsExitModalVisible(false)}
+        backdropOpacity={0.5}
+        animationIn="fadeIn"
+        animationOut="fadeOut"
+        useNativeDriver={true}  // Add this line
+        hideModalContentWhileAnimating={true}  // Add this line
+        animationInTiming={300}  // Add this line
+        animationOutTiming={300}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalText}>
+              Are you sure you want to exit ScissorTrack?
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setIsExitModalVisible(false)}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.deleteButton]}
+                onPress={handleExitApp}>
+                <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
+              </TouchableOpacity>
             </View>
           </View>
-        </Modal>
-
-      </View>
-
-      <Modal visible={guidMessage} animationType="fade">
-        <View
-          style={{
-            height: responsiveHeight(20),
-            backgroundColor: '#FFFFFF',
-            width: responsiveWidth(70),
-            marginTop: responsiveHeight(20),
-            elevation: 3,
-            marginLeft: 40,
-            borderBottomStartRadius: 50,
-            borderTopEndRadius: 30,
-          }}>
-          <Text>fdf</Text>
         </View>
       </Modal>
-    </>
+    </View>
   );
 };
 
@@ -1630,29 +1601,29 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   containerrr: {
-    borderRadius: 10,
+    borderRadius: 16,
     borderWidth: 1,
-    marginHorizontal: responsiveWidth(4),
-    height: '60%',
+    marginHorizontal: 16,
+    height: responsiveHeight(40),
     borderColor: '#E0E0E0',
     backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    marginTop: responsiveHeight(4),
   },
   headerRowww: {
     flexDirection: 'row',
-    backgroundColor: '#F3F3F3',
-    paddingVertical: responsiveHeight(1),
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: responsiveWidth(2),
+    backgroundColor: '#F8F8F8',
   },
   headerTexttt: {
-    textAlign: 'center',
-    marginHorizontal: responsiveWidth(5),
-    fontWeight: '600',
-    color: '#000',
     fontSize: 18,
+    fontWeight: '600',
+    color: '#222',
   },
   emptyStateee: {
     padding: 20,
@@ -1809,5 +1780,228 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     backgroundColor: '#8D4BCD',
+  },
+  dashboardHeaderCard: {
+    backgroundColor: '#6C33A3',
+    borderRadius: 20,
+    margin: 16,
+    padding: 20,
+    marginTop: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  dashboardTitle: {
+    color: '#fff',
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+  dashboardSubtitle: {
+    color: '#e0e0ff',
+    fontSize: 16,
+    marginTop: 4,
+  },
+  avatarCircle: {
+    backgroundColor: '#A89BFF',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarInitials: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  rangeButtonRow: {
+    flexDirection: 'row',
+    marginTop: 20,
+    justifyContent: 'flex-start',
+    gap: 12,
+  },
+  rangeButton: {
+    backgroundColor: '#8F85FF22',
+    borderRadius: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+    marginRight: 10,
+  },
+  rangeButtonSelected: {
+    backgroundColor: '#fff',
+  },
+  rangeButtonText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  rangeButtonTextSelected: {
+    color: '#6C33A3',
+  },
+  cardsGrid: {
+    marginTop: 24,
+    marginHorizontal: 16,
+    height: responsiveHeight(40),
+  },
+  cardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  dashboardCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(4),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  cardIcon: {
+    width: 32,
+    height: 32,
+    marginBottom: 10,
+  },
+  cardValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#2D2D2D',
+  },
+  cardLabel: {
+    fontSize: 15,
+    color: '#888',
+    marginTop: 4,
+    fontWeight: '500',
+  },
+  performanceCard: {
+    backgroundColor: '#fff',
+    borderRadius: 18,
+    marginHorizontal: 16,
+    marginTop: responsiveHeight(4),
+    marginBottom: 24,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  performanceTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#222',
+  },
+  performanceMenu: {
+    fontSize: 22,
+    color: '#bbb',
+    fontWeight: 'bold',
+  },
+  performanceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 18,
+  },
+  performanceLabelInactive: {
+    color: '#bbb',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  performanceLabel: {
+    color: '#4F8CFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  performanceValueBlue: {
+    color: '#7D6BFF',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  performanceBarBackground: {
+    height: 8,
+    backgroundColor: '#F0F0F0',
+    borderRadius: 8,
+    marginTop: 6,
+    marginBottom: 2,
+    overflow: 'hidden',
+  },
+  performanceBar: {
+    height: 8,
+    borderRadius: 8,
+  },
+  invoiceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  invoiceMainContent: {
+    flex: 1,
+  },
+  invoiceName: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#222',
+    marginBottom: 4,
+  },
+  invoiceDate: {
+    fontSize: 14,
+    color: '#666',
+  },
+  invoiceAmountSection: {
+    alignItems: 'flex-end',
+  },
+  invoiceAmount: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#222',
+    marginBottom: 4,
+  },
+  statusBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusPaid: {
+    backgroundColor: '#E8F5E9',
+  },
+  statusPending: {
+    backgroundColor: '#FFF3E0',
+  },
+  statusOverdue: {
+    backgroundColor: '#FFEBEE',
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  statusTextPaid: {
+    color: '#2E7D32',
+  },
+  statusTextPending: {
+    color: '#F57C00',
+  },
+  statusTextOverdue: {
+    color: '#C62828',
+  },
+  invoiceScrollView: {
+    flex: 1,
+  },
+  invoiceListContainer: {
+    paddingBottom: 8,
+  },
+  viewAllText: {
+    color: '#6643b5',
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

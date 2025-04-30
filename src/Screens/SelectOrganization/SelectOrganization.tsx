@@ -236,30 +236,30 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
           keyExtractor={(item, index) => index.toString()}
           renderItem={({ item, index }) => (
             <TouchableOpacity onPress={() => handleSelect(item)}>
-              <View style={[styles.salonContainer, {}]}>
-                <Avatar
-                  size={50}
-                  rounded
-                  title={item.salonName
-                    .split(' ')
-                    .map((word: string) => word.charAt(0).toUpperCase())
-                    .join('')}
-                  containerStyle={{
-                    backgroundColor: getAvatarColor(index),
-                    margin: 25,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    display: 'flex',
-                  }}
-                  titleStyle={{ textTransform: 'uppercase', fontSize: 20 }}
-                />
-                <View style={{ flexDirection: 'column' }}>
-                  <Text style={styles.salonName}>{item.salonName.split(' ')
-            .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ')}</Text>
-                  <Text style={styles.salonAddress}>{item.salonAddress}</Text>
+            <View style={styles.salonCard}>
+              <Text style={styles.salonCardTitle}>{item.salonName}</Text>
+              <View style={styles.salonDetailRow}>
+                <Image source={require('../../assets/Icons/location.png')} style={styles.salonDetailIcon} />
+                <Text style={styles.salonDetailText}>{item.salonAddress}</Text>
+              </View>
+              <View style={styles.salonDetailRow}>
+                <Image source={require('../../assets/Icons/BeautyParlor.png')} style={styles.salonDetailIcon} />
+                <Text style={styles.salonDetailText}>{item.city || 'Indore, Madhya Pradesh, India'}</Text>
+              </View>
+              <View style={styles.salonDetailRow}>
+                <Image source={require('../../assets/Icons/Phone.png')} style={styles.salonDetailIcon} />
+                <Text style={styles.salonDetailText}>{item.salonPhoneNumber || item.salonPhoneNumber || 'N/A'}</Text>
+              </View>
+              <View style={styles.salonDetailRow}>
+                <Image source={require('../../assets/Icons/email.png')} style={styles.salonDetailIcon} />
+                <Text style={styles.salonDetailText}>{item.email || item.salonEmail || 'N/A'}</Text>
+              </View>
+              <View style={styles.salonStatusRow}>
+                <View style={styles.activeBadge}>
+                  <Text style={styles.activeBadgeText}>active</Text>
                 </View>
               </View>
+            </View>
             </TouchableOpacity>
           )}
         />
@@ -303,7 +303,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
               <TouchableOpacity
                 style={[styles.modalButton, styles.deleteButton]}
                 onPress={handleExitApp}>
-                <Text style={[styles.buttonText, {color: 'white'}]}>Exit</Text>
+                <Text style={{color: 'white', fontWeight: 'bold', fontSize: 16}}>Exit</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -440,5 +440,60 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     backgroundColor: '#8D4BCD',
+  },
+  salonCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: responsiveHeight(2.5),
+    marginVertical: responsiveHeight(1.2),
+    width: responsiveWidth(92),
+    alignSelf: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  salonCardTitle: {
+    color: '#6C33A3',
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(2.2),
+    marginBottom: responsiveHeight(1.2),
+  },
+  salonDetailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(1),
+  },
+  salonDetailIcon: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    marginRight: 10,
+    resizeMode: 'contain',
+    tintColor: '#6C33A3',
+  
+  },
+  salonDetailText: {
+    color: '#555',
+    fontSize: responsiveFontSize(1.7),
+  },
+  salonStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: responsiveHeight(1.5),
+  },
+  activeBadge: {
+    backgroundColor: '#E8F9F1',
+    borderRadius: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeBadgeText: {
+    color: '#6CE3A6',
+    fontWeight: 'bold',
+    fontSize: responsiveFontSize(1.5),
+    textTransform: 'lowercase',
   },
 });

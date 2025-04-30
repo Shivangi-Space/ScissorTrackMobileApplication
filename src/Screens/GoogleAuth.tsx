@@ -202,23 +202,39 @@ const GoogleSignInComponent = ({navigation}: any) => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.contentContainer}>
-        <ImageBackground
-          source={require('../assets/Images/LoginPageBackground.png')}
-          style={styles.backgroundImage}
-        />
-        <TouchableOpacity 
-          onPress={signIn} 
-          style={[styles.button, isLoading && styles.buttonDisabled]}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <ActivityIndicator color="white" size="small" />
-          ) : (
-            <Text style={styles.buttonText}>Get Started</Text>
-          )}
-        </TouchableOpacity>
+    <View style={styles.newContainer}>
+      <View style={styles.topSection}>
+        <Image source={require('../assets/Images/signuplogo.png')} style={styles.logoIcon} />
+        <Text style={styles.welcomeTitle}>Welcome to Scissortrack</Text>
+      </View>
+      <TouchableOpacity
+        onPress={signIn}
+        style={[styles.googleButton, isLoading && styles.buttonDisabled]}
+        disabled={isLoading}
+      >
+        <View style={styles.googleButtonContent}>
+          <Image source={require('../assets/Icons/google.png')} style={styles.googleIcon} />
+          <Text style={styles.googleButtonText}>Continue with Google</Text>
+        </View>
+      </TouchableOpacity>
+      <Text style={styles.sectionTitle}>Manage your salon with ease</Text>
+      <View style={styles.cardsContainer}>
+        <View style={styles.featureCard}>
+          <Image source={require('../assets/Icons/uil_calender.png')} style={styles.cardIcon} />
+          <Text style={styles.cardText}>Smart Appointment Booking</Text>
+        </View>
+        <View style={styles.featureCard}>
+          <Image source={require('../assets/Icons/people.png')} style={styles.cardIcon} />
+          <Text style={styles.cardText}>Client Management</Text>
+        </View>
+        <View style={styles.featureCard}>
+          <Image source={require('../assets/Icons/DataNotFound2.png')} style={styles.cardIcon} />
+          <Text style={styles.cardText}>Commission Tracking</Text>
+        </View>
+        <View style={styles.featureCard}>
+          <Image source={require('../assets/Icons/product.png')} style={styles.cardIcon} />
+          <Text style={styles.cardText}>Inventory Control</Text>
+        </View>
       </View>
     </View>
   );
@@ -233,36 +249,100 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  container: {
-    backgroundColor: 'white',
+  newContainer: {
     flex: 1,
+    backgroundColor: '#F7F7FB',
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: responsiveHeight(6),
   },
-  contentContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  topSection: {
     alignItems: 'center',
-    gap: 70,
+    marginBottom: responsiveHeight(3),
   },
-  backgroundImage: {
-    height: responsiveHeight(40),
-    width: responsiveWidth(90),
+  logoIcon: {
+    width: responsiveWidth(20),
+    height: responsiveWidth(20),
+    resizeMode: 'contain',
+    marginBottom: responsiveHeight(1),
   },
-  button: {
+  welcomeTitle: {
+    fontSize: responsiveFontSize(3),
+    fontWeight: 'bold',
+    color: '#6C33A3',
+    marginBottom: responsiveHeight(2),
+    textAlign: 'center',
+  },
+  googleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#6C33A3',
+    borderRadius: 20,
+    paddingVertical: responsiveHeight(1.8),
+    paddingHorizontal: responsiveWidth(8),
+    marginBottom: responsiveHeight(4),
+    width: responsiveWidth(85),
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  googleButtonContent: {
+    flexDirection: 'row',
     alignItems: 'center',
-    height: responsiveHeight(6),
-    width: responsiveWidth(35),
-    borderRadius: 10,
+  },
+  googleIcon: {
+    width: 22,
+    height: 22,
+    marginRight: 10,
+    resizeMode: 'contain',
+  },
+  googleButtonText: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.1),
+    fontWeight: '500',
+  },
+  sectionTitle: {
+    fontSize: responsiveFontSize(2),
+    color: '#222',
+    marginBottom: responsiveHeight(2),
+    textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  cardsContainer: {
+    width: '100%',
+    alignItems: 'center',
+    marginTop: responsiveHeight(4),
+  },
+  featureCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    paddingVertical: responsiveHeight(2.2),
+    paddingHorizontal: responsiveWidth(5),
+    marginBottom: responsiveHeight(2),
+    width: responsiveWidth(92),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  cardIcon: {
+    width: 28,
+    height: 28,
+    marginRight: 16,
+    resizeMode: 'contain',
+    tintColor: '#6C33A3',
+  },
+  cardText: {
+    fontSize: responsiveFontSize(2),
+    color: '#222',
+    fontWeight: '500',
   },
   buttonDisabled: {
     opacity: 0.7,
-  },
-  buttonText: {
-    fontSize: responsiveFontSize(2),
-    color: '#FFFFFF',
-    fontWeight: '700',
   },
 });
