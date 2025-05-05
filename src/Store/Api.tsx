@@ -401,7 +401,7 @@ export async function getAllServiceList(customerId: any, salonId: any) {
 export async function createCategoryService(
   customerId: string, 
   salonId: any, 
-  data: { serviceCategoryName: string } // Change field name
+  data: { serviceCategoryName: string }
 ) {
   try {
     const CREATE_CATEGORY_SERVICE =
@@ -409,12 +409,17 @@ export async function createCategoryService(
 
   const response = await axios.post(
   CREATE_CATEGORY_SERVICE,
-  JSON.stringify({
+      {
     customerId: customerId,
     salonId: salonId,
     serviceCategoryName: data.serviceCategoryName,
-  }),
-      { headers }
+      },
+      { 
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
     console.log('🔵 Request Payload:', {
       customerId: customerId,
@@ -814,7 +819,7 @@ export async function getSingleEmployee(
     const response = await axios.get(
       `${getSingleEmployeeUrl}?customerId=${customerId}&salonId=${salonId}&employeeId=${employeeId}`,
       {
-        headers,
+        headers: apiHeaders,
       },
     );
     return response.data;

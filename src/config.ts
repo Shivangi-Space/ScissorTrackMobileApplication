@@ -1,0 +1,1 @@
+export const BASE_URL = 'https://api.scissortrack.com'; // Replace with your actual API base URL 

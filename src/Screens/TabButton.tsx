@@ -6,14 +6,17 @@ import {
   Image,
   Text,
   View,
+  Platform,
 } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface TabButtonProps {
   item: {
     title: string;
     icon: any;
     special?: boolean;
+    id?: number;
   };
   accessibilityState: {
     selected: boolean;
@@ -38,137 +41,165 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
       Animated.timing(translate, {
         toValue: accessibilityState.selected ? 1 : 0,
         duration: 400,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
-      Animated.timing(scale, {
+      Animated.spring(scale, {
         toValue: accessibilityState.selected ? 1 : 0,
-        duration: 250,
-        useNativeDriver: false,
+        friction: 4,
+        tension: 120,
+        useNativeDriver: true,
       }),
     ]).start();
   };
 
-  const translateStyles = {
-    transform: [
-      {
-        translateY: translate.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0, -10],
-          extrapolate: 'clamp',
-        }),
-      },
-    ],
-  };
-
-  const scaleStyles = {
-    opacity: scale.interpolate({
-      inputRange: [0.5, 1],
-      outputRange: [0.5, 1],
-      extrapolate: 'clamp',
-    }),
-    transform: [
-      {
-        scale: scale.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0.8, 1],
-          extrapolate: 'clamp',
-        }),
-      },
-    ],
-  };
-
-  return (
-    <TouchableOpacity onPress={onPress} style={styles.container}>
-      <Animated.View
-        style={[
-          styles.button,
-          // translateStyles,
-          item.special && styles.specialButton, // Apply special styling for the "Add Invoice" tab
-        ]}>
-        <Animated.Image
-          source={item.icon}
+  // Center tab (special)
+  if (item.special) {
+    return (
+      <View style={styles.centerTabWrapper} pointerEvents="box-none">
+        <Animated.View
           style={[
-            styles.icon,
-            scaleStyles,
-            item.special
-              ? styles.specialIcon
-              : {
-                  tintColor: accessibilityState.selected
-                    ? '#6643b5'
-                    : '#17042A',
-                },
+            styles.centerTab,
+            {
+              transform: [
+                { scale: scale.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) },
+                { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }) },
+              ],
+              shadowColor: '#6643b5',
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.25,
+              shadowRadius: 16,
+              elevation: 16,
+            },
           ]}
-          resizeMode="contain"
-        />
-        {!item.special && (
-          <Text
-            style={[
-              styles.label,
-              {color: accessibilityState.selected ? '#6643b5' : '#17042A'},
-            ]}>
-            {item.title}
-          </Text>
-        )}
-      </Animated.View>
-      {item.special && (
-        <Text
-          style={[
-            styles.specialLabel,
-            {color: accessibilityState.selected ? '#6643b5' : '#17042A'},
-          ]}>
-          {item.title}
-        </Text>
-      )}
+        >
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.centerTabTouchable}
+          >
+            <TouchableOpacity
+              onPress={onPress}
+              activeOpacity={0.8}
+              style={styles.centerTabTouchable}
+            >
+              <Image
+                source={item.icon}
+                style={styles.centerTabIcon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </LinearGradient>
+        </Animated.View>
+        {/* <Text style={styles.centerTabLabel}>{item.title}</Text> */}
+      </View>
+    );
+  }
+
+  // Other tabs
+  return (
+    <TouchableOpacity 
+      onPress={onPress} 
+      style={[
+        styles.tab,
+        item.id === 2 ? styles.servicesTab : null,
+        item.id === 4 ? styles.employeeTab : null
+      ]} 
+      activeOpacity={0.7}
+    >
+      <Animated.Image
+        source={item.icon}
+        style={[
+          styles.icon,
+          {
+            tintColor: accessibilityState.selected ? '#6643b5' : '#888',
+            transform: [
+              { scale: scale.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0.8] }) },
+              { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+            ],
+          },
+        ]}
+        resizeMode="contain"
+      />
+      <Text style={[styles.label, { color: accessibilityState.selected ? '#6643b5' : '#888' }]}>{item.title}</Text>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
-  icon: {
-    width: responsiveWidth(8),
-    height: responsiveHeight(3),
-  },
-  specialButton: {
-    backgroundColor: '#6C33A3', // Purple background color
-    width: responsiveWidth(12), // Adjusted width to better fit content
-    height: responsiveHeight(6), // Adjusted height to better fit content
-    borderRadius: 80,
-    marginTop: responsiveHeight(-2.5),
-    marginLeft: responsiveWidth(10),
-    marginRight: responsiveWidth(10),
-    justifyContent: 'center',
+  tab: {
+    flex: 1,
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(2),
+    justifyContent: 'center',
+    paddingVertical: 6,
+    marginHorizontal: 8,
+   
   },
-  specialIcon: {
-    tintColor: 'white', // White icon color for the special button
-    width: responsiveWidth(5),
-    height: responsiveHeight(7),
-    resizeMode: 'contain', // Ensure the icon is properly resized
+  servicesTab: {
+    marginRight: responsiveWidth(10),
   },
-  specialLabel: {
-    color: '#FFFFFF',
-    fontSize: 12, // Reduced font size to fit within the circle
-    textAlign: 'center',
-    marginVertical: responsiveHeight(2),
-    bottom: responsiveHeight(1),
+  employeeTab: {
+    marginLeft: responsiveWidth(10),
+  },
+  icon: {
+    width: responsiveWidth(7),
+    height: responsiveWidth(7),
+    marginBottom: 2,
   },
   label: {
-    fontSize: responsiveFontSize(1.2),
-    marginTop: responsiveHeight(0.5),
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: responsiveWidth(3),
+  },
+  // Center tab styles
+  centerTabWrapper: {
+    position: 'absolute',
+    left: '50%',
+    top: Platform.OS === 'ios' ? -32 : -28,
+    transform: [{ translateX: -32 }],
+    alignItems: 'center',
+    zIndex: 10,
+    elevation: 12,
+    width: 64,
+    height: 64,
+
+  },
+  centerTab: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 4,
+    borderColor: '#fff',
+    shadowColor: '#6643b5',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 1,
+    shadowRadius: responsiveWidth(3),
+    elevation: responsiveWidth(3),
+    overflow: 'hidden',
+  },
+  centerTabTouchable: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    
+  },
+  centerTabIcon: {
+    width: responsiveWidth(7),
+    height: responsiveWidth(7),
+    tintColor: '#fff',
+    
+  },
+  centerTabLabel: {
+    color: '#6643b5',
+    fontSize: responsiveFontSize(1.3),
+    fontWeight: '700',
+    marginTop: 8,
     textAlign: 'center',
-  },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: responsiveHeight(8), // Increased to accommodate label
-  },
-  button: {
-    width: responsiveWidth(12),
-    height: responsiveHeight(10), // Increased to accommodate label
-    justifyContent: 'center',
-    alignItems: 'center',
+    
   },
 });
 

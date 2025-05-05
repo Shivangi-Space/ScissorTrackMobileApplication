@@ -8,6 +8,7 @@ import {
   Image,
   FlatList,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import {
     responsiveFontSize,
@@ -18,6 +19,7 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import {getSingleEmployee} from '../../Store/Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {AuthContext} from '../Context/authContext';
+import LinearGradient from 'react-native-linear-gradient';
 
 const EmployeeSpecializedServices = () => {
   const navigation = useNavigation();
@@ -108,18 +110,6 @@ const EmployeeSpecializedServices = () => {
     getSalonIdFromLocalStorage();
   }, []);
 
-  const renderItem = ({item}) => (
-    <View style={styles.serviceItem}>
-      <View style={styles.serviceLeftContent}>
-        <Text style={styles.serviceName}>{item.serviceName}</Text>
-        <Text style={styles.commissionText}>Commission: {item.commission}%</Text>
-        {item.target && (
-          <Text style={styles.targetText}>Target: ₹ {item.target}</Text>
-        )}
-      </View>
-    </View>
-  );
-
   if (loading) {
     return (
       <View style={styles.loaderContainer}>
@@ -131,53 +121,88 @@ const EmployeeSpecializedServices = () => {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View
-        style={{
-          top: responsiveHeight(4),
-          height: responsiveHeight(8),
-        }}>
-        <View style={styles.header}>
+      {/* Gradient Header */}
+      <LinearGradient
+        colors={['#273186', '#E194D3']}
+        start={{ x: 0.1, y: 0.1 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerContent}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
-            style={styles.backButton}>
+            style={styles.backButton}
+          >
             <Image
-              source={require('../../assets/Icons/backIcon.png')}
-              style={{width: 28, height: 28}}
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={styles.backIcon}
             />
           </TouchableOpacity>
-          <Text style={styles.title}>Specialized Services</Text>
+          <Text style={styles.headerTitle}>Specialized Services</Text>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Search Bar */}
-      <View style={styles.FirstFlex}>
-      <View style={styles.searchInput}>
-  <Image
-    source={require('../../assets/Icons/search-icon.png')}
-    style={styles.searchImg}
-  />
-  <TextInput
-    style={styles.textSearchInput}
-    placeholder="Search by name, commission or target"
-    placeholderTextColor={'grey'}
-    onChangeText={handleSearch}
-    value={searchQuery}
-  />
-  {searchQuery.length > 0 && (
-    <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
-      <Text style={styles.clearButtonText}>×</Text>
-    </TouchableOpacity>
-  )}
-</View>
+      <View style={styles.searchContainer}>
+        <View style={styles.searchInputContainer}>
+          <Image
+            source={require('../../assets/Icons/search-icon.png')}
+            style={styles.searchIcon}
+          />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by name, commission or target"
+            placeholderTextColor="#7A92A5"
+            onChangeText={handleSearch}
+            value={searchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+              <Text style={styles.clearButtonText}>×</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* Services List */}
       <FlatList
         data={services}
-        renderItem={renderItem}
+        renderItem={({item}) => (
+          <View style={styles.serviceCard}>
+            <View style={styles.serviceInfo}>
+              <Text style={styles.serviceName}>
+                {item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1)}
+              </Text>
+              <View style={styles.detailsContainer}>
+                <View style={styles.commissionContainer}>
+                  <Image
+                    source={require('../../assets/Icons/Phone.png')}
+                    style={styles.detailIcon}
+                  />
+                  <Text style={styles.commissionText}>Commission: {item.commission}%</Text>
+                </View>
+                {item.target && (
+                  <View style={styles.targetContainer}>
+                    <Image
+                      source={require('../../assets/Icons/Phone.png')}
+                      style={styles.detailIcon}
+                    />
+                    <Text style={styles.targetText}>Target: ₹{item.target}</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          </View>
+        )}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContainer}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyListContainer}>
+            <Text style={styles.emptyListText}>
+              No specialized services found for this employee.
+            </Text>
+          </View>
+        )}
       />
     </View>
   );
@@ -186,124 +211,146 @@ const EmployeeSpecializedServices = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F5F5F8',
   },
-  header: {
+  headerGradient: {
+    paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
+    paddingBottom: responsiveHeight(2),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 50,
-    // justifyContent: 'space-between', // Space out the button and text
-    width: '100%', // Ensure the header takes up full width
+    paddingHorizontal: responsiveWidth(5),
   },
   backButton: {
-    marginLeft: -30,
-    marginRight: 10,
+    padding: 5,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    // paddingHorizontal: responsiveWidth(23),
-    textAlign: 'center',
-    marginLeft: responsiveWidth(7),
-    // backgroundColor: 'yellow',
-    color: '#8A2BE2',
+  backIcon: {
+    height: responsiveHeight(4),
+    width: responsiveHeight(4),
+   
   },
-  searchInput: {
-    height: responsiveHeight(5), // Keep the height as is
-    width: '90%', // Adjust width to make it centered and occupy more space
-    borderRadius: responsiveWidth(2), // Keep rounded corners
-    marginHorizontal: '5%', // Center horizontally with margin on both sides
-    color: 'black', // Change text color to black for better readability
-    backgroundColor: '#F5F5F5', // Light gray background
-    borderWidth: 1, // Add a subtle border
-    borderColor: '#F5F5F5', // Light gray border for a minimal look
-    paddingHorizontal: responsiveWidth(1), // Add horizontal padding for text
-    marginTop: 25, // Remove the top margin to align with the header
-    elevation: 0, // Remove elevation for no shadow
-    shadowOpacity: 0, // Disable shadow opacity
-    shadowRadius: 0, // Remove shadow radius
-    shadowOffset: {width: 0, height: 0}, // No shadow offset
-    display: 'flex',
-    flexDirection: 'row', // Keep row flex for potential icons/text
-  },
-  FirstFlex: {
-    marginTop: 0,
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  searchImg: {
-    width: 18,
-    height: 18,
-    alignSelf: 'center',
+  headerTitle: {
+    color: '#fff',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '600',
     marginLeft: responsiveWidth(5),
   },
-  textInput: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(80),
-    color: 'black',
-    paddingLeft: responsiveWidth(5),
+  searchContainer: {
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(2),
+    marginBottom: responsiveHeight(2),
   },
-  textSearchInput: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(80),
-    color: 'black',
-    paddingLeft: responsiveWidth(5),
-    fontSize: responsiveFontSize(1.5),
+  searchInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  searchIcon: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    tintColor: '#7A92A5',
+    marginRight: responsiveWidth(3),
+  },
+  searchInput: {
+    flex: 1,
+    color: '#1A1A1A',
+    fontSize: responsiveFontSize(1.6),
+  },
+  clearButton: {
+    padding: responsiveWidth(2),
+  },
+  clearButtonText: {
+    fontSize: responsiveFontSize(2.2),
+    color: '#7A92A5',
+    fontWeight: '600',
   },
   listContainer: {
     paddingHorizontal: responsiveWidth(4),
+    paddingTop: responsiveHeight(1),
   },
-  serviceItem: {
-    flexDirection: 'row',
-    padding: responsiveHeight(2),
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: responsiveHeight(2),
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
+  serviceCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  serviceInfo: {
+    flex: 1,
   },
   serviceName: {
-    fontSize: 16,
-    color: '#000',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginBottom: responsiveHeight(1),
   },
-  servicePrice: {
-    fontSize: 16,
-    color: '#000',
-    fontWeight: '500',
+  detailsContainer: {
+    marginTop: responsiveHeight(1),
+  },
+  commissionContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(0.5),
+  },
+  targetContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  detailIcon: {
+    width: responsiveWidth(4),
+    height: responsiveWidth(4),
+    marginRight: responsiveWidth(2),
+    tintColor: '#6643B5',
+  },
+  commissionText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+  },
+  targetText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+  },
+  emptyListContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: responsiveHeight(10),
+  },
+  emptyListText: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    textAlign: 'center',
   },
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#fff',
   },
   loadingText: {
-    marginTop: 10,
-    fontSize: 16,
-    color: '#666',
-  },
-  serviceLeftContent: {
-    flex: 1,
-    gap: 4,
-  },
-  commissionText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  targetText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  clearButton: {
-    padding: 8,
-    position: 'absolute',
-    right: responsiveWidth(2),
-    alignSelf: 'center',
-  },
-  clearButtonText: {
-    fontSize: 20,
-    color: '#666',
-    fontWeight: 'bold',
+    marginTop: responsiveHeight(2),
+    fontSize: responsiveFontSize(1.8),
+    color: '#273186',
   },
 });
 

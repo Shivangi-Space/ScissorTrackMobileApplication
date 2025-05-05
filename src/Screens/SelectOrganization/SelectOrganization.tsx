@@ -9,10 +9,12 @@ import {
   BackHandler,
   FlatList,
   TouchableOpacity,
+  Animated,
+  Easing,
 } from 'react-native';
 import { Avatar } from '@rneui/themed';
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState, useRef } from 'react';
 import { ScrollView } from 'react-native-gesture-handler';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
@@ -40,6 +42,9 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   const [customerIds, setCustomerIds] = useState('');
   const [salonData, setSalonData] = useState<any>(null);
   const [isExitModalVisible, setIsExitModalVisible] = useState(false);
+  
+  // Initialize animations ref to keep it stable across renders
+  const slideAnimations = useRef<Animated.Value[]>([]);
 
   const backgroundColorArr = [
     '#D0EC5E',
@@ -76,20 +81,6 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
 
     fetchCustomerId();
   }, []);
-
-  // const getAllSalonListFunc = async (customerId: string) => {
-  //   try {
-  //     const response = await getAllSalonList(customerId);
-  //     if (response.data) {
-  //       setAllSalonList(response.data);
-  //     }
-  //     console.log(response.data, 'salondataaaaaaaa');
-  //   } catch (err) {
-  //     console.error('Error fetching salons:', err);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const getAllSalonListFunc = async (customerId: string) => {
     try {
@@ -131,20 +122,6 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
     }, [])
   );
 
-  // const handleSelect = async (value: any) => {
-  //   setOrg(value);
-
-  //   // Save the selected salonId to AsyncStorage
-  //   try {
-  //     await AsyncStorage.setItem('salonId', value.salonId);  // Assuming `value` contains `salonId`
-  //     console.log('Salon ID saved to AsyncStorage:', value.salonId);
-  //   } catch (error) {
-  //     console.error('Error saving salonId to AsyncStorage:', error);
-  //   }
-
-  //   navigation.navigate('Home');  // Navigate after saving the salonId
-  // };
-
   const handleSelect = async (value: any) => {
     try {
       // Save salon data to context
@@ -165,11 +142,6 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       Alert.alert('Error', 'Failed to select salon. Please try again.');
     }
   };
-
-  // const handleSelect = (value: any) => {
-  //   setOrg(value);
-  //   navigation.navigate('Home');
-  // };
 
   const getColor = (index: number) =>
     backgroundColorArr[index % backgroundColorArr.length];
@@ -197,6 +169,40 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       return () => BackHandler.removeEventListener('hardwareBackPress', onBackPress);
     }, [])
   );
+
+  // Update animations when data changes
+  useEffect(() => {
+    if (allSalonList.length === 0) return;
+
+    // Reset animations array with new values for current data length
+    slideAnimations.current = Array(allSalonList.length)
+      .fill(0)
+      .map(() => new Animated.Value(0));
+      
+    // Start animations
+    const animations = allSalonList.map((_: any, index: number) => {
+      const startValue = index % 2 === 0 ? -responsiveWidth(100) : responsiveWidth(100);
+      slideAnimations.current[index].setValue(startValue);
+      
+      return Animated.timing(slideAnimations.current[index], {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      });
+    });
+
+    const animationGroup = Animated.parallel(animations);
+    animationGroup.start();
+
+    // Cleanup function
+    return () => {
+      animationGroup.stop();
+      slideAnimations.current.forEach(animation => {
+        animation.setValue(0);
+      });
+    };
+  }, [allSalonList]);
 
   const handleExitApp = () => {
     setIsExitModalVisible(false);
@@ -229,38 +235,52 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
           </Text>
         </View>
       ) : (
-        // Salon List View
+        // Modified Salon List View with animations
         <FlatList
           data={memoizedSalonList}
           contentContainerStyle={{ justifyContent: 'center', alignItems: 'center' }}
           keyExtractor={(item, index) => index.toString()}
           renderItem={({ item, index }) => (
-            <TouchableOpacity onPress={() => handleSelect(item)}>
-            <View style={styles.salonCard}>
-              <Text style={styles.salonCardTitle}>{item.salonName}</Text>
-              <View style={styles.salonDetailRow}>
-                <Image source={require('../../assets/Icons/location.png')} style={styles.salonDetailIcon} />
-                <Text style={styles.salonDetailText}>{item.salonAddress}</Text>
-              </View>
-              <View style={styles.salonDetailRow}>
-                <Image source={require('../../assets/Icons/BeautyParlor.png')} style={styles.salonDetailIcon} />
-                <Text style={styles.salonDetailText}>{item.city || 'Indore, Madhya Pradesh, India'}</Text>
-              </View>
-              <View style={styles.salonDetailRow}>
-                <Image source={require('../../assets/Icons/Phone.png')} style={styles.salonDetailIcon} />
-                <Text style={styles.salonDetailText}>{item.salonPhoneNumber || item.salonPhoneNumber || 'N/A'}</Text>
-              </View>
-              <View style={styles.salonDetailRow}>
-                <Image source={require('../../assets/Icons/email.png')} style={styles.salonDetailIcon} />
-                <Text style={styles.salonDetailText}>{item.email || item.salonEmail || 'N/A'}</Text>
-              </View>
-              <View style={styles.salonStatusRow}>
-                <View style={styles.activeBadge}>
-                  <Text style={styles.activeBadgeText}>active</Text>
+            <Animated.View
+              style={[
+                {
+                  width: '100%',
+                  transform: [{ 
+                    translateX: slideAnimations.current[index] || new Animated.Value(0)
+                  }],
+                }
+              ]}
+            >
+              <TouchableOpacity 
+                onPress={() => handleSelect(item)}
+                activeOpacity={0.8}
+              >
+                <View style={styles.salonCard}>
+                  <Text style={styles.salonCardTitle}>{item.salonName}</Text>
+                  <View style={styles.salonDetailRow}>
+                    <Image source={require('../../assets/Icons/location.png')} style={styles.salonDetailIcon} />
+                    <Text style={styles.salonDetailText}>{item.salonAddress}</Text>
+                  </View>
+                  <View style={styles.salonDetailRow}>
+                    <Image source={require('../../assets/Icons/BeautyParlor.png')} style={styles.salonDetailIcon} />
+                    <Text style={styles.salonDetailText}>{item.city || 'Indore, Madhya Pradesh, India'}</Text>
+                  </View>
+                  <View style={styles.salonDetailRow}>
+                    <Image source={require('../../assets/Icons/Phone.png')} style={styles.salonDetailIcon} />
+                    <Text style={styles.salonDetailText}>{item.salonPhoneNumber || item.salonPhoneNumber || 'N/A'}</Text>
+                  </View>
+                  <View style={styles.salonDetailRow}>
+                    <Image source={require('../../assets/Icons/email.png')} style={styles.salonDetailIcon} />
+                    <Text style={styles.salonDetailText}>{item.email || item.salonEmail || 'N/A'}</Text>
+                  </View>
+                  <View style={styles.salonStatusRow}>
+                    <View style={styles.activeBadge}>
+                      <Text style={styles.activeBadgeText}>active</Text>
+                    </View>
+                  </View>
                 </View>
-              </View>
-            </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </Animated.View>
           )}
         />
       )}

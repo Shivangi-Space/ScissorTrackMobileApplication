@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, Image, StyleSheet, Platform} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,6 +13,7 @@ import {RootStackParamList} from '../../Navigation/AuthStack'; // Adjust import 
 import {ActivityIndicator} from 'react-native-paper';
 import {AuthContext} from '../Context/authContext';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import LinearGradient from 'react-native-linear-gradient';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -159,137 +160,116 @@ const SingleEmployeeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <>
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.backbutton}>
-        <Image
-          source={require('../../assets/Icons/arrowleft.png')}
-          style={{
-            height: responsiveHeight(4),
-            width: responsiveWidth(8),
-          }}
-        />
-      </TouchableOpacity>
-
-      {/* Profile screen */}
-      <View style={styles.profileSection}>
-        <View style={styles.leftProfileSection}>
-          {/* <Image
-            source={require('../../assets/Icons/profiletem.png')}
-            style={styles.avatar}
-          /> */}
-          <View
-          style={{
-            marginLeft: responsiveWidth(3),
-            justifyContent: 'center',
-            alignItems: 'center',
-            backgroundColor: '#F4F6F8',
-            borderRadius: 60,
-            width: 40,
-            height: 40,
-          }}>
-          
-          <Image
-        source={
-          employee?.employeeGender === 'Female'
-            ? require('../../assets/Icons/femaleAvatar.png')
-            : employee?.employeeGender === 'Male'
-            ? require('../../assets/Icons/maleAvatar.png')
-            : require('../../assets/Icons/userAvatar.png')
-        }
-        style={{
-          height: 30,
-          width: 30,
-          borderRadius: 50,
-        }}
-      />
-        </View>
-          <View style={styles.secondProfileSection}>
-            <Text style={styles.name}>
-              {employee?.employeeName}
-            </Text>
-            <Text style={styles.jobRoleStyle}>{employee?.employeeJobRole}</Text>
-          </View>
-        </View>
-        <TouchableOpacity
-        onPress={() => {
-          console.log('Navigating with employeeId:', employeeId);
-          navigation.navigate('EmployeeProfile', {
-            employeeId: employeeId
-          });
-        }}
+      {/* Gradient Header */}
+      <LinearGradient
+        colors={['#273186', '#E194D3']}
+        start={{ x: 0.1, y: 0.1 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.headerGradient}
       >
-          <Text style={styles.viewProfile}>View Profile</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={styles.headerContent}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={styles.backIcon}
+            />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Employee Details</Text>
+        </View>
+      </LinearGradient>
 
-      {/* Navigation options */}
-      <View style={styles.navOptions}>
-      <TouchableOpacity
-          style={styles.servicesGiven}
-          onPress={() => {
-            console.log('Navigating to Services Given with employeeId:', employeeId);
-            // Navigate to the new ServicesGiven screen, passing employeeId
-            navigation.navigate('ServicesGiven', {
-              employeeId: employeeId
-            });
-          }}
-        >
-        <View style={styles.leftSide}>
-            <Image
-              source={require('../../assets/Images/Vector.png')}
-              style={{
-                width: 22,
-                height: 24,
-              }}
-            />
-            <Text style={{color: 'black'}}>Services given</Text>
+      <View style={styles.contentContainer}>
+        {/* Profile Card */}
+        <View style={styles.profileCard}>
+          <View style={styles.profileInfo}>
+            <View style={styles.avatarContainer}>
+              <Image
+                source={
+                  employee?.employeeGender === 'Female'
+                    ? require('../../assets/Icons/femaleAvatar.png')
+                    : employee?.employeeGender === 'Male'
+                    ? require('../../assets/Icons/maleAvatar.png')
+                    : require('../../assets/Icons/userAvatar.png')
+                }
+                style={styles.avatarImage}
+              />
+            </View>
+            <View style={styles.nameContainer}>
+              <Text style={styles.nameText}>{employee?.employeeName}</Text>
+              <Text style={styles.roleText}>{employee?.employeeJobRole}</Text>
+            </View>
           </View>
-          {/* Navigation arrow */}
-          <View>
-            <Image
-              source={require('../../assets/Icons/arrowright.png')}
-              style={{
-                height: responsiveHeight(3),
-                width: responsiveWidth(6),
-                marginRight: 4,
-              }}
-            />
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.specialServices}
-        onPress={() => {
-          console.log('Navigating to Specialized Services with employeeId:', employeeId);
-          navigation.navigate('EmployeeSpecializedServices', {
-            employeeId: employeeId
-          });
-        }}
-        >
-          <View style={styles.leftSide}>
-          <Image
-            source={require('../../assets/Images/specializedServices.png')}
-            style={{
-              width: 24,
-              height: 24,
+          <TouchableOpacity
+            style={styles.viewProfileButton}
+            onPress={() => {
+              navigation.navigate('EmployeeProfile', {
+                employeeId: employeeId
+              });
             }}
-          />
-          <Text style={{color: 'black'}}>Specialized services</Text>
-          </View>
-           {/* Navigation arrow */}
-           <View>
+          >
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={styles.viewProfileGradient}
+            >
+              <Text style={styles.viewProfileText}>View Profile</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+
+        {/* Navigation Options */}
+        <View style={styles.optionsContainer}>
+          <TouchableOpacity
+            style={styles.optionCard}
+            onPress={() => {
+              navigation.navigate('ServicesGiven', {
+                employeeId: employeeId
+              });
+            }}
+          >
+            <View style={styles.optionContent}>
+              <View style={styles.optionIconContainer}>
+                <Image
+                  source={require('../../assets/Images/Vector.png')}
+                  style={styles.optionIcon}
+                />
+              </View>
+              <Text style={styles.optionText}>Services Given</Text>
+            </View>
             <Image
               source={require('../../assets/Icons/arrowright.png')}
-              style={{
-                height: responsiveHeight(3),
-                width: responsiveWidth(6),
-                marginRight: 4,
-              }}
+              style={styles.arrowIcon}
             />
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.optionCard}
+            onPress={() => {
+              navigation.navigate('EmployeeSpecializedServices', {
+                employeeId: employeeId
+              });
+            }}
+          >
+            <View style={styles.optionContent}>
+              <View style={styles.optionIconContainer}>
+                <Image
+                  source={require('../../assets/Images/specializedServices.png')}
+                  style={styles.optionIcon}
+                />
+              </View>
+              <Text style={styles.optionText}>Specialized Services</Text>
+            </View>
+            <Image
+              source={require('../../assets/Icons/arrowright.png')}
+              style={styles.arrowIcon}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
-      </>
     </View>
   );
 };
@@ -297,121 +277,148 @@ const SingleEmployeeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: responsiveWidth(6),
+    backgroundColor: '#F5F5F8',
+  },
+  headerGradient: {
+    paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
+    paddingBottom: responsiveHeight(2),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(5),
+  },
+  backButton: {
+    padding: 5,
+  },
+  backIcon: {
+    height: responsiveHeight(4),
+    width: responsiveHeight(4),
+    
+  },
+  headerTitle: {
+    color: '#fff',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '600',
+    marginLeft: responsiveWidth(5),
+  },
+  contentContainer: {
+    flex: 1,
+    padding: responsiveWidth(4),
+  },
+  profileCard: {
     backgroundColor: '#fff',
-  },
-  backbutton: {
+    borderRadius: 15,
+    padding: responsiveWidth(4),
     marginBottom: responsiveHeight(3),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
   },
-  profileSection: {
+  profileInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(2),
+  },
+  avatarContainer: {
+    width: responsiveWidth(15),
+    height: responsiveWidth(15),
+    borderRadius: responsiveWidth(7.5),
+    backgroundColor: '#F4F6F8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarImage: {
+    width: responsiveWidth(10),
+    height: responsiveWidth(10),
+    borderRadius: responsiveWidth(5),
+  },
+  nameContainer: {
+    marginLeft: responsiveWidth(3),
+  },
+  nameText: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginBottom: responsiveHeight(0.5),
+  },
+  roleText: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+  },
+  viewProfileButton: {
+    alignSelf: 'flex-start',
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  viewProfileGradient: {
+    paddingHorizontal: responsiveWidth(4),
+    paddingVertical: responsiveHeight(1),
+  },
+  viewProfileText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '600',
+  },
+  optionsContainer: {
+    marginTop: responsiveHeight(2),
+  },
+  optionCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    // backgroundColor: 'yellow',
-    height: responsiveHeight(8),
-    paddingBottom: responsiveHeight(3),
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
-    marginTop: 10,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
-  leftProfileSection: {
-    display: 'flex',
+  optionContent: {
     flexDirection: 'row',
+    alignItems: 'center',
   },
-  avatar: {
-    width: responsiveWidth(12),
-    height: responsiveHeight(5.5),
-    borderRadius: 25,
-    backgroundColor: '#ddd',
+  optionIconContainer: {
+    width: responsiveWidth(10),
+    height: responsiveWidth(10),
+    borderRadius: responsiveWidth(5),
+    backgroundColor: '#F4F6F8',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: responsiveWidth(3),
   },
-  secondProfileSection: {
-    // backgroundColor: 'red',
-    marginLeft: responsiveWidth(4),
-  },
-  name: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginRight: responsiveWidth(12),
-    color: 'black',
-  },
-  jobRoleStyle: {
-    fontSize: 14,
-    color: '#868686',
-  },
-  phone: {
-    color: 'gray',
-  },
-  viewProfile: {
-    color: '#884EA0',
-    fontWeight: 'bold',
-  },
-  actionbutton: {
-    flexDirection: 'row',
-    marginTop: responsiveHeight(5),
-    gap: responsiveHeight(2),
-    justifyContent: 'space-between',
-  },
-  callbutton: {
-    padding: 10,
-    backgroundColor: 'white',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'grey',
-    paddingHorizontal: responsiveWidth(14),
-  },
-  option: {
-    marginTop: responsiveHeight(4),
-    padding: responsiveWidth(4),
-    flexDirection: 'row',
-  },
-  avatarr: {
+  optionIcon: {
     width: responsiveWidth(6),
-    height: responsiveHeight(3),
-    borderRadius: 25,
+    height: responsiveWidth(6),
   },
   optionText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: 'black',
-    marginLeft: responsiveWidth(4),
+    fontSize: responsiveFontSize(1.8),
+    color: '#1A1A1A',
+    fontWeight: '500',
+  },
+  arrowIcon: {
+    width: responsiveWidth(6),
+    height: responsiveWidth(6),
+    
   },
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 10,
-    fontSize: 16,
-    color: '#666',
-  },
-  navOptions: {
-    // height: responsiveHeight(15),
-    padding: 10,
-    // borderWidth: 1,
-    // borderColor: 'red',
-    gap: 20,
-    marginTop: 15,
-  },
-  servicesGiven: {
-    display: 'flex',
-    flexDirection: 'row',
-    // backgroundColor: 'yellow',
-    justifyContent: 'space-between',
-    height: 40,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
-  },
-  leftSide: {
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  specialServices: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
+    backgroundColor: '#fff',
   },
 });
 

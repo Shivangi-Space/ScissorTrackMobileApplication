@@ -1,8 +1,8 @@
-import {StyleSheet, Platform, Keyboard} from 'react-native';
+import {StyleSheet, Platform, Keyboard, View} from 'react-native';
 import React, { useState, useEffect } from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Dashboard from '../Dashboard';
-import {responsiveHeight} from 'react-native-responsive-dimensions';
+import {responsiveHeight, responsiveWidth} from 'react-native-responsive-dimensions';
 import TabButton from '../TabButton';
 import {Header} from '../index';
 import Drawer from '../Drawer';
@@ -79,54 +79,63 @@ const TabNavigation = () => {
     },
   ];
   return (
-    // <Tab.Navigator
-    //   screenOptions={{
-    //     headerShown: false,
-    //     tabBarStyle: styles.tabBar,
-    //     tabBarHideOnKeyboard: true,
-    //   }}>
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          ...styles.tabBar,
-          display: keyboardVisible ? 'none' : 'flex',
-        },
-      }}>
-      {tabs.map((item, index) => {
-        return (
-          <Tab.Screen
-            key={index}
-            name={item.screen}
-            component={item.Component}
-            options={{
-              tabBarShowLabel: true,
-              tabBarButton: props => <TabButton item={item} {...props} />,
-              headerShown: false,
-              tabBarHideOnKeyboard: true,
-            }}
-          />
-        );
-      })}
-      {/* <Tab.Screen
-        name="MoreScreen"
-        component={MoreScreenModal}
-        options={{
-          tabBarShowLabel: false,
-        }}
-      /> */}
-    </Tab.Navigator>
+    <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
+      <Tab.Navigator
+        screenOptions={{
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: '#fff',
+            height: responsiveHeight(8),
+            borderTopRightRadius: responsiveWidth(10),
+            borderTopLeftRadius: responsiveWidth(10),
+            paddingVertical: 8,
+            elevation: 10,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.12,
+            shadowRadius: 12,
+            borderTopWidth: 0,
+            position: 'absolute',
+            left: 0,
+            right: 0,
+          },
+        }}>
+        {tabs.map((item, index) => {
+          return (
+            <Tab.Screen
+              key={index}
+              name={item.screen}
+              component={item.Component}
+              options={{
+                tabBarShowLabel: true,
+                tabBarButton: props => <TabButton item={item} {...props} />,
+                headerShown: false,
+                tabBarHideOnKeyboard: true,
+              }}
+            />
+          );
+        })}
+      </Tab.Navigator>
+    </View>
   );
 };
 
 export default TabNavigation;
 const styles = StyleSheet.create({
   tabBar: {
-    height: responsiveHeight(9),
-    elevation: 0,
-    borderTopWidth: 1,
-    borderTopColor: '#f1f1f1',
     backgroundColor: '#fff',
+    marginHorizontal: 16,
+    marginBottom: 16,
+    paddingVertical: 8,
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    borderTopWidth: 0,
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
 });
  

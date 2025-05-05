@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { Image, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Image, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import {
   responsiveHeight,
@@ -11,8 +11,16 @@ import { TextInput } from 'react-native-gesture-handler';
 import { getSingleEmployee } from '../../Store/Api'; // Assuming getSingleEmployee might contain services data
 import { AuthContext } from '../Context/authContext'; // Import AuthContext
 import { RootStackParamList } from '../../Navigation/AuthStack'; // Adjust import path if needed
+import LinearGradient from 'react-native-linear-gradient';
 
 type ServicesGivenRouteProp = RouteProp<RootStackParamList, 'ServicesGiven'>; // Define route prop type if needed in AuthStack
+
+interface Service {
+  id: string;
+  serviceName: string;
+  avgProcessingTime: string;
+  amount: string;
+}
 
 const ServicesGiven = () => {
   const navigation = useNavigation();
@@ -21,8 +29,8 @@ const ServicesGiven = () => {
   const [org]: any = useContext(AuthContext); // Get customerId and salonId from context
 
   const [searchText, setSearchText] = useState('');
-  const [services, setServices] = useState([]);
-  const [filteredServices, setFilteredServices] = useState([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [filteredServices, setFilteredServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [employeeName, setEmployeeName] = useState(''); // Optional: Store employee name for context
 
@@ -114,7 +122,7 @@ const ServicesGiven = () => {
   if (isLoading) {
     return (
       <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color="#884EA0" />
+        <ActivityIndicator size="large" color="#273186" />
         <Text style={styles.loadingText}>Loading Services...</Text>
       </View>
     );
@@ -122,72 +130,75 @@ const ServicesGiven = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/arrowleft.png')}
-            style={{
-              height: responsiveHeight(4),
-              width: responsiveWidth(8),
-            }}
-          />
-        </TouchableOpacity>
-        {/* Updated Title */}
-        <Text style={styles.title}>Services Given</Text>
-      </View>
-      <View
-        style={{
-          top: responsiveHeight(1),
-          height: responsiveHeight(9),
-          marginBottom: 30,
-        }}>
-        <View style={styles.FirstFlex}>
-          <View style={styles.searchInput}>
+      {/* Gradient Header */}
+      <LinearGradient
+        colors={['#273186', '#E194D3']}
+        start={{ x: 0.1, y: 0.1 }}
+        end={{ x: 1, y: 0.5 }}
+        style={styles.headerGradient}
+      >
+        <View style={styles.headerContent}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
             <Image
-              source={require('../../assets/Icons/search-icon.png')}
-              style={styles.searchImg}
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={styles.backIcon}
             />
-            <TextInput
-              style={styles.textInput}
-              placeholder="Search Services" // Updated placeholder
-              placeholderTextColor={'grey'}
-              onChangeText={handleSearch}
-              value={searchText}
-            />
-          </View>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Services Given</Text>
+        </View>
+      </LinearGradient>
+
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <View style={styles.searchInputContainer}>
+          <Image
+            source={require('../../assets/Icons/search-icon.png')}
+            style={styles.searchIcon}
+          />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search services..."
+            placeholderTextColor="#7A92A5"
+            onChangeText={handleSearch}
+            value={searchText}
+          />
         </View>
       </View>
 
+      {/* Services List */}
       <FlatList
         data={filteredServices}
         keyExtractor={item => item.id}
-        style={{
-          marginTop: responsiveHeight(-6),
-          paddingHorizontal: responsiveWidth(5),
-        }}
+        contentContainerStyle={styles.listContainer}
         ListEmptyComponent={() => (
           <View style={styles.emptyListContainer}>
             <Text style={styles.emptyListText}>
-              {/* Updated Empty List Text */}
               No services recorded for this employee.
             </Text>
           </View>
         )}
         renderItem={({ item }) => (
-          // Removed TouchableOpacity wrapper if list items are not meant to be interactive
-          <View style={styles.listItem}>
-            <View style={styles.itemContent}>
-              <View style={styles.textContainer}>
-                {/* Display Service Name and Time */}
-                <Text style={styles.serviceName}>{item?.serviceName.charAt(0).toUpperCase() + item?.serviceName.slice(1)}</Text>
+          <View style={styles.serviceCard}>
+            <View style={styles.serviceInfo}>
+              <Text style={styles.serviceName}>
+                {item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1)}
+              </Text>
+              <View style={styles.timeContainer}>
+                <Image
+                  source={require('../../assets/Icons/clock.png')}
+                  style={styles.timeIcon}
+                />
                 <Text style={styles.serviceTime}>{item.avgProcessingTime}</Text>
               </View>
             </View>
             <View style={styles.amountContainer}>
-              {/* Display Amount */}
               <Text style={styles.amount}>{item.amount}</Text>
+              <View style={styles.discountBadge}>
+                <Text style={styles.discountText}>30% off</Text>
+              </View>
             </View>
           </View>
         )}
@@ -200,54 +211,137 @@ const ServicesGiven = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    width: responsiveWidth(100),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F5F5F8',
   },
-  header: {
+  headerGradient: {
+    paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
+    paddingBottom: responsiveHeight(2),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: responsiveHeight(2), // Adjusted padding
-    paddingBottom: responsiveHeight(2), // Adjusted padding
-    paddingHorizontal: responsiveWidth(4), // Added horizontal padding
-    // Removed fixed marginVertical
-    width: responsiveWidth(100),
-    backgroundColor: '#fff', // Ensure header background
+    paddingHorizontal: responsiveWidth(5),
   },
   backButton: {
-    // Removed marginHorizontal, padding handles spacing
+    padding: 5,
   },
-  title: {
-    fontSize: responsiveFontSize(2.5), // Slightly larger title
-    fontWeight: 'bold',
-    color: '#6C33A3',
-    textAlign: 'center', // Center title
-    flex: 1, // Allow title to take remaining space
-    marginLeft: -responsiveWidth(8), // Adjust for back button width to truly center
+  backIcon: {
+    height: responsiveHeight(4),
+    width: responsiveHeight(4),
+   
   },
-  FirstFlex: {
-    // Styles for the search bar container
-    paddingHorizontal: responsiveWidth(5), // Consistent padding
+  headerTitle: {
+    color: '#fff',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '600',
+    marginLeft: responsiveWidth(5),
   },
-  searchInput: {
+  searchContainer: {
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(2),
+    marginBottom: responsiveHeight(2),
+  },
+  searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: responsiveHeight(5.5), // Slightly taller search bar
-    width: '100%', // Full width within padding
-    borderRadius: responsiveWidth(2),
-    backgroundColor: '#F5F5F5',
-    paddingHorizontal: responsiveWidth(3),
-    // Removed marginHorizontal, marginTop, elevation etc.
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 3,
   },
-  searchImg: {
-    height: 18,
-    width: 18,
-    marginRight: responsiveWidth(3), // Space between icon and text input
+  searchIcon: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    tintColor: '#7A92A5',
+    marginRight: responsiveWidth(3),
   },
-  textInput: {
-    flex: 1, // Take remaining space
-    height: '100%', // Fill height
-    color: 'black',
-    fontSize: responsiveFontSize(1.8), // Adjust font size
+  searchInput: {
+    flex: 1,
+    color: '#1A1A1A',
+    fontSize: responsiveFontSize(1.6),
+  },
+  listContainer: {
+    paddingHorizontal: responsiveWidth(4),
+    paddingTop: responsiveHeight(1),
+  },
+  serviceCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  serviceInfo: {
+    flex: 1,
+  },
+  serviceName: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginBottom: responsiveHeight(1),
+  },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  timeIcon: {
+    width: responsiveWidth(4),
+    height: responsiveWidth(4),
+    tintColor: '#6643B5',
+    marginRight: responsiveWidth(2),
+  },
+  serviceTime: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+  },
+  amountContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: responsiveHeight(1),
+  },
+  amount: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginRight: responsiveWidth(2),
+  },
+  discountBadge: {
+    backgroundColor: '#E8F5E9',
+    paddingHorizontal: responsiveWidth(2),
+    paddingVertical: responsiveHeight(0.5),
+    borderRadius: 12,
+  },
+  discountText: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#4CAF50',
+    fontWeight: '500',
+  },
+  emptyListContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: responsiveHeight(10),
+  },
+  emptyListText: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    textAlign: 'center',
   },
   loaderContainer: {
     flex: 1,
@@ -256,54 +350,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   loadingText: {
-    marginTop: 10,
-    fontSize: responsiveFontSize(2),
-    color: '#884EA0',
-  },
-  emptyListContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: responsiveHeight(20), // Adjust spacing
-    paddingHorizontal: responsiveWidth(5),
-  },
-  emptyListText: {
-    fontSize: responsiveFontSize(2),
-    color: '#666',
-    textAlign: 'center',
-  },
-  listItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: responsiveHeight(2), // Vertical padding
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee', // Lighter border color
-  },
-  itemContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  textContainer: {
-    // Removed marginLeft
-  },
-  serviceName: { // Renamed from clientName
+    marginTop: responsiveHeight(2),
     fontSize: responsiveFontSize(1.8),
-    fontWeight: '600',
-    color: '#000',
-  },
-  serviceTime: { // Renamed from clientdate
-    fontSize: responsiveFontSize(1.5),
-    color: '#666',
-    marginTop: 2, // Add slight spacing
-  },
-  amountContainer: {
-    // Styles for the amount part
-  },
-  amount: {
-    fontWeight: 'bold',
-    color: '#000',
-    fontSize: responsiveFontSize(1.8), // Consistent font size
+    color: '#273186',
   },
 });
 

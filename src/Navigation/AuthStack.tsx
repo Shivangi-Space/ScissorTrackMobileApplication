@@ -1,4 +1,4 @@
-/* eslint-disable react/no-unstable-nested-components */
+32  /* eslint-disable react/no-unstable-nested-components */
 import {Pressable, View} from 'react-native';
 import React, {useContext} from 'react';
 // import {NavigationContainer} from '@react-navigation/native';

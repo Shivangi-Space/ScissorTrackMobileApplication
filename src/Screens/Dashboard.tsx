@@ -12,10 +12,12 @@ import {
   ActivityIndicator,
   Pressable,
   Dimensions,
+  Animated,
+  Easing,
 } from 'react-native';
 import moment from 'moment';
 import Modal from 'react-native-modal';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState, useRef } from 'react';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -37,6 +39,7 @@ import {
   getTotalEarning,
   getTotalExpense,
 } from '../Store/Api';
+import LinearGradient from 'react-native-linear-gradient';
 
 const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -610,32 +613,6 @@ console.log('🔄 Range Changed:', range);
   const [isFocus, setIsFocus] = useState(false);
   const [show, setShow] = useState(false);
 
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     const onBackPress = () => {
-  //       Alert.alert('EXIT SCISSORTRACK', 'Are you sure want to exit', [
-  //         {
-  //           text: 'Cancel',
-  //           onPress: () => null,
-  //           style: 'cancel',
-  //         },
-  //         {
-  //           text: 'Exit',
-  //           onPress: () => BackHandler.exitApp(),
-  //         },
-  //       ]);
-  //       return true;
-  //     };
-
-  //     BackHandler.addEventListener('hardwareBackPress', onBackPress);
-
-  //     return () => {
-  //       BackHandler.removeEventListener('hardwareBackPress', onBackPress);
-  //     };
-  //   }, []),
-  // );
-
-  // Handle back press
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
@@ -708,7 +685,7 @@ console.log('🔄 Range Changed:', range);
 
     setTimes(extractedTimes.reverse());
   }, [filteredInvoiceData]);
-  // console.log(filteredInvoiceData);
+
 
   const handleSearch = (text: string) => {
     setSearchText(text);
@@ -755,7 +732,7 @@ console.log('🔄 Range Changed:', range);
   };
 
 
-  // Add near your other state declarations
+
 const [selectedRange, setSelectedRange] = useState('Today');
 const [customStartDate, setCustomStartDate] = useState('');
 const [customEndDate, setCustomEndDate] = useState('');
@@ -769,7 +746,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
     setLoadingEmployees(true);
     try {
       const response = await getAllEmployeeList(customerId, salonId);
-      // console.log('📥 Employees Response:', response);
+
 
       if (response?.data) {
         const formattedEmployees = response.data.map((emp: any) => ({
@@ -795,18 +772,18 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
 
   const formatInvoiceDate = (dateStr: string | Date) => {
     if (!dateStr) return 'No Date';
-    
+
     try {
       let date: Date;
-      
+
       if (dateStr instanceof Date) {
         date = dateStr;
       } else if (typeof dateStr === 'string') {
-        // If already in DD/MM/YYYY format, return as is
+
         if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
           return dateStr;
         }
-        // Handle other formats
+
         if (dateStr.includes('/')) {
           const [day, month, year] = dateStr.split('/');
           date = new Date(`${year}-${month}-${day}`);
@@ -818,16 +795,15 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
       } else {
         return String(dateStr);
       }
-      
+
       if (isNaN(date.getTime())) {
         return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
       }
-      
-      // Format as DD/MM/YYYY
+    
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
-      
+
       return `${day}/${month}/${year}`;
     } catch (error) {
       console.error('Error formatting date:', dateStr, error);
@@ -835,68 +811,161 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
     }
   };
 
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const topCardTransY = useRef(new Animated.Value(-responsiveHeight(50))).current;
+  const card1TransX = useRef(new Animated.Value(-responsiveWidth(100))).current;
+  const card2TransX = useRef(new Animated.Value(responsiveWidth(100))).current;
+  const card3TransX = useRef(new Animated.Value(-responsiveWidth(100))).current;
+  const card4TransX = useRef(new Animated.Value(responsiveWidth(100))).current;
+  const invoiceTransX = useRef(new Animated.Value(-responsiveWidth(100))).current;
+  const performanceTransX = useRef(new Animated.Value(responsiveWidth(100))).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(topCardTransY, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(card1TransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(card2TransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(card3TransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(card4TransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(invoiceTransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(performanceTransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+    ]).start();
+  }, []);
+
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.dashboardHeaderCard}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View>
-              {/* <Text style={styles.dashboardTitle}>Dashboard</Text> */}
-              <Text style={styles.dashboardTitle}>{(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')}</Text>
+      <ScrollView 
+        contentContainerStyle={{ paddingBottom: 32 }} 
+        showsVerticalScrollIndicator={false}
+        style={{ overflow: 'hidden' }}
+      >
+        <Animated.View 
+          style={[
+            styles.dashboardHeaderCard,
+            { 
+              transform: [{ translateY: topCardTransY }],
+              opacity: fadeAnim,
+              overflow: 'hidden',
+              marginTop: responsiveHeight(2)
+            }
+          ]}
+        >
+          <LinearGradient
+           colors={['#9C51B6', '#5946B2']}
+           start={{x: 0.59, y: 0.99}}
+           end={{x: 0.41, y: 0.01}}
+           locations={[0, 1]}
+   
+            style={{padding: 20}}
+          >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={styles.dashboardTitle}>{(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')}</Text>
+              </View>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarInitials}>
+                  {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S')
+                    .split(' ')
+                    .slice(0, 2)
+                    .map((word) => word.charAt(0).toUpperCase())
+                    .join('')}
+                </Text>
+              </View>
             </View>
-            <View style={styles.avatarCircle}>
-              <Text style={styles.avatarInitials}>
-                {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S')
-                  .split(' ')
-                  .slice(0, 2)
-                  .map((word) => word.charAt(0).toUpperCase())
-                  .join('')}
-              </Text>
+            <View style={styles.rangeButtonRow}>
+              {['Today', 'Week', 'Month'].map((range) => (
+                <TouchableOpacity
+                  key={range}
+                  style={[styles.rangeButton, selectedRange === range && styles.rangeButtonSelected]}
+                  onPress={() => handleRangeSelection(range)}
+                >
+                  <Text style={[styles.rangeButtonText, selectedRange === range && styles.rangeButtonTextSelected]}>{range}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
-          </View>
-          <View style={styles.rangeButtonRow}>
-            {['Today', 'Week', 'Month'].map((range) => (
-              <TouchableOpacity
-                key={range}
-                style={[styles.rangeButton, selectedRange === range && styles.rangeButtonSelected]}
-                onPress={() => handleRangeSelection(range)}
-              >
-                <Text style={[styles.rangeButtonText, selectedRange === range && styles.rangeButtonTextSelected]}>{range}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+          </LinearGradient>
+        </Animated.View>
 
-        {/* Cards Section - 2x2 grid */}
+        {/* Cards Section - 2x2 grid with parallel animation */}
         <View style={styles.cardsGrid}>
           <View style={styles.cardRow}>
-            <View style={styles.dashboardCard}>
-              <Image source={require('../assets/Icons/Expence.png')} style={styles.cardIcon} />
-              <Text style={styles.cardValue}>{cardData.expense || '0'}</Text>
-              <Text style={styles.cardLabel}>Expense</Text>
-            </View>
-            <View style={styles.dashboardCard}>
-              <Image source={require('../assets/Icons/Earnings.png')} style={styles.cardIcon} />
-              <Text style={styles.cardValue}>{cardData.earnings || '0'}</Text>
-              <Text style={styles.cardLabel}>Today's Earnings</Text>
-            </View>
+            <Animated.View style={{ transform: [{ translateX: card1TransX }] }}>
+              <View style={styles.dashboardCard}>
+                <Image source={require('../assets/Icons/Expence.png')} style={styles.cardIcon} />
+                <Text style={styles.cardValue}>{cardData.expense || '0'}</Text>
+                <Text style={styles.cardLabel}>Expense</Text>
+              </View>
+            </Animated.View>
+            <Animated.View style={{ transform: [{ translateX: card2TransX }] }}>
+              <View style={styles.dashboardCard}>
+                <Image source={require('../assets/Icons/Earnings.png')} style={styles.cardIcon} />
+                <Text style={styles.cardValue}>{cardData.earnings || '0'}</Text>
+                <Text style={styles.cardLabel}>Today's Earnings</Text>
+              </View>
+            </Animated.View>
           </View>
           <View style={styles.cardRow}>
-            <View style={styles.dashboardCard}>
-              <Image source={require('../assets/Images/Wallet.png')} style={styles.cardIcon} />
-              <Text style={styles.cardValue}>{cardData.serviceIncome || '0'}</Text>
-              <Text style={styles.cardLabel}>Service Income</Text>
-            </View>
-            <View style={styles.dashboardCard}>
-              <Image source={require('../assets/Icons/netprofit.png')} style={styles.cardIcon} />
-              <Text style={styles.cardValue}>{cardData.netProfit || '0'}</Text>
-              <Text style={styles.cardLabel}>Net Profit</Text>
-            </View>
+            <Animated.View style={{ transform: [{ translateX: card3TransX }] }}>
+              <View style={styles.dashboardCard}>
+                <Image source={require('../assets/Images/Wallet.png')} style={styles.cardIcon} />
+                <Text style={styles.cardValue}>{cardData.serviceIncome || '0'}</Text>
+                <Text style={styles.cardLabel}>Service Income</Text>
+              </View>
+            </Animated.View>
+            <Animated.View style={{ transform: [{ translateX: card4TransX }] }}>
+              <View style={styles.dashboardCard}>
+                <Image source={require('../assets/Icons/netprofit.png')} style={styles.cardIcon} />
+                <Text style={styles.cardValue}>{cardData.netProfit || '0'}</Text>
+                <Text style={styles.cardLabel}>Net Profit</Text>
+              </View>
+            </Animated.View>
           </View>
-        </View>
+</View>
 
         {/* Display Selected Services */}
-        {selectedMainServices.length > 0 && (
+        {/* {selectedMainServices.length > 0 && (
           <View style={styles.selectedServicesContainer}>
             <Text style={styles.selectedServicesTitle}>Selected Services</Text>
             <View style={styles.selectedServicesList}>
@@ -912,177 +981,80 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
               })}
             </View>
           </View>
-        )}
+        )} */}
 
-        <View style={styles.containBox}>
-          {/* <View style={{ marginTop: 20, alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={[styles.cards, { paddingVertical: responsiveHeight(1) }]}>
-                <Image
-                  source={require('../assets/Icons/Expence.png')}
-                  style={styles.GrowArrow}
-                />
-                <View>
-                  <Text
+       
+
+        {/* Performance Section with fixed animation */}
+        <Animated.View 
+          style={[
+            { 
+              transform: [{ translateX: performanceTransX }],
+              opacity: fadeAnim,
+              overflow: 'hidden'
+            }
+          ]}
+        >
+          <View style={styles.performanceCard}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={styles.performanceTitle}>Performance</Text>
+              <Text style={styles.performanceMenu}>...</Text>
+        </View>
+            <View style={styles.performanceRow}>
+              <Text style={styles.performanceLabelInactive}>Monthly Revenue</Text>
+              <Text style={styles.performanceValueBlue}>$32000/$40000</Text>
+            </View>
+            <View style={styles.performanceBarBackground}>
+              <View style={[styles.performanceBar, { width: '80%', backgroundColor: '#1abc9c' }]} />
+            </View>
+            <View style={styles.performanceRow}>
+              <Text style={styles.performanceLabel}>Active Clients</Text>
+              <Text style={styles.performanceValueBlue}>145/200</Text>
+            </View>
+            <View style={styles.performanceBarBackground}>
+              <View style={[styles.performanceBar, { width: '72%', backgroundColor: '#4F8CFF' }]} />
+            </View>
+            <View style={styles.performanceRow}>
+              <Text style={styles.performanceLabel}>Services Completed</Text>
+              <Text style={styles.performanceValueBlue}>280/300</Text>
+            </View>
+            <View style={styles.performanceBarBackground}>
+              <View style={[styles.performanceBar, { width: '93%', backgroundColor: '#7D6BFF' }]} />
+            </View>
+          </View>
+        </Animated.View>
+         {/* Recent Invoices Section with fixed animation */}
+         <Animated.View 
                     style={[
-                      styles.txtcards,
-                      { fontSize: responsiveFontSize(1.5) },
-                    ]}>
-                    Expense
-                  </Text>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 3,
-                      width: responsiveWidth(30),
-                    }}>
-                    <Text style={styles.rupeestyleBottom}>{'\u20B9'} </Text>
-                    <Text
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                      style={[styles.CardsAmount, { fontSize: getAdjustedFontSize(cardData.expense) }]}>
-                    
-                      {cardData.expense || '0'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <View style={[styles.cards, { paddingVertical: responsiveHeight(1) }]}>
-                <Image
-                  source={require('../assets/Icons/Earnings.png')}
-                  style={styles.GrowArrow}
-                />
-                <View>
-                  <View style={{ flexDirection: 'row' }}>
-                  <Text style={[styles.txtcards, { fontSize: responsiveFontSize(1.4) }]}>
-                {selectedRange === 'Today' && "Today's Earnings"}
-                 {selectedRange === '1 Week' && "Week Earnings"}
-                  {selectedRange === '1 Month' && "Month Earnings"}
-                  {selectedRange === 'Custom' && "Earnings"}
-                </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 3,
-                      width: responsiveWidth(30),
-                    }}>
-                    <Text style={styles.rupeestyleBottom}>{'\u20B9'} </Text>
-                    <Text
-                      style={[
-                        styles.CardsAmount,
-                        {
-                          fontSize: getAdjustedFontSize(cardData.earnings)
-                        },
-                      ]}>
-                      {cardData.earnings || '0'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-
-            <View style={{ flexDirection: 'row' }}>
-              <View style={[styles.cards, { paddingVertical: responsiveHeight(1) }]}>
-                <Image
-                  source={require('../assets/Images/Wallet.png')}
-                  style={[styles.GrowArrow]}
-                />
-                <View>
-                  <View style={{ flexDirection: 'row', gap: 20 }}>
-                    <Text
-                      style={[
-                        styles.txtcards,
-                        { fontSize: responsiveFontSize(1.5) },
-                      ]}>
-                      Service Income
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 3,
-                      width: responsiveWidth(30),
-                    }}>
-                    <Text style={styles.rupeestyleBottom}>{'\u20B9'} </Text>
-                    <Text
-                      style={[
-                        styles.CardsAmount,
-                        {
-                          fontSize: getAdjustedFontSize(cardData.serviceIncome),
-                        },
-                      ]}>
-                    
-                      {cardData.serviceIncome || '0'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <View style={[styles.cards, { paddingVertical: responsiveHeight(1) }]}>
-                <Image
-                  source={require('../assets/Icons/netprofit.png')}
-                  style={[styles.GrowArrow]}
-                />
-                <View>
-                  <View style={{ flexDirection: 'row', gap: 20 }}>
-                    <Text
-                      style={[
-                        styles.txtcards,
-                        { fontSize: responsiveFontSize(1.5) },
-                      ]}>
-                      Net Profit
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 3,
-                      width: responsiveWidth(30),
-                    }}>
-                    <Text style={styles.rupeestyleBottom}>{'\u20B9'} </Text>
-                    <Text
-                      style={[
-                        styles.CardsAmount,
-                        {
-                          fontSize: getAdjustedFontSize(
-                            cardData.netProfit
-                          ),
-                        },
-                      ]}>
-                    
-                      {cardData.netProfit || '0'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View> */}
-
-          <View style={styles.containerrr}>
+            { 
+              transform: [{ translateX: invoiceTransX }],
+              opacity: fadeAnim,
+              width: '100%',
+              overflow: 'hidden'
+            }
+          ]}
+        >
+          <View style={styles.recentInvoicesCard}>
             <View style={styles.headerRowww}>
-              <Text style={styles.headerTexttt}>Recent Invoices</Text>
+              <Text style={styles.performanceTitle}>Recent Invoices</Text>
               <TouchableOpacity onPress={() => navigation.navigate('ViewAllInvoices')}>
                 <Text style={styles.viewAllText}>View All</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView 
+                      </TouchableOpacity>
+                    </View>
+            <ScrollView
               style={styles.invoiceScrollView}
-              showsVerticalScrollIndicator={true}
+              showsVerticalScrollIndicator={false}
               nestedScrollEnabled={true}
             >
-              {isLoading ? (
-                <View style={styles.emptyStateee}>
-                  <ActivityIndicator size="large" color="#6643b5" />
-                </View>
-              ) : filteredInvoiceData && filteredInvoiceData.length > 0 ? (
+    {isLoading ? (
+    <View style={styles.emptyStateee}>
+      <ActivityIndicator size="large" color="#6643b5" />
+    </View>
+    ) : filteredInvoiceData && filteredInvoiceData.length > 0 ? (
                 <View style={styles.invoiceListContainer}>
-                  {filteredInvoiceData.map((invoice: any, index: number) => (
-                    <TouchableOpacity 
-                      key={invoice.invoiceId || index} 
+      {filteredInvoiceData.map((invoice: any, index: number) => (
+        <TouchableOpacity 
+          key={invoice.invoiceId || index} 
                       style={styles.invoiceRow}
                       onPress={() => handleNavigateForInVoiceDetials(invoice.invoiceId)}
                     >
@@ -1092,105 +1064,76 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                         </Text>
                         <Text style={styles.invoiceDate}>
                           {formatInvoiceDate(invoice.dateCreated)}
-                        </Text>
-                      </View>
+              </Text>
+            </View>
                       <View style={styles.invoiceAmountSection}>
                         <Text style={styles.invoiceAmount}>
                           ₹{invoice.totalInvoiceAmount || '0'}
-                        </Text>
+              </Text>
                         <View style={[
                           styles.statusBadge,
                           invoice.status === 'paid' ? styles.statusPaid :
-                          invoice.status === 'pending' ? styles.statusPending :
-                          styles.statusOverdue
+                            invoice.status === 'pending' ? styles.statusPending :
+                              styles.statusOverdue
                         ]}>
                           <Text style={[
                             styles.statusText,
                             invoice.status === 'paid' ? styles.statusTextPaid :
-                            invoice.status === 'pending' ? styles.statusTextPending :
-                            styles.statusTextOverdue
+                              invoice.status === 'pending' ? styles.statusTextPending :
+                                styles.statusTextOverdue
                           ]}>
                             {invoice.status || 'pending'}
                           </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              ) : (
-                <View style={styles.emptyStateee}>
-                  <Text style={styles.emptyTitleee}>No invoices added yet</Text>
-                  <Text style={styles.emptyDescriptionnn}>
-                    Looks like you haven't added any invoice yet.
-                    {'\n'}Add invoice to view the list here!
-                  </Text>
-                </View>
-              )}
-            </ScrollView>
-          </View>
-        </View>
-
-        {/* Performance Section */}
-        <View style={styles.performanceCard}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={styles.performanceTitle}>Performance</Text>
-            <Text style={styles.performanceMenu}>...</Text>
-          </View>
-          <View style={styles.performanceRow}>
-            <Text style={styles.performanceLabelInactive}>Monthly Revenue</Text>
-            <Text style={styles.performanceValueBlue}>$32000/$40000</Text>
-          </View>
-          <View style={styles.performanceBarBackground}>
-            <View style={[styles.performanceBar, { width: '80%', backgroundColor: '#1abc9c' }]} />
-          </View>
-          <View style={styles.performanceRow}>
-            <Text style={styles.performanceLabel}>Active Clients</Text>
-            <Text style={styles.performanceValueBlue}>145/200</Text>
-          </View>
-          <View style={styles.performanceBarBackground}>
-            <View style={[styles.performanceBar, { width: '72%', backgroundColor: '#4F8CFF' }]} />
-          </View>
-          <View style={styles.performanceRow}>
-            <Text style={styles.performanceLabel}>Services Completed</Text>
-            <Text style={styles.performanceValueBlue}>280/300</Text>
-          </View>
-          <View style={styles.performanceBarBackground}>
-            <View style={[styles.performanceBar, { width: '93%', backgroundColor: '#7D6BFF' }]} />
-          </View>
-        </View>
-      </ScrollView>
-      {/* Modals remain outside the ScrollView */}
-      <Modal
-        isVisible={isExitModalVisible}
-        onBackdropPress={() => setIsExitModalVisible(false)}
-        backdropOpacity={0.5}
-        animationIn="fadeIn"
-        animationOut="fadeOut"
-        useNativeDriver={true}  // Add this line
-        hideModalContentWhileAnimating={true}  // Add this line
-        animationInTiming={300}  // Add this line
-        animationOutTiming={300}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
-            <Text style={styles.modalText}>
-              Are you sure you want to exit ScissorTrack?
-            </Text>
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setIsExitModalVisible(false)}>
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.deleteButton]}
-                onPress={handleExitApp}>
-                <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
-              </TouchableOpacity>
             </View>
           </View>
-        </View>
-      </Modal>
+        </TouchableOpacity>
+      ))}
     </View>
+  ) : (
+    <View style={styles.emptyStateee}>
+      <Text style={styles.emptyTitleee}>No invoices added yet</Text>
+      <Text style={styles.emptyDescriptionnn}>
+        Looks like you haven't added any invoice yet.
+        {'\n'}Add invoice to view the list here!
+      </Text>
+    </View>
+  )}
+</ScrollView>
+          </View>
+        </Animated.View>
+      </ScrollView>
+
+        <Modal
+          isVisible={isExitModalVisible}
+          onBackdropPress={() => setIsExitModalVisible(false)}
+          backdropOpacity={0.5}
+          animationIn="fadeIn"
+          animationOut="fadeOut"
+        useNativeDriver={true}  // Add this line
+          hideModalContentWhileAnimating={true}  // Add this line
+          animationInTiming={300}  // Add this line
+          animationOutTiming={300}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContainer}>
+              <Text style={styles.modalText}>
+                Are you sure you want to exit ScissorTrack?
+              </Text>
+              <View style={styles.modalButtons}>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.cancelButton]}
+                  onPress={() => setIsExitModalVisible(false)}>
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.deleteButton]}
+                  onPress={handleExitApp}>
+                  <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </View>
   );
 };
 
@@ -1200,6 +1143,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#ffff',
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
@@ -1245,8 +1189,9 @@ const styles = StyleSheet.create({
   containBox: {
     backgroundColor: 'white',
     marginBottom: responsiveHeight(0.1),
-    marginTop: responsiveHeight(-3),
+    marginTop: responsiveHeight(0.1),
     flex: 1,
+    overflow: 'hidden',
   },
   card: {
     backgroundColor: '#6C33A3',
@@ -1608,7 +1553,6 @@ const styles = StyleSheet.create({
     borderColor: '#E0E0E0',
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
-    marginTop: responsiveHeight(4),
   },
   headerRowww: {
     flexDirection: 'row',
@@ -1649,9 +1593,6 @@ const styles = StyleSheet.create({
     paddingVertical: responsiveHeight(1),
     paddingHorizontal: responsiveWidth(2),
     marginLeft: responsiveWidth(2),
-
-
-
   },
   nameCell: {
 
@@ -1782,16 +1723,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#8D4BCD',
   },
   dashboardHeaderCard: {
-    backgroundColor: '#6C33A3',
     borderRadius: 20,
     margin: 16,
-    padding: 20,
-    marginTop: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
+    overflow: 'hidden'
+  },
+  gradientContainer: {
+    padding: 20,
+    width: '100%',
+    height: '100%',
   },
   dashboardTitle: {
     color: '#fff',
@@ -1841,32 +1785,33 @@ const styles = StyleSheet.create({
     color: '#6C33A3',
   },
   cardsGrid: {
-    marginTop: 24,
-    marginHorizontal: 16,
-    height: responsiveHeight(40),
+   
+    marginHorizontal: responsiveWidth(14),
   },
   cardRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 18,
+
+    
   },
   dashboardCard: {
+    width: responsiveWidth(30),
+    aspectRatio: 1,
     backgroundColor: '#fff',
-    borderRadius: 16,
-    flex: 1,
+    borderRadius: 18,
     alignItems: 'center',
-    paddingVertical: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(4),
+    justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,
+    marginBottom: responsiveHeight(2),
   },
   cardIcon: {
-    width: 32,
-    height: 32,
-    marginBottom: 10,
+    width: responsiveWidth(8),
+    height: responsiveHeight(6),
+
   },
   cardValue: {
     fontSize: 28,
@@ -1874,7 +1819,7 @@ const styles = StyleSheet.create({
     color: '#2D2D2D',
   },
   cardLabel: {
-    fontSize: 15,
+    fontSize: responsiveFontSize(1.3),
     color: '#888',
     marginTop: 4,
     fontWeight: '500',
@@ -1883,14 +1828,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 18,
     marginHorizontal: 16,
-    marginTop: responsiveHeight(4),
-    marginBottom: 24,
+    marginTop: responsiveHeight(1),
     padding: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,
+    marginBottom: responsiveHeight(2),
+  
   },
   performanceTitle: {
     fontSize: 18,
@@ -1995,6 +1941,7 @@ const styles = StyleSheet.create({
   },
   invoiceScrollView: {
     flex: 1,
+    overflow: 'hidden',
   },
   invoiceListContainer: {
     paddingBottom: 8,
@@ -2002,6 +1949,57 @@ const styles = StyleSheet.create({
   viewAllText: {
     color: '#6643b5',
     fontSize: 14,
+    fontWeight: '600',
+  },
+  recentInvoicesCard: {
+    backgroundColor: '#fff',
+    borderRadius: 18,
+    marginHorizontal: 16,
+    marginBottom: responsiveHeight(5),
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+    overflow: 'hidden',
+  },
+  headerRowww: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  invoiceScrollView: {
+    maxHeight: responsiveHeight(33),
+  },
+  invoiceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  invoiceName: {
+    fontSize: 16,
     fontWeight: '500',
+    color: '#222',
+    marginBottom: 4,
+  },
+  invoiceDate: {
+    fontSize: 14,
+    color: '#666',
+  },
+  invoiceAmount: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#222',
+    marginBottom: 4,
+  },
+  viewAllText: {
+    color: '#6643b5',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
