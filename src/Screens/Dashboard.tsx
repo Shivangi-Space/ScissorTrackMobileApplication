@@ -40,6 +40,8 @@ import {
   getTotalExpense,
 } from '../Store/Api';
 import LinearGradient from 'react-native-linear-gradient';
+import { DrawerActions } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -897,10 +899,15 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
            start={{x: 0.59, y: 0.99}}
            end={{x: 0.41, y: 0.01}}
            locations={[0, 1]}
-   
             style={{padding: 20}}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <TouchableOpacity 
+                onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
+                style={styles.menuButton}
+              >
+                <Icon name="menu" size={28} color="#fff" />
+              </TouchableOpacity>
               <View>
                 <Text style={styles.dashboardTitle}>{(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')}</Text>
               </View>
@@ -909,7 +916,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                   {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S')
                     .split(' ')
                     .slice(0, 2)
-                    .map((word) => word.charAt(0).toUpperCase())
+                    .map((word: string) => word.charAt(0).toUpperCase())
                     .join('')}
                 </Text>
               </View>
@@ -2001,5 +2008,9 @@ const styles = StyleSheet.create({
     color: '#6643b5',
     fontSize: 14,
     fontWeight: '600',
+  },
+  menuButton: {
+    padding: 8,
+    borderRadius: 8,
   },
 });

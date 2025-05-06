@@ -2323,191 +2323,146 @@ const Employee = ({ }: EmployeeProps) => {
       <View style={styles.container}>
         {isEmployeeFormVisible && (
           <>
-            <View style={{ top: responsiveHeight(1), flex: 1 }}>
-              {/* {active.length > 0 && ( */}
+            <View style={{ flex: 1 }}>
               <>
-                <View
-                  style={{
-                    marginTop: responsiveHeight(2.3),
-                    marginBottom: responsiveHeight(2),
-                  }}>
-                  <Text style={styles.dsHeader}>Employees</Text>
-                  <View style={[styles.searchContainer, searchFocused && {
-    borderColor: '#273186',
-    borderWidth: 1,
-    shadowOpacity: 0.2,
-}]}>
-                      <Image
-        source={require('../../assets/Icons/search.png')} 
-        style={{
-            width: responsiveWidth(5),
-            height: responsiveWidth(5),
-            tintColor: '#7A92A5',
-            marginHorizontal: responsiveWidth(2),
-            resizeMode: 'contain',
-            opacity: 0.7
-        }} 
-    />
-    <TextInput
-        style={styles.searchInput}
-        placeholder="Search employees..."
-        value={searchText}
-        onChangeText={handleSearch}
-        placeholderTextColor="#7A92A5"
-    />
+                <View>
+                  <Text style={styles.title}>Employees</Text>
+                  <View style={styles.searchContainer}>
+                    <Image
+                      source={require('../../assets/Icons/search.png')}
+                      style={{
+                        width: 20,
+                        height: 20,
+                        tintColor: '#7A92A5',
+                        marginRight: 10,
+                        resizeMode: 'contain',
+                        opacity: 0.7
+                      }}
+                    />
+                    <TextInput
+                      style={styles.searchInput}
+                      placeholder="Search employees..."
+                      value={searchText}
+                      onChangeText={handleSearch}
+                      placeholderTextColor="#7A92A5"
+                    />
                   </View>
                 </View>
 
-                {/* Remove old search bar code */}
-                {/* <View style={styles.FirstFlex}>
-                  <View style={styles.searchInput}>
-                    <Image
-                      source={require('../../assets/Icons/search-icon.png')}
-                      style={styles.searchImg}
-                    />
-                    <TextInput
-                      style={styles.textInput}
-                      placeholder="Search by name or job role"
-                      placeholderTextColor={'grey'}
-                      onChangeText={handleSearch}
-                      value={searchText}
-                    />
-                  </View>
-                </View> */}
-
-
                 {/* Employees list */}
                 {isEmployeeFormVisible && (
-                  <View style={{ flex: 1, marginBottom: responsiveHeight(-15), marginHorizontal: responsiveWidth(1) }}>
-                    {/* <ScrollView> */}
-                    {/* Show loading state when isLoading is true */}
+                  <View style={{ flex: 1, marginBottom: responsiveHeight(15) }}>
                     {isLoading ? (
-                      <View
-                        style={{
-                          marginBottom: 60,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: responsiveHeight(70),
-                        }}>
+                      <View style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
                         <ActivityIndicator size="large" color="#8A2BE2" />
-                        <Text
-                          style={{
-                            color: '#8A2BE2',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            marginTop: 5,
-                          }}>
+                        <Text style={{
+                          color: '#8A2BE2',
+                          fontSize: responsiveFontSize(1.8),
+                          fontWeight: '500',
+                          marginTop: 5,
+                        }}>
                           Loading employees...
                         </Text>
                       </View>
                     ) : filteredEmployees.length === 0 ? (
-                      // Show empty state if no employees
                       <View style={{
-                        marginBottom: 60,
+                        flex: 1,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        height: responsiveHeight(70),
                       }}>
-                        <View style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: responsiveHeight(60),
-                        }}>
-                          {searchText ? (
+                        {searchText ? (
+                          <Text style={{
+                            color: '#000',
+                            fontSize: 15,
+                            fontWeight: '500',
+                          }}>
+                            No employee found
+                          </Text>
+                        ) : (
+                          <>
+                            <Image
+                              source={require('../../assets/Images/MaskGroup.png')}
+                              style={{
+                                height: responsiveHeight(20),
+                                width: responsiveWidth(43),
+                                marginBottom: responsiveHeight(2),
+                              }}
+                            />
                             <Text style={{
                               color: '#000',
                               fontSize: 15,
                               fontWeight: '500',
-                              marginTop: 5,
+                              marginBottom: responsiveHeight(1),
                             }}>
-                              No employee found
+                              No Employee added yet
                             </Text>
-                          ) : (
-                            <>
-                              <Image
-                                source={require('../../assets/Images/MaskGroup.png')}
-                                style={{
-                                  height: responsiveHeight(20),
-                                  width: responsiveWidth(43),
-                                }}
-                              />
-                              <Text style={{
-                                color: '#000',
-                                fontSize: 15,
-                                fontWeight: '500',
-                                marginTop: 5,
-                              }}>
-                                No Employee added yet
-                              </Text>
-                              <Text style={{
-                                color: 'grey',
-                                top: 4,
-                                textAlign: 'center',
-                              }}>
-                                Looks like you haven't added any employees yet.
-                                {'\n'} Tap '+' to create employee!'{' '}
-                              </Text>
-                            </>
-                          )}
-                        </View>
+                            <Text style={{
+                              color: 'grey',
+                              textAlign: 'center',
+                            }}>
+                              Looks like you haven't added any employees yet.
+                              {'\n'} Tap '+' to create employee!
+                            </Text>
+                          </>
+                        )}
                       </View>
                     ) : (
-                      // Show employee list if available
                       <ScrollView
-                      showsVerticalScrollIndicator={false}
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{
+                          paddingBottom: responsiveHeight(15),
+                        }}
                       >
-                        <View style={{ marginBottom: 170 }}>
-
-                          {filteredEmployees.map((value: any, index: any) => (
-                            <TouchableOpacity
-                              key={value.employeeId || index}
-                              onPress={() => navigation.navigate('SingleEmployee', {
-                                  employeeId: value.employeeId,
-                              })}
-                              style={styles.employeeCard}
-                              activeOpacity={0.7} // This creates a subtle press effect
-                              android_ripple={{
-                                color: '#f4f4f4',
-                                borderless: true,
-                                radius: 300,
-                              }}>
-                              <View style={styles.employeeCardHeader}>
-                                <View style={styles.avatarCircle}>
-                                  <Text style={styles.avatarInitials}>
-                                    {value?.employeeName?.split(' ').map((n: string) => n[0]).join('').toUpperCase()}
-                                    </Text>
+                        {filteredEmployees.map((value: any, index: any) => (
+                          <TouchableOpacity
+                            key={value.employeeId || index}
+                            onPress={() => navigation.navigate('SingleEmployee', {
+                              employeeId: value.employeeId,
+                            })}
+                            style={styles.employeeCard}
+                          >
+                            <View style={styles.employeeCardHeader}>
+                              <View style={styles.avatarCircle}>
+                                <Text style={styles.avatarInitials}>
+                                  {value.employeeName ? value.employeeName.charAt(0).toUpperCase() : 'E'}
+                                </Text>
+                              </View>
+                              <View>
+                                <Text style={styles.employeeCardName}>{value.employeeName}</Text>
+                                <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
+                              </View>
+                            </View>
+                            <View style={styles.employeeCardCommissionRow}>
+                              <Text style={styles.employeeCardCommission}>% {value.employeeSalaryDetails?.commissionPercentage || '40'} Commission</Text>
+                            </View>
+                            <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
+                            <View style={styles.employeeCardSpecializationsRow}>
+                              {(value.employeeSkills && value.employeeSkills.length > 0) ? (
+                                value.employeeSkills.map((skill: any, idx: number) => (
+                                  <View key={idx} style={styles.employeeCardPill}>
+                                    <Text style={styles.employeeCardPillText}>{skill.skillName}</Text>
                                   </View>
-                                <View style={{ flex: 1, marginLeft: 10 }}>
-                                  <Text style={styles.employeeCardName}>{value?.employeeName}</Text>
-                                  <Text style={styles.employeeCardRole}>{value?.employeeJobRole || 'Role'}</Text>
-                                </View>
-                                </View>
-                              <View style={styles.employeeCardCommissionRow}>
-                                <MaterialIcons name="percent" size={16} color="#B0AFC2" style={{ marginRight: 4 }} />
-                                <Text style={styles.employeeCardCommission}>{value?.commission || '40%'} Commission</Text>
-                              </View>
-                              <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
-                              <View style={styles.employeeCardSpecializationsRow}>
-                                {(value?.specializations || ['Haircut', 'Color', 'Extensions']).map((spec: string, i: number) => (
-                                  <View key={spec + i} style={styles.employeeCardPill}>
-                                    <Text style={styles.employeeCardPillText}>{spec}</Text>
-                                  </View>
-                                ))}
-                              </View>
-                              <View style={styles.employeeCardContactRow}>
-                                <MaterialIcons name="email" size={14} color="#B0AFC2" style={{ marginRight: 4 }} />
-                                <Text style={styles.employeeCardContactText}>{value?.employeeEmail || 'email@salon.com'}</Text>
-                              </View>
-                              <View style={styles.employeeCardContactRow}>
-                                <MaterialIcons name="phone" size={14} color="#B0AFC2" style={{ marginRight: 4 }} />
-                                <Text style={styles.employeeCardContactText}>{value?.employeeMobileNumber || '(555) 111-2233'}</Text>
-                              </View>
-                            </TouchableOpacity>
-                          ))}
-                        </View>
+                                ))
+                              ) : (
+                                <Text style={{ color: '#B0AFC2', fontSize: 13 }}>No specializations</Text>
+                              )}
+                            </View>
+                            <View style={styles.employeeCardContactRow}>
+                              <MaterialIcons name="email" size={16} color="#888" style={{marginRight: 4}} />
+                              <Text style={styles.employeeCardContactText}>{value.employeeEmail}</Text>
+                            </View>
+                            <View style={styles.employeeCardContactRow}>
+                              <MaterialIcons name="phone" size={16} color="#888" style={{marginRight: 4}} />
+                              <Text style={styles.employeeCardContactText}>{value.employeeMobileNumber}</Text>
+                            </View>
+                          </TouchableOpacity>
+                        ))}
                       </ScrollView>
                     )}
-                    {/* </ScrollView> */}
 
                     <TouchableOpacity onPress={toogle} style={styles.AddButton}>
                       <LinearGradient
@@ -2515,41 +2470,14 @@ const Employee = ({ }: EmployeeProps) => {
                         start={{x: 0.65, y: 0.95}}
                         end={{x: 0.41, y: 0.01}}
                         locations={[0, 1]}
-                        style={styles.AddButtonCircular}>
+                        style={styles.AddButtonCircular}
+                      >
                         <Text style={styles.AddText}>+</Text>
                       </LinearGradient>
                     </TouchableOpacity>
                   </View>
                 )}
               </>
-
-              {!isLoading && filteredEmployees.length === 0 && (
-                <View
-                  style={{
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    top: responsiveHeight(20),
-                  }}>
-                  {/* <Image
-                    source={require('../../assets/Images/Datanotfound.png')}
-                    style={{
-                      height: responsiveHeight(11),
-                      width: responsiveWidth(20),
-                    }}
-                  /> */}
-
-                  {/* <TouchableOpacity onPress={toogle}>
-                    <View style={styles.AddButton}>
-                      <Text style={styles.AddText}>Add Employee</Text>
-                    </View>
-                  </TouchableOpacity> */}
-                  {/* <TouchableOpacity onPress={toogle} style={styles.AddButton}>
-                          <View style={styles.AddButtonCircular}>
-                            <Text style={styles.AddText}>+</Text>
-                          </View>
-                        </TouchableOpacity> */}
-                </View>
-              )}
             </View>
           </>
         )}
@@ -3274,29 +3202,19 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    width: responsiveWidth(100),
     backgroundColor: '#FFFFFF',
-    paddingBottom: responsiveHeight(10),
+    paddingTop: 0,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 50,
-    // justifyContent: 'space-between', // Space out the button and text
-    width: '100%', // Ensure the header takes up full width
-  },
-  backButton: {
-    marginLeft: -30,
-    marginRight: 10,
+    marginTop: 0,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    paddingHorizontal: 80,
-    color: '#8A2BE2',
-    flexShrink: 1, // Prevent text from wrapping to multiple lines
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '700',
+    color: '#1A1A1A',
+    marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(4),
   },
-
   headText: {
     fontSize: responsiveFontSize(2.2),
     fontWeight: '900',
@@ -3761,10 +3679,11 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(20),
-    right: responsiveWidth(8),
+    bottom: 30, // Adjust as needed for your tab bar height
+    right: 20, // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 10,
   },
 
   AddButtonCircular: {
@@ -4474,16 +4393,16 @@ const styles = StyleSheet.create({
   },
   employeeCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12, // same as serviceCard
-    padding: responsiveWidth(4), // same as serviceCard
-    marginBottom: responsiveHeight(2), // same as serviceCard
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(7.7), // same as serviceCard
-    marginTop: responsiveHeight(0.5), // same as serviceCard
+    marginHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(0.5),
   },
   employeeCardHeader: {
     flexDirection: 'row',
@@ -4593,14 +4512,14 @@ const styles = StyleSheet.create({
     height: responsiveHeight(5.5),
   },
   searchContainer: {
-    height: responsiveHeight(5.5),
+    height: 44,
     backgroundColor: '#F5F5F8',
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginHorizontal: responsiveWidth(5),
-    marginBottom: responsiveHeight(1),
+    paddingHorizontal: 16,
+    marginHorizontal: 8,
+    marginBottom: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -4609,7 +4528,7 @@ const styles = StyleSheet.create({
 },
 searchInput: {
     flex: 1,
-    fontSize: responsiveFontSize(1.7),
+    fontSize: 16,
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
@@ -4617,7 +4536,7 @@ searchInput: {
     paddingBottom: 0,
     marginTop: 0,
     marginBottom: 0,
-    height: responsiveHeight(5.5),
+    height: 44,
   },
 });
 function setServiceModal(arg0: boolean) {

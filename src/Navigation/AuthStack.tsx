@@ -60,6 +60,7 @@ import SalonProfile from '../Screens/SalonProfile/SalonProfile';
 import PrivacyPolicyScreen from '../Screens/PrivacyPolicy/PrivacyPolicy';
 import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
+import DrawerNavigation from './DrawerNavigation';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -297,7 +298,7 @@ const AuthStack = () => {
             />
             <Stack.Screen
               name="Dashboard"
-              component={TabNavigation}
+              component={DrawerNavigation}
               options={{headerShown: false}}
             />
 
