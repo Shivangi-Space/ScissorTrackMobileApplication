@@ -922,7 +922,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
               </View>
             </View>
             <View style={styles.rangeButtonRow}>
-              {['Today', 'Week', 'Month'].map((range) => (
+              {['Today', 'Week', 'Month', 'Custom'].map((range) => (
                 <TouchableOpacity
                   key={range}
                   style={[styles.rangeButton, selectedRange === range && styles.rangeButtonSelected]}
@@ -1746,39 +1746,42 @@ const styles = StyleSheet.create({
   },
   dashboardTitle: {
     color: '#fff',
-    fontSize: 28,
+    fontSize: responsiveFontSize(2.5),
     fontWeight: 'bold',
+    width: responsiveWidth(60),
+    marginLeft: responsiveWidth(2),
+  
   },
   dashboardSubtitle: {
     color: '#e0e0ff',
-    fontSize: 16,
+    fontSize: responsiveFontSize(1.8),
     marginTop: 4,
   },
   avatarCircle: {
     backgroundColor: '#A89BFF',
-    width: 48,
-    height: 48,
+    width: responsiveWidth(11),
+    height: responsiveWidth(11),
     borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarInitials: {
     color: '#fff',
-    fontSize: 20,
+    fontSize: responsiveFontSize(1.8),
     fontWeight: 'bold',
   },
   rangeButtonRow: {
     flexDirection: 'row',
     marginTop: 20,
     justifyContent: 'flex-start',
-    gap: 12,
+    gap: responsiveWidth(1),
   },
   rangeButton: {
     backgroundColor: '#8F85FF22',
     borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 20,
-    marginRight: 10,
+    
   },
   rangeButtonSelected: {
     backgroundColor: '#fff',
@@ -1786,14 +1789,13 @@ const styles = StyleSheet.create({
   rangeButtonText: {
     color: '#fff',
     fontWeight: '600',
-    fontSize: 16,
+    fontSize: responsiveFontSize(1.5),
   },
   rangeButtonTextSelected: {
     color: '#6C33A3',
   },
   cardsGrid: {
-   
-    marginHorizontal: responsiveWidth(14),
+    marginHorizontal: responsiveWidth(7),
   },
   cardRow: {
     flexDirection: 'row',
@@ -1802,8 +1804,8 @@ const styles = StyleSheet.create({
     
   },
   dashboardCard: {
-    width: responsiveWidth(30),
-    aspectRatio: 1,
+    width: responsiveWidth(38),
+    aspectRatio: 1.6,
     backgroundColor: '#fff',
     borderRadius: 18,
     alignItems: 'center',
@@ -1813,15 +1815,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(1.2),
+    paddingVertical: responsiveHeight(2),
   },
   cardIcon: {
     width: responsiveWidth(8),
-    height: responsiveHeight(6),
+    height: responsiveHeight(4),
 
   },
   cardValue: {
-    fontSize: 28,
+    fontSize: responsiveFontSize(2.5),
     fontWeight: 'bold',
     color: '#2D2D2D',
   },
@@ -1863,29 +1866,29 @@ const styles = StyleSheet.create({
   },
   performanceLabelInactive: {
     color: '#bbb',
-    fontSize: 15,
+    fontSize: responsiveFontSize(1.5),
     fontWeight: '600',
   },
   performanceLabel: {
     color: '#4F8CFF',
-    fontSize: 15,
+    fontSize: responsiveFontSize(1.5),
     fontWeight: '600',
   },
   performanceValueBlue: {
     color: '#7D6BFF',
     fontWeight: 'bold',
-    fontSize: 15,
+    fontSize: responsiveFontSize(1.5),
   },
   performanceBarBackground: {
-    height: 8,
+    height: responsiveHeight(0.8),
     backgroundColor: '#F0F0F0',
     borderRadius: 8,
-    marginTop: 6,
-    marginBottom: 2,
+    marginTop: responsiveHeight(1.5),
+    marginBottom: responsiveHeight(0.5),
     overflow: 'hidden',
   },
   performanceBar: {
-    height: 8,
+    height: responsiveHeight(1),
     borderRadius: 8,
   },
   invoiceRow: {

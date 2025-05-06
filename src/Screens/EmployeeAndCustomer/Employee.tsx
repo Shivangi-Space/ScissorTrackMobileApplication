@@ -3204,6 +3204,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     paddingTop: 0,
+    marginTop: responsiveHeight(3.4),
   },
   header: {
     marginTop: 0,
@@ -3213,7 +3214,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1A1A1A',
     marginBottom: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(8),
+
   },
   headText: {
     fontSize: responsiveFontSize(2.2),
@@ -3679,8 +3681,8 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: 30, // Adjust as needed for your tab bar height
-    right: 20, // Adjust as needed for your screen
+    bottom: responsiveHeight(0), // Adjust as needed for your tab bar height
+    right: responsiveWidth(10), // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -4401,7 +4403,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(8),
     marginTop: responsiveHeight(0.5),
   },
   employeeCardHeader: {
@@ -4512,19 +4514,20 @@ const styles = StyleSheet.create({
     height: responsiveHeight(5.5),
   },
   searchContainer: {
-    height: 44,
+    height: responsiveHeight(5.5),
     backgroundColor: '#F5F5F8',
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    marginHorizontal: 8,
-    marginBottom: 8,
+    paddingHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(8),
+    marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
+  
 },
 searchInput: {
     flex: 1,

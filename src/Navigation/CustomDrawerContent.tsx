@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
+  Platform,
 } from 'react-native';
 import {
   DrawerContentScrollView,
@@ -17,9 +18,19 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import { useNavigation } from '@react-navigation/native';
 import { AuthContext } from '../Screens/Context/authContext';
 
+const APP_VERSION = '1.0.0';
+
 const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   const navigation = useNavigation();
   const [org, setOrg]: any = React.useContext(AuthContext);
+  const logoSource = org?.Logo ? { uri: org.Logo } : null;
+
+  // Helper to check if route is focused/selected
+  const isRouteActive = (routeName: string) => {
+    const state = props.state;
+    const focusedRoute = state.routeNames[state.index];
+    return focusedRoute === routeName;
+  };
 
   const handleLogout = () => {
     // Add your logout logic here
@@ -27,107 +38,135 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   };
 
   return (
-    <DrawerContentScrollView {...props}>
-      <View style={styles.drawerHeader}>
-        <View style={styles.profileSection}>
-          <View style={styles.avatarContainer}>
-            <Text style={styles.avatarText}>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+      <View style={styles.drawerHeaderNew}>
+        {logoSource ? (
+          <Image source={logoSource} style={styles.logoCircle} resizeMode="cover" />
+        ) : (
+          <View style={styles.logoCircleFallback}>
+            <Text style={styles.logoInitials}>
               {org?.salonName?.split(' ').map((word: string) => word.charAt(0).toUpperCase()).join('') || 'ST'}
             </Text>
           </View>
-          <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>{org?.salonName || 'ScissorTrack'}</Text>
-            <Text style={styles.profileEmail}>{org?.salonEmail || 'admin@scissortrack.com'}</Text>
-          </View>
-        </View>
+        )}
+        <Text style={styles.salonName}>{org?.salonName || 'Kaya Salon'}</Text>
+        <Text style={styles.statusText}>Loading...</Text>
       </View>
-
-      <View style={styles.drawerSection}>
-        <DrawerItemList {...props} />
+      <View style={styles.divider} />
+      <View style={styles.menuSection}>
+        {props.state.routes.map((route, idx) => {
+          const label = props.descriptors[route.key].options.drawerLabel || route.name;
+          const icon = props.descriptors[route.key].options.drawerIcon;
+          const isActive = isRouteActive(route.name);
+          return (
+            <TouchableOpacity
+              key={route.key}
+              style={[styles.menuItem, isActive && styles.menuItemActive]}
+              onPress={() => props.navigation.navigate(route.name)}
+              activeOpacity={0.7}
+            >
+              {icon ? icon({ focused: isActive, color: isActive ? '#7B61FF' : '#888', size: 20 }) : null}
+              <Text style={[styles.menuText, isActive && styles.menuTextActive]}>{label}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
-
-      <View style={styles.bottomSection}>
-        <TouchableOpacity 
-          style={styles.drawerItem}
-          onPress={() => navigation.navigate('SalonProfile')}
-        >
-          <Icon name="settings" size={24} color="#666" />
-          <Text style={styles.drawerItemText}>Settings</Text>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.drawerItem}
-          onPress={() => navigation.navigate('Support')}
-        >
-          <Icon name="help" size={24} color="#666" />
-          <Text style={styles.drawerItemText}>Help & Support</Text>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.drawerItem}
-          onPress={handleLogout}
-        >
-          <Icon name="logout" size={24} color="#666" />
-          <Text style={styles.drawerItemText}>Logout</Text>
-        </TouchableOpacity>
+      <View style={styles.divider} />
+      <View style={styles.bottomSectionNew}>
+        <Text style={styles.versionText}>Version {APP_VERSION}</Text>
       </View>
-    </DrawerContentScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  drawerHeader: {
-    padding: 20,
-    backgroundColor: '#9C51B6',
-  },
-  profileSection: {
-    flexDirection: 'row',
+  drawerHeaderNew: {
     alignItems: 'center',
-  },
-  avatarContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    paddingTop: Platform.OS === 'ios' ? responsiveHeight(6) : responsiveHeight(4),
+    paddingBottom: responsiveHeight(2),
     backgroundColor: '#fff',
-    justifyContent: 'center',
+  },
+  logoCircle: {
+    width: responsiveWidth(22),
+    height: responsiveWidth(22),
+    borderRadius: responsiveWidth(11),
+    backgroundColor: '#fff',
+    marginBottom: responsiveHeight(1),
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  logoCircleFallback: {
+    width: responsiveWidth(22),
+    height: responsiveWidth(22),
+    borderRadius: responsiveWidth(11),
+    backgroundColor: '#E0E0E0',
     alignItems: 'center',
-    marginRight: 15,
+    justifyContent: 'center',
+    marginBottom: responsiveHeight(1),
   },
-  avatarText: {
-    fontSize: 20,
+  logoInitials: {
+    fontSize: responsiveFontSize(3.5),
     fontWeight: 'bold',
-    color: '#9C51B6',
+    color: '#7B61FF',
   },
-  profileInfo: {
+  salonName: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '700',
+    color: '#222',
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(0.5),
+    textAlign: 'center',
+  },
+  statusText: {
+    fontSize: responsiveFontSize(1.5),
+    color: '#888',
+    marginBottom: responsiveHeight(1),
+    textAlign: 'center',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#E0E0E0',
+    marginHorizontal: responsiveWidth(6),
+    marginVertical: responsiveHeight(1),
+  },
+  menuSection: {
+    marginTop: responsiveHeight(1),
     flex: 1,
   },
-  profileName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 4,
-  },
-  profileEmail: {
-    fontSize: 14,
-    color: '#fff',
-    opacity: 0.8,
-  },
-  drawerSection: {
-    marginTop: 15,
-  },
-  bottomSection: {
-    marginTop: 'auto',
-    padding: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
-  },
-  drawerItem: {
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(6),
+    borderRadius: 24,
+    marginVertical: responsiveHeight(0.5),
   },
-  drawerItemText: {
-    fontSize: 16,
-    marginLeft: 15,
-    color: '#666',
+  menuItemActive: {
+    backgroundColor: '#F3F0FF',
+    shadowColor: '#7B61FF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  menuText: {
+    fontSize: responsiveFontSize(2),
+    color: '#222',
+    marginLeft: responsiveWidth(3),
+    fontWeight: '500',
+  },
+  menuTextActive: {
+    color: '#7B61FF',
+    fontWeight: '700',
+  },
+  bottomSectionNew: {
+    alignItems: 'center',
+    paddingVertical: responsiveHeight(2),
+  },
+  versionText: {
+    color: '#888',
+    fontSize: responsiveFontSize(1.7),
+    fontWeight: '500',
   },
 });
 

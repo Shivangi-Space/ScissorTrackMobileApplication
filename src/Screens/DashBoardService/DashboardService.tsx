@@ -1222,33 +1222,7 @@ const DashboardServices = ({ navigation }: AddServiceProps) => {
   // Add state for search focus
   const [searchFocused, setSearchFocused] = useState(false);
 
-  // Update search container with focus effect
-  <View style={[styles.searchContainer, searchFocused && {
-      borderColor: '#273186',
-      borderWidth: 1,
-      shadowOpacity: 0.2,
-  }]}>
-      <Image 
-          source={require('../../assets/Icons/search.png')} 
-          style={{
-              width: responsiveWidth(5),
-              height: responsiveWidth(5),
-              tintColor: '#7A92A5',
-              marginHorizontal: responsiveWidth(2),
-              resizeMode: 'contain',
-              opacity: 0.7
-          }} 
-      />
-      <TextInput
-          style={styles.searchInput}
-          placeholder="Search services..."
-          value={search}
-          onChangeText={handleSearch}
-          placeholderTextColor="#7A92A5"
-          onFocus={() => setSearchFocused(true)}
-          onBlur={() => setSearchFocused(false)}
-      />
-  </View>
+
 
   return (
     <View style={styles.container}>
@@ -1281,7 +1255,7 @@ const DashboardServices = ({ navigation }: AddServiceProps) => {
             onBlur={() => setSearchFocused(false)}
         />
       </View>
-      <ScrollView style={styles.container}>
+      <ScrollView style={styles.containerr}>
         {isLoading ? (
           <ActivityIndicator size="large" color="#6643b5" />
         ) : (
@@ -1423,7 +1397,7 @@ const DashboardServices = ({ navigation }: AddServiceProps) => {
               }}>
                 <ScrollView
                   contentContainerStyle={{
-                    paddingHorizontal: responsiveWidth(5),
+                    paddingHorizontal: responsiveWidth(5), // Restore modal padding
                     paddingBottom: responsiveHeight(4),
                   }}
                   showsVerticalScrollIndicator={false}
@@ -1954,8 +1928,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: responsiveWidth(4),
-    paddingTop: 0, // Remove any top padding
+    paddingHorizontal: 0, // Removed extra padding
+    paddingTop: 0,
+  },
+  containerr: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 0, // Removed extra padding
+    paddingTop: 0,
+    marginHorizontal: 0,  // Removed margin
   },
   header: {
     marginTop: 0, // Remove top margin
@@ -1966,6 +1947,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1A1A1A',
     marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(8),
   },
   searchContainer: {
     height: responsiveHeight(5.5),
@@ -1973,8 +1955,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginHorizontal: responsiveWidth(1.2),
+    paddingHorizontal: responsiveWidth(2),
+    marginHorizontal: responsiveWidth(8),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -2019,14 +2001,14 @@ searchInput: {
   serviceCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: responsiveWidth(4),
+    padding: responsiveWidth(2),
     marginBottom: responsiveHeight(2),
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(1),
+    marginHorizontal: responsiveWidth(8), // Matches search bar
     marginTop: responsiveHeight(2),
   },
   serviceHeader: {
@@ -2556,8 +2538,8 @@ searchInput: {
   },
   AddButtonContainer: {
     position: 'absolute',
-    bottom: responsiveHeight(14),
-    right: responsiveWidth(8),
+    bottom: responsiveHeight(15),
+    right: responsiveWidth(10),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2570,8 +2552,8 @@ searchInput: {
   },
   AddText: {
     color: '#fff',
-    fontSize: responsiveFontSize(3),
-    fontWeight: '500',
+    fontSize: responsiveFontSize(3.5),
+    fontWeight: '400',
   },
   AddButtonContainerr: {
     marginHorizontal: responsiveWidth(4),

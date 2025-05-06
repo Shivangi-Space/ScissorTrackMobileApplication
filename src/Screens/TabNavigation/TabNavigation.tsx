@@ -84,8 +84,8 @@ const TabNavigation = () => {
         screenOptions={{
           headerShown: false,
           tabBarStyle: {
-            backgroundColor: '#fff',
-            height: responsiveHeight(8),
+            backgroundColor: '#f9f7fa',
+            height: responsiveHeight(10),
             borderTopRightRadius: responsiveWidth(10),
             borderTopLeftRadius: responsiveWidth(10),
             paddingVertical: 8,

@@ -333,6 +333,7 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
           // Navigate to InvoicePreview with the formatted data
           navigation.navigate('InvoicePreview', {
             invoice: formattedInvoice,
+            
             mode: 'view'
           });
         } catch (error) {
