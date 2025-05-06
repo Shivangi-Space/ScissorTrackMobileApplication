@@ -368,7 +368,11 @@ export async function createService(serviceFormData: any) {
     );
 
     const response = await axios.post(CREATE_SERVICE, serviceFormData, {
-      headers: headers,
+      
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
     });
 
     console.log('createService API Response:', response.data);
@@ -1217,7 +1221,11 @@ export async function CreateExpenses(expenseData: any) {
       expenseCategoryId: expenseData.categoryId,
       expenseCategoryName: expenseData.categoryName,
     }, {
-      headers: headers,
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
     });
   console.log('Expense created successfully:', response.data);
     return response;
@@ -1338,7 +1346,8 @@ export async function createExpenseCategory(categoryData: any) {
     const response = await axios.post(CREATE_EXPENSE_CATEGORY_URL, payload, {
       headers: {
         ...headers,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
     console.log('Expense category created successfully:', response.data);

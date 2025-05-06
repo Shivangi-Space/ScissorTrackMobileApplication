@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: responsiveHeight(2),
     alignItems: 'center',
-    marginTop: responsiveHeight(2),
+    marginBottom: responsiveHeight(10),
     margin: responsiveWidth(4),
   },
   generateButtonText: {
