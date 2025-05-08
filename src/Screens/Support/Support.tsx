@@ -11,13 +11,14 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import {
   responsiveHeight,
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
+import LinearGradient from 'react-native-linear-gradient';
 
 // Define navigation type to avoid errors
 type TProfileStackNavigator = any;
@@ -52,30 +53,33 @@ const Support = (props: IHelpsupport) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{x: 0.65, y: 0.95}}
+        end={{x: 0.41, y: 0.01}}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+    >
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/arrowleft.png')}
-            style={{
-              height: responsiveHeight(4),
-              width: responsiveWidth(8),
-            }}
-          />
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back" size={28} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.title}>Customer Support</Text>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Customer Support</Text>
+          </View>
       </View>
+      </LinearGradient>
+
       <ScrollView 
         ref={scrollViewRef}
         style={styles.chatContainer} 
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={styles.chatContentContainer}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <Text style={styles.greeting}>Hello, 👋 there!</Text>
         <Text style={styles.subHeading}>How Can We Help You?</Text>
         
-        {/* Conditionally render the image */}
         {chat.length === 0 ? (
           <View style={styles.centeredContainer}>
             <Image
@@ -85,18 +89,29 @@ const Support = (props: IHelpsupport) => {
             />
           </View>
         ) : (
-          chat.map((msg, index) => (
-            <Text key={index} style={styles.chatMessage}>
+          <View style={styles.messagesContainer}>
+            {chat.map((msg, index) => (
+              <View key={index} style={[
+                styles.messageBox,
+                msg.startsWith('You:') ? styles.userMessage : styles.botMessage
+              ]}>
+                <Text style={[
+                  styles.chatMessage,
+                  msg.startsWith('You:') ? styles.userMessageText : styles.botMessageText
+                ]}>
               {msg}
             </Text>
-          ))
+              </View>
+            ))}
+          </View>
         )}
       </ScrollView>
+
       <View style={styles.inputContainer}>
         <TextInput
           style={styles.input}
           placeholder="Type a message..."
-          placeholderTextColor={'#999'}
+          placeholderTextColor={'#7A92A5'}
           value={message}
           onChangeText={setMessage}
           multiline
@@ -107,11 +122,15 @@ const Support = (props: IHelpsupport) => {
           onPress={handleSendMessage}
           disabled={!message.trim()}
         >
-          <Image
-            source={require('../../assets/Icons/arrowright.png')} 
-            style={{}} 
-            width={responsiveWidth(10)}
-          />
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.sendButtonGradient}
+          >
+            <MaterialIcons name="send" size={24} color="#fff" />
+          </LinearGradient>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -121,90 +140,124 @@ const Support = (props: IHelpsupport) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: responsiveHeight(3),
-    width: responsiveWidth(100),
   },
   backButton: {
-    marginHorizontal: responsiveWidth(4),
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
   },
-  title: {
-    fontSize: 20,
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
-    paddingHorizontal: responsiveWidth(16),
-    color: '#6C33A3',
+    color: '#fff',
   },
   chatContainer: {
     flex: 1,
-    width: '100%',
-    paddingHorizontal: 20,
-    marginTop: 20,
+    paddingHorizontal: responsiveWidth(6),
+  },
+  chatContentContainer: {
+    flexGrow: 1,
+    paddingTop: responsiveHeight(2),
   },
   centeredContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: responsiveHeight(10),
   },
   greeting: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#8D4BCD',
-    marginTop: 20,
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginTop: responsiveHeight(2),
   },
   subHeading: {
-    fontSize: 16,
-    color: 'black',
-    marginVertical: 10,
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    marginTop: responsiveHeight(1),
   },
   illustration: {
-    width: '100%',
-    height: 150,
+    width: responsiveWidth(60),
+    height: responsiveHeight(20),
+  },
+  messagesContainer: {
+    marginTop: responsiveHeight(2),
+  },
+  messageBox: {
+    maxWidth: '80%',
+    marginVertical: responsiveHeight(0.5),
+    padding: responsiveWidth(4),
+    borderRadius: 12,
+  },
+  userMessage: {
+    alignSelf: 'flex-end',
+    backgroundColor: '#6643B5',
+  },
+  botMessage: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#F5F5F8',
   },
   chatMessage: {
-    fontSize: 14,
-    color: '#333',
-    marginVertical: 10,
+    fontSize: responsiveFontSize(1.6),
+    lineHeight: responsiveHeight(2.4),
+  },
+  userMessageText: {
+    color: '#FFFFFF',
+  },
+  botMessageText: {
+    color: '#1A1A1A',
   },
   inputContainer: {
-    marginBottom: responsiveHeight(5),
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: '#fff',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
+    paddingHorizontal: responsiveWidth(6),
+    paddingVertical: responsiveHeight(2),
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: '#F0F0F0',
+    flexDirection: 'row',
+    alignItems: 'flex-end',
   },
   input: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 20,
-    backgroundColor: '#f9f9f9',
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    marginRight: 10,
-    minHeight: 40,
-    maxHeight: 100,
-    fontSize: 16,
-    color: '#333',
+    backgroundColor: '#F5F5F8',
+    borderRadius: 16,
+    paddingHorizontal: responsiveWidth(4),
+    paddingVertical: responsiveHeight(1.5),
+    marginRight: responsiveWidth(3),
+    fontSize: responsiveFontSize(1.6),
+    color: '#1A1A1A',
+    maxHeight: responsiveHeight(15),
   },
   sendButton: {
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 10,
+    width: responsiveWidth(12),
+    height: responsiveWidth(12),
     justifyContent: 'center',
     alignItems: 'center',
-    width: responsiveWidth(15),
-    height: responsiveHeight(6),
+  },
+  sendButtonGradient: {
+    width: '100%',
+    height: '100%',
+    borderRadius: responsiveWidth(6),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   sendButtonDisabled: {
-    backgroundColor: 'white',
+    opacity: 0.5,
   },
 });
 

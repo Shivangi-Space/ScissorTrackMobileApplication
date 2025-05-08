@@ -22,6 +22,7 @@ export default function DashboardSerViceTopNavigation() {
           height: 0, // Removes the indicator line
         },
         tabBarStyle: {
+          height: 0, // Hide the tab bar completely
           elevation: 0, // Removes shadow for Android
           shadowOpacity: 0, // Removes shadow for iOS
           borderBottomWidth: 0, // Removes bottom border
