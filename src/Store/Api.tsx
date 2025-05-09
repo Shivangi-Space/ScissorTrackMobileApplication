@@ -442,11 +442,16 @@ export async function createCategoryService(
 
 export async function createProduct(productData: any) {
   try {
-    const response = await axios.post(CREATE_PRODUCT, productData, {
-      headers,
+    const CREATE_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/createInventory';
+    const response = await axios.post(CREATE_INVENTORY_URL, productData, {
+      headers: apiHeaders
     });
-    return response;
-  } catch (error: any) {}
+    console.log('Product created successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error creating product:', error?.response?.data || error.message);
+    throw error;
+  }
 }
 
 
@@ -574,8 +579,9 @@ export async function createVendor(vendorData: any) {
 
 export async function createBrand(vendorData: any) {
   try {
-    const response = await axios.post(CREATE_BRAND, vendorData, {
-      headers,
+    const CREATE_BRAND_URL = 'https://scissor-track-apim-dev.azure-api.net/brand/createBrand';
+    const response = await axios.post(CREATE_BRAND_URL, vendorData, {
+      headers: apiHeaders
     });
     return response;
   } catch (error: any) {
@@ -862,16 +868,18 @@ export async function getAllVendor(customerId: any, salonId: any) {
 
 export async function getAllBrand(customerId: any, salonId: any) {
   try {
+    const GET_ALL_BRAND_URL = 'https://scissor-track-apim-dev.azure-api.net/brand/getAllBrand';
     const response = await axios.get(
-      `${GET_ALL_BRAND}?customerId=${customerId}&salonId=${salonId}`,
+      `${GET_ALL_BRAND_URL}?customerId=${customerId}&salonId=${salonId}`,
       {
-        headers,
-      },
+        headers: apiHeaders
+      }
     );
+    console.log('Brands fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
-    console.log('error', error);
-    return error;
+    console.error('Error fetching brands:', error?.response?.data || error.message);
+    throw error;
   }
 }
 
