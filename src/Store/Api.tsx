@@ -60,7 +60,9 @@ import {
   GET_TOTAL_SERVICE,
   GET_NET_PROFIT,
   GET_TOTAL_EARNING,
-  GET_TOTAL_EXPENSE
+  GET_TOTAL_EXPENSE,
+  GET_PRODUCT_CATEGORY_LIST,
+  CREATE_PRODUCT_CATEGORY
 } from '@env';
 import {OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE} from '@env';
 
@@ -439,6 +441,54 @@ export async function createCategoryService(
   }
 }
 
+export async function createProductCategory(data: { 
+  customerId: string, 
+  salonId: string, 
+  productCategoryName: string 
+}) {
+  try {
+    const CREATE_PRODUCT_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/createCategoryProduct';
+    
+    const payload = {
+      customerId: data.customerId,
+      salonId: data.salonId,
+      productCategoryName: data.productCategoryName,
+      productCategoryStatus: "active",
+      user: {
+        userId: "9876",
+        role: "owner"
+      }
+    };
+
+    console.log('📤 Creating Product Category with payload:', payload);
+
+    const response = await axios.post(CREATE_PRODUCT_CATEGORY_URL, payload, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Product Category created successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error creating product category:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getProductCategoryList(customerId: string, salonId: string) {
+  try {
+    const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/getAllProductCategoryList';
+    const response = await axios.get(
+      `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('Product categories fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching product categories:', error?.response?.data || error.message);
+    throw error;
+  }
+}
 
 export async function createProduct(productData: any) {
   try {

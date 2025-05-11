@@ -1242,6 +1242,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           </View>
         </View>
       </LinearGradient>
+      
       <View style={[styles.searchContainer, searchFocused && {
           borderColor: '#273186',
           borderWidth: 1,

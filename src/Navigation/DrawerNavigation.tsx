@@ -3,7 +3,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import TabNavigation from '../Screens/TabNavigation/TabNavigation';
 import CustomDrawerContent from './CustomDrawerContent';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import Inventory from '../Screens/Inventory';
+import Inventory from '../Screens/Inventory/Inventory';
 
 const Drawer = createDrawerNavigator();
 

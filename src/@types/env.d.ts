@@ -32,6 +32,8 @@ declare module '@env' {
     export const GET_SINLE_EMPLOYEE: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getEmployeeDetails';
     export const DELETE_EMPLOYEE: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/deleteEmployeeDetails';
     export const DELETE_PRODUCT: string;
+    export const CREATE_PRODUCT_CATEGORY: 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/createCategoryProduct';
+    export const GET_PRODUCT_CATEGORY_LIST: 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/getAllProductCategoryList';
     export const GET_ALL_VENDOR: string;
     export const GET_ALL_BRAND: 'https://scissor-track-apim-dev.azure-api.net/brand/getAllBrand';
     export const UPDATE_VENDOR: string;

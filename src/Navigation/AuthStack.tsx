@@ -61,6 +61,7 @@ import PrivacyPolicyScreen from '../Screens/PrivacyPolicy/PrivacyPolicy';
 import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
+import SingleProduct from '../Screens/Inventory/singleProduct';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -129,6 +130,7 @@ export type RootStackParamList = {
   InvoiceDetailsScreen: undefined;
   MainApp: undefined;
   Support: undefined;
+  SingleProduct: undefined;
   EmployeeSpecializedServices: {
     employeeId: string;
   };
@@ -299,6 +301,11 @@ const AuthStack = () => {
             <Stack.Screen
               name="Dashboard"
               component={DrawerNavigation}
+              options={{headerShown: false}}
+            />
+            <Stack.Screen 
+              name="SingleProduct"
+              component={SingleProduct}
               options={{headerShown: false}}
             />
 
