@@ -6,7 +6,7 @@ import Delete from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 import Modal from 'react-native-modal';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useRoute, useNavigation } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -96,8 +96,8 @@ const serviceFormSchema = yup.object().shape({
     .nullable(),
 });
 
-const DashboardServices = ({ navigation }: AddServiceProps) => {
-  const route = useRoute();
+const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
+  const navigation = useNavigation();
 
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   interface Employee {
@@ -1226,9 +1226,22 @@ const DashboardServices = ({ navigation }: AddServiceProps) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Services</Text>
-      </View>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{x: 0.65, y: 0.95}}
+        end={{x: 0.41, y: 0.01}}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
+            <MaterialIcons name="menu" size={28} color="#fff" />
+          </TouchableOpacity>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Services</Text>
+          </View>
+        </View>
+      </LinearGradient>
       <View style={[styles.searchContainer, searchFocused && {
           borderColor: '#273186',
           borderWidth: 1,
@@ -1930,6 +1943,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
     paddingTop: 0,
+   
   },
   containerr: {
     flex: 1,
@@ -1939,14 +1953,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,  // Removed margin
   },
   header: {
-    marginTop: 0, // Remove top margin
-   
+    flexDirection: 'row',
+    alignItems: 'center',
+
   },
   title: {
     fontSize: responsiveFontSize(2.5),
     fontWeight: '700',
     color: '#1A1A1A',
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(1),
     marginHorizontal: responsiveWidth(8),
   },
   searchContainer: {
@@ -1955,7 +1970,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(2),
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(4),
     marginHorizontal: responsiveWidth(8),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
@@ -1963,8 +1979,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
-},
-searchInput: {
+  },
+  searchInput: {
     flex: 1,
     fontSize: responsiveFontSize(1.7),
     color: '#1A1A1A',
@@ -2636,6 +2652,26 @@ searchInput: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  menuButton: {
+   marginLeft: responsiveWidth(4),
+   position: 'absolute',
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
   },
 });
 function setCurrentSubOptions(arg0: any) {

@@ -14,6 +14,8 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 interface FAQItem {
   id: string;
@@ -55,7 +57,7 @@ const faqData: FAQItem[] = [
 ];
 
 const FAQ: React.FC = () => {
-  const navigation = useNavigation(); // Move the useNavigation here
+  const navigation = useNavigation();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const toggleExpand = (id: string) => {
@@ -79,27 +81,31 @@ const FAQ: React.FC = () => {
   };
 
   return (
-    <View style={styles.containerr}>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{x: 0.65, y: 0.95}}
+        end={{x: 0.41, y: 0.01}}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+      >
     <View style={styles.header}>
-           <TouchableOpacity
-             onPress={() => navigation.goBack()}
-             style={styles.backButton}>
-             <Image
-               source={require('../../assets/Icons/arrowleft.png')}
-               style={{
-                 height: responsiveHeight(4),
-                 width: responsiveWidth(8),
-               }}
-             />
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back" size={28} color="#fff" />
            </TouchableOpacity>
-           <Text style={styles.title}>FAQ</Text>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>FAQ</Text>
+          </View>
          </View>
-      <View style={styles.container}>
+      </LinearGradient>
+
+      <View style={styles.content}>
       <FlatList
         data={faqData}
         renderItem={renderFAQItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
       />
       </View>
     </View>
@@ -108,41 +114,52 @@ const FAQ: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-
-    backgroundColor: "#fff",
-    padding: 16,
-    top: '2%',
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
    header: {
       flexDirection: 'row',
       alignItems: 'center',
-  
-      marginVertical: responsiveHeight(3),
-  
-      width: responsiveWidth(100),
     },
       backButton: {
-        marginHorizontal: responsiveWidth(4),
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
       },
-  containerr: {
+  headerContent: {
     flex: 1,
-    width: responsiveWidth(100),
-    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  title: {
-    fontSize: 20,
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
-    paddingHorizontal: responsiveWidth(30),
-    color: '#6C33A3',
+    color: '#fff',
+  },
+  content: {
+    flex: 1,
+    paddingTop: responsiveHeight(2),
   },
   listContainer: {
-    paddingBottom: 16,
+    paddingHorizontal: responsiveWidth(6),
+    paddingBottom: responsiveHeight(2),
   },
   faqItem: {
-    marginBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    paddingBottom: 8,
+    marginBottom: responsiveHeight(2),
+    backgroundColor: '#F5F5F8',
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   questionContainer: {
     flexDirection: "row",
@@ -150,20 +167,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   questionText: {
-    fontSize: 16,
-    fontWeight: "bold",
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: "600",
     flex: 1,
-    color: "black",
+    color: "#1A1A1A",
   },
   icon: {
-    fontSize: 16,
-    marginLeft: 8,
-    color: "black",
+    fontSize: responsiveFontSize(1.6),
+    color: "#6643B5",
+    marginLeft: responsiveWidth(2),
   },
   answerText: {
-    fontSize: 14,
-    color: "#333",
-    marginTop: 8,
+    fontSize: responsiveFontSize(1.6),
+    color: "#666",
+    marginTop: responsiveHeight(1),
+    lineHeight: responsiveHeight(2.4),
   },
 });
 

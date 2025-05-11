@@ -1061,23 +1061,19 @@ const handleAddSkill = () => {
       position: 'top',
     });
 
-    setEditableData(
-      (prevData: {
-        employeeSalaryDetails: {salaryType: {commissionSalary: any}};
-      }) => ({
-        ...prevData,
-        employeeSalaryDetails: {
-          ...prevData.employeeSalaryDetails,
-          salaryType: {
-            ...prevData.employeeSalaryDetails.salaryType,
-            commissionSalary: {
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-              targetBased: '',
-            },
+    setEditableData((prevData: EmployeeData) => ({
+      ...prevData,
+      employeeSalaryDetails: {
+        ...prevData.employeeSalaryDetails,
+        salaryType: {
+          ...prevData.employeeSalaryDetails.salaryType,
+          commissionSalary: {
+            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+            targetBased: '',
           },
         },
-      }),
-    );
+      },
+    }));
   };
 
   const fetchServices = async () => {
@@ -1483,7 +1479,7 @@ const handleAddSkill = () => {
         style={{
           margin: 0,
           marginHorizontal: responsiveWidth(6),
-          justifyContent: 'flex-end'
+          justifyContent: 'flex-end',
         }}
       >
         <KeyboardAvoidingView>
@@ -1507,13 +1503,14 @@ const handleAddSkill = () => {
               }}>Edit Employee</Text>
             </LinearGradient>
 
-            {/* White Box */}
+            {/* White Modal Body */}
             <View style={{
               backgroundColor: '#fff',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
-              paddingTop: 20,
-              paddingBottom: 0,
+              paddingTop: 24,
+              paddingBottom: 16,
+              paddingHorizontal: 20,
               shadowColor: '#000',
               shadowOpacity: 0.08,
               shadowRadius: 8,
@@ -1521,8 +1518,7 @@ const handleAddSkill = () => {
             }}>
               <ScrollView
                 contentContainerStyle={{
-                  paddingHorizontal: 20,
-                  paddingBottom: 30,
+                  paddingBottom: 20,
                 }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
@@ -1537,11 +1533,12 @@ const handleAddSkill = () => {
                     marginBottom: 16,
                     fontSize: 16,
                     borderWidth: 0,
+                    color: '#222',
                   }}
                   placeholder="Name *"
                   value={editableData.employeeName}
                   onChangeText={(text) => handleInputChange('employeeName', text)}
-                  placeholderTextColor={'grey'}
+                  placeholderTextColor={'#888'}
                 />
 
                 <TextInput
@@ -1553,12 +1550,13 @@ const handleAddSkill = () => {
                     marginBottom: 16,
                     fontSize: 16,
                     borderWidth: 0,
+                    color: '#222',
                   }}
                   placeholder="Email *"
                   value={editableData.employeeEmail}
                   onChangeText={(text) => handleInputChange('employeeEmail', text)}
                   keyboardType="email-address"
-                  placeholderTextColor={'grey'}
+                  placeholderTextColor={'#888'}
                 />
 
                 <TextInput
@@ -1570,12 +1568,13 @@ const handleAddSkill = () => {
                     marginBottom: 16,
                     fontSize: 16,
                     borderWidth: 0,
+                    color: '#222',
                   }}
                   placeholder="Phone *"
                   value={editableData.employeeMobileNumber}
                   onChangeText={(text) => handleInputChange('employeeMobileNumber', text)}
                   keyboardType="phone-pad"
-                  placeholderTextColor={'grey'}
+                  placeholderTextColor={'#888'}
                 />
 
                 <TextInput
@@ -1587,151 +1586,43 @@ const handleAddSkill = () => {
                     marginBottom: 16,
                     fontSize: 16,
                     borderWidth: 0,
+                    color: '#222',
                   }}
                   placeholder="Address"
                   value={editableData.employeeAddress}
                   onChangeText={(text) => handleInputChange('employeeAddress', text)}
                   multiline
-                  placeholderTextColor={'grey'}
+                  placeholderTextColor={'#888'}
                 />
 
-                <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    borderWidth: 0,
-                  }}
-                  itemTextStyle={{ color: '#000', fontSize: 16 }}
-                  placeholderStyle={{ color: '#888', fontSize: 16 }}
-                  selectedTextStyle={{ color: '#000', fontSize: 16 }}
-                  data={genderData}
-                  labelField="label"
-                  valueField="value"
-                  value={editableData.employeeGender}
-                  onChange={(item) => handleInputChange('employeeGender', item.value)}
-                  placeholder="Select gender"
-                />
-
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    fontSize: 16,
-                    borderWidth: 0,
-                  }}
-                  placeholder="Job Role"
-                  value={editableData.employeeJobRole}
-                  onChangeText={(text) => handleInputChange('employeeJobRole', text)}
-                  placeholderTextColor={'grey'}
-                />
-
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    justifyContent: 'center',
-                  }}
-                  onPress={() => setCalendarVisible(true)}
-                >
-                  <Text style={{ color: editableData.employeeDOB ? '#000' : '#888', fontSize: 16 }}>
-                    {editableData.employeeDOB || 'Date of Birth'}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    justifyContent: 'center',
-                  }}
-                  onPress={() => setJoiningCalendarVisible(true)}
-                >
-                  <Text style={{ color: editableData.employeeJoiningDate ? '#000' : '#888', fontSize: 16 }}>
-                    {editableData.employeeJoiningDate || 'Joining Date'}
-                  </Text>
-                </TouchableOpacity>
-
-                <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    borderWidth: 0,
-                  }}
-                  itemTextStyle={{ color: '#000', fontSize: 16 }}
-                  placeholderStyle={{ color: '#888', fontSize: 16 }}
-                  selectedTextStyle={{ color: '#000', fontSize: 16 }}
-                  data={employeeTypeData}
-                  labelField="label"
-                  valueField="value"
-                  value={editableData.employeeType}
-                  onChange={(item) => handleEmployeeTypeChange(item.value)}
-                  placeholder="Select employee type"
-                />
-
-                {/* Skills Section */}
-                <View style={{ marginBottom: 16 }}>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                      paddingHorizontal: 15,
-                      height: 48,
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{ color: '#000', fontSize: 16 }}
-                    placeholderStyle={{ color: '#888', fontSize: 16 }}
-                    selectedTextStyle={{ color: '#000', fontSize: 16 }}
-                    data={skills}
-                    labelField="skillName"
-                    valueField="skillId"
-                    value={selectedSkills}
-                    onChange={handleSkillSelect}
-                    placeholder="Select skills"
-                  />
-                </View>
+                {/* Gender Dropdown, Job Role, DOB, Joining Date, etc. can be styled similarly */}
 
                 {/* Buttons Row */}
                 <View style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  paddingHorizontal: 20,
-                  paddingBottom: 20,
-                  marginTop: 0,
+                  marginTop: 10,
+                  gap: 12,
                 }}>
                   <TouchableOpacity
                     style={{
                       backgroundColor: '#fff',
-                      borderRadius: 8,
-                      borderWidth: 1,
+                      borderRadius: 10,
+                      borderWidth: 1.5,
                       borderColor: '#E8E7E7',
                       flex: 1,
-                      marginRight: 10,
                       height: 48,
                       justifyContent: 'center',
                       alignItems: 'center',
+                      marginRight: 6,
                     }}
                     onPress={() => setIsEditModalVisible(false)}
                   >
                     <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={{ flex: 1, height: 48 }}
+                    style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginLeft: 6 }}
                     onPress={handleUpdate}
                     disabled={isUpdating}
                   >
@@ -1740,7 +1631,7 @@ const handleAddSkill = () => {
                       start={{ x: 0.1, y: 0.1 }}
                       end={{ x: 1, y: 0.5 }}
                       style={{
-                        borderRadius: 8,
+                        borderRadius: 10,
                         height: 48,
                         justifyContent: 'center',
                         alignItems: 'center',

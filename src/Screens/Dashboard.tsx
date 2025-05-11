@@ -1795,7 +1795,7 @@ const styles = StyleSheet.create({
     color: '#6C33A3',
   },
   cardsGrid: {
-    marginHorizontal: responsiveWidth(7),
+    marginHorizontal: responsiveWidth(5),
   },
   cardRow: {
     flexDirection: 'row',
@@ -1804,7 +1804,7 @@ const styles = StyleSheet.create({
     
   },
   dashboardCard: {
-    width: responsiveWidth(38),
+    width: responsiveWidth(40),
     aspectRatio: 1.6,
     backgroundColor: '#fff',
     borderRadius: 18,
