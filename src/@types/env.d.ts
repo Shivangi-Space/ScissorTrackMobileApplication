@@ -14,6 +14,7 @@ declare module '@env' {
     export const GET_ALL_EMPLOYEE_LIST: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getAllEmployeeList';
     export const GET_ALL_SERVICE_LIST= 'https://scissor-track-apim-dev.azure-api.net/services/getAllService';
     export const CREATE_PRODUCT: 'https://scissor-track-apim-dev.azure-api.net/inventory/createInventory';
+    export const GET_ALL_PRODUCT: 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
     export const GET_ALL_PRODUCT: string;
     export const CREATE_VENDOR: string;
     export const CREATE_BRAND: 'https://scissor-track-apim-dev.azure-api.net/brand/createBrand';

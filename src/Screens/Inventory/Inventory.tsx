@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Image,
   KeyboardAvoidingView,
+  ActivityIndicator
 } from 'react-native';
 import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -19,7 +20,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import { useInitialData } from '../useInitialData';
 import axios from 'axios';
-import { createProduct, createBrand, getAllBrand, getProductCategoryList, createProductCategory } from '../../Store/Api';
+import { createProduct, createBrand, getAllBrand, getProductCategoryList, createProductCategory, getAllProducts } from '../../Store/Api';
 import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
@@ -42,35 +43,39 @@ const Inventory = () => {
   const [isLoadingBrands, setIsLoadingBrands] = useState(false);
 
   const [productCategories, setProductCategories] = useState([]);
-const [selectedProductCategory, setSelectedProductCategory] = useState(null);
-const [showProductCategoryDropdown, setShowProductCategoryDropdown] = useState(false);
-const [isLoadingProductCategories, setIsLoadingProductCategories] = useState(false);
-const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
-const [productCategoryName, setProductCategoryName] = useState('');
-const [productCategoryNameError, setProductCategoryNameError] = useState('');
+  const [selectedProductCategory, setSelectedProductCategory] = useState(null);
+  const [showProductCategoryDropdown, setShowProductCategoryDropdown] = useState(false);
+  const [isLoadingProductCategories, setIsLoadingProductCategories] = useState(false);
+  const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
+  const [productCategoryName, setProductCategoryName] = useState('');
+  const [productCategoryNameError, setProductCategoryNameError] = useState('');
 
-const resetProductForm = () => {
-  setProductFormData({
-    name: '',
-    brand: '',
-    price: '',
-    stock: '',
-    category: '',
-  });
-  setSelectedBrand(null);
-  setSelectedProductCategory(null);
-};
+  const [productsList, setProductsList] = useState([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+  const [productsError, setProductsError] = useState(null);
 
-const resetBrandForm = () => {
-  setBrandName('');
-  setBrandNameError('');
-};
+  const resetProductForm = () => {
+    setProductFormData({
+      name: '',
+      brand: '',
+      price: '',
+      stock: '',
+      category: '',
+    });
+    setSelectedBrand(null);
+    setSelectedProductCategory(null);
+  };
 
-const resetProductCategoryForm = () => {
-  setProductCategoryName('');
-  setProductCategoryNameError('');
-};
-  
+  const resetBrandForm = () => {
+    setBrandName('');
+    setBrandNameError('');
+  };
+
+  const resetProductCategoryForm = () => {
+    setProductCategoryName('');
+    setProductCategoryNameError('');
+  };
+
   const [productFormData, setProductFormData] = useState({
     name: '',
     brand: '',
@@ -83,19 +88,55 @@ const resetProductCategoryForm = () => {
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
 
   useEffect(() => {
+    const fetchProducts = async () => {
+      setIsLoadingProducts(true);
+      setProductsError(null);
+      try {
+        const selectedCategoryObj = productCategories.find(cat => cat.categoryName === selectedCategory);
+        const response = await getAllProducts(
+          customerIds,
+          salonId,
+          selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
+        );
+
+        if (response?.data) {
+          setProductsList(response.data);
+        } else {
+          setProductsList([]);
+        }
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        setProductsError('Failed to fetch products');
+        Toast.show({
+          text1: 'Failed to fetch products',
+          type: 'error',
+          position: 'top',
+        });
+      } finally {
+        setIsLoadingProducts(false);
+      }
+    };
+
+    if (customerIds && salonId) {
+      fetchProducts();
+    }
+  }, [customerIds, salonId, selectedCategory]);
+
+
+  useEffect(() => {
     const fetchProductCategories = async () => {
       setIsLoadingProductCategories(true);
       try {
         const response = await getProductCategoryList(customerIds, salonId);
         console.log('Product Categories Response:', response);
-        
+
         // Check if response exists and has the correct structure
         if (response?.data) {
           const formattedCategories = response.data
             .filter(category => category.productCategoryStatus === 'active')
             .map(category => ({
               categoryId: category.productCategoryId,
-              categoryName: category.productCategoryName.charAt(0).toUpperCase() + 
+              categoryName: category.productCategoryName.charAt(0).toUpperCase() +
                 category.productCategoryName.slice(1).toLowerCase(),
               createdAt: category.createdAt || Date.now() // Fallback to current time if createdAt is not available
             }))
@@ -117,7 +158,7 @@ const resetProductCategoryForm = () => {
         setIsLoadingProductCategories(false);
       }
     };
-  
+
     if (customerIds && salonId) {
       console.log('Fetching with:', { customerIds, salonId });
       fetchProductCategories();
@@ -134,7 +175,7 @@ const resetProductCategoryForm = () => {
           .filter(brand => brand.brandStatus === 'active')
           .map(brand => ({
             brandId: brand.brandId,
-            brandName: brand.brandName.charAt(0).toUpperCase() + 
+            brandName: brand.brandName.charAt(0).toUpperCase() +
               brand.brandName.slice(1).toLowerCase(),
             createdAt: brand.createdAt || Date.now() // Fallback to current time if createdAt is not available
           }))
@@ -163,35 +204,35 @@ const resetProductCategoryForm = () => {
 
 
 
-// Add useEffect to fetch brands when component mounts
-useEffect(() => {
-  if (customerIds && salonId) {
-    fetchBrands();
-  }
-}, [customerIds, salonId]);
+  // Add useEffect to fetch brands when component mounts
+  useEffect(() => {
+    if (customerIds && salonId) {
+      fetchBrands();
+    }
+  }, [customerIds, salonId]);
 
-const toggleAddProductModal = () => {
-  setIsModalVisible(!isModalVisible);
-  if (isModalVisible) { // If closing the modal
-    resetProductForm();
-  }
-};
+  const toggleAddProductModal = () => {
+    setIsModalVisible(!isModalVisible);
+    if (isModalVisible) { // If closing the modal
+      resetProductForm();
+    }
+  };
 
 
 
-const toggleAddBrand = () => {
-  setIsAddBrandModalVisible(!isAddBrandModalVisible);
-  if (isAddBrandModalVisible) { // If closing the modal
-    resetBrandForm();
-  }
-};
+  const toggleAddBrand = () => {
+    setIsAddBrandModalVisible(!isAddBrandModalVisible);
+    if (isAddBrandModalVisible) { // If closing the modal
+      resetBrandForm();
+    }
+  };
 
   const handleAddBrand = async () => {
     if (!brandName.trim()) {
       setBrandNameError('This field is required');
       return;
     }
-  
+
     try {
       const brandPayload = {
         customerId: customerIds,
@@ -199,9 +240,9 @@ const toggleAddBrand = () => {
         brandName: brandName.trim(),
         brandStatus: "active",
       };
-  
+
       const response = await createBrand(brandPayload);
-  
+
       if (response && response.data) {
         Toast.show({
           text1: 'Brand added successfully',
@@ -211,7 +252,7 @@ const toggleAddBrand = () => {
           visibilityTime: 3000,
         });
         resetBrandForm();
-        
+
         setBrandName('');
         setIsAddBrandModalVisible(false);
         // Update the product form with the new brand
@@ -242,7 +283,7 @@ const toggleAddBrand = () => {
       category: item.categoryId // Ensure we're setting the categoryId
     }));
   };
-  
+
   const toggleAddProductCategory = () => {
     setIsAddProductCategoryModalVisible(!isAddProductCategoryModalVisible);
     if (isAddProductCategoryModalVisible) { // If closing the modal
@@ -253,7 +294,7 @@ const toggleAddBrand = () => {
   const handleAddProduct = async () => {
     try {
       console.log('Selected category before submission:', selectedProductCategory);
-    console.log('Product form data:', productFormData);
+      console.log('Product form data:', productFormData);
 
       if (!productFormData.name || !productFormData.brand || !productFormData.price ||
         !productFormData.stock || !selectedProductCategory) {
@@ -353,10 +394,10 @@ const toggleAddBrand = () => {
       {/* <View style={styles.header}>
         <Text style={styles.title}>Inventory</Text>
       </View> */}
-            <LinearGradient
+      <LinearGradient
         colors={['#E194D3', '#273186']}
-        start={{x: 0.65, y: 0.95}}
-        end={{x: 0.41, y: 0.01}}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
         locations={[0, 1]}
         style={styles.headerGradient}
       >
@@ -392,120 +433,143 @@ const toggleAddBrand = () => {
         />
       </View>
 
-      {/* Categories */}
-      <ScrollView
-  horizontal
-  showsHorizontalScrollIndicator={false}
-  style={styles.categoriesContainer}
->
-  <TouchableOpacity
-    key="All"
-    style={[
-      styles.categoryButton,
-      selectedCategory === 'All' && styles.selectedCategory
-    ]}
-    onPress={() => setSelectedCategory('All')}
-  >
-    <Text style={[
-      styles.categoryText,
-      selectedCategory === 'All' && styles.selectedCategoryText
-    ]}>
-      All
-    </Text>
-  </TouchableOpacity>
-  
-  {productCategories.map((category) => (
-    <TouchableOpacity
-      key={category.categoryId}
-      style={[
-        styles.categoryButton,
-        selectedCategory === category.categoryName && styles.selectedCategory
-      ]}
-      onPress={() => setSelectedCategory(category.categoryName)}
-    >
-      <Text style={[
-        styles.categoryText,
-        selectedCategory === category.categoryName && styles.selectedCategoryText
-      ]}>
-        {category.categoryName}
-      </Text>
-    </TouchableOpacity>
-  ))}
-</ScrollView>
-
-      {/* Products List */}
-      <ScrollView style={styles.productsList}>
-        {products.map((product) => (
-          <TouchableOpacity key={product.id} onPress={() => navigation.navigate('SingleProduct', {product})}>
-            <View key={product.id} style={styles.productCard}>
-            <View style={styles.productInfo}>
-              <View>
-                <Text style={styles.productName}>{product.name}</Text>
-                <Text style={styles.brandName}>{product.brand}</Text>
-              </View>
-
-              <View style={{
-                flexDirection: 'row',
-              }}>
-                <TouchableOpacity style={styles.editButton}>
-                  {/* <Icon name="edit" size={20} color="#666" /> */}
-                  <Image
-                    source={require('../../assets/Icons/commonEdit.png')}
-                    style={{
-                      height: responsiveWidth(6),
-                      width: responsiveWidth(6),
-                      tintColor: 'grey',
-                    }}
-                  />
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.deleteButton}>
-                  {/* <Icon name="edit" size={20} color="#666" /> */}
-                  <Image
-                    source={require('../../assets/Icons/commonDelete.png')}
-                    style={{
-                      height: responsiveWidth(6),
-                      width: responsiveWidth(6),
-                      tintColor: 'grey',
-                    }}
-                  />
-                </TouchableOpacity>
-              </View>
-
-
-            </View>
-
-            {/* Stock Level Indicator */}
-            <View style={styles.stockContainer}>
-              <Text style={styles.stockLabel}>Stock Level:</Text>
-              <View style={styles.stockBarContainer}>
-                <View
-                  style={[
-                    styles.stockBar,
-                    { width: `${(product.stock / 30) * 100}%` },
-                    product.stock < 10 ? styles.lowStock : styles.goodStock
-                  ]}
-                />
-              </View>
-              <Text style={styles.stockValue}>{product.stock} units</Text>
-            </View>
-
-            <View style={styles.productFooter}>
-              <Text style={styles.price}>₹ {product.price}</Text>
-              <Text style={styles.productId}>{product.id}</Text>
-            </View>
-          </View>
+      <View style={{marginTop: responsiveHeight(3),}}>
+        <View style={{marginTop: responsiveHeight(1), }}>
+          {/* Categories */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.categoriesContainer}
+        >
+          <TouchableOpacity
+            key="All"
+            style={[
+              styles.categoryButton,
+              selectedCategory === 'All' && styles.selectedCategory
+            ]}
+            onPress={() => setSelectedCategory('All')}
+          >
+            <Text style={[
+              styles.categoryText,
+              selectedCategory === 'All' && styles.selectedCategoryText
+            ]}>
+              All
+            </Text>
           </TouchableOpacity>
-        ))}
-      </ScrollView>
+
+          {productCategories.map((category) => (
+            <TouchableOpacity
+              key={category.categoryId}
+              style={[
+                styles.categoryButton,
+                selectedCategory === category.categoryName && styles.selectedCategory
+              ]}
+              onPress={() => setSelectedCategory(category.categoryName)}
+            >
+              <Text style={[
+                styles.categoryText,
+                selectedCategory === category.categoryName && styles.selectedCategoryText
+              ]}>
+                {category.categoryName}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        </View>
+
+        <View style={{marginTop: responsiveHeight(3),}}>
+          {/* Products List */}
+        <ScrollView style={styles.productsList}>
+          {isLoadingProducts ? (
+            <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
+          ) : productsError ? (
+            <Text style={styles.errorText}>{productsError}</Text>
+          ) : productsList.length === 0 ? (
+            <View style={{
+              flex: 1,
+              height: responsiveHeight(50),
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <Text style={{
+                fontSize: responsiveFontSize(1.8),
+                color: '#666',
+                textAlign: 'center'
+              }}>No products found</Text>
+            </View>
+          ) : (
+            productsList.map((product) => (
+              <TouchableOpacity
+                key={product.productId}
+                onPress={() => navigation.navigate('SingleProduct', { product })}
+              >
+                <View style={styles.productCard}>
+                  <View style={styles.productInfo}>
+                    <View>
+                      <Text style={styles.productName}>{product.productName}</Text>
+                      <Text style={styles.brandName}>{product.brand}</Text>
+                    </View>
+
+                    <View style={{
+                      flexDirection: 'row',
+                    }}>
+                      <TouchableOpacity style={styles.editButton}>
+                        <Image
+                          source={require('../../assets/Icons/commonEdit.png')}
+                          style={{
+                            height: responsiveWidth(6),
+                            width: responsiveWidth(6),
+                            tintColor: 'grey',
+                          }}
+                        />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity style={styles.deleteButton}>
+                        <Image
+                          source={require('../../assets/Icons/commonDelete.png')}
+                          style={{
+                            height: responsiveWidth(6),
+                            width: responsiveWidth(6),
+                            tintColor: 'grey',
+                          }}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  <View style={styles.stockContainer}>
+                    <Text style={styles.stockLabel}>Stock Level:</Text>
+                    <View style={styles.stockBarContainer}>
+                      <View
+                        style={[
+                          styles.stockBar,
+                          { width: `${(product.stockLevel / 30) * 100}%` },
+                          product.stockLevel < 10 ? styles.lowStock : styles.goodStock
+                        ]}
+                      />
+                    </View>
+                    <Text style={styles.stockValue}>{product.stockLevel} units</Text>
+                  </View>
+
+                  <View style={styles.productFooter}>
+                    <Text style={styles.price}>₹ {product.price}</Text>
+                    <Text style={styles.productId}>{product.sku}</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))
+          )}
+        </ScrollView>
+        </View>
+      </View>
 
       {/* Add Product Button */}
       <TouchableOpacity style={styles.AddButtonContainer} onPress={() => setIsModalVisible(true)}>
         {/* <Icon name="add" size={24} color="#FFF" /> */}
         <LinearGradient
           colors={['#E194D3', '#273186']}
-          start={{x: 0.65, y: 0.95}}
-          end={{x: 0.41, y: 0.01}}
+          start={{ x: 0.65, y: 0.95 }}
+          end={{ x: 0.41, y: 0.01 }}
           locations={[0, 1]}
           style={styles.AddButtonCircular}>
           <Text style={styles.AddText}>+</Text>
@@ -555,144 +619,144 @@ const toggleAddBrand = () => {
                   onChangeText={(text) => setProductFormData({ ...productFormData, name: text })}
                 />
 
-<View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-    <Dropdown
-      style={{
-        backgroundColor: '#f5f5f5',
-        borderRadius: responsiveWidth(3),
-        paddingHorizontal: responsiveWidth(4),
-        height: responsiveHeight(6),
-        flex: 1,
-        borderWidth: 0,
-      }}
-      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-      containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
-      activeColor="#F4F6F8"
-      data={brands}
-      maxHeight={responsiveHeight(40)}
-      labelField="brandName"
-      valueField="brandId"
-      placeholder="Select brand"
-      search
-      searchPlaceholder="Search brand"
-      value={selectedBrand?.brandId}
-      onFocus={() => setShowBrandDropdown(true)}
-      onBlur={() => setShowBrandDropdown(false)}
-      onChange={handleBrandSelect}
-      disable={isLoadingBrands}
-      iconStyle={{ tintColor: '#6643b5' }}
-    />
-  <TouchableOpacity
-    onPress={toggleAddBrand}
-    style={{
-      marginLeft: responsiveWidth(3),
-      height: responsiveHeight(5),
-      width: responsiveHeight(5),
-      borderRadius: responsiveHeight(2.5),
-      overflow: 'hidden',
-      zIndex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}>
-    <LinearGradient
-      colors={['#E194D3', '#273186']}
-      start={{x: 0.65, y: 0.95}}
-      end={{x: 0.41, y: 0.01}}
-      locations={[0, 1]}
-      style={{ 
-        flex: 1,
-        width: '100%',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
-    >
-      <Text style={{ 
-        color: '#fff', 
-        fontSize: responsiveFontSize(2.5), 
-        fontWeight: '400',
-        textAlign: 'center',
-        lineHeight: responsiveHeight(4),
-        height: responsiveHeight(4)
-      }}>+</Text>
-    </LinearGradient>
-  </TouchableOpacity>
-</View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+                  <Dropdown
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      flex: 1,
+                      borderWidth: 0,
+                    }}
+                    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                    placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                    containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
+                    activeColor="#F4F6F8"
+                    data={brands}
+                    maxHeight={responsiveHeight(40)}
+                    labelField="brandName"
+                    valueField="brandId"
+                    placeholder="Select brand"
+                    search
+                    searchPlaceholder="Search brand"
+                    value={selectedBrand?.brandId}
+                    onFocus={() => setShowBrandDropdown(true)}
+                    onBlur={() => setShowBrandDropdown(false)}
+                    onChange={handleBrandSelect}
+                    disable={isLoadingBrands}
+                    iconStyle={{ tintColor: '#6643b5' }}
+                  />
+                  <TouchableOpacity
+                    onPress={toggleAddBrand}
+                    style={{
+                      marginLeft: responsiveWidth(3),
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(2.5),
+                      overflow: 'hidden',
+                      zIndex: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <LinearGradient
+                      colors={['#E194D3', '#273186']}
+                      start={{ x: 0.65, y: 0.95 }}
+                      end={{ x: 0.41, y: 0.01 }}
+                      locations={[0, 1]}
+                      style={{
+                        flex: 1,
+                        width: '100%',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <Text style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: '400',
+                        textAlign: 'center',
+                        lineHeight: responsiveHeight(4),
+                        height: responsiveHeight(4)
+                      }}>+</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
 
-{/* Add Brand Modal */}
-<Modal
-  isVisible={isAddBrandModalVisible}
-  animationIn="slideInUp"
-  animationOut="slideOutDown"
-  onBackdropPress={toggleAddBrand}
-  useNativeDriver={true}
-  hideModalContentWhileAnimating={true}
-  animationInTiming={300}
-  animationOutTiming={300}
-  backdropOpacity={0.3}
-  style={{
-    margin: 0,
-    justifyContent: 'flex-end',
-  }}
->
-  <View style={styles.container2}>
-  <LinearGradient
-              colors={['#273186', '#E194D3']}
-              start={{ x: 0.1, y: 0.1 }}
-              end={{ x: 1, y: 0.5 }}
-              style={styles.modalHeader}
-            >
-      <Text style={styles.modalHeaderText}>Add Brand</Text>
-    </LinearGradient>
+                {/* Add Brand Modal */}
+                <Modal
+                  isVisible={isAddBrandModalVisible}
+                  animationIn="slideInUp"
+                  animationOut="slideOutDown"
+                  onBackdropPress={toggleAddBrand}
+                  useNativeDriver={true}
+                  hideModalContentWhileAnimating={true}
+                  animationInTiming={300}
+                  animationOutTiming={300}
+                  backdropOpacity={0.3}
+                  style={{
+                    margin: 0,
+                    justifyContent: 'flex-end',
+                  }}
+                >
+                  <View style={styles.container2}>
+                    <LinearGradient
+                      colors={['#273186', '#E194D3']}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={styles.modalHeader}
+                    >
+                      <Text style={styles.modalHeaderText}>Add Brand</Text>
+                    </LinearGradient>
 
-    <View style={styles.AddServiceBox}>
-      <TextInput
-        style={{
-          backgroundColor: '#f5f5f5',
-          borderRadius: responsiveWidth(3),
-          paddingHorizontal: responsiveWidth(4),
-          height: responsiveHeight(6),
-          marginBottom: responsiveHeight(2),
-          fontSize: responsiveFontSize(1.8),
-          borderWidth: 0,
-          color: '#000',
-          marginTop: responsiveHeight(2),
-        }}
-        placeholder="Enter brand name"
-        value={brandName}
-        onChangeText={text => {
-          setBrandName(text);
-          setBrandNameError('');
-        }}
-      />
-      {brandNameError ? (
-        <Text style={styles.errorText}>{brandNameError}</Text>
-      ) : null}
+                    <View style={styles.AddServiceBox}>
+                      <TextInput
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          marginBottom: responsiveHeight(2),
+                          fontSize: responsiveFontSize(1.8),
+                          borderWidth: 0,
+                          color: '#000',
+                          marginTop: responsiveHeight(2),
+                        }}
+                        placeholder="Enter brand name"
+                        value={brandName}
+                        onChangeText={text => {
+                          setBrandName(text);
+                          setBrandNameError('');
+                        }}
+                      />
+                      {brandNameError ? (
+                        <Text style={styles.errorText}>{brandNameError}</Text>
+                      ) : null}
 
-      <View style={styles.btnFlex}>
-        <TouchableOpacity
-          style={styles.CancalBtn}
-          onPress={toggleAddBrand}>
-          <Text style={styles.CancalText}>Cancel</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.UpdateBtn}
-          onPress={handleAddBrand}>
-          <LinearGradient
-            colors={['#273186', '#E194D3']}
-            start={{ x: 0.1, y: 0.1 }}
-            end={{ x: 1, y: 0.5 }}
-            locations={[0, 1]}
-            style={styles.updateBtnGradient}
-          >
-            <Text style={styles.UpdateText}>Add</Text>
-          </LinearGradient>
-        </TouchableOpacity>
-      </View>
-    </View>
-  </View>
-</Modal>
+                      <View style={styles.btnFlex}>
+                        <TouchableOpacity
+                          style={styles.CancalBtn}
+                          onPress={toggleAddBrand}>
+                          <Text style={styles.CancalText}>Cancel</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.UpdateBtn}
+                          onPress={handleAddBrand}>
+                          <LinearGradient
+                            colors={['#273186', '#E194D3']}
+                            start={{ x: 0.1, y: 0.1 }}
+                            end={{ x: 1, y: 0.5 }}
+                            locations={[0, 1]}
+                            style={styles.updateBtnGradient}
+                          >
+                            <Text style={styles.UpdateText}>Add</Text>
+                          </LinearGradient>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </Modal>
 
                 <TextInput
                   style={styles.input}
@@ -761,195 +825,195 @@ const toggleAddBrand = () => {
                   </View>
                 </Modal> */}
 
-<View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-  <Dropdown
-    style={{
-      backgroundColor: '#f5f5f5',
-      borderRadius: responsiveWidth(3),
-      paddingHorizontal: responsiveWidth(4),
-      height: responsiveHeight(6),
-      flex: 1,
-      borderWidth: 0,
-    }}
-    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-    placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-    containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
-    activeColor="#F4F6F8"
-    // data={categories.filter(cat => cat !== 'All').map(category => ({
-    //   categoryId: category,
-    //   categoryName: category
-    // }))}
-    data={productCategories}
-    maxHeight={responsiveHeight(40)}
-    labelField="categoryName"
-    valueField="categoryId"
-    placeholder="Select category *"
-    search
-    searchPlaceholder="Search category"
-    value={selectedProductCategory?.categoryId}
-    onFocus={() => setShowProductCategoryDropdown(true)}
-    onBlur={() => setShowProductCategoryDropdown(false)}
-    onChange={handleProductCategorySelect}
-    disable={isLoadingProductCategories}
-    iconStyle={{ tintColor: '#6643b5' }}
-  />
-  <TouchableOpacity
-    onPress={toggleAddProductCategory}
-    style={{
-      marginLeft: responsiveWidth(3),
-      height: responsiveHeight(5),
-      width: responsiveHeight(5),
-      borderRadius: responsiveHeight(2.5),
-      overflow: 'hidden',
-      zIndex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}>
-    <LinearGradient
-      colors={['#E194D3', '#273186']}
-      start={{x: 0.65, y: 0.95}}
-      end={{x: 0.41, y: 0.01}}
-      locations={[0, 1]}
-      style={{ 
-        flex: 1,
-        width: '100%',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
-    >
-      <Text style={{ 
-        color: '#fff', 
-        fontSize: responsiveFontSize(2.5), 
-        fontWeight: '400',
-        textAlign: 'center',
-        lineHeight: responsiveHeight(4),
-        height: responsiveHeight(4)
-      }}>+</Text>
-    </LinearGradient>
-  </TouchableOpacity>
-</View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+                  <Dropdown
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      flex: 1,
+                      borderWidth: 0,
+                    }}
+                    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                    placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                    containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
+                    activeColor="#F4F6F8"
+                    // data={categories.filter(cat => cat !== 'All').map(category => ({
+                    //   categoryId: category,
+                    //   categoryName: category
+                    // }))}
+                    data={productCategories}
+                    maxHeight={responsiveHeight(40)}
+                    labelField="categoryName"
+                    valueField="categoryId"
+                    placeholder="Select category *"
+                    search
+                    searchPlaceholder="Search category"
+                    value={selectedProductCategory?.categoryId}
+                    onFocus={() => setShowProductCategoryDropdown(true)}
+                    onBlur={() => setShowProductCategoryDropdown(false)}
+                    onChange={handleProductCategorySelect}
+                    disable={isLoadingProductCategories}
+                    iconStyle={{ tintColor: '#6643b5' }}
+                  />
+                  <TouchableOpacity
+                    onPress={toggleAddProductCategory}
+                    style={{
+                      marginLeft: responsiveWidth(3),
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(2.5),
+                      overflow: 'hidden',
+                      zIndex: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <LinearGradient
+                      colors={['#E194D3', '#273186']}
+                      start={{ x: 0.65, y: 0.95 }}
+                      end={{ x: 0.41, y: 0.01 }}
+                      locations={[0, 1]}
+                      style={{
+                        flex: 1,
+                        width: '100%',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <Text style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: '400',
+                        textAlign: 'center',
+                        lineHeight: responsiveHeight(4),
+                        height: responsiveHeight(4)
+                      }}>+</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
 
-{/* Add Category Modal */}
-<Modal
-  isVisible={isAddProductCategoryModalVisible}
-  animationIn="slideInUp"
-  animationOut="slideOutDown"
-  onBackdropPress={toggleAddProductCategory}
-  useNativeDriver={true}
-  hideModalContentWhileAnimating={true}
-  animationInTiming={300}
-  animationOutTiming={300}
-  backdropOpacity={0.3}
-  style={{
-    margin: 0,
-    justifyContent: 'flex-end',
-  }}
->
-  <View style={styles.container2}>
-    <LinearGradient
-      colors={['#273186', '#E194D3']}
-      start={{ x: 0.1, y: 0.1 }}
-      end={{ x: 1, y: 0.5 }}
-      style={styles.modalHeader}
-    >
-      <Text style={styles.modalHeaderText}>Add Category</Text>
-    </LinearGradient>
+                {/* Add Category Modal */}
+                <Modal
+                  isVisible={isAddProductCategoryModalVisible}
+                  animationIn="slideInUp"
+                  animationOut="slideOutDown"
+                  onBackdropPress={toggleAddProductCategory}
+                  useNativeDriver={true}
+                  hideModalContentWhileAnimating={true}
+                  animationInTiming={300}
+                  animationOutTiming={300}
+                  backdropOpacity={0.3}
+                  style={{
+                    margin: 0,
+                    justifyContent: 'flex-end',
+                  }}
+                >
+                  <View style={styles.container2}>
+                    <LinearGradient
+                      colors={['#273186', '#E194D3']}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={styles.modalHeader}
+                    >
+                      <Text style={styles.modalHeaderText}>Add Category</Text>
+                    </LinearGradient>
 
-    <View style={styles.AddServiceBox}>
-      <TextInput
-        style={{
-          backgroundColor: '#f5f5f5',
-          borderRadius: responsiveWidth(3),
-          paddingHorizontal: responsiveWidth(4),
-          height: responsiveHeight(6),
-          marginBottom: responsiveHeight(2),
-          fontSize: responsiveFontSize(1.8),
-          borderWidth: 0,
-          color: '#000',
-          marginTop: responsiveHeight(2),
-        }}
-        placeholder="Enter category name"
-        value={productCategoryName}
-        onChangeText={text => {
-          setProductCategoryName(text);
-          setProductCategoryNameError('');
-        }}
-      />
-      {productCategoryNameError ? (
-        <Text style={styles.errorText}>{productCategoryNameError}</Text>
-      ) : null}
+                    <View style={styles.AddServiceBox}>
+                      <TextInput
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          marginBottom: responsiveHeight(2),
+                          fontSize: responsiveFontSize(1.8),
+                          borderWidth: 0,
+                          color: '#000',
+                          marginTop: responsiveHeight(2),
+                        }}
+                        placeholder="Enter category name"
+                        value={productCategoryName}
+                        onChangeText={text => {
+                          setProductCategoryName(text);
+                          setProductCategoryNameError('');
+                        }}
+                      />
+                      {productCategoryNameError ? (
+                        <Text style={styles.errorText}>{productCategoryNameError}</Text>
+                      ) : null}
 
-      <View style={styles.btnFlex}>
-        <TouchableOpacity
-          style={styles.CancalBtn}
-          onPress={toggleAddProductCategory}>
-          <Text style={styles.CancalText}>Cancel</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-  style={styles.UpdateBtn}
-  onPress={async () => {
-    try {
-      if (!productCategoryName.trim()) {
-        setProductCategoryNameError('This field is required');
-        return;
-      }
+                      <View style={styles.btnFlex}>
+                        <TouchableOpacity
+                          style={styles.CancalBtn}
+                          onPress={toggleAddProductCategory}>
+                          <Text style={styles.CancalText}>Cancel</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.UpdateBtn}
+                          onPress={async () => {
+                            try {
+                              if (!productCategoryName.trim()) {
+                                setProductCategoryNameError('This field is required');
+                                return;
+                              }
 
-      const response = await createProductCategory({
-        customerId: customerIds,
-        salonId: salonId,
-        productCategoryName: productCategoryName.trim()
-      });
+                              const response = await createProductCategory({
+                                customerId: customerIds,
+                                salonId: salonId,
+                                productCategoryName: productCategoryName.trim()
+                              });
 
-      if (response?.data) {
-        setIsAddProductCategoryModalVisible(false);
-        Toast.show({
-          text1: 'Category added successfully',
-          text1Style: { fontSize: 16 },
-          type: 'success',
-          position: 'top',
-          visibilityTime: 3000,
-        });
-        
-        // Add the new category to the list
-        const newCategory = {
-          categoryId: response.data.productCategoryId,
-          categoryName: productCategoryName.trim()
-        };
-        setSelectedProductCategory(newCategory);
-        setProductFormData(prev => ({
-          ...prev,
-          category: newCategory.categoryId
-        }));
-        
-        // Reset the input
-        setProductCategoryName('');
-      }
-    } catch (error: any) {
-      console.error('Error adding category:', error);
-      Toast.show({
-        text1: error.response?.data?.message || 'Failed to add category',
-        text1Style: { fontSize: 14, color: 'red' },
-        type: 'error',
-        position: 'top',
-        visibilityTime: 3000,
-      });
-    }
-  }}>
-  <LinearGradient
-    colors={['#273186', '#E194D3']}
-    start={{ x: 0.1, y: 0.1 }}
-    end={{ x: 1, y: 0.5 }}
-    locations={[0, 1]}
-    style={styles.updateBtnGradient}
-  >
-    <Text style={styles.UpdateText}>Add</Text>
-  </LinearGradient>
-</TouchableOpacity>
-      </View>
-    </View>
-  </View>
-</Modal>
+                              if (response?.data) {
+                                setIsAddProductCategoryModalVisible(false);
+                                Toast.show({
+                                  text1: 'Category added successfully',
+                                  text1Style: { fontSize: 16 },
+                                  type: 'success',
+                                  position: 'top',
+                                  visibilityTime: 3000,
+                                });
+
+                                // Add the new category to the list
+                                const newCategory = {
+                                  categoryId: response.data.productCategoryId,
+                                  categoryName: productCategoryName.trim()
+                                };
+                                setSelectedProductCategory(newCategory);
+                                setProductFormData(prev => ({
+                                  ...prev,
+                                  category: newCategory.categoryId
+                                }));
+
+                                // Reset the input
+                                setProductCategoryName('');
+                              }
+                            } catch (error: any) {
+                              console.error('Error adding category:', error);
+                              Toast.show({
+                                text1: error.response?.data?.message || 'Failed to add category',
+                                text1Style: { fontSize: 14, color: 'red' },
+                                type: 'error',
+                                position: 'top',
+                                visibilityTime: 3000,
+                              });
+                            }
+                          }}>
+                          <LinearGradient
+                            colors={['#273186', '#E194D3']}
+                            start={{ x: 0.1, y: 0.1 }}
+                            end={{ x: 1, y: 0.5 }}
+                            locations={[0, 1]}
+                            style={styles.updateBtnGradient}
+                          >
+                            <Text style={styles.UpdateText}>Add</Text>
+                          </LinearGradient>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </Modal>
               </ScrollView>
 
               {/* Buttons */}
@@ -1025,8 +1089,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(2),
-    marginHorizontal: responsiveWidth(8),
-    marginBottom: responsiveHeight(1),
+    marginHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(1.5),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1048,13 +1112,13 @@ const styles = StyleSheet.create({
   categoriesContainer: {
     flexDirection: 'row',
     // marginTop: responsiveHeight(1),
-    marginRight: responsiveWidth(5),
-    paddingHorizontal: responsiveWidth(6),
-    marginBottom: responsiveHeight(2),
+    marginRight: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(1.5),
   },
   categoryButton: {
-    paddingHorizontal: responsiveWidth(4),
-    paddingVertical: responsiveHeight(1),
+    paddingHorizontal: responsiveWidth(3),
+    paddingVertical: responsiveHeight(0.8),
     borderRadius: 20,
     alignSelf: 'center',
     backgroundColor: '#F5F5F8',
@@ -1071,13 +1135,13 @@ const styles = StyleSheet.create({
     color: '#FFF',
   },
   productsList: {
-    paddingHorizontal: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(3),
   },
   productCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: responsiveWidth(3),
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(2.5),
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -1090,14 +1154,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    marginBottom: responsiveHeight(0.5), // Added to reduce space
   },
   productName: {
-    fontSize: responsiveFontSize(2),
+    fontSize: responsiveFontSize(1.8),
     fontWeight: '600',
     color: '#333',
   },
   brandName: {
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.4),
     color: '#666',
     marginTop: 2,
   },
@@ -1108,10 +1173,10 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   stockContainer: {
-    marginTop: responsiveHeight(1.5),
+    marginTop: responsiveHeight(1),
   },
   stockLabel: {
-    fontSize: responsiveFontSize(1.4),
+    fontSize: responsiveFontSize(1.3),
     color: '#666',
     marginBottom: 4,
   },

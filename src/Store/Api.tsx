@@ -602,17 +602,19 @@ export async function getAllEmployeeList(customerId: any, salonId: any) {
 }
 
 
-export async function getAllProducts(customerId: any, salonId: any) {
+export async function getAllProducts(customerId: any, salonId: any, productCategoryId?: string) {
   try {
+    const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
     const response = await axios.get(
-      `${GET_ALL_PRODUCT}?customerId=${customerId}&salonId=${salonId}`,
-      {
-        headers,
-      },
+      `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}&productCategoryId=${productCategoryId || ''}`,
+      { headers: apiHeaders }
     );
+    
+    console.log('Products fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
-    return error;
+    console.error('Error fetching products:', error?.response?.data || error.message);
+    throw error;
   }
 }
 

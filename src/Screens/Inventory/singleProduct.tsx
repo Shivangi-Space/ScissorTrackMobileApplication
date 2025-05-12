@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   FlatList,
+  TextInput,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Modal from 'react-native-modal';
@@ -21,7 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
 import { Dropdown } from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAllClientList, getAllEmployeeList } from '../../Store/Api';
+import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory } from '../../Store/Api';
 
 interface CustomerItem {
     clientId?: string;
@@ -51,6 +52,14 @@ const SingleProduct = () => {
 
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [isUpdateModalVisible, setUpdateModalVisible] = useState(false);
+  const [updateFormData, setUpdateFormData] = useState({
+    name: product?.name || '',
+    brand: product?.brand || '',
+    price: product?.price?.toString() || '',
+    stock: product?.stock?.toString() || '',
+    category: product?.category || '',
+  });
+
   const [isLoading, setIsLoading] = useState(false);
   const [customerId, setCustomerId] = useState('');
   const [salonId, setSalonId] = useState('');
@@ -59,6 +68,14 @@ const SingleProduct = () => {
 const [customerList, setCustomerList] = useState<CustomerItem[]>([]);
 const [employeeList, setEmployeeList] = useState<EmployeeItem[]>([]);
 const [isLoadingList, setIsLoadingList] = useState(true);
+
+const [productCategories, setProductCategories] = useState([]);
+const [selectedProductCategory, setSelectedProductCategory] = useState(null);
+const [showProductCategoryDropdown, setShowProductCategoryDropdown] = useState(false);
+const [isLoadingProductCategories, setIsLoadingProductCategories] = useState(false);
+const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
+const [productCategoryName, setProductCategoryName] = useState('');
+const [productCategoryNameError, setProductCategoryNameError] = useState('');
 
   useEffect(() => {
     getCustomerIdFromLocalStorage();
@@ -74,6 +91,137 @@ const [isLoadingList, setIsLoadingList] = useState(true);
       }
     } catch (error) {
       console.error('Error retrieving from AsyncStorage:', error);
+    }
+  };
+
+  // const fetchProductCategories = async () => {
+  //   setIsLoadingProductCategories(true);
+  //   try {
+  //     const response = await getProductCategoryList(customerId, salonId);
+  //     if (response?.data) {
+  //       const formattedCategories = response.data
+  //         .filter(category => category.productCategoryStatus === 'active')
+  //         .map(category => ({
+  //           categoryId: category.productCategoryId,
+  //           categoryName: category.productCategoryName.charAt(0).toUpperCase() + 
+  //             category.productCategoryName.slice(1).toLowerCase(),
+  //           createdAt: category.createdAt || Date.now()
+  //         }))
+  //         .sort((a, b) => b.createdAt - a.createdAt);
+  //       setProductCategories(formattedCategories);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching product categories:', error);
+  //   } finally {
+  //     setIsLoadingProductCategories(false);
+  //   }
+  // };
+  
+  useEffect(() => {
+    const fetchProductCategories = async () => {
+      setIsLoadingProductCategories(true);
+      try {
+        const response = await getProductCategoryList(customerId, salonId);
+        console.log('Product:', product); // Add this log to see product data
+  
+        if (response?.data) {
+          const formattedCategories = response.data
+            .filter(category => category.productCategoryStatus === 'active')
+            .map(category => ({
+              categoryId: category.productCategoryId,
+              categoryName: category.productCategoryName.charAt(0).toUpperCase() + 
+                category.productCategoryName.slice(1).toLowerCase(),
+              createdAt: category.createdAt || Date.now()
+            }));
+          setProductCategories(formattedCategories);
+          
+          // Find and set the current product's category name
+          const currentCategory = formattedCategories.find(
+            cat => cat.categoryId === product?.categoryId // Changed from productCategoryId to categoryId
+          );
+          console.log('Product Category ID:', product?.categoryId); // Add this log
+          console.log('Found Category:', currentCategory);
+        }
+      } catch (error) {
+        console.error('Error fetching product categories:', error);
+      } finally {
+        setIsLoadingProductCategories(false);
+      }
+    };
+  
+    if (customerId && salonId) {
+      fetchProductCategories();
+    }
+  }, [customerId, salonId, product?.categoryId]);
+
+  // useEffect(() => {
+  //   if (customerId && salonId) {
+  //     fetchProductCategories();
+  //   }
+  // }, [customerId, salonId]);
+  
+  const handleProductCategorySelect = (item) => {
+    setSelectedProductCategory(item);
+    setUpdateFormData(prev => ({
+      ...prev,
+      category: item.categoryId
+    }));
+  };
+  
+  const handleAddCategory = async () => {
+    if (!productCategoryName.trim()) {
+      setProductCategoryNameError('This field is required');
+      return;
+    }
+  
+    try {
+      const response = await createProductCategory({
+        customerId: customerId,
+        salonId: salonId,
+        productCategoryName: productCategoryName.trim(),
+        productCategoryStatus: "active"
+      });
+  
+      if (response?.data) {
+        Toast.show({
+          text1: 'Category added successfully',
+          type: 'success',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+        setProductCategoryName('');
+        setIsAddProductCategoryModalVisible(false);
+        fetchProductCategories();
+      }
+    } catch (error) {
+      Toast.show({
+        text1: 'Failed to add category',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    }
+  };
+
+  const handleUpdateProduct = async () => {
+    try {
+      // Add your update logic here
+      // You can use updateFormData to access the updated values
+      setUpdateModalVisible(false);
+      Toast.show({
+        text1: 'Product updated successfully',
+        type: 'success',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    } catch (error) {
+      console.error('Error updating product:', error);
+      Toast.show({
+        text1: 'Failed to update product',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
     }
   };
 
@@ -138,9 +286,11 @@ const [isLoadingList, setIsLoadingList] = useState(true);
             />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>{product?.name}</Text>
-            <Text style={styles.headerSubtitle}>{product?.category}</Text>
-          </View>
+  <Text style={styles.headerTitle}>{product?.productName}</Text>
+  <Text style={styles.headerSubtitle}>
+    {productCategories.find(cat => cat.categoryId === product?.categoryId)?.categoryName || 'N/A'}
+  </Text>
+</View>
           <View style={styles.headerActions}>
             <TouchableOpacity 
               onPress={() => setUpdateModalVisible(true)} 
@@ -319,6 +469,121 @@ const [isLoadingList, setIsLoadingList] = useState(true);
 
       {/* Update Modal */}
       {/* Add your update modal here similar to SingleService.tsx */}
+
+      <Modal
+  isVisible={isUpdateModalVisible}
+  animationIn="slideInUp"
+  animationOut="slideOutDown"
+  onBackdropPress={() => setUpdateModalVisible(false)}
+  useNativeDriver={true}
+  hideModalContentWhileAnimating={true}
+  style={{ margin: 0, justifyContent: 'flex-end' }}
+>
+  <View style={styles.container2}>
+    <LinearGradient
+      colors={['#E194D3', '#273186']}
+      start={{x: 0.65, y: 0.95}}
+      end={{x: 0.41, y: 0.01}}
+      locations={[0, 1]}
+      style={styles.modalHeader}
+    >
+      <Text style={styles.modalHeaderText}>Update Product</Text>
+    </LinearGradient>
+
+    <View style={styles.AddServiceBox}>
+      <TextInput
+        style={{
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(3),
+          paddingHorizontal: responsiveWidth(4),
+          height: responsiveHeight(6),
+          marginBottom: responsiveHeight(2),
+          fontSize: responsiveFontSize(1.8),
+          borderWidth: 0,
+          color: '#000',
+          marginTop: responsiveHeight(2),
+        }}
+        placeholder="Product name"
+        value={updateFormData.name}
+        onChangeText={(text) => setUpdateFormData({...updateFormData, name: text})}
+      />
+
+      <TextInput
+        style={{
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(3),
+          paddingHorizontal: responsiveWidth(4),
+          height: responsiveHeight(6),
+          marginBottom: responsiveHeight(2),
+          fontSize: responsiveFontSize(1.8),
+          borderWidth: 0,
+          color: '#000',
+        }}
+        placeholder="Brand"
+        value={updateFormData.brand}
+        onChangeText={(text) => setUpdateFormData({...updateFormData, brand: text})}
+      />
+
+      <TextInput
+        style={{
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(3),
+          paddingHorizontal: responsiveWidth(4),
+          height: responsiveHeight(6),
+          marginBottom: responsiveHeight(2),
+          fontSize: responsiveFontSize(1.8),
+          borderWidth: 0,
+          color: '#000',
+        }}
+        placeholder="Price"
+        keyboardType="numeric"
+        value={updateFormData.price}
+        onChangeText={(text) => setUpdateFormData({...updateFormData, price: text})}
+      />
+
+      <TextInput
+        style={{
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(3),
+          paddingHorizontal: responsiveWidth(4),
+          height: responsiveHeight(6),
+          marginBottom: responsiveHeight(2),
+          fontSize: responsiveFontSize(1.8),
+          borderWidth: 0,
+          color: '#000',
+        }}
+        placeholder="Stock"
+        keyboardType="numeric"
+        value={updateFormData.stock}
+        onChangeText={(text) => setUpdateFormData({...updateFormData, stock: text})}
+      />
+      
+
+      <View style={styles.btnFlex}>
+        <TouchableOpacity
+          style={styles.CancalBtn}
+          onPress={() => setUpdateModalVisible(false)}
+        >
+          <Text style={styles.CancalText}>Cancel</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.UpdateBtn}
+          onPress={handleUpdateProduct}
+        >
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.updateBtnGradient}
+          >
+            <Text style={styles.UpdateText}>Update</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
     </View>
   );
 };
@@ -510,6 +775,86 @@ const styles = StyleSheet.create({
   activeTabText: {
     color: '#fff',
     fontWeight: '600',
+  },
+
+  container2: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: responsiveWidth(4),
+    borderTopRightRadius: responsiveWidth(4),
+    overflow: 'hidden',
+    maxHeight: responsiveHeight(60),
+    width: '100%',
+  },
+  modalHeader: {
+    paddingVertical: responsiveHeight(2),
+    borderTopLeftRadius: responsiveWidth(4),
+    borderTopRightRadius: responsiveWidth(4),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalHeaderText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+  },
+  updateBtnGradient: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  CancalBtn: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(5),
+    backgroundColor: '#fff',
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  UpdateBtn: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(5),
+    borderRadius: responsiveWidth(2),
+    overflow: 'hidden',
+  },
+  CancalText: {
+    color: '#888282',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  UpdateText: {
+    color: 'white',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  btnFlex: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: responsiveWidth(2),
+    paddingVertical: responsiveHeight(1.5),
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    backgroundColor: '#fff',
+    marginTop: responsiveHeight(1),
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: responsiveHeight(10),
+  },
+  emptyText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    textAlign: 'center',
+  },
+  AddServiceBox: {
+    backgroundColor: '#fff',
+    padding: responsiveWidth(3),
+    paddingBottom: 0,
   },
 });
 
