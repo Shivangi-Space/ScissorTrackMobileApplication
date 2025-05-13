@@ -2565,6 +2565,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
     marginTop: responsiveHeight(1),
     marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(3),
   },
   dateInput: {
     flexDirection: 'row',
