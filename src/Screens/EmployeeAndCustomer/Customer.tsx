@@ -52,6 +52,7 @@ import { RootStackParamList } from '../../navigation/types';
 import { useInitialData } from '../useInitialData';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { DrawerActions } from '@react-navigation/native';
 
 const data = [
   { label: 'Male', value: 'Male' },
@@ -94,7 +95,7 @@ interface ClientFormData {
 }
 
 
-const Customer = ({ }: CustomerProps) => {
+const Customer = ({ navigation }: CustomerProps) => {
   const [clientId, setClientId] = useState<any>('');
   const [allList, setAllList] = useState([]);
   const [filteredCustomer, setFilteredCustomer] = useState<any[]>([]);
@@ -610,15 +611,6 @@ const Customer = ({ }: CustomerProps) => {
     activeData(allList);
   }, [allList]);
 
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // const handleDateChange = (selectedDate: Date) => {
-  //   setOpen(false);
-  //   setDate(selectedDate);
-  //   const formattedDate = selectedDate.toISOString().split('T')[0];
-  //   handleInputChange('clientDateofBirth', formattedDate);
-  // };
-
   const handleDateChange = (event: any, selectedDate: Date | undefined) => {
     setOpen(false);
     if (selectedDate) {
@@ -644,9 +636,12 @@ const Customer = ({ }: CustomerProps) => {
         locations={[0, 1]}
         style={styles.headerGradient}
       >
-      <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+        <View style={styles.header}>
+          <TouchableOpacity 
+            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())} 
+            style={styles.menuButton}
+          >
+            <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Customers</Text>
@@ -1195,7 +1190,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  backButton: {
+  menuButton: {
     marginLeft: responsiveWidth(4),
     position: 'absolute',
     zIndex: 1,

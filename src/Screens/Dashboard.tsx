@@ -901,7 +901,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
            locations={[0, 1]}
             style={{padding: 20}}
           >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
               <TouchableOpacity 
                 onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
                 style={styles.menuButton}
@@ -1748,7 +1748,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: responsiveFontSize(2.5),
     fontWeight: 'bold',
-    width: responsiveWidth(60),
+    width: responsiveWidth(50),
     marginLeft: responsiveWidth(2),
   
   },
@@ -1764,6 +1764,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: responsiveWidth(4),
+    
   },
   avatarInitials: {
     color: '#fff',
@@ -1777,11 +1779,10 @@ const styles = StyleSheet.create({
     gap: responsiveWidth(1),
   },
   rangeButton: {
-    backgroundColor: '#8F85FF22',
+    backgroundColor:'#8F85FF22',
     borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 20,
-    
   },
   rangeButtonSelected: {
     backgroundColor: '#fff',

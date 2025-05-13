@@ -2342,10 +2342,10 @@ const Employee = ({}: EmployeeProps) => {
         <Image
           source={require('../../assets/Icons/search.png')}
           style={{
-            width: 20,
-            height: 20,
+            width: responsiveWidth(5),
+            height: responsiveWidth(5),
             tintColor: '#7A92A5',
-            marginRight: 10,
+            marginRight: responsiveWidth(2),
             resizeMode: 'contain',
             opacity: 0.7
           }}
@@ -3458,7 +3458,7 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
   },
   searchInput: {
-   flex: 1,
+    flex: 1,
     fontSize: responsiveFontSize(1.7),
     color: '#1A1A1A',
     fontWeight: '400',
@@ -3467,7 +3467,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     marginTop: 0,
     marginBottom: 0,
-    height: responsiveHeight(5.5)
+    height: responsiveHeight(5.5),
   },
   textInput: {
     height: responsiveHeight(5),
@@ -4549,8 +4549,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   searchInput: {
-    flex: 1,
-    fontSize: 16,
+     flex: 1,
+    fontSize: responsiveFontSize(1.7),
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
@@ -4558,7 +4558,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     marginTop: 0,
     marginBottom: 0,
-    height: 44,
+    height: responsiveHeight(5.5),
   },
 });
 function setServiceModal(arg0: boolean) {
