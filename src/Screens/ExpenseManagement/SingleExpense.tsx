@@ -1189,7 +1189,9 @@ const handleUpdateExpenseAndRefresh = async () => {
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>{expense?.expenseName || 'Expense Details'}</Text>
-            <Text style={styles.headerSubtitle}>{expenseCategoryName || 'Uncategorized'}</Text>
+            <Text style={styles.headerSubtitle}>
+              {selectedCategory?.categoryName || expense?.expenseCategoryName || 'Uncategorized'}
+            </Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={handleEditPress} style={styles.headerButton}>
