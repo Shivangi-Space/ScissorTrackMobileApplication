@@ -53,10 +53,10 @@ const SingleProduct = () => {
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [isUpdateModalVisible, setUpdateModalVisible] = useState(false);
   const [updateFormData, setUpdateFormData] = useState({
-    name: product?.name || '',
-    brand: product?.brand || '',
-    price: product?.price?.toString() || '',
-    stock: product?.stock?.toString() || '',
+    name: product?.name || '-',
+    brand: product?.brand || '-',
+    price: product?.price?.toString() || '-',
+    stock: product?.productStock?.toString() || '',
     category: product?.category || '',
   });
 

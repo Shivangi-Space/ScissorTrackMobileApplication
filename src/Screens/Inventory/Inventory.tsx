@@ -320,7 +320,10 @@ const Inventory = () => {
         price: parseFloat(productFormData.price),
         // productCategoryId: productFormData.category, // Using selected category
         productCategoryId: selectedProductCategory.categoryId,
-        stockQuantity: parseInt(productFormData.stock),
+        // stockQuantity: parseInt(productFormData.stock),
+        stockDetails: {
+          stockQuantity: parseInt(productFormData.stock)
+        },
         productStatus: "active",
       };
       console.log('Submitting payload:', payload); // Add payload logging
@@ -500,9 +503,19 @@ const Inventory = () => {
           ) : (
             productsList.map((product) => (
               <TouchableOpacity
-                key={product.productId}
-                onPress={() => navigation.navigate('SingleProduct', { product })}
-              >
+    key={product.productId}
+    onPress={() => {
+      // Find the category object for this product
+      const productCategory = productCategories.find(
+        cat => cat.categoryId === product.productCategoryId
+      );
+      
+      navigation.navigate('SingleProduct', { 
+        product,
+        productCategory // Pass the category object
+      });
+    }}
+  >
                 <View style={styles.productCard}>
                   <View style={styles.productInfo}>
                     <View>
