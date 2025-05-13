@@ -257,39 +257,35 @@ export async function updateSalon(salonData: any){
   }
 }
 
-
-
 export async function getSalonTypeAndServiceCategory(customerId: any) {
   try {
     const getSalonTypeAndServiceCategoryUrl =
       'https://scissor-track-apim-dev.azure-api.net/services/getSalonTypeAndServiceCategory';
+    
+    console.log('🔍 Fetching salon types for customerId:', customerId);
+    
     const response = await axios.get(
       `${getSalonTypeAndServiceCategoryUrl}?customerId=${customerId}`,
-      {headers},
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
-    // console.log(response,'getSalonTypeAndServiceCategoryyyy');
+
+    console.log('✅ API Response:', response.data);
     
-    return response.data;
+    if (!response.data) {
+      throw new Error('No data received from API');
+    }
+    
+    return response;
   } catch (error: any) {
-    return error;
+    console.error('❌ Error fetching salon types:', error?.response?.data || error.message);
+    throw error;
   }
 }
-
-
-// export async function getSalonTypeAndServiceCategory(customerId: any) {
-//   try {
-//     const getSalonTypeAndServiceCategoryUrl = 'https://scissor-track-apim-dev.azure-api.net/services/getSalonTypeAndServiceCategory';
-//     const response = await axios.get(
-//       `${getSalonTypeAndServiceCategoryUrl}?customerId=${customerId}`,
-//       {headers},
-//     );
-//     // console.log(response,'getSalonTypeAndServiceCategoryyyy');
-    
-//     return response.data;
-//   } catch (error: any) {
-//     return error;
-//   }
-// }
 
 export async function updateEmployee(employeeData: any) {
   try {
@@ -1196,7 +1192,12 @@ export async function getAllExpensesList(
     const response = await axios.get(
       `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}`,
       {
-        headers,
+        headers: {
+          ...headers,
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+          
+        }
       },
     );
     console.log('Expense list fetched successfully:', response.data);
@@ -1225,6 +1226,7 @@ export async function CreateExpenses(expenseData: any) {
         ...headers,
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        
       }
     });
   console.log('Expense created successfully:', response.data);
