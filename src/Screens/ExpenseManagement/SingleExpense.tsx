@@ -1860,7 +1860,7 @@ const styles = StyleSheet.create({
     color: '#2D2D2D',
   },
   descriptionContainer: {
-    padding: responsiveWidth(4),
+    padding: responsiveWidth(6),
   },
   sectionTitle: {
     fontSize: responsiveFontSize(1.8),
