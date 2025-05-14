@@ -144,7 +144,7 @@ const Employee = ({}: EmployeeProps) => {
   const [modalVisible, setModalVisible] = useState(false); //added
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [filteredEmployees, setFilteredEmployees] = useState([]);
+  const [filteredEmployees, setFilteredEmployees] = useState<any[]>([]);
 
   //shift time modal
   const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
@@ -210,8 +210,8 @@ const Employee = ({}: EmployeeProps) => {
     const loadInitialData = async () => {
       try {
         const [employeeResponse, skillsResponse] = await Promise.all([
-          getAllEmployeeList(customerId, idSalon),
-          getAllEmployeeSkillsList(customerId, idSalon),
+          getAllEmployeeList(customerId || '', idSalon || ''),
+          getAllEmployeeSkillsList(customerId || '', idSalon || ''),
         ]);
 
         if (employeeResponse?.data) {
@@ -300,7 +300,7 @@ const Employee = ({}: EmployeeProps) => {
       commissionValue: commissionValue
     });
     // Reset validation errors
-  setModalValidationErrors({});
+  setModalValidationErrors((prev: { service: string; commission: string; target: string }) => ({ ...prev, service: '', commission: '', target: '' }));
     let hasErrors = false;
     const newErrors = {
       service: '',
@@ -436,7 +436,7 @@ const Employee = ({}: EmployeeProps) => {
   const loadServices = async () => {
     try {
       setIsLoadingServices(true);
-      const response = await getAllServiceList(customerId, salonId);
+      const response = await getAllServiceList(customerId || '', salonId || '');
 
       // Check if response has the correct structure
       if (response && response.data && Array.isArray(response.data)) {
@@ -485,7 +485,7 @@ const Employee = ({}: EmployeeProps) => {
   const getAllServicesList = async (customerIds: any, idSalon: any) => {
     try {
       setIsLoadingServices(true);
-      const response = await getAllServiceList(customerIds, idSalon);
+      const response = await getAllServiceList(customerIds || '', idSalon || '');
 
       if (response?.data?.length > 0) {
         const formattedList = response.data.map((item: any) => ({
@@ -510,7 +510,7 @@ const Employee = ({}: EmployeeProps) => {
   // Update the useEffect
   useEffect(() => {
     if (customerId && idSalon) {
-      getAllServicesList(customerId, idSalon);
+      getAllServicesList(customerId || '', idSalon || '');
     }
   }, [customerId, idSalon]);
 
@@ -525,7 +525,7 @@ const Employee = ({}: EmployeeProps) => {
     Array<{ skillId: string; skillName: string }>
   >([]);
   const [newSkill, setNewSkill] = useState('');
-  const [skills, setSkills] = useState<string[]>([]);
+  const [skills, setSkills] = useState<{ skillId: string; skillName: string }[]>([]);
   const [showAddSkillModal, setShowAddSkillModal] = useState(false);
   const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
 
@@ -708,8 +708,8 @@ const Employee = ({}: EmployeeProps) => {
 
   const [validationErrors, setValidationErrors] = useState({
     userCustomerId: '',
-    customerId: customerId,
-    salonId: idSalon,
+    customerId: customerId || '',
+    salonId: idSalon || '',
     employeeName: '',
     employeeEmail: '',
     employeeGender: '',
@@ -752,8 +752,8 @@ const Employee = ({}: EmployeeProps) => {
   });
   const [employeeData, setEmployeeData] = useState<any>({
     userCustomerId: '',
-    customerId: customerId,
-    salonId: idSalon,
+    customerId: customerId || '',
+    salonId: idSalon || '',
     employeeName: '',
     employeeEmail: '',
     employeeGender: '',
@@ -854,8 +854,8 @@ const Employee = ({}: EmployeeProps) => {
   useEffect(() => {
     const fetchSkills = async () => {
       try {
-        const data = await getAllEmployeeSkillsList(customerId, salonId);
-        setSkills(data || []); // Ensure data is an array
+        const data = await getAllEmployeeSkillsList(customerId || '', salonId || '');
+        setSkills(data || []);
       } catch (error) {
         console.error('Error fetching skills:', error);
         setSkills([]);
@@ -903,8 +903,8 @@ const Employee = ({}: EmployeeProps) => {
 
       const updatedSkills = [...selectedSkills, newSkillItem];
       setSelectedSkills(updatedSkills);
-      setSkills(prevSkills => [...prevSkills, newSkillItem]);
-      setEmployeeData(prevData => ({
+      setSkills((prevSkills: typeof skills) => [...prevSkills, newSkillItem]);
+      setEmployeeData((prevData: any) => ({
         ...prevData,
         employeeSkills: updatedSkills,
       }));
@@ -928,7 +928,7 @@ const Employee = ({}: EmployeeProps) => {
       skill => skill.skillId !== skillToRemove.skillId,
     );
     setSelectedSkills(updatedSkills);
-    setEmployeeData(prevData => ({
+    setEmployeeData((prevData: any) => ({
       ...prevData,
       employeeSkills: updatedSkills,
     }));
@@ -949,7 +949,7 @@ const Employee = ({}: EmployeeProps) => {
         } else if (response.assets && response.assets.length > 0) {
           const selectedImage = response.assets[0].base64;
           console.log('Selected Image Base64:', selectedImage);
-          setCertificateImage(selectedImage); // ✅ Save the image
+          setCertificateImage(selectedImage ? selectedImage : null); // ✅ Save the image
         }
       },
     );
@@ -991,21 +991,32 @@ const Employee = ({}: EmployeeProps) => {
         // Trigger list refresh after successful creation
         setRefreshKey(prevKey => prevKey + 1); // Update to refresh the list
       } else {
-        console.log('❌ Failed to create employee:', response?.error);
-        // Toast.show({
-        //   type: 'error',
-        //   text1: 'Failed to create employee',
-        //   position: 'top',
-        // });
+        console.log('❌ Failed to create employee:', response?.data?.error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error while creating employee',
+          text2: response?.data?.error,
+          position: 'top',
+        });
       }
     } catch (error) {
-      console.error('❌ Error creating employee:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Error while creating employee',
-        text2: error.message,
-        position: 'top',
-      });
+      if (error instanceof Error) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error while creating employee',
+          text2: error.message,
+          position: 'top',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Error while creating employee',
+          text2: String(error),
+          position: 'top',
+        });
+      }
+    } finally {
+      setIsAdding(false);
     }
   };
 
@@ -1033,7 +1044,7 @@ const Employee = ({}: EmployeeProps) => {
       if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
       setLoading(true); // Start loading
 
-      const response = await getAllEmployeeList(customerId, idSalon);
+      const response = await getAllEmployeeList(customerId || '', idSalon || '');
 
       if (response?.data?.length > 0) {
         // Sort employees by creation date (newest first)
@@ -1053,7 +1064,7 @@ const Employee = ({}: EmployeeProps) => {
         // setFilteredEmployees(
         //   sortedEmployees.filter((d: any) => d.employeeStatus === 'active'),
         // );
-        setFilteredEmployees(sortedEmployees)
+        setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
       } else {
         setAllList([]);
         setFilteredEmployees([]);
@@ -1063,9 +1074,7 @@ const Employee = ({}: EmployeeProps) => {
         setAllList(response.data);
       }
       if (response?.data.length > 0) {
-        setFilteredEmployees(
-          response?.data?.filter(d => d.employeeStatus == 'active'),
-        );
+        setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
       }
       setLoading(false);
     } catch (error: any) {
@@ -1087,7 +1096,7 @@ const Employee = ({}: EmployeeProps) => {
   // Background refresh function
   const refreshInBackground = async () => {
     try {
-      const response = await getAllEmployeeList(customerId, idSalon);
+      const response = await getAllEmployeeList(customerId || '', idSalon || '');
       if (response?.data?.length > 0) {
         const sortedEmployees = response.data
           .filter((employee: any) => employee.employeeStatus !== 'delete')
@@ -1098,9 +1107,7 @@ const Employee = ({}: EmployeeProps) => {
           });
 
         setAllList(sortedEmployees);
-        setFilteredEmployees(
-          sortedEmployees.filter((d: any) => d.employeeStatus === 'active'),
-        );
+        setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
       }
     } catch (error) {
       console.error('Background refresh error:', error);
@@ -1149,8 +1156,8 @@ const Employee = ({}: EmployeeProps) => {
   useEffect(() => {
     setEmployeeData({
       ...employeeData,
-      customerId: customerId,
-      salonId: idSalon,
+      customerId: customerId || '',
+      salonId: idSalon || '',
     });
   }, [customerId, idSalon]);
 
@@ -1293,8 +1300,8 @@ const Employee = ({}: EmployeeProps) => {
     // Reset main employee data
     setEmployeeData({
       userCustomerId: '',
-      customerId: customerId,
-      salonId: idSalon,
+      customerId: customerId || '',
+      salonId: idSalon || '',
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1351,8 +1358,8 @@ const Employee = ({}: EmployeeProps) => {
     setAddModalVisible(!addModalVisible);
     setEmployeeData({
       userCustomerId: '',
-      customerId: customerId,
-      salonId: idSalon,
+      customerId: customerId || '',
+      salonId: idSalon || '',
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1395,8 +1402,8 @@ const Employee = ({}: EmployeeProps) => {
     });
     setValidationErrors({
       userCustomerId: '',
-      customerId: customerId,
-      salonId: idSalon,
+      customerId: customerId || '',
+      salonId: idSalon || '',
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1449,12 +1456,12 @@ const Employee = ({}: EmployeeProps) => {
           employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
           employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
       );
-      setFilteredEmployees(filtered);
+      setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
     } else {
       const activeEmployees = allList.filter(
         (employee: any) => employee.employeeStatus !== 'delete',
       );
-      setFilteredEmployees(activeEmployees);
+      setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus !== 'delete'));
     }
   };
 
@@ -1465,8 +1472,8 @@ const Employee = ({}: EmployeeProps) => {
     setSelectedDOB(data.employeeDOB);
     setValidationErrors({
       userCustomerId: '',
-      customerId: customerId,
-      salonId: salonId,
+      customerId: customerId || '',
+      salonId: salonId || '',
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1513,8 +1520,7 @@ const Employee = ({}: EmployeeProps) => {
   type EmployeeType = 'Full-time' | 'Freelance';
 
   // Salary Type Options
-  const salaryOptions: Record<EmployeeType, { label: string; value: string }[]> =
-  {
+  const salaryOptions: Record<string, { label: string; value: string }[]> = {
     'Full-time': [
       { label: 'Fixed', value: 'Fixed' },
       { label: 'Commission', value: 'Commission' },
@@ -1567,13 +1573,13 @@ const Employee = ({}: EmployeeProps) => {
 
       if (datePickerMode === 'joining') {
         setSelectedJoiningDate(formattedDate);
-        setEmployeeData(prevData => ({
+        setEmployeeData((prevData: any) => ({
           ...prevData,
           employeeJoiningDate: formattedDate,
         }));
       } else {
         setSelectedDOB(formattedDate);
-        setEmployeeData(prevData => ({
+        setEmployeeData((prevData: any) => ({
           ...prevData,
           employeeDOB: formattedDate,
         }));
@@ -1730,7 +1736,7 @@ const Employee = ({}: EmployeeProps) => {
       const response = await createEmployee(employeeData);
 
       if (response?.success) {
-        await getList(customerId, idSalon);
+        await getList(customerId || '', idSalon || '');
         await refreshInBackground();
 
         // Reset form and close modal
@@ -1755,7 +1761,7 @@ const Employee = ({}: EmployeeProps) => {
         return;
       }
 
-      await getList(customerId, idSalon);
+      await getList(customerId || '', idSalon || '');
       await refreshInBackground();
 
       toogle();
@@ -1763,8 +1769,8 @@ const Employee = ({}: EmployeeProps) => {
 
       setEmployeeData({
         userCustomerId: '',
-        customerId: customerId,
-        salonId: salonId,
+        customerId: customerId || '',
+        salonId: salonId || '',
         employeeName: '',
         employeeEmail: '',
         employeeGender: '',
@@ -1802,7 +1808,6 @@ const Employee = ({}: EmployeeProps) => {
       });
       refreshInBackground();
     } catch (error) {
-      console.error('Error creating employee:', error);
       if (error instanceof yup.ValidationError) {
         const errors: any = {};
         error.inner.forEach((e: any) => {
@@ -1841,8 +1846,8 @@ const Employee = ({}: EmployeeProps) => {
   const resetEmployeeData = () => {
     setEmployeeData({
       userCustomerId: '',
-      customerId: customerId,
-      salonId: idSalon,
+      customerId: customerId || '',
+      salonId: idSalon || '',
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1897,13 +1902,14 @@ const Employee = ({}: EmployeeProps) => {
 
       await updateEmployee(employeeData);
 
-      await getList(customerId, idSalon);
+      await getList(customerId || '', idSalon || '');
 
       setModaalVisible(false);
-      setEmployeeData({
+      setEmployeeData((prevData: any) => ({
+        ...prevData,
         userCustomerId: '',
-        customerId: customerId,
-        salonId: salonId,
+        customerId: customerId || '',
+        salonId: salonId || '',
         employeeName: '',
         employeeEmail: '',
         employeeGender: '',
@@ -1942,7 +1948,7 @@ const Employee = ({}: EmployeeProps) => {
             },
           },
         },
-      });
+      }));
       setIsModalVisible(false);
       Toast.show({
         text1: 'Employee Updated Successfully ',
@@ -1979,14 +1985,14 @@ const Employee = ({}: EmployeeProps) => {
   const handleDeletService = async () => {
     try {
       await deleteEmployee(deleteData);
-      const updatedList: any = filteredEmployees.filter(
-        item => item.employeeId !== deleteData.employeeId,
+      const updatedList: any[] = filteredEmployees.filter(
+        item => (deleteData && typeof deleteData.employeeId !== 'undefined' && item.employeeId !== deleteData.employeeId)
       );
       setFilteredEmployees(updatedList);
 
       setDeleteModalVisible(false);
 
-      getList(customerId, idSalon);
+      getList(customerId || '', idSalon || '');
       Toast.show({
         text1: 'Employee deleted successfully ',
         text1Style: { fontSize: 16 },
@@ -2007,9 +2013,9 @@ const Employee = ({}: EmployeeProps) => {
   const singleEmployeeData = async (value: any) => {
     try {
       const response = await getSingleEmployee(
-        value.customerId,
-        value.idSalon,
-        value.employeeId,
+        value.customerId || '',
+        value.idSalon || '',
+        value.employeeId || ''
       );
     } catch (err) {
       console.log('error now:', err);
@@ -2182,7 +2188,7 @@ const Employee = ({}: EmployeeProps) => {
   //   days.map(day => ({ day, start: '00:00 AM', end: '00:00 AM' }))
   // );
 
-  const [active, setActive] = useState([]);
+  const [active, setActive] = useState<any[]>([]);
 
   const activeData = (allList: any) => {
     if (!Array.isArray(allList)) {
@@ -2193,7 +2199,7 @@ const Employee = ({}: EmployeeProps) => {
     const res = allList.filter((e: any) => {
       return e.employeeStatus === 'active';
     });
-    setActive(res || []);
+    setActive((res: any[]) => res || []);
   };
 
   useEffect(() => {
@@ -2245,15 +2251,15 @@ const Employee = ({}: EmployeeProps) => {
         if (customerId && idSalon) {
           try {
             setLoading(true);
-            const response = await getAllEmployeeList(customerId, idSalon);
+            const response = await getAllEmployeeList(customerId || '', idSalon || '');
 
             if (response?.data) {
               // Filter out deleted employees
               const activeEmployees = response.data.filter(
-                (employee: any) => employee.employeeStatus !== 'delete',
+                (employee: any) => employee.employeeStatus !== 'delete'
               );
               setAllList(response.data);
-              setFilteredEmployees(activeEmployees);
+              setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
             }
           } catch (error) {
             console.error('Error fetching employee list:', error);
@@ -2291,8 +2297,8 @@ const Employee = ({}: EmployeeProps) => {
         ...times,
       }));
 
-    setEmployeeData(prev => ({
-      ...prev,
+    setEmployeeData((prevData: typeof employeeData) => ({
+      ...prevData,
       employeeShiftTime: shiftTimes,
     }));
     setShiftTimeModalVisible(false);
@@ -2307,14 +2313,14 @@ const Employee = ({}: EmployeeProps) => {
       if (selectedDate) {
         const formatted = moment(selectedDate).format('DD/MM/YYYY');
         setSelectedDOB(formatted);
-        setEmployeeData(prev => ({ ...prev, employeeDOB: formatted }));
+        setEmployeeData((prevData: typeof employeeData) => ({ ...prevData, employeeDOB: formatted }));
       }
     } else if (datePickerMode === 'joining') {
       setShowJoiningDatePicker(false);
       if (selectedDate) {
         const formatted = moment(selectedDate).format('DD/MM/YYYY');
         setSelectedJoiningDate(formatted);
-        setEmployeeData(prev => ({ ...prev, employeeJoiningDate: formatted }));
+        setEmployeeData((prevData: typeof employeeData) => ({ ...prevData, employeeJoiningDate: formatted }));
       }
     }
   };
