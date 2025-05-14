@@ -503,17 +503,9 @@ export async function getProductCategoryList(customerId: string, salonId: string
 
 export async function createProduct(productData: any) {
   try {
-<<<<<<< HEAD
     const CREATE_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/createInventory';
     const response = await axios.post(CREATE_INVENTORY_URL, productData, {
       headers: apiHeaders
-=======
-    const response = await axios.post(CREATE_PRODUCT, productData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
->>>>>>> a84b0f657b736ee2a1b69f8570aa8fc8b4472b2c
     });
     console.log('Product created successfully:', response.data);
     return response.data;
@@ -628,18 +620,8 @@ export async function getAllProducts(customerId: any, salonId: any, productCateg
   try {
     const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
     const response = await axios.get(
-<<<<<<< HEAD
       `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}&productCategoryId=${productCategoryId || ''}`,
       { headers: apiHeaders }
-=======
-      `${GET_ALL_PRODUCT}?customerId=${customerId}&salonId=${salonId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      },
->>>>>>> a84b0f657b736ee2a1b69f8570aa8fc8b4472b2c
     );
     
     console.log('Products fetched successfully:', response.data);
@@ -666,17 +648,9 @@ export async function createVendor(vendorData: any) {
 
 export async function createBrand(vendorData: any) {
   try {
-<<<<<<< HEAD
     const CREATE_BRAND_URL = 'https://scissor-track-apim-dev.azure-api.net/brand/createBrand';
     const response = await axios.post(CREATE_BRAND_URL, vendorData, {
       headers: apiHeaders
-=======
-    const response = await axios.post(CREATE_BRAND, vendorData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
->>>>>>> a84b0f657b736ee2a1b69f8570aa8fc8b4472b2c
     });
     return response;
   } catch (error: any) {
@@ -1018,16 +992,11 @@ export async function getAllBrand(customerId: any, salonId: any) {
     const response = await axios.get(
       `${GET_ALL_BRAND_URL}?customerId=${customerId}&salonId=${salonId}`,
       {
-<<<<<<< HEAD
-        headers: apiHeaders
-      }
-=======
         headers: {
           'Content-Type': 'application/json',
           'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
         }
       },
->>>>>>> a84b0f657b736ee2a1b69f8570aa8fc8b4472b2c
     );
     console.log('Brands fetched successfully:', response.data);
     return response.data;
