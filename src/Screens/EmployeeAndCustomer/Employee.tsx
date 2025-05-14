@@ -2329,7 +2329,15 @@ const Employee = ({}: EmployeeProps) => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
+          <TouchableOpacity
+            onPress={() => {
+              const parent = navigation.getParent && navigation.getParent();
+              if (parent && typeof parent.openDrawer === 'function') {
+                parent.openDrawer();
+              }
+            }}
+            style={styles.menuButton}
+          >
             <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
@@ -2522,7 +2530,7 @@ const Employee = ({}: EmployeeProps) => {
             </LinearGradient>
 
             {/* White Box */}
-            <View style={{
+            <ScrollView style={{
               backgroundColor: '#fff',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
@@ -2540,7 +2548,7 @@ const Employee = ({}: EmployeeProps) => {
                 }}
                   showsVerticalScrollIndicator={false}
               >
-                {/* Name */}
+            
                     <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -2579,7 +2587,7 @@ const Employee = ({}: EmployeeProps) => {
                   {validationErrors.employeeMobileNumber && (
                   <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>{validationErrors.employeeMobileNumber}</Text>
                 )}
-                  {/* Email */}
+               
                     <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -2598,7 +2606,7 @@ const Employee = ({}: EmployeeProps) => {
                   {validationErrors.employeeEmail && (
                   <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>{validationErrors.employeeEmail}</Text>
                 )}
-                {/* Date of Birth */}
+             
                     <TouchableOpacity
                         style={{
                     backgroundColor: '#f5f5f5',
@@ -2693,6 +2701,41 @@ const Employee = ({}: EmployeeProps) => {
               {validationErrors.employeeJobRole && (
                 <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>{validationErrors.employeeJobRole}</Text>
               )}
+
+                {/* Employee Type Dropdown */}
+                <Dropdown
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    paddingHorizontal: 15,
+                    height: 48,
+                    marginBottom: 16,
+                    fontSize: 16,
+                    borderWidth: 0,
+                  }}
+                  itemTextStyle={{ color: 'black' }}
+                  placeholderStyle={{ color: '#999', fontSize: 16 }}
+                  selectedTextStyle={{ color: 'black', fontSize: 16 }}
+                  data={[
+                    { label: 'Full-time', value: 'Full-time' },
+                    { label: 'Freelance', value: 'Freelance' },
+                  ]}
+                  maxHeight={300}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Employee Type *"
+                  value={employeeData.employeeType}
+                  onChange={item => handleInputChange('employeeType', item.value)}
+                  iconStyle={{ tintColor: '#8A2BE2', marginRight: 10 }}
+                  containerStyle={{ borderRadius: 10, backgroundColor: '#FFFFFF', marginTop: 2 }}
+                  activeColor="#F4F6F8"
+                  dropdownPosition="bottom"
+                />
+                {validationErrors.employeeType && (
+                  <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>
+                    {validationErrors.employeeType}
+                  </Text>
+                )}
                 {/* Joining Date */}
     <TouchableOpacity
         style={{
@@ -2724,7 +2767,7 @@ const Employee = ({}: EmployeeProps) => {
                   maximumDate={new Date()}
                 />
               )}
-              {/* ... (other fields like skills, certificates, employee type, salary, etc. can be added here in the same style) ... */}
+           
             </ScrollView>
             {/* Buttons Row */}
             <View style={{
@@ -2779,7 +2822,7 @@ const Employee = ({}: EmployeeProps) => {
                         </LinearGradient>
                         </TouchableOpacity>
                       </View>
-                    </View>
+                    </ScrollView>
                   </View>
               </KeyboardAvoidingView>
             </Modal>

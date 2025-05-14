@@ -1241,6 +1241,10 @@ export async function UpdateEmployee(EmployeeData: any) {
 
 export async function deleteEmployee(formData: any) {
   try {
+    // Check for required fields
+    if (!formData.customerId || !formData.salonId || !formData.employeeId) {
+      throw new Error('Missing required fields for employee deletion');
+    }
     const DELETE_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/deleteEmployeeDetails';
     
     // Ensure the payload matches the required format

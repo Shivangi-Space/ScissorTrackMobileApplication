@@ -38,7 +38,6 @@ import { Calendar } from 'react-native-calendars';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import { DrawerActions } from '@react-navigation/native';
 
 interface Category {
   categoryId?: string; // cateoryId is optional since it might not be available when adding a new categry
@@ -159,9 +158,9 @@ const formatIndianCurrency = (amount: string | number | undefined | null) => {
   }
 };
 
-const ExpenseCreate = ({ navigation }: { navigation: any }) => {
-  // Remove this line since we're getting navigation from props
-  // const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+const ExpenseCreate = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [isExpenseVisible, setExpenseVisible] = useState(true);
   const [salonData, setSalonData] = useState<SalonData | null>(null);
@@ -1196,14 +1195,11 @@ const ExpenseCreate = ({ navigation }: { navigation: any }) => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())} 
-            style={styles.menuButton}
-          >
-            <MaterialIcons name="menu" size={28} color="#fff" />
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Expenses</Text>
+            <Text style={styles.headerTitle}>Expense</Text>
           </View>
         </View>
       </LinearGradient>
@@ -1625,7 +1621,7 @@ const ExpenseCreate = ({ navigation }: { navigation: any }) => {
                         }
                       ]}
                       onPress={() => {
-                        setShowCalendar(true);
+                      
                         setShowDatePicker(true);
                       }}>
                       <Text style={{ 
@@ -2121,7 +2117,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  menuButton: {
+  backButton: {
     marginLeft: responsiveWidth(4),
     position: 'absolute',
     zIndex: 1,
@@ -2651,4 +2647,20 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ExpenseCreate;
+export default ExpenseCreate;function toggleModal() {
+  throw new Error('Function not implemented.');
+}
+function convertToBase64(image: any) {
+  throw new Error('Function not implemented.');
+}
+function setSalonCurrency(currency: any) {
+  throw new Error('Function not implemented.');
+}
+
+function setSalonLocale(locale: any) {
+  throw new Error('Function not implemented.');
+}
+
+function setCategoryError(arg0: string) {
+  throw new Error('Function not implemented.');
+}

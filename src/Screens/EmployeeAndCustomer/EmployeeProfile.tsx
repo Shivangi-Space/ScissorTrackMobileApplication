@@ -917,12 +917,18 @@ const handleAddSkill = () => {
         ...editableData,
         employeeId
       });
-      
-      if (response.data?.success) {
+      // Accept both .success and HTTP 200 as success
+      if ((response.data && response.data.success) || response.status === 200) {
         if (refreshEmployeeList) {
           await refreshEmployeeList();
         }
-        navigation.navigate('Employee', { refresh: true });
+        setIsEditModalVisible(false); // Close the modal
+        Toast.show({
+          type: 'success',
+          text1: 'Employee updated successfully',
+          position: 'top',
+        });
+        navigation.goBack();
       } else {
         throw new Error(response.data?.message || 'Failed to update employee');
       }
@@ -937,7 +943,7 @@ const handleAddSkill = () => {
       salonIds = await AsyncStorage.getItem('salonId');
       console.log('customerIdw: ', customerIdw);
       console.log('salonIds: ', salonIds);
-      setSalonId(idSalon);
+      setSalonId(salonIds);
       setCustomerId(customerIdw);
     } catch (error) {
       console.log('error: ', error);
@@ -971,12 +977,29 @@ const handleAddSkill = () => {
     console.log('Updated salary type data: ', employeeTypeOptions[value]);
   };
 
+  const apiHeaders = {
+    'Content-Type': 'application/json',
+    'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+    // Add auth token if needed
+  };
+
   const handleDeleteEmployee = async () => {
     try {
-      const response: AxiosResponse<ApiResponse> = await axios.delete(
-        `${BASE_URL}/employee/${employeeId}`,
-      );
-      
+      console.log('Deleting with:', { customerId, salonId, employeeId });
+      if (!customerId || !salonId || !employeeId) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Missing customerId, salonId, or employeeId',
+        });
+        return;
+      }
+      const response = await deleteEmployee({
+        customerId,
+        salonId,
+        employeeId,
+      });
+
       if (response.status === 200) {
         refreshEmployeeList?.();
         navigation.goBack();
@@ -986,12 +1009,11 @@ const handleAddSkill = () => {
           text2: response.data.message || 'Employee deleted successfully',
         });
       }
-    } catch (error) {
-      const axiosError = error as AxiosError;
+    } catch (error: any) {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: axiosError.message || 'Failed to delete employee',
+        text2: error.message || 'Failed to delete employee',
       });
     }
   };
