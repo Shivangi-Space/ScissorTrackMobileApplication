@@ -42,22 +42,27 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
   const fetchSalonType = async () => {
     try {
       setLoading(true);
+      console.log('🔍 Fetching salon types for customerId:', customerId);
+      
       const response = await getSalonTypeAndServiceCategory(customerId);
+      console.log('📦 Raw API Response:', response);
 
-      console.log("Full API Responseeee:", JSON.stringify(response.data, null, 2)); // Full response log
-
-      if (response?.data) {
-        const fetchedSalons = response.data.map((item: any) => ({
+      if (response?.data?.data) {
+        const fetchedSalons = response.data.data.map((item: any) => ({
           id: item.salonTypeId,
           name: item.salonTypeName,
           icon: `data:image/png;base64,${item.salonImage}`,
-          categories: item.categories || [], // Ensure categories array exists
+          categories: item.categories || [],
         }));
-        console.log("Processed Salons Data:", JSON.stringify(fetchedSalons, null, 2)); // Check processed data
+        console.log('✅ Processed Salons Data:', JSON.stringify(fetchedSalons, null, 2));
         setSalons(fetchedSalons);
+      } else {
+        console.warn('⚠️ No salon data in response:', response);
+        setSalons([]);
       }
     } catch (error) {
-      console.error("Error fetching salons:", error);
+      console.error('❌ Error fetching salons:', error);
+      setSalons([]);
     } finally {
       setLoading(false);
     }

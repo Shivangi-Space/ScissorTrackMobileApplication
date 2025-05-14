@@ -1305,10 +1305,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           <Text style={styles.serviceName}>
                             {value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)}
                           </Text>
-                          <Image
-                            source={require('../../assets/Icons/edit.png')}
-                            style={styles.editIcon}
-                          />
+                     
                         </View>
                         
                         <View style={styles.categoryTag}>

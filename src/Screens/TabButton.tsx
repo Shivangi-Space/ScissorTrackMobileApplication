@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    marginHorizontal: 8,
+    paddingVertical: responsiveHeight(1),
+    marginHorizontal: responsiveWidth(2),
    
   },
   servicesTab: {
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   label: {
-    fontSize: 15,
+    fontSize: responsiveFontSize(1.5),
     fontWeight: '600',
     marginBottom: responsiveWidth(3),
   },
@@ -161,13 +161,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 10,
     elevation: 12,
-    width: 64,
-    height: 64,
+    width: responsiveWidth(16),
+    height: responsiveWidth(16),
 
   },
   centerTab: {
-    width: 64,
-    height: 64,
+    width: responsiveWidth(16),
+    height: responsiveWidth(16),
     borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',

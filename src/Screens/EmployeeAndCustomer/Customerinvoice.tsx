@@ -163,7 +163,7 @@ const CustomerInvoices = () => {
         locations={[0, 1]}
         style={styles.headerGradient}
       >
-        <View style={styles.header}>
+      <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
             <MaterialIcons name="arrow-back" size={28} color="#fff" />
           </TouchableOpacity>
@@ -174,9 +174,9 @@ const CustomerInvoices = () => {
       </LinearGradient>
 
       <View style={styles.searchContainer}>
-        <Image
+          <Image
           source={require('../../assets/Icons/search.png')}
-          style={{
+                           style={{
             width: 20,
             height: 20,
             tintColor: '#7A92A5',
@@ -185,14 +185,14 @@ const CustomerInvoices = () => {
             opacity: 0.7
           }}
         />
-        <TextInput
+            <TextInput
           style={styles.searchInput}
           placeholder="Search invoices..."
           placeholderTextColor="#7A92A5"
-          onChangeText={handleSearch}
-          value={searchText}
-        />
-      </View>
+              onChangeText={handleSearch}
+              value={searchText}
+            />
+          </View>
 
       <FlatList
         data={filteredCustomer}
@@ -214,20 +214,20 @@ const CustomerInvoices = () => {
           <TouchableOpacity style={styles.invoiceCard}>
             <View style={styles.invoiceHeader}>
               <View style={styles.avatarSection}>
-                <Avatar
+              <Avatar
                   size={40}
-                  rounded
-                  title={item.clientName
-                    .split(' ')
-                    .map(n => n[0])
-                    .join('')}
-                  containerStyle={{
+                rounded
+                title={item.clientName
+                  .split(' ')
+                  .map(n => n[0])
+                  .join('')}
+                containerStyle={{
                     backgroundColor: '#6643B5',
                     marginRight: 12,
-                  }}
-                />
+                }}
+              />
                 <View>
-                  <Text style={styles.clientName}>{item.clientName}</Text>
+                <Text style={styles.clientName}>{item.clientName}</Text>
                   <Text style={styles.dateText}>{item.date}</Text>
                 </View>
               </View>

@@ -3,7 +3,6 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import TabNavigation from '../Screens/TabNavigation/TabNavigation';
 import CustomDrawerContent from './CustomDrawerContent';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import Inventory from '../Screens/Inventory/Inventory';
 
 const Drawer = createDrawerNavigator();
 
@@ -27,16 +26,6 @@ const DrawerNavigation = () => {
           drawerLabel: 'Dashboard',
           drawerIcon: ({color}) => (
             <Icon name="dashboard" size={24} color={color} />
-          ),
-        }}
-      />
-      <Drawer.Screen 
-        name="Inventory" 
-        component={Inventory}
-        options={{
-          drawerLabel: 'Inventory',
-          drawerIcon: ({color}) => (
-            <Icon name="inventory" size={24} color={color} />
           ),
         }}
       />

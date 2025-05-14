@@ -102,7 +102,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
         <View style={styles.divider} />
 
         {/* Business Settings */}
-        <Text style={styles.sectionTitle}>Business Settings</Text>
+        {/* <Text style={styles.sectionTitle}>Business Settings</Text>
         <TouchableOpacity style={styles.menuItem} disabled>
           <Icon name="storefront-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Salon Details</Text>
@@ -117,10 +117,10 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <Icon name="card-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Payment Methods</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         {/* Reports */}
-        <Text style={styles.sectionTitle}>Reports</Text>
+        {/* <Text style={styles.sectionTitle}>Reports</Text>
         <TouchableOpacity style={styles.menuItem} disabled>
           <Icon name="bar-chart-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Sales Reports</Text>
@@ -135,10 +135,10 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <Icon name="cube-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Inventory Reports</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         {/* System */}
-        <Text style={styles.sectionTitle}>System</Text>
+        {/* <Text style={styles.sectionTitle}>System</Text> */}
         <TouchableOpacity style={styles.menuItem} disabled>
           <Icon name="notifications-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Notifications</Text>
@@ -156,21 +156,6 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
         </TouchableOpacity>
 
         {/* Old Menu Items - navigation enabled, dark purple icons, black text */}
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('InvoicesList')}>
-          <Icon name="document-text-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Invoices</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Customer')}>
-          <Icon name="people-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Customer</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('ExpenseCreate')}>
-          <Icon name="cash-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Expense</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Support')}>
           <Icon name="help-circle-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Support</Text>

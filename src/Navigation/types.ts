@@ -1,4 +1,8 @@
 export type RootStackParamList = {
+  ExpenseCreate: undefined;
+  SingleExpense: {
+    expenseId: string;
+  };
   Customer: undefined;
   SingleCustomer: {
     client: {
@@ -10,7 +14,7 @@ export type RootStackParamList = {
       clientGender?: string;
       clientStatus?: string;
       salonId?: string;
-    }
+    };
   };
   CreateOrgnization: undefined;
   workinghours: {
@@ -108,25 +112,10 @@ export type RootStackParamList = {
       phoneNumber: string;
       email: string;
       address: string;
-      shopNumber: string;
-      landmark: string;
-      pincode: string;
-      city: string;
-      state: string;
-      country: string;
-      currency: string;
-      Logo?: string;
       customerId: string;
     };
     closedDays: number[];
-    workingHours: Record<string, {
-      from: string;
-      to: string;
-      fromPeriod: 'AM' | 'PM';
-      toPeriod: 'AM' | 'PM';
-      start: string;
-      end: string;
-    }>;
+    workingHours: Record<string, any>;
     categories: Array<{
       categoryId: string;
       categoryName: string;

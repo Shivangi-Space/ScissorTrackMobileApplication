@@ -52,6 +52,7 @@ import { RootStackParamList } from '../../navigation/types';
 import { useInitialData } from '../useInitialData';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { DrawerActions } from '@react-navigation/native';
 
 const data = [
   { label: 'Male', value: 'Male' },
@@ -94,7 +95,7 @@ interface ClientFormData {
 }
 
 
-const Customer = ({ }: CustomerProps) => {
+const Customer = ({ navigation }: CustomerProps) => {
   const [clientId, setClientId] = useState<any>('');
   const [allList, setAllList] = useState([]);
   const [filteredCustomer, setFilteredCustomer] = useState<any[]>([]);
@@ -610,15 +611,6 @@ const Customer = ({ }: CustomerProps) => {
     activeData(allList);
   }, [allList]);
 
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // const handleDateChange = (selectedDate: Date) => {
-  //   setOpen(false);
-  //   setDate(selectedDate);
-  //   const formattedDate = selectedDate.toISOString().split('T')[0];
-  //   handleInputChange('clientDateofBirth', formattedDate);
-  // };
-
   const handleDateChange = (event: any, selectedDate: Date | undefined) => {
     setOpen(false);
     if (selectedDate) {
@@ -645,8 +637,11 @@ const Customer = ({ }: CustomerProps) => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+          <TouchableOpacity 
+            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())} 
+            style={styles.menuButton}
+          >
+            <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Customers</Text>
@@ -655,9 +650,9 @@ const Customer = ({ }: CustomerProps) => {
       </LinearGradient>
 
       <View style={styles.searchContainer}>
-        <Image
+          <Image
           source={require('../../assets/Icons/search.png')}
-          style={{
+            style={{
             width: 20,
             height: 20,
             tintColor: '#7A92A5',
@@ -666,13 +661,13 @@ const Customer = ({ }: CustomerProps) => {
             opacity: 0.7
           }}
         />
-        <TextInput
+          <TextInput
           style={styles.searchInput}
-          placeholder="Search by name or mobile number"
-          value={searchText}
+              placeholder="Search by name or mobile number"
+              value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
-        />
+            />
       </View>
 
       {filteredCustomer.length > 0 ? (
@@ -684,38 +679,38 @@ const Customer = ({ }: CustomerProps) => {
         >
           {filteredCustomer.map((value: any, index: any) => (
             value.clientStatus === 'active' && (
-              <TouchableOpacity
-                key={index}
+                  <TouchableOpacity
+                    key={index}
                 style={styles.customerCard}
                 onPress={() => navigation.navigate('SingleCustomer', { client: value })}
               >
                 <View style={styles.customerCardHeader}>
                   <View style={styles.avatarCircle}>
-                    <Image
-                      source={
-                        value?.clientGender === 'Female'
-                          ? require('../../assets/Icons/femaleAvatar.png')
-                          : value?.clientGender === 'Male'
-                            ? require('../../assets/Icons/maleAvatar.png')
-                            : require('../../assets/Icons/userAvatar.png')
-                      }
+                        <Image
+                          source={
+                            value?.clientGender === 'Female'
+                              ? require('../../assets/Icons/femaleAvatar.png')
+                              : value?.clientGender === 'Male'
+                                ? require('../../assets/Icons/maleAvatar.png')
+                                : require('../../assets/Icons/userAvatar.png')
+                          }
                       style={styles.avatarImage}
-                    />
-                  </View>
+                        />
+                      </View>
                   <View style={styles.customerInfo}>
                     <Text style={styles.customerName}>
-                      {value.clientName
-                        ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
-                        : '---'}
-                    </Text>
+                          {value.clientName
+                            ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
+                            : '---'}
+                        </Text>
                     <Text style={styles.customerPhone}>
                       {value.clientPhoneNumber || '---'}
-                    </Text>
-                  </View>
+                        </Text>
+                      </View>
                   <MaterialIcons name="chevron-right" size={24} color="#666" />
-                </View>
+                    </View>
               
-              </TouchableOpacity>
+                  </TouchableOpacity>
             )
           ))}
         </ScrollView>
@@ -726,21 +721,21 @@ const Customer = ({ }: CustomerProps) => {
         </View>
       ) : (
         <View style={styles.centerContainer}>
-          {searchText ? (
+            {searchText ? (
             <Text style={styles.noResultsText}>No customer found</Text>
-          ) : (
-            <>
-              <Image
-                source={require('../../assets/Images/MaskGroup.png')}
+            ) : (
+              <>
+                <Image
+                  source={require('../../assets/Images/MaskGroup.png')}
                 style={styles.emptyStateImage}
-              />
+                />
               <Text style={styles.emptyStateTitle}>No Customer added yet</Text>
               <Text style={styles.emptyStateSubtitle}>
                 Looks like you haven't added any customers yet.{'\n'}
                 Tap '+' to create customer!
-              </Text>
-            </>
-          )}
+                </Text>
+              </>
+            )}
         </View>
       )}
 
@@ -777,9 +772,9 @@ const Customer = ({ }: CustomerProps) => {
             <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Add Customer</Text>
           </LinearGradient>
           <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled">
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled">
               <TextInput
                 style={[
                   {
@@ -805,8 +800,8 @@ const Customer = ({ }: CustomerProps) => {
                 </Text>
               )}
 
-              <TextInput
-                style={[
+                <TextInput
+                  style={[
                   {
                     backgroundColor: '#F5F5F8',
                     borderRadius: 12,
@@ -818,21 +813,21 @@ const Customer = ({ }: CustomerProps) => {
                     color: '#222',
                     borderColor: validationErrors.clientEmail ? 'red' : 'transparent'
                   }
-                ]}
-                placeholder="Email"
+                  ]}
+                  placeholder="Email"
                 placeholderTextColor={'#888'}
-                keyboardType="email-address"
-                onChangeText={text => handleInputChange('clientEmail', text)}
-                value={client.clientEmail}
-              />
+                  keyboardType="email-address"
+                  onChangeText={text => handleInputChange('clientEmail', text)}
+                  value={client.clientEmail}
+                />
               {validationErrors.clientEmail && (
                 <Text style={{ color: 'red', fontSize: 12, marginBottom: 16, marginLeft: 4 }}>
                   {validationErrors.clientEmail}
                 </Text>
               )}
 
-              <TextInput
-                style={[
+                <TextInput
+                  style={[
                   {
                     backgroundColor: '#F5F5F8',
                     borderRadius: 12,
@@ -844,22 +839,22 @@ const Customer = ({ }: CustomerProps) => {
                     color: '#222',
                     borderColor: validationErrors.clientPhoneNumber ? 'red' : 'transparent'
                   }
-                ]}
-                placeholder="Mobile number *"
+                  ]}
+                  placeholder="Mobile number *"
                 placeholderTextColor={'#888'}
-                keyboardType="numeric"
+                  keyboardType="numeric"
                 onChangeText={text => handleInputChange('clientPhoneNumber', text)}
-                value={client.clientPhoneNumber}
-              />
+                  value={client.clientPhoneNumber}
+                />
               {validationErrors.clientPhoneNumber && (
                 <Text style={{ color: 'red', fontSize: 12, marginBottom: 16, marginLeft: 4 }}>
                   {validationErrors.clientPhoneNumber}
                 </Text>
               )}
 
-              <TouchableOpacity
-                onPress={() => setOpen(true)}
-                style={{
+                <TouchableOpacity
+                  onPress={() => setOpen(true)}
+                    style={{
                   backgroundColor: '#F5F5F8',
                   borderRadius: 12,
                   paddingHorizontal: 16,
@@ -870,35 +865,35 @@ const Customer = ({ }: CustomerProps) => {
                   justifyContent: 'space-between'
                 }}>
                 <Text style={{ color: client.clientDateofBirth ? '#222' : '#888', fontSize: 16 }}>
-                  {client.clientDateofBirth
-                    ? moment(client.clientDateofBirth, 'YYYY-MM-DD').format('DD/MM/YYYY')
-                    : 'Date of birth'}
-                </Text>
-                <Image
-                  source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    {client.clientDateofBirth
+                      ? moment(client.clientDateofBirth, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                      : 'Date of birth'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
                   style={{ width: 20, height: 20, opacity: 0.5 }}
-                />
-              </TouchableOpacity>
+                  />
+                </TouchableOpacity>
 
-              {open && (
-                <DateTimePicker
-                  value={date || new Date()}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={(event, selectedDate) => {
-                    const { type } = event;
-                    setOpen(false);
+                {open && (
+                  <DateTimePicker
+                    value={date || new Date()}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      const { type } = event;
+                      setOpen(false);
                     if (type === "set" && selectedDate) {
-                      setDate(selectedDate);
-                      const formattedDate = selectedDate.toISOString().split('T')[0];
-                      handleInputChange('clientDateofBirth', formattedDate);
-                    }
-                  }}
-                  maximumDate={new Date()}
-                />
-              )}
+                        setDate(selectedDate);
+                        const formattedDate = selectedDate.toISOString().split('T')[0];
+                        handleInputChange('clientDateofBirth', formattedDate);
+                      }
+                    }}
+                    maximumDate={new Date()}
+                  />
+                )}
 
-              <Dropdown
+                <Dropdown
                 style={{
                   backgroundColor: '#F5F5F8',
                   borderRadius: 12,
@@ -912,30 +907,30 @@ const Customer = ({ }: CustomerProps) => {
                   { color: selectedServiceNames.length > 0 ? '#222' : '#888' }
                 ]}
                 selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
-                data={servicesList}
+                  data={servicesList}
                 maxHeight={300}
-                labelField="label"
-                valueField="value"
+                  labelField="label"
+                  valueField="value"
                 placeholder={selectedServiceNames.length > 0 ? selectedServiceNames.join(', ') : "Select services"}
-                value={selectedServices}
+                  value={selectedServices}
                 onChange={(item: any) => {
                   setSelectedServices((prevSelected: any[]) => {
-                    const newSelected = [...prevSelected];
-                    const index = newSelected.indexOf(item.value);
-                    if (index === -1) {
-                      newSelected.push(item.value);
+                      const newSelected = [...prevSelected];
+                      const index = newSelected.indexOf(item.value);
+                      if (index === -1) {
+                        newSelected.push(item.value);
                       setSelectedServiceNames((prev: string[]) => [...prev, item.label]);
-                    } else {
-                      newSelected.splice(index, 1);
+                      } else {
+                        newSelected.splice(index, 1);
                       setSelectedServiceNames((prev: string[]) => prev.filter((name: string) => name !== item.label));
-                    }
+                      }
                     setClient((prev: any) => ({
-                      ...prev,
-                      services: newSelected
-                    }));
-                    return newSelected;
-                  });
-                }}
+                        ...prev,
+                        services: newSelected
+                      }));
+                      return newSelected;
+                    });
+                  }}
                 renderItem={(item: any) => {
                   const isSelected = selectedServices.includes(item.value);
                   return (
@@ -952,11 +947,11 @@ const Customer = ({ }: CustomerProps) => {
                     </View>
                   );
                 }}
-              />
+                />
 
               <View style={{ flexDirection: 'row', marginTop: 24, marginBottom: 8 }}>
                 <TouchableOpacity
-                  style={{
+                        style={{
                     flex: 1,
                     height: 48,
                     borderRadius: 12,
@@ -967,11 +962,11 @@ const Customer = ({ }: CustomerProps) => {
                     marginRight: 8
                   }}
                   onPress={toggle}
-                >
+                      >
                   <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={{
+                          style={{
                     flex: 1,
                     height: 48,
                     borderRadius: 12,
@@ -991,12 +986,12 @@ const Customer = ({ }: CustomerProps) => {
                     }}
                   >
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
-                      {isAdding ? 'Adding...' : 'Add'}
-                    </Text>
+                    {isAdding ? 'Adding...' : 'Add'}
+                  </Text>
                   </LinearGradient>
                 </TouchableOpacity>
-              </View>
-            </ScrollView>
+            </View>
+          </ScrollView>
           </View>
         </View>
       </Modal>
@@ -1019,68 +1014,68 @@ const Customer = ({ }: CustomerProps) => {
           </LinearGradient>
           <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <TextInput
+                <TextInput
                 style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
                 placeholder="Customer Name *"
-                value={updateServiceFormData.clientName}
+                  value={updateServiceFormData.clientName}
                 onChangeText={text => handleUpdateInputChange('clientName', text)}
                 placeholderTextColor={'#888'}
               />
-              <TextInput
+                <TextInput
                 style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
-                placeholder="E-mail*"
-                value={updateServiceFormData.clientEmail}
+                  placeholder="E-mail*"
+                  value={updateServiceFormData.clientEmail}
                 onChangeText={text => handleUpdateInputChange('clientEmail', text)}
                 keyboardType="email-address"
                 placeholderTextColor={'#888'}
               />
-              <TextInput
+                <TextInput
                 style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
-                placeholder="Contact Number*"
-                value={updateServiceFormData.clientPhoneNumber}
+                  placeholder="Contact Number*"
+                  value={updateServiceFormData.clientPhoneNumber}
                 onChangeText={text => handleUpdateInputChange('clientPhoneNumber', text)}
                 keyboardType="numeric"
                 placeholderTextColor={'#888'}
               />
-              <TouchableOpacity
-                onPress={() => setOpenUpdate(true)}
+                <TouchableOpacity
+                  onPress={() => setOpenUpdate(true)}
                 style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, justifyContent: 'center', borderWidth: 0 }}
               >
                 <Text style={{ color: updateServiceFormData.clientDateofBirth ? '#222' : '#888', fontSize: 16 }}>
-                  {updateServiceFormData.clientDateofBirth || 'Date of birth *'}
-                </Text>
-              </TouchableOpacity>
-              {openUpdate && (
-                <DateTimePicker
-                  value={date}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={(event, selectedDate) => {
-                    setOpenUpdate(false);
-                    if (selectedDate) {
-                      setDate(selectedDate);
-                      const formattedDate = selectedDate.toISOString().split('T')[0];
-                      handleUpdateInputChange('clientDateofBirth', formattedDate);
-                    }
-                  }}
-                  maximumDate={new Date()}
-                />
-              )}
-              <Dropdown
+                    {updateServiceFormData.clientDateofBirth || 'Date of birth *'}
+                  </Text>
+                </TouchableOpacity>
+                {openUpdate && (
+                  <DateTimePicker
+                    value={date}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      setOpenUpdate(false);
+                      if (selectedDate) {
+                        setDate(selectedDate);
+                        const formattedDate = selectedDate.toISOString().split('T')[0];
+                        handleUpdateInputChange('clientDateofBirth', formattedDate);
+                      }
+                    }}
+                    maximumDate={new Date()}
+                  />
+                )}
+                <Dropdown
                 style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingLeft: 16, height: 48, marginBottom: 16, borderWidth: 0 }}
                 itemTextStyle={{ color: 'black', fontSize: 16 }}
                 placeholderStyle={{ color: '#888', fontSize: 16, marginLeft: 4 }}
                 selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 4 }}
-                data={data}
-                maxHeight={300}
-                labelField="label"
-                valueField="value"
-                placeholder="Select Gender*"
-                value={updateServiceFormData.clientGender}
+                  data={data}
+                  maxHeight={300}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select Gender*"
+                  value={updateServiceFormData.clientGender}
                 onChange={(item: any) => {
-                  handleUpdateInputChange('clientGender', item.value);
-                }}
-              />
+                    handleUpdateInputChange('clientGender', item.value);
+                  }}
+                />
               <View style={{ flexDirection: 'row', marginTop: 24, marginBottom: 8 }}>
                 <TouchableOpacity
                   style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: '#E8E7E7', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}
@@ -1102,8 +1097,8 @@ const Customer = ({ }: CustomerProps) => {
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{isAdding ? 'Updating...' : 'Update'}</Text>
                   </LinearGradient>
                 </TouchableOpacity>
-              </View>
-            </ScrollView>
+            </View>
+          </ScrollView>
           </View>
         </View>
       </Modal>
@@ -1167,7 +1162,7 @@ const Customer = ({ }: CustomerProps) => {
                 >
                   <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
                     {isAdding ? 'Deleting...' : 'Delete'}
-                  </Text>
+                </Text>
                 </LinearGradient>
               </TouchableOpacity>
             </View>
@@ -1195,7 +1190,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  backButton: {
+  menuButton: {
     marginLeft: responsiveWidth(4),
     position: 'absolute',
     zIndex: 1,
