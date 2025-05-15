@@ -636,7 +636,7 @@ const Customer = ({ navigation }: CustomerProps) => {
         locations={[0, 1]}
         style={styles.headerGradient}
       >
-        <View style={styles.header}>
+      <View style={styles.header}>
           <TouchableOpacity 
             onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())} 
             style={styles.menuButton}

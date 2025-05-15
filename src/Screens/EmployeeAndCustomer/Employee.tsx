@@ -144,7 +144,7 @@ const Employee = ({}: EmployeeProps) => {
   const [modalVisible, setModalVisible] = useState(false); //added
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [filteredEmployees, setFilteredEmployees] = useState<any[]>([]);
+  const [filteredEmployees, setFilteredEmployees] = useState([]);
 
   //shift time modal
   const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
@@ -210,8 +210,8 @@ const Employee = ({}: EmployeeProps) => {
     const loadInitialData = async () => {
       try {
         const [employeeResponse, skillsResponse] = await Promise.all([
-          getAllEmployeeList(customerId || '', idSalon || ''),
-          getAllEmployeeSkillsList(customerId || '', idSalon || ''),
+          getAllEmployeeList(customerId, idSalon),
+          getAllEmployeeSkillsList(customerId, idSalon),
         ]);
 
         if (employeeResponse?.data) {
@@ -300,7 +300,7 @@ const Employee = ({}: EmployeeProps) => {
       commissionValue: commissionValue
     });
     // Reset validation errors
-  setModalValidationErrors((prev: { service: string; commission: string; target: string }) => ({ ...prev, service: '', commission: '', target: '' }));
+  setModalValidationErrors({});
     let hasErrors = false;
     const newErrors = {
       service: '',
@@ -436,7 +436,7 @@ const Employee = ({}: EmployeeProps) => {
   const loadServices = async () => {
     try {
       setIsLoadingServices(true);
-      const response = await getAllServiceList(customerId || '', salonId || '');
+      const response = await getAllServiceList(customerId, salonId);
 
       // Check if response has the correct structure
       if (response && response.data && Array.isArray(response.data)) {
@@ -485,7 +485,7 @@ const Employee = ({}: EmployeeProps) => {
   const getAllServicesList = async (customerIds: any, idSalon: any) => {
     try {
       setIsLoadingServices(true);
-      const response = await getAllServiceList(customerIds || '', idSalon || '');
+      const response = await getAllServiceList(customerIds, idSalon);
 
       if (response?.data?.length > 0) {
         const formattedList = response.data.map((item: any) => ({
@@ -510,7 +510,7 @@ const Employee = ({}: EmployeeProps) => {
   // Update the useEffect
   useEffect(() => {
     if (customerId && idSalon) {
-      getAllServicesList(customerId || '', idSalon || '');
+      getAllServicesList(customerId, idSalon);
     }
   }, [customerId, idSalon]);
 
@@ -525,7 +525,7 @@ const Employee = ({}: EmployeeProps) => {
     Array<{ skillId: string; skillName: string }>
   >([]);
   const [newSkill, setNewSkill] = useState('');
-  const [skills, setSkills] = useState<{ skillId: string; skillName: string }[]>([]);
+  const [skills, setSkills] = useState<string[]>([]);
   const [showAddSkillModal, setShowAddSkillModal] = useState(false);
   const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
 
@@ -708,8 +708,8 @@ const Employee = ({}: EmployeeProps) => {
 
   const [validationErrors, setValidationErrors] = useState({
     userCustomerId: '',
-    customerId: customerId || '',
-    salonId: idSalon || '',
+    customerId: customerId,
+    salonId: idSalon,
     employeeName: '',
     employeeEmail: '',
     employeeGender: '',
@@ -752,8 +752,8 @@ const Employee = ({}: EmployeeProps) => {
   });
   const [employeeData, setEmployeeData] = useState<any>({
     userCustomerId: '',
-    customerId: customerId || '',
-    salonId: idSalon || '',
+    customerId: customerId,
+    salonId: idSalon,
     employeeName: '',
     employeeEmail: '',
     employeeGender: '',
@@ -854,8 +854,8 @@ const Employee = ({}: EmployeeProps) => {
   useEffect(() => {
     const fetchSkills = async () => {
       try {
-        const data = await getAllEmployeeSkillsList(customerId || '', salonId || '');
-        setSkills(data || []);
+        const data = await getAllEmployeeSkillsList(customerId, salonId);
+        setSkills(data || []); // Ensure data is an array
       } catch (error) {
         console.error('Error fetching skills:', error);
         setSkills([]);
@@ -903,8 +903,11 @@ const Employee = ({}: EmployeeProps) => {
 
       const updatedSkills = [...selectedSkills, newSkillItem];
       setSelectedSkills(updatedSkills);
-      setSkills((prevSkills: typeof skills) => [...prevSkills, newSkillItem]);
-      setEmployeeData((prevData: any) => ({
+      setSkills(prevSkills => [
+        ...prevSkills,
+        newSkillItem.skillName
+      ]);
+      setEmployeeData(prevData => ({
         ...prevData,
         employeeSkills: updatedSkills,
       }));
@@ -928,7 +931,7 @@ const Employee = ({}: EmployeeProps) => {
       skill => skill.skillId !== skillToRemove.skillId,
     );
     setSelectedSkills(updatedSkills);
-    setEmployeeData((prevData: any) => ({
+    setEmployeeData(prevData => ({
       ...prevData,
       employeeSkills: updatedSkills,
     }));
@@ -949,7 +952,7 @@ const Employee = ({}: EmployeeProps) => {
         } else if (response.assets && response.assets.length > 0) {
           const selectedImage = response.assets[0].base64;
           console.log('Selected Image Base64:', selectedImage);
-          setCertificateImage(selectedImage ? selectedImage : null); // ✅ Save the image
+          setCertificateImage(selectedImage); // ✅ Save the image
         }
       },
     );
@@ -991,32 +994,21 @@ const Employee = ({}: EmployeeProps) => {
         // Trigger list refresh after successful creation
         setRefreshKey(prevKey => prevKey + 1); // Update to refresh the list
       } else {
-        console.log('❌ Failed to create employee:', response?.data?.error);
-        Toast.show({
-          type: 'error',
-          text1: 'Error while creating employee',
-          text2: response?.data?.error,
-          position: 'top',
-        });
+        console.log('❌ Failed to create employee:', response?.error);
+        // Toast.show({
+        //   type: 'error',
+        //   text1: 'Failed to create employee',
+        //   position: 'top',
+        // });
       }
     } catch (error) {
-      if (error instanceof Error) {
-        Toast.show({
-          type: 'error',
-          text1: 'Error while creating employee',
-          text2: error.message,
-          position: 'top',
-        });
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Error while creating employee',
-          text2: String(error),
-          position: 'top',
-        });
-      }
-    } finally {
-      setIsAdding(false);
+      console.error('❌ Error creating employee:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error while creating employee',
+        text2: error.message,
+        position: 'top',
+      });
     }
   };
 
@@ -1044,7 +1036,7 @@ const Employee = ({}: EmployeeProps) => {
       if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
       setLoading(true); // Start loading
 
-      const response = await getAllEmployeeList(customerId || '', idSalon || '');
+      const response = await getAllEmployeeList(customerId, idSalon);
 
       if (response?.data?.length > 0) {
         // Sort employees by creation date (newest first)
@@ -1064,7 +1056,7 @@ const Employee = ({}: EmployeeProps) => {
         // setFilteredEmployees(
         //   sortedEmployees.filter((d: any) => d.employeeStatus === 'active'),
         // );
-        setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
+        setFilteredEmployees(sortedEmployees)
       } else {
         setAllList([]);
         setFilteredEmployees([]);
@@ -1074,7 +1066,9 @@ const Employee = ({}: EmployeeProps) => {
         setAllList(response.data);
       }
       if (response?.data.length > 0) {
-        setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
+        setFilteredEmployees(
+          response?.data?.filter(d => d.employeeStatus == 'active'),
+        );
       }
       setLoading(false);
     } catch (error: any) {
@@ -1096,7 +1090,7 @@ const Employee = ({}: EmployeeProps) => {
   // Background refresh function
   const refreshInBackground = async () => {
     try {
-      const response = await getAllEmployeeList(customerId || '', idSalon || '');
+      const response = await getAllEmployeeList(customerId, idSalon);
       if (response?.data?.length > 0) {
         const sortedEmployees = response.data
           .filter((employee: any) => employee.employeeStatus !== 'delete')
@@ -1107,7 +1101,9 @@ const Employee = ({}: EmployeeProps) => {
           });
 
         setAllList(sortedEmployees);
-        setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
+        setFilteredEmployees(
+          sortedEmployees.filter((d: any) => d.employeeStatus === 'active'),
+        );
       }
     } catch (error) {
       console.error('Background refresh error:', error);
@@ -1156,8 +1152,8 @@ const Employee = ({}: EmployeeProps) => {
   useEffect(() => {
     setEmployeeData({
       ...employeeData,
-      customerId: customerId || '',
-      salonId: idSalon || '',
+      customerId: customerId,
+      salonId: idSalon,
     });
   }, [customerId, idSalon]);
 
@@ -1300,8 +1296,8 @@ const Employee = ({}: EmployeeProps) => {
     // Reset main employee data
     setEmployeeData({
       userCustomerId: '',
-      customerId: customerId || '',
-      salonId: idSalon || '',
+      customerId: customerId,
+      salonId: idSalon,
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1358,8 +1354,8 @@ const Employee = ({}: EmployeeProps) => {
     setAddModalVisible(!addModalVisible);
     setEmployeeData({
       userCustomerId: '',
-      customerId: customerId || '',
-      salonId: idSalon || '',
+      customerId: customerId,
+      salonId: idSalon,
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1402,8 +1398,8 @@ const Employee = ({}: EmployeeProps) => {
     });
     setValidationErrors({
       userCustomerId: '',
-      customerId: customerId || '',
-      salonId: idSalon || '',
+      customerId: customerId,
+      salonId: idSalon,
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1456,12 +1452,12 @@ const Employee = ({}: EmployeeProps) => {
           employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
           employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
       );
-      setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
+      setFilteredEmployees(filtered);
     } else {
       const activeEmployees = allList.filter(
         (employee: any) => employee.employeeStatus !== 'delete',
       );
-      setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus !== 'delete'));
+      setFilteredEmployees(activeEmployees);
     }
   };
 
@@ -1472,8 +1468,8 @@ const Employee = ({}: EmployeeProps) => {
     setSelectedDOB(data.employeeDOB);
     setValidationErrors({
       userCustomerId: '',
-      customerId: customerId || '',
-      salonId: salonId || '',
+      customerId: customerId,
+      salonId: salonId,
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1520,7 +1516,8 @@ const Employee = ({}: EmployeeProps) => {
   type EmployeeType = 'Full-time' | 'Freelance';
 
   // Salary Type Options
-  const salaryOptions: Record<string, { label: string; value: string }[]> = {
+  const salaryOptions: Record<EmployeeType, { label: string; value: string }[]> =
+  {
     'Full-time': [
       { label: 'Fixed', value: 'Fixed' },
       { label: 'Commission', value: 'Commission' },
@@ -1573,13 +1570,13 @@ const Employee = ({}: EmployeeProps) => {
 
       if (datePickerMode === 'joining') {
         setSelectedJoiningDate(formattedDate);
-        setEmployeeData((prevData: any) => ({
+        setEmployeeData(prevData => ({
           ...prevData,
           employeeJoiningDate: formattedDate,
         }));
       } else {
         setSelectedDOB(formattedDate);
-        setEmployeeData((prevData: any) => ({
+        setEmployeeData(prevData => ({
           ...prevData,
           employeeDOB: formattedDate,
         }));
@@ -1736,7 +1733,7 @@ const Employee = ({}: EmployeeProps) => {
       const response = await createEmployee(employeeData);
 
       if (response?.success) {
-        await getList(customerId || '', idSalon || '');
+        await getList(customerId, idSalon);
         await refreshInBackground();
 
         // Reset form and close modal
@@ -1761,7 +1758,7 @@ const Employee = ({}: EmployeeProps) => {
         return;
       }
 
-      await getList(customerId || '', idSalon || '');
+      await getList(customerId, idSalon);
       await refreshInBackground();
 
       toogle();
@@ -1769,8 +1766,8 @@ const Employee = ({}: EmployeeProps) => {
 
       setEmployeeData({
         userCustomerId: '',
-        customerId: customerId || '',
-        salonId: salonId || '',
+        customerId: customerId,
+        salonId: salonId,
         employeeName: '',
         employeeEmail: '',
         employeeGender: '',
@@ -1808,6 +1805,7 @@ const Employee = ({}: EmployeeProps) => {
       });
       refreshInBackground();
     } catch (error) {
+      console.error('Error creating employee:', error);
       if (error instanceof yup.ValidationError) {
         const errors: any = {};
         error.inner.forEach((e: any) => {
@@ -1846,8 +1844,8 @@ const Employee = ({}: EmployeeProps) => {
   const resetEmployeeData = () => {
     setEmployeeData({
       userCustomerId: '',
-      customerId: customerId || '',
-      salonId: idSalon || '',
+      customerId: customerId,
+      salonId: idSalon,
       employeeName: '',
       employeeEmail: '',
       employeeGender: '',
@@ -1902,14 +1900,13 @@ const Employee = ({}: EmployeeProps) => {
 
       await updateEmployee(employeeData);
 
-      await getList(customerId || '', idSalon || '');
+      await getList(customerId, idSalon);
 
       setModaalVisible(false);
-      setEmployeeData((prevData: any) => ({
-        ...prevData,
+      setEmployeeData({
         userCustomerId: '',
-        customerId: customerId || '',
-        salonId: salonId || '',
+        customerId: customerId,
+        salonId: salonId,
         employeeName: '',
         employeeEmail: '',
         employeeGender: '',
@@ -1948,7 +1945,7 @@ const Employee = ({}: EmployeeProps) => {
             },
           },
         },
-      }));
+      });
       setIsModalVisible(false);
       Toast.show({
         text1: 'Employee Updated Successfully ',
@@ -1985,14 +1982,14 @@ const Employee = ({}: EmployeeProps) => {
   const handleDeletService = async () => {
     try {
       await deleteEmployee(deleteData);
-      const updatedList: any[] = filteredEmployees.filter(
-        item => (deleteData && typeof deleteData.employeeId !== 'undefined' && item.employeeId !== deleteData.employeeId)
+      const updatedList: any = filteredEmployees.filter(
+        item => item.employeeId !== deleteData.employeeId,
       );
       setFilteredEmployees(updatedList);
 
       setDeleteModalVisible(false);
 
-      getList(customerId || '', idSalon || '');
+      getList(customerId, idSalon);
       Toast.show({
         text1: 'Employee deleted successfully ',
         text1Style: { fontSize: 16 },
@@ -2013,9 +2010,9 @@ const Employee = ({}: EmployeeProps) => {
   const singleEmployeeData = async (value: any) => {
     try {
       const response = await getSingleEmployee(
-        value.customerId || '',
-        value.idSalon || '',
-        value.employeeId || ''
+        value.customerId,
+        value.idSalon,
+        value.employeeId,
       );
     } catch (err) {
       console.log('error now:', err);
@@ -2188,7 +2185,7 @@ const Employee = ({}: EmployeeProps) => {
   //   days.map(day => ({ day, start: '00:00 AM', end: '00:00 AM' }))
   // );
 
-  const [active, setActive] = useState<any[]>([]);
+  const [active, setActive] = useState([]);
 
   const activeData = (allList: any) => {
     if (!Array.isArray(allList)) {
@@ -2199,7 +2196,7 @@ const Employee = ({}: EmployeeProps) => {
     const res = allList.filter((e: any) => {
       return e.employeeStatus === 'active';
     });
-    setActive((res: any[]) => res || []);
+    setActive(res || []);
   };
 
   useEffect(() => {
@@ -2251,15 +2248,15 @@ const Employee = ({}: EmployeeProps) => {
         if (customerId && idSalon) {
           try {
             setLoading(true);
-            const response = await getAllEmployeeList(customerId || '', idSalon || '');
+            const response = await getAllEmployeeList(customerId, idSalon);
 
             if (response?.data) {
               // Filter out deleted employees
               const activeEmployees = response.data.filter(
-                (employee: any) => employee.employeeStatus !== 'delete'
+                (employee: any) => employee.employeeStatus !== 'delete',
               );
               setAllList(response.data);
-              setFilteredEmployees((prev: any[]) => prev.filter((d: any) => d.employeeStatus === 'active'));
+              setFilteredEmployees(activeEmployees);
             }
           } catch (error) {
             console.error('Error fetching employee list:', error);
@@ -2297,8 +2294,8 @@ const Employee = ({}: EmployeeProps) => {
         ...times,
       }));
 
-    setEmployeeData((prevData: typeof employeeData) => ({
-      ...prevData,
+    setEmployeeData(prev => ({
+      ...prev,
       employeeShiftTime: shiftTimes,
     }));
     setShiftTimeModalVisible(false);
@@ -2313,14 +2310,14 @@ const Employee = ({}: EmployeeProps) => {
       if (selectedDate) {
         const formatted = moment(selectedDate).format('DD/MM/YYYY');
         setSelectedDOB(formatted);
-        setEmployeeData((prevData: typeof employeeData) => ({ ...prevData, employeeDOB: formatted }));
+        setEmployeeData(prev => ({ ...prev, employeeDOB: formatted }));
       }
     } else if (datePickerMode === 'joining') {
       setShowJoiningDatePicker(false);
       if (selectedDate) {
         const formatted = moment(selectedDate).format('DD/MM/YYYY');
         setSelectedJoiningDate(formatted);
-        setEmployeeData((prevData: typeof employeeData) => ({ ...prevData, employeeJoiningDate: formatted }));
+        setEmployeeData(prev => ({ ...prev, employeeJoiningDate: formatted }));
       }
     }
   };
@@ -2335,15 +2332,7 @@ const Employee = ({}: EmployeeProps) => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => {
-              const parent = navigation.getParent && navigation.getParent();
-              if (parent && typeof parent.openDrawer === 'function') {
-                parent.openDrawer();
-              }
-            }}
-            style={styles.menuButton}
-          >
+          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
             <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
@@ -2514,9 +2503,14 @@ const Employee = ({}: EmployeeProps) => {
           justifyContent: 'flex-end',
        }}
       >
-        <KeyboardAvoidingView>
-          <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent' }}>
-            {/* Gradient Header */}
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+          <View style={{
+            flex: 1,
+            borderRadius: 20,
+            overflow: 'hidden',
+            backgroundColor: 'transparent',
+            justifyContent: 'flex-end',
+          }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
@@ -2534,28 +2528,21 @@ const Employee = ({}: EmployeeProps) => {
                 fontWeight: '700',
               }}>Add Employee</Text>
             </LinearGradient>
-
-            {/* White Box */}
-            <ScrollView style={{
+            <View style={{
               backgroundColor: '#fff',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
+              maxHeight: '85%',
               paddingTop: 20,
-              paddingBottom: 0,
-              shadowColor: '#000',
-              shadowOpacity: 0.08,
-              shadowRadius: 8,
-              elevation: 5,
             }}>
-                <ScrollView
+              <ScrollView
                 contentContainerStyle={{
                   paddingHorizontal: 20,
                   paddingBottom: 30,
                 }}
-                  showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator={true}
               >
-            
-                    <TextInput
+                <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: 10,
@@ -2707,41 +2694,6 @@ const Employee = ({}: EmployeeProps) => {
               {validationErrors.employeeJobRole && (
                 <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>{validationErrors.employeeJobRole}</Text>
               )}
-
-                {/* Employee Type Dropdown */}
-                <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    fontSize: 16,
-                    borderWidth: 0,
-                  }}
-                  itemTextStyle={{ color: 'black' }}
-                  placeholderStyle={{ color: '#999', fontSize: 16 }}
-                  selectedTextStyle={{ color: 'black', fontSize: 16 }}
-                  data={[
-                    { label: 'Full-time', value: 'Full-time' },
-                    { label: 'Freelance', value: 'Freelance' },
-                  ]}
-                  maxHeight={300}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Employee Type *"
-                  value={employeeData.employeeType}
-                  onChange={item => handleInputChange('employeeType', item.value)}
-                  iconStyle={{ tintColor: '#8A2BE2', marginRight: 10 }}
-                  containerStyle={{ borderRadius: 10, backgroundColor: '#FFFFFF', marginTop: 2 }}
-                  activeColor="#F4F6F8"
-                  dropdownPosition="bottom"
-                />
-                {validationErrors.employeeType && (
-                  <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>
-                    {validationErrors.employeeType}
-                  </Text>
-                )}
                 {/* Joining Date */}
     <TouchableOpacity
         style={{
@@ -2773,473 +2725,665 @@ const Employee = ({}: EmployeeProps) => {
                   maximumDate={new Date()}
                 />
               )}
-           
-            </ScrollView>
-            {/* Buttons Row */}
-            <View style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingHorizontal: 20,
-              paddingBottom: 20,
-              marginTop: 0,
+              {/* Skills Section */}
+<View style={{ marginBottom: 16 }}>
+  {/* Selected Skills */}
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
+    {selectedSkills.length === 0 ? (
+      <Text style={{ color: '#888' }}>No skills selected</Text>
+    ) : (
+      selectedSkills.map((skill, idx) => (
+        <View
+          key={skill.skillId || idx}
+          style={{
+            backgroundColor: '#e0e0e0',
+            borderRadius: 8,
+            padding: 6,
+            margin: 4,
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}>
+          <Text>{skill.skillName}</Text>
+          <TouchableOpacity onPress={() => removeSkill(skill)}>
+            <Text style={{ color: 'red', marginLeft: 6 }}>x</Text>
+          </TouchableOpacity>
+        </View>
+      ))
+    )}
+  </View>
+  {/* Add Manual Skill */}
+  <View style={{
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    paddingHorizontal: 15,
+    height: 48,
+    marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  }}>
+    <TextInput
+      style={{
+        flex: 1,
+        backgroundColor: '#f5f5f5',
+        borderRadius: 10,
+        fontSize: 16,
+        borderWidth: 0,
+      }}
+      placeholder="Add new skill"
+      value={newSkill}
+      onChangeText={setNewSkill}
+      placeholderTextColor={'grey'}
+    />
+    <TouchableOpacity
+      onPress={handleAddManualSkill}
+      style={{
+        backgroundColor: '#8A2BE2',
+        borderRadius: 8,
+        paddingVertical: 8,
+        paddingHorizontal: 18,
+        marginLeft: 8,
+        height: 36,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}>
+      <Text style={{ color: '#fff', fontSize: 16 }}>Add</Text>
+    </TouchableOpacity>
+  </View>
+</View>
+
+<View style={{ marginBottom: 16 }}>
+  <TouchableOpacity
+    onPress={handleCertificateUpload}
+    style={{
+      backgroundColor: '#f5f5f5',
+      borderRadius: 10,
+      paddingHorizontal: 15,
+      height: 48,
+      marginBottom: 16,
+      justifyContent: 'center',
+    }}>
+    <Text style={{ color: '#888', fontSize: 16 }}>Upload Certificate</Text>
+  </TouchableOpacity>
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    style={{ flexDirection: 'row' }}>
+    {(employeeData.employeeCertificates || []).length === 0 ? (
+      <Text style={{ color: '#888' }}>No certificates uploaded</Text>
+    ) : (
+      (employeeData.employeeCertificates || []).map((cert, idx) => (
+        <View
+          key={idx}
+          style={{
+            backgroundColor: '#e0e0e0',
+            borderRadius: 8,
+            padding: 8,
+            marginRight: 8,
+            alignItems: 'center',
+          }}>
+          <Text style={{ fontSize: 12 }}>{cert.certificateName}</Text>
+          <TouchableOpacity
+            onPress={() => {
+              setEmployeeData(prev => ({
+                ...prev,
+                employeeCertificates: prev.employeeCertificates.filter(
+                  (_, i) => i !== idx
+                ),
+              }));
             }}>
-                                  <TouchableOpacity
-                                      style={{
-                      backgroundColor: '#fff',
+            <Text style={{ color: 'red', marginTop: 4 }}>Remove</Text>
+          </TouchableOpacity>
+        </View>
+      ))
+    )}
+  </ScrollView>
+</View>
+
+
+<View style={{ marginBottom: 16 }}>
+  {/* Employee Type label removed for alignment */}
+  <Dropdown
+    style={{
+      backgroundColor: '#f5f5f5',
+      borderRadius: 10,
+      paddingHorizontal: 15,
+      height: 48,
+      marginBottom: 16,
+      fontSize: 16,
+      borderWidth: 0,
+    }}
+    data={[
+      { label: 'Full-time', value: 'Full-time' },
+      { label: 'Freelance', value: 'Freelance' }
+    ]}
+    labelField="label"
+    valueField="value"
+    placeholder="Select Employee Type"
+    value={employeeData.employeeType}
+    onChange={item => handleInputChange('employeeType', item.value)}
+  />
+  {validationErrors.employeeType && (
+    <Text style={{ color: 'red', fontSize: 12, marginBottom: 8 }}>{validationErrors.employeeType}</Text>
+  )}
+</View>
+
+{/* Salary Details Section */}
+<View style={{ marginBottom: 16, }}>
+ 
+  <Dropdown
+    style={{
+      backgroundColor: '#f5f5f5',
+      borderRadius: 10,
+      paddingHorizontal: 15,
+      height: 48,
+      marginBottom: 16,
+      fontSize: 16,
+      borderWidth: 0,
+    }}
+    data={salaryTypeData}
+    labelField="label"
+    placeholder="Select Salary Type"
+    value={employeeData.employeeSalaryDetails?.type || ''}
+    onChange={item => handleSalaryTypeChange(item.value)}
+  />
+  {/* Show salary fields based on type */}
+  {employeeData.employeeSalaryDetails?.type === 'Fixed' && (
+    <TextInput
+      style={{ backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 15, height: 48, marginBottom: 8, fontSize: 16, borderWidth: 0 }}
+      placeholder="Fixed Salary Amount"
+      value={employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue?.toString() || ''}
+      onChangeText={text => handleInputChange('fixedSalaryValue', text)}
+      keyboardType="numeric"
+    />
+  )}
+  {employeeData.employeeSalaryDetails?.type === 'Commission' && (
+    <TextInput
+      style={{ backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 15, height: 48, marginBottom: 8, fontSize: 16, borderWidth: 0 }}
+      placeholder="Commission Percentage"
+      value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.services[0]?.commissionValue?.toString() || ''}
+      onChangeText={text => handleInputChange('commissionPercentage', text)}
+      keyboardType="numeric"
+    />
+  )}
+  {employeeData.employeeSalaryDetails?.type === 'Hourly' && (
+    <TextInput
+      style={{ backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 15, height: 48, marginBottom: 8, fontSize: 16, borderWidth: 0 }}
+      placeholder="Per Hour Salary"
+      value={employeeData.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary?.toString() || ''}
+      onChangeText={text => handleInputChange('perHourSalary', text)}
+      keyboardType="numeric"
+    />
+  )}
+</View>
+
+
+              </ScrollView>
+              {/* Buttons Row - always visible at the bottom */}
+              <View style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingHorizontal: 20,
+                paddingBottom: 20,
+                marginTop: 0,
+              }}>
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: '#fff',
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: '#E8E7E7',
+                    flex: 1,
+                    marginRight: 10,
+                    height: 48,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                  onPress={() => {
+                    resetForm();
+                    toogle();
+                  }}
+                >
+                  <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ flex: 1, height: 48 }}
+                  onPress={() => {
+                    debouncedHandleSubmit();
+                    resetForm();
+                  }}
+                  disabled={isAdding}
+                >
+                  <LinearGradient
+                    colors={['#273186', '#E194D3']}
+                    start={{ x: 0.1, y: 0.1 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={{
                       borderRadius: 8,
-                                  borderWidth: 1,
-                                  borderColor: '#E8E7E7',
-                      flex: 1,
-                      marginRight: 10,
                       height: 48,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                    }}
-        onPress={() => {
-                      resetForm();
-                      toogle();
+                      justifyContent: 'center',
+                      alignItems: 'center',
                     }}
                   >
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-      </TouchableOpacity>
-                          <TouchableOpacity
-                        style={{ flex: 1, height: 48 }}
-                                    onPress={() => {
-                          debouncedHandleSubmit();
-                          resetForm();
-                        }}
-                        disabled={isAdding}
-                      >
-                        <LinearGradient
-                          colors={['#273186', '#E194D3']}
-                          start={{ x: 0.1, y: 0.1 }}
-                          end={{ x: 1, y: 0.5 }}
-                            style={{
-                            borderRadius: 8,
-                            height: 48,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                          }}
-                        >
-                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
-                              {isAdding ? 'Adding...' : 'Add'}
-                            </Text>
-                        </LinearGradient>
-                        </TouchableOpacity>
-                      </View>
-                    </ScrollView>
-                  </View>
-              </KeyboardAvoidingView>
-            </Modal>
+                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
+                      {isAdding ? 'Adding...' : 'Add'}
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
-            {/* Not Included */}
-            {/* <Modal isVisible={showDropdown}>
-              <View style={styles.modalContent}>
-                <Text style={styles.eyeText}>
-                  If an employee wants incentives, the employer sets a target. The
-                  employee must meet this goal to get the promised amount.
+      {/* Not Included */}
+      {/* <Modal isVisible={showDropdown}>
+        <View style={styles.modalContent}>
+          <Text style={styles.eyeText}>
+            If an employee wants incentives, the employer sets a target. The
+            employee must meet this goal to get the promised amount.
+          </Text>
+          <Text style={styles.eyeText}>
+            किसी कर्मचारी को प्रोत्साहन राशि प्राप्त करना होता है, तो उसे
+            निर्माता द्वारा एक लक्ष्य निर्धारित किया जाता है। कर्मचारी को इस
+            लक्ष्य को पूरा करना होता है ताकि वह वादा किया गया
+            राशि प्राप्त कर सके!!
+          </Text>
+          <TouchableOpacity onPress={toggleEye}>
+            <View style={styles.CancelBtn}>
+              <Text style={{color: '#888282', }}>Cancel</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </Modal> */}
+
+      {/* This modal is not working but above one is working */}
+      <Modal isVisible={isModalVisible}>
+        <View style={styles.container2}>
+          {/* This scrollview is not included */}
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            style={[styles.AddServiceBox, { height: responsiveHeight(40) }]}>
+            <View>
+              {/* Employee Name */}
+              <Text style={styles.FormHeading}>Add Employee</Text>
+              <View>
+                {/* <Text style={styles.InputHeading}>Name*</Text> */}
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: validationErrors.employeeName
+                        ? 'red'
+                        : 'white',
+                    },
+                  ]}
+                  placeholder="Employee name *"
+                  placeholderTextColor={'grey'}
+                  onChangeText={text =>
+                    handleInputChange('employeeName', text)
+                  }
+                  value={employeeData.employeeName}
+                />
+              </View>
+              {validationErrors.employeeName && (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeName}
                 </Text>
-                <Text style={styles.eyeText}>
-                  किसी कर्मचारी को प्रोत्साहन राशि प्राप्त करना होता है, तो उसे
-                  निर्माता द्वारा एक लक्ष्य निर्धारित किया जाता है। कर्मचारी को इस
-                  लक्ष्य को पूरा करना होता है ताकि वह वादा किया गया
-                  राशि प्राप्त कर सके!!
+              )}
+
+              {/* Mobile Number */}
+              <View>
+                {/* <Text style={styles.InputHeading}>Mobile Number</Text> */}
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: validationErrors.employeeMobileNumber
+                        ? 'red'
+                        : 'white',
+                    },
+                  ]}
+                  placeholder="Mobile number *"
+                  placeholderTextColor={'grey'}
+                  onChangeText={text =>
+                    handleInputChange('employeeMobileNumber', text)
+                  }
+                  value={employeeData.employeeMobileNumber}
+                  keyboardType="numeric"
+                />
+              </View>
+              {validationErrors.employeeMobileNumber && (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeMobileNumber}
                 </Text>
-                <TouchableOpacity onPress={toggleEye}>
+              )}
+
+              {/* Email */}
+              <View>
+                {/* <Text style={styles.InputHeading}>Email</Text> */}
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: validationErrors.employeeEmail
+                        ? 'red'
+                        : 'white',
+                    },
+                  ]}
+                  placeholder="Email"
+                  placeholderTextColor={'grey'}
+                  onChangeText={text =>
+                    handleInputChange('employeeEmail', text)
+                  }
+                  value={employeeData.employeeEmail}
+                />
+              </View>
+              {validationErrors.employeeEmail && (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeEmail}
+                </Text>
+              )}
+
+              {/*  Date of birth */}
+              <View>
+                {/* <Text style={styles.InputHeading}>Joining Date</Text> */}
+                {/* //Adding dob here */}
+                <TouchableOpacity
+                  //   for calendar -> inputs2
+                  style={styles.inputss2}
+                  onPress={toggleCalendar}>
+                  <Text
+                    style={{
+                      // color: 'grey',
+                      color: selectedDOB ? 'black' : 'grey',
+                      fontSize: responsiveFontSize(1.5),
+                      marginLeft: 6,
+                    }}>
+                    {selectedDate || 'Date of birth'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
+                    }}
+                  />
+                </TouchableOpacity> 
+
+                {/* Calendar (Opens Below Input Field) */}
+                {calendarVisible && (
+                  <View
+                    style={{
+                      marginTop: 10,
+                      backgroundColor: 'white',
+                      borderRadius: 10,
+                      elevation: 5,
+                      width: responsiveWidth(80),
+                      justifyContent: 'center',
+                      marginLeft: 20,
+                      padding: -5,
+                    }}>
+                    <Calendar
+                      onDayPress={handleDateChange}
+                      markedDates={{
+                        [moment(selectedDate, 'DD/MM/YYYY').format(
+                          'YYYY-MM-DD',
+                        )]: {
+                          selected: true,
+                          selectedColor: '#F4722B',
+                        },
+                      }}
+                      theme={{
+                        backgroundColor: '#fff',
+                        calendarBackground: '#fff',
+                        textSectionTitleColor: '#FFA25B',
+                        selectedDayBackgroundColor: '#F4722B',
+                        selectedDayTextColor: '#fff',
+                        todayTextColor: '#F4722B',
+                        dayTextColor: '#000',
+                        arrowColor: '#F4722B',
+                        monthTextColor: '#000',
+                        textMonthFontSize: 14, // Smaller month font
+                        textDayFontSize: 12, // Smaller day font
+                        textDayHeaderFontSize: 12, // Smaller weekday font
+                        alignItems: 'center',
+                      }}
+                      style={{
+                        width: responsiveWidth(65), // Decreased width
+                        borderRadius: 10,
+                        paddingVertical: 5, // Less padding
+                        height: responsiveHeight(50), // Decreased height
+                        // responsiveFontSize: 4,
+                        lineHeight: 20,
+                        justifyContent: 'center',
+                        marginLeft: 25,
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
+
+              {/* Gender Selection */}
+              <View>
+                <Dropdown
+                  style={styles.input}
+                  itemTextStyle={{ color: 'black' }}
+                  placeholderStyle={styles.placeholderStyle}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  data={data}
+                  maxHeight={300}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Gender"
+                  value={employeeData.employeeGender}
+                  onChange={item => {
+                    handleInputChange('employeeGender', item.value);
+                  }}
+                  iconStyle={{
+                    tintColor: '#6C33A3',
+                    marginRight: responsiveWidth(5),
+                  }} // Change the icon color here and applying right margin
+                />
+
+                {validationErrors.employeeGender && (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeGender}
+                  </Text>
+                )}
+              </View>
+
+              {/* Designation */}
+              <View>
+                <Text style={styles.InputHeading}>Designation</Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: validationErrors.employeeJobRole
+                        ? 'red'
+                        : 'white',
+                    },
+                  ]}
+                  placeholder="Enter Designation"
+                  placeholderTextColor={'grey'}
+                  onChangeText={text =>
+                    handleInputChange('employeeJobRole', text)
+                  }
+                  value={employeeData.employeeJobRole}
+                />
+              </View>
+              {validationErrors.employeeJobRole && (
+                <Text style={{ color: 'red', marginLeft: responsiveWidth(6) }}>
+                  {validationErrors.employeeJobRole}
+                </Text>
+              )}
+
+              {/* Joining Date */}
+              <View>
+                <Text style={styles.InputHeading}>Joining Date</Text>
+                <TouchableOpacity
+                  style={styles.inputss2}
+                  onPress={toggleModaal}>
+                  <Text style={{ color: '#888282' }}>
+                    {selectedDate || 'Select Joining Date'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/uil_calender.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginRight: responsiveWidth(3),
+                      alignSelf: 'center',
+                    }}
+                  />
+                </TouchableOpacity>
+                <Modal
+                  animationType="slide"
+                  transparent={true}
+                  visible={modaalVisible}
+                  onRequestClose={toggleModaal}>
+                  <View>
+                    <DatePicker
+                      options={{
+                        backgroundColor: '#090C08',
+                        textHeaderColor: '#FFA25B',
+                        textDefaultColor: '#F6E7C1',
+                        selectedTextColor: '#fff',
+                        mainColor: '#F4722B',
+                        textSecondaryColor: '#D6C7A1',
+                        borderColor: 'rgba(122, 146, 165, 0.1)',
+                      }}
+                      current={selectedDate}
+                      selected={selectedDate}
+                      mode="calendar"
+                      minuteInterval={30}
+                      style={{ borderRadius: 10 }}
+                      onDateChange={handleDateChange}
+                    />
+                    <TouchableOpacity
+                      onPress={toggleModaal}
+                      style={styles.closeButton}>
+                      <Text style={{ color: 'white' }}>Close</Text>
+                    </TouchableOpacity>
+                  </View>
+                </Modal>
+              </View>
+
+              {/* Gender Selection */}
+
+              {/* Other Inputs (Email, Address, Working Hours) */}
+              {/* Follow the same logic for these inputs as done above */}
+
+              {/* Buttons */}
+              <View style={styles.btnFlex}>
+                <TouchableOpacity onPress={toggleModal}>
                   <View style={styles.CancelBtn}>
-                    <Text style={{color: '#888282', }}>Cancel</Text>
+                    <Text style={{ color: 'grey' }}>Cancel</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={debouncedUpdateButton}
+                  disabled={isAdding}>
+                  <View
+                    style={[styles.CancelBtn, { backgroundColor: '#8D4BCD' }]}>
+                    <Text style={styles.AddText2}>
+                      {isAdding ? 'Updating...' : 'Update'}
+                    </Text>
                   </View>
                 </TouchableOpacity>
               </View>
-            </Modal> */}
-
-            {/* This modal is not working but above one is working */}
-            <Modal isVisible={isModalVisible}>
-              <View style={styles.container2}>
-                {/* This scrollview is not included */}
-                <ScrollView
-                  showsVerticalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                  keyboardDismissMode="on-drag"
-                  style={[styles.AddServiceBox, { height: responsiveHeight(40) }]}>
-                  <View>
-                    {/* Employee Name */}
-                    <Text style={styles.FormHeading}>Add Employee</Text>
-                    <View>
-                      {/* <Text style={styles.InputHeading}>Name*</Text> */}
-                      <TextInput
-                        style={[
-                          styles.input,
-                          {
-                            borderColor: validationErrors.employeeName
-                              ? 'red'
-                              : 'white',
-                          },
-                        ]}
-                        placeholder="Employee name *"
-                        placeholderTextColor={'grey'}
-                        onChangeText={text =>
-                          handleInputChange('employeeName', text)
-                        }
-                        value={employeeData.employeeName}
-                      />
-                    </View>
-                    {validationErrors.employeeName && (
-                      <Text
-                        style={{
-                          color: 'red',
-                          fontSize: 10,
-                          marginLeft: responsiveWidth(6),
-                          marginTop: 4,
-                        }}>
-                        {validationErrors.employeeName}
-                      </Text>
-                    )}
-
-                    {/* Mobile Number */}
-                    <View>
-                      {/* <Text style={styles.InputHeading}>Mobile Number</Text> */}
-                      <TextInput
-                        style={[
-                          styles.input,
-                          {
-                            borderColor: validationErrors.employeeMobileNumber
-                              ? 'red'
-                              : 'white',
-                          },
-                        ]}
-                        placeholder="Mobile number *"
-                        placeholderTextColor={'grey'}
-                        onChangeText={text =>
-                          handleInputChange('employeeMobileNumber', text)
-                        }
-                        value={employeeData.employeeMobileNumber}
-                        keyboardType="numeric"
-                      />
-                    </View>
-                    {validationErrors.employeeMobileNumber && (
-                      <Text
-                        style={{
-                          color: 'red',
-                          fontSize: 10,
-                          marginLeft: responsiveWidth(6),
-                          marginTop: 4,
-                        }}>
-                        {validationErrors.employeeMobileNumber}
-                      </Text>
-                    )}
-
-                    {/* Email */}
-                    <View>
-                      {/* <Text style={styles.InputHeading}>Email</Text> */}
-                      <TextInput
-                        style={[
-                          styles.input,
-                          {
-                            borderColor: validationErrors.employeeEmail
-                              ? 'red'
-                              : 'white',
-                          },
-                        ]}
-                        placeholder="Email"
-                        placeholderTextColor={'grey'}
-                        onChangeText={text =>
-                          handleInputChange('employeeEmail', text)
-                        }
-                        value={employeeData.employeeEmail}
-                      />
-                    </View>
-                    {validationErrors.employeeEmail && (
-                      <Text
-                        style={{
-                          color: 'red',
-                          fontSize: 10,
-                          marginLeft: responsiveWidth(6),
-                          marginTop: 4,
-                        }}>
-                        {validationErrors.employeeEmail}
-                      </Text>
-                    )}
-
-                    {/*  Date of birth */}
-                    <View>
-                      {/* <Text style={styles.InputHeading}>Joining Date</Text> */}
-                      {/* //Adding dob here */}
-                      <TouchableOpacity
-                        //   for calendar -> inputs2
-                        style={styles.inputss2}
-                        onPress={toggleCalendar}>
-                        <Text
-                          style={{
-                            // color: 'grey',
-                            color: selectedDOB ? 'black' : 'grey',
-                            fontSize: responsiveFontSize(1.5),
-                            marginLeft: 6,
-                          }}>
-                          {selectedDate || 'Date of birth'}
-                        </Text>
-                        <Image
-                          source={require('../../assets/Icons/inputfieldCalendar.png')}
-                          style={{
-                            width: 15,
-                            height: 15,
-                            marginRight: responsiveWidth(1),
-                            alignSelf: 'center',
-                          }}
-                        />
-                      </TouchableOpacity> 
-
-                      {/* Calendar (Opens Below Input Field) */}
-                      {calendarVisible && (
-                        <View
-                          style={{
-                            marginTop: 10,
-                            backgroundColor: 'white',
-                            borderRadius: 10,
-                            elevation: 5,
-                            width: responsiveWidth(80),
-                            justifyContent: 'center',
-                            marginLeft: 20,
-                            padding: -5,
-                          }}>
-                          <Calendar
-                            onDayPress={handleDateChange}
-                            markedDates={{
-                              [moment(selectedDate, 'DD/MM/YYYY').format(
-                                'YYYY-MM-DD',
-                              )]: {
-                                selected: true,
-                                selectedColor: '#F4722B',
-                              },
-                            }}
-                            theme={{
-                              backgroundColor: '#fff',
-                              calendarBackground: '#fff',
-                              textSectionTitleColor: '#FFA25B',
-                              selectedDayBackgroundColor: '#F4722B',
-                              selectedDayTextColor: '#fff',
-                              todayTextColor: '#F4722B',
-                              dayTextColor: '#000',
-                              arrowColor: '#F4722B',
-                              monthTextColor: '#000',
-                              textMonthFontSize: 14, // Smaller month font
-                              textDayFontSize: 12, // Smaller day font
-                              textDayHeaderFontSize: 12, // Smaller weekday font
-                              alignItems: 'center',
-                            }}
-                            style={{
-                              width: responsiveWidth(65), // Decreased width
-                              borderRadius: 10,
-                              paddingVertical: 5, // Less padding
-                              height: responsiveHeight(50), // Decreased height
-                              // responsiveFontSize: 4,
-                              lineHeight: 20,
-                              justifyContent: 'center',
-                              marginLeft: 25,
-                            }}
-                          />
-                        </View>
-                      )}
-                    </View>
-
-                    {/* Gender Selection */}
-                    <View>
-                      <Dropdown
-                        style={styles.input}
-                        itemTextStyle={{ color: 'black' }}
-                        placeholderStyle={styles.placeholderStyle}
-                        selectedTextStyle={styles.selectedTextStyle}
-                        data={data}
-                        maxHeight={300}
-                        labelField="label"
-                        valueField="value"
-                        placeholder="Gender"
-                        value={employeeData.employeeGender}
-                        onChange={item => {
-                          handleInputChange('employeeGender', item.value);
-                        }}
-                        iconStyle={{
-                          tintColor: '#6C33A3',
-                          marginRight: responsiveWidth(5),
-                        }} // Change the icon color here and applying right margin
-                      />
-
-                      {validationErrors.employeeGender && (
-                        <Text
-                          style={{
-                            color: 'red',
-                            fontSize: 10,
-                            marginLeft: responsiveWidth(6),
-                            marginTop: 4,
-                          }}>
-                          {validationErrors.employeeGender}
-                        </Text>
-                      )}
-                    </View>
-
-                    {/* Designation */}
-                    <View>
-                      <Text style={styles.InputHeading}>Designation</Text>
-                      <TextInput
-                        style={[
-                          styles.input,
-                          {
-                            borderColor: validationErrors.employeeJobRole
-                              ? 'red'
-                              : 'white',
-                          },
-                        ]}
-                        placeholder="Enter Designation"
-                        placeholderTextColor={'grey'}
-                        onChangeText={text =>
-                          handleInputChange('employeeJobRole', text)
-                        }
-                        value={employeeData.employeeJobRole}
-                      />
-                    </View>
-                    {validationErrors.employeeJobRole && (
-                      <Text style={{ color: 'red', marginLeft: responsiveWidth(6) }}>
-                        {validationErrors.employeeJobRole}
-                      </Text>
-                    )}
-
-                    {/* Joining Date */}
-                    <View>
-                      <Text style={styles.InputHeading}>Joining Date</Text>
-                      <TouchableOpacity
-                        style={styles.inputss2}
-                        onPress={toggleModaal}>
-                        <Text style={{ color: '#888282' }}>
-                          {selectedDate || 'Select Joining Date'}
-                        </Text>
-                        <Image
-                          source={require('../../assets/Icons/uil_calender.png')}
-                          style={{
-                            width: 15,
-                            height: 15,
-                            marginRight: responsiveWidth(3),
-                            alignSelf: 'center',
-                          }}
-                        />
-                      </TouchableOpacity>
-                      <Modal
-                        animationType="slide"
-                        transparent={true}
-                        visible={modaalVisible}
-                        onRequestClose={toggleModaal}>
-                        <View>
-                          <DatePicker
-                            options={{
-                              backgroundColor: '#090C08',
-                              textHeaderColor: '#FFA25B',
-                              textDefaultColor: '#F6E7C1',
-                              selectedTextColor: '#fff',
-                              mainColor: '#F4722B',
-                              textSecondaryColor: '#D6C7A1',
-                              borderColor: 'rgba(122, 146, 165, 0.1)',
-                            }}
-                            current={selectedDate}
-                            selected={selectedDate}
-                            mode="calendar"
-                            minuteInterval={30}
-                            style={{ borderRadius: 10 }}
-                            onDateChange={handleDateChange}
-                          />
-                          <TouchableOpacity
-                            onPress={toggleModaal}
-                            style={styles.closeButton}>
-                            <Text style={{ color: 'white' }}>Close</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </Modal>
-                    </View>
-
-                    {/* Gender Selection */}
-
-                    {/* Other Inputs (Email, Address, Working Hours) */}
-                    {/* Follow the same logic for these inputs as done above */}
-
-                    {/* Buttons */}
-                    <View style={styles.btnFlex}>
-                      <TouchableOpacity onPress={toggleModal}>
-                        <View style={styles.CancelBtn}>
-                          <Text style={{ color: 'grey' }}>Cancel</Text>
-                        </View>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={debouncedUpdateButton}
-                        disabled={isAdding}>
-                        <View
-                          style={[styles.CancelBtn, { backgroundColor: '#8D4BCD' }]}>
-                          <Text style={styles.AddText2}>
-                            {isAdding ? 'Updating...' : 'Update'}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </ScrollView>
-              </View>
-            </Modal>
-
-            <Modal isVisible={deleteModalVisible} animationType="fade">
-              <View style={styles.modalOverlay}>
-                <View style={styles.modalContainer2}>
-                  <Text style={styles.modalText}>
-                    Are you sure you want to delete Employee?
-                  </Text>
-                  <View style={styles.buttonContainer}>
-                    <TouchableOpacity
-                      style={[styles.popUpButtons, styles.cancelButton]}
-                      onPress={() => setDeleteModalVisible(false)}>
-                      <Text style={styles.buttonText}>Cancel</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.popUpButtons, styles.deleteButton]}
-                      onPress={() => debouncedHandleDelete()}>
-                      <Text style={[styles.buttonText, styles.deleteButtonText]}>
-                        Delete
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </Modal>
-
-            {/* Custom Exit Modal */}
-            <Modal
-            isVisible={isExitModalVisible}
-            onBackdropPress={() => setIsExitModalVisible(false)}
-            backdropOpacity={0.5}
-            animationIn="fadeIn"
-            animationOut="fadeOut"
-            useNativeDriver={true}
-            hideModalContentWhileAnimating={true}  // Add this line
-            animationInTiming={300}  // Add this line
-            animationOutTiming={300}> 
-            <View style={styles.modalExitOverlay}>
-              <View style={styles.modalExitContainer}>
-                <Text style={styles.modalExitText}>
-                  Are you sure you want to exit ScissorTrack?
-                </Text>
-                <View style={styles.modalExitButtons}>
-                  <TouchableOpacity
-                    style={[styles.modalExitButton, styles.cancelExitButton]}
-                    onPress={() => setIsExitModalVisible(false)}>
-                    <Text style={styles.cancelExitButtonText}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.modalExitButton, styles.deleteExitButton]}
-                    onPress={handleExitApp}>
-                    <Text style={[styles.buttonText, {color: 'white'}]}>Exit</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
             </View>
-          </Modal>
+          </ScrollView>
         </View>
-    
+      </Modal>
+
+      <Modal isVisible={deleteModalVisible} animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer2}>
+            <Text style={styles.modalText}>
+              Are you sure you want to delete Employee?
+            </Text>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={[styles.popUpButtons, styles.cancelButton]}
+                onPress={() => setDeleteModalVisible(false)}>
+                <Text style={styles.buttonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.popUpButtons, styles.deleteButton]}
+                onPress={() => debouncedHandleDelete()}>
+                <Text style={[styles.buttonText, styles.deleteButtonText]}>
+                  Delete
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Custom Exit Modal */}
+      <Modal
+      isVisible={isExitModalVisible}
+      onBackdropPress={() => setIsExitModalVisible(false)}
+      backdropOpacity={0.5}
+      animationIn="fadeIn"
+      animationOut="fadeOut"
+      useNativeDriver={true}
+      hideModalContentWhileAnimating={true}  // Add this line
+      animationInTiming={300}  // Add this line
+      animationOutTiming={300}> 
+      <View style={styles.modalExitOverlay}>
+        <View style={styles.modalExitContainer}>
+          <Text style={styles.modalExitText}>
+            Are you sure you want to exit ScissorTrack?
+          </Text>
+          <View style={styles.modalExitButtons}>
+            <TouchableOpacity
+              style={[styles.modalExitButton, styles.cancelExitButton]}
+              onPress={() => setIsExitModalVisible(false)}>
+              <Text style={styles.cancelExitButtonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modalExitButton, styles.deleteExitButton]}
+              onPress={handleExitApp}>
+              <Text style={[styles.buttonText, {color: 'white'}]}>Exit</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+    </View>
+
   );
 };
 

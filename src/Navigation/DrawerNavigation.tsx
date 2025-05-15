@@ -62,7 +62,7 @@ const DrawerNavigation = () => {
           ),
         }}
       />
-      {/* <Drawer.Screen 
+      <Drawer.Screen 
         name="Profile" 
         component={TabNavigation}
         options={{
@@ -81,7 +81,7 @@ const DrawerNavigation = () => {
             <Icon name="miscellaneous-services" size={24} color={color} />
           ),
         }}
-      /> */}
+      />
     </Drawer.Navigator>
   );
 };

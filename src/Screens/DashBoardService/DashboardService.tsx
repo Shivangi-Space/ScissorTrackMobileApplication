@@ -1590,8 +1590,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     value={employeeList.filter(emp => selectedEmployees.includes(emp.employeeId)).map(emp => ({ label: emp.employeeName, value: emp.employeeId })) as any}
                     onChange={(items: any) => {
                       const selectedIds = Array.isArray(items) ? items.map((item: any) => item.value) : [items.value];
-                      setSelectedEmployees(selectedIds);
-                      handleInputChange('serviceProviderEmployees', selectedIds);
+                        setSelectedEmployees(selectedIds);
+                        handleInputChange('serviceProviderEmployees', selectedIds);
                     }}
                     multi
                   />
