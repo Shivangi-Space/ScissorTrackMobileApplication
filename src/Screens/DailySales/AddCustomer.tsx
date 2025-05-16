@@ -16,6 +16,8 @@ import { AuthContext } from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { responsiveFontSize, responsiveHeight } from 'react-native-responsive-dimensions';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddCustomer'>;
 
@@ -48,7 +50,7 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     clientName: '',
     clientPhoneNumber: '',
     clientEmail: '',
-    selectedCustomer: '', // Add this new validation field
+    selectedCustomer: '',
   });
   const isValidEmail = (email: string) => {
     const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
@@ -116,6 +118,7 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
       clientName: '',
       clientPhoneNumber: '',
       clientEmail: '',
+      selectedCustomer: '',
     };
     
     // Validate required fields
@@ -215,273 +218,299 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>Add Customer</Text>
-
-          {!showNewCustomerForm ? (
-            <>
-              <View style={styles.dropdownContainer}>
-                <View style={styles.dropdownWrapper}>
-                  <Dropdown
-                    style={[styles.dropdown, validationErrors.selectedCustomer ? styles.inputError : null]}
-                    placeholderStyle={styles.placeholderStyle}
-                    selectedTextStyle={styles.selectedTextStyle}
-                    itemTextStyle={{ color: 'grey', fontSize: 16 }}
-                    data={customers}
-                    maxHeight={300}
-                    labelField="label"
-                    valueField="value"
-                    placeholder="Select customer"
-                    value={selectedCustomer}
-                    onChange={item => {
-                      setSelectedCustomer(item.value);
-                      setPhone(item.phone || '');
-                      // Clear validation error when customer is selected
-                      setValidationErrors({...validationErrors, selectedCustomer: ''});
-                    }}
-
-                    //added
-                containerStyle={{
-                  borderRadius: 10,
-                  backgroundColor: '#FFFFFF',
-                  marginTop: 2
-                }}
-                activeColor="#F4F6F8"
-                dropdownPosition="bottom"
-                renderItem={(item, selected) => (
-                  <View style={{
-                    padding: responsiveHeight(1.5),
-                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                  }}>
-                    <Text style={{
-                      color: selected ? '#8A2BE2' : 'black',
-                      fontSize: responsiveFontSize(1.5)
-                    }}>
-                      {item.label}
-                    </Text>
-                  </View>
-                )}
-                  />
-                </View>
-                <TouchableOpacity
-                  style={styles.addButton}
-                  onPress={() => setShowNewCustomerForm(true)}
-                >
-                  <Text style={styles.addButtonText}>+</Text>
-                </TouchableOpacity>
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.headerGradient}
+          >
+            <View style={styles.header}>
+              <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                <MaterialIcons name="arrow-back" size={28} color="#fff" />
+              </TouchableOpacity>
+              <View style={styles.headerContent}>
+                <Text style={styles.headerTitle}>Add Customer</Text>
               </View>
-              
-              {validationErrors.selectedCustomer ? (
-                <Text style={{
-                  color: 'red',
+            </View>
+          </LinearGradient>
+
+          <View style={styles.formContent}>
+            {!showNewCustomerForm ? (
+              <>
+                <View style={styles.dropdownContainer}>
+                  <View style={styles.dropdownWrapper}>
+                    <Dropdown
+                      style={[styles.dropdown, validationErrors.selectedCustomer ? styles.inputError : null]}
+                      placeholderStyle={styles.placeholderStyle}
+                      selectedTextStyle={styles.selectedTextStyle}
+                      itemTextStyle={{ color: 'grey', fontSize: 16 }}
+                      data={customers}
+                      maxHeight={300}
+                      labelField="label"
+                      valueField="value"
+                      placeholder="Select customer"
+                      value={selectedCustomer}
+                      onChange={item => {
+                        setSelectedCustomer(item.value);
+                        setPhone(item.phone || '');
+                        // Clear validation error when customer is selected
+                        setValidationErrors({...validationErrors, selectedCustomer: ''});
+                      }}
+
+                      //added
+                    containerStyle={{
+                      borderRadius: 10,
+                      backgroundColor: '#FFFFFF',
+                      marginTop: 2
+                    }}
+                    activeColor="#F4F6F8"
+                    dropdownPosition="bottom"
+                    renderItem={(item, selected) => (
+                      <View style={{
+                        padding: responsiveHeight(1.5),
+                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                      }}>
+                        <Text style={{
+                          color: selected ? '#8A2BE2' : 'black',
+                          fontSize: responsiveFontSize(1.5)
+                        }}>
+                          {item.label}
+                        </Text>
+                      </View>
+                    )}
+                    />
+                  </View>
+                  <TouchableOpacity
+                    style={styles.addButton}
+                    onPress={() => setShowNewCustomerForm(true)}
+                  >
+                    <Text style={styles.addButtonText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+                
+                {validationErrors.selectedCustomer ? (
+                  <Text style={{
+                    color: 'red',
     fontSize: 12,
     marginTop: -10,
     marginBottom: 15,
     marginLeft: 4,
-                }}>{validationErrors.selectedCustomer}</Text>
-              ) : null}
-
-              <View style={styles.inputGroup}>
-                <TextInput
-                  style={[styles.input, validationErrors.clientPhoneNumber ? styles.inputError : null]}
-                  placeholder="Mobile number"
-                  placeholderTextColor="grey"
-                  keyboardType="phone-pad"
-                  value={phone}
-                  onChangeText={(text) => {
-                    // Only allow numbers
-                    const numericValue = text.replace(/[^0-9]/g, '');
-                    setPhone(numericValue);
-                    
-                    if (numericValue.length > 10) {
-                      setValidationErrors({
-                        ...validationErrors,
-                        clientPhoneNumber: 'Mobile number must have only 10 digits'
-                      });
-                    } else {
-                      setValidationErrors({
-                        ...validationErrors,
-                        clientPhoneNumber: '',
-                        selectedCustomer: ''
-                      });
-                    }
-                  }}
-                  // maxLength={10}
-                />
-                {validationErrors.clientPhoneNumber && (
-  <Text style={styles.errorText}>{validationErrors.clientPhoneNumber}</Text>
-)}
-              </View>
-            </>
-          ) : (
-            <>
-              <View style={styles.inputGroup}>
-                <TextInput
-                  style={[styles.input, validationErrors.clientName ? styles.inputError : null]}
-                  placeholder="Enter customer name*"
-                  placeholderTextColor="grey"
-                  value={client.clientName}
-                  // maxLength={30}
-                  onChangeText={(text) => {
-                    setClient({ ...client, clientName: text });
-                    if (text.length > 30) {
-                      setValidationErrors({ 
-                        ...validationErrors, 
-                        clientName: 'Customer name can only have 30 characters' 
-                      });
-                    } else {
-                      setValidationErrors({ 
-                        ...validationErrors, 
-                        clientName: '' 
-                      });
-                    }
-                  }}
-                />
-                {validationErrors.clientName ? (
-                  <Text style={styles.errorText}>{validationErrors.clientName}</Text>
+                  }}>{validationErrors.selectedCustomer}</Text>
                 ) : null}
-              </View>
 
-              <View style={styles.inputGroup}>
-                <TextInput
-                  style={[styles.input, validationErrors.clientPhoneNumber ? styles.inputError : null]}
-                  placeholder="Enter mobile number*"
-                  placeholderTextColor="grey"
-                  keyboardType="phone-pad"
-                  value={client.clientPhoneNumber}
-                  onChangeText={(text) => {
-                    // Only allow numbers
-                    const numericValue = text.replace(/[^0-9]/g, '');
-                    setClient({ ...client, clientPhoneNumber: numericValue });
-                    
-                    if (numericValue.length > 10) {
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, validationErrors.clientPhoneNumber ? styles.inputError : null]}
+                    placeholder="Mobile number"
+                    placeholderTextColor="grey"
+                    keyboardType="phone-pad"
+                    value={phone}
+                    onChangeText={(text) => {
+                      // Only allow numbers
+                      const numericValue = text.replace(/[^0-9]/g, '');
+                      setPhone(numericValue);
+                      
+                      if (numericValue.length > 10) {
+                        setValidationErrors({
+                          ...validationErrors,
+                          clientPhoneNumber: 'Mobile number must have only 10 digits'
+                        });
+                      } else {
+                        setValidationErrors({
+                          ...validationErrors,
+                          clientPhoneNumber: '',
+                          selectedCustomer: ''
+                        });
+                      }
+                    }}
+                    // maxLength={10}
+                  />
+                  {validationErrors.clientPhoneNumber && (
+    <Text style={styles.errorText}>{validationErrors.clientPhoneNumber}</Text>
+  )}
+                </View>
+              </>
+            ) : (
+              <>
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, validationErrors.clientName ? styles.inputError : null]}
+                    placeholder="Enter customer name*"
+                    placeholderTextColor="grey"
+                    value={client.clientName}
+                    // maxLength={30}
+                    onChangeText={(text) => {
+                      setClient({ ...client, clientName: text });
+                      if (text.length > 30) {
+                        setValidationErrors({ 
+                          ...validationErrors, 
+                          clientName: 'Customer name can only have 30 characters' 
+                        });
+                      } else {
+                        setValidationErrors({ 
+                          ...validationErrors, 
+                          clientName: '' 
+                        });
+                      }
+                    }}
+                  />
+                  {validationErrors.clientName ? (
+                    <Text style={styles.errorText}>{validationErrors.clientName}</Text>
+                  ) : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, validationErrors.clientPhoneNumber ? styles.inputError : null]}
+                    placeholder="Enter mobile number*"
+                    placeholderTextColor="grey"
+                    keyboardType="phone-pad"
+                    value={client.clientPhoneNumber}
+                    onChangeText={(text) => {
+                      // Only allow numbers
+                      const numericValue = text.replace(/[^0-9]/g, '');
+                      setClient({ ...client, clientPhoneNumber: numericValue });
+                      
+                      if (numericValue.length > 10) {
+                        setValidationErrors({
+                          ...validationErrors,
+                          clientPhoneNumber: 'Mobile number must have only 10 digits'
+                        });
+                      } else {
+                        setValidationErrors({
+                          ...validationErrors,
+                          clientPhoneNumber: ''
+                        });
+                      }
+                    }}
+                    // maxLength={10}
+                  />
+                  {validationErrors.clientPhoneNumber ? (
+                    <Text style={styles.errorText}>{validationErrors.clientPhoneNumber}</Text>
+                  ) : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, validationErrors.clientEmail ? styles.inputError : null]}
+                    placeholder="Enter email"
+                    placeholderTextColor="grey"
+                    keyboardType="email-address"
+                    value={client.clientEmail}
+                    onChangeText={(text) => {
+                      const emailText = text.toLowerCase();
+                      setClient({ ...client, clientEmail: emailText });
+                      
+                      // Validate email format when user types
+                      // if (emailText && !isValidEmail(emailText)) {
+                      //   setValidationErrors({
+                      //     ...validationErrors,
+                      //     clientEmail: 'Invalid email format'
+                      //   });
+                      // } else {
+                      //   setValidationErrors({
+                      //     ...validationErrors,
+                      //     clientEmail: ''
+                      //   });
+                      // }
                       setValidationErrors({
                         ...validationErrors,
-                        clientPhoneNumber: 'Mobile number must have only 10 digits'
+                        clientEmail: ''
                       });
-                    } else {
-                      setValidationErrors({
-                        ...validationErrors,
-                        clientPhoneNumber: ''
-                      });
-                    }
+                    }}
+                  />
+                    {validationErrors.clientEmail ? (
+      <Text style={styles.errorText}>{validationErrors.clientEmail}</Text>
+    ) : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <Dropdown
+                    style={styles.dropdown}
+                    placeholderStyle={styles.placeholderStyle}
+                    selectedTextStyle={styles.selectedTextStyle}
+                    itemTextStyle={{ color: 'grey', fontSize: 16 }}
+                    data={[
+                      { label: 'Male', value: 'Male' },
+                      { label: 'Female', value: 'Female' },
+                      { label: 'Other', value: 'Other' }
+                    ]}
+                    maxHeight={300}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Gender"
+                    value={client.clientGender}
+                    onChange={item => setClient({ ...client, clientGender: item.value })}
+
+                    //added
+                  containerStyle={{
+                    borderRadius: 10,
+                    backgroundColor: '#FFFFFF',
+                    // shadowColor: '#000',
+                    // shadowOffset: { width: 0, height: 2 },
+                    // shadowOpacity: 0.1,
+                    // shadowRadius: 4,
+                    // elevation: 3,
+                    marginTop: 2
                   }}
-                  // maxLength={10}
-                />
-                {validationErrors.clientPhoneNumber ? (
-                  <Text style={styles.errorText}>{validationErrors.clientPhoneNumber}</Text>
-                ) : null}
-              </View>
-
-              <View style={styles.inputGroup}>
-                <TextInput
-                  style={[styles.input, validationErrors.clientEmail ? styles.inputError : null]}
-                  placeholder="Enter email"
-                  placeholderTextColor="grey"
-                  keyboardType="email-address"
-                  value={client.clientEmail}
-                  onChangeText={(text) => {
-                    const emailText = text.toLowerCase();
-                    setClient({ ...client, clientEmail: emailText });
-                    
-                    // Validate email format when user types
-                    // if (emailText && !isValidEmail(emailText)) {
-                    //   setValidationErrors({
-                    //     ...validationErrors,
-                    //     clientEmail: 'Invalid email format'
-                    //   });
-                    // } else {
-                    //   setValidationErrors({
-                    //     ...validationErrors,
-                    //     clientEmail: ''
-                    //   });
-                    // }
-                    setValidationErrors({
-                      ...validationErrors,
-                      clientEmail: ''
-                    });
-                  }}
-                />
-                  {validationErrors.clientEmail ? (
-    <Text style={styles.errorText}>{validationErrors.clientEmail}</Text>
-  ) : null}
-              </View>
-
-              <View style={styles.inputGroup}>
-                <Dropdown
-                  style={styles.dropdown}
-                  placeholderStyle={styles.placeholderStyle}
-                  selectedTextStyle={styles.selectedTextStyle}
-                  itemTextStyle={{ color: 'grey', fontSize: 16 }}
-                  data={[
-                    { label: 'Male', value: 'Male' },
-                    { label: 'Female', value: 'Female' },
-                    { label: 'Other', value: 'Other' }
-                  ]}
-                  maxHeight={300}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Gender"
-                  value={client.clientGender}
-                  onChange={item => setClient({ ...client, clientGender: item.value })}
-
-                  //added
-                containerStyle={{
-                  borderRadius: 10,
-                  backgroundColor: '#FFFFFF',
-                  // shadowColor: '#000',
-                  // shadowOffset: { width: 0, height: 2 },
-                  // shadowOpacity: 0.1,
-                  // shadowRadius: 4,
-                  // elevation: 3,
-                  marginTop: 2
-                }}
-                activeColor="#F4F6F8"
-                dropdownPosition="bottom"
-                renderItem={(item, selected) => (
-                  <View style={{
-                    padding: responsiveHeight(1.5),
-                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                  }}>
-                    <Text style={{
-                      color: selected ? '#8A2BE2' : 'black',
-                      fontSize: responsiveFontSize(1.5)
+                  activeColor="#F4F6F8"
+                  dropdownPosition="bottom"
+                  renderItem={(item, selected) => (
+                    <View style={{
+                      padding: responsiveHeight(1.5),
+                      backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
                     }}>
-                      {item.label}
-                    </Text>
-                  </View>
-                )}
-                />
-              </View>
-            </>
-          )}
+                      <Text style={{
+                        color: selected ? '#8A2BE2' : 'black',
+                        fontSize: responsiveFontSize(1.5)
+                      }}>
+                        {item.label}
+                      </Text>
+                    </View>
+                  )}
+                  />
+                </View>
+              </>
+            )}
 
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity 
-              style={styles.cancelButton} 
-              onPress={() => {
-                if (showNewCustomerForm) {
-                  setShowNewCustomerForm(false);
-                  setValidationErrors({
-                    clientName: '',
-                    clientPhoneNumber: '',
-                    clientEmail: '',
-                  });
-                } else {
-                  navigation.goBack();
-                }
-              }}
-            >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.submitButton}
-              onPress={showNewCustomerForm ? handleAddNewCustomer : handleSubmit}
-              disabled={isAdding}
-            >
-              <Text style={styles.submitButtonText}>
-                {showNewCustomerForm ? (isAdding ? 'Adding...' : 'Add') : 'Add'}
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity 
+                style={styles.cancelButton} 
+                onPress={() => {
+                  if (showNewCustomerForm) {
+                    setShowNewCustomerForm(false);
+                    setValidationErrors({
+                      clientName: '',
+                      clientPhoneNumber: '',
+                      clientEmail: '',
+                      selectedCustomer: '',
+                    });
+                  } else {
+                    navigation.goBack();
+                  }
+                }}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={styles.submitButton}
+                onPress={showNewCustomerForm ? handleAddNewCustomer : handleSubmit}
+                disabled={isAdding}
+              >
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{x: 0.65, y: 0.95}}
+                  end={{x: 0.41, y: 0.01}}
+                  locations={[0, 1]}
+                  style={styles.submitButtonGradient}
+                >
+                  <Text style={styles.submitButtonText}>
+                    {showNewCustomerForm ? (isAdding ? 'Adding...' : 'Add') : 'Add'}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -499,15 +528,39 @@ const styles = StyleSheet.create({
   modalContent: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: 24,
+    padding: 0,
     width: '90%',
     maxWidth: 400,
+    overflow: 'hidden',
   },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 24,
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    marginLeft: 16,
+    position: 'absolute',
+    zIndex: 1,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#fff',
+    paddingVertical: 8,
+  },
+  formContent: {
+    padding: 24,
   },
   dropdownContainer: {
     flexDirection: 'row',
@@ -584,9 +637,15 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   submitButton: {
-    backgroundColor: '#6C33A3',
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginLeft: 0,
+    padding: 0,
+  },
+  submitButtonGradient: {
     paddingVertical: 12,
     paddingHorizontal: 32,
+    alignItems: 'center',
     borderRadius: 8,
   },
   submitButtonText: {

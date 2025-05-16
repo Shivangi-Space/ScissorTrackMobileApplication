@@ -24,6 +24,8 @@ import Toast from 'react-native-toast-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import InvoiceDetailsScreen from '../InvoiceDetailsScreen';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 interface Invoice {
   invoiceId: string;
@@ -59,9 +61,8 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [datesSelected, setDatesSelected] = useState(false);
-  const [keyboardVisible, setKeyboardVisible] = useState(false); // Add this line
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  // Add keyboard listeners
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
@@ -82,7 +83,6 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
     };
   }, []);
 
-  // Format number in Indian currency format (with commas)
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
   };
@@ -97,11 +97,9 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
         startDate: startDate.toISOString().split('T')[0]
       });
 
-      // Format dates for API
       const formattedStartDate = startDate.toISOString().split('T')[0];
       const formattedEndDate = endDate.toISOString().split('T')[0];
       
-      // Set proper headers for the API request
       const apiHeaders = {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
@@ -166,11 +164,9 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
       if (dateStr instanceof Date) {
         date = dateStr;
       } else if (typeof dateStr === 'string') {
-        // If already in DD/MM/YYYY format, return as is
         if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
           return dateStr;
         }
-        // Handle other formats
         if (dateStr.includes('/')) {
           const [day, month, year] = dateStr.split('/');
           date = new Date(`${year}-${month}-${day}`);
@@ -187,7 +183,6 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
         return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
       }
       
-      // Format as DD/MM/YYYY
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
@@ -206,8 +201,6 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
     }
 
     if (selectedDate) {
-      // Use the date directly without creating a new Date object
-      // This preserves the exact date that was selected
       if (isStart) {
         setStartDate(selectedDate);
         setShowStartPicker(false);
@@ -219,21 +212,17 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
     }
   };
 
-  // Update the isDateInRange function to handle date comparison correctly
   const isDateInRange = (dateStr: string) => {
     if (!dateStr) return true;
     
     try {
-      // Parse DD/MM/YYYY format
       const [day, month, year] = dateStr.split('/').map(num => parseInt(num));
       const invoiceDate = new Date(year, month - 1, day);
       invoiceDate.setHours(0, 0, 0, 0);
       
-      // Get start date without time
       const start = new Date(startDate);
       start.setHours(0, 0, 0, 0);
       
-      // Get end date with end of day time
       const end = new Date(endDate);
       end.setHours(23, 59, 59, 999);
       
@@ -270,89 +259,78 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <View style={styles.emptyIconContainer}>
-        <Image
-          source={require('../../assets/Images/MaskGroup.png')}
-          style={{
-            height: responsiveHeight(20),
-            width: responsiveWidth(43),
-          }}
-        />
-      </View>
-      <Text style={styles.emptyTitle}>
-        {datesSelected ? 'No Invoices Found' : 'No Invoice added yet'}
+      <Image
+        source={require('../../assets/Images/MaskGroup.png')}
+        style={styles.emptyStateImage}
+      />
+      <Text style={styles.emptyStateTitle}>
+        {datesSelected ? 'No invoices found for selected dates' : 'No Invoices added yet'}
       </Text>
-      <Text style={styles.emptySubtitle}>
-        {datesSelected 
-          ? `No invoices found between\n${formatInvoiceDate(startDate.toISOString().split('T')[0])} and ${formatInvoiceDate(endDate.toISOString().split('T')[0])}`
-          : "Looks like you haven't created any invoices yet.\nTap '+' to create an invoice!"}
+      <Text style={styles.emptyStateSubtitle}>
+        {datesSelected
+          ? 'No invoices found between selected dates.\nTry a different date range!'
+          : "Looks like you haven't added any invoices yet.\nTap '+' to add an invoice!"}
       </Text>
     </View>
   );
 
   const renderInvoiceItem = ({ item }: { item: Invoice }) => (
-    <TouchableOpacity 
-      style={styles.invoiceItem}
-      onPress={async () => {
-        try {
-          console.log('Original invoice data:', item);
-
-          // Format the invoice data to match InvoicePreview's expected structure
-          const formattedInvoice = {
-            id: item.invoiceId,
-            customer: {
-              name: item.clientName || 'Unknown Client',
-              phone: item.clientPhoneNumber || 'N/A',
-              email: item.clientEmail || 'N/A',
-              gender: 'Male' // Default gender
-            },
-            services: item.services?.map(service => ({
-              id: service.serviceId,
-              name: service.serviceName,
-              amount: Number(service.serviceAmount) || 0,
-              count: service.count || 1,
-              employeeName: service.employeeName,
-              employeeCommission: service.employeeCommission
-            })) || [],
-            total: Number(item.totalInvoiceAmount) || 0,
-            discount: item.discount && item.discountType ? {
-              type: item.discountType.toLowerCase() as 'flat' | 'percentage',
-              value: Number(item.discount)
-            } : undefined,
-            paymentMode: item.paymentMethod 
-              ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase()
-              : 'Cash',
-            date: item.dateCreated || new Date().toLocaleDateString(),
-            customerId: customerId,
-            salonId: salonId,
-            clientId: item.clientId || ''
-          };
-
-          console.log('Formatted invoice data for preview:', formattedInvoice);
-
-          // Navigate to InvoicePreview with the formatted data
-          navigation.navigate('InvoicePreview', {
-            invoice: formattedInvoice,
-            
-            mode: 'view'
-          });
-        } catch (error) {
-          console.error('Error formatting invoice data:', error);
-          Toast.show({
-            type: 'error',
-            text1: 'Failed to load invoice details',
-            position: 'bottom'
-          });
-        }
-      }}
+    <TouchableOpacity
+      style={styles.invoiceCard}
+      onPress={() => navigation.navigate('InvoicePreview', {
+        invoice: {
+          id: item.invoiceId,
+          customer: {
+            name: item.clientName || 'Unknown Client',
+            phone: item.clientPhoneNumber || 'N/A',
+            email: item.clientEmail || 'N/A',
+            gender: 'Male'
+          },
+          services: item.services?.map(service => ({
+            id: service.serviceId,
+            name: service.serviceName,
+            amount: Number(service.serviceAmount) || 0,
+            count: service.count || 1,
+            employeeName: service.employeeName,
+            employeeCommission: service.employeeCommission
+          })) || [],
+          total: Number(item.totalInvoiceAmount) || 0,
+          discount: item.discount && item.discountType ? {
+            type: item.discountType.toLowerCase() as 'flat' | 'percentage',
+            value: Number(item.discount)
+          } : undefined,
+          paymentMode: item.paymentMethod 
+            ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase()
+            : 'Cash',
+          date: item.dateCreated || new Date().toLocaleDateString(),
+          customerId: customerId,
+          salonId: salonId,
+          clientId: item.clientId || ''
+        },
+        mode: 'view'
+      })}
     >
-      <View style={styles.invoiceItemContent}>
-        <Text style={styles.invoiceItemTitle}>{item.clientName || '-'}</Text>
-        <Text style={styles.invoiceItemDate}>{formatInvoiceDate(item.dateCreated)}</Text>
-      </View>
-      <View style={styles.amountContainer}>
-        <Text style={styles.invoiceItemAmount}>₹ {formatIndianCurrency(item.totalInvoiceAmount || 0)}</Text>
-        <Icon name="chevron-right" size={24} color="#6C33A3" />
+      <View style={styles.invoiceCardHeader}>
+        <View style={styles.invoiceIconCircle}>
+          <Image
+            source={require('../../assets/Icons/Expence.png')}
+            style={styles.invoiceIcon}
+          />
+        </View>
+        <View style={styles.invoiceInfo}>
+          <Text style={styles.invoiceName}>
+            {item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+          </Text>
+          <Text style={styles.invoiceDate}>
+            {formatInvoiceDate(item.dateCreated)}
+          </Text>
+        </View>
+        <View style={styles.invoiceAmountContainer}>
+          <Text style={styles.invoiceAmount}>
+            ₹ {formatIndianCurrency(item.totalInvoiceAmount)}
+          </Text>
+          <MaterialIcons name="chevron-right" size={24} color="#666" />
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -366,124 +344,137 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={styles.keyboardAvoidingContainer}
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{x: 0.65, y: 0.95}}
+        end={{x: 0.41, y: 0.01}}
+        locations={[0, 1]}
+        style={styles.headerGradient}
       >
-        <View style={{
-          top: responsiveHeight(4),
-          height: responsiveHeight(8),
-        }}>
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Dashboard')}
-            style={styles.backButton}>
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: responsiveHeight(4),
-                width: responsiveWidth(8),
-              }}
-            />
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back" size={28} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.title}>Invoices</Text>
-        </View>
-        </View>
-
-      {!isLoading && invoices.length > 0 ? (
-        <>
-          <View style={styles.searchInput}>
-            <Image
-              source={require('../../assets/Icons/search-icon.png')}
-              style={styles.searchImg}
-            />
-            <TextInput
-              style={styles.textInput}
-              placeholder="Search by name"
-              placeholderTextColor={'grey'}
-              value={searchQuery}
-  onChangeText={setSearchQuery}
-            />
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Invoices</Text>
           </View>
+        </View>
+      </LinearGradient>
 
-                    <View style={styles.dateRangeContainer}>
-            <TouchableOpacity 
-              style={styles.dateInput}
-              onPress={() => setShowStartPicker(true)}
-            >
-              <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-                {datesSelected ? 
-                  `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}` 
-                  : 'Start Date'}
-              </Text>
-              <Image
-                source={require('../../assets/Icons/inputfieldCalendar.png')}
-                style={styles.calendarIcon}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.dateInput}
-              onPress={() => setShowEndPicker(true)}
-            >
-              <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-                {datesSelected ? 
-                  `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`
-                  : 'End Date'}
-              </Text>
-              <Image
-                source={require('../../assets/Icons/inputfieldCalendar.png')}
-                style={styles.calendarIcon}
-              />
-            </TouchableOpacity>
-          </View>
+      <View style={styles.searchContainer}>
+        <Image
+          source={require('../../assets/Icons/search.png')}
+          style={{
+            width: 20,
+            height: 20,
+            tintColor: '#7A92A5',
+            marginRight: 10,
+            resizeMode: 'contain',
+            opacity: 0.7
+          }}
+        />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search by name"
+          placeholderTextColor="#7A92A5"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+      </View>
 
-          {showStartPicker && (
-            <DateTimePicker
-              value={startDate}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={(event, date) => handleDateChange(event, date, true)}
-            />
-          )}
+      <View style={styles.dateRangeContainer}>
+        <TouchableOpacity
+          style={styles.dateInput}
+          onPress={() => setShowStartPicker(true)}
+        >
+          <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
+            {datesSelected ? 
+              `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}` 
+              : 'Start Date'}
+          </Text>
+          <Image
+            source={require('../../assets/Icons/inputfieldCalendar.png')}
+            style={styles.calendarIcon}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.dateInput}
+          onPress={() => setShowEndPicker(true)}
+        >
+          <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
+            {datesSelected ? 
+              `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`
+              : 'End Date'}
+          </Text>
+          <Image
+            source={require('../../assets/Icons/inputfieldCalendar.png')}
+            style={styles.calendarIcon}
+          />
+        </TouchableOpacity>
+      </View>
 
-          {showEndPicker && (
-            <DateTimePicker
-              value={endDate}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={(event, date) => handleDateChange(event, date, false)}
-            />
-          )}
-        </>
-      ) : null}
+      {showStartPicker && (
+        <DateTimePicker
+          value={startDate}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={(event, selectedDate) => {
+            setShowStartPicker(false);
+            if (selectedDate) {
+              setStartDate(selectedDate);
+              setDatesSelected(true);
+            }
+          }}
+        />
+      )}
 
-      <FlatList
-        data={filteredInvoices}
-        keyExtractor={(item) => item.invoiceId || Math.random().toString()}
-        renderItem={renderInvoiceItem}
-        ListEmptyComponent={!isLoading ? renderEmptyState : null}
-        contentContainerStyle={[
-          styles.listContainer,
-          (filteredInvoices.length === 0 || isLoading) && styles.emptyListContainer
-        ]}
-        style={styles.flatListStyle}
-      />
-      </KeyboardAvoidingView>
+      {showEndPicker && (
+        <DateTimePicker
+          value={endDate}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={(event, selectedDate) => {
+            setShowEndPicker(false);
+            if (selectedDate) {
+              setEndDate(selectedDate);
+              setDatesSelected(true);
+            }
+          }}
+        />
+      )}
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#8A2BE2" />
+          <Text style={styles.loadingText}>Loading Invoices...</Text>
+        </View>
+      ) : filteredInvoices.length === 0 ? (
+        renderEmptyState()
+      ) : (
+        <FlatList
+          data={filteredInvoices}
+          keyExtractor={(item) => item.invoiceId || Math.random().toString()}
+          renderItem={renderInvoiceItem}
+          contentContainerStyle={styles.listContainer}
+        />
+      )}
 
       {!keyboardVisible && (
-        <View>
-          <TouchableOpacity 
-            style={styles.AddButton}
-            onPress={() => navigation.navigate('CreateInvoice')}
-          >
+        <TouchableOpacity onPress={() => navigation.navigate('CreateInvoice')} style={styles.AddButton}>
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.AddButtonGradient}>
             <View style={styles.AddButtonCircular}>
-                        <Text style={styles.AddText}>+</Text>
-                      </View>
-          </TouchableOpacity>
-        </View>
+              <Text style={styles.AddText}>+</Text>
+            </View>
+          </LinearGradient>
+        </TouchableOpacity>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -492,73 +483,53 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-  keyboardAvoidingContainer: {
-    flex: 1,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: responsiveHeight(2),
-    width: responsiveWidth(100),
   },
   backButton: {
-    marginHorizontal: responsiveWidth(4),
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
   },
-  title: {
-    fontSize: 20,
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
-    paddingHorizontal: responsiveWidth(24),
-    color: '#6C33A3',
+    color: '#fff',
   },
   searchContainer: {
+    height: responsiveHeight(5.5),
+    backgroundColor: '#F5F5F8',
+    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 16,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    height: 48,
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
-  },
-  searchIcon: {
-    marginRight: 8,
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(4),
+    marginHorizontal: responsiveWidth(8),
+    marginBottom: responsiveHeight(1),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   searchInput: {
-    height: responsiveHeight(5),
-    width: '90%',
-    borderRadius: responsiveWidth(2),
-    marginHorizontal: '5%',
-    marginTop: responsiveHeight(4),
-    marginBottom: responsiveHeight(1),
-    color: 'black',
-    backgroundColor: '#F5F5F5',
-    borderWidth: 1,
-    borderColor: '#F5F5F5',
-    paddingHorizontal: responsiveWidth(1),
-    elevation: 0,
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    shadowOffset: {width: 0, height: 0},
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  searchImg: {
-    width: 20,
-    height: 20,
-    alignSelf: 'center',
-    marginLeft: responsiveWidth(5),
-  },
-  textInput: {
-    height: responsiveHeight(5),
-    width: responsiveWidth(80),
-    color: 'black',
-    paddingLeft: responsiveWidth(5),
+    flex: 1,
+    fontSize: responsiveFontSize(1.7),
+    color: '#1A1A1A',
+    fontWeight: '400',
+    paddingVertical: 0,
   },
   dateRangeContainer: {
     flexDirection: 'row',
@@ -566,32 +537,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
     marginTop: responsiveHeight(1),
     marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(3),
   },
   dateInput: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F5F5F5',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
     width: '47%',
+    height: responsiveHeight(5),
+    borderRadius: responsiveWidth(2),
+    paddingHorizontal: responsiveWidth(3),
   },
   dateInputLabel: {
-    color: '#333',
     fontSize: responsiveFontSize(1.5),
+    color: 'black',
   },
   placeholderText: {
-    color: '#666',
+    color: 'grey',
   },
-  listContainer: {
-    flexGrow: 1,
-    paddingHorizontal: responsiveWidth(4),
-    marginHorizontal: responsiveWidth(4),
+  calendarIcon: {
+    width: 15,
+    height: 15,
+    opacity: 0.5,
   },
-  emptyListContainer: {
+  loadingContainer: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    color: '#8A2BE2',
+    fontSize: 15,
+    fontWeight: '500',
+    marginTop: 5,
   },
   emptyState: {
     flex: 1,
@@ -599,137 +578,110 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 32,
   },
-  emptyIconContainer: {
-    width: responsiveWidth(20),
+  emptyStateImage: {
     height: responsiveHeight(20),
-    borderRadius: 40,
-    backgroundColor: '#F0E6FF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
+    width: responsiveWidth(43),
   },
-  emptyTitle: {
+  emptyStateTitle: {
     fontSize: 18,
     fontWeight: '600',
     color: '#333',
+    marginTop: 24,
     marginBottom: 8,
   },
-  emptySubtitle: {
+  emptyStateSubtitle: {
     fontSize: 14,
     color: '#666',
     textAlign: 'center',
     lineHeight: 20,
-    width:responsiveWidth(100),
-
-    
   },
-  invoiceItem: {
+  listContainer: {
+    paddingHorizontal: responsiveWidth(4),
+    paddingBottom: responsiveHeight(10),
+  },
+  invoiceCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    marginHorizontal: responsiveWidth(8),
+  },
+  invoiceCardHeader: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  invoiceIconCircle: {
+    width: responsiveWidth(10),
+    height: responsiveWidth(10),
+    borderRadius: responsiveWidth(5),
+    backgroundColor: '#F4F6F8',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    overflow: 'hidden',
   },
-  invoiceItemContent: {
+  invoiceIcon: {
+    width: responsiveWidth(7),
+    height: responsiveWidth(7),
+  },
+  invoiceInfo: {
     flex: 1,
+    marginLeft: responsiveWidth(3),
   },
-  invoiceItemTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
-    marginBottom: 4,
+  invoiceName: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#1A1A1A',
   },
-  invoiceItemDate: {
-    fontSize: 14,
+  invoiceDate: {
+    fontSize: responsiveFontSize(1.6),
     color: '#666',
+    marginTop: 2,
   },
-  amountContainer: {
+  invoiceAmountContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  invoiceItemAmount: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#6C33A3',
-    marginRight: 8,
-  },
-  fab: {
-    position: 'absolute',
-    right: 16,
-    bottom: 16,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#6C33A3',
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-  },
-  fabText: {
-    fontSize: 24,
-    color: '#FFFFFF',
+  invoiceAmount: {
+    fontSize: responsiveFontSize(1.7),
+    color: '#000',
+    marginRight: 10,
     fontWeight: '500',
   },
-  flatListStyle: {
-    flex: 1,
-    marginBottom: responsiveHeight(2), // Add some bottom margin to avoid overlap
-  },
-  
-  fabContainer: {
-    position: 'absolute',
-    right: 16,
-    bottom: 16,
-    width: 56,
-    height: 56,
-    zIndex: 999, // Ensure the FAB stays on top
-  },
-  
-  fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#6C33A3',
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-  },
-  calendarIcon: {
-    width: 15,
-    height: 15,
-    alignSelf: 'center',
-  },
-
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(5),
+    bottom: responsiveHeight(4),
     right: responsiveWidth(8),
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
   },
-
+  AddButtonGradient: {
+    borderRadius: responsiveHeight(3.5),
+    overflow: 'hidden',
+  },
   AddButtonCircular: {
-    height: responsiveHeight(6), // Adjust size for a circular shape
-    width: responsiveHeight(6), // Match width to height for a perfect circle
-    backgroundColor: '#7A41B2', // Button background color
-    justifyContent: 'center', // Center the "+" sign vertically
-    alignItems: 'center', // Center the "+" sign horizontally
-    borderRadius: responsiveHeight(3.5), // Half of height for a perfect circle
+    height: responsiveHeight(6),
+    width: responsiveHeight(6),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: responsiveHeight(3.5),
   },
-
   AddText: {
-    color: 'white', // "+" sign color
-    fontSize: responsiveFontSize(3.5), // Size of the "+" sign
-    fontWeight: '400', // Bold text
+    color: 'white',
+    fontSize: responsiveFontSize(3.5),
+    fontWeight: '600',
     textAlign: 'center',
+    marginTop: -2,
   },
 });
 

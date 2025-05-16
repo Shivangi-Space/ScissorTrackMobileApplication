@@ -21,6 +21,8 @@ import RNPrint from 'react-native-print';
 import ViewShot from "react-native-view-shot";
 import * as FileSystem from 'react-native-fs';
 import RNFS from 'react-native-fs';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -84,13 +86,6 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
   useEffect(() => {
     const fetchInvoice = async () => {
-
-      // if (mode === 'create') {
-      //   // For newly created invoices, use the data passed from CreateInvoice
-      //   console.log('Create mode - Using passed invoice data:', initialInvoice);
-      //   setInvoice(initialInvoice);
-      //   return;
-      // }
       if (mode === 'create') {
         // Format the invoice data to match the expected structure
         const formattedInvoice: Invoice = {
@@ -105,9 +100,9 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             email: initialInvoice.customer.email || 'N/A'
           },
           services: initialInvoice.services.map(service => ({
-            id: service.serviceId,
-            name: service.serviceName,
-            amount: parseFloat(service.serviceAmount) || 0,
+            id: service.id,
+            name: service.name,
+            amount: parseFloat(String(service.amount)) || 0,
             count: service.count || 1,
             employeeId: service.employeeId,
             employeeName: service.employeeName || '',
@@ -116,12 +111,10 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
           total: initialInvoice.total,
           discount: initialInvoice.discount ? {
             type: initialInvoice.discount.type,
-            value: parseFloat(initialInvoice.discount.value) || 0
+            value: typeof initialInvoice.discount.value === 'string' ? parseFloat(initialInvoice.discount.value) : initialInvoice.discount.value
           } : undefined,
           paymentMode: initialInvoice.paymentMode
         };
-  
-        console.log('Formatted invoice data for preview:', formattedInvoice);
         setInvoice(formattedInvoice);
         return;
       }
@@ -196,68 +189,6 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
     fetchInvoice();
   }, [mode, customerId, salonId, invoiceDate, invoiceId, initialInvoice]);
-
-// const handleShare = async () => {
-//   try {
-//     setIsLoading(true);
-
-//     if (!viewShotRef.current) {
-//       Toast.show({
-//         type: 'error',
-//         text1: 'Invoice preview not ready',
-//         position: 'top',
-//         visibilityTime: 2000,
-//       });
-//       return;
-//     }
-
-//     const uri = await viewShotRef.current.capture({
-//       format: 'jpg',
-//       quality: 0.9,
-//       width: 1080,
-//       height: 1920,
-//       result: 'data-uri',
-//     });
-
-//     const fileName = `invoice_${invoice.id}_${Date.now()}.jpg`;
-//     const base64Data = uri.replace('data:image/jpeg;base64,', '');
-//     const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
-
-//     await RNFS.writeFile(filePath, base64Data, 'base64');
-
-//     await Share.open({
-//       title: `Invoice #${invoice.id}`,
-//       message: `Invoice #${invoice.id}`,
-//       url: `file://${filePath}`,
-//       type: 'image/jpeg',
-//     });
-
-//     setTimeout(async () => {
-//       try {
-//         await RNFS.unlink(filePath);
-//       } catch (err) {
-//         console.log('Cleanup error:', err);
-//       }
-//     }, 3000);
-
-//     Toast.show({
-//       type: 'success',
-//       text1: 'Invoice ready to share',
-//       position: 'top',
-//       visibilityTime: 2000,
-//     });
-//   } catch (error) {
-//     console.error('Error sharing invoice:', error);
-//     Toast.show({
-//       type: 'error',
-//       text1: 'Failed to share invoice',
-//       position: 'top',
-//       visibilityTime: 3000,
-//     });
-//   } finally {
-//     setIsLoading(false);
-//   }
-// };
 
 const handleShare = async () => {
   try {
@@ -451,7 +382,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       // Print the HTML content
       await RNPrint.print({
         html: htmlContent,
-        printerUrl: undefined, // iOS only
+        printerURL: undefined, // iOS only
         jobName: `Invoice-${invoice.id}`,
       });
   
@@ -466,54 +397,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     }
   };
 
-
-  // const handleDownload = async () => {
-  //   try {
-  //     setIsLoading(true);
-      
-  //     // Capture the view as an image
-  //     const uri = await viewShotRef.current.capture();
-      
-  //     // Get the downloads directory path
-  //     const downloadPath = Platform.OS === 'ios' 
-  //       ? FileSystem.DocumentDirectoryPath 
-  //       : FileSystem.DownloadDirectoryPath;
-      
-  //     const fileName = `Invoice-${invoice.id}-${Date.now()}.png`;
-  //     const filePath = `${downloadPath}/${fileName}`;
-  
-  //     // Save the file
-  //     if (Platform.OS === 'android') {
-  //       // For Android, we need to save to downloads
-  //       await FileSystem.copyFile(uri, filePath);
-        
-  //       Toast.show({
-  //         text1: 'Invoice downloaded successfully',
-  //         text2: `Saved as ${fileName}`,
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //     } else {
-  //       // For iOS, use share
-  //       await Share.share({
-  //         url: uri,
-  //         title: `Invoice #${invoice.id}`,
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error('Error downloading invoice:', error);
-  //     Toast.show({
-  //       text1: 'Failed to download invoice',
-  //       type: 'error',
-  //       position: 'top',
-  //       visibilityTime: 3000,
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-  
   const handleDownload = async () => {
     try {
       setIsLoading(true);
@@ -544,12 +427,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       }
     } catch (error) {
       console.error('Error downloading invoice:', error);
-      // Toast.show({
-      //   text1: 'Failed to download invoice',
-      //   type: 'error',
-      //   position: 'top',
-      //   visibilityTime: 3000,
-      // });
     } finally {
       setIsLoading(false);
     }
@@ -725,66 +602,24 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     }
   };
 
-  // useEffect(() => {
-  //   const fetchInvoice = async () => {
-  //     try {
-  //       setIsLoading(true);
-  //       // Use either route params or initial invoice data
-  //       const fetchParams = {
-  //         customerId: customerId || initialInvoice.customerId,
-  //         salonId: salonId || initialInvoice.salonId,
-  //         invoiceDate: invoiceDate || initialInvoice.date,
-  //         invoiceId: invoiceId || initialInvoice.id
-  //       };
-  //       if (!fetchParams.customerId || !fetchParams.salonId || 
-  //         !fetchParams.invoiceDate || !fetchParams.invoiceId) {
-  //       console.error('Missing required parameters:', fetchParams);
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Missing required invoice information',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-        
-  //     const response = await getSingleInvoice(
-  //       fetchParams.customerId,
-  //       fetchParams.salonId,
-  //       fetchParams.invoiceDate,
-  //       fetchParams.invoiceId
-  //     );
-
-        
-  //       if (response?.data) {
-  //         setInvoice(response.data);
-  //       }
-  //     } catch (error) {
-  //       console.error('Failed to fetch invoice:', error);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
-  
-  //   fetchInvoice();
-  // }, []);
-  
-
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/arrowleft.png')}
-            style={{
-              height: responsiveHeight(4),
-              width: responsiveWidth(8),
-            }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.title}>Invoice Preview</Text>
-      </View>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{x: 0.65, y: 0.95}}
+        end={{x: 0.41, y: 0.01}}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+          </TouchableOpacity>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Invoice Preview</Text>
+          </View>
+        </View>
+      </LinearGradient>
 
       <ScrollView style={styles.content}>
         <ViewShot ref={viewShotRef} style={{flex: 1, backgroundColor: '#ffffff'}} options={{ format: 'jpg', quality: 0.9 }}>
@@ -884,17 +719,17 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       <View style={styles.actionButtons}>
         <View style={styles.topActions}>
           <TouchableOpacity style={styles.actionButton} onPress={handlePrint}>
-            <Icon name="print" size={20} color="#6C33A3" />
+            <MaterialIcons name="print" size={20} color="#6C33A3" />
             <Text style={styles.actionButtonText}>Print</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.actionButton} onPress={handleShare}>
-            <Icon name="share" size={20} color="#6C33A3" />
+            <MaterialIcons name="share" size={20} color="#6C33A3" />
             <Text style={styles.actionButtonText}>Share</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionButton} onPress={handleDownload}>
-            <Icon name="download" size={20} color="#6C33A3" />
+            <MaterialIcons name="download" size={20} color="#6C33A3" />
             <Text style={styles.actionButtonText}>Download</Text>
           </TouchableOpacity>
         </View>
@@ -905,9 +740,17 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             onPress={handleCreateInvoice}
             disabled={isLoading}
           >
-            <Text style={styles.dashboardButtonText}>
-              {isLoading ? 'Creating Invoice...' : 'Go To Dashboard'}
-            </Text>
+            <LinearGradient
+              colors={['#E194D3', '#273186']}
+              start={{x: 0.65, y: 0.95}}
+              end={{x: 0.41, y: 0.01}}
+              locations={[0, 1]}
+              style={styles.dashboardButtonGradient}
+            >
+              <Text style={styles.dashboardButtonText}>
+                {isLoading ? 'Creating Invoice...' : 'Go To Dashboard'}
+              </Text>
+            </LinearGradient>
           </TouchableOpacity>
         )}
       </View>
@@ -920,21 +763,31 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: responsiveHeight(3),
-    width: responsiveWidth(100),
   },
-    backButton: {
-      marginHorizontal: responsiveWidth(4),
-    },
-    title: {
-      fontSize: 20,
-      fontWeight: 'bold',
-      paddingHorizontal: responsiveWidth(18),
-      color: '#6C33A3',
-    },
+  backButton: {
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
   content: {
     flex: 1,
   },
@@ -1117,11 +970,15 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   dashboardButton: {
+    borderRadius: responsiveHeight(2),
+    overflow: 'hidden',
+    marginTop: responsiveHeight(2),
+  },
+  dashboardButtonGradient: {
     backgroundColor: '#6C33A3',
     padding: 16,
-    borderRadius: responsiveHeight(2),
     alignItems: 'center',
-    marginTop: responsiveHeight(2),
+    borderRadius: responsiveHeight(2),
   },
   dashboardButtonText: {
     color: '#FFFFFF',
@@ -1134,7 +991,3 @@ const styles = StyleSheet.create({
 });
 
 export default InvoicePreview;
-
-function setIsLoading(arg0: boolean) {
-  throw new Error('Function not implemented.');
-}
