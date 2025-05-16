@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   listContainer: {
-    paddingHorizontal: responsiveWidth(4),
+    // paddingHorizontal: responsiveWidth(4),
     paddingBottom: responsiveHeight(10),
   },
   invoiceCard: {

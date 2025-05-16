@@ -408,6 +408,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     padding: responsiveWidth(4),
+    marginTop: responsiveHeight(2),
   },
   dateSection: {
     marginBottom: responsiveHeight(2),
