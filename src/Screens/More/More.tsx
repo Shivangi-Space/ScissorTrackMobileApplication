@@ -22,6 +22,7 @@ import Modal from 'react-native-modal';
 import InvoicesList from '../DailySales/InvoicesList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
+import LinearGradient from 'react-native-linear-gradient';
 
 const More = ({navigation}: {navigation: NavigationProp<any>}) => {
   const [searchText, setSearchText] = useState('');
@@ -91,7 +92,12 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
             }
             style={styles.profileImage}
           />
-          <Text style={styles.profileName}>{salonData?.salonName || 'Salon Name'}</Text>
+          {/* <Text style={styles.profileName}>{salonData?.salonName || 'Salon Name'}</Text> */}
+          <Text style={styles.profileName}>
+            {salonData?.salonName 
+              ? salonData.salonName.charAt(0).toUpperCase() + salonData.salonName.slice(1)
+              : 'Salon Name'}
+          </Text>
     
           <TouchableOpacity style={styles.editProfileBtn}>
             <Text style={styles.editProfileText}>Edit Profile</Text>
@@ -287,7 +293,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logoutBtn: {
-    backgroundColor: '#F44336',
+    // backgroundColor: '#F44336',
+    backgroundColor: '#E194D3',
     borderRadius: 100,
     marginTop: responsiveHeight(3),
     marginBottom: responsiveHeight(1),
