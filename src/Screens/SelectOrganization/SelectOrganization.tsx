@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   Animated,
   Easing,
+  Platform,
 } from 'react-native';
 import { Avatar } from '@rneui/themed';
 import { useFocusEffect } from '@react-navigation/native';
@@ -27,6 +28,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import Modal from 'react-native-modal';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface SelectOrganizationProps {
   navigation: NativeStackNavigationProp<
@@ -212,9 +214,15 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.headerContainer}>
-        <Text style={styles.headerText}>Let's Set-up Your Salon!</Text>
+      <LinearGradient colors={['#E194D3', '#273186']}
+      start={{x: 0.65, y: 0.95}}
+      end={{x: 0.41, y: 0.01}}
+      locations={[0, 1]}
+      style={styles.headerGradient}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Let's Set-up Your Salon!</Text>
       </View>
+      </LinearGradient>
 
       {isLoading && allSalonList.length === 0 ? (
         <ActivityIndicator size="large" color="green" style={{ flex: 1, justifyContent: 'center' }} />
@@ -297,8 +305,16 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       }}>
       <TouchableOpacity
         style={styles.fixedButton}
-        onPress={() => navigation.navigate('CreateOrgnization')}>
-        <Text style={styles.addMoreText}>Create Salon +</Text>
+        onPress={() => navigation.navigate('CreateOrgnization')}
+        >
+          <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{x: 0.65, y: 0.95}}
+          end={{x: 0.41, y: 0.01}}
+          locations={[0, 1]}
+          style={[styles.UpdateText, { position: 'absolute', width: '100%', height: responsiveHeight(5.5), borderRadius: responsiveWidth(3) }]}
+        />
+        <Text style={styles.UpdateText}>Create Salon +</Text>
       </TouchableOpacity>
       </View>
 
@@ -344,8 +360,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'white',
   },
-  headerContainer: {
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
     alignItems: 'center',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  headerContainer: {
+    
     paddingVertical: responsiveHeight(4),
   },
   headerText: {
@@ -425,6 +459,29 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: responsiveFontSize(2.3),
     fontWeight: '600',
+  },
+  UpdateBtn: {
+    height: responsiveHeight(6),
+    width: responsiveWidth(40),
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    textAlign: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: 'rgba(141, 75, 205, 1)',
+    borderRadius: responsiveWidth(3),
+    marginVertical: responsiveHeight(3),
+    marginTop: responsiveHeight(13),
+    marginRight: responsiveWidth(5), // Optional: add some right margin
+    color: 'white',
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}), // Apply cursor style only for web
+  },
+
+  UpdateText: {
+    color: 'white',
+    alignSelf: 'center',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '800',
   },
 
    // exit

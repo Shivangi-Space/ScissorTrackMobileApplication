@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,21 +12,23 @@ import {
   Alert,
   ActivityIndicator,
   Image,
+  Platform,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons'; // Import Ionicons
-import {useRoute, useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   responsiveFontSize,
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import type {RootStackParamList} from '../../navigation/types';
+import type { RootStackParamList } from '../../navigation/types';
 import Toast from 'react-native-toast-message';
-import {createOrganization, getAllSalonList} from '../../Store/Api';
+import { createOrganization, getAllSalonList } from '../../Store/Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import LinearGradient from 'react-native-linear-gradient';
 
-const {width} = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const PLACEHOLDER_COLOR = '#CCCCCC';
 
@@ -83,7 +85,7 @@ type ServicesScreenProps = {
   };
 };
 
-const ServicesScreen = ({navigation, route}: ServicesScreenProps) => {
+const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   const {
     salonName,
     salonId,
@@ -130,13 +132,13 @@ const ServicesScreen = ({navigation, route}: ServicesScreenProps) => {
       console.log('📥 Organization API Response:', response);
 
       let salonId;
-      
+
       // Handle different response cases
       if (response?.statusCode === 204) {
         // Salon already exists, get the salon ID from the data
         const existingSalonResponse = await getAllSalonList(customerId);
         console.log('📥 Existing Salon Response:', existingSalonResponse);
-        
+
         if (existingSalonResponse?.data?.data) {
           const existingSalon = existingSalonResponse.data.data.find(
             (salon: any) => salon.salonName.toLowerCase() === salonData.salonName.toLowerCase()
@@ -206,7 +208,7 @@ const ServicesScreen = ({navigation, route}: ServicesScreenProps) => {
         response: error.response?.data,
         status: error.response?.status
       });
-      
+
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -225,65 +227,84 @@ const ServicesScreen = ({navigation, route}: ServicesScreenProps) => {
 
   return (
     <View style={styles.container}>
+      <LinearGradient
+      colors={['#E194D3', '#273186']}
+      start={{x: 0.65, y: 0.95}}
+      end={{x: 0.41, y: 0.01}}
+      locations={[0, 1]}
+      style={styles.headerGradient}
+      >
       <View style={styles.header}>
-      <TouchableOpacity
-                      onPress={() => navigation.goBack()}
-                      style={styles.backButton}>
-                      <Image
-                        source={require('../../assets/Icons/backIcon.png')}
-                        style={{ width: 28, height: 28 }}
-                      />
-                    </TouchableOpacity>
-        <Text style={styles.title}>Select Category</Text>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}>
+          <Image
+            source={require('../../assets/Icons/backIcon.png')}
+            style={{ width: 28, height: 28 }}
+          />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Select Category</Text>
       </View>
+      </LinearGradient>
       {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#6C33A3" />
         </View>
       ) : (
-      <FlatList
-        data={serviceCategories}
-        keyExtractor={item => item.categoryId.toString()}
-        renderItem={({item}) => (
-          <View style={styles.serviceContainer}>
-            <TouchableOpacity
-              style={styles.mainServiceItem}
+        <View  style={{marginHorizontal: responsiveWidth(5), 
+          marginTop: responsiveHeight(2),
+          // paddingHorizontal: responsiveWidth(5)
+          }}>
+          <FlatList
+          data={serviceCategories}
+          keyExtractor={item => item.categoryId.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.serviceContainer}>
+              <TouchableOpacity
+                style={styles.mainServiceItem}
                 onPress={() => handleMainServiceSelect(item.categoryId)}>
-              <View style={styles.rowLeft}>
-                <View style={styles.circularCheckbox}>
+                <View style={styles.rowLeft}>
+                  <View style={styles.circularCheckbox}>
                     {selectedMainServices.includes(item.categoryId) && (
                       <View style={styles.circularCheckboxSelected} />
                     )}
-                </View>
-                <View>
-                  <Text style={styles.mainServiceText}>
-                    {item.categoryName}
-                  </Text>
-                    {savedSelections[item.categoryId]?.subServices?.length > 0 && (
-                    <Text style={styles.selectedServicesText}>
-                      {`${
-                          savedSelections[item.categoryId]?.subServices.length || 0
-                      } services selected`}
+                  </View>
+                  <View>
+                    <Text style={styles.mainServiceText}>
+                      {item.categoryName}
                     </Text>
-                  )}
+                    {savedSelections[item.categoryId]?.subServices?.length > 0 && (
+                      <Text style={styles.selectedServicesText}>
+                        {`${savedSelections[item.categoryId]?.subServices.length || 0
+                          } services selected`}
+                      </Text>
+                    )}
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          </View>
-        )}
-      />
+              </TouchableOpacity>
+            </View>
+          )}
+        />
+        </View>
       )}
 
-      <View style={styles.footerButtonsContainer}>
+      <View>
         <TouchableOpacity
           style={[
-            styles.footerContinueButton,
+            styles.UpdateBtn,
             loading && styles.disabledButton,
           ]}
           onPress={handleContinue}
           disabled={loading}>
-          <Text style={styles.footerButtonText}>
-            {loading ? 'Creating Services...' : 'Continue'}
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
+            locations={[0, 1]}
+            style={[styles.UpdateText, { position: 'absolute', width: '100%', height: '100%', borderRadius: responsiveWidth(3) }]}
+          />
+          <Text style={styles.UpdateText}>
+            {loading ? 'Creating Salon' : 'Continue'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -316,19 +337,34 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#ffffff',
-    paddingTop: 16,
     paddingBottom: 16,
-    paddingHorizontal: 16,
     // Add hardware acceleration
     backfaceVisibility: 'hidden',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
+  },
+  headerContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(4),
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
   },
   backButton: {
     paddingVertical: 10,
+    marginRight: responsiveWidth(4)
   },
   title: {
     fontSize: 20,
@@ -426,12 +462,28 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginTop: 20,
   },
-  footerContinueButton: {
-    backgroundColor: '#7E57C2',
-    padding: 10,
-    borderRadius: 8,
-    width: width / 3,
+  UpdateBtn: {
+    height: responsiveHeight(6),
+    width: responsiveWidth(40),
+    display: 'flex',
+    justifyContent: 'center',
     alignItems: 'center',
+    textAlign: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: 'rgba(141, 75, 205, 1)',
+    borderRadius: responsiveWidth(3),
+    marginVertical: responsiveHeight(3),
+    marginTop: responsiveHeight(30),
+    marginRight: responsiveWidth(7), // Optional: add some right margin
+    color: 'white',
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}), // Apply cursor style only for web
+  },
+
+  UpdateText: {
+    color: 'white',
+    alignSelf: 'center',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '800',
   },
   footerBackButton: {
     backgroundColor: 'transparent', // Makes the background transparent

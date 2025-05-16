@@ -35,6 +35,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import Toast from 'react-native-toast-message';
 import { PermissionsAndroid } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface OrganizationProps {
   navigation: NativeStackNavigationProp<
@@ -239,8 +240,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
       } else if (formData.phoneNumber.length > 10) {
         errors.phoneNumber = 'Phone number must have 10 digits';
       }
-      
-      
+
+
       if (!formData.shopNumber?.trim()) {
         errors.shopNumber = 'Shop number is required';
       }
@@ -253,8 +254,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
       // if (!formData.pincode || formData.pincode.length !== 6) {
       //   errors.pincode = 'Pincode must be of 6 digits';
       // }
-       // Pincode validation
-       if (!formData.pincode?.trim()) {
+      // Pincode validation
+      if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {
         errors.pincode = 'Pincode must be of 6 digits';
@@ -335,13 +336,13 @@ const Organization = ({ navigation }: OrganizationProps) => {
         shopNumber: formData.shopNumber?.toString().trim() !== '' ? formData.shopNumber.toString() : undefined,
         currency: selectedcurrency?.value || 'INR' // Add this line to include currency in payload
       };
-       // Log the final salon data being sent
-       console.log('🚀 Final Salon Data:', {
+      // Log the final salon data being sent
+      console.log('🚀 Final Salon Data:', {
         ...salonData,
         phoneVerified: isOtpVerified,
         phoneNumber: value,
       });
-      
+
 
       console.log('📤 Validated salon data:', salonData);
 
@@ -462,7 +463,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
     }
 
     setVerificationField(true); // Set this to true when verify button is clicked
-    
+
     if (!verifyOtp || verifyOtp.length < 4) {
       return;
     }
@@ -615,7 +616,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.wapperLogoImg}>
+      {/* <View style={styles.wapperLogoImg}>
         <Image
           source={require('../../assets/Images/signuplogo.png')}
           style={styles.logoImg}
@@ -633,6 +634,22 @@ const Organization = ({ navigation }: OrganizationProps) => {
           }}>
           Create Salon
         </Text>
+      </View> */}
+
+      <View>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.header}>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Create Salon</Text>
+          </View>
+        </View>
+      </LinearGradient>
       </View>
 
       <ScrollView>
@@ -647,7 +664,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.salonName ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
@@ -689,7 +707,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.email ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
@@ -699,7 +718,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 onChangeText={text => {
                   handleInputChange('email', text);
                 }}
-                
+
                 value={formData.email}
                 keyboardType="email-address"
               />
@@ -732,21 +751,21 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   onChangeText={text => {
                     // Limit to 10 digits and update state
                     const numericValue = text.replace(/[^0-9]/g, '').slice(0, 10);
-  setValue(numericValue);
-  handleInputChange('phoneNumber', numericValue);
+                    setValue(numericValue);
+                    handleInputChange('phoneNumber', numericValue);
 
-  // Set validation error if more than 10 digits
-  if (text.length > 10) {
-    setValidationErrors(prev => ({
-      ...prev,
-      phoneNumber: 'Phone number must be of 10 digits'
-    }));
-  } else {
-    setValidationErrors(prev => ({
-      ...prev,
-      phoneNumber: ''
-    }));
-  }
+                    // Set validation error if more than 10 digits
+                    if (text.length > 10) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        phoneNumber: 'Phone number must be of 10 digits'
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        phoneNumber: ''
+                      }));
+                    }
 
                     // Reset verification state if phone number changes
                     if (isOtpVerified) {
@@ -768,20 +787,23 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     borderColor: validationErrors.phoneNumber
                       ? 'red'
                       : '#EEEBEB',
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     height: responsiveHeight(6),
                     width: responsiveWidth(57),
                     borderWidth: 1,
                   }}
                   textContainerStyle={{
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     // justifyContent: 'center',
                   }}
                   codeTextStyle={{
                     color: 'black',
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     height: responsiveHeight(5.8),
                     // width: responsiveWidth(14),
@@ -808,7 +830,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     placeholderTextColor: 'grey',
                     keyboardType: 'phone-pad',
                     style: {
-                      backgroundColor: 'white',
+                      // backgroundColor: 'white',
                       fontSize: responsiveFontSize(1.5),
                       color: 'black',
                       height: responsiveHeight(5.5),
@@ -856,7 +878,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   : validationErrors.phoneNumber?.message || 'Invalid phone number'}
               </Text>
             )} */}
-                        {validationErrors.phoneNumber && (
+            {validationErrors.phoneNumber && (
               <Text
                 style={{
                   color: 'red',
@@ -865,15 +887,15 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   marginLeft: -105,  // Changed from -105 to 5 to match other validation errors
                   fontSize: responsiveFontSize(1.5),
                 }}>
-                {typeof validationErrors.phoneNumber === 'string' 
-                  ? validationErrors.phoneNumber 
+                {typeof validationErrors.phoneNumber === 'string'
+                  ? validationErrors.phoneNumber
                   : validationErrors.phoneNumber?.message || 'Invalid phone number'}
               </Text>
             )}
 
 
-                        {/* Phone number error messages */}
-                        {/* <Text
+            {/* Phone number error messages */}
+            {/* <Text
               style={{
                 color: 'red',
                 marginBottom: 5,
@@ -895,7 +917,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 gap: 10,
                 opacity: isOtpSent ? 1 : 0.5, // Dim the entire section if OTP not sent
               }}>
-                            <View>
+              <View>
                 <View style={{ position: 'relative' }}>
                   <TextInput
                     placeholder="Enter OTP"
@@ -904,7 +926,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       styles.textInput,
                       {
                         borderColor: '#EEEBEB',
-                        backgroundColor: !isOtpSent ? '#d3d3d3' : isOtpInputDisabled ? '#d3d3d3' : 'white',
+                        backgroundColor: !isOtpSent ? '#d3d3d3' : isOtpInputDisabled ? '#d3d3d3' : '#f5f5f5',
                         borderRadius: 10,
                         paddingHorizontal: 15,
                         paddingVertical: 10,
@@ -935,7 +957,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         color: 'grey',
                         fontSize: responsiveFontSize(1.5),
                       }}>
-                        {/* To show timer in MM:SS format */}
+                      {/* To show timer in MM:SS format */}
                       {/* {`${Math.floor(resendTimer / 60)}:${(resendTimer % 60).toString().padStart(2, '0')}`} */}
 
                       {/* To show timer in SS format */}
@@ -1001,7 +1023,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     borderColor: validationErrors.shopNumber
                       ? 'red'
                       : '#EEEBEB',
-                    backgroundColor: 'white', // Light grey background
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10, // Rounded corners
                     paddingHorizontal: 15, // Add some horizontal padding
                     paddingVertical: 10, // Add some vertical padding to match the example
@@ -1031,7 +1054,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.country ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
@@ -1060,9 +1084,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 <Text
                   style={{
                     color: 'red',
-                marginTop: 5,
-                // marginLeft: responsiveWidth(0),
-                fontSize: responsiveFontSize(1.5),
+                    marginTop: 5,
+                    // marginLeft: responsiveWidth(0),
+                    fontSize: responsiveFontSize(1.5),
                   }}>
                   {validationErrors.country}
                 </Text>
@@ -1075,10 +1099,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.currency ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white', // Light grey background
-                    borderRadius: 10, // Rounded corners
-                    paddingHorizontal: 15, // Add some horizontal padding
-                    paddingVertical: 10, // Add some vertical padding to match the example
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    paddingHorizontal: 15, 
+                    paddingVertical: 10, 
                     width: responsiveWidth(80), // Adjust width as needed
                   },
                 ]}
@@ -1104,9 +1129,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 <Text
                   style={{
                     color: 'red',
-                marginTop: 5,
-                // marginLeft: responsiveWidth(-50),
-                fontSize: responsiveFontSize(1.5),
+                    marginTop: 5,
+                    // marginLeft: responsiveWidth(-50),
+                    fontSize: responsiveFontSize(1.5),
                   }}>
                   {validationErrors.currency}
                 </Text>
@@ -1120,11 +1145,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.state ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white', // Light grey background
-                    borderRadius: 10, // Rounded corners
-                    paddingHorizontal: 15, // Add some horizontal padding
-                    paddingVertical: 10, // Add some vertical padding to match the example
-                    width: responsiveWidth(80), // Adjust width as needed
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
+                    width: responsiveWidth(80), 
                   },
                 ]}
                 itemTextStyle={{ color: 'black' }}
@@ -1146,10 +1172,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 }}
               />
               {validationErrors.state ? (
-                <Text style={{ color: 'red',
+                <Text style={{
+                  color: 'red',
                   marginTop: 5,
                   // marginLeft: responsiveWidth(-50),
-                  fontSize: responsiveFontSize(1.5), }}>
+                  fontSize: responsiveFontSize(1.5),
+                }}>
                   {validationErrors.state}
                 </Text>
               ) : null}
@@ -1162,11 +1190,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.city ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white', // Light grey background
-                    borderRadius: 10, // Rounded corners
-                    paddingHorizontal: 15, // Add some horizontal padding
-                    paddingVertical: 10, // Add some vertical padding
-                    width: responsiveWidth(80), // Adjust width as needed
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10, 
+                    paddingHorizontal: 15, 
+                    paddingVertical: 10, 
+                    width: responsiveWidth(80),
                   },
                 ]}
                 itemTextStyle={{ color: 'black' }}
@@ -1190,9 +1219,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 <Text
                   style={{
                     color: 'red',
-                marginTop: 5,
-                // marginLeft: responsiveWidth(-50),
-                fontSize: responsiveFontSize(1.5),
+                    marginTop: 5,
+                    // marginLeft: responsiveWidth(-50),
+                    fontSize: responsiveFontSize(1.5),
                   }}>
                   {validationErrors.city}
                 </Text>
@@ -1208,11 +1237,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.address ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white', // Light grey background
-                    borderRadius: 10, // Rounded corners
-                    paddingHorizontal: 15, // Add some horizontal padding
-                    paddingVertical: 10, // Add some vertical padding to match the example
-                    width: responsiveWidth(80), // Adjust width as needed
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10, 
+                    paddingHorizontal: 15,
+                    paddingVertical: 10, 
+                    width: responsiveWidth(80),
                   },
                 ]}
                 onChangeText={text => {
@@ -1242,7 +1272,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.landmark ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white', // Light grey background
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10, // Rounded corners
                     paddingHorizontal: 15, // Add some horizontal padding
                     paddingVertical: 10, // Add some vertical padding to match the example
@@ -1276,7 +1307,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.pincode ? 'red' : '#EEEBEB',
-                    backgroundColor: 'white',
+                    // backgroundColor: 'white',
+                    backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
@@ -1321,23 +1353,25 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
       {/* <TouchableOpacity
         onPress={handleSubmit}
-        disabled={!areMandatoryFieldsFilled || isAdding || isSubmitButtonDisabled}
         style={[
           styles.UpdateBtn,
-          (!areMandatoryFieldsFilled() || isAdding || isSubmitButtonDisabled) && styles.disabledButton,
         ]}>
-        <Text style={[
-          styles.UpdateText,
-          (!areMandatoryFieldsFilled() || isAdding || isSubmitButtonDisabled) && { opacity: 0.5 }
-        ]}>
+        <Text style={styles.UpdateText}>
           {isAdding ? 'Continue...' : 'Continue'}
         </Text>
       </TouchableOpacity> */}
-      <TouchableOpacity
+
+<TouchableOpacity
         onPress={handleSubmit}
         style={[
           styles.UpdateBtn,
         ]}>
+        <LinearGradient
+          colors={['#273186', '#E194D3']}
+          start={{ x: 0.1, y: 0.1 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[styles.UpdateBtn, { position: 'absolute', width: '100%', height: '100%' }]}
+        />
         <Text style={styles.UpdateText}>
           {isAdding ? 'Continue...' : 'Continue'}
         </Text>
@@ -1352,6 +1386,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(0.5),
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
   },
   container2: {
     backgroundColor: '#fff',
@@ -1382,13 +1440,12 @@ const styles = StyleSheet.create({
     height: responsiveHeight(6),
     width: responsiveWidth(90),
     borderWidth: 1,
-    borderColor: 'grey',
+    // borderColor: 'grey',
     borderRadius: responsiveWidth(3),
-
     color: 'black',
     marginTop: responsiveHeight(2),
     paddingLeft: 25,
-    backgroundColor: 'white',
+    backgroundColor: '#f5f5f5',
     // Removed shadow-related properties
     elevation: 0, // Remove shadow effect on Android
     shadowOpacity: 0, // No shadow opacity

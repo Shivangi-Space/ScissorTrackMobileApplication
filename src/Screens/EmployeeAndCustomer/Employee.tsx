@@ -4726,21 +4726,21 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
   },
   input: {
-    height: responsiveHeight(5), // Adjust as per your design
+    height: responsiveHeight(5), 
     width: responsiveWidth(80),
-    borderWidth: 0, // Keeps a subtle border
-    borderColor: '#e5e5e5', // Light gray for border
-    borderRadius: responsiveWidth(2), // Rounded corners
-    backgroundColor: '#f5f5f5', // Light gray background
-    color: 'black', // Text color
+    borderWidth: 0, 
+    borderColor: '#e5e5e5', 
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#f5f5f5', 
+    color: 'black', 
     marginTop: responsiveHeight(2),
     marginLeft: responsiveHeight(2.5),
-    paddingLeft: 25, // Adjust spacing for text
-    fontSize: responsiveFontSize(1.5), // Adjust font size if required
-    elevation: 0, // Remove shadow on Android
-    shadowOpacity: 0, // No shadow opacity on iOS
-    shadowRadius: 0, // No shadow radius on iOS
-    shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+    paddingLeft: 25, 
+    fontSize: responsiveFontSize(1.5), 
+    elevation: 0, 
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
   },
   inputss: {
     height: responsiveHeight(5),
