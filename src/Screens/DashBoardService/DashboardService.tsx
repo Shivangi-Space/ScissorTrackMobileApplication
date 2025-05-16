@@ -269,9 +269,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     });
   }, [serviceAmountId]);
 
-  const handleCategorySelect = (item) => {
+  const handleCategorySelect = (item: any) => {
     setSelectedCategory(item);
-    setServiceFormData(prev => ({
+    setServiceFormData((prev: any) => ({
       ...prev,
       serviceCategoryId: item.categoryId,
       serviceCategoryName: item.categoryName
@@ -329,17 +329,16 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     try {
       const customerId = await AsyncStorage.getItem('customerId');
       const salonIds = await AsyncStorage.getItem('salonId');
-
-      setSalonId(idSalon);
-      setCustomerIds(customerId);
-      getEmployeeList(customerId, idSalon);
+      setCustomerId(customerId || '');
+      setIdSalon(salonIds || '');
+      getEmployeeList();
     } catch (err) { }
   };
   useEffect(() => {
     getSalonIdFromLocalStorage();
   }, []);
   useEffect(() => {
-    setServiceFormData(prevData => ({
+    setServiceFormData((prevData: any) => ({
       ...prevData,
       customerId: customerIds,
       salonId: idSalon,
@@ -621,11 +620,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     try {
       const customerId = await AsyncStorage.getItem('customerId');
       const salonIds = await AsyncStorage.getItem('salonId');
-
-      if (customerId !== null && idSalon !== null) {
+      if (customerId !== null && salonIds !== null) {
         setCustomerId(customerId);
-        setSalonId(idSalon);
-        getEmployeeList(customerId, idSalon);
+        setIdSalon(salonIds);
+        getEmployeeList();
       } else {
         return null;
       }
@@ -784,11 +782,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       await serviceFormSchema.validate(serviceFormData, { abortEarly: false });
     } catch (validationError) {
       if (validationError instanceof yup.ValidationError) {
-        const errors = {};
-        validationError.inner.forEach((error) => {
-          errors[error.path] = error.message;
+        const errors: any = {};
+        validationError.inner.forEach((error: any) => {
+          if (error.path) errors[error.path] = error.message;
         });
-        setVailidationErrors(errors);
+        setVailidationErrors({
+          ...vailidationErrors,
+          ...errors,
+        });
         setIsAdding(false);
         return; // Stop submission if validation fails
       }
@@ -819,7 +820,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         serviceName: serviceFormData.serviceName,
         serviceCategoryId: serviceFormData.serviceCategoryId,
         serviceProviderEmployees: Array.isArray(serviceFormData.serviceProviderEmployees)
-          ? serviceFormData.serviceProviderEmployees.map(emp => emp)
+          ? serviceFormData.serviceProviderEmployees.map((emp: any) => emp)
           : [],
         serviceAmount: Number(serviceFormData.serviceAmount),
         avgProcessingTime: serviceFormData.avgProcessingTime,
@@ -1074,7 +1075,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   };
 
   const servicesData: { [key: string]: { [key: string]: any[] } } = {}; // Define servicesData
-  const filteredCategories = allCategory.filter(category =>
+  const filteredCategories = allCategory.filter((category: any) =>
     category.serviceCategoryName
       ?.toLowerCase()
       .includes(searchQuery.toLowerCase()),
@@ -1587,14 +1588,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     placeholder="Select employees *"
                     search
                     searchPlaceholder="Search employee"
-                    value={selectedEmployees}
-                    onChange={items => {
-                      if (items) {
-                        const selectedIds = Array.isArray(items) ? items.map(item => item.value) : [items.value];
+                    value={employeeList.filter(emp => selectedEmployees.includes(emp.employeeId)).map(emp => ({ label: emp.employeeName, value: emp.employeeId })) as any}
+                    onChange={(items: any) => {
+                      const selectedIds = Array.isArray(items) ? items.map((item: any) => item.value) : [items.value];
                         setSelectedEmployees(selectedIds);
                         handleInputChange('serviceProviderEmployees', selectedIds);
-                      }
                     }}
+                    multi
                   />
                   <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2),marginLeft:responsiveWidth(2) }}>
                     Select the employees who will be delivering this service.

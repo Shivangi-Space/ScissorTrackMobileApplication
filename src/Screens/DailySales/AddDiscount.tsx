@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddDiscount'>;
 
@@ -62,107 +64,119 @@ const AddDiscount: React.FC<Props> = ({ navigation, route }) => {
       animationType="slide"
       visible={true}
       onRequestClose={() => navigation.goBack()}
-      useNativeDriver={true}
-          hideModalContentWhileAnimating={true}  // Add this line
-          animationInTiming={300}  // Add this line
-          animationOutTiming={300}
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>Add Discount</Text>
-
-          <View style={styles.discountTypes}>
-            <TouchableOpacity
-              style={[
-                styles.typeButton,
-                discountType === 'flat' && styles.typeButtonSelected,
-              ]}
-              onPress={() => {
-                setDiscountType('flat');
-                setAmount('');
-              }}
-            >
-              <Text
-                style={[
-                  styles.typeButtonText,
-                  discountType === 'flat' && styles.typeButtonTextSelected,
-                ]}
-              >
-                Flat
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.typeButton,
-                discountType === 'percentage' && styles.typeButtonSelected,
-              ]}
-              onPress={() => {
-                setDiscountType('percentage');
-                setAmount('');
-              }}
-            >
-              <Text
-                style={[
-                  styles.typeButtonText,
-                  discountType === 'percentage' && styles.typeButtonTextSelected,
-                ]}
-              >
-                Percentage
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>
-              {discountType === 'flat' ? 'Discount Amount' : 'Discount Percentage'}
-            </Text>
-            <View style={styles.inputContainer}>
-              <Text style={styles.currencySymbol}>
-                {discountType === 'flat' ? '₹' : ''}
-              </Text>
-              <TextInput
-                style={styles.input}
-                placeholder={discountType === 'flat' ? 'Enter amount' : 'Enter percentage'}
-                keyboardType="numeric"
-                value={amount}
-                onChangeText={(text) => {
-                  setAmount(text);
-                  setError('');
-                   // Validate percentage immediately
-                   if (discountType === 'percentage') {
-                    const numAmount = parseFloat(text);
-                    if (!isNaN(numAmount) && numAmount > 100) {
-                      setError('Percentage cannot be more than 100%');
-                    }
-                  }
-                }}
-                maxLength={discountType === 'percentage' ? 3 : 10}
-              />
-              {discountType === 'percentage' && (
-                <Text style={styles.currencySymbol}>%</Text>
-              )}
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.headerGradient}
+          >
+            <View style={styles.header}>
+              <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                <MaterialIcons name="arrow-back" size={28} color="#fff" />
+              </TouchableOpacity>
+              <View style={styles.headerContent}>
+                <Text style={styles.headerTitle}>Add Discount</Text>
+              </View>
             </View>
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          </View>
+          </LinearGradient>
 
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={() => navigation.goBack()}
-            >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[
-                styles.addButton,
-                // !amount && styles.disabledButton
-              ]} onPress={handleSubmit}
-              // disabled={!amount}
+          <View style={styles.formContent}>
+            <View style={styles.discountTypes}>
+              <TouchableOpacity
+                style={[
+                  styles.typeButton,
+                  discountType === 'flat' && styles.typeButtonSelected,
+                ]}
+                onPress={() => {
+                  setDiscountType('flat');
+                  setAmount('');
+                }}
               >
-              <Text style={[
-                styles.addButtonText,
-                // !amount && styles.disabledButtonText
-              ]}>Add</Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    styles.typeButtonText,
+                    discountType === 'flat' && styles.typeButtonTextSelected,
+                  ]}
+                >
+                  Flat
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.typeButton,
+                  discountType === 'percentage' && styles.typeButtonSelected,
+                ]}
+                onPress={() => {
+                  setDiscountType('percentage');
+                  setAmount('');
+                }}
+              >
+                <Text
+                  style={[
+                    styles.typeButtonText,
+                    discountType === 'percentage' && styles.typeButtonTextSelected,
+                  ]}
+                >
+                  Percentage
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>
+                {discountType === 'flat' ? 'Discount Amount' : 'Discount Percentage'}
+              </Text>
+              <View style={styles.inputContainer}>
+                <Text style={styles.currencySymbol}>
+                  {discountType === 'flat' ? '₹' : ''}
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={discountType === 'flat' ? 'Enter amount' : 'Enter percentage'}
+                  keyboardType="numeric"
+                  value={amount}
+                  onChangeText={(text) => {
+                    setAmount(text);
+                    setError('');
+                    if (discountType === 'percentage') {
+                      const numAmount = parseFloat(text);
+                      if (!isNaN(numAmount) && numAmount > 100) {
+                        setError('Percentage cannot be more than 100%');
+                      }
+                    }
+                  }}
+                  maxLength={discountType === 'percentage' ? 3 : 10}
+                />
+                {discountType === 'percentage' && (
+                  <Text style={styles.currencySymbol}>%</Text>
+                )}
+              </View>
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+            </View>
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => navigation.goBack()}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.addButtonGradient} onPress={handleSubmit}>
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{x: 0.65, y: 0.95}}
+                  end={{x: 0.41, y: 0.01}}
+                  locations={[0, 1]}
+                  style={styles.gradientButtonBg}
+                >
+                  <Text style={styles.addButtonText}>Add</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -180,15 +194,39 @@ const styles = StyleSheet.create({
   modalContent: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: 24,
+    padding: 0,
     width: '90%',
     maxWidth: 400,
+    overflow: 'hidden',
   },
-  modalTitle: {
+  headerGradient: {
+    paddingTop: 24,
+    paddingBottom: 24,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    marginLeft: 16,
+    position: 'absolute',
+    zIndex: 1,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
     fontSize: 20,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    paddingVertical: 8,
+  },
+  formContent: {
+    padding: 24,
   },
   discountTypes: {
     flexDirection: 'row',
@@ -256,15 +294,25 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 24,
     marginRight: 12,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    borderRadius: 8,
   },
   cancelButtonText: {
     fontSize: 16,
     color: '#666',
   },
-  addButton: {
-    backgroundColor: '#6C33A3',
+  addButtonGradient: {
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginLeft: 0,
+    padding: 0,
+  },
+  gradientButtonBg: {
     paddingVertical: 12,
     paddingHorizontal: 32,
+    alignItems: 'center',
     borderRadius: 8,
   },
   addButtonText: {

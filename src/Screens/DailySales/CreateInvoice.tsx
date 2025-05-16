@@ -16,6 +16,8 @@ import { responsiveHeight, responsiveFontSize } from 'react-native-responsive-di
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import { AuthContext } from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -144,25 +146,26 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/arrowleft.png')}
-            style={{
-              height: responsiveHeight(4),
-              width: responsiveWidth(8),
-            }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.title}>Create Invoice</Text>
-      </View>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{x: 0.65, y: 0.95}}
+        end={{x: 0.41, y: 0.01}}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+          </TouchableOpacity>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Create Invoice</Text>
+          </View>
+        </View>
+      </LinearGradient>
 
       <ScrollView style={styles.content}>
         {/* Invoice Date */}
         <View style={styles.dateSection}>
-          {/* <Text style={styles.label}>Invoice date *</Text> */}
           <TouchableOpacity
             style={styles.dateButton}
             onPress={() => setShowDatePicker(true)}
@@ -172,12 +175,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 <Text style={styles.dateText}>
                   {selectedDate.toLocaleDateString()}
                 </Text>
-                <Icon name="calendar-today" size={20} color="#6C33A3" />
+                <MaterialIcons name="calendar-today" size={20} color="#6C33A3" />
               </View>
             ) : (
               <View style={styles.placeholderContainer}>
                 <Text style={styles.placeholderText}>Invoice date *</Text>
-                <Icon name="calendar-today" size={20} color="#6C33A3" />
+                <MaterialIcons name="calendar-today" size={20} color="#6C33A3" />
               </View>
             )}
           </TouchableOpacity>
@@ -198,7 +201,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 <Text style={styles.customerPhone}>{customer.phone}</Text>
               </View>
               <TouchableOpacity onPress={() => setCustomer(null)}>
-                <Icon name="close" size={20} color="#000" />
+                <MaterialIcons name="close" size={20} color="#000" />
               </TouchableOpacity>
             </View>
           )}
@@ -220,17 +223,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                     {service.name} ×{service.count}
                   </Text>
                   <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
-
                 </View>
               </View>
-
               <View style={styles.servicePriceContainer}>
                 <Text style={styles.servicePrice}>₹ {service.amount}</Text>
                 <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
               </View>
               <View style={styles.serviceCommissionContainer}>
                 <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
-                  <Icon name="close" size={20} color="#000" />
+                  <MaterialIcons name="close" size={20} color="#000" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -255,7 +256,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                   {discount.type === 'flat' ? `₹${discount.value}` : `${discount.value}%`}
                 </Text>
                 <TouchableOpacity onPress={handleRemoveDiscount}>
-                  <Icon name="close" size={20} color="#000" />
+                  <MaterialIcons name="close" size={20} color="#000" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -263,37 +264,39 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         </View>
 
         {/* Payment Mode */}
-        <View style={styles.sectionn}>
-          <Text style={styles.label}>Payment mode</Text>
-          <View style={styles.paymentOptions}>
-            <TouchableOpacity
-              style={[
-                styles.paymentOption,
-                paymentMode === 'Cash' && styles.paymentOptionSelected
-              ]}
-              onPress={() => handlePaymentModeChange('Cash')}
-            >
-              <Text style={[
-                styles.paymentOptionText,
-                paymentMode === 'Cash' && styles.paymentOptionTextSelected
-              ]}>Cash</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.paymentOption,
-                paymentMode === 'Online' && styles.paymentOptionSelected
-              ]}
-              onPress={() => handlePaymentModeChange('Online')}
-            >
-              <Text style={[
-                styles.paymentOptionText,
-                paymentMode === 'Online' && styles.paymentOptionTextSelected
-              ]}>Online</Text>
-            </TouchableOpacity>
+        <View style={styles.section}>
+          <View style={styles.paymentModeContainer}>
+            <Text style={styles.label}>Payment mode</Text>
+            <View style={styles.paymentOptions}>
+              <TouchableOpacity
+                style={[
+                  styles.paymentOption,
+                  paymentMode === 'Cash' && styles.paymentOptionSelected
+                ]}
+                onPress={() => handlePaymentModeChange('Cash')}
+              >
+                <Text style={[
+                  styles.paymentOptionText,
+                  paymentMode === 'Cash' && styles.paymentOptionTextSelected
+                ]}>Cash</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.paymentOption,
+                  paymentMode === 'Online' && styles.paymentOptionSelected
+                ]}
+                onPress={() => handlePaymentModeChange('Online')}
+              >
+                <Text style={[
+                  styles.paymentOptionText,
+                  paymentMode === 'Online' && styles.paymentOptionTextSelected
+                ]}>Online</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-
       </ScrollView>
+
       {/* Total Amount */}
       <View style={styles.totalSection}>
         <Text style={styles.totalLabel}>Total Amount</Text>
@@ -308,9 +311,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
       <TouchableOpacity 
         style={[
-    styles.generateButton, 
-    (!services.length || calculateTotal() < 0) && styles.disabledButton
-  ]} 
+          styles.generateButton, 
+          (!services.length || calculateTotal() < 0) && styles.disabledButton
+        ]} 
         onPress={() => {
           const formattedDate = selectedDate ? 
             `${selectedDate.getDate().toString().padStart(2, '0')}/${(selectedDate.getMonth() + 1).toString().padStart(2, '0')}/${selectedDate.getFullYear()}` : 
@@ -347,11 +350,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         }}
         disabled={!services.length || calculateTotal() < 0}
       >
-        <Text style={styles.generateButtonText}>
-    {calculateTotal() < 0 ? 'Total Amount Cannot Be Negative' : 'Generate Bill'}
-  </Text>
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{x: 0.65, y: 0.95}}
+          end={{x: 0.41, y: 0.01}}
+          locations={[0, 1]}
+          style={styles.generateButtonGradient}
+        >
+          <Text style={styles.generateButtonText}>
+            {calculateTotal() < 0 ? 'Total Amount Cannot Be Negative' : 'Generate Bill'}
+          </Text>
+        </LinearGradient>
       </TouchableOpacity>
-
 
       {showDatePicker && (
         <DateTimePicker
@@ -370,25 +380,34 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: responsiveHeight(3),
-    width: responsiveWidth(100),
   },
   backButton: {
-    marginHorizontal: responsiveWidth(4),
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
   },
-  title: {
-    fontSize: 20,
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
-    paddingHorizontal: responsiveWidth(18),
-    color: '#6C33A3',
+    color: '#fff',
   },
   content: {
     flex: 1,
     padding: responsiveWidth(4),
-    
   },
   dateSection: {
     marginBottom: responsiveHeight(2),
@@ -436,14 +455,6 @@ const styles = StyleSheet.create({
     borderBottomColor: '#D7D7D7',
     paddingBottom: responsiveHeight(2),
   },
-  sectionn: {
-    marginLeft: responsiveWidth(4),
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(10),
-
-  },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -484,7 +495,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8F8F8',
     borderRadius: 8,
     marginBottom: responsiveHeight(1),
-
   },
   serviceInfo: {
     width: responsiveWidth(30),
@@ -493,21 +503,16 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     marginLeft: responsiveWidth(1),
-
   },
   serviceName: {
     fontSize: 16,
     fontWeight: '500',
     color: '#333',
   },
-  serviceDetails: {
-    marginTop: 4,
-  },
   serviceEmployee: {
     fontSize: 14,
     color: '#6C33A3',
     fontWeight: '500',
-   
     marginTop: responsiveHeight(1),
   },
   serviceCommission: {
@@ -519,25 +524,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-
   },
   servicePrice: {
     fontSize: 16,
-
     fontWeight: '500',
     color: '#333',
-
     marginVertical: responsiveHeight(0.5),
   },
   servicePriceContainer: {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'space-between',
-
-   
     borderRadius: 10,
-
-
   },
   discountCard: {
     flexDirection: 'row',
@@ -548,7 +546,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: responsiveHeight(1),
     marginTop: responsiveHeight(1),
-
   },
   discountType: {
     fontSize: 16,
@@ -564,23 +561,31 @@ const styles = StyleSheet.create({
     color: '#333',
     marginRight: 12,
   },
+  paymentModeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   paymentOptions: {
     flexDirection: 'row',
-
-
+    alignItems: 'center',
   },
   paymentOption: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: responsiveHeight(1.2),
+    paddingHorizontal: responsiveWidth(6),
     borderRadius: 20,
-    marginLeft: responsiveWidth(2),
+    marginLeft: responsiveWidth(3),
+    borderWidth: 1,
+    borderColor: '#D7D7D7',
   },
   paymentOptionSelected: {
     backgroundColor: '#6C33A3',
+    borderColor: '#6C33A3',
   },
   paymentOptionText: {
-    fontSize: 14,
+    fontSize: responsiveFontSize(1.6),
     color: '#666',
+    fontWeight: '500',
   },
   paymentOptionTextSelected: {
     color: '#FFFFFF',
@@ -606,12 +611,14 @@ const styles = StyleSheet.create({
     marginRight: responsiveWidth(4),
   },
   generateButton: {
-    backgroundColor: '#6C33A3',
-    padding: 16,
+    marginBottom: responsiveHeight(4),
+    marginHorizontal: responsiveWidth(4),
     borderRadius: responsiveHeight(2),
+    overflow: 'hidden',
+  },
+  generateButtonGradient: {
+    padding: 16,
     alignItems: 'center',
-    marginBottom: responsiveHeight(10),
-    margin: responsiveWidth(4),
   },
   generateButtonText: {
     color: '#FFFFFF',
@@ -619,7 +626,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   disabledButton: {
-    backgroundColor: '#A9A9A9',
     opacity: 0.7,
   },
 });

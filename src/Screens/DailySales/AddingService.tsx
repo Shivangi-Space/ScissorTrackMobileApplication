@@ -18,6 +18,8 @@ import { AuthContext } from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 type Props = NativeStackScreenProps<RootStackParamList, 'AddingService'>;
 
 interface Service {
@@ -232,12 +234,26 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
         style={styles.modalOverlay}
       >
         <View style={styles.modalContent}>
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
+            locations={[0, 1]}
+            style={styles.headerGradient}
+          >
+            <View style={styles.header}>
+              <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                <MaterialIcons name="arrow-back" size={28} color="#fff" />
+              </TouchableOpacity>
+              <View style={styles.headerContent}>
+                <Text style={styles.headerTitle}>Add Service</Text>
+              </View>
+            </View>
+          </LinearGradient>
           <ScrollView 
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-            <Text style={styles.modalTitle}>Add Service</Text>
-
             <View style={styles.inputGroup}>
               <Dropdown
                 style={[styles.dropdown, errors.service ? styles.inputError : null]}
@@ -295,19 +311,19 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
             </View>
 
             <View style={styles.inputGroup}>
-  <TextInput
-    style={[styles.input, errors.count ? styles.inputError : null]}
-    placeholder="Enter count *"
-    placeholderTextColor="grey"
-    keyboardType="numeric"
-    value={serviceData.count === 0 ? '' : serviceData.count.toString()}
-    onChangeText={(text) => {
-      setServiceData({ ...serviceData, count: parseInt(text) || 0 });
-      setErrors(prev => ({ ...prev, count: '' }));
-    }}
-  />
-  {errors.count ? <Text style={styles.errorText}>{errors.count}</Text> : null}
-</View>
+              <TextInput
+                style={[styles.input, errors.count ? styles.inputError : null]}
+                placeholder="Enter count *"
+                placeholderTextColor="grey"
+                keyboardType="numeric"
+                value={serviceData.count === 0 ? '' : serviceData.count.toString()}
+                onChangeText={(text) => {
+                  setServiceData({ ...serviceData, count: parseInt(text) || 0 });
+                  setErrors(prev => ({ ...prev, count: '' }));
+                }}
+              />
+              {errors.count ? <Text style={styles.errorText}>{errors.count}</Text> : null}
+            </View>
 
             <View style={styles.inputGroup}>
               <Dropdown
@@ -361,7 +377,6 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                   onChangeText={(text) => {
                     const commission = parseFloat(text) || 0;
                     setServiceData({ ...serviceData, employeeCommission: commission });
-                    // Clear commission error when typing, unless it's over 100%
                     if (commission <= 100) {
                       setErrors(prev => ({ ...prev, commission: '' }));
                     } else {
@@ -381,9 +396,17 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                 <Text style={styles.buttonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.button, styles.submitButton]}
+                style={[styles.button, styles.submitButtonGradient]}
                 onPress={handleSubmit}>
-                <Text style={styles.buttonTextt}>Add Service</Text>
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{x: 0.65, y: 0.95}}
+                  end={{x: 0.41, y: 0.01}}
+                  locations={[0, 1]}
+                  style={styles.gradientButtonBg}
+                >
+                  <Text style={styles.buttonTextt}>Add Service</Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -403,21 +426,45 @@ const styles = StyleSheet.create({
   modalContent: {
     backgroundColor: 'white',
     borderRadius: 20,
-    padding: 20,
+    padding: 0,
     width: '90%',
     maxHeight: '90%',
     marginTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(10),
+    overflow: 'hidden',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    marginLeft: 16,
+    position: 'absolute',
+    zIndex: 1,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#fff',
+    paddingVertical: 8,
   },
   scrollContent: {
     flexGrow: 1,
+    padding: 20,
     paddingBottom: 20,
   },
   modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    color: '#333',
-    textAlign: 'left',
+    display: 'none',
   },
   inputGroup: {
     marginBottom: 20,
@@ -514,8 +561,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ddd',
   },
-  submitButton: {
-    backgroundColor: '#6C33A3',
+  submitButtonGradient: {
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginLeft: 0,
+    padding: 0,
+  },
+  gradientButtonBg: {
+    padding: 15,
+    alignItems: 'center',
+    borderRadius: 8,
   },
   buttonText: {
     color: 'grey',
