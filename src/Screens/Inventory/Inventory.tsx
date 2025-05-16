@@ -50,6 +50,9 @@ const Inventory = () => {
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filteredProducts, setFilteredProducts] = useState([]);
+
   const [productsList, setProductsList] = useState([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [productsError, setProductsError] = useState(null);
@@ -84,39 +87,51 @@ const Inventory = () => {
     category: '',
   });
 
+  const handleProductPress = (product) => {
+    navigation.navigate('SingleProduct', {
+      product,
+      productCategory: productCategories.find(
+        cat => cat.categoryId === product.productCategoryId
+      ),
+      onDelete: () => {
+        fetchProducts();
+      }
+    });
+  };
+
 
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setIsLoadingProducts(true);
-      setProductsError(null);
-      try {
-        const selectedCategoryObj = productCategories.find(cat => cat.categoryName === selectedCategory);
-        const response = await getAllProducts(
-          customerIds,
-          salonId,
-          selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
-        );
-
-        if (response?.data) {
-          setProductsList(response.data);
-        } else {
-          setProductsList([]);
-        }
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        setProductsError('Failed to fetch products');
-        Toast.show({
-          text1: 'Failed to fetch products',
-          type: 'error',
-          position: 'top',
-        });
-      } finally {
-        setIsLoadingProducts(false);
+  const fetchProducts = async () => {
+    setIsLoadingProducts(true);
+    setProductsError(null);
+    try {
+      const selectedCategoryObj = productCategories.find(cat => cat.categoryName === selectedCategory);
+      const response = await getAllProducts(
+        customerIds,
+        salonId,
+        selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
+      );
+  
+      if (response?.data) {
+        setProductsList(response.data);
+      } else {
+        setProductsList([]);
       }
-    };
-
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setProductsError('Failed to fetch products');
+      Toast.show({
+        text1: 'Failed to fetch products',
+        type: 'error',
+        position: 'top',
+      });
+    } finally {
+      setIsLoadingProducts(false);
+    }
+  };
+  
+  useEffect(() => {
     if (customerIds && salonId) {
       fetchProducts();
     }
@@ -342,6 +357,17 @@ const Inventory = () => {
 
         // Reset form and close modal
         setIsModalVisible(false);
+
+        // Refresh products list
+        const productsResponse = await getAllProducts(
+          customerIds,
+          salonId,
+          selectedCategory === 'All' ? 'all' : selectedProductCategory?.categoryId
+        );
+        if (productsResponse?.data) {
+          setProductsList(productsResponse.data);
+        }
+
         setProductFormData({
           name: '',
           brand: '',
@@ -436,94 +462,96 @@ const Inventory = () => {
         />
       </View>
 
-      <View style={{marginTop: responsiveHeight(3),}}>
-        <View style={{marginTop: responsiveHeight(1), }}>
+      <View style={{ marginTop: responsiveHeight(3), }}>
+        <View style={{ marginTop: responsiveHeight(1), }}>
           {/* Categories */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.categoriesContainer}
-        >
-          <TouchableOpacity
-            key="All"
-            style={[
-              styles.categoryButton,
-              selectedCategory === 'All' && styles.selectedCategory
-            ]}
-            onPress={() => setSelectedCategory('All')}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.categoriesContainer}
           >
-            <Text style={[
-              styles.categoryText,
-              selectedCategory === 'All' && styles.selectedCategoryText
-            ]}>
-              All
-            </Text>
-          </TouchableOpacity>
-
-          {productCategories.map((category) => (
             <TouchableOpacity
-              key={category.categoryId}
+              key="All"
               style={[
                 styles.categoryButton,
-                selectedCategory === category.categoryName && styles.selectedCategory
+                selectedCategory === 'All' && styles.selectedCategory
               ]}
-              onPress={() => setSelectedCategory(category.categoryName)}
+              onPress={() => setSelectedCategory('All')}
             >
               <Text style={[
                 styles.categoryText,
-                selectedCategory === category.categoryName && styles.selectedCategoryText
+                selectedCategory === 'All' && styles.selectedCategoryText
               ]}>
-                {category.categoryName}
+                All
               </Text>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+
+            {productCategories.map((category) => (
+              <TouchableOpacity
+                key={category.categoryId}
+                style={[
+                  styles.categoryButton,
+                  selectedCategory === category.categoryName && styles.selectedCategory
+                ]}
+                onPress={() => setSelectedCategory(category.categoryName)}
+              >
+                <Text style={[
+                  styles.categoryText,
+                  selectedCategory === category.categoryName && styles.selectedCategoryText
+                ]}>
+                  {category.categoryName}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
-        <View style={{marginTop: responsiveHeight(3),}}>
+        <View style={{ marginTop: responsiveHeight(3), }}>
           {/* Products List */}
-        <ScrollView style={styles.productsList}>
-          {isLoadingProducts ? (
-            <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
-          ) : productsError ? (
-            <Text style={styles.errorText}>{productsError}</Text>
-          ) : productsList.length === 0 ? (
-            <View style={{
-              flex: 1,
-              height: responsiveHeight(50),
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <Text style={{
-                fontSize: responsiveFontSize(1.8),
-                color: '#666',
-                textAlign: 'center'
-              }}>No products found</Text>
-            </View>
-          ) : (
-            productsList.map((product) => (
-              <TouchableOpacity
-    key={product.productId}
-    onPress={() => {
-      // Find the category object for this product
-      const productCategory = productCategories.find(
-        cat => cat.categoryId === product.productCategoryId
-      );
-      
-      navigation.navigate('SingleProduct', { 
-        product,
-        productCategory // Pass the category object
-      });
-    }}
-  >
-                <View style={styles.productCard}>
-                  <View style={styles.productInfo}>
-                    <View>
-                      <Text style={styles.productName}>{product.productName}</Text>
-                      <Text style={styles.brandName}>{product.brand}</Text>
-                    </View>
+          <ScrollView style={[styles.productsList, { maxHeight: responsiveHeight(65) }]}
+            showsVerticalScrollIndicator={false}>
+            {isLoadingProducts ? (
+              <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
+            ) : productsError ? (
+              <Text style={styles.errorText}>{productsError}</Text>
+            ) : productsList.length === 0 ? (
+              <View style={{
+                flex: 1,
+                height: responsiveHeight(50),
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <Text style={{
+                  fontSize: responsiveFontSize(1.8),
+                  color: '#666',
+                  textAlign: 'center'
+                }}>No products found</Text>
+              </View>
+            ) : (
+              productsList.map((product) => (
+                <TouchableOpacity
+                  key={product.productId}
+                  // onPress={() => {
+                  //   // Find the category object for this product
+                  //   const productCategory = productCategories.find(
+                  //     cat => cat.categoryId === product.productCategoryId
+                  //   );
 
-                    <View style={{
+                  //   navigation.navigate('SingleProduct', {
+                  //     product,
+                  //     productCategory // Pass the category object
+                  //   });
+                  // }}
+                  onPress={() => handleProductPress(product)}
+                >
+                  <View style={styles.productCard}>
+                    <View style={styles.productInfo}>
+                      <View>
+                        <Text style={styles.productName}>{product.productName}</Text>
+                        {/* <Text style={styles.brandName}>{product.brand}</Text> */}
+                      </View>
+
+                      {/* <View style={{
                       flexDirection: 'row',
                     }}>
                       <TouchableOpacity style={styles.editButton}>
@@ -547,32 +575,49 @@ const Inventory = () => {
                           }}
                         />
                       </TouchableOpacity>
+                    </View> */}
+                      <View style={{
+                        backgroundColor: '#F3EEFF',
+                        paddingHorizontal: responsiveWidth(3),
+                        paddingVertical: responsiveHeight(0.5),
+                        borderRadius: 16,
+                        alignSelf: 'flex-start',
+                        marginBottom: responsiveHeight(1),
+                        marginTop: responsiveHeight(0.2),
+                      }}>
+                        <Text style={{
+                          color: '#6643B5',
+                          fontSize: responsiveFontSize(1.4),
+                          fontWeight: '500',
+                        }}>
+                          {product.brand}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.stockContainer}>
+                      <Text style={styles.stockLabel}>Stock Level:</Text>
+                      <View style={styles.stockBarContainer}>
+                        <View
+                          style={[
+                            styles.stockBar,
+                            { width: `${(product.stockLevel / 30) * 100}%` },
+                            product.stockLevel < 10 ? styles.lowStock : styles.goodStock
+                          ]}
+                        />
+                      </View>
+                      <Text style={styles.stockValue}>{product.stockLevel} units</Text>
+                    </View>
+
+                    <View style={styles.productFooter}>
+                      <Text style={styles.price}>₹ {product.price}</Text>
+                      <Text style={styles.productId}>{product.sku}</Text>
                     </View>
                   </View>
-
-                  <View style={styles.stockContainer}>
-                    <Text style={styles.stockLabel}>Stock Level:</Text>
-                    <View style={styles.stockBarContainer}>
-                      <View
-                        style={[
-                          styles.stockBar,
-                          { width: `${(product.stockLevel / 30) * 100}%` },
-                          product.stockLevel < 10 ? styles.lowStock : styles.goodStock
-                        ]}
-                      />
-                    </View>
-                    <Text style={styles.stockValue}>{product.stockLevel} units</Text>
-                  </View>
-
-                  <View style={styles.productFooter}>
-                    <Text style={styles.price}>₹ {product.price}</Text>
-                    <Text style={styles.productId}>{product.sku}</Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))
-          )}
-        </ScrollView>
+                </TouchableOpacity>
+              ))
+            )}
+          </ScrollView>
         </View>
       </View>
 
@@ -645,7 +690,11 @@ const Inventory = () => {
                     itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                     placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
                     selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
+                    containerStyle={{
+                      borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF',
+                      marginTop: 2, maxHeight: responsiveHeight(30)
+                    }}
+                    showsVerticalScrollIndicator={true}
                     activeColor="#F4F6F8"
                     data={brands}
                     maxHeight={responsiveHeight(40)}

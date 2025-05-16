@@ -79,7 +79,7 @@ const Dashboard = ({ navigation, route }: any) => {
     serviceIncome: '',
     netProfit: ''
   });
-  
+
 
   const [weeklyServiceIncome, setWeeklyServiceIncome] = useState(0);
 
@@ -373,49 +373,6 @@ const Dashboard = ({ navigation, route }: any) => {
   ]);
 
   const getFormattedDateRange = () => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-
-  switch (selectedRange) {
-    case 'Today':
-      return `${year}/${month}/${day}`;
-    
-    case '1 Week':
-      return 'current_week';
-    
-    case '1 Month':
-      return `${year}/${month}`;
-    
-    case 'Custom':
-      if (customStartDate && customEndDate) {
-        // Remove slashes and format as YYYYMMDD
-        const start = customStartDate.split('/').join('');
-        const end = customEndDate.split('/').join('');
-        return `${start},${end}`;
-      }
-      // Fallback to today if no custom dates
-      return `${year}/${month}/${day}`;
-    
-    default:
-      return `${year}/${month}/${day}`;
-  }
-};
-
-// Update your fetchDashboardData function
-const fetchDashboardData = async () => {
-  if (!customerId || !salonId) {
-    console.log('❌ Missing customerId or salonId');
-    return;
-  }
-
-  setIsLoading(true);
-  const dateRange = getFormattedDateRange();
-
-  try {
-    // Get today's date in YYYY/MM/DD format
-    let invoiceDate;
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0');
@@ -423,128 +380,171 @@ const fetchDashboardData = async () => {
 
     switch (selectedRange) {
       case 'Today':
-        invoiceDate = `${year}/${month}/${day}`;
-        break;
+        return `${year}/${month}/${day}`;
+
       case '1 Week':
-        invoiceDate = 'current_week';
-        console.log('--> Current week metric -->', {
-          customerId,
-          salonId,
-          invoiceDate: 'current_week'
-        });
-        break;
+        return 'current_week';
+
       case '1 Month':
-        invoiceDate = `${year}/${month}`;
-        break;
+        return `${year}/${month}`;
+
       case 'Custom':
         if (customStartDate && customEndDate) {
+          // Remove slashes and format as YYYYMMDD
           const start = customStartDate.split('/').join('');
           const end = customEndDate.split('/').join('');
-          invoiceDate = `${start},${end}`;
-        } else {
-          invoiceDate = `${year}/${month}/${day}`;
+          return `${start},${end}`;
         }
-        break;
+        // Fallback to today if no custom dates
+        return `${year}/${month}/${day}`;
+
       default:
-        invoiceDate = `${year}/${month}/${day}`;
+        return `${year}/${month}/${day}`;
+    }
+  };
+
+  // Update your fetchDashboardData function
+  const fetchDashboardData = async () => {
+    if (!customerId || !salonId) {
+      console.log('❌ Missing customerId or salonId');
+      return;
     }
 
-    console.log('📊 Fetching dashboard data for range:', selectedRange);
-    console.log('📅 Date Range:', dateRange);
-    
-    // Fetch all card data in parallel with the formatted date range
-    const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
-      getTotalExpense(customerId, salonId, invoiceDate),
-      getTotalService(customerId, salonId, invoiceDate),
-      getTotalEarning(customerId, salonId, invoiceDate),
-      getNetProfit(customerId, salonId, invoiceDate),
-      getAllInvoice(customerId, salonId, invoiceDate)
-    ]);
+    setIsLoading(true);
+    const dateRange = getFormattedDateRange();
 
-    // Log today's metrics
-    console.log('📊 Today\'s Metrics:', {
-      date: invoiceDate,
-      expense: expenseRes?.data?.data?.totalExpense || '0',
-      earnings: earningRes?.data?.data || '0',
-      serviceIncome: serviceRes?.data?.serviceIncome || '0',
-      netProfit: profitRes?.data?.data || '0'
-    });
+    try {
+      // Get today's date in YYYY/MM/DD format
+      let invoiceDate;
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
 
-    console.log('💰 Raw API Responses:', {
-      expense: expenseRes?.data,
-      service: serviceRes?.data,
-      earning: earningRes?.data,
-      profit: profitRes?.data
-    });
+      switch (selectedRange) {
+        case 'Today':
+          invoiceDate = `${year}/${month}/${day}`;
+          break;
+        case '1 Week':
+          invoiceDate = 'current_week';
+          console.log('--> Current week metric -->', {
+            customerId,
+            salonId,
+            invoiceDate: 'current_week'
+          });
+          break;
+        case '1 Month':
+          invoiceDate = `${year}/${month}`;
+          break;
+        case 'Custom':
+          if (customStartDate && customEndDate) {
+            const start = customStartDate.split('/').join('');
+            const end = customEndDate.split('/').join('');
+            invoiceDate = `${start},${end}`;
+          } else {
+            invoiceDate = `${year}/${month}/${day}`;
+          }
+          break;
+        default:
+          invoiceDate = `${year}/${month}/${day}`;
+      }
 
-    // Parse the expense value from the response
-    const expenseValue = expenseRes?.data?.data?.totalExpense 
-      ? parseInt(expenseRes.data.data.totalExpense, 10).toString()
-      : '0';
+      console.log('📊 Fetching dashboard data for range:', selectedRange);
+      console.log('📅 Date Range:', dateRange);
 
-    // Update card data
-    const newCardData = {
-      expense: expenseRes?.data?.totalExpense 
-        ? parseInt(expenseRes.data.totalExpense, 10).toString()
-        : '0',
-      serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
-      earnings: earningRes?.data?.totalIncome?.toString() || '0',
-      netProfit: profitRes?.data?.netProfit?.toString() || '0'
-    };
+      // Fetch all card data in parallel with the formatted date range
+      const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
+        getTotalExpense(customerId, salonId, invoiceDate),
+        getTotalService(customerId, salonId, invoiceDate),
+        getTotalEarning(customerId, salonId, invoiceDate),
+        getNetProfit(customerId, salonId, invoiceDate),
+        getAllInvoice(customerId, salonId, invoiceDate)
+      ]);
 
-    console.log('📊 Updated Card Data:', newCardData);
-    setCardData(newCardData);
+      // Log today's metrics
+      console.log('📊 Today\'s Metrics:', {
+        date: invoiceDate,
+        expense: expenseRes?.data?.data?.totalExpense || '0',
+        earnings: earningRes?.data?.data || '0',
+        serviceIncome: serviceRes?.data?.serviceIncome || '0',
+        netProfit: profitRes?.data?.data || '0'
+      });
+
+      console.log('💰 Raw API Responses:', {
+        expense: expenseRes?.data,
+        service: serviceRes?.data,
+        earning: earningRes?.data,
+        profit: profitRes?.data
+      });
+
+      // Parse the expense value from the response
+      const expenseValue = expenseRes?.data?.data?.totalExpense
+        ? parseInt(expenseRes.data.data.totalExpense, 10).toString()
+        : '0';
+
+      // Update card data
+      const newCardData = {
+        expense: expenseRes?.data?.totalExpense
+          ? parseInt(expenseRes.data.totalExpense, 10).toString()
+          : '0',
+        serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
+        earnings: earningRes?.data?.totalIncome?.toString() || '0',
+        netProfit: profitRes?.data?.netProfit?.toString() || '0'
+      };
+
+      console.log('📊 Updated Card Data:', newCardData);
+      setCardData(newCardData);
 
 
-    // Update card data
-    setCardData({
-      expense: expenseRes?.data?.data || '0',
-      serviceIncome: serviceRes?.data?.serviceIncome || '0',
-      earnings: earningRes?.data?.data || '0',
-      netProfit: profitRes?.data?.data || '0'
-    });
-     console.log('📊 Updated Card Data:', newCardData);
-    setCardData(newCardData);
+      // Update card data
+      setCardData({
+        expense: expenseRes?.data?.data || '0',
+        serviceIncome: serviceRes?.data?.serviceIncome || '0',
+        earnings: earningRes?.data?.data || '0',
+        netProfit: profitRes?.data?.data || '0'
+      });
+      console.log('📊 Updated Card Data:', newCardData);
+      setCardData(newCardData);
 
-    // Update invoice list
-    if (invoiceRes?.data) {
-      setAllInvoice(invoiceRes.data);
-      setFilteredInvoiceData(invoiceRes.data);
+      // Update invoice list
+      if (invoiceRes?.data) {
+        setAllInvoice(invoiceRes.data);
+        setFilteredInvoiceData(invoiceRes.data);
+      }
+
+    } catch (error) {
+      console.error('❌ Error fetching dashboard data:', error);
+      setCardData({
+        expense: '0',
+        earnings: '0',
+        serviceIncome: '0',
+        netProfit: '0'
+      });
+      setAllInvoice([]);
+      setFilteredInvoiceData([]);
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-  } catch (error) {
-    console.error('❌ Error fetching dashboard data:', error);
-    setCardData({
-      expense: '0',
-      earnings: '0',
-      serviceIncome: '0',
-      netProfit: '0'
-    });
-    setAllInvoice([]);
-    setFilteredInvoiceData([]);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  // Update useEffect to include selectedRange in dependencies
+  useEffect(() => {
+    if (customerId && salonId) {
+      fetchDashboardData();
+    }
+  }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
 
-// Update useEffect to include selectedRange in dependencies
-useEffect(() => {
-  if (customerId && salonId) {
-    fetchDashboardData();
-  }
-}, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
-
-const handleRangeSelection = (range: string) => {
-console.log('🔄 Range Changed:', range);
-  setSelectedRange(range);
-  if (range === 'Custom') {
-    setIsCustomDatePickerVisible(true);
-  } else {
-    // Fetch data immediately for non-custom ranges
-    console.log('🔄 Fetching data for new range:', range);
-    fetchDashboardData();
-  }
-};
+  const handleRangeSelection = (range: string) => {
+    console.log('🔄 Range Changed:', range);
+    setSelectedRange(range);
+    if (range === 'Custom') {
+      setIsCustomDatePickerVisible(true);
+    } else {
+      // Fetch data immediately for non-custom ranges
+      console.log('🔄 Fetching data for new range:', range);
+      fetchDashboardData();
+    }
+  };
 
 
   const date = new Date();
@@ -645,7 +645,7 @@ console.log('🔄 Range Changed:', range);
     try {
       const response = await getAllInvoice(customerId, idSalon, formattedDate);
       console.log('📥 Invoice Response:', response?.data);
-      
+
       if (response?.data) {
         setAllInvoice(response.data);
         setFilteredInvoiceData(response.data);
@@ -662,7 +662,7 @@ console.log('🔄 Range Changed:', range);
       setIsLoading(false);
     }
   };
-  
+
 
   const convertTimestampToDate = (timestamp: any) => {
     const date = new Date(timestamp);
@@ -735,10 +735,10 @@ console.log('🔄 Range Changed:', range);
 
 
 
-const [selectedRange, setSelectedRange] = useState('Today');
-const [customStartDate, setCustomStartDate] = useState('');
-const [customEndDate, setCustomEndDate] = useState('');
-const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false);
+  const [selectedRange, setSelectedRange] = useState('Today');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
+  const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false);
 
   const ranges = ['Today', '1 Week', '1 Month', 'Custom'];
 
@@ -801,7 +801,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
       if (isNaN(date.getTime())) {
         return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
       }
-    
+
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
@@ -878,15 +878,15 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
 
   return (
     <View style={styles.container}>
-      <ScrollView 
-        contentContainerStyle={{ paddingBottom: 32 }} 
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
         style={{ overflow: 'hidden' }}
       >
-        <Animated.View 
+        <Animated.View
           style={[
             styles.dashboardHeaderCard,
-            { 
+            {
               transform: [{ translateY: topCardTransY }],
               opacity: fadeAnim,
               overflow: 'hidden',
@@ -895,21 +895,26 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
           ]}
         >
           <LinearGradient
-           colors={['#9C51B6', '#5946B2']}
-           start={{x: 0.59, y: 0.99}}
-           end={{x: 0.41, y: 0.01}}
-           locations={[0, 1]}
-            style={{padding: 20}}
+            colors={['#9C51B6', '#5946B2']}
+            start={{ x: 0.59, y: 0.99 }}
+            end={{ x: 0.41, y: 0.01 }}
+            locations={[0, 1]}
+            style={{ padding: 20 }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
                 style={styles.menuButton}
               >
                 <Icon name="menu" size={28} color="#fff" />
               </TouchableOpacity>
               <View>
-                <Text style={styles.dashboardTitle}>{(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')}</Text>
+                <Text style={styles.dashboardTitle}>
+                  {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')
+                    .split(' ')
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                    .join(' ')}
+                </Text>
               </View>
               <View style={styles.avatarCircle}>
                 <Text style={styles.avatarInitials}>
@@ -969,7 +974,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
               </View>
             </Animated.View>
           </View>
-</View>
+        </View>
 
         {/* Display Selected Services */}
         {/* {selectedMainServices.length > 0 && (
@@ -990,12 +995,12 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
           </View>
         )} */}
 
-       
+
 
         {/* Performance Section with fixed animation */}
-        <Animated.View 
+        <Animated.View
           style={[
-            { 
+            {
               transform: [{ translateX: performanceTransX }],
               opacity: fadeAnim,
               overflow: 'hidden'
@@ -1006,7 +1011,7 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={styles.performanceTitle}>Performance</Text>
               <Text style={styles.performanceMenu}>...</Text>
-        </View>
+            </View>
             <View style={styles.performanceRow}>
               <Text style={styles.performanceLabelInactive}>Monthly Revenue</Text>
               <Text style={styles.performanceValueBlue}>$32000/$40000</Text>
@@ -1030,10 +1035,10 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
             </View>
           </View>
         </Animated.View>
-         {/* Recent Invoices Section with fixed animation */}
-         <Animated.View 
-                    style={[
-            { 
+        {/* Recent Invoices Section with fixed animation */}
+        <Animated.View
+          style={[
+            {
               transform: [{ translateX: invoiceTransX }],
               opacity: fadeAnim,
               width: '100%',
@@ -1046,22 +1051,22 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
               <Text style={styles.performanceTitle}>Recent Invoices</Text>
               <TouchableOpacity onPress={() => navigation.navigate('ViewAllInvoices')}>
                 <Text style={styles.viewAllText}>View All</Text>
-                      </TouchableOpacity>
-                    </View>
+              </TouchableOpacity>
+            </View>
             <ScrollView
               style={styles.invoiceScrollView}
               showsVerticalScrollIndicator={false}
               nestedScrollEnabled={true}
             >
-    {isLoading ? (
-    <View style={styles.emptyStateee}>
-      <ActivityIndicator size="large" color="#6643b5" />
-    </View>
-    ) : filteredInvoiceData && filteredInvoiceData.length > 0 ? (
+              {isLoading ? (
+                <View style={styles.emptyStateee}>
+                  <ActivityIndicator size="large" color="#6643b5" />
+                </View>
+              ) : filteredInvoiceData && filteredInvoiceData.length > 0 ? (
                 <View style={styles.invoiceListContainer}>
-      {filteredInvoiceData.map((invoice: any, index: number) => (
-        <TouchableOpacity 
-          key={invoice.invoiceId || index} 
+                  {filteredInvoiceData.map((invoice: any, index: number) => (
+                    <TouchableOpacity
+                      key={invoice.invoiceId || index}
                       style={styles.invoiceRow}
                       onPress={() => handleNavigateForInVoiceDetials(invoice.invoiceId)}
                     >
@@ -1071,12 +1076,12 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                         </Text>
                         <Text style={styles.invoiceDate}>
                           {formatInvoiceDate(invoice.dateCreated)}
-              </Text>
-            </View>
+                        </Text>
+                      </View>
                       <View style={styles.invoiceAmountSection}>
                         <Text style={styles.invoiceAmount}>
                           ₹{invoice.totalInvoiceAmount || '0'}
-              </Text>
+                        </Text>
                         <View style={[
                           styles.statusBadge,
                           invoice.status === 'paid' ? styles.statusPaid :
@@ -1091,56 +1096,56 @@ const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false
                           ]}>
                             {invoice.status || 'pending'}
                           </Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-      ))}
-    </View>
-  ) : (
-    <View style={styles.emptyStateee}>
-      <Text style={styles.emptyTitleee}>No invoices added yet</Text>
-      <Text style={styles.emptyDescriptionnn}>
-        Looks like you haven't added any invoice yet.
-        {'\n'}Add invoice to view the list here!
-      </Text>
-    </View>
-  )}
-</ScrollView>
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <View style={styles.emptyStateee}>
+                  <Text style={styles.emptyTitleee}>No invoices added yet</Text>
+                  <Text style={styles.emptyDescriptionnn}>
+                    Looks like you haven't added any invoice yet.
+                    {'\n'}Add invoice to view the list here!
+                  </Text>
+                </View>
+              )}
+            </ScrollView>
           </View>
         </Animated.View>
       </ScrollView>
 
-        <Modal
-          isVisible={isExitModalVisible}
-          onBackdropPress={() => setIsExitModalVisible(false)}
-          backdropOpacity={0.5}
-          animationIn="fadeIn"
-          animationOut="fadeOut"
+      <Modal
+        isVisible={isExitModalVisible}
+        onBackdropPress={() => setIsExitModalVisible(false)}
+        backdropOpacity={0.5}
+        animationIn="fadeIn"
+        animationOut="fadeOut"
         useNativeDriver={true}  // Add this line
-          hideModalContentWhileAnimating={true}  // Add this line
-          animationInTiming={300}  // Add this line
-          animationOutTiming={300}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContainer}>
-              <Text style={styles.modalText}>
-                Are you sure you want to exit ScissorTrack?
-              </Text>
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.cancelButton]}
-                  onPress={() => setIsExitModalVisible(false)}>
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.deleteButton]}
-                  onPress={handleExitApp}>
-                  <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
-                </TouchableOpacity>
-              </View>
+        hideModalContentWhileAnimating={true}  // Add this line
+        animationInTiming={300}  // Add this line
+        animationOutTiming={300}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalText}>
+              Are you sure you want to exit ScissorTrack?
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setIsExitModalVisible(false)}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.deleteButton]}
+                onPress={handleExitApp}>
+                <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
+              </TouchableOpacity>
             </View>
           </View>
-        </Modal>
-      </View>
+        </View>
+      </Modal>
+    </View>
   );
 };
 
@@ -1750,7 +1755,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     width: responsiveWidth(50),
     marginLeft: responsiveWidth(2),
-  
+
   },
   dashboardSubtitle: {
     color: '#e0e0ff',
@@ -1765,7 +1770,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: responsiveWidth(4),
-    
+
   },
   avatarInitials: {
     color: '#fff',
@@ -1779,7 +1784,7 @@ const styles = StyleSheet.create({
     gap: responsiveWidth(1),
   },
   rangeButton: {
-    backgroundColor:'#8F85FF22',
+    backgroundColor: '#8F85FF22',
     borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 20,
@@ -1802,7 +1807,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
 
-    
+
   },
   dashboardCard: {
     width: responsiveWidth(40),
@@ -1847,7 +1852,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     marginBottom: responsiveHeight(2),
-  
+
   },
   performanceTitle: {
     fontSize: 18,

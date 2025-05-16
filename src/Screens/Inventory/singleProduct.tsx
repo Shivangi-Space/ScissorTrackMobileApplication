@@ -22,21 +22,22 @@ import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
 import { Dropdown } from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory } from '../../Store/Api';
+import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct } from '../../Store/Api';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface CustomerItem {
-    clientId?: string;
-    clientName?: string;
-    name?: string;
-    clientGender?: string;
-  }
+  clientId?: string;
+  clientName?: string;
+  name?: string;
+  clientGender?: string;
+}
 
-  interface EmployeeItem {
-    employeeId?: string;
-    employeeName?: string;
-    name?: string;
-    employeeGender?: string;
-  }
+interface EmployeeItem {
+  employeeId?: string;
+  employeeName?: string;
+  name?: string;
+  employeeGender?: string;
+}
 
 type SingleProductRouteParams = {
   product: any;
@@ -52,12 +53,20 @@ const SingleProduct = () => {
 
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false);
   const [isUpdateModalVisible, setUpdateModalVisible] = useState(false);
+  // const [updateFormData, setUpdateFormData] = useState({
+  //   name: product?.name || '-',
+  //   brand: product?.brand || '-',
+  //   price: product?.price?.toString() || '-',
+  //   stock: product?.productStock?.toString() || '',
+  //   category: product?.category || '',
+  // });
+
   const [updateFormData, setUpdateFormData] = useState({
-    name: product?.name || '-',
+    name: product?.productName || '-',
     brand: product?.brand || '-',
     price: product?.price?.toString() || '-',
-    stock: product?.productStock?.toString() || '',
-    category: product?.category || '',
+    stock: product?.stockLevel?.toString() || '',
+    category: product?.categoryId || '',
   });
 
   const [isLoading, setIsLoading] = useState(false);
@@ -65,17 +74,20 @@ const SingleProduct = () => {
   const [salonId, setSalonId] = useState('');
 
   const [selectedTab, setSelectedTab] = useState<string>('Customer');
-const [customerList, setCustomerList] = useState<CustomerItem[]>([]);
-const [employeeList, setEmployeeList] = useState<EmployeeItem[]>([]);
-const [isLoadingList, setIsLoadingList] = useState(true);
+  const [customerList, setCustomerList] = useState<CustomerItem[]>([]);
+  const [employeeList, setEmployeeList] = useState<EmployeeItem[]>([]);
+  const [isLoadingList, setIsLoadingList] = useState(true);
 
-const [productCategories, setProductCategories] = useState([]);
-const [selectedProductCategory, setSelectedProductCategory] = useState(null);
-const [showProductCategoryDropdown, setShowProductCategoryDropdown] = useState(false);
-const [isLoadingProductCategories, setIsLoadingProductCategories] = useState(false);
-const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
-const [productCategoryName, setProductCategoryName] = useState('');
-const [productCategoryNameError, setProductCategoryNameError] = useState('');
+  const [productCategories, setProductCategories] = useState([]);
+  const [selectedProductCategory, setSelectedProductCategory] = useState(null);
+  const [showProductCategoryDropdown, setShowProductCategoryDropdown] = useState(false);
+  const [isLoadingProductCategories, setIsLoadingProductCategories] = useState(false);
+  const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
+  const [productCategoryName, setProductCategoryName] = useState('');
+  const [productCategoryNameError, setProductCategoryNameError] = useState('');
+
+  const [productDetails, setProductDetails] = useState(null);
+  const [isLoadingProduct, setIsLoadingProduct] = useState(false);
 
   useEffect(() => {
     getCustomerIdFromLocalStorage();
@@ -91,6 +103,44 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
       }
     } catch (error) {
       console.error('Error retrieving from AsyncStorage:', error);
+    }
+  };
+
+  const handleDeleteProduct = async () => {
+    setIsLoading(true);
+    try {
+      await deleteProduct({
+        customerId,
+        salonId,
+        inventoryId: product?.inventoryId,
+        productId: product?.productId,
+        productStatus: 'inActive'
+      });
+
+      Toast.show({
+        text1: 'Product deleted successfully',
+        type: 'success',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+
+      // Call the onDelete callback if it exists
+      if (params.onDelete) {
+        params.onDelete();
+      }
+
+      setDeleteModalVisible(false);
+      navigation.goBack();
+    } catch (error) {
+      console.error('Error deleting product:', error);
+      Toast.show({
+        text1: 'Failed to delete product',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -116,31 +166,32 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
   //     setIsLoadingProductCategories(false);
   //   }
   // };
-  
+
   useEffect(() => {
     const fetchProductCategories = async () => {
       setIsLoadingProductCategories(true);
       try {
         const response = await getProductCategoryList(customerId, salonId);
-        console.log('Product:', product); // Add this log to see product data
-  
+        console.log('Product Details:', product); // Add this log to see product data
+
         if (response?.data) {
           const formattedCategories = response.data
             .filter(category => category.productCategoryStatus === 'active')
             .map(category => ({
               categoryId: category.productCategoryId,
-              categoryName: category.productCategoryName.charAt(0).toUpperCase() + 
+              categoryName: category.productCategoryName.charAt(0).toUpperCase() +
                 category.productCategoryName.slice(1).toLowerCase(),
               createdAt: category.createdAt || Date.now()
             }));
           setProductCategories(formattedCategories);
-          
-          // Find and set the current product's category name
+
+          // Find and set the current product's category
           const currentCategory = formattedCategories.find(
-            cat => cat.categoryId === product?.categoryId // Changed from productCategoryId to categoryId
+            cat => cat.categoryId === product?.categoryId
           );
-          console.log('Product Category ID:', product?.categoryId); // Add this log
-          console.log('Found Category:', currentCategory);
+          if (currentCategory) {
+            setSelectedProductCategory(currentCategory);
+          }
         }
       } catch (error) {
         console.error('Error fetching product categories:', error);
@@ -148,7 +199,7 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
         setIsLoadingProductCategories(false);
       }
     };
-  
+
     if (customerId && salonId) {
       fetchProductCategories();
     }
@@ -159,7 +210,57 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
   //     fetchProductCategories();
   //   }
   // }, [customerId, salonId]);
-  
+
+  useEffect(() => {
+    const fetchProductDetails = async () => {
+      if (!customerId || !salonId || !product?.productId) return;
+
+      setIsLoadingProduct(true);
+      try {
+        const response = await getSingleProduct(customerId, salonId, product.productId);
+        console.log('🔍 Single Product API Response:', {
+          fullResponse: response,
+          productData: response?.data,
+          details: {
+            productName: response?.data?.productName,
+            brand: response?.data?.brand,
+            price: response?.data?.price,
+            stock: response?.data?.stockDetails?.stockQuantity,
+            category: response?.data?.productCategoryId,
+            sku: response?.data?.sku,
+            status: response?.data?.productStatus,
+            createdAt: response?.data?.createdAt,
+          }
+        });
+
+        if (response?.data) {
+          setProductDetails(response.data);
+          setUpdateFormData({
+            name: response.data.productName || '-',
+            brand: response.data.brand?.brandName || '-',
+            price: response.data.price?.toString() || '-',
+            stock: response.data.stockDetails?.stockQuantity?.toString() || '',
+            category: response.data.productCategoryId || '',
+          });
+        }
+      } catch (error) {
+        console.error('❌ Error fetching product details:', error?.response?.data || error.message);
+        Toast.show({
+          text1: 'Failed to fetch product details',
+          type: 'error',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+      } finally {
+        setIsLoadingProduct(false);
+      }
+    };
+
+    if (customerId && salonId && product?.productId) {
+      fetchProductDetails();
+    }
+  }, [customerId, salonId, product?.productId]);
+
   const handleProductCategorySelect = (item) => {
     setSelectedProductCategory(item);
     setUpdateFormData(prev => ({
@@ -167,13 +268,13 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
       category: item.categoryId
     }));
   };
-  
+
   const handleAddCategory = async () => {
     if (!productCategoryName.trim()) {
       setProductCategoryNameError('This field is required');
       return;
     }
-  
+
     try {
       const response = await createProductCategory({
         customerId: customerId,
@@ -181,7 +282,7 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
         productCategoryName: productCategoryName.trim(),
         productCategoryStatus: "active"
       });
-  
+
       if (response?.data) {
         Toast.show({
           text1: 'Category added successfully',
@@ -205,17 +306,55 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
 
   const handleUpdateProduct = async () => {
     try {
-      // Add your update logic here
-      // You can use updateFormData to access the updated values
-      setUpdateModalVisible(false);
-      Toast.show({
-        text1: 'Product updated successfully',
-        type: 'success',
-        position: 'top',
-        visibilityTime: 3000,
+      const payload = {
+        customerId,
+        salonId,
+        inventoryId: product?.inventoryId,
+        productId: product?.productId,
+        productName: updateFormData.name,
+        brand: updateFormData.brand,
+        price: parseFloat(updateFormData.price),
+        stockLevel: parseInt(updateFormData.stock),
+        categoryId: selectedProductCategory?.categoryId || product?.categoryId,
+        productStatus: 'active'
+      };
+
+      console.log('🔄 Updating Product - Payload:', {
+        ...payload,
+        currentCategory: selectedProductCategory?.categoryName || product?.categoryName
       });
+
+      const response = await updateProduct(payload);
+
+      console.log('✅ Product Update Response:', {
+        success: true,
+        updatedData: response?.data,
+        details: {
+          name: response?.data?.productName,
+          brand: response?.data?.brand,
+          price: response?.data?.price,
+          stock: response?.data?.stockLevel,
+          category: response?.data?.categoryId
+        }
+      });
+
+      if (response?.data) {
+        Toast.show({
+          text1: 'Product updated successfully',
+          type: 'success',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+
+        if (params.onUpdate) {
+          params.onUpdate();
+        }
+
+        setUpdateModalVisible(false);
+        navigation.goBack();
+      }
     } catch (error) {
-      console.error('Error updating product:', error);
+      console.error('❌ Error updating product:', error?.response?.data || error.message);
       Toast.show({
         text1: 'Failed to update product',
         type: 'error',
@@ -236,7 +375,7 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
       console.error('Error fetching customer list:', error);
     }
   };
-  
+
   const getEmployeeList = async (customerId: string, salonId: string) => {
     try {
       setEmployeeList([]);
@@ -251,7 +390,7 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
       console.error('Error fetching employee list:', error);
     }
   };
-  
+
   // Add this useEffect
   useEffect(() => {
     if (customerId && salonId) {
@@ -262,14 +401,14 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
       }
     }
   }, [selectedTab, customerId, salonId]);
-  
+
 
   return (
     <View style={styles.container}>
       <LinearGradient
         colors={['#E194D3', '#273186']}
-        start={{x: 0.65, y: 0.95}}
-        end={{x: 0.41, y: 0.01}}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
         locations={[0, 1]}
         style={styles.headerGradient}
       >
@@ -286,14 +425,14 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
             />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-  <Text style={styles.headerTitle}>{product?.productName}</Text>
-  <Text style={styles.headerSubtitle}>
-    {productCategories.find(cat => cat.categoryId === product?.categoryId)?.categoryName || 'N/A'}
-  </Text>
-</View>
+            <Text style={styles.headerTitle}>{product?.productName}</Text>
+            <Text style={styles.headerSubtitle}>
+              {productCategories.find(cat => cat.categoryId === product?.categoryId)?.categoryName || 'N/A'}
+            </Text>
+          </View>
           <View style={styles.headerActions}>
-            <TouchableOpacity 
-              onPress={() => setUpdateModalVisible(true)} 
+            <TouchableOpacity
+              onPress={() => setUpdateModalVisible(true)}
               style={styles.headerButton}
             >
               <Image
@@ -305,8 +444,8 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
                 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity 
-              onPress={() => setDeleteModalVisible(true)} 
+            <TouchableOpacity
+              onPress={() => setDeleteModalVisible(true)}
               style={[styles.headerButton, { marginLeft: responsiveWidth(4) }]}
             >
               <Image
@@ -318,6 +457,39 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
                 }}
               />
             </TouchableOpacity>
+            <Modal
+              isVisible={isDeleteModalVisible}
+              useNativeDriver={true}
+              hideModalContentWhileAnimating={true}
+              onBackdropPress={() => setDeleteModalVisible(false)}
+              backdropOpacity={0.3}
+              style={{ margin: 20 }}
+            >
+              <View style={styles.deleteModalContainer}>
+                <Text style={styles.deleteModalText}>
+                  Are you sure you want to delete this product?
+                </Text>
+                <View style={styles.deleteModalButtons}>
+                  <TouchableOpacity
+                    style={[styles.deleteModalButton, styles.cancelButton]}
+                    onPress={() => setDeleteModalVisible(false)}
+                  >
+                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.deleteModalButton, styles.yesBtn]}
+                    onPress={handleDeleteProduct}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text style={styles.deleteButtonText}>Delete</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Modal>
           </View>
         </View>
       </LinearGradient>
@@ -327,13 +499,18 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Current Stock</Text>
-              <Text style={styles.cardValue}>{product?.stock || 0}</Text>
+              <Text style={styles.cardValue}>
+                {/* {product?.stock || 0} */}
+                {productDetails?.stockLevel || product?.stock || 0}
+              </Text>
             </View>
           </View>
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Price</Text>
-              <Text style={styles.cardValue}>₹ {product?.price || 0}</Text>
+              <Text style={styles.cardValue}>₹ {productDetails?.price || product?.price || 0}
+                {/* {product?.price || 0} */}
+              </Text>
             </View>
           </View>
         </View>
@@ -341,249 +518,341 @@ const [productCategoryNameError, setProductCategoryNameError] = useState('');
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Brand</Text>
-              <Text style={styles.cardValue}>{product?.brand || 'N/A'}</Text>
+              <Text style={styles.cardValue}>
+                {/* {product?.brand || 'N/A'} */}
+                {productDetails?.brand || product?.brand || '-'}
+              </Text>
             </View>
           </View>
         </View>
       </View>
 
       <View style={styles.tabContainer}>
-  <TouchableOpacity
-    style={[styles.tab, selectedTab === 'Customer' && styles.activeTab]}
-    onPress={() => setSelectedTab('Customer')}>
-    <Text style={[styles.tabText, selectedTab === 'Customer' && styles.activeTabText]}>
-      Customer
-    </Text>
-  </TouchableOpacity>
-  <TouchableOpacity
-    style={[styles.tab, selectedTab === 'Employees' && styles.activeTab]}
-    onPress={() => setSelectedTab('Employees')}>
-    <Text style={[styles.tabText, selectedTab === 'Employees' && styles.activeTabText]}>
-      Employees
-    </Text>
-  </TouchableOpacity>
-</View>
-
-<FlatList
-  data={selectedTab === 'Customer' ? (customerList || []) : (employeeList || [])}
-  keyExtractor={(item, index) => {
-    if (!item) return `empty-${index}`;
-    if (selectedTab === 'Customer' && (item as CustomerItem).clientId) {
-      return `${(item as CustomerItem).clientId}-${index}`;
-    }
-    if (selectedTab === 'Employees' && (item as EmployeeItem).employeeId) {
-      return `${(item as EmployeeItem).employeeId}-${index}`;
-    }
-    return `${index}`;
-  }}
-  renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
-    if (!item) return null;
-
-    const getAvatarSource = () => {
-      const gender = selectedTab === 'Customer' ? (item as CustomerItem)?.clientGender : (item as EmployeeItem)?.employeeGender;
-      if (gender?.toLowerCase() === 'male') {
-        return require('../../assets/Icons/maleAvatar.png');
-      } else if (gender?.toLowerCase() === 'female') {
-        return require('../../assets/Icons/femaleAvatar.png');
-      }
-      return require('../../assets/Icons/userAvatar.png');
-    };
-
-    return (
-      <TouchableOpacity style={styles.listItem}>
-        <View style={styles.avatarContainer}>
-          <Image
-            source={getAvatarSource()}
-            style={styles.avatar}
-          />
-        </View>
-        <View style={styles.listItemContent}>
-          <Text style={styles.listItemName}>
-            {selectedTab === 'Customer'
-              ? (((item as CustomerItem)?.clientName || (item as CustomerItem)?.name || 'Unknown Customer').charAt(0).toUpperCase() + 
-                 ((item as CustomerItem)?.clientName || (item as CustomerItem)?.name || 'Unknown Customer').slice(1))
-              : (((item as EmployeeItem)?.employeeName || (item as EmployeeItem)?.name || 'Unknown Employee').charAt(0).toUpperCase() + 
-                 ((item as EmployeeItem)?.employeeName || (item as EmployeeItem)?.name || 'Unknown Employee').slice(1))}
+        <TouchableOpacity
+          style={[styles.tab, selectedTab === 'Customer' && styles.activeTab]}
+          onPress={() => setSelectedTab('Customer')}>
+          <Text style={[styles.tabText, selectedTab === 'Customer' && styles.activeTabText]}>
+            Customer
           </Text>
-          <Text style={styles.listItemSubtext}>
-            {selectedTab === 'Customer' ? 'Last visit: Today' : 'Active'}
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, selectedTab === 'Employees' && styles.activeTab]}
+          onPress={() => setSelectedTab('Employees')}>
+          <Text style={[styles.tabText, selectedTab === 'Employees' && styles.activeTabText]}>
+            Employees
           </Text>
-        </View>
-      </TouchableOpacity>
-    );
-  }}
-  ListEmptyComponent={() => (
-    <View style={styles.emptyContainer}>
-      {isLoadingList ? (
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#7D3C98" />
-          <Text style={styles.loadingText}>
-            Loading {selectedTab === 'Customer' ? 'customers' : 'employees'}...
-          </Text>
-        </View>
-      ) : (
-        <Text style={styles.emptyText}>
-          No {selectedTab === 'Customer' ? 'customers' : 'employees'} found
-        </Text>
-      )}
-    </View>
-  )}
-  style={styles.list}
-/>
+        </TouchableOpacity>
+      </View>
+
+      <FlatList
+        data={selectedTab === 'Customer' ? (customerList || []) : (employeeList || [])}
+        keyExtractor={(item, index) => {
+          if (!item) return `empty-${index}`;
+          if (selectedTab === 'Customer' && (item as CustomerItem).clientId) {
+            return `${(item as CustomerItem).clientId}-${index}`;
+          }
+          if (selectedTab === 'Employees' && (item as EmployeeItem).employeeId) {
+            return `${(item as EmployeeItem).employeeId}-${index}`;
+          }
+          return `${index}`;
+        }}
+        renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
+          if (!item) return null;
+
+          const getAvatarSource = () => {
+            const gender = selectedTab === 'Customer' ? (item as CustomerItem)?.clientGender : (item as EmployeeItem)?.employeeGender;
+            if (gender?.toLowerCase() === 'male') {
+              return require('../../assets/Icons/maleAvatar.png');
+            } else if (gender?.toLowerCase() === 'female') {
+              return require('../../assets/Icons/femaleAvatar.png');
+            }
+            return require('../../assets/Icons/userAvatar.png');
+          };
+
+          return (
+            <TouchableOpacity style={styles.listItem}>
+              <View style={styles.avatarContainer}>
+                <Image
+                  source={getAvatarSource()}
+                  style={styles.avatar}
+                />
+              </View>
+              <View style={styles.listItemContent}>
+                <Text style={styles.listItemName}>
+                  {selectedTab === 'Customer'
+                    ? (((item as CustomerItem)?.clientName || (item as CustomerItem)?.name || 'Unknown Customer').charAt(0).toUpperCase() +
+                      ((item as CustomerItem)?.clientName || (item as CustomerItem)?.name || 'Unknown Customer').slice(1))
+                    : (((item as EmployeeItem)?.employeeName || (item as EmployeeItem)?.name || 'Unknown Employee').charAt(0).toUpperCase() +
+                      ((item as EmployeeItem)?.employeeName || (item as EmployeeItem)?.name || 'Unknown Employee').slice(1))}
+                </Text>
+                <Text style={styles.listItemSubtext}>
+                  {selectedTab === 'Customer' ? 'Last visit: Today' : 'Active'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            {isLoadingList ? (
+              <View style={styles.loaderContainer}>
+                <ActivityIndicator size="large" color="#7D3C98" />
+                <Text style={styles.loadingText}>
+                  Loading {selectedTab === 'Customer' ? 'customers' : 'employees'}...
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.emptyText}>
+                No {selectedTab === 'Customer' ? 'customers' : 'employees'} found
+              </Text>
+            )}
+          </View>
+        )}
+        style={styles.list}
+      />
 
       {/* Delete Modal */}
-      <Modal
-        isVisible={isDeleteModalVisible}
-        useNativeDriver={true}
-        hideModalContentWhileAnimating={true}
-        onBackdropPress={() => setDeleteModalVisible(false)}
-      >
-        <View style={styles.deleteModalContainer}>
-          <Text style={styles.deleteModalText}>
-            Are you sure you want to delete this product?
-          </Text>
-          <View style={styles.deleteModalButtons}>
-            <TouchableOpacity
-              style={[styles.deleteModalButton, styles.cancelButton]}
-              onPress={() => setDeleteModalVisible(false)}
-            >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.deleteModalButton, styles.yesBtn]}
-              onPress={() => {
-                // Handle delete
-                setDeleteModalVisible(false);
-              }}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <ActivityIndicator size="small" color="white" />
-              ) : (
-                <Text style={styles.deleteButtonText}>Yes</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
 
       {/* Update Modal */}
       {/* Add your update modal here similar to SingleService.tsx */}
 
       <Modal
-  isVisible={isUpdateModalVisible}
-  animationIn="slideInUp"
-  animationOut="slideOutDown"
-  onBackdropPress={() => setUpdateModalVisible(false)}
-  useNativeDriver={true}
-  hideModalContentWhileAnimating={true}
-  style={{ margin: 0, justifyContent: 'flex-end' }}
->
-  <View style={styles.container2}>
-    <LinearGradient
-      colors={['#E194D3', '#273186']}
-      start={{x: 0.65, y: 0.95}}
-      end={{x: 0.41, y: 0.01}}
-      locations={[0, 1]}
-      style={styles.modalHeader}
-    >
-      <Text style={styles.modalHeaderText}>Update Product</Text>
-    </LinearGradient>
-
-    <View style={styles.AddServiceBox}>
-      <TextInput
-        style={{
-          backgroundColor: '#f5f5f5',
-          borderRadius: responsiveWidth(3),
-          paddingHorizontal: responsiveWidth(4),
-          height: responsiveHeight(6),
-          marginBottom: responsiveHeight(2),
-          fontSize: responsiveFontSize(1.8),
-          borderWidth: 0,
-          color: '#000',
-          marginTop: responsiveHeight(2),
-        }}
-        placeholder="Product name"
-        value={updateFormData.name}
-        onChangeText={(text) => setUpdateFormData({...updateFormData, name: text})}
-      />
-
-      <TextInput
-        style={{
-          backgroundColor: '#f5f5f5',
-          borderRadius: responsiveWidth(3),
-          paddingHorizontal: responsiveWidth(4),
-          height: responsiveHeight(6),
-          marginBottom: responsiveHeight(2),
-          fontSize: responsiveFontSize(1.8),
-          borderWidth: 0,
-          color: '#000',
-        }}
-        placeholder="Brand"
-        value={updateFormData.brand}
-        onChangeText={(text) => setUpdateFormData({...updateFormData, brand: text})}
-      />
-
-      <TextInput
-        style={{
-          backgroundColor: '#f5f5f5',
-          borderRadius: responsiveWidth(3),
-          paddingHorizontal: responsiveWidth(4),
-          height: responsiveHeight(6),
-          marginBottom: responsiveHeight(2),
-          fontSize: responsiveFontSize(1.8),
-          borderWidth: 0,
-          color: '#000',
-        }}
-        placeholder="Price"
-        keyboardType="numeric"
-        value={updateFormData.price}
-        onChangeText={(text) => setUpdateFormData({...updateFormData, price: text})}
-      />
-
-      <TextInput
-        style={{
-          backgroundColor: '#f5f5f5',
-          borderRadius: responsiveWidth(3),
-          paddingHorizontal: responsiveWidth(4),
-          height: responsiveHeight(6),
-          marginBottom: responsiveHeight(2),
-          fontSize: responsiveFontSize(1.8),
-          borderWidth: 0,
-          color: '#000',
-        }}
-        placeholder="Stock"
-        keyboardType="numeric"
-        value={updateFormData.stock}
-        onChangeText={(text) => setUpdateFormData({...updateFormData, stock: text})}
-      />
-      
-
-      <View style={styles.btnFlex}>
-        <TouchableOpacity
-          style={styles.CancalBtn}
-          onPress={() => setUpdateModalVisible(false)}
-        >
-          <Text style={styles.CancalText}>Cancel</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.UpdateBtn}
-          onPress={handleUpdateProduct}
-        >
+        isVisible={isUpdateModalVisible}
+        animationIn="slideInUp"
+        animationOut="slideOutDown"
+        onBackdropPress={() => setUpdateModalVisible(false)}
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        style={{ margin: 0, justifyContent: 'flex-end' }}
+      >
+        <View style={styles.container2}>
           <LinearGradient
             colors={['#E194D3', '#273186']}
-            start={{x: 0.65, y: 0.95}}
-            end={{x: 0.41, y: 0.01}}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
             locations={[0, 1]}
-            style={styles.updateBtnGradient}
+            style={styles.modalHeader}
           >
-            <Text style={styles.UpdateText}>Update</Text>
+            <Text style={styles.modalHeaderText}>Update Product</Text>
           </LinearGradient>
-        </TouchableOpacity>
-      </View>
-    </View>
-  </View>
-</Modal>
+
+          <View style={styles.AddServiceBox}>
+            {/* <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+                marginTop: responsiveHeight(2),
+              }}
+              placeholder="Product name"
+              // value={updateFormData.name}
+              value={product?.productName || updateFormData.name}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, name: text })}
+            />
+
+            <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+              }}
+              placeholder="Brand"
+              value={product?.brand || updateFormData.brand}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, brand: text })}
+            />
+
+            <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+              }}
+              placeholder="Price"
+              keyboardType="numeric"
+              value={product?.price?.toString() || updateFormData.price}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, price: text })}
+            />
+
+            <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+              }}
+              placeholder="Stock"
+              keyboardType="numeric"
+              vvalue={product?.stockLevel?.toString() || updateFormData.stock}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, stock: text })}
+            /> */}
+
+<TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+                marginTop: responsiveHeight(2),
+              }}
+              placeholder="Product name"
+              value={updateFormData.name}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, name: text })}
+            />
+
+            <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+              }}
+              placeholder="Brand"
+              value={updateFormData.brand}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, brand: text })}
+            />
+
+            <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+              }}
+              placeholder="Price"
+              keyboardType="numeric"
+              value={updateFormData.price}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, price: text })}
+            />
+
+            <TextInput
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                fontSize: responsiveFontSize(1.8),
+                borderWidth: 0,
+                color: '#000',
+              }}
+              placeholder="Stock"
+              keyboardType="numeric"
+              value={updateFormData.stock}
+              onChangeText={(text) => setUpdateFormData({ ...updateFormData, stock: text })}
+            />
+
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(2),
+                justifyContent: 'center',
+                flexDirection: 'row',  // Add this
+                alignItems: 'center',  // Add this
+              }}
+              onPress={() => setShowProductCategoryDropdown(!showProductCategoryDropdown)}
+            >
+              <Text style={{ color: '#000', fontSize: responsiveFontSize(1.8), flex: 1 }}>
+                {selectedProductCategory?.categoryName || product?.categoryName || 'Select Category'}
+              </Text>
+              <Icon 
+                name={showProductCategoryDropdown ? 'keyboard-arrow-up' : 'keyboard-arrow-down'} 
+                size={24} 
+                color="#6643b5" 
+              />
+            </TouchableOpacity>
+
+            {showProductCategoryDropdown && (
+              <View style={{
+                backgroundColor: '#fff',
+                borderRadius: responsiveWidth(3),
+                marginBottom: responsiveHeight(2),
+                maxHeight: responsiveHeight(20),
+                borderWidth: 1,
+                borderColor: '#f0f0f0',
+              }}>
+                <ScrollView>
+                  {productCategories.map((category) => (
+                    <TouchableOpacity
+                      key={category.categoryId}
+                      style={{
+                        padding: responsiveWidth(4),
+                        borderBottomWidth: 1,
+                        borderBottomColor: '#f0f0f0',
+                      }}
+                      onPress={() => {
+                        handleProductCategorySelect(category);
+                        setShowProductCategoryDropdown(false);
+                      }}
+                    >
+                      <Text style={{ color: '#000', fontSize: responsiveFontSize(1.8) }}>
+                        {category.categoryName}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+
+
+            <View style={styles.btnFlex}>
+              <TouchableOpacity
+                style={styles.CancalBtn}
+                onPress={() => setUpdateModalVisible(false)}
+              >
+                <Text style={styles.CancalText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.UpdateBtn}
+                onPress={handleUpdateProduct}
+              >
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
+                  locations={[0, 1]}
+                  style={styles.updateBtnGradient}
+                >
+                  <Text style={styles.UpdateText}>Update</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -666,37 +935,45 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: responsiveWidth(4),
     padding: responsiveWidth(6),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   deleteModalText: {
     fontSize: responsiveFontSize(2),
+    color: '#2D2D2D',
     textAlign: 'center',
     marginBottom: responsiveHeight(3),
+    fontWeight: '600',
   },
   deleteModalButtons: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    width: '100%',
+    marginTop: responsiveHeight(2),
   },
   deleteModalButton: {
     flex: 1,
-    paddingVertical: responsiveHeight(1.5),
+    height: responsiveHeight(5.5),
     borderRadius: responsiveWidth(2),
-    marginHorizontal: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1.5),
   },
   cancelButton: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F2F2F2',
   },
   yesBtn: {
-    backgroundColor: '#ff4444',
+    backgroundColor: '#E194D3',
   },
   cancelButtonText: {
-    color: '#666',
-    textAlign: 'center',
+    color: '#888282',
     fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
   },
   deleteButtonText: {
     color: '#fff',
-    textAlign: 'center',
     fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
   },
   avatarContainer: {
     width: responsiveWidth(12),
@@ -716,7 +993,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: responsiveHeight(2),
-   
+
   },
   listItem: {
     flexDirection: 'row',
@@ -782,7 +1059,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: responsiveWidth(4),
     borderTopRightRadius: responsiveWidth(4),
     overflow: 'hidden',
-    maxHeight: responsiveHeight(60),
+    maxHeight: responsiveHeight(85),
     width: '100%',
   },
   modalHeader: {
@@ -855,6 +1132,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     padding: responsiveWidth(3),
     paddingBottom: 0,
+  },
+  deleteBtn: {
+    backgroundColor: '#FF4444',
   },
 });
 

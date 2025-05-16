@@ -11,7 +11,12 @@ buildscript {
      
     repositories {
         google()
-        mavenCentral()
+        mavenCentral()  // Replace jcenter() with mavenCentral()
+        maven { url "https://jcenter.bintray.com" }
+        maven { url "https://kotlin.bintray.com/kotlinx" }
+        maven { url "https://maven.aliyun.com/repository/public" }  // Alternative mirror
+        maven { url "https://plugins.gradle.org/m2/" }
+        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
     }
     dependencies {
         classpath("com.android.tools.build:gradle")
@@ -23,3 +28,15 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://jitpack.io" }
+        maven { url "https://maven.google.com" }
+        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
+        maven { url "https://www.jitpack.io" }
+        maven { url "https://plugins.gradle.org/m2/" }
+    }
+}

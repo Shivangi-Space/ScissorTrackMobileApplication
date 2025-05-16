@@ -62,7 +62,7 @@ import {
   GET_TOTAL_EARNING,
   GET_TOTAL_EXPENSE,
   GET_PRODUCT_CATEGORY_LIST,
-  CREATE_PRODUCT_CATEGORY
+  CREATE_PRODUCT_CATEGORY,
 } from '@env';
 import {OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE} from '@env';
 
@@ -515,6 +515,75 @@ export async function createProduct(productData: any) {
   }
 }
 
+export async function getSingleProduct(customerId: string, salonId: string, productId: string) {
+  try {
+    const SINGLE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/singleInventory';
+    const response = await axios.get(
+      `${SINGLE_PRODUCT_URL}?customerId=${customerId}&salonId=${salonId}&productId=${productId}`,
+      { headers: apiHeaders }
+    );
+    
+    console.log('Single product fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching single product:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function deleteProduct(data: {
+  customerId: string;
+  salonId: string;
+  inventoryId: string;
+  productId: string;
+  productStatus: string;
+}) {
+  try {
+    const DELETE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/deleteInventory';
+    
+    console.log('📤 Deleting product with data:', data);
+
+    const response = await axios.post(DELETE_PRODUCT_URL, data, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Product deleted successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error deleting product:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function updateProduct(data: {
+  customerId: string;
+  salonId: string;
+  inventoryId: string;
+  productId: string;
+  productName: string;
+  brand: string;
+  price: number;
+  stockLevel: number;
+  categoryId: string;
+  sku: string;
+}) {
+  try {
+    const UPDATE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/updateInventory';
+    
+    console.log('📤 Updating product with data:', data);
+
+    const response = await axios.post(UPDATE_PRODUCT_URL, data, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Product updated successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error updating product:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
 
 
 export async function createEmployee(employeeData: any) {
@@ -651,20 +720,6 @@ export async function createBrand(vendorData: any) {
     const CREATE_BRAND_URL = 'https://scissor-track-apim-dev.azure-api.net/brand/createBrand';
     const response = await axios.post(CREATE_BRAND_URL, vendorData, {
       headers: apiHeaders
-    });
-    return response;
-  } catch (error: any) {
-    console.log('error', error);
-  }
-}
-
-export async function updateProduct(productData: any) {
-  try {
-    const response = await axios.post(UPDATE_PRODUCT, productData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
     });
     return response;
   } catch (error: any) {
@@ -950,21 +1005,6 @@ export async function getSingleEmployee(
   } catch (error: any) {
     console.log('error', error);
     return error;
-  }
-}
-
-export async function deleteProduct(productDeletes: any) {
-  try {
-    const response = await axios.post(DELETE_PRODUCT, productDeletes, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    return response;
-  } catch (error: any) {
-    console.log('error', error);
   }
 }
 
