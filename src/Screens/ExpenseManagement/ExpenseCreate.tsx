@@ -1,3 +1,5 @@
+//ExpenseCreate.tsx
+
 import { color } from '@rneui/base';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -8,6 +10,7 @@ import {
   View,
   GestureResponderEvent,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { ScrollView, TextInput } from 'react-native-gesture-handler';
 import {
@@ -78,20 +81,10 @@ type SalonData = {
 const ExpenseFormSchema = yup.object().shape({
   expenseCategoryName: yup
     .string()
-    .matches(
-      /^[A-Za-z]+(?:\s*[A-Za-z]*)*$/,
-      'Only alphabet characters are allowed with spaces between names',
-    )
-    .required('This field is required')
-    .max(25, 'Expense category name must be 25 characters'),
+    .nullable(),
 
   expenseName: yup
     .string()
-    .matches(
-      /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-      'Only alphabet characters are allowed with spaces between names',
-    )
-
     .max(50, 'Expense name must be of 50 characters')
     .required('This field is required'),
 
@@ -99,7 +92,7 @@ const ExpenseFormSchema = yup.object().shape({
   expenseAmount: yup
     .string()
     .max(20, 'Must be at most 20 numbers')
-    .matches(/^[0-9]+$/, 'Expense amount should be a number')
+    .matches(/^[0-9]+$/, 'No decimal values allowed')
     .required('This field is required'),
 
   expenseCreatedDate: yup
@@ -189,6 +182,16 @@ const ExpenseCreate = () => {
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
   // Add this with other state declarations
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+
+  const clearStartDate = () => {
+    setStartDate(new Date());
+    setDatesSelected(false);
+  };
+  
+  const clearEndDate = () => {
+    setEndDate(new Date());
+    setDatesSelected(false);
+  };
 
   let customerIdw: any;
   let salonIds: any;
@@ -409,7 +412,7 @@ const ExpenseCreate = () => {
       if (value.length > 50) {
         setValidationErrors(prev => ({
           ...prev,
-          expenseName: 'Expense name must be 50 characters or less',
+          expenseName: 'Maximum 50 characters allowed',
         }));
         return;
       }
@@ -485,7 +488,9 @@ const ExpenseCreate = () => {
                 (category.expenseCategoryName || category.categoryName)
                   .charAt(0).toUpperCase() +
                 (category.expenseCategoryName || category.categoryName).slice(1),
-            }));
+                createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
+            }))
+            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
             console.log('Formatted categories:', formattedCategories); // Debug log
             setCategories(formattedCategories);
           }
@@ -903,6 +908,163 @@ const ExpenseCreate = () => {
     });
   };
 
+  // const handleSubmit = async () => {
+  //   try {
+  //     setIsAdding(true);
+          
+  //     setValidationErrors({}); // Reset errors before validation
+
+  //     if (!selectedCategory) {
+  //       setCategoryError('This field is required');
+  //       return;
+  //   }
+    
+  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //     const storedSalonId = org?.salonId;
+
+  //     console.log('Customer ID:', storedCustomerId);
+  //     console.log('Salon ID:', storedSalonId);
+
+  //     if (!storedCustomerId || !storedSalonId) {
+  //       //   type: 'error',
+  //       //   text1: 'Missing required data',
+  //       //   text2: 'Please ensure you are logged in with a valid salon',
+  //       //   position: 'top',
+  //       // });
+  //       return;
+  //     }
+  //     const createdExpenseData = {
+  //       ...expenseData,
+  //       customerId: storedCustomerId,
+  //       salonId: storedSalonId,
+  //       expenseReceipt: receiptBase64 || '',
+  //       expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
+  //       expenseCategoryId: selectedCategory?.categoryId || '',
+  //       expenseCategoryName: selectedCategory?.categoryName || 'Miscellaneous',
+  //       categoryId: selectedCategory?.categoryId || '', // Include both formats
+  //       categoryName: selectedCategory?.categoryName || '', // Include both formats
+  //       expenseStatus: 'active', // Set the status to 'active'
+  //       paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
+  //       // Only include paymentMode if status is 'paid'
+  //       paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
+  //     };
+
+  //     console.log('Expense Data Before Validation:', createdExpenseData);
+
+  //     if (!createdExpenseData.customerId || !createdExpenseData.salonId) {
+  //       throw new Error('Customer ID or Salon ID is missing.');
+  //     }
+
+  //     // Validate form data
+  //     // await ExpenseFormSchema.validate(expenseData, { abortEarly: false });
+  //     await ExpenseFormSchema.validate(createdExpenseData, { abortEarly: false });
+
+  //     // Create Expense
+  //     const response = await CreateExpenses(createdExpenseData);
+  //     console.log('Create Expense API Response:', response); // Log the response
+
+  //     toggleModal();
+  //     setExpenseData({
+  //       customerId: createdExpenseData.customerId,
+  //       salonId: createdExpenseData.salonId,
+  //       expenseName: '',
+  //       expenseCategoryName: '',
+  //       expenseAmount: '',
+  //       expenseReceipt: '',
+  //       expenseDescription: '',
+  //       expenseCreatedDate: formatDate(new Date().toISOString().split('T')[0]),
+  //       paymentStatus: '',
+  //       paymentMode: '',
+  //       expensePaidBy: 'Self',
+  //     });
+
+  //     if (response?.data) {
+  //       const newExpense = {
+  //         ...response.data,
+  //         expenseStatus: 'active',
+  //         expenseCreatedDate: expenseData.expenseCreatedDate,
+  //         expenseName: createdExpenseData.expenseName,
+  //         expenseAmount: createdExpenseData.expenseAmount,
+  //         expenseCategoryName: createdExpenseData.expenseCategoryName,
+  //       };
+
+  //       // Update lists optimistically
+  //       setExpenseList(prevList => {
+  //         const updatedList = [newExpense, ...prevList];
+  //         // Sort the list to maintain consistency
+  //         return updatedList.sort((a, b) => {
+  //           const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
+  //           const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
+
+  //           const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
+  //           const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
+  //           return dateB.getTime() - dateA.getTime();
+  //         });
+  //       });
+  //       setAllList(prevList => [newExpense, ...prevList]);
+
+  //       toggleModal();
+
+  //       Toast.show({
+  //         text1: 'Expense created successfully',
+  //         text1Style: { fontSize: 16 },
+  //         type: 'success',
+  //         position: 'top',
+  //         visibilityTime: 5000,
+  //       });
+
+  //       // Refresh the list after a short delay to ensure server sync
+  //       getList(storedCustomerId, storedSalonId, '', '').catch(error =>
+  //         console.log('Background refresh error:', error)
+  //       );
+  //     }
+
+  //     // Add the new expense to the expense list immediately
+  //     setExpenseList(prevList => [...prevList, createdExpenseData]);
+
+  //     if (!createdExpenseData.customerId || !createdExpenseData.salonId) {
+  //       throw new Error('Customer ID or Salon ID is missing.');
+  //     }
+
+
+  //     // Fetch the updated expense list
+  //     setLoading(true);
+  //     await getList(
+  //       createdExpenseData.customerId,
+  //       createdExpenseData.salonId,
+  //       createdExpenseData.expenseReceipt,
+  //       createdExpenseData.expensePaidBy,
+  //     );
+  //   } catch (error) {
+  //     if (error instanceof yup.ValidationError) {
+  //       const errors: any = {};
+  //       error.inner.forEach((e: any) => {
+  //         console.log(
+  //           `Validation error in field: ${e.path}, Message: ${e.message}`,
+  //         );
+  //         errors[e.path] = e.message;
+  //       });
+  //       setValidationErrors(errors);
+
+  //       //Snackbar removed
+
+  //       // Toast.show({
+  //       //   text1: 'Form Validation Error',
+  //       //   text2: 'Please correct the fields',
+  //       //   text1Style: {fontSize: 18, color: 'red'},
+  //       //   text2Style: {fontSize: 11, color: 'red'},
+  //       //   type: 'error',
+  //       //   position: 'top',
+  //       //   visibilityTime: 5000,
+  //       // });
+  //     } else {
+  //       console.error('Error:', error);
+  //     }
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleSubmit = async () => {
     try {
       setIsAdding(true);
@@ -1041,23 +1203,12 @@ const ExpenseCreate = () => {
         const errors: any = {};
         error.inner.forEach((e: any) => {
           console.log(
-            `Validation error in field: ${e.path}, Message: ${e.message}`,
-          );
+                      `Validation error in field: ${e.path}, Message: ${e.message}`,
+                    );
           errors[e.path] = e.message;
         });
         setValidationErrors(errors);
 
-        //Snackbar removed
-
-        // Toast.show({
-        //   text1: 'Form Validation Error',
-        //   text2: 'Please correct the fields',
-        //   text1Style: {fontSize: 18, color: 'red'},
-        //   text2Style: {fontSize: 11, color: 'red'},
-        //   type: 'error',
-        //   position: 'top',
-        //   visibilityTime: 5000,
-        // });
       } else {
         console.error('Error:', error);
       }
@@ -1195,8 +1346,8 @@ const ExpenseCreate = () => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+        <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
+            <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Expense</Text>
@@ -1223,6 +1374,19 @@ const ExpenseCreate = () => {
           value={searchText}
           onChangeText={handleSearch}
         />
+        {searchText.length > 0 && (
+          <TouchableOpacity
+            onPress={() => {
+              setSearchText('');
+              setExpenseList(allList);
+            }}
+            style={{
+              padding: 5,
+              marginLeft: 'auto'
+            }}>
+            <MaterialIcons name="close" size={20} color="#7A92A5" />
+          </TouchableOpacity>
+        )}
       </View>
 
       <View>
@@ -1235,24 +1399,58 @@ const ExpenseCreate = () => {
               onPress={() => setShowStartPicker(true)}
             >
               <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-                {datesSelected ? moment(startDate).format('DD/MM/YYYY') : 'Start Date'}
+                {datesSelected ? moment(startDate).format('DD/MM/YYYY') : 'Start date'}
               </Text>
-              <Image
+              {/* <Image
                 source={require('../../assets/Icons/inputfieldCalendar.png')}
                 style={styles.calendarIcon}
-              />
+              /> */}
+               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {startDate && datesSelected && (
+        <TouchableOpacity
+          onPress={(e) => {
+            e.stopPropagation();
+            clearStartDate();
+          }}
+          style={{ padding: 5, marginRight: 5 }}
+        >
+          <MaterialIcons name="close" size={18} color="#666" />
+        </TouchableOpacity>
+      )}
+       <Image
+                source={require('../../assets/Icons/inputfieldCalendar.png')}
+                style={styles.calendarIcon}
+              /> 
+    </View>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.dateInput}
               onPress={() => setShowEndPicker(true)}
             >
               <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-                {datesSelected ? moment(endDate).format('DD/MM/YYYY') : 'End Date'}
+                {datesSelected ? moment(endDate).format('DD/MM/YYYY') : 'End date'}
               </Text>
-              <Image
+              {/* <Image
                 source={require('../../assets/Icons/inputfieldCalendar.png')}
                 style={styles.calendarIcon}
-              />
+              /> */}
+               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {endDate && datesSelected && (
+        <TouchableOpacity
+          onPress={(e) => {
+            e.stopPropagation();
+            clearEndDate();
+          }}
+          style={{ padding: 5, marginRight: 5 }}
+        >
+          <MaterialIcons name="close" size={18} color="#666" />
+        </TouchableOpacity>
+      )}
+      <Image
+                source={require('../../assets/Icons/inputfieldCalendar.png')}
+                style={styles.calendarIcon}
+              /> 
+    </View>
             </TouchableOpacity>
           </View>
 
@@ -1350,7 +1548,10 @@ const ExpenseCreate = () => {
                 </View>
               ) : filteredExpenseList.length === 0 ? (
                 <View style={styles.centerContainer}>
-                  <Text style={{ color: '#000', fontSize: 15, fontWeight: '500' }}>
+                  <Text style={{ color: '#000', fontSize: 15, fontWeight: '500', textAlign: 'center', alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: responsiveHeight(50)
+                   }}>
                     No such expense found
                   </Text>
                 </View>
@@ -1398,10 +1599,21 @@ const ExpenseCreate = () => {
 
           {isExpenseVisible ? null : (
             <Modal isVisible={addModalVisible}
+            animationIn="slideInUp"
+        animationOut="slideOutDown"
               useNativeDriver={true}
               hideModalContentWhileAnimating={true}
               animationInTiming={300}
-              animationOutTiming={300}>
+              animationOutTiming={300}
+              style={{
+                margin: 0,
+                marginHorizontal: responsiveWidth(4),
+                justifyContent: 'flex-end',
+                height: responsiveHeight(80)
+              }}>
+              <KeyboardAvoidingView behavior="padding"
+            keyboardVerticalOffset={0}
+            style={{ maxHeight: '99%' }}>
               <View style={{ borderRadius: 24, overflow: 'hidden', marginHorizontal: 10 }}>
                 {/* Gradient Header */}
                 <LinearGradient
@@ -1417,10 +1629,28 @@ const ExpenseCreate = () => {
                 >
                   <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Add Expense</Text>
                 </LinearGradient>
-                <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled">
+                
+                <View style={{
+                backgroundColor: '#fff',
+                borderBottomLeftRadius: responsiveWidth(5),
+                borderBottomRightRadius: responsiveWidth(5),
+                paddingTop: responsiveHeight(2),
+                paddingBottom: 0,
+                shadowColor: '#000',
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+                elevation: 5,
+                height: responsiveHeight(80),
+              }}>
+                <ScrollView
+                  contentContainerStyle={{
+                    paddingHorizontal: responsiveWidth(5), // Restore modal padding
+                    paddingBottom: responsiveHeight(10),
+                    flexGrow: 1,
+                  }}
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                >
                     {/* Add Category */}
                     <View>
                       {/* Expense Category Dropdown */}
@@ -1433,7 +1663,7 @@ const ExpenseCreate = () => {
                                 borderRadius: 12,
                                 paddingHorizontal: 16,
                                 height: 48,
-                                marginBottom: validationErrors.expenseCategoryName ? 8 : 16,
+                                marginBottom: responsiveHeight(1),
                                 fontSize: 16,
                                 borderWidth: 0,
                                 color: '#222',
@@ -1447,15 +1677,20 @@ const ExpenseCreate = () => {
                               { color: '#888' }
                             ]}
                             selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
-                            data={categories}
+                            // data={categories}
+                            data={categories.length > 0 
+                              ? categories
+                              : [{ categoryId: 'no-categories', categoryName: 'No categories found' }]
+                            }
                             maxHeight={300}
                             labelField="categoryName"
                             valueField="categoryId"
-                            placeholder={
-                              isLoadingCategories
-                                ? 'Loading categories...'
-                                : 'Select category'
-                            }
+                            // placeholder={
+                            //   isLoadingCategories
+                            //     ? 'Loading categories...'
+                            //     : 'Select category'
+                            // }
+                            placeholder="Select category *"
                             search
                             searchPlaceholder='Search category'
                             value={selectedCategory?.categoryId}
@@ -1493,16 +1728,15 @@ const ExpenseCreate = () => {
                           <TouchableOpacity
                             onPress={() => setShowAddCategoryModal(true)}
                             style={{
-                              height: 48,
-                              width: 48,
-                              backgroundColor: '#F5F5F8',
-                              borderRadius: 12,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              marginLeft: 8,
-                              marginBottom: validationErrors.expenseCategoryName ? 8 : 16,
-                              borderWidth: 1,
-                              borderColor: '#E8E7E7',
+                              marginLeft: responsiveWidth(3),
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(2.5),
+                      overflow: 'hidden',
+                      zIndex: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginBottom: responsiveHeight(1),
                             }}>
                             <LinearGradient
                               colors={['#273186', '#E194D3']}
@@ -1511,7 +1745,7 @@ const ExpenseCreate = () => {
                               style={{
                                 height: 40,
                                 width: 40,
-                                borderRadius: 10,
+                                borderRadius: 150,
                                 justifyContent: 'center',
                                 alignItems: 'center',
                               }}>
@@ -1537,6 +1771,7 @@ const ExpenseCreate = () => {
                           {validationErrors.expenseCategoryName}
                         </Text>
                       )}
+                      {categoryError && <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontSize: 12, }}>{categoryError}</Text>}
                     </View>
 
                     <TextInput
@@ -1557,6 +1792,7 @@ const ExpenseCreate = () => {
                       placeholderTextColor={'#888'}
                       onChangeText={text => handleInputChange('expenseName', text)}
                       value={expenseData.expenseName}
+                      // maxLength={50}
                     />
                     {validationErrors.expenseName && (
                       <Text style={{
@@ -1786,22 +2022,19 @@ const ExpenseCreate = () => {
 
                     {receiptPreview && (
                       <View style={{
-                        alignItems: 'center',
-                        marginTop: 10,
-                        height: 120,
-                        width: responsiveWidth(80),
-                        justifyContent: 'center',
-                        alignContent: 'center',
-                        marginLeft: 20,
+                        marginBottom: responsiveHeight(2),
+                        borderRadius: responsiveWidth(3),
+                        overflow: 'hidden',
                       }}>
-                        <Image
-                          source={{ uri: receiptPreview }}
-                          style={{
-                            width: 120,
-                            height: 120,
-                            borderRadius: 5,
-                          }}
-                        />
+                         <Image
+                      source={{ uri: receiptPreview }}
+                      style={{
+                        width: '100%',
+                        height: responsiveHeight(20),
+                        borderRadius: responsiveWidth(3),
+                      }}
+                      resizeMode="contain"
+                    />
                         <TouchableOpacity
                           onPress={() => {
                             setReceiptPreview(null);
@@ -1814,27 +2047,22 @@ const ExpenseCreate = () => {
                           }}
                           style={{
                             position: 'absolute',
-                            top: -5,
-                            right: 75,
-                            backgroundColor: '#F8F8F8',
-                            borderRadius: 12,
-                            width: 20,
-                            height: 20,
-                            justifyContent: 'center',
-                            alignItems: 'center',
+                            top: responsiveHeight(1),
+                            right: responsiveWidth(2),
+                            backgroundColor: 'rgba(0,0,0,0.5)',
+                            borderRadius: responsiveWidth(2),
+                            padding: responsiveWidth(1),
                           }}>
-                          <Text style={{
-                            color: '#000',
-                            fontWeight: 'bold',
-                            fontSize: 10,
-                          }}>
-                            X
-                          </Text>
+                          <MaterialIcons name="close" size={20} color="#fff" />
                         </TouchableOpacity>
                       </View>
                     )}
 
-                    <View style={{ flexDirection: 'row', marginTop: 24, marginBottom: 8 }}>
+                    
+                  </ScrollView>
+                  <View style={{ flexDirection: 'row', marginTop: 2, marginBottom: 15,
+                    marginHorizontal: responsiveWidth(5)
+                   }}>
                       <TouchableOpacity
                         style={{
                           flex: 1,
@@ -1876,9 +2104,9 @@ const ExpenseCreate = () => {
                         </LinearGradient>
                       </TouchableOpacity>
                     </View>
-                  </ScrollView>
                 </View>
               </View>
+              </KeyboardAvoidingView>
             </Modal>
           )}
         </View>
@@ -1951,7 +2179,7 @@ const ExpenseCreate = () => {
                 borderWidth: 0,
                 borderColor: categoryError ? 'red' : 'transparent',
               }}
-              placeholder="Enter category name"
+              placeholder="Enter category name *"
               placeholderTextColor="#888"
               value={newCategory}
               onChangeText={(text) => {
@@ -2117,6 +2345,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  menuButton: {
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+  },
   backButton: {
     marginLeft: responsiveWidth(4),
     position: 'absolute',
@@ -2251,7 +2483,7 @@ const styles = StyleSheet.create({
   calendarIcon: {
     width: 15,
     height: 15,
-    marginRight: responsiveWidth(5),
+    marginRight: responsiveWidth(1),
     alignSelf: 'center',
   },
   placeholderStyle: {

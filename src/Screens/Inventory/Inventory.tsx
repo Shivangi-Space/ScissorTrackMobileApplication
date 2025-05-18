@@ -1,3 +1,5 @@
+//Inventory.tsx
+
 import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
@@ -49,6 +51,14 @@ const Inventory = () => {
   const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
+  const [formErrors, setFormErrors] = useState({
+    name: '',
+    brand: '',
+    price: '',
+    stock: '',
+    category: ''
+  });
+  
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
@@ -121,11 +131,11 @@ const Inventory = () => {
     } catch (error) {
       console.error('Error fetching products:', error);
       setProductsError('Failed to fetch products');
-      Toast.show({
-        text1: 'Failed to fetch products',
-        type: 'error',
-        position: 'top',
-      });
+      // Toast.show({
+      //   text1: 'Failed to fetch products',
+      //   type: 'error',
+      //   position: 'top',
+      // });
     } finally {
       setIsLoadingProducts(false);
     }
@@ -138,24 +148,61 @@ const Inventory = () => {
   }, [customerIds, salonId, selectedCategory]);
 
 
+  // useEffect(() => {
+  //   const fetchProductCategories = async () => {
+  //     setIsLoadingProductCategories(true);
+  //     try {
+  //       const response = await getProductCategoryList(customerIds, salonId);
+  //       if (response?.data?.data) { // Updated to access nested data property
+  //         const formattedCategories = response.data.data
+  //           .filter(category => category.productCategoryStatus === 'active')
+  //           .map(category => ({
+  //             categoryId: category.productCategoryId,
+  //             categoryName: category.productCategoryName.charAt(0).toUpperCase() +
+  //               category.productCategoryName.slice(1).toLowerCase(),
+  //             createdAt: category.createdAt || Date.now()
+  //           }))
+  //           .sort((a, b) => b.createdAt - a.createdAt);
+  //         setProductCategories(formattedCategories);
+  //       } else {
+  //         setProductCategories([]);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching product categories:', error);
+  //       Toast.show({
+  //         text1: 'Failed to fetch categories',
+  //         type: 'error',
+  //         position: 'top',
+  //       });
+  //       setProductCategories([]);
+  //     } finally {
+  //       setIsLoadingProductCategories(false);
+  //     }
+  //   };
+
+  //   if (customerIds && salonId) {
+  //     console.log('Fetching with:', { customerIds, salonId });
+  //     fetchProductCategories();
+  //   }
+  // }, [customerIds, salonId]);
+
   useEffect(() => {
     const fetchProductCategories = async () => {
       setIsLoadingProductCategories(true);
       try {
         const response = await getProductCategoryList(customerIds, salonId);
         console.log('Product Categories Response:', response);
-
-        // Check if response exists and has the correct structure
-        if (response?.data) {
+        
+        if (response?.data) {  // Access the first data property
           const formattedCategories = response.data
             .filter(category => category.productCategoryStatus === 'active')
             .map(category => ({
               categoryId: category.productCategoryId,
               categoryName: category.productCategoryName.charAt(0).toUpperCase() +
                 category.productCategoryName.slice(1).toLowerCase(),
-              createdAt: category.createdAt || Date.now() // Fallback to current time if createdAt is not available
+              createdAt: category.dateCreated || Date.now()
             }))
-            .sort((a, b) => b.createdAt - a.createdAt); // Sort by creation date, newest first
+            .sort((a, b) => b.createdAt - a.createdAt);
           console.log('Formatted Categories:', formattedCategories);
           setProductCategories(formattedCategories);
         } else {
@@ -173,41 +220,70 @@ const Inventory = () => {
         setIsLoadingProductCategories(false);
       }
     };
-
+  
     if (customerIds && salonId) {
-      console.log('Fetching with:', { customerIds, salonId });
       fetchProductCategories();
     }
   }, [customerIds, salonId]);
 
+  // const fetchBrands = async () => {
+  //   setIsLoadingBrands(true);
+  //   try {
+  //     const response = await getAllBrand(customerIds, salonId);
+  //     if (response?.data?.data) { // Updated to access nested data property
+  //       const formattedBrands = response.data.data
+  //         .filter(brand => brand.brandStatus === 'active')
+  //         .map(brand => ({
+  //           brandId: brand.brandId,
+  //           brandName: brand.brandName.charAt(0).toUpperCase() +
+  //             brand.brandName.slice(1).toLowerCase(),
+  //           createdAt: brand.createdAt || Date.now()
+  //         }))
+  //         .sort((a, b) => b.createdAt - a.createdAt);
+  //       setBrands(formattedBrands);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching brands:', error);
+  //     Toast.show({
+  //       text1: 'Failed to fetch brands',
+  //       type: 'error',
+  //       position: 'top',
+  //     });
+  //   } finally {
+  //     setIsLoadingBrands(false);
+  //   }
+  // };
+
   const fetchBrands = async () => {
-    setIsLoadingBrands(true);
-    try {
-      const response = await getAllBrand(customerIds, salonId);
-      if (response?.data) {
-        // Format brands data for dropdown
-        const formattedBrands = response.data
-          .filter(brand => brand.brandStatus === 'active')
-          .map(brand => ({
-            brandId: brand.brandId,
-            brandName: brand.brandName.charAt(0).toUpperCase() +
-              brand.brandName.slice(1).toLowerCase(),
-            createdAt: brand.createdAt || Date.now() // Fallback to current time if createdAt is not available
-          }))
-          .sort((a, b) => b.createdAt - a.createdAt); // Sort by creation date, newest first
-        setBrands(formattedBrands);
-      }
-    } catch (error) {
-      console.error('Error fetching brands:', error);
-      Toast.show({
-        text1: 'Failed to fetch brands',
-        type: 'error',
-        position: 'top',
-      });
-    } finally {
-      setIsLoadingBrands(false);
+  setIsLoadingBrands(true);
+  try {
+    const response = await getAllBrand(customerIds, salonId);
+    console.log('Brands Response:', response);
+    
+    if (response?.data) {  // Access the first data property
+      const formattedBrands = response.data
+        .filter(brand => brand.brandStatus === 'active')
+        .map(brand => ({
+          brandId: brand.brandId,
+          brandName: brand.brandName.charAt(0).toUpperCase() +
+            brand.brandName.slice(1).toLowerCase(),
+          createdAt: brand.dateCreated || Date.now()
+        }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+      console.log('Formatted Brands:', formattedBrands);
+      setBrands(formattedBrands);
     }
-  };
+  } catch (error) {
+    console.error('Error fetching brands:', error);
+    Toast.show({
+      text1: 'Failed to fetch brands',
+      type: 'error',
+      position: 'top',
+    });
+  } finally {
+    setIsLoadingBrands(false);
+  }
+};
 
   const handleBrandSelect = (item) => {
     setSelectedBrand(item);
@@ -230,6 +306,13 @@ const Inventory = () => {
     setIsModalVisible(!isModalVisible);
     if (isModalVisible) { // If closing the modal
       resetProductForm();
+      setFormErrors({
+        name: '',
+        brand: '',
+        price: '',
+        stock: '',
+        category: ''
+      });
     }
   };
 
@@ -308,18 +391,33 @@ const Inventory = () => {
 
   const handleAddProduct = async () => {
     try {
+      const errors = {
+        name: !productFormData.name ? 'This field is required' : '',
+        brand: !selectedBrand ? 'This field is required' : '',
+        price: !productFormData.price ? 'This field is required' : '',
+        stock: !productFormData.stock ? 'This field is required' : '',
+        category: !selectedProductCategory ? 'This field is required' : ''
+      };
+  
+      setFormErrors(errors);
+  
+      // Check if there are any errors
+      if (Object.values(errors).some(error => error !== '')) {
+        return;
+      }
+  
       console.log('Selected category before submission:', selectedProductCategory);
       console.log('Product form data:', productFormData);
 
       if (!productFormData.name || !productFormData.brand || !productFormData.price ||
         !productFormData.stock || !selectedProductCategory) {
-        Toast.show({
-          text1: 'Please fill all required fields',
-          text1Style: { fontSize: 14, color: 'red' },
-          type: 'error',
-          position: 'top',
-          visibilityTime: 3000,
-        });
+        // Toast.show({
+        //   text1: 'Please fill all required fields',
+        //   text1Style: { fontSize: 14, color: 'red' },
+        //   type: 'error',
+        //   position: 'top',
+        //   visibilityTime: 3000,
+        // });
         return;
       }
 
@@ -354,9 +452,14 @@ const Inventory = () => {
           visibilityTime: 3000,
         });
         resetProductForm();
-
-        // Reset form and close modal
-        setIsModalVisible(false);
+        setFormErrors({
+        name: '',
+        brand: '',
+        price: '',
+        stock: '',
+        category: ''
+      });
+      setIsModalVisible(false);
 
         // Refresh products list
         const productsResponse = await getAllProducts(
@@ -508,7 +611,8 @@ const Inventory = () => {
 
         <View style={{ marginTop: responsiveHeight(3), }}>
           {/* Products List */}
-          <ScrollView style={[styles.productsList, { maxHeight: responsiveHeight(65) }]}
+          {filteredProducts.length > 0 ? (
+            <ScrollView style={[styles.productsList, { maxHeight: responsiveHeight(65) }]}
             showsVerticalScrollIndicator={false}>
             {isLoadingProducts ? (
               <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
@@ -531,17 +635,6 @@ const Inventory = () => {
               productsList.map((product) => (
                 <TouchableOpacity
                   key={product.productId}
-                  // onPress={() => {
-                  //   // Find the category object for this product
-                  //   const productCategory = productCategories.find(
-                  //     cat => cat.categoryId === product.productCategoryId
-                  //   );
-
-                  //   navigation.navigate('SingleProduct', {
-                  //     product,
-                  //     productCategory // Pass the category object
-                  //   });
-                  // }}
                   onPress={() => handleProductPress(product)}
                 >
                   <View style={styles.productCard}>
@@ -551,31 +644,6 @@ const Inventory = () => {
                         {/* <Text style={styles.brandName}>{product.brand}</Text> */}
                       </View>
 
-                      {/* <View style={{
-                      flexDirection: 'row',
-                    }}>
-                      <TouchableOpacity style={styles.editButton}>
-                        <Image
-                          source={require('../../assets/Icons/commonEdit.png')}
-                          style={{
-                            height: responsiveWidth(6),
-                            width: responsiveWidth(6),
-                            tintColor: 'grey',
-                          }}
-                        />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity style={styles.deleteButton}>
-                        <Image
-                          source={require('../../assets/Icons/commonDelete.png')}
-                          style={{
-                            height: responsiveWidth(6),
-                            width: responsiveWidth(6),
-                            tintColor: 'grey',
-                          }}
-                        />
-                      </TouchableOpacity>
-                    </View> */}
                       <View style={{
                         backgroundColor: '#F3EEFF',
                         paddingHorizontal: responsiveWidth(3),
@@ -618,6 +686,26 @@ const Inventory = () => {
               ))
             )}
           </ScrollView>
+          ) : isLoadingProducts ? (
+            <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#8A2BE2" />
+        <Text style={styles.loadingText}>Loading products...</Text>
+      </View>
+          ) : (
+            <>
+            <Image
+              source={require('../../assets/Images/MaskGroup.png')}
+              style={[styles.emptyStateImage, {
+                marginTop: responsiveHeight(10),
+              }]}
+            />
+            <Text style={styles.emptyStateTitle}>No Product added yet</Text>
+            <Text style={styles.emptyStateSubtitle}>
+              Looks like you haven't added any product yet.{'\n'}
+              Tap '+' to create Product!
+            </Text>
+          </>
+          )}
         </View>
       </View>
 
@@ -669,6 +757,7 @@ const Inventory = () => {
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={styles.scrollContent}
               >
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <TextInput
                   style={styles.input}
                   placeholder="Product name *"
@@ -676,7 +765,12 @@ const Inventory = () => {
                   value={productFormData.name}
                   onChangeText={(text) => setProductFormData({ ...productFormData, name: text })}
                 />
+                {formErrors.name && (
+  <Text style={styles.errorMessage}>{formErrors.name}</Text>
+)}
+                </View>
 
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                   <Dropdown
                     style={{
@@ -700,15 +794,33 @@ const Inventory = () => {
                     maxHeight={responsiveHeight(40)}
                     labelField="brandName"
                     valueField="brandId"
-                    placeholder="Select brand"
+                    placeholder="Select brand *"
                     search
                     searchPlaceholder="Search brand"
                     value={selectedBrand?.brandId}
                     onFocus={() => setShowBrandDropdown(true)}
                     onBlur={() => setShowBrandDropdown(false)}
-                    onChange={handleBrandSelect}
+                    onChange={(item) => {
+                      handleBrandSelect(item);
+                      setFormErrors({ ...formErrors, brand: '' });
+                    }}
                     disable={isLoadingBrands}
                     iconStyle={{ tintColor: '#6643b5' }}
+                    renderEmptyMessage={() => (
+                      <View style={{
+                        padding: responsiveHeight(2),
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <Text style={{
+                          fontSize: responsiveFontSize(1.8),
+                          color: '#666',
+                          textAlign: 'center'
+                        }}>
+                          No brands found
+                        </Text>
+                      </View>
+                    )}
                   />
                   <TouchableOpacity
                     onPress={toggleAddBrand}
@@ -744,6 +856,10 @@ const Inventory = () => {
                       }}>+</Text>
                     </LinearGradient>
                   </TouchableOpacity>
+                </View>
+{formErrors.brand && (
+  <Text style={styles.errorMessage}>{formErrors.brand}</Text>
+)}
                 </View>
 
                 {/* Add Brand Modal */}
@@ -820,73 +936,43 @@ const Inventory = () => {
                   </View>
                 </Modal>
 
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <TextInput
                   style={styles.input}
                   placeholder="Price *"
                   placeholderTextColor="grey"
                   keyboardType="numeric"
                   value={productFormData.price}
-                  onChangeText={(text) => setProductFormData({ ...productFormData, price: text })}
+                  onChangeText={(text) => {
+                    setProductFormData({ ...productFormData, price: text });
+                    setFormErrors({ ...formErrors, price: '' });
+                  }}
                 />
+                {formErrors.price && (
+  <Text style={styles.errorMessage}>{formErrors.price}</Text>
+)}
+                </View>
 
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <TextInput
                   style={styles.input}
                   placeholder="Stock quantity *"
                   placeholderTextColor="grey"
                   keyboardType="numeric"
                   value={productFormData.stock}
-                  onChangeText={(text) => setProductFormData({ ...productFormData, stock: text })}
+                  onChangeText={(text) => {
+                    setProductFormData({ ...productFormData, stock: text });
+                    setFormErrors({ ...formErrors, stock: '' });
+                  }}
                 />
+                {formErrors.stock && (
+  <Text style={styles.errorMessage}>{formErrors.stock}</Text>
+)}
+                </View>
 
-                {/* <TouchableOpacity
-                  style={[styles.input, { justifyContent: 'center' }]}
-                  onPress={() => setIsCategoryModalVisible(true)}
-                >
-                  <Text style={{ color: productFormData.category ? '#000' : 'grey' }}>
-                    {productFormData.category || 'Category *'}
-                  </Text>
-                </TouchableOpacity>
+                
 
-                <Modal
-                  isVisible={isCategoryModalVisible}
-                  onBackdropPress={() => setIsCategoryModalVisible(false)}
-                  style={{ margin: 0, justifyContent: 'flex-end' }}
-                  animationIn="slideInUp"
-                  animationOut="slideOutDown"
-                  useNativeDriver={true}
-                  hideModalContentWhileAnimating={true}
-                >
-                  <View style={styles.categoryModalContainer}>
-                    <LinearGradient
-                      colors={['#273186', '#E194D3']}
-                      start={{ x: 0.1, y: 0.1 }}
-                      end={{ x: 1, y: 0.5 }}
-                      style={styles.categoryModalHeader}
-                    >
-                      <Text style={styles.categoryModalTitle}>Select Category</Text>
-                    </LinearGradient>
-                    <ScrollView style={styles.categoryList}>
-                      {categories.filter(cat => cat !== 'All').map((category) => (
-                        <TouchableOpacity
-                          key={category}
-                          style={styles.categoryItem}
-                          onPress={() => {
-                            setProductFormData({ ...productFormData, category });
-                            setIsCategoryModalVisible(false);
-                          }}
-                        >
-                          <Text style={[
-                            styles.categoryItemText,
-                            productFormData.category === category && styles.selectedCategoryItemText
-                          ]}>
-                            {category}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                </Modal> */}
-
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                   <Dropdown
                     style={{
@@ -916,9 +1002,28 @@ const Inventory = () => {
                     value={selectedProductCategory?.categoryId}
                     onFocus={() => setShowProductCategoryDropdown(true)}
                     onBlur={() => setShowProductCategoryDropdown(false)}
-                    onChange={handleProductCategorySelect}
+                    // onChange={handleProductCategorySelect}
+                    onChange={(item) => {
+                      handleProductCategorySelect(item);
+                      setFormErrors({ ...formErrors, category: '' });
+                    }}
                     disable={isLoadingProductCategories}
                     iconStyle={{ tintColor: '#6643b5' }}
+                    renderEmptyMessage={() => (
+                      <View style={{
+                        padding: responsiveHeight(2),
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <Text style={{
+                          fontSize: responsiveFontSize(1.8),
+                          color: '#666',
+                          textAlign: 'center'
+                        }}>
+                          No categories found
+                        </Text>
+                      </View>
+                    )}
                   />
                   <TouchableOpacity
                     onPress={toggleAddProductCategory}
@@ -954,6 +1059,10 @@ const Inventory = () => {
                       }}>+</Text>
                     </LinearGradient>
                   </TouchableOpacity>
+                </View>
+                {formErrors.category && (
+  <Text style={styles.errorMessage}>{formErrors.category}</Text>
+)}
                 </View>
 
                 {/* Add Category Modal */}
@@ -1334,7 +1443,7 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(3),
     paddingHorizontal: responsiveWidth(4),
     height: responsiveHeight(6),
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(1),
     fontSize: responsiveFontSize(1.8),
     borderWidth: 0,
   },
@@ -1467,6 +1576,49 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
     fontSize: responsiveFontSize(2),
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(4),
+  },
+  emptyStateImage: {
+    width: responsiveWidth(40),
+    height: responsiveWidth(40),
+    resizeMode: 'contain',
+    marginBottom: responsiveHeight(0),
+    alignSelf: 'center',
+  },
+  emptyStateTitle: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '600',
+    color: '#222',
+    marginBottom: responsiveHeight(1),
+    textAlign: 'center',
+  },
+  emptyStateSubtitle: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: responsiveHeight(2.5),
+  },
+  noResultsText: {
+    fontSize: responsiveFontSize(2),
+    color: '#666',
+    textAlign: 'center',
+  },
+  loadingText: {
+    marginTop: responsiveHeight(2),
+    fontSize: responsiveFontSize(2),
+    color: '#8A2BE2',
+  },
+  errorMessage: {
+    color: 'red',
+    fontSize: responsiveFontSize(1.4),
+    marginTop: responsiveHeight(0),
+    marginBottom: responsiveHeight(1),
+    marginLeft: responsiveWidth(1),
   },
 });
 

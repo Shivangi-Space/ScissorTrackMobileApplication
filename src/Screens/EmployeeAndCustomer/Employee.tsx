@@ -1,3 +1,5 @@
+//Employee.tsx
+
 import {
   StyleSheet,
   Text,
@@ -2417,7 +2419,7 @@ const Employee = ({ }: EmployeeProps) => {
                     color: 'grey',
                     textAlign: 'center',
                   }}>
-                    Looks like you haven't added any employees yet.
+                    Looks like you haven't added any employee yet.
                     {'\n'} Tap '+' to create employee!
                   </Text>
                 </>
@@ -2445,7 +2447,9 @@ const Employee = ({ }: EmployeeProps) => {
                       </Text>
                     </View>
                     <View>
-                      <Text style={styles.employeeCardName}>{value.employeeName}</Text>
+                    <Text style={styles.employeeCardName}>
+                        {value.employeeName ? value.employeeName.charAt(0).toUpperCase() + value.employeeName.slice(1) : ''}
+                      </Text>
                       <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
                     </View>
                   </View>
