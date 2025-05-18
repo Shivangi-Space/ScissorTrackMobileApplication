@@ -30,6 +30,8 @@ interface Customer {
   id: string;
   name: string;
   phone?: string;
+  email?: string;
+  gender?: string;
 }
 
 interface Service {
@@ -63,6 +65,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   }, [org]);
 
+  useEffect(() => {
+    console.log('Customer state changed:', customer);
+  }, [customer]);
+
   const getSalonIdFromLocalStorage = async () => {
     try {
       const customerIdFromStorage = await AsyncStorage.getItem('customerId');
@@ -83,8 +89,16 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const handleAddCustomer = () => {
     navigation.navigate('AddCustomer', {
+      mode: 'invoice',
       onCustomerAdd: (newCustomer: Customer) => {
-        setCustomer(newCustomer);
+        console.log('Received new customer:', newCustomer);
+        setCustomer({
+          id: newCustomer.id,
+          name: newCustomer.name,
+          phone: newCustomer.phone || '',
+          email: newCustomer.email || '',
+          gender: newCustomer.gender || ''
+        });
       },
     });
   };
@@ -194,15 +208,20 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
               <Text style={styles.addLink}>+ Add Customer</Text>
             </TouchableOpacity>
           </View>
-          {customer && (
+          {customer ? (
             <View style={styles.customerCard}>
               <View style={styles.customerInfo}>
                 <Text style={styles.customerName}>{customer.name}</Text>
                 <Text style={styles.customerPhone}>{customer.phone}</Text>
+                {customer.email && <Text style={styles.customerPhone}>{customer.email}</Text>}
               </View>
               <TouchableOpacity onPress={() => setCustomer(null)}>
                 <MaterialIcons name="close" size={20} color="#000" />
               </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.emptyCustomerCard}>
+              <Text style={styles.emptyCustomerText}>No customer selected</Text>
             </View>
           )}
         </View>
@@ -212,7 +231,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           <View style={styles.sectionHeader}>
             <Text style={styles.label}>Services</Text>
             <TouchableOpacity onPress={handleAddService}>
-              <Text style={styles.addLink}>+ Add Service</Text>
+              <Text style={styles.addLink}>+ Add Service*</Text>
             </TouchableOpacity>
           </View>
           {services.map((service) => (
@@ -325,7 +344,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
               customer: { 
                 name: customer?.name || '', 
                 phone: customer?.phone || '',
-                email: '' 
+                email: customer?.email || '' 
               },
               services: services.map(service => ({
                 serviceId: service.id,
@@ -474,18 +493,34 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: '#F8F8F8',
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    marginTop: 8,
+  },
+  emptyCustomerCard: {
+    padding: 12,
+    backgroundColor: '#F8F8F8',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    marginTop: 8,
+  },
+  emptyCustomerText: {
+    color: '#666666',
+    fontSize: 14,
   },
   customerInfo: {
     flex: 1,
   },
   customerName: {
     fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
+    fontWeight: '600',
+    color: '#333333',
+    marginBottom: 4,
   },
   customerPhone: {
     fontSize: 14,
-    color: '#666',
+    color: '#666666',
     marginTop: 4,
   },
   serviceCard: {

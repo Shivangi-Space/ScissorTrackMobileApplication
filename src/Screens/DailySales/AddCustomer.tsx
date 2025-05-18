@@ -129,19 +129,15 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     if (!client.clientPhoneNumber) {
       errors.clientPhoneNumber = 'Phone number is required';
     } else if (!/^\d{10}$/.test(client.clientPhoneNumber.replace(/\D/g, ''))) {
-      // Check if phone number is exactly 10 digits (removing any non-digit characters)
       errors.clientPhoneNumber = 'Phone number must be 10 digits';
     }
 
-    // Add email validation
     if (client.clientEmail && !isValidEmail(client.clientEmail)) {
       errors.clientEmail = 'Invalid email format';
       setValidationErrors(errors);
       return;
     }
-  
-    
-    // If there are validation errors, show them and return
+
     if (errors.clientName || errors.clientPhoneNumber || errors.clientEmail) {
       setValidationErrors(errors);
       return;
@@ -160,6 +156,7 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
           clientEmail: '',
           clientGender: '',
         });
+
         Toast.show({
           text1: 'Customer created successfully',
           type: 'success',
@@ -301,11 +298,16 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
 
                 <View style={styles.inputGroup}>
                   <TextInput
-                    style={[styles.input, validationErrors.clientPhoneNumber ? styles.inputError : null]}
+                    style={[
+                      styles.input, 
+                      validationErrors.clientPhoneNumber ? styles.inputError : null,
+                      selectedCustomer ? styles.disabledInput : null
+                    ]}
                     placeholder="Mobile number"
                     placeholderTextColor="grey"
                     keyboardType="phone-pad"
                     value={phone}
+                    editable={!selectedCustomer}
                     onChangeText={(text) => {
                       // Only allow numbers
                       const numericValue = text.replace(/[^0-9]/g, '');
@@ -324,7 +326,6 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
                         });
                       }
                     }}
-                    // maxLength={10}
                   />
                   {validationErrors.clientPhoneNumber && (
     <Text style={styles.errorText}>{validationErrors.clientPhoneNumber}</Text>
@@ -652,6 +653,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#FFFFFF',
     fontWeight: '600',
+  },
+  disabledInput: {
+    backgroundColor: '#E0E0E0',
+    color: '#666666',
   },
 });
 

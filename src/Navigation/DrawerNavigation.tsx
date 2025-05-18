@@ -6,6 +6,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import InvoicesList from '../Screens/DailySales/InvoicesList';
 import Customer from '../Screens/EmployeeAndCustomer/Customer';
 import ExpenseCreate from '../Screens/ExpenseManagement/ExpenseCreate';
+import Inventory from '../Screens/Inventory/Inventory';
 
 const Drawer = createDrawerNavigator();
 
@@ -79,6 +80,16 @@ const DrawerNavigation = () => {
           drawerLabel: 'Services',
           drawerIcon: ({color}) => (
             <Icon name="miscellaneous-services" size={24} color={color} />
+          ),
+        }}
+      />
+      <Drawer.Screen 
+        name="Inventory" 
+        component={Inventory}
+        options={{
+          drawerLabel: 'Inventory',
+          drawerIcon: ({color}) => (
+            <Icon name="inventory" size={24} color={color} />
           ),
         }}
       />

@@ -309,7 +309,7 @@ const Employee = ({ }: EmployeeProps) => {
     };
 
     // Validate service selection
-    if (!selectedService?.serviceId) {
+    if (!selectedService?.value) {
       newErrors.service = 'Please select a service';
       hasErrors = true;
     }
@@ -331,8 +331,8 @@ const Employee = ({ }: EmployeeProps) => {
     if (!hasErrors) {
       // Your existing handleAddService logic here
       const newService = {
-        serviceId: selectedService?.serviceId,
-        serviceName: selectedService?.serviceName,
+        serviceId: selectedService?.value,
+        serviceName: selectedService?.label,
         commissionValue: commissionValue,
         targetValue: targetValue || '0',
       };
@@ -4177,19 +4177,15 @@ const Employee = ({ }: EmployeeProps) => {
                                             data={serviceList}
                                             labelField="label"
                                             valueField="value"
-                                            placeholder={selectedService?.serviceName || 'Select service'}
-                                            value={selectedService?.serviceId}
+                                            placeholder={selectedService?.label || 'Select service'}
+                                            value={selectedService?.value}
                                             onChange={item => {
                                               if (item) {
-                                                setSelectedService({
-                                                  serviceId: item.value,
-                                                  serviceName: item.label,
-                                                });
+                                                setSelectedService(item); // Store the whole item
                                                 setSelectedServiceDetails({
                                                   serviceId: item.value,
                                                   label: item.label,
-                                                  serviceAmount:
-                                                    item.serviceAmount,
+                                                  serviceAmount: item.serviceAmount,
                                                 });
                                               }
                                             }}
@@ -4200,26 +4196,26 @@ const Employee = ({ }: EmployeeProps) => {
                                               tintColor: '#8A2BE2',
                                               marginRight: responsiveWidth(5),
                                             }}
-                                            containerStyle={{
-                                              borderRadius: 10,
-                                              backgroundColor: '#FFFFFF',
+                        containerStyle={{
+                          borderRadius: 10,
+                          backgroundColor: '#FFFFFF',
                                               marginTop: 2,
-                                            }}
-                                            activeColor="#F4F6F8"
-                                            dropdownPosition="bottom"
-                                            renderItem={(item, selected) => (
-                                              <View style={{
-                                                padding: responsiveHeight(1.5),
+                        }}
+                        activeColor="#F4F6F8"
+                        dropdownPosition="bottom"
+                        renderItem={(item, selected) => (
+                          <View style={{
+                            padding: responsiveHeight(1.5),
                                                 backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                              }}>
-                                                <Text style={{
-                                                  color: selected ? '#8A2BE2' : 'black',
+                          }}>
+                            <Text style={{
+                              color: selected ? '#8A2BE2' : 'black',
                                                   fontSize: responsiveFontSize(1.8),
-                                                }}>
-                                                  {item.label}
-                                                </Text>
-                                              </View>
-                                            )}
+                            }}>
+                              {item.label}
+                            </Text>
+                          </View>
+                        )}
                                           />
                                           {modalValidationErrors.service && (
                                             <Text style={{
@@ -4354,7 +4350,7 @@ const Employee = ({ }: EmployeeProps) => {
                                                   height: 44,
                                                   justifyContent: 'center',
                                                   alignItems: 'center',
-                                                  opacity: !selectedService?.serviceId || !commissionValue || (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) ? 0.5 : 1,
+                                                  opacity: !selectedService?.value || !commissionValue || (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) ? 0.5 : 1,
                                                 }}
                                               >
                                                 <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>

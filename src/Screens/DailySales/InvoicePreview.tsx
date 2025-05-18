@@ -84,6 +84,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [invoice, setInvoice] = useState<Invoice>(initialInvoice);
 
+  console.log('InvoicePreview received invoice:', initialInvoice);
+
   useEffect(() => {
     const fetchInvoice = async () => {
       if (mode === 'create') {
@@ -99,15 +101,18 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             phone: initialInvoice.customer.phone || '',
             email: initialInvoice.customer.email || 'N/A'
           },
-          services: initialInvoice.services.map(service => ({
-            id: service.id,
-            name: service.name,
-            amount: parseFloat(String(service.amount)) || 0,
-            count: service.count || 1,
-            employeeId: service.employeeId,
-            employeeName: service.employeeName || '',
-            employeeCommission: service.employeeCommission
-          })),
+          services: initialInvoice.services.map(service => {
+            const s = service as any;
+            return {
+              id: s.serviceId || s.id,
+              name: s.serviceName || s.name,
+              amount: s.serviceAmount !== undefined ? Number(s.serviceAmount) : (s.amount !== undefined ? Number(s.amount) : 0),
+              count: s.count || 1,
+              employeeId: s.employeeId,
+              employeeName: s.employeeName || '',
+              employeeCommission: s.employeeCommission
+            };
+          }),
           total: initialInvoice.total,
           discount: initialInvoice.discount ? {
             type: initialInvoice.discount.type,
@@ -189,6 +194,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
     fetchInvoice();
   }, [mode, customerId, salonId, invoiceDate, invoiceId, initialInvoice]);
+
+  console.log('Invoice services:', invoice.services);
 
 const handleShare = async () => {
   try {
@@ -586,7 +593,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           text1: 'Invoice created successfully',
           position: 'bottom'
         });
-        navigation.goBack();
+        navigation.navigate('Dashboard');
       } else {
         throw new Error(responseData.message || 'Failed to create invoice');
       }

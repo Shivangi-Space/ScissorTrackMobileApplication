@@ -26,6 +26,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import InvoiceDetailsScreen from '../InvoiceDetailsScreen';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { useIsFocused } from '@react-navigation/native';
 
 interface Invoice {
   invoiceId: string;
@@ -62,6 +63,7 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [datesSelected, setDatesSelected] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -82,6 +84,12 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
       keyboardDidHideListener.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (isFocused && customerId && salonId) {
+      fetchInvoices(customerId, salonId);
+    }
+  }, [isFocused, customerId, salonId]);
 
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
@@ -108,7 +116,7 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
       const response = await getAllInvoice(customerId, salonId, formattedStartDate);
       
       if (response && response.data) {
-        const formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => ({
+        let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => ({
           invoiceId: invoice.invoiceId,
           clientName: invoice.clientName || '-',
           dateCreated: invoice.dateCreated ? invoice.dateCreated.split('/').join('/') : new Date().toLocaleDateString(),
@@ -129,6 +137,13 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
             employeeCommission: service.employeeCommission
           })) || []
         })) : [];
+
+        // Sort by dateCreated descending (newest first)
+        formattedInvoices = formattedInvoices.sort((a: any, b: any) => {
+          const dateA = new Date(a.dateCreated.split('/').reverse().join('-'));
+          const dateB = new Date(b.dateCreated.split('/').reverse().join('-'));
+          return dateB.getTime() - dateA.getTime();
+        });
 
         console.log('Formatted Invoices:', formattedInvoices);
         setInvoices(formattedInvoices);
@@ -233,6 +248,13 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
     }
   };
 
+  const clearDateSelection = () => {
+    setStartDate(new Date());
+    setEndDate(new Date());
+    setDatesSelected(false);
+    fetchInvoices(customerId, salonId);
+  };
+
   useEffect(() => {
     const fetchCustomerAndSalonId = async () => {
       try {
@@ -253,7 +275,7 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
 
   const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch = invoice.clientName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDateRange = datesSelected ? isDateInRange(invoice.invoiceDate) : true;
+    const matchesDateRange = datesSelected ? isDateInRange(invoice.dateCreated) : true;
     return matchesSearch && matchesDateRange;
   });
 
@@ -384,34 +406,43 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
       </View>
 
       <View style={styles.dateRangeContainer}>
-        <TouchableOpacity
-          style={styles.dateInput}
-          onPress={() => setShowStartPicker(true)}
-        >
-          <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-            {datesSelected ? 
-              `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}` 
-              : 'Start Date'}
-          </Text>
-          <Image
-            source={require('../../assets/Icons/inputfieldCalendar.png')}
-            style={styles.calendarIcon}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.dateInput}
-          onPress={() => setShowEndPicker(true)}
-        >
-          <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-            {datesSelected ? 
-              `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`
-              : 'End Date'}
-          </Text>
-          <Image
-            source={require('../../assets/Icons/inputfieldCalendar.png')}
-            style={styles.calendarIcon}
-          />
-        </TouchableOpacity>
+        <View style={styles.dateInputWrapper}>
+          <TouchableOpacity
+            style={styles.dateInput}
+            onPress={() => setShowStartPicker(true)}
+          >
+            <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
+              {datesSelected ? 
+                `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}` 
+                : 'Start date'}
+            </Text>
+            <Image
+              source={require('../../assets/Icons/inputfieldCalendar.png')}
+              style={styles.calendarIcon}
+            />
+          </TouchableOpacity>
+          {datesSelected && (
+            <TouchableOpacity onPress={clearDateSelection} style={styles.clearButton}>
+              <MaterialIcons name="close" size={20} color="#666" />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View style={styles.dateInputWrapper}>
+          <TouchableOpacity
+            style={styles.dateInput}
+            onPress={() => setShowEndPicker(true)}
+          >
+            <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
+              {datesSelected ? 
+                `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`
+                : 'End date'}
+            </Text>
+            <Image
+              source={require('../../assets/Icons/inputfieldCalendar.png')}
+              style={styles.calendarIcon}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {showStartPicker && (
@@ -539,12 +570,17 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(2),
     marginHorizontal: responsiveWidth(3),
   },
+  dateInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '47%',
+  },
   dateInput: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F5F5F5',
-    width: '47%',
+    flex: 1,
     height: responsiveHeight(5),
     borderRadius: responsiveWidth(2),
     paddingHorizontal: responsiveWidth(3),
@@ -682,6 +718,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     marginTop: -2,
+  },
+  clearButton: {
+    marginLeft: responsiveWidth(2),
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    borderRadius: responsiveWidth(2.5),
+    backgroundColor: '#F5F5F5',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

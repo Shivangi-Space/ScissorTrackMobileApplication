@@ -30,6 +30,8 @@ interface Service {
   employeeId?: string;
   employeeName?: string;
   employeeCommission?: number;
+  avgProcessingTime: string;
+  repetitionIntervalDays: string;
 }
 
 const AddingService: React.FC<Props> = ({ navigation, route }) => {
@@ -41,6 +43,8 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
     employeeId: '',
     employeeName: '',
     employeeCommission: 0,
+    avgProcessingTime: '',
+    repetitionIntervalDays: '',
   });
 
   const [services, setServices] = useState<any[]>([]);
@@ -90,11 +94,19 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
       setIsLoading(true);
       const response = await getAllServiceList(customerId, idSalon);
       if (response && response.data) {
+        console.log('Raw services from backend:', response.data);
         const formattedServices = response.data.map((service: any) => ({
           label: service.serviceName,
           value: service.serviceId,
-          amount: service.serviceAmount,
-          name: service.serviceName
+          serviceAmount: service.currentServiceAmount,
+          avgProcessingTime: service.avgProcessingTime,
+          repetitionIntervalDays: service.repetitionIntervalDays,
+          defaultServiceCommission: service.defaultServiceCommission,
+          categoryId: service.serviceCategoryId,
+          categoryName: service.serviceCategoryName,
+          serviceProviderEmployees: service.serviceProviderEmployees,
+          customerId: service.customerId,
+          salonId: service.salonId
         }));
         console.log('Formatted Services:', formattedServices);
         setServices(formattedServices);
@@ -136,13 +148,30 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const handleServiceSelect = (item: any) => {
-    console.log('Selected Service:', item);
-    setServiceData({
-      ...serviceData,
+    console.log('Selected item in handleServiceSelect:', item);
+    const amountValue = 
+      item.serviceAmount !== undefined && item.serviceAmount !== null
+        ? Number(item.serviceAmount)
+        : 0;
+    console.log('Amount value being set:', amountValue);
+
+    setServiceData(prev => ({
+      ...prev,
       name: item.label,
       id: item.value,
-      amount: parseFloat(item.amount) || 0
-    });
+      amount: amountValue,
+      count: 1,
+      employeeCommission: item.defaultServiceCommission ? parseFloat(item.defaultServiceCommission) : 0,
+      avgProcessingTime: item.avgProcessingTime || '',
+      repetitionIntervalDays: item.repetitionIntervalDays ? item.repetitionIntervalDays.toString() : '',
+      categoryId: item.categoryId || '',
+      categoryName: item.categoryName || '',
+      serviceProviderEmployees: item.serviceProviderEmployees || [],
+      customerId: item.customerId || '',
+      salonId: item.salonId || '',
+      employeeId: item.serviceProviderEmployees && item.serviceProviderEmployees[0]?.employeeId ? item.serviceProviderEmployees[0].employeeId : '',
+      employeeName: item.serviceProviderEmployees && item.serviceProviderEmployees[0]?.employeeName ? item.serviceProviderEmployees[0].employeeName : '',
+    }));
     setErrors(prev => ({ ...prev, service: '' }));
   };
 
@@ -301,11 +330,12 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                 placeholder="Enter amount *"
                 placeholderTextColor="grey"
                 keyboardType="numeric"
-                value={serviceData.amount === 0 ? '' : serviceData.amount.toString()}
+                value={serviceData.amount !== undefined && serviceData.amount !== null ? serviceData.amount.toString() : ''}
                 onChangeText={(text) => {
                   setServiceData({ ...serviceData, amount: parseFloat(text) || 0 });
                   setErrors(prev => ({ ...prev, amount: '' }));
                 }}
+                editable={!serviceData.id}
               />
               {errors.amount ? <Text style={styles.errorText}>{errors.amount}</Text> : null}
             </View>
@@ -321,6 +351,7 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                   setServiceData({ ...serviceData, count: parseInt(text) || 0 });
                   setErrors(prev => ({ ...prev, count: '' }));
                 }}
+                editable={!serviceData.id}
               />
               {errors.count ? <Text style={styles.errorText}>{errors.count}</Text> : null}
             </View>
@@ -383,6 +414,7 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                       setErrors(prev => ({ ...prev, commission: 'Invalid percentage' }));
                     }
                   }}
+                  editable={!serviceData.id}
                 />
                 <Text style={styles.percentageSign}>%</Text>
               </View>
@@ -548,35 +580,42 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-
+    alignItems: 'center',
+    marginTop: 24,
   },
   button: {
     flex: 1,
-    padding: 15,
+    height: 48,
     borderRadius: 8,
-    marginHorizontal: 5,
+    overflow: 'hidden',
+    marginHorizontal: 0,
   },
   cancelButton: {
     backgroundColor: 'white',
     borderWidth: 1,
     borderColor: '#ddd',
+    marginRight: 8, // small gap between buttons
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   submitButtonGradient: {
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginLeft: 0,
+    marginLeft: 8, // small gap between buttons
     padding: 0,
   },
   gradientButtonBg: {
-    padding: 15,
+    flex: 1,
+    height: 48,
     alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 8,
+    padding: 0,
   },
   buttonText: {
     color: 'grey',
     textAlign: 'center',
     fontSize: 16,
     fontWeight: '600',
+    width: '100%',
   },
   buttonTextt: {
     color: 'white',

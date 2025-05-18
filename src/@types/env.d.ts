@@ -4,7 +4,7 @@ declare module '@env' {
   export const CREATE_SALON: 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
   export const UPDATE_SALON= 'https://scissor-track-apim-dev.azure-api.net/salon-registration/updateSalon';
     export const GET_SINGLE_VENDOR_API: string;
-    export const GET_SINGLE_PRODUCT_API: string;
+    export const GET_SINGLE_PRODUCT_API: 'https://scissor-track-apim-dev.azure-api.net/inventory/singleInventory';
     export const GET_ALL_SALON_LIST: 'https://scissor-track-apim-dev.azure-api.net/salon-registration/getAllSalonList';
     export const CREATE_SERVICE = 'https://scissor-track-apim-dev.azure-api.net/services/createService';
     export const CREATE_EMPLOYEE: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/createEmployee';
@@ -13,11 +13,12 @@ declare module '@env' {
     export const GET_ALL_SERVICE_CATEGORY ='https://scissor-track-apim-dev.azure-api.net/salon-registration/getAllSalonList'
     export const GET_ALL_EMPLOYEE_LIST: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getAllEmployeeList';
     export const GET_ALL_SERVICE_LIST= 'https://scissor-track-apim-dev.azure-api.net/services/getAllService';
-    export const CREATE_PRODUCT: string;
+    export const CREATE_PRODUCT: 'https://scissor-track-apim-dev.azure-api.net/inventory/createInventory';
+    export const GET_ALL_PRODUCT: 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
     export const GET_ALL_PRODUCT: string;
     export const CREATE_VENDOR: string;
-    export const CREATE_BRAND: string;
-    export const UPDATE_PRODUCT: string;
+    export const CREATE_BRAND: 'https://scissor-track-apim-dev.azure-api.net/brand/createBrand';
+    export const UPDATE_PRODUCT: 'https://scissor-track-apim-dev.azure-api.net/inventory/updateInventory';
     export const ERROR_API: string;
     export const CREATE_CLIENT: string;
     export const DELETE_SERVICE: string;
@@ -31,9 +32,12 @@ declare module '@env' {
     export const GET_SINLE_CLIENT: string;
     export const GET_SINLE_EMPLOYEE: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getEmployeeDetails';
     export const DELETE_EMPLOYEE: 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/deleteEmployeeDetails';
-    export const DELETE_PRODUCT: string;
+    export const DELETE_PRODUCT: 'https://scissor-track-apim-dev.azure-api.net/inventory/deleteInventory';
+    export const CREATE_PRODUCT_CATEGORY: 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/createCategoryProduct';
+    export const GET_PRODUCT_CATEGORY_LIST: 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/getAllProductCategoryList';
+    export const GET_SINGLE_PRODUCT_CATEGORY: 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/getSingleProductCategory';
     export const GET_ALL_VENDOR: string;
-    export const GET_ALL_BRAND: string;
+    export const GET_ALL_BRAND: 'https://scissor-track-apim-dev.azure-api.net/brand/getAllBrand';
     export const UPDATE_VENDOR: string;
     export const UPDATE_BRAND: string;
     export const DELETE_VENDOR: string;

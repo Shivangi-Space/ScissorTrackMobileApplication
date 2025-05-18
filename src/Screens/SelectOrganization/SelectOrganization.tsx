@@ -256,7 +256,11 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
                 activeOpacity={0.8}
               >
                 <View style={styles.salonCard}>
-                  <Text style={styles.salonCardTitle}>{item.salonName}</Text>
+                <Text style={styles.salonCardTitle}>
+    {item.salonName?.split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ')}
+  </Text>
                   <View style={styles.salonDetailRow}>
                     <Image source={require('../../assets/Icons/location.png')} style={styles.salonDetailIcon} />
                     <Text style={styles.salonDetailText}>{item.salonAddress}</Text>
