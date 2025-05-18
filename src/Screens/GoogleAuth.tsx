@@ -205,7 +205,7 @@ const GoogleSignInComponent = ({navigation}: any) => {
     <View style={styles.newContainer}>
       <View style={styles.topSection}>
         <Image source={require('../assets/Images/signuplogo.png')} style={styles.logoIcon} />
-        <Text style={styles.welcomeTitle}>Welcome to Scissortrack</Text>
+        <Text style={styles.welcomeTitle}>Welcome to ScissorTrack</Text>
       </View>
       <TouchableOpacity
         onPress={signIn}

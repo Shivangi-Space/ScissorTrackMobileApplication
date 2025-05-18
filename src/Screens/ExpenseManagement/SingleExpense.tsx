@@ -1,3 +1,5 @@
+//SingleExpense
+
 import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
@@ -376,116 +378,63 @@ const handleUpdateExpenseAndRefresh = async () => {
   // };
 
   const handleUpdateExpense = async () => {
-    // Reset errors
     setErrors({
-      expenseCategoryName: '',
       expenseName: '',
       expenseAmount: '',
-      expenseCreatedDate: '',
     });
+  
     // Validate required fields
     let hasErrors = false;
     const newErrors = {
-      expenseCategoryName: '',
       expenseName: '',
       expenseAmount: '',
-      expenseCreatedDate: '',
     };
-
-    if (!selectedCategory?.categoryName && !editExpenseData.expenseCategoryName) {
-      newErrors.expenseCategoryName = 'This field is required';
-      hasErrors = true;
-    }
-
+  
     if (!editExpenseData.expenseName.trim()) {
       newErrors.expenseName = 'This field is required';
       hasErrors = true;
     }
-
+  
     if (!editExpenseData.expenseAmount.trim()) {
       newErrors.expenseAmount = 'This field is required';
       hasErrors = true;
     }
-
-    if (!editExpenseData.expenseCreatedDate.trim()) {
-      newErrors.expenseCreatedDate = 'This field is required';
-      hasErrors = true;
-    }
-
+  
     setErrors(newErrors);
-
+  
     if (hasErrors) {
       return;
     }
-
     try {
       setIsUpdating(true);
 
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
 
-      console.log('Update Data IDs:', {
-        customerId: storedCustomerId,
-        salonId: storedSalonId
-      });
-
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
       }
 
-      // const updateData = {
-      //   ...editExpenseData,
-      //   customerId: customerId || (await AsyncStorage.getItem('customerId')),
-      //   salonId: idSalon || (await AsyncStorage.getItem('salonId')),
-      //   expenseId: expense.expenseId,
-      //   categoryId: selectedCategory?.categoryId,
-      //   expenseCategoryName: selectedCategory?.categoryName,
-      // };
-
       const updateData = {
-        ...editExpenseData,
         customerId: storedCustomerId,
         salonId: storedSalonId,
         expenseId: expense.expenseId,
+        expenseName: editExpenseData.expenseName,
+        expenseAmount: editExpenseData.expenseAmount,
+        expenseDescription: editExpenseData.expenseDescription,
+        expenseCreatedDate: editExpenseData.expenseCreatedDate,
+        paymentStatus: editExpenseData.paymentStatus,
+        paymentMode: editExpenseData.paymentMode,
+        expenseReceipt: receiptBase64 || expense.expenseReceipt,
         categoryId: selectedCategory?.categoryId || expense.categoryId,
         expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
       };
 
-      console.log('Full update data:', updateData);
-
-
       const response = await UpdateExpense(updateData);
+
       if (response?.status === 200) {
-        // Update receipt image only after successful update
         if (receiptBase64) {
           setReceiptImage(`data:image/jpeg;base64,${receiptBase64}`);
-        }
-
-        const updatedExpense = {
-          ...expense,
-          expenseName: editExpenseData.expenseName,
-          expenseAmount: editExpenseData.expenseAmount,
-          expenseDescription: editExpenseData.expenseDescription,
-          expenseCreatedDate: editExpenseData.expenseCreatedDate,
-          paymentStatus: editExpenseData.paymentStatus,
-          paymentMode: editExpenseData.paymentMode,
-          expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
-          expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
-        };
-
-        // Update route params
-        navigation.setParams({ expense: updatedExpense });
-
-        // Refresh expense details
-        const refreshedData = await getSingleExpense(
-          updateData.customerId,
-          updateData.salonId,
-          updateData.expenseId,
-          updateData.expenseCreatedDate
-        );
-
-        if (refreshedData?.data) {
-          setExpenseDetails(refreshedData.data);
         }
 
         Toast.show({
@@ -493,19 +442,24 @@ const handleUpdateExpenseAndRefresh = async () => {
           text1: 'Expense updated successfully',
           position: 'top',
         });
-        setIsEditModalVisible(false);
 
-        // If there's a refresh function in route params, call it
+        // Refresh the expense list if callback exists
         if (route.params?.refreshExpenseList) {
           await route.params.refreshExpenseList();
         }
+
+        setIsEditModalVisible(false);
+        navigation.goBack();
       } else {
-        console.error("Update failed:", response);
-        Alert.alert("Error", response?.message || "Failed to update expense");
+        throw new Error(response?.message || 'Failed to update expense');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating expense:', error);
-      Alert.alert('Error', 'Failed to update expense');
+      Toast.show({
+        type: 'error',
+        text1: error.message || 'Failed to update expense',
+        position: 'top',
+      });
     } finally {
       setIsUpdating(false);
     }
@@ -984,7 +938,9 @@ const handleUpdateExpenseAndRefresh = async () => {
                 (category.expenseCategoryName || category.categoryName)
                   .charAt(0).toUpperCase() + 
                   (category.expenseCategoryName || category.categoryName).slice(1),
-            }));
+                  createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
+            }))
+            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
             console.log('Formatted categories:', formattedCategories); // Debug log
             setCategories(formattedCategories);
           }
@@ -1217,7 +1173,8 @@ const handleUpdateExpenseAndRefresh = async () => {
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Payment Status</Text>
               <Text style={[styles.cardValue, { color: expense?.paymentStatus === 'Paid' ? '#4CAF50' : '#FFA500' }]}>
-                {expense?.paymentStatus || 'Pending'}
+                {/* {expense?.paymentStatus || 'Pending'} */}
+                {(expense?.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase() : 'Pending')}
               </Text>
             </View>
           </View>
@@ -1226,13 +1183,21 @@ const handleUpdateExpenseAndRefresh = async () => {
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Payment Mode</Text>
-              <Text style={styles.cardValue}>{expense?.paymentMode || 'Not Specified'}</Text>
+              <Text style={styles.cardValue}>
+                {/* {expense?.paymentMode || '-'} */}
+                {expense?.paymentMode 
+                  ? expense.paymentMode.charAt(0).toUpperCase() + expense.paymentMode.slice(1).toLowerCase() 
+                  : '-'}
+                </Text>
             </View>
           </View>
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Date</Text>
-              <Text style={styles.cardValue}>{formatDate(expense?.expenseCreatedDate) || 'Not Set'}</Text>
+              <Text style={styles.cardValue}>
+                {/* {formatDate(expense?.expenseCreatedDate) || 'Not Set'} */}
+                {expense?.expenseCreatedDate}
+              </Text>
             </View>
           </View>
         </View>
@@ -1289,8 +1254,10 @@ const handleUpdateExpenseAndRefresh = async () => {
           justifyContent: 'flex-end',
         }}
       >
-        <KeyboardAvoidingView>
-          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent' }}>
+        <KeyboardAvoidingView behavior="padding"
+            keyboardVerticalOffset={0}
+            style={{ maxHeight: '90%' }}>
+          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', maxHeight: '100%'  }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
@@ -1306,7 +1273,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                 color: '#fff',
                 fontSize: responsiveFontSize(2.5),
                 fontWeight: '700',
-              }}>Edit Expense</Text>
+              }}>Update Expense</Text>
             </LinearGradient>
 
             <View style={{
@@ -1322,8 +1289,9 @@ const handleUpdateExpenseAndRefresh = async () => {
             }}>
               <ScrollView
                 contentContainerStyle={{
-                  paddingHorizontal: responsiveWidth(5),
-                  paddingBottom: responsiveHeight(4),
+                  paddingHorizontal: responsiveWidth(5), // Restore modal padding
+                  paddingBottom: responsiveHeight(15),
+                  flexGrow: 1,
                 }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
@@ -1338,6 +1306,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                       height: responsiveHeight(6),
                       flex: 1,
                       borderWidth: 0,
+                      color: '#000',
                     }}
                     itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                     placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
@@ -1348,7 +1317,8 @@ const handleUpdateExpenseAndRefresh = async () => {
                     maxHeight={responsiveHeight(40)}
                     labelField="categoryName"
                     valueField="categoryId"
-                    placeholder="Select category"
+                    // placeholder="Select category"
+                    placeholder={selectedCategory?.categoryName || 'Select category'}
                     search
                     searchPlaceholder="Search category"
                     value={editExpenseData.expenseCategoryName}
@@ -1392,13 +1362,14 @@ const handleUpdateExpenseAndRefresh = async () => {
                 </View>
 
                 {/* Expense Name */}
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(2),
+                    marginBottom: responsiveHeight(1),
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
                   }}
@@ -1406,6 +1377,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                   placeholderTextColor={'grey'}
                   value={editExpenseData.expenseName}
                   onChangeText={(text) => handleInputChange('expenseName', text)}
+                  maxLength={50}
                 />
                 {errors.expenseName && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
@@ -1413,14 +1385,17 @@ const handleUpdateExpenseAndRefresh = async () => {
                   </Text>
                 )}
 
+                </View>
+
                 {/* Amount */}
+                <View style={{marginBottom: responsiveHeight(2)}}>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(2),
+                    marginBottom: responsiveHeight(1),
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
                   }}
@@ -1435,6 +1410,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                     {errors.expenseAmount}
                   </Text>
                 )}
+                </View>
 
                 {/* Date */}
                 <TouchableOpacity
@@ -1446,23 +1422,51 @@ const handleUpdateExpenseAndRefresh = async () => {
                     marginBottom: responsiveHeight(2),
                     justifyContent: 'center',
                   }}
-                  onPress={() => {
-                    setShowCalendar(true);
-                    setShowDatePicker(true);
-                  }}
+                  // onPress={() => {
+                  //   setShowCalendar(true);
+                  //   setShowDatePicker(true);
+                  // }}
+                  onPress={() => setShowDatePicker(true)}
                 >
                   <Text style={{
                     fontSize: responsiveFontSize(1.8),
                     color: editExpenseData.expenseCreatedDate ? '#000' : 'grey',
                   }}>
-                    {editExpenseData.expenseCreatedDate ? formatDate(editExpenseData.expenseCreatedDate) : 'Select date *'}
+                    {/* {editExpenseData.expenseCreatedDate ? formatDate(editExpenseData.expenseCreatedDate) : 'Select date *'} */}
+                    {editExpenseData?.expenseCreatedDate || 'Expense created date *'}
                   </Text>
+                  <Image
+                  source={require('../../assets/Icons/inputfieldCalendar.png')}
+                  style={{
+                    width: 15,
+                    height: 15,
+                    position: 'absolute',
+                    right: 15,
+                    top: 15,
+                    alignSelf: 'center',
+                    justifyContent: 'center',
+                  }}/>
                 </TouchableOpacity>
                 {errors.expenseCreatedDate && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
                     {errors.expenseCreatedDate}
                   </Text>
                 )}
+
+{showDatePicker && (
+              <DateTimePicker
+                value={new Date()}
+                mode="date"
+                display="default"
+                onChange={(event, selectedDate) => {
+                  setShowDatePicker(false);
+                  if (selectedDate) {
+                    const formattedDate = moment(selectedDate).format('DD/MM/YYYY');
+                    handleInputChange('expenseCreatedDate', formattedDate);
+                  }
+                }}
+              />
+            )}
 
                 {/* Payment Status */}
                 <Dropdown
@@ -1475,16 +1479,20 @@ const handleUpdateExpenseAndRefresh = async () => {
                     borderWidth: 0,
                   }}
                   itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                  placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                  placeholderStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                   selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                   data={[
                     { label: 'Paid', value: 'Paid' },
-                    { label: 'Pending', value: 'Pending' },
+                    { label: 'Due', value: 'Due' },
                   ]}
                   maxHeight={responsiveHeight(30)}
                   labelField="label"
                   valueField="value"
-                  placeholder="Payment status *"
+                  // placeholder="Payment status *"
+                  placeholder={editExpenseData.paymentStatus ?
+                    editExpenseData.paymentStatus.charAt(0).toUpperCase() +
+                    editExpenseData.paymentStatus.slice(1) :
+                    "Payment status"}
                   value={editExpenseData.paymentStatus}
                   onChange={(item) => handleInputChange('paymentStatus', item.value)}
                 />
@@ -1500,7 +1508,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                     borderWidth: 0,
                   }}
                   itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                  placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                  placeholderStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                   selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                   data={[
                     { label: 'Cash', value: 'Cash' },
@@ -1511,7 +1519,11 @@ const handleUpdateExpenseAndRefresh = async () => {
                   maxHeight={responsiveHeight(30)}
                   labelField="label"
                   valueField="value"
-                  placeholder="Payment mode *"
+                  // placeholder="Payment mode *"
+                  placeholder={editExpenseData.paymentMode ?
+                    editExpenseData.paymentMode.charAt(0).toUpperCase() +
+                    editExpenseData.paymentMode.slice(1) :
+                    "Payment mode"}
                   value={editExpenseData.paymentMode}
                   onChange={(item) => handleInputChange('paymentMode', item.value)}
                 />
@@ -1522,7 +1534,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(12),
+                    height: 40,
                     marginBottom: responsiveHeight(2),
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
@@ -1546,17 +1558,17 @@ const handleUpdateExpenseAndRefresh = async () => {
                     marginBottom: responsiveHeight(2),
                     flexDirection: 'row',
                     alignItems: 'center',
-                    justifyContent: 'center',
+                    // justifyContent: 'center',
                   }}
                   onPress={handleImageUpload}
                 >
-                  <MaterialIcons name="upload-file" size={20} color="#6643b5" />
+                  {/* <MaterialIcons name="upload-file" size={20} color="#6643b5" /> */}
                   <Text style={{
                     marginLeft: responsiveWidth(2),
                     fontSize: responsiveFontSize(1.8),
-                    color: '#6643b5',
+                    color: '#888',
                   }}>
-                    {receiptPreview ? 'Change Receipt' : 'Upload Receipt'}
+                    {receiptPreview ? 'Change receipt' : 'Upload receipt'}
                   </Text>
                 </TouchableOpacity>
 
@@ -1595,15 +1607,15 @@ const handleUpdateExpenseAndRefresh = async () => {
                   </View>
                 )}
               </ScrollView>
-
-              {/* Buttons Row */}
-              <View style={{
+                          {/* Buttons Row */}
+                          <View style={{
                 flexDirection: 'row',
+                backgroundColor: '#fff',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 paddingHorizontal: responsiveWidth(5),
                 paddingBottom: responsiveHeight(2),
-                marginTop: 0,
+                marginTop: responsiveHeight(-19),
               }}>
                 <TouchableOpacity
                   style={{
@@ -1616,13 +1628,14 @@ const handleUpdateExpenseAndRefresh = async () => {
                     height: responsiveHeight(6),
                     justifyContent: 'center',
                     alignItems: 'center',
+                    marginTop: responsiveHeight(2)
                   }}
                   onPress={handleCancelEdit}
                 >
                   <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={{ flex: 1, height: responsiveHeight(6) }}
+                  style={{ flex: 1, height: responsiveHeight(6), marginTop: responsiveHeight(2) }}
                   onPress={handleUpdateExpense}
                   disabled={isUpdating}
                 >
@@ -1644,6 +1657,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                 </TouchableOpacity>
               </View>
             </View>
+
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -1732,7 +1746,7 @@ const handleUpdateExpenseAndRefresh = async () => {
                 borderWidth: 0,
                 color: '#000',
               }}
-              placeholder="Enter category name"
+              placeholder="Enter category name *"
               placeholderTextColor={'grey'}
               value={newCategory}
               onChangeText={setNewCategory}

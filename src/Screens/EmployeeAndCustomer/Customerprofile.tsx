@@ -1,3 +1,5 @@
+//CustomerProfile.tsx
+
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, TextStyle, ViewStyle, ImageStyle } from 'react-native';
 import Modal from 'react-native-modal';
@@ -484,10 +486,21 @@ const CustomerProfileScreen = () => {
               {/* Avatar, Name, Subtitle */}
               <View style={{ alignItems: 'center', marginBottom: 12 }}>
                 <View style={{ width: 90, height: 90, borderRadius: 45, backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
-                  <Image source={require('../../assets/Icons/user.png')} style={{ width: 70, height: 70, resizeMode: 'contain' }} />
+                  {/* <Image source={require('../../assets/Icons/user.png')} style={{ width: 70, height: 70, resizeMode: 'contain' }} /> */}
+                  <Image
+      source={
+        client.clientGender === 'Male'
+          ? require('../../assets/Icons/maleAvatar.png')
+          : client.clientGender === 'Female'
+          ? require('../../assets/Icons/femaleAvatar.png')
+          : require('../../assets/Icons/userAvatar.png')
+      }
+      style={{ width: 70, height: 70, resizeMode: 'contain' }}
+    />
                 </View>
+
                 <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 2 }}>{client.clientName || 'N/A'}</Text>
-                <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus || 'N/A'}</Text>
+                <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus || '-'}</Text>
               </View>
 
               {/* Personal Information */}
@@ -502,17 +515,22 @@ const CustomerProfileScreen = () => {
                   <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientPhoneNumber || 'N/A'}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
-                  <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Address</Text>
-                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientAddress || 'N/A'}</Text>
+                  <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Gender</Text>
+                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientGender || 'N/A'}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Date of Birth</Text>
-                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientDOB || 'N/A'}</Text>
+                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>
+                    {/* {client.clientDOB || 'N/A'} */}
+                  {client.clientDOB
+                      ? moment(client.clientDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                      : 'Date of birth'}
+                  </Text>
                 </View>
-                <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+                {/* <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Joining Date</Text>
                   <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.dateCreated || 'N/A'}</Text>
-                </View>
+                </View> */}
               </View>
 
               {/* Skills */}
@@ -539,7 +557,7 @@ const CustomerProfileScreen = () => {
                 </LinearGradient>
               </TouchableOpacity>
               <TouchableOpacity style={{ borderRadius: 10, borderWidth: 1.5, borderColor: '#FF4444', paddingVertical: 14, alignItems: 'center' }} onPress={deleteServicePopUp}>
-                <Text style={{ color: '#FF4444', fontWeight: '700', fontSize: 17 }}>Delete Employee</Text>
+                <Text style={{ color: '#FF4444', fontWeight: '700', fontSize: 17 }}>Delete Customer</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -772,7 +790,7 @@ const CustomerProfileScreen = () => {
           </Modal>
 
           {/* Delete Confirmation Modal */}
-          <Modal
+          {/* <Modal
             isVisible={deleteModalVisible}
             animationIn="slideInUp"
             animationOut="slideOutDown"
@@ -789,7 +807,7 @@ const CustomerProfileScreen = () => {
             }}
           >
             <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent' }}>
-              {/* Gradient Header */}
+              
               <LinearGradient
                 colors={['#273186', '#E194D3']}
                 start={{ x: 0.1, y: 0.1 }}
@@ -808,7 +826,7 @@ const CustomerProfileScreen = () => {
                 }}>Delete Customer</Text>
               </LinearGradient>
 
-              {/* White Box */}
+              
               <View style={{
                 backgroundColor: '#fff',
                 borderBottomLeftRadius: 20,
@@ -829,7 +847,7 @@ const CustomerProfileScreen = () => {
                   Are you sure you want to delete this customer? This action cannot be undone.
                 </Text>
 
-                {/* Buttons Row */}
+           
                 <View style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
@@ -873,7 +891,72 @@ const CustomerProfileScreen = () => {
                 </View>
               </View>
             </View>
-          </Modal>
+          </Modal> */}
+          <Modal
+        isVisible={deleteModalVisible}
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        onBackdropPress={() => setDeleteModalVisible(false)}
+      >
+        <View style={styles.deleteModalContainer}>
+          <Text style={styles.deleteModalText}>
+            Are you sure you want to delete this service?
+          </Text>
+          <View style={styles.deleteModalButtons}>
+            <TouchableOpacity
+              style={[styles.deleteModalButton, styles.cancelButton]}
+              onPress={() => setDeleteModalVisible(false)}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+  style={[styles.deleteModalButton, styles.yesBtn]}
+  onPress={async () => {
+    setDeleteModalVisible(false);
+    setIsLoading(true);
+    try {
+      const deleteData = {
+        customerId: client.customerId,
+        salonId: client.salonId,
+        clientId: client.clientId,
+        clientStatus: 'Inactive',
+      };
+      await deleteClient(deleteData);
+      Toast.show({
+        text1: 'Customer deleted successfully',
+        text1Style: { fontSize: 16 },
+        type: 'success',
+        position: 'top',
+        visibilityTime: 5000,
+      });
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Customer' } as never],
+      });
+    } catch (error) {
+      console.error('Error deleting customer:', error);
+      Toast.show({
+        text1: 'Failed to delete customer',
+        text1Style: { fontSize: 16 },
+        type: 'error',
+        position: 'top',
+        visibilityTime: 5000,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }}
+  disabled={isLoading}
+>
+  {isLoading ? (
+    <ActivityIndicator size="small" color="white" />
+  ) : (
+    <Text style={styles.deleteButtonText}>Delete</Text>
+  )}
+</TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
         </>
       )}
     </View>
@@ -1171,6 +1254,50 @@ const styles = StyleSheet.create<Styles>({
     justifyContent: 'center',
     borderColor: '#E8E7E7',
     elevation: 2,
+  },
+  deleteModalContainer: {
+    backgroundColor: '#fff',
+    borderRadius: responsiveWidth(4),
+    padding: responsiveWidth(6),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteModalText: {
+    fontSize: responsiveFontSize(2),
+    color: '#2D2D2D',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(3),
+    fontWeight: '600',
+  },
+  deleteModalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginTop: responsiveHeight(2),
+  },
+  deleteModalButton: {
+    flex: 1,
+    height: responsiveHeight(5.5),
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1.5),
+  },
+  cancelButton: {
+    backgroundColor: '#F2F2F2',
+  },
+  yesBtn: {
+    backgroundColor: '#E194D3',
+  },
+  cancelButtonText: {
+    color: '#888282',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
+  },
+  deleteButtonText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
   },
   CancelText: {
     color: '#888282',

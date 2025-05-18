@@ -1,3 +1,5 @@
+//Dashboardtsx
+
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react-hooks/exhaustive-deps */
@@ -42,6 +44,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import Toast from 'react-native-toast-message';
 
 const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -404,15 +407,138 @@ const Dashboard = ({ navigation, route }: any) => {
   };
 
   // Update your fetchDashboardData function
+  // const fetchDashboardData = async () => {
+  //   if (!customerId || !salonId) {
+  //     console.log('❌ Missing customerId or salonId');
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+  //   const dateRange = getFormattedDateRange();
+
+  //   try {
+  //     // Get today's date in YYYY/MM/DD format
+  //     let invoiceDate;
+  //     const today = new Date();
+  //     const year = today.getFullYear();
+  //     const month = String(today.getMonth() + 1).padStart(2, '0');
+  //     const day = String(today.getDate()).padStart(2, '0');
+
+  //     switch (selectedRange) {
+  //       case 'Today':
+  //         invoiceDate = `${year}/${month}/${day}`;
+  //         break;
+  //       case '1 Week':
+  //         invoiceDate = 'current_week';
+  //         console.log('--> Current week metric -->', {
+  //           customerId,
+  //           salonId,
+  //           invoiceDate: 'current_week'
+  //         });
+  //         break;
+  //       case '1 Month':
+  //         invoiceDate = `${year}/${month}`;
+  //         break;
+  //       case 'Custom':
+  //         if (customStartDate && customEndDate) {
+  //           const start = customStartDate.split('/').join('');
+  //           const end = customEndDate.split('/').join('');
+  //           invoiceDate = `${start},${end}`;
+  //         } else {
+  //           invoiceDate = `${year}/${month}/${day}`;
+  //         }
+  //         break;
+  //       default:
+  //         invoiceDate = `${year}/${month}/${day}`;
+  //     }
+
+  //     console.log('📊 Fetching dashboard data for range:', selectedRange);
+  //     console.log('📅 Date Range:', dateRange);
+
+  //     // Fetch all card data in parallel with the formatted date range
+  //     const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
+  //       getTotalExpense(customerId, salonId, invoiceDate),
+  //       getTotalService(customerId, salonId, invoiceDate),
+  //       getTotalEarning(customerId, salonId, invoiceDate),
+  //       getNetProfit(customerId, salonId, invoiceDate),
+  //       getAllInvoice(customerId, salonId, invoiceDate)
+  //     ]);
+
+  //     // Log today's metrics
+  //     console.log('📊 Today\'s Metrics:', {
+  //       date: invoiceDate,
+  //       expense: expenseRes?.data?.data?.totalExpense || '0',
+  //       earnings: earningRes?.data?.data || '0',
+  //       serviceIncome: serviceRes?.data?.serviceIncome || '0',
+  //       netProfit: profitRes?.data?.data || '0'
+  //     });
+
+  //     console.log('💰 Raw API Responses:', {
+  //       expense: expenseRes?.data,
+  //       service: serviceRes?.data,
+  //       earning: earningRes?.data,
+  //       profit: profitRes?.data
+  //     });
+
+  //     // Parse the expense value from the response
+  //     const expenseValue = expenseRes?.data?.data?.totalExpense
+  //       ? parseInt(expenseRes.data.data.totalExpense, 10).toString()
+  //       : '0';
+
+  //     // Update card data
+  //     const newCardData = {
+  //       expense: expenseRes?.data?.totalExpense
+  //         ? parseInt(expenseRes.data.totalExpense, 10).toString()
+  //         : '0',
+  //       serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
+  //       earnings: earningRes?.data?.totalIncome?.toString() || '0',
+  //       netProfit: profitRes?.data?.netProfit?.toString() || '0'
+  //     };
+
+  //     console.log('📊 Updated Card Data:', newCardData);
+  //     setCardData(newCardData);
+
+
+  //     // Update card data
+  //     setCardData({
+  //       expense: expenseRes?.data?.data || '0',
+  //       serviceIncome: serviceRes?.data?.serviceIncome || '0',
+  //       earnings: earningRes?.data?.data || '0',
+  //       netProfit: profitRes?.data?.data || '0'
+  //     });
+  //     console.log('📊 Updated Card Data:', newCardData);
+  //     setCardData(newCardData);
+
+  //     // Update invoice list
+  //     if (invoiceRes?.data) {
+  //       setAllInvoice(invoiceRes.data);
+  //       setFilteredInvoiceData(invoiceRes.data);
+  //     }
+
+  //   } catch (error) {
+  //     console.error('❌ Error fetching dashboard data:', error);
+  //     setCardData({
+  //       expense: '0',
+  //       earnings: '0',
+  //       serviceIncome: '0',
+  //       netProfit: '0'
+  //     });
+  //     setAllInvoice([]);
+  //     setFilteredInvoiceData([]);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+ 
   const fetchDashboardData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
       return;
     }
-
+  
     setIsLoading(true);
     const dateRange = getFormattedDateRange();
-
+  
     try {
       // Get today's date in YYYY/MM/DD format
       let invoiceDate;
@@ -420,18 +546,13 @@ const Dashboard = ({ navigation, route }: any) => {
       const year = today.getFullYear();
       const month = String(today.getMonth() + 1).padStart(2, '0');
       const day = String(today.getDate()).padStart(2, '0');
-
-      switch (selectedRange) {
+  
+            switch (selectedRange) {
         case 'Today':
           invoiceDate = `${year}/${month}/${day}`;
           break;
         case '1 Week':
           invoiceDate = 'current_week';
-          console.log('--> Current week metric -->', {
-            customerId,
-            salonId,
-            invoiceDate: 'current_week'
-          });
           break;
         case '1 Month':
           invoiceDate = `${year}/${month}`;
@@ -448,10 +569,10 @@ const Dashboard = ({ navigation, route }: any) => {
         default:
           invoiceDate = `${year}/${month}/${day}`;
       }
-
+  
       console.log('📊 Fetching dashboard data for range:', selectedRange);
       console.log('📅 Date Range:', dateRange);
-
+      
       // Fetch all card data in parallel with the formatted date range
       const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
         getTotalExpense(customerId, salonId, invoiceDate),
@@ -460,7 +581,7 @@ const Dashboard = ({ navigation, route }: any) => {
         getNetProfit(customerId, salonId, invoiceDate),
         getAllInvoice(customerId, salonId, invoiceDate)
       ]);
-
+  
       // Log today's metrics
       console.log('📊 Today\'s Metrics:', {
         date: invoiceDate,
@@ -469,33 +590,31 @@ const Dashboard = ({ navigation, route }: any) => {
         serviceIncome: serviceRes?.data?.serviceIncome || '0',
         netProfit: profitRes?.data?.data || '0'
       });
-
+  
       console.log('💰 Raw API Responses:', {
         expense: expenseRes?.data,
         service: serviceRes?.data,
         earning: earningRes?.data,
         profit: profitRes?.data
       });
-
+  
       // Parse the expense value from the response
-      const expenseValue = expenseRes?.data?.data?.totalExpense
+      const expenseValue = expenseRes?.data?.data?.totalExpense 
         ? parseInt(expenseRes.data.data.totalExpense, 10).toString()
         : '0';
-
+  
       // Update card data
       const newCardData = {
-        expense: expenseRes?.data?.totalExpense
-          ? parseInt(expenseRes.data.totalExpense, 10).toString()
-          : '0',
-        serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
-        earnings: earningRes?.data?.totalIncome?.toString() || '0',
-        netProfit: profitRes?.data?.netProfit?.toString() || '0'
+        expense: expenseRes?.data?.totalExpense || '0',
+        serviceIncome: serviceRes?.data?.serviceIncome || '0',
+        earnings: earningRes?.data?.totalIncome || '0',
+        netProfit: profitRes?.data?.netProfit || '0'
       };
-
+  
       console.log('📊 Updated Card Data:', newCardData);
       setCardData(newCardData);
-
-
+  
+  
       // Update card data
       setCardData({
         expense: expenseRes?.data?.data || '0',
@@ -503,15 +622,15 @@ const Dashboard = ({ navigation, route }: any) => {
         earnings: earningRes?.data?.data || '0',
         netProfit: profitRes?.data?.data || '0'
       });
-      console.log('📊 Updated Card Data:', newCardData);
+       console.log('📊 Updated Card Data:', newCardData);
       setCardData(newCardData);
-
+  
       // Update invoice list
       if (invoiceRes?.data) {
         setAllInvoice(invoiceRes.data);
         setFilteredInvoiceData(invoiceRes.data);
       }
-
+  
     } catch (error) {
       console.error('❌ Error fetching dashboard data:', error);
       setCardData({
@@ -526,7 +645,6 @@ const Dashboard = ({ navigation, route }: any) => {
       setIsLoading(false);
     }
   };
-
   // Update useEffect to include selectedRange in dependencies
   useEffect(() => {
     if (customerId && salonId) {
@@ -714,10 +832,55 @@ const Dashboard = ({ navigation, route }: any) => {
     });
     setFilteredInvoiceData(filteredList);
   };
-  const handleNavigateForInVoiceDetials = (invoiceId: any) => {
-    navigation.navigate('InvoiceDetialsServiceAndProduct', {
-      invoiceId: invoiceId,
-    });
+  // const handleNavigateForInVoiceDetials = (invoiceId: any) => {
+  //   navigation.navigate('InvoicePreview', {
+  //     invoiceId: invoiceId,
+  //   });
+  // };
+
+  const handleNavigateForInVoiceDetials = async (invoiceId: any) => {
+    try {
+      const invoice = filteredInvoiceData.find((inv: any) => inv.invoiceId === invoiceId);
+      
+      if (!invoice) {
+        Toast.show({
+          text1: 'Invoice not found',
+          type: 'error',
+          position: 'top',
+        });
+        return;
+      }
+  
+      // Ensure all necessary arrays exist with default empty arrays
+      const invoiceData = {
+        ...invoice,
+        customer: invoice.customer || {
+          gender: 'not specified',
+          customerName: invoice.clientName || 'Customer',
+          phoneNumber: invoice.phoneNumber || '',
+        },
+        services: invoice.services || [],
+        products: invoice.products || [],
+        payments: invoice.payments || [],
+        items: invoice.items || [],
+        // Add any other arrays that might be needed
+      };
+  
+      navigation.navigate('InvoicePreview', {
+        invoiceId: invoiceId,
+        invoice: invoiceData,
+        customerId: customerId,
+        salonId: salonId,
+        customer: invoiceData.customer
+      });
+    } catch (error) {
+      console.error('Error navigating to invoice:', error);
+      Toast.show({
+        text1: 'Error loading invoice details',
+        type: 'error',
+        position: 'top',
+      });
+    }
   };
   const getAdjustedFontSize = (text: any) => {
     const textLength = text ? text.length : 0;
@@ -1049,7 +1212,7 @@ const Dashboard = ({ navigation, route }: any) => {
           <View style={styles.recentInvoicesCard}>
             <View style={styles.headerRowww}>
               <Text style={styles.performanceTitle}>Recent Invoices</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('ViewAllInvoices')}>
+              <TouchableOpacity onPress={() => navigation.navigate('InvoicesList')}>
                 <Text style={styles.viewAllText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -1082,7 +1245,7 @@ const Dashboard = ({ navigation, route }: any) => {
                         <Text style={styles.invoiceAmount}>
                           ₹{invoice.totalInvoiceAmount || '0'}
                         </Text>
-                        <View style={[
+                        {/* <View style={[
                           styles.statusBadge,
                           invoice.status === 'paid' ? styles.statusPaid :
                             invoice.status === 'pending' ? styles.statusPending :
@@ -1096,7 +1259,7 @@ const Dashboard = ({ navigation, route }: any) => {
                           ]}>
                             {invoice.status || 'pending'}
                           </Text>
-                        </View>
+                        </View> */}
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -1125,22 +1288,33 @@ const Dashboard = ({ navigation, route }: any) => {
         hideModalContentWhileAnimating={true}  // Add this line
         animationInTiming={300}  // Add this line
         animationOutTiming={300}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
-            <Text style={styles.modalText}>
+        <View style={styles.modalExitOverlay}>
+          <View style={styles.modalExitContainer}>
+            <Text style={styles.modalExitText}>
               Are you sure you want to exit ScissorTrack?
             </Text>
-            <View style={styles.modalButtons}>
+            <View style={styles.modalExitButtons}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.cancelButton]}
+                style={[styles.modalButton, styles.cancelExitButton]}
                 onPress={() => setIsExitModalVisible(false)}>
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
+              <LinearGradient colors={['#E194D3', '#273186']}
+  start={{ x: 0.65, y: 0.95 }}
+  end={{ x: 0.41, y: 0.01 }}
+  locations={[0, 1]}
+  style={{
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  }}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.deleteButton]}
+                style={[styles.modalButton, ]}
                 onPress={handleExitApp}>
-                <Text style={[styles.buttonText, { color: 'white' }]}>Exit</Text>
+                <Text style={[styles.buttonExitText, { color: 'white', textAlign: 'center' }]}>Exit</Text>
               </TouchableOpacity>
+              </LinearGradient>
             </View>
           </View>
         </View>
@@ -1697,24 +1871,24 @@ const styles = StyleSheet.create({
   },
 
   // exit
-  modalOverlay: {
+  modalExitOverlay: {
     // flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  modalContainer: {
+  modalExitContainer: {
     backgroundColor: 'white',
     padding: responsiveWidth(5),
     borderRadius: 10,
     width: responsiveWidth(80),
   },
-  modalText: {
+  modalExitText: {
     fontSize: responsiveFontSize(1.9),
     color: '#666',
     marginBottom: responsiveHeight(3),
     textAlign: 'center',
   },
-  modalButtons: {
+  modalExitButtons: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     marginTop: responsiveHeight(1),
@@ -1725,11 +1899,16 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     minWidth: responsiveWidth(25),
   },
-  cancelButton: {
+  cancelExitButton: {
     backgroundColor: '#f0f0f0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   cancelButtonText: {
     color: '#9D9D9D',
+    textAlign: 'center',
+    alignItems: 'center',
   },
   deleteButton: {
     backgroundColor: '#8D4BCD',

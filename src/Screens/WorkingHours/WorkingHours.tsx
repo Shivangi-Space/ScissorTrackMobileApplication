@@ -19,6 +19,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { RootStackParamList } from '../../Navigation/AuthStack';
 import { RouteProp } from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface OrganizationProps {
   navigation: NativeStackNavigationProp<RootStackParamList, 'workinghours'>;
@@ -181,7 +182,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}>
@@ -194,9 +195,37 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
           />
         </TouchableOpacity>
         <Text style={styles.title}>Working Hours</Text>
+      </View> */}
+
+<LinearGradient
+      colors={['#E194D3', '#273186']}
+      start={{x: 0.65, y: 0.95}}
+      end={{x: 0.41, y: 0.01}}
+      locations={[0, 1]}
+      style={styles.headerGradient}
+    >
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}>
+          <Image
+            source={require('../../assets/Icons/arrowleft.png')}
+            style={{
+              height: responsiveHeight(4.2),
+              width: responsiveWidth(9),
+            }}
+          />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Working Hours</Text>
       </View>
+    </LinearGradient>
+
+
+      <View style={{marginHorizontal: responsiveWidth(5), 
+      // paddingHorizontal: responsiveWidth(5)
+      }}>
       <View contentContainerStyle={styles.scrollContainer}>
-        <Text style={styles.subtitle}>Select your closed day(s)</Text>
+        <Text style={styles.subtitle}>Select your closed days</Text>
         <View style={styles.daysContainer}>
           {days.map((day, index) => (
             <TouchableOpacity
@@ -206,13 +235,31 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
                 closedDays.includes(index) && styles.selectedDay,
               ]}
               onPress={() => toggleClosedDay(index)}>
-              <Text
+              {/* <Text
                 style={[
                   styles.dayText,
                   closedDays.includes(index) && styles.selectedDayText,
                 ]}>
                 {day}
-              </Text>
+              </Text> */}
+
+{closedDays.includes(index) ? (
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{x: 0.65, y: 0.95}}
+          end={{x: 0.41, y: 0.01}}
+          locations={[0, 1]}
+          style={[styles.dayCircle, { position: 'absolute', width: '100%', height: '100%' }]}
+        />
+      ) : null}
+      <Text
+        style={[
+          styles.dayText,
+          closedDays.includes(index) && styles.selectedDayText,
+        ]}>
+        {day}
+      </Text>
+              
             </TouchableOpacity>
           ))}
         </View>
@@ -347,8 +394,9 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         onCancel={() => setIsTimePickerVisible(false)}
         is24Hour={false}
       />
+      </View>
 
-      <TouchableOpacity
+      {/* <TouchableOpacity
         style={[
           styles.continueButton,
           isSubmitButtonDisabled && styles.disabledButton,
@@ -357,6 +405,24 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         onPress={handleSubmit}
         >
         <Text style={styles.continueText}>Continue</Text>
+      </TouchableOpacity> */}
+
+<TouchableOpacity
+        style={[
+          styles.UpdateBtn,
+          isSubmitButtonDisabled && styles.disabledButton,
+        ]}
+        disabled={isSubmitButtonDisabled}
+        onPress={handleSubmit}
+      >
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{x: 0.65, y: 0.95}}
+          end={{x: 0.41, y: 0.01}}
+          locations={[0, 1]}
+          style={[styles.UpdateText, { position: 'absolute', width: '100%', height: '100%', borderRadius: responsiveWidth(3) }]}
+        />
+        <Text style={styles.UpdateText}>Continue</Text>
       </TouchableOpacity>
     </View>
   );
@@ -366,12 +432,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#ffffff',
-    padding: responsiveWidth(5),
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: responsiveHeight(3),
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
+  },
+  headerContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(4),
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
   },
   title: {
     fontSize: responsiveFontSize(2.5),
@@ -408,10 +489,12 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   scrollContainer: {
-    padding: responsiveWidth(5),
+    paddingHorizontal: responsiveWidth(5),
+    marginHorizontal: responsiveWidth(5),
   },
   backButton: {
     paddingVertical: 10,
+    marginRight: responsiveWidth(4)
   },
   timeRow: {
     flexDirection: 'row',
@@ -457,20 +540,47 @@ const styles = StyleSheet.create({
     marginHorizontal: responsiveWidth(2),
     color: 'black',
   },
-  continueButton: {
+  // continueButton: {
+  //   height: responsiveHeight(6),
+  //   width: responsiveWidth(40),
+  //   backgroundColor: 'rgba(141, 75, 205, 1)',
+  //   padding: responsiveWidth(3),
+  //   borderRadius: responsiveWidth(3),
+  //   marginVertical: responsiveHeight(10),
+  //   marginRight: responsiveWidth(5),
+  //   alignSelf: 'flex-end',
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   overflow: 'hidden', // Add this to keep gradient within borders
+  // },
+  // continueText: {
+  //   color: '#fff',
+  //   fontSize: responsiveFontSize(2),
+  //   zIndex: 1,
+  // },
+  
+  UpdateBtn: {
     height: responsiveHeight(6),
     width: responsiveWidth(40),
-    backgroundColor: 'rgba(141, 75, 205, 1)',
-    padding: responsiveWidth(3),
-    borderRadius: responsiveWidth(3),
-    marginVertical: responsiveHeight(10),
-    marginRight: responsiveWidth(5),
-    alignSelf: 'flex-end',
+    display: 'flex',
+    justifyContent: 'center',
     alignItems: 'center',
+    textAlign: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: 'rgba(141, 75, 205, 1)',
+    borderRadius: responsiveWidth(3),
+    marginVertical: responsiveHeight(3),
+    marginTop: responsiveHeight(13),
+    marginRight: responsiveWidth(5), // Optional: add some right margin
+    color: 'white',
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}), // Apply cursor style only for web
   },
-  continueText: {
-    color: '#fff',
-    fontSize: responsiveFontSize(2),
+
+  UpdateText: {
+    color: 'white',
+    alignSelf: 'center',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '800',
   },
   disabledButton: {
     opacity: 0.5,
