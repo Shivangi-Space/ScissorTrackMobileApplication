@@ -49,8 +49,9 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
             </Text>
           </View>
         )}
-        <Text style={styles.salonName}>{org?.salonName || 'Kaya Salon'}</Text>
-        <Text style={styles.statusText}>Loading...</Text>
+        <Text style={styles.salonName}>{org?.salonName.charAt(0)
+          .toUpperCase() + org.salonName.slice(0) || 'Kaya Salon'}</Text>
+        {/* <Text style={styles.statusText}>Loading...</Text> */}
       </View>
       <View style={styles.divider} />
       <View style={styles.menuSection}>

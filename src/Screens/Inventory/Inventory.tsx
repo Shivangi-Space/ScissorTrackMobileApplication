@@ -95,6 +95,37 @@ const Inventory = () => {
     category: '',
   });
 
+    // Add this useEffect to fetch categories when component mounts
+    useEffect(() => {
+      if (customerIds && salonId) {
+        fetchProductCategories();
+      }
+    }, [customerIds, salonId]);
+
+    const fetchProductCategories = async () => {
+      try {
+        setIsLoadingProductCategories(true);
+        // Simulated data
+        const mockCategories = [
+          { categoryId: '1', categoryName: 'Hair Care', productCategoryStatus: 'active' },
+          { categoryId: '2', categoryName: 'Color', productCategoryStatus: 'active' },
+          { categoryId: '3', categoryName: 'Styling', productCategoryStatus: 'active' },
+          { categoryId: '4', categoryName: 'Tools', productCategoryStatus: 'active' },
+        ];
+        setProductCategories(mockCategories);
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+        Toast.show({
+          text1: 'Failed to fetch categories',
+          type: 'error',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+      } finally {
+        setIsLoadingProductCategories(false);
+      }
+    };
+
   const handleProductPress = (product) => {
     navigation.navigate('SingleProduct', {
       product,
@@ -327,6 +358,40 @@ const Inventory = () => {
     }
   };
 
+  const handleAddCategory = async () => {
+    if (!productCategoryName.trim()) {
+      setProductCategoryNameError('This field is required');
+      return;
+    }
+  
+    try {
+      // Simulated category addition
+      const newCategory = {
+        categoryId: Date.now().toString(),
+        categoryName: productCategoryName.trim(),
+        productCategoryStatus: 'active'
+      };
+      
+      setProductCategories([...productCategories, newCategory]);
+      Toast.show({
+        text1: 'Category added successfully',
+        type: 'success',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+      resetProductCategoryForm();
+      setIsAddProductCategoryModalVisible(false);
+    } catch (error) {
+      console.error('Error adding category:', error);
+      Toast.show({
+        text1: 'Failed to add category',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    }
+  };
+
   const handleAddBrand = async () => {
     if (!brandName.trim()) {
       setBrandNameError('This field is required');
@@ -338,12 +403,14 @@ const Inventory = () => {
         customerId: customerIds,
         salonId: salonId,
         brandName: brandName.trim(),
-        brandStatus: "active",
+        brandStatus: "active"
       };
 
+      console.log('Sending brand payload:', brandPayload);
       const response = await createBrand(brandPayload);
+      console.log('Brand creation response:', response);
 
-      if (response && response.data) {
+      if (response?.data) {
         Toast.show({
           text1: 'Brand added successfully',
           text1Style: { fontSize: 16 },
@@ -352,21 +419,16 @@ const Inventory = () => {
           visibilityTime: 3000,
         });
         resetBrandForm();
-
         setBrandName('');
         setIsAddBrandModalVisible(false);
-        // Update the product form with the new brand
-        setProductFormData(prev => ({
-          ...prev,
-          brand: brandName.trim()
-        }));
-      } else {
-        throw new Error('Failed to add brand');
+        fetchBrands();
       }
     } catch (error: any) {
-      console.error('Error adding brand:', error);
+      console.error('Error adding brand details:', error);
+      const errorMessage = error.response?.data?.message || 
+                          'Failed to add brand. Please try again later.';
       Toast.show({
-        text1: error.response?.data?.message || 'Failed to add brand',
+        text1: errorMessage,
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
         position: 'top',
@@ -402,91 +464,55 @@ const Inventory = () => {
       };
   
       setFormErrors(errors);
-  
-      // Check if there are any errors
       if (Object.values(errors).some(error => error !== '')) {
-        return;
-      }
-  
-      console.log('Selected category before submission:', selectedProductCategory);
-      console.log('Product form data:', productFormData);
-
-      if (!productFormData.name || !productFormData.brand || !productFormData.price ||
-        !productFormData.stock || !selectedProductCategory) {
-        // Toast.show({
-        //   text1: 'Please fill all required fields',
-        //   text1Style: { fontSize: 14, color: 'red' },
-        //   type: 'error',
-        //   position: 'top',
-        //   visibilityTime: 3000,
-        // });
         return;
       }
 
       setIsAdding(true);
 
-      // Create the payload according to the API requirements
-      const payload = {
+      const productPayload = {
         customerId: customerIds,
         salonId: salonId,
         productName: productFormData.name,
-        brandId: productFormData.brand, // Now using the selected brand ID
-        sku: `SKU${Date.now()}`,
+        brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
-        // productCategoryId: productFormData.category, // Using selected category
         productCategoryId: selectedProductCategory.categoryId,
-        // stockQuantity: parseInt(productFormData.stock),
+        productStatus: 'active',
+        sku: `SKU${Date.now()}`,
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
-        },
-        productStatus: "active",
+        }
       };
-      console.log('Submitting payload:', payload); // Add payload logging
 
-      const response = await createProduct(payload);
+      console.log('Creating product with payload:', productPayload);
+      const response = await createProduct(productPayload);
+      console.log('Product creation response:', response);
 
-      if (response && response.data) {
+      if (response?.data) {
         Toast.show({
           text1: 'Product added successfully',
-          text1Style: { fontSize: 16 },
           type: 'success',
           position: 'top',
           visibilityTime: 3000,
         });
+        
         resetProductForm();
         setFormErrors({
-        name: '',
-        brand: '',
-        price: '',
-        stock: '',
-        category: ''
-      });
-      setIsModalVisible(false);
-
-        // Refresh products list
-        const productsResponse = await getAllProducts(
-          customerIds,
-          salonId,
-          selectedCategory === 'All' ? 'all' : selectedProductCategory?.categoryId
-        );
-        if (productsResponse?.data) {
-          setProductsList(productsResponse.data);
-        }
-
-        setProductFormData({
           name: '',
           brand: '',
           price: '',
           stock: '',
-          category: '',
+          category: ''
         });
-        setSelectedBrand(null);
+        setIsModalVisible(false);
+        fetchProducts();
+      } else {
+        throw new Error(response?.message || 'Failed to add product');
       }
     } catch (error: any) {
       console.error('Error adding product:', error);
       Toast.show({
-        text1: error.response?.data?.message || 'Failed to add product',
-        text1Style: { fontSize: 14, color: 'red' },
+        text1: error?.response?.data?.message || error.message || 'Failed to add product',
         type: 'error',
         position: 'top',
         visibilityTime: 3000,
@@ -495,7 +521,6 @@ const Inventory = () => {
       setIsAdding(false);
     }
   };
-
   const products = [
     {
       id: 'SH001',
@@ -1125,54 +1150,55 @@ const Inventory = () => {
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.UpdateBtn}
-                          onPress={async () => {
-                            try {
-                              if (!productCategoryName.trim()) {
-                                setProductCategoryNameError('This field is required');
-                                return;
-                              }
+                          // onPress={async () => {
+                          //   try {
+                          //     if (!productCategoryName.trim()) {
+                          //       setProductCategoryNameError('This field is required');
+                          //       return;
+                          //     }
 
-                              const response = await createProductCategory({
-                                customerId: customerIds,
-                                salonId: salonId,
-                                productCategoryName: productCategoryName.trim()
-                              });
+                          //     const response = await createProductCategory({
+                          //       customerId: customerIds,
+                          //       salonId: salonId,
+                          //       productCategoryName: productCategoryName.trim()
+                          //     });
 
-                              if (response?.data) {
-                                setIsAddProductCategoryModalVisible(false);
-                                Toast.show({
-                                  text1: 'Category added successfully',
-                                  text1Style: { fontSize: 16 },
-                                  type: 'success',
-                                  position: 'top',
-                                  visibilityTime: 3000,
-                                });
+                          //     if (response?.data) {
+                          //       setIsAddProductCategoryModalVisible(false);
+                          //       Toast.show({
+                          //         text1: 'Category added successfully',
+                          //         text1Style: { fontSize: 16 },
+                          //         type: 'success',
+                          //         position: 'top',
+                          //         visibilityTime: 3000,
+                          //       });
 
-                                // Add the new category to the list
-                                const newCategory = {
-                                  categoryId: response.data.productCategoryId,
-                                  categoryName: productCategoryName.trim()
-                                };
-                                setSelectedProductCategory(newCategory);
-                                setProductFormData(prev => ({
-                                  ...prev,
-                                  category: newCategory.categoryId
-                                }));
+                          //       // Add the new category to the list
+                          //       const newCategory = {
+                          //         categoryId: response.data.productCategoryId,
+                          //         categoryName: productCategoryName.trim()
+                          //       };
+                          //       setSelectedProductCategory(newCategory);
+                          //       setProductFormData(prev => ({
+                          //         ...prev,
+                          //         category: newCategory.categoryId
+                          //       }));
 
-                                // Reset the input
-                                setProductCategoryName('');
-                              }
-                            } catch (error: any) {
-                              console.error('Error adding category:', error);
-                              Toast.show({
-                                text1: error.response?.data?.message || 'Failed to add category',
-                                text1Style: { fontSize: 14, color: 'red' },
-                                type: 'error',
-                                position: 'top',
-                                visibilityTime: 3000,
-                              });
-                            }
-                          }}>
+                          //       // Reset the input
+                          //       setProductCategoryName('');
+                          //     }
+                          //   } catch (error: any) {
+                          //     console.error('Error adding category:', error);
+                          //     Toast.show({
+                          //       text1: error.response?.data?.message || 'Failed to add category',
+                          //       text1Style: { fontSize: 14, color: 'red' },
+                          //       type: 'error',
+                          //       position: 'top',
+                          //       visibilityTime: 3000,
+                          //     });
+                          //   }
+                          // }}
+                          onPress={handleAddCategory} >
                           <LinearGradient
                             colors={['#273186', '#E194D3']}
                             start={{ x: 0.1, y: 0.1 }}

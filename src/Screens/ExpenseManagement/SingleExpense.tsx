@@ -1,5 +1,3 @@
-//SingleExpense
-
 import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
@@ -156,6 +154,16 @@ const SingleExpenseScreen = () => {
       console.error('Error fetching salon ID:', error);
       throw error;
     }
+  };
+
+  const formatIndianCurrency = (amount: number | string) => {
+    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    }).format(numAmount);
   };
 
   // Image sharing
@@ -902,20 +910,37 @@ const handleUpdateExpenseAndRefresh = async () => {
     fetchCategoryDetails();
   }, [expense?.expenseCategoryName]);
 
+  // const handleCategorySelect = (item: Category) => {
+  //   // Only update the edit form data
+  //   setEditExpenseData(prev => ({
+  //     ...prev,
+  //     expenseCategoryName: item.categoryName,
+  //     categoryId: item.categoryId,
+  //   }));
+  
+  //    // Store selected category temporarily for the form
+  // setSelectedCategory({
+  //   categoryId: item.categoryId,
+  //   categoryName: item.categoryName,
+  // });
+  // };
+
   const handleCategorySelect = (item: Category) => {
-    // Only update the edit form data
+    if (!item) return;
+    
+    setSelectedCategory({
+      categoryId: item.categoryId,
+      categoryName: item.categoryName,
+    });
+    
     setEditExpenseData(prev => ({
       ...prev,
       expenseCategoryName: item.categoryName,
       categoryId: item.categoryId,
+      expenseCategoryId: item.categoryId // Add this line to ensure the category ID is properly set
     }));
-  
-     // Store selected category temporarily for the form
-  setSelectedCategory({
-    categoryId: item.categoryId,
-    categoryName: item.categoryName,
-  });
   };
+
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -1151,10 +1176,26 @@ const handleUpdateExpenseAndRefresh = async () => {
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={handleEditPress} style={styles.headerButton}>
-              <MaterialIcons name="edit" size={24} color="#fff" />
+              {/* <MaterialIcons name="edit" size={24} color="#fff" /> */}
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
+              />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setIsDeleteModalVisible(true)} style={[styles.headerButton, { marginLeft: responsiveWidth(4) }]}>
-              <MaterialIcons name="delete" size={24} color="#fff" />
+              {/* <MaterialIcons name="delete" size={24} color="#fff" /> */}
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
+              />
             </TouchableOpacity>
           </View>
         </View>
@@ -1166,7 +1207,10 @@ const handleUpdateExpenseAndRefresh = async () => {
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Expense Amount</Text>
-              <Text style={styles.cardValue}>₹ {expense?.expenseAmount || 0}</Text>
+              <Text style={styles.cardValue}>
+                {/* ₹ {expense?.expenseAmount || 0} */}
+                {formatIndianCurrency(expense?.expenseAmount || 0)}
+              </Text>
             </View>
           </View>
           <View style={styles.card}>
@@ -1174,7 +1218,7 @@ const handleUpdateExpenseAndRefresh = async () => {
               <Text style={styles.cardLabel}>Payment Status</Text>
               <Text style={[styles.cardValue, { color: expense?.paymentStatus === 'Paid' ? '#4CAF50' : '#FFA500' }]}>
                 {/* {expense?.paymentStatus || 'Pending'} */}
-                {(expense?.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase() : 'Pending')}
+                {(expense?.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase() : 'Due')}
               </Text>
             </View>
           </View>

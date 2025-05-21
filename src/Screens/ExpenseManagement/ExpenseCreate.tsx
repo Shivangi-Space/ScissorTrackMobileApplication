@@ -1,5 +1,3 @@
-//ExpenseCreate.tsx
-
 import { color } from '@rneui/base';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -81,7 +79,7 @@ type SalonData = {
 const ExpenseFormSchema = yup.object().shape({
   expenseCategoryName: yup
     .string()
-    .nullable(),
+    .required('This field is required'),
 
   expenseName: yup
     .string()
@@ -91,7 +89,7 @@ const ExpenseFormSchema = yup.object().shape({
 
   expenseAmount: yup
     .string()
-    .max(20, 'Must be at most 20 numbers')
+    .max(20, 'Exoense amount must be at most 20 numbers')
     .matches(/^[0-9]+$/, 'No decimal values allowed')
     .required('This field is required'),
 
@@ -170,6 +168,9 @@ const ExpenseCreate = () => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [receiptBase64, setReceiptBase64] = useState<string | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
+  // Add state for expense categories
+  const [expenseCategories, setExpenseCategories] = useState([]);
+  const [selectedExpenseCategory, setSelectedExpenseCategory] = useState(null);
   //category
   const [categories, setCategories] = useState<
     { categoryId: string; categoryName: string }[]
@@ -216,6 +217,26 @@ const ExpenseCreate = () => {
   const [filteredAllExpenseList, setFilteredAllExpenseList] = useState<any[]>([]);
 
   const { customerIds, salonId, isLoading: initialDataLoading } = useInitialData();
+
+  useEffect(() => {
+    const fetchExpenseCategories = async () => {
+      try {
+        if (customerIds && salonId) {
+          const response = await getExpenseCategories(customerIds, salonId);
+          if (response?.data) {
+            const activeCategories = response.data.filter(
+              category => category.expenseCategoryStatus === 'active'
+            );
+            setExpenseCategories(activeCategories);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching expense categories:', error);
+      }
+    };
+
+    fetchExpenseCategories();
+  }, [customerIds, salonId]);
 
   // Optimize expense data loading
   useEffect(() => {
@@ -268,8 +289,20 @@ const ExpenseCreate = () => {
     }
   };
 
+  // const filteredExpenseList = expenseList.filter((expense: any) => {
+    
+  //   const matchesSearch = expense.expenseName.toLowerCase().includes(searchText.toLowerCase());
+  //   const matchesDateRange = isDateInRange(expense.expenseCreatedDate);
+  //   return matchesSearch && matchesDateRange;
+  // });
+
   const filteredExpenseList = expenseList.filter((expense: any) => {
-    const matchesSearch = expense.expenseName.toLowerCase().includes(searchText.toLowerCase());
+    const searchLowerCase = searchText.toLowerCase();
+    const expenseAmountStr = expense.expenseAmount.toString();
+    const matchesSearch = 
+        expense.expenseName?.toLowerCase().includes(searchLowerCase) ||
+        expenseAmountStr.includes(searchLowerCase) ||
+        expense.expenseCategoryName?.toLowerCase().includes(searchLowerCase);
     const matchesDateRange = isDateInRange(expense.expenseCreatedDate);
     return matchesSearch && matchesDateRange;
   });
@@ -433,7 +466,7 @@ const ExpenseCreate = () => {
       if (formattedValue.length > 20) {
         setValidationErrors(prev => ({
           ...prev,
-          expenseAmount: 'Must be at most 20 numbers',
+          expenseAmount: 'Expense amount must be at most 20 numbers',
         }));
       }
 
@@ -1067,6 +1100,13 @@ const ExpenseCreate = () => {
 
   const handleSubmit = async () => {
     try {
+      if (!selectedCategory) {
+        setValidationErrors(prev => ({
+          ...prev,
+          expenseCategoryName: 'This field is required'
+        }));
+        return; // Stop the submission
+      }
       setIsAdding(true);
       setValidationErrors({}); // Reset errors before validation
 
@@ -1203,12 +1243,23 @@ const ExpenseCreate = () => {
         const errors: any = {};
         error.inner.forEach((e: any) => {
           console.log(
-                      `Validation error in field: ${e.path}, Message: ${e.message}`,
-                    );
+            `Validation error in field: ${e.path}, Message: ${e.message}`,
+          );
           errors[e.path] = e.message;
         });
         setValidationErrors(errors);
 
+        //Snackbar removed
+
+        // Toast.show({
+        //   text1: 'Form Validation Error',
+        //   text2: 'Please correct the fields',
+        //   text1Style: {fontSize: 18, color: 'red'},
+        //   text2Style: {fontSize: 11, color: 'red'},
+        //   type: 'error',
+        //   position: 'top',
+        //   visibilityTime: 5000,
+        // });
       } else {
         console.error('Error:', error);
       }
@@ -1372,8 +1423,14 @@ const ExpenseCreate = () => {
           placeholder="Search by name"
           placeholderTextColor="#7A92A5"
           value={searchText}
-          onChangeText={handleSearch}
-        />
+          // onChangeText={handleSearch}
+          onChangeText={(text) => {
+            setSearchText(text);
+            if (!text.trim()) {
+              setExpenseList(allList);
+            }
+          }}
+          />
         {searchText.length > 0 && (
           <TouchableOpacity
             onPress={() => {
@@ -1643,14 +1700,14 @@ const ExpenseCreate = () => {
                 height: responsiveHeight(80),
               }}>
                 <ScrollView
-                  contentContainerStyle={{
-                    paddingHorizontal: responsiveWidth(5), // Restore modal padding
-                    paddingBottom: responsiveHeight(10),
-                    flexGrow: 1,
-                  }}
-                  showsVerticalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                >
+                contentContainerStyle={{
+                  paddingHorizontal: responsiveWidth(5), // Restore modal padding
+                  paddingBottom: responsiveHeight(15),
+                  flexGrow: 1,
+                }}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
                     {/* Add Category */}
                     <View>
                       {/* Expense Category Dropdown */}
@@ -2015,7 +2072,7 @@ const ExpenseCreate = () => {
                           justifyContent: 'center'
                         }
                       ]}>
-                      <Text style={{ color: expenseData.receiptFileName ? '#222' : '#888', fontSize: 16 }}>
+                      <Text style={{ color: receiptPreview ? '#222' : '#888', fontSize: 16 }}>
                         {expenseData.receiptFileName || 'Upload receipt'}
                       </Text>
                     </TouchableOpacity>
