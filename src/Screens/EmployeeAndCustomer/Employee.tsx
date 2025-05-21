@@ -1160,75 +1160,30 @@ const Employee = ({ }: EmployeeProps) => {
   }, [customerId, idSalon]);
 
   //Employee salary details
-  // const handleInputChange = (key: any, value: any) => {
-  //   if (
-  //     key === 'employeeBankName' ||
-  //     key === 'employeeAccountNo' ||
-  //     key === 'employeeIfsceCode'
-  //   ) {
-  //     setEmployeeData({
-  //       ...employeeData,
-  //       employeeBankDetails: {
-  //         ...employeeData.employeeBankDetails,
-  //         [key]: value,
-  //       },
-  //     });
-  //     setValidationErrors({...validationErrors, [key]: ''});
-  //   } else if (key === 'employeeSalaryType' || key === 'isIncentive') {
-  //     setEmployeeData({
-  //       ...employeeData,
-  //       employeeSalaryDetails: {
-  //         ...employeeData.employeeSalaryDetails,
-  //         [key]: value,
-  //       },
-  //     });
-  //     setValidationErrors({...validationErrors, [key]: ''});
-  //   } else if (
-  //     key === 'employeeSalaryValue' ||
-  //     key === 'employeeSalaryTarget' ||
-  //     key === 'employeeIncentivePercentage'
-  //   ) {
-  //     const updatedSalaryStructure = {
-  //       ...employeeData.employeeSalaryDetails.salaryStructure,
-  //       [key]: value,
-  //     };
-  //     setValidationErrors({...validationErrors, [key]: ''});
-  //     if (
-  //       key === 'employeeSalaryValue' &&
-  //       employeeData.employeeSalaryDetails.employeeSalaryType ===
-  //         'commission' &&
-  //       value === ''
-  //     ) {
-  //       updatedSalaryStructure.employeeSalaryValue = '0';
-  //     } else if (
-  //       key === 'employeeSalaryTarget' &&
-  //       employeeData.employeeSalaryDetails.employeeSalaryType ===
-  //         'commission' &&
-  //       value === ''
-  //     ) {
-  //       updatedSalaryStructure.employeeSalaryTarget = '0';
-  //     }
-  //     setValidationErrors({...validationErrors, [key]: ''});
-
-  //     setEmployeeData({
-  //       ...employeeData,
-  //       employeeSalaryDetails: {
-  //         ...employeeData.employeeSalaryDetails,
-  //         salaryStructure: updatedSalaryStructure,
-  //       },
-  //     });
-  //     setValidationErrors({...validationErrors, [key]: ''});
-  //   } else if (key === 'employeeEmail') {
-  //     const lowercaseEmail = value.toLowerCase();
-  //     setEmployeeData({...employeeData, [key]: lowercaseEmail});
-  //     setValidationErrors({...validationErrors, [key]: ''});
-  //   } else {
-  //     setEmployeeData({...employeeData, [key]: value});
-  //     setValidationErrors({...validationErrors, [key]: ''});
-  //   }
-  // };
   const handleInputChange = (key: string, value: any) => {
     let updatedSalaryDetails = { ...employeeData.employeeSalaryDetails };
+
+    if (key === 'employeeMobileNumber') {
+      // Check for duplicate mobile number
+      const trimmedPhone = value.trim();
+      const isDuplicatePhone = allList.some(
+        (item: { employeeMobileNumber: string, employeeStatus: string }) =>
+          item.employeeMobileNumber.trim() === trimmedPhone &&
+          item.employeeStatus !== 'delete'
+      );
+
+      if (isDuplicatePhone) {
+        setValidationErrors(prev => ({
+          ...prev,
+          employeeMobileNumber: 'Mobile number already exists'
+        }));
+      } else {
+        setValidationErrors(prev => ({
+          ...prev,
+          employeeMobileNumber: ''
+        }));
+      }
+    }
 
     if (
       key === 'employeeBankName' ||
@@ -1286,7 +1241,10 @@ const Employee = ({ }: EmployeeProps) => {
       setEmployeeData({ ...employeeData, [key]: value });
     }
 
-    setValidationErrors({ ...validationErrors, [key]: '' });
+    // Only clear validation errors for other fields
+    if (key !== 'employeeMobileNumber') {
+      setValidationErrors(prev => ({ ...prev, [key]: '' }));
+    }
   };
 
   const getColor = (index: any) => {
@@ -4783,21 +4741,16 @@ const styles = StyleSheet.create({
     color: 'black', 
     marginTop: responsiveHeight(2),
     marginLeft: responsiveHeight(2.5),
-<<<<<<< HEAD
+
     paddingLeft: 25, // Adjust spacing for text
     fontSize: responsiveFontSize(1.8),
     elevation: 0, // Remove shadow on Android
     shadowOpacity: 0, // No shadow opacity on iOS
     shadowRadius: 0, // No shadow radius on iOS
     shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
-=======
-    paddingLeft: 25, 
-    fontSize: responsiveFontSize(1.5), 
-    elevation: 0, 
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    shadowOffset: { width: 0, height: 0 },
->>>>>>> 5f9f6db44458ee46f9d8ba0b1d3b200d58c50ff9
+
+
+
   },
   inputss: {
     height: responsiveHeight(5),

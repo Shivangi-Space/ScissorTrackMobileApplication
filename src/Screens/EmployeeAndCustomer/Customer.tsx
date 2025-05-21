@@ -1,5 +1,3 @@
-//Customer.tsx
-
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable react-hooks/exhaustive-deps */
@@ -606,6 +604,10 @@ const Customer = ({ navigation }: CustomerProps) => {
     activeData(allList);
   }, [allList]);
 
+  const handleMenuPress = () => {
+    navigation.dispatch(DrawerActions.openDrawer());
+  };
+
   const handleDateChange = (event: any, selectedDate: Date | undefined) => {
     setOpen(false);
     if (selectedDate) {
@@ -633,13 +635,13 @@ const Customer = ({ navigation }: CustomerProps) => {
       >
         <View style={styles.header}>
           {/* <TouchableOpacity
-            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
-            style={styles.menuButton}
-          > */}
-          <TouchableOpacity
                 onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
                 style={styles.menuButton}
-              >
+              > */}
+              <TouchableOpacity
+            onPress={() => navigation.openDrawer()}
+            style={styles.menuButton}
+          >
                 <MaterialIcons name="menu" size={28} color="#fff" />
               </TouchableOpacity>
           <View style={styles.headerContent}>

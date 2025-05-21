@@ -11,6 +11,9 @@ import {
   KeyboardAvoidingView,
   Alert,
   ActivityIndicator,
+  TextStyle,
+  ViewStyle,
+  ImageStyle,
 } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -104,6 +107,8 @@ interface ShiftTime {
 interface Service {
   serviceId: string;
   serviceName: string;
+  commissionValue?: string;
+  targetValue?: string | undefined;
 }
 
 interface EmployeeSkill {
@@ -172,19 +177,14 @@ interface RouteParams {
   refreshEmployeeList?: () => Promise<void>;
 }
 
-interface ApiResponse {
-  message: string;
-  data?: any;
-  success?: boolean;
-}
+// Add these type definitions at the top of the file
+type ApiResponse<T> = {
+  data: T;
+  success: boolean;
+  message?: string;
+};
 
-// Update RootStackParamList to include refreshEmployeeList
-declare global {
-  type RootStackParamList = {
-    EmployeeProfile: RouteParams;
-    Employee: { refresh: boolean };
-  }
-}
+type EmployeeResponse = ApiResponse<EmployeeData>;
 
 // Add error handling utility
 const handleError = (error: unknown) => {
@@ -197,106 +197,240 @@ const handleError = (error: unknown) => {
   });
 };
 
+// Add these type definitions near the top of the file, after the imports
+interface ValidationErrors {
+  employeeName?: string;
+  employeeEmail?: string;
+  employeeMobileNumber?: string;
+  employeeJobRole?: string;
+  employeeType?: string;
+  salaryType?: string;
+  fixedSalary?: string;
+  commissionSalary?: string;
+  hourlySalary?: string;
+  employeeAddress?: string;
+  employeeGender?: string;
+  employeeDOB?: string;
+  employeeJoiningDate?: string;
+}
+
+// Add these type definitions at the top of the file
+type GenderOption = 'Male' | 'Female' | 'Other';
+type EmployeeTypeOption = 'Full Time' | 'Part Time' | 'Contract' | 'Temporary';
+type SalaryTypeOption = 'Fixed' | 'Commission' | 'Hourly';
+
+const genderData = [
+  { label: 'Male', value: 'Male' },
+  { label: 'Female', value: 'Female' },
+  { label: 'Other', value: 'Other' }
+];
+
+const employeeTypeData = [
+  { label: 'Full Time', value: 'Full-time' },
+  { label: 'Part Time', value: 'Part-time' },
+  { label: 'Contract', value: 'Contract' },
+  { label: 'Temporary', value: 'Temporary' }
+];
+
+const salaryTypeData = [
+  { label: 'Fixed', value: 'Fixed' },
+  { label: 'Commission', value: 'Commission' },
+  { label: 'Hourly', value: 'Hourly' }
+];
+
+// Add these type definitions near the top of the file, after the imports
+type Styles = {
+  container: ViewStyle;
+  headerGradient: ViewStyle;
+  headerContent: ViewStyle;
+  backButton: ViewStyle;
+  headerTitle: TextStyle;
+  scrollContent: ViewStyle;
+  profileCard: ViewStyle;
+  profileInfo: ViewStyle;
+  profileImage: ImageStyle;
+  employeeName: TextStyle;
+  employeeRole: TextStyle;
+  detailsContainer: ViewStyle;
+  sectionTitle: TextStyle;
+  detailRow: ViewStyle;
+  detailLabel: TextStyle;
+  detailValue: TextStyle;
+  skillsContainer: ViewStyle;
+  skillsList: ViewStyle;
+  skillChip: ViewStyle;
+  skillText: TextStyle;
+  certificatesContainer: ViewStyle;
+  certificateCard: ViewStyle;
+  certificateIcon: ImageStyle;
+  certificateName: TextStyle;
+  actionButtons: ViewStyle;
+  editButton: ViewStyle;
+  gradientButton: ViewStyle;
+  buttonText: TextStyle;
+  deleteButton: ViewStyle;
+  deleteButtonText: TextStyle;
+  modal: ViewStyle;
+  modalContainer: ViewStyle;
+  modalHeader: ViewStyle;
+  modalTitle: TextStyle;
+  modalContent: ViewStyle;
+  modalScrollContent: ViewStyle;
+  deleteModalContainer: ViewStyle;
+  deleteModalTitle: TextStyle;
+  certificateImage: ImageStyle;
+  certificateType: TextStyle;
+  noCertificatesText: TextStyle;
+  loaderContainer: ViewStyle;
+  deleteModalText: TextStyle;
+  deleteModalButtons: ViewStyle;
+  cancelButton: ViewStyle;
+  cancelButtonText: TextStyle;
+  confirmDeleteButton: ViewStyle;
+  confirmDeleteText: TextStyle;
+  noDataText: TextStyle;
+  formSection: ViewStyle;
+  formSectionTitle: TextStyle;
+  inputContainer: ViewStyle;
+  input: TextStyle;
+  inputError: ViewStyle;
+  errorText: TextStyle;
+  dropdownContainer: ViewStyle;
+  dropdown: ViewStyle;
+  dropdownError: ViewStyle;
+  skillsInputContainer: ViewStyle;
+  skillsDropdown: ViewStyle;
+  addSkillButton: ViewStyle;
+  addSkillButtonText: TextStyle;
+  addServiceButton: ViewStyle;
+  addServiceButtonText: TextStyle;
+  modalActionButtons: ViewStyle;
+  cancelModalButton: ViewStyle;
+  cancelModalButtonText: TextStyle;
+  saveModalButton: ViewStyle;
+  saveModalButtonText: TextStyle;
+  sectionContainer: ViewStyle;
+  skillTag: ViewStyle;
+  removeSkillButton: ViewStyle;
+  removeSkillText: TextStyle;
+  certificateItem: ViewStyle;
+  viewCertificateButton: ViewStyle;
+  viewCertificateText: TextStyle;
+  workingHoursButton: ViewStyle;
+  workingHoursButtonText: TextStyle;
+  addButton: ViewStyle;
+  addButtonText: TextStyle;
+  updateButton: ViewStyle;
+  buttonContainer: ViewStyle;
+  button: ViewStyle;
+};
+
+// Add these validation helper functions at the top of the file after imports
+const validateEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+const validatePhone = (phone: string): boolean => {
+  const phoneRegex = /^\d{10}$/;
+  return phoneRegex.test(phone);
+};
+
+const validateSalary = (value: string): boolean => {
+  const salaryRegex = /^\d+(\.\d{1,2})?$/;
+  return salaryRegex.test(value) && parseFloat(value) > 0;
+};
+
+// Add these types after the existing type definitions
+interface ImagePickerResponse {
+  didCancel?: boolean;
+  errorCode?: string;
+  errorMessage?: string;
+  assets?: Array<{
+    uri: string;
+    type: string;
+    fileName: string;
+    fileSize: number;
+  }>;
+}
+
+// Add this function before the EmployeeProfileScreen component
+const uploadCertificate = async (fileUri: string, fileName: string, org: any): Promise<string> => {
+  if (!org?.customerId || !org?.salonId) {
+    throw new Error('Missing organization data');
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append('file', {
+      uri: Platform.OS === 'ios' ? fileUri.replace('file://', '') : fileUri,
+      type: 'application/pdf',
+      name: fileName,
+    });
+
+    const response = await axios.post(
+      `${BASE_URL}/upload/certificate/${org.customerId}/${org.salonId}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          'Accept': 'application/json',
+        },
+        timeout: 30000, // 30 second timeout
+      }
+    );
+
+    if (!response.data?.success) {
+      throw new Error(response.data?.message || 'Failed to upload certificate');
+    }
+
+    return response.data.data.url;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      if (error.code === 'ECONNABORTED') {
+        throw new Error('Upload timed out. Please try again.');
+      }
+      throw new Error(error.response?.data?.message || 'Failed to upload certificate');
+    }
+    throw error;
+  }
+};
+
 const EmployeeProfileScreen = () => {
   const navigation = useNavigation<EmployeeScreenNavigationProp>();
   const route = useRoute<EmployeeProfileRouteProp>();
   const { employeeId, refreshEmployeeList } = route.params;
+  const [org] = useContext(AuthContext);
 
-  const [org, setOrg]: any = useContext(AuthContext);
-
-  const [isShowShiftTimeModalVisible, setIsShowShiftTimeModalVisible] =
-    useState(false);
-
+  // Core state
   const [employee, setEmployee] = useState<EmployeeData | null>(null);
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const [editableData, setEditableData] = useState<EmployeeData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [salonId, setSalonId] = useState<string | null>('');
-  const [customerId, setCustomerId] = useState<string | null>('');
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isMounted, setIsMounted] = useState(true);
 
-  //Edit Certificate
-  const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
-const [certificateName, setCertificateName] = useState('');
-const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
-const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
-const [date, setDate] = useState(new Date());
-
-  // State declarations
-const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
-const [newSkill, setNewSkill] = useState<string>('');
-const [skills, setSkills] = useState<Skill[]>([]);
-const [isLoadingSkills, setIsLoadingSkills] = useState(false);
-const [showAddSkillModal, setShowAddSkillModal] = useState(false);
-const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
-const [modalValidationErrors, setModalValidationErrors] = useState({
-  service: '',
-  commission: '',
-  target: ''
-});
-
-  //Edit states
+  // Modal states
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-  const [editableData, setEditableData] = useState<EmployeeData>(() => ({
-    employeeId,
-    employeeName: '',
-    employeeEmail: '',
-    employeeMobileNumber: '',
-    employeeAddress: '',
-    employeeGender: '',
-    employeeJobRole: '',
-    employeeDOB: '',
-    employeeJoiningDate: '',
-    employeeType: 'Full-time',
-    employeeSkills: [],
-    employeeCertificates: [],
-    employeeShiftTime: [],
-    employeeSalaryDetails: {
-      type: '',
-      salaryType: {
-        fixedSalary: { fixedSalaryValue: '' },
-        commissionSalary: { 
-          targetBased: 'No',
-          services: [],
-          commissionValue: '',
-        },
-        hourlySalary: { perHourSalary: '' },
-      },
-    },
-  }));
-  const [selectedDate, setSelectedDate] = useState(
-    employee?.employeeJoiningDate || null,
-  );
-  const dropdownRef = useRef(null);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [isServiceModalVisible, setIsServiceModalVisible] = useState(false);
-  const [serviceList, setServiceList] = useState<Array<{
-    label: string;
-    value: string;
-    serviceAmount: number;
-    serviceName: string;
-  }>>([]);
-  const [isLoadingServices, setIsLoadingServices] = useState(false);
-  const [selectedService, setSelectedService] = useState<{
-    serviceId: string;
-    serviceName: string;
-  } | null>(null);
-  const [selectedServiceDetails, setSelectedServiceDetails] = useState<{
-    serviceId: string;
-    label: string;
-    serviceAmount: number;
-  } | null>(null);
-    const [commissionValue, setCommissionValue] = useState('');
-  const [targetValue, setTargetValue] = useState('');
-  const [addedServices, setAddedServices] = useState([]);
-  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+  const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
 
-  const [selectedDOB, setSelectedDOB] = useState(employee?.employeeDOB || null);
+  // Form states
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
+const [skills, setSkills] = useState<Skill[]>([]);
+  const [serviceList, setServiceList] = useState<Service[]>([]);
+const [isLoadingSkills, setIsLoadingSkills] = useState(false);
+  const [isLoadingServices, setIsLoadingServices] = useState(false);
+
+  // Date and time states
+  const [datePickerMode, setDatePickerMode] = useState<'dob' | 'joining' | null>(null);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [joiningCalendarVisible, setJoiningCalendarVisible] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
-  const [isTimePickerVisible, setTimePickerVisible] = useState(false);
-  const [activeTimeField, setActiveTimeField] = useState<ActiveTimeField | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedDOB, setSelectedDOB] = useState<string | null>(null);
+
+  // Working hours state
   const [workingHours, setWorkingHours] = useState<WorkingHours>({
     Mon: { start: '', end: '', period: 'AM' },
     Tue: { start: '', end: '', period: 'AM' },
@@ -306,166 +440,37 @@ const [modalValidationErrors, setModalValidationErrors] = useState({
     Sat: { start: '', end: '', period: 'AM' },
     Sun: { start: '', end: '', period: 'AM' },
   });
-  const [salaryTypeData, setSalaryTypeData] = useState<
-  {label: string; value: string}[]
->([]);
-const employeeTypeOptions: Record<EmployeeType, { label: string; value: string }[]> = {
-  'Full-time': [
-    { label: 'Full-time', value: 'Full-time' },
-  ],
-  'Part-time': [
-    { label: 'Part-time', value: 'Part-time' },
-  ],
-  'Contract': [
-    { label: 'Contract', value: 'Contract' },
-  ],
-  'Temporary': [
-    { label: 'Temporary', value: 'Temporary' },
-  ],
-};
-// Add this useEffect to fetch skills
-useEffect(() => {
-  getSkills();
-}, []);
-const getSkills = async () => {
-  try {
-    const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-    if (response?.data?.success) {
-      const formattedSkills: Skill[] = response.data.data.map((skill: any) => ({
-        _id: skill._id,
-        skillId: skill.skillId,
-        skillName: skill.skillName
-      }));
-      setSkills(formattedSkills);
-    }
-  } catch (error) {
-    handleError(error);
-  }
-};
 
-  // useEffect(() => {
-  //   if (employee?.employeeShiftTime) {
-  //     const formattedHours = employee.employeeShiftTime.reduce(
-  //       (acc, shift) => ({
-  //         ...acc,
-  //         [shift.day]: {
-  //           start: shift.startTime || '',
-  //           end: shift.endTime || '',
-  //           period: shift.period || 'AM',
-  //         },
-  //       }),
-  //       {},
-  //     );
-  //     setWorkingHours(prev => ({
-  //       ...prev,
-  //       ...formattedHours,
-  //     }));
-  //   }
-  // }, [employee]);
+  // Fetch employee data
   useEffect(() => {
-    if (employee?.employeeShiftTime && Array.isArray(employee.employeeShiftTime)) {
-      const formattedHours = employee.employeeShiftTime.reduce(
-        (acc, shift) => ({
-          ...acc,
-          [shift.day]: {
-            start: shift.startTime || '',
-            end: shift.endTime || '',
-            period: shift.period || 'AM',
-          },
-        }),
-        {
-          Mon: {start: '', end: '', period: 'AM'},
-          Tue: {start: '', end: '', period: 'AM'},
-          Wed: {start: '', end: '', period: 'AM'},
-          Thu: {start: '', end: '', period: 'AM'},
-          Fri: {start: '', end: '', period: 'AM'},
-          Sat: {start: '', end: '', period: 'AM'},
-          Sun: {start: '', end: '', period: 'AM'},
-        }
-      );
-      setWorkingHours(prev => ({
-        ...prev,
-        ...formattedHours,
-      }));
-    } else {
-      // Set default working hours if no shift time data exists
-      setWorkingHours({
-        Mon: {start: '', end: '', period: 'AM'},
-        Tue: {start: '', end: '', period: 'AM'},
-        Wed: {start: '', end: '', period: 'AM'},
-        Thu: {start: '', end: '', period: 'AM'},
-        Fri: {start: '', end: '', period: 'AM'},
-        Sat: {start: '', end: '', period: 'AM'},
-        Sun: {start: '', end: '', period: 'AM'},
-      });
-    }
-  }, [employee]);
-
-  const [isMounted, setIsMounted] = useState(true);
-  const [idSalon, setIdSalon] = useState<any>();
-  let customerIdw: any;
-  let salonIds: any;
-
-  useEffect(() => {
-    const fetchEmployeeProfile = async () => {
-      try {
+    const fetchEmployeeData = async () => {
         if (!employeeId || !org?.customerId || !org?.salonId) {
-          console.log('Missing required data:', { employeeId, customerId: org?.customerId, salonId: org?.salonId });
+        console.error('Missing required data:', { employeeId, customerId: org?.customerId, salonId: org?.salonId });
           return;
         }
   
+      try {
         setLoading(true);
-  
-        const response = await getSingleEmployee(
-          org.customerId,
-          org.salonId,
-          employeeId,
-        );
-  
-        console.log('API Response:', response);
-  
-        if (response?.data) {
+        const response = await getSingleEmployee(org.customerId, org.salonId, employeeId);
+        
+        if (!response?.data) {
+          throw new Error('No data received from API');
+        }
+
           const employeeData = response.data;
           setEmployee(employeeData);
-          setEditableData({
-            ...employeeData,
-            employeeSkills: employeeData.employeeSkills || [],
-            employeeCertificates: employeeData.employeeCertificates || [],
-            employeeShiftTime: employeeData.employeeShiftTime || [],
-            employeeSalaryDetails: {
-              type: employeeData.employeeSalaryDetails?.type || '',
-              salaryType: {
-                fixedSalary: {
-                  fixedSalaryValue: employeeData.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
-                },
-                commissionSalary: {
-                  targetBased: employeeData.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-                  services: employeeData.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
-                  commissionValue: employeeData.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '',
-                },
-                hourlySalary: {
-                  perHourSalary: employeeData.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary || '',
-                }
-              }
-            }
-          });
-        } else {
-          console.error('No data received from API');
-          Toast.show({
-            type: 'error',
-            text1: 'Error',
-            text2: 'Failed to load employee data',
-            position: 'top',
-          });
+        setEditableData(employeeData);
+        
+        // Initialize related states
+        if (employeeData.employeeSkills) {
+          setSelectedSkills(employeeData.employeeSkills);
+        }
+        if (employeeData.employeeShiftTime) {
+          const formattedHours = formatWorkingHours(employeeData.employeeShiftTime);
+          setWorkingHours(formattedHours);
         }
       } catch (error) {
-        console.error('Error fetching employee profile:', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Failed to load employee data',
-          position: 'top',
-        });
+        handleError(error);
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -473,894 +478,536 @@ const getSkills = async () => {
       }
     };
   
-    fetchEmployeeProfile();
-  
-    return () => {
-      setIsMounted(false);
-    };
+    fetchEmployeeData();
+    return () => setIsMounted(false);
   }, [employeeId, org?.customerId, org?.salonId]);
   
-
+  // Fetch skills when needed
   useEffect(() => {
-    const fetchIdsAndEmployee = async () => {
+    const fetchSkills = async () => {
+      if (!org?.customerId || !org?.salonId) return;
+
       try {
-        setLoading(true);
-
-        // Retrieve customerId and salonId from AsyncStorage
-        const storedCustomerId = await AsyncStorage.getItem('customerId');
-        // const storedSalonId = await AsyncStorage.getItem('salonId');
-        const storedSalonId = org?.salonId;
-        console.log('Debug values:', {
-          storedCustomerId,
-          storedSalonId,
-          employeeId,
-          routeParams: route.params,
-        });
-
-        if (!storedCustomerId || !storedSalonId || !employeeId) {
-          console.error('Missing required data:', {
-            customerId: storedCustomerId,
-            salonId: storedSalonId,
-            employeeId: employeeId,
-          });
-          return;
-        }
-
-        setCustomerId(storedCustomerId);
-        setSalonId(storedSalonId);
-
-        // Fetch employee details
-        const response = await getSingleEmployee(
-          storedCustomerId,
-          storedSalonId,
-          employeeId,
-        );
-        console.log(
-          'Employee Response Structure:',
-          JSON.stringify(response?.data, null, 2),
-        );
-        if (response?.data) {
-          setEmployee(response?.data); // Set the employee data only if available
-        } else {
-          console.error('Employee data is not available');
-        }
-      } catch (error) {
-        console.error('Error fetching employee details: ', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchIdsAndEmployee();
-  }, [employeeId]);
-
-  // useEffect(() => {
-  //   const fetchSkills = async () => {
-  //     try {
-  //       const data = await getAllEmployeeSkillsList(customerId, salonId);
-  //       if (data) {
-  //         setSkills(data);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching skills:', error);
-  //       setSkills([]);
-  //     }
-  //   };
-  
-  //   const loadEmployeeSkills = () => {
-  //     if (editableData?.employeeSkills) {
-  //       setSelectedSkills(editableData.employeeSkills);
-  //     }
-  //   };
-  
-  //   if (customerId && salonId) {
-  //     fetchSkills();
-  //   }
-  
-  //   loadEmployeeSkills();
-  // }, [customerId, salonId, editableData]);
-
-  // const fetchSkills = async () => {
-  //   try {
-  //     const data = await getAllEmployeeSkillsList(customerId, salonId);
-  //     setSkills(Array.isArray(data) ? data : []); // Ensure it's an array
-  //   } catch (error) {
-  //     console.error('Error fetching skills:', error);
-  //     setSkills([]); // Fallback to empty array on error
-  //   }
-  // };
-  
-
-  // Handle skill selection from the dropdown
-
-  // Handle skill select, add, and remove as before
-const handleSkillSelect = (selectedSkills: Skill[]) => {
-  setSkills(selectedSkills);
-  setEditableData(prevData => ({
-    ...prevData,
-    employeeSkills: selectedSkills.map(skill => ({
+        setIsLoadingSkills(true);
+        const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
+        
+        if (response?.data?.success) {
+          const formattedSkills: Skill[] = response.data.data.map((skill: any) => ({
       _id: skill._id,
       skillId: skill.skillId,
       skillName: skill.skillName
-    }))
-  }));
-};
-
-// Handle removing a skill
-const removeSkill = (skillToRemove: Skill) => {
-  const updatedSkills = selectedSkills.filter(
-    (skill) => skill.skillId !== skillToRemove.skillId
-  );
-  setSelectedSkills(updatedSkills);
-  setEditableData((prevData) => ({
-    ...prevData,
-    employeeSkills: updatedSkills,
-  }));
-};
-
-const handleAddSkill = () => {
-  if (newSkill.trim()) {
-    const newSkillItem: Skill = {
-      _id: Date.now().toString(), // Generate a temporary ID
-      skillId: Date.now().toString(),
-      skillName: newSkill.trim(),
+          }));
+          setSkills(formattedSkills);
+        }
+      } catch (error) {
+        handleError(error);
+      } finally {
+        setIsLoadingSkills(false);
+      }
     };
 
-    const updatedSkills = [...selectedSkills, newSkillItem];
-    setSelectedSkills(updatedSkills);
-    setSkills((prevSkills) => [...prevSkills, newSkillItem]);
-    setEditableData((prevData) => ({
-      ...prevData,
-      employeeSkills: updatedSkills,
-    }));
+    fetchSkills();
+  }, [org?.customerId, org?.salonId]);
 
-    setNewSkill('');
-    setShowAddSkillModal(false);
-  }
-};
-
-
+  // Fetch services when service modal is opened
   useEffect(() => {
-    if (employee?.employeeCertificates) {
-      setCertificates(employee.employeeCertificates);
-    }
-  }, [employee]);
+    const fetchServices = async () => {
+      if (!isServiceModalVisible || !org?.customerId || !org?.salonId) return;
 
-  //Get salon Id to fetch salon id easily
-  const getSalonId = async () => {
-    try {
-      // Try to get salonId from AsyncStorage first
-      const storedSalonId = await AsyncStorage.getItem('salonId');
-      if (storedSalonId) {
-        return storedSalonId;
-      }
-
-      // If not in AsyncStorage, try to get from org context
-      if (org?.salonId) {
-        return org.salonId;
-      }
-
-      // If still not found, try to get from component state
-      if (idSalon) {
-        return idSalon;
-      }
-
-      throw new Error('Salon ID not found in any storage location');
+      try {
+        setIsLoadingServices(true);
+        const response = await getAllServiceList(org.customerId, org.salonId);
+        
+        if (response?.data?.success) {
+          const formattedServices = response.data.data.map((service: any) => ({
+            serviceId: service._id,
+            serviceName: service.serviceName,
+            serviceAmount: service.serviceAmount
+          }));
+          setServiceList(formattedServices);
+        }
     } catch (error) {
-      console.error('Error fetching salon ID:', error);
-      throw error;
-    }
+        handleError(error);
+      } finally {
+        setIsLoadingServices(false);
+      }
+    };
+
+    fetchServices();
+  }, [isServiceModalVisible, org?.customerId, org?.salonId]);
+
+  // Helper function to format working hours
+  const formatWorkingHours = (shiftTime: ShiftTime[]): WorkingHours => {
+    const defaultHours = {
+      Mon: { start: '', end: '', period: 'AM' },
+      Tue: { start: '', end: '', period: 'AM' },
+      Wed: { start: '', end: '', period: 'AM' },
+      Thu: { start: '', end: '', period: 'AM' },
+      Fri: { start: '', end: '', period: 'AM' },
+      Sat: { start: '', end: '', period: 'AM' },
+      Sun: { start: '', end: '', period: 'AM' },
+    };
+
+    if (!Array.isArray(shiftTime)) return defaultHours;
+
+    return shiftTime.reduce((acc, shift) => ({
+      ...acc,
+      [shift.day]: {
+        start: shift.startTime || '',
+        end: shift.endTime || '',
+        period: shift.period || 'AM',
+      },
+    }), defaultHours);
   };
 
+  // Handle edit press
   const handleEditPress = () => {
-    if (!employee?.employeeId) {
-      Alert.alert('Error', 'Employee ID is missing');
+    if (!employee) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Employee data not found',
+        position: 'top',
+      });
       return;
     }
 
-    setEditableData({
-      ...employee,
-      employeeId: employee.employeeId,
-      employeeSalaryDetails: {
-        type: employee?.employeeSalaryDetails?.type || '',
-        salaryType: {
-          fixedSalary: {
-            fixedSalaryValue: employee?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
-          },
-          commissionSalary: {
-            targetBased: employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-            services: employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
-            commissionValue: employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '',
-          },
-          hourlySalary: {
-            perHourSalary: employee?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary || '',
-          }
-        }
-      }
-    });
- 
-    // Set salary type options based on employee type
-    if (employee?.employeeType) {
-      setSalaryTypeData(employeeTypeOptions[employee.employeeType]);
-    }
- 
+    setEditableData(employee);
     setIsEditModalVisible(true);
   };
-  
-  // const handleEditPress = () => {
-  //   try {
-  //     if (!employee) {
-  //       console.error('Employee data is undefined or null');
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Error',
-  //         text2: 'Employee data not found!',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-  
-  //     const defaultSalaryDetails = {
-  //       type: '',
-  //       salaryType: {
-  //         fixedSalary: { fixedSalaryValue: '' },
-  //         commissionSalary: {
-  //           targetBased: 'No',
-  //           services: [],
-  //           commissionValue: ''
-  //         },
-  //         hourlySalary: { perHourSalary: '' }
-  //       }
-  //     };
-  
-  //     const defaultWorkingHours = {
-  //       Mon: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Tue: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Wed: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Thu: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Fri: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sat: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sun: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' }
-  //     };
-  
-  //     const updatedData = {
-  //       employeeName: employee?.employeeName || '',
-  //       employeeEmail: employee?.employeeEmail || '',
-  //       employeeMobileNumber: employee?.employeeMobileNumber || '',
-  //       employeeAddress: employee?.employeeAddress || '',
-  //       employeeGender: employee?.employeeGender || '',
-  //       employeeJobRole: employee?.employeeJobRole || '',
-  //       employeeDOB: employee?.employeeDOB || '',
-  //       employeeJoiningDate: employee?.employeeJoiningDate || '',
-  //       employeeType: employee?.employeeType || '',
-  //       employeeSkills: Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : [],
-  //       employeeCertificates: employee?.employeeCertificates || [],
-  //       employeeSalaryDetails:
-  //         employee?.employeeSalaryDetails && typeof employee.employeeSalaryDetails === 'object'
-  //           ? employee.employeeSalaryDetails
-  //           : defaultSalaryDetails,
-  //       employeeShiftTime: employee?.employeeShiftTime || []
-  //     };
-  
-  //     console.log('Updated Data:', updatedData);
-  //     setEditableData(updatedData);
-  
-  //     // Set selected skills safely
-  //     setSelectedSkills(Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : []);
-  
-  //     // Set salary type dropdown options
-  //     if (employee?.employeeType) {
-  //       setSalaryTypeData(employeeTypeOptions[employee.employeeType] || []);
-  //     }
-  
-  //     // Format working hours safely
-  //     const formattedHours = Array.isArray(employee?.employeeShiftTime)
-  //       ? employee.employeeShiftTime.reduce(
-  //           (acc, shift) => ({
-  //             ...acc,
-  //             [shift.day]: {
-  //               start: shift.start || '',
-  //               end: shift.end || '',
-  //               startPeriod: shift.startPeriod || 'AM',
-  //               endPeriod: shift.endPeriod || 'PM'
-  //             },
-  //           }),
-  //           defaultWorkingHours
-  //         )
-  //       : defaultWorkingHours;
-  
-  //     setWorkingHours(formattedHours);
-  
-  //     // Set dates safely
-  //     if (employee?.employeeJoiningDate) {
-  //       setSelectedDate(employee.employeeJoiningDate);
-  //     }
-  //     if (employee?.employeeDOB) {
-  //       setSelectedDOB(employee.employeeDOB);
-  //     }
-  
-  //     setIsEditModalVisible(true);
-  //   } catch (error) {
-  //     console.error('Error in handleEditPress:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Failed to open edit form',
-  //       position: 'top',
-  //     });
-  //   }
-  // };
-  
 
-  // const handleSalaryTypeChange = (selectedSalaryType: any) => {
-  //   setEditableData((prevData: {employeeSalaryDetails: any}) => ({
-  //     ...prevData,
-  //     employeeSalaryDetails: {
-  //       ...prevData.employeeSalaryDetails,
-  //       type: selectedSalaryType,
-  //     },
-  //   }));
-  // };
-
-  const handleSalaryTypeChange = (selectedSalaryType: string) => {
-    setEditableData((prevData: EmployeeData) => ({
-      ...prevData,
-      employeeSalaryDetails: {
-        ...prevData.employeeSalaryDetails,
-        type: selectedSalaryType,
-        salaryType: {
-          ...prevData.employeeSalaryDetails.salaryType,
-          fixedSalary: selectedSalaryType.includes('Fixed') 
-            ? prevData.employeeSalaryDetails.salaryType.fixedSalary 
-            : { fixedSalaryValue: '' },
-          commissionSalary: selectedSalaryType.includes('Commission')
-            ? prevData.employeeSalaryDetails.salaryType.commissionSalary
-            : { targetBased: 'No', services: [], commissionValue: '' },
-          hourlySalary: selectedSalaryType === 'Hourly'
-            ? prevData.employeeSalaryDetails.salaryType.hourlySalary
-            : { perHourSalary: '' }
-        }
-      }
-    }));
-  };
-
-  const toggleCalendar = () => {
-    setCalendarVisible(!calendarVisible);
-  };
-
-  const handleInputChange = (key: string, value: any) => {
-    setEditableData(prev => ({
+  // Handle input changes
+  const handleInputChange = (key: keyof EmployeeData, value: any) => {
+    setEditableData(prev => {
+      if (!prev) return null;
+      return {
       ...prev,
       [key]: value,
-    }));
+      };
+    });
   };
 
-
-  // const handleDateChange = (date: Date, type: 'dob' | 'joining') => {
-  //   const formattedDate = moment(date).format('DD/MM/YYYY');
-
-  //   if (type === 'joining') {
-  //     setSelectedDate(formattedDate);
-  //     setEditableData(prev => ({
-  //       ...prev,
-  //       employeeJoiningDate: formattedDate,
-  //     }));
-  //     setJoiningCalendarVisible(false);
-  //   } else if (type === 'dob') {
-  //     setSelectedDOB(formattedDate);
-  //     setEditableData(prev => ({
-  //       ...prev,
-  //       employeeDOB: formattedDate,
-  //     }));
-  //     setCalendarVisible(false);
-  //   }
-  // };
-
-  const handleDateChange = (event: { type: string }, selectedDate?: Date) => {
-    const formattedDate = selectedDate ? moment(selectedDate).format('DD/MM/YYYY') : '';
-  
-    if (event.type === 'date') {
-      setSelectedDate(formattedDate);
-      setEditableData((prevData: EmployeeData) => ({
-        ...prevData,
-        employeeJoiningDate: formattedDate,
-      }));
-      setJoiningCalendarVisible(false);
-    } else if (event.type === 'dob') {
-      setSelectedDOB(formattedDate);
-      setEditableData((prevData: EmployeeData) => ({
-        ...prevData,
-        employeeDOB: formattedDate,
-      }));
-      setCalendarVisible(false);
-    }
-  };
-
-  const handleTimeChange = (time: Date) => {
-    if (!activeTimeField) return;
-
-    const formattedTime = moment(time).format('HH:mm');
-    setWorkingHours((prev: WorkingHours) => ({
-      ...prev,
-      [activeTimeField.day]: {
-        ...prev[activeTimeField.day],
-        [activeTimeField.field]: formattedTime,
-      } as WorkingHourSlot,
-    }));
-    setTimePickerVisible(false);
-  };
-
-  const handleSaveShiftTimes = () => {
-    const shiftTimes = Object.entries(workingHours)
-      .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
-      .map(([day, times]) => ({
-        day: day as DayOfWeek,
-        startTime: times.start,
-        endTime: times.end,
-        start: times.start,
-        end: times.end,
-        startPeriod: times.period,
-        endPeriod: times.period,
-        period: times.period,
-      }));
-
-    setEditableData((prev: EmployeeData) => ({
-      ...prev,
-      employeeShiftTime: shiftTimes,
-    }));
-    setShiftTimeModalVisible(false);
-  };
-
+  // Handle update
   const handleUpdate = async () => {
+    if (!editableData || !employee) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Employee data not found',
+        position: 'top',
+      });
+      return;
+    }
+
     try {
+      // Reset validation errors
+      setValidationErrors({});
+
+      // Validate required fields
+      const errors = validateEmployeeData(editableData);
+      if (Object.keys(errors).length > 0) {
+        setValidationErrors(errors);
+        
+        // Show the first error message
+        const firstError = Object.values(errors)[0];
+        Toast.show({
+          type: 'error',
+          text1: 'Validation Error',
+          text2: firstError,
+          position: 'top',
+        });
+        return;
+      }
+
+      // Check for changes
+      if (!hasChanges) {
+        Toast.show({
+          type: 'info',
+          text1: 'No Changes',
+          text2: 'No changes were made to update',
+          position: 'top',
+        });
+        return;
+      }
+
+      // Show confirmation dialog
+      Alert.alert(
+        'Confirm Update',
+        'Are you sure you want to update this employee\'s information?',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+          {
+            text: 'Update',
+            onPress: async () => {
+              try {
+                setIsUpdating(true);
       const response = await UpdateEmployee({
         ...editableData,
         employeeId
       });
-      // Accept both .success and HTTP 200 as success
-      if ((response.data && response.data.success) || response.status === 200) {
+
+                if (response?.data?.success || response?.status === 200) {
         if (refreshEmployeeList) {
           await refreshEmployeeList();
         }
-        setIsEditModalVisible(false); // Close the modal
+                  setIsEditModalVisible(false);
         Toast.show({
           type: 'success',
-          text1: 'Employee updated successfully',
+                    text1: 'Success',
+                    text2: 'Employee updated successfully',
           position: 'top',
         });
         navigation.navigate('Employee', { refresh: true });
       } else {
-        throw new Error(response.data?.message || 'Failed to update employee');
+                  throw new Error(response?.data?.message || 'Failed to update employee');
       }
+    } catch (error) {
+      handleError(error);
+              } finally {
+                setIsUpdating(false);
+              }
+            },
+          },
+        ],
+        { cancelable: true }
+      );
     } catch (error) {
       handleError(error);
     }
   };
 
-  const getSalonIdFromLocalStorage = async () => {
-    try {
-      customerIdw = await AsyncStorage.getItem('customerId');
-      salonIds = await AsyncStorage.getItem('salonId');
-      console.log('customerIdw: ', customerIdw);
-      console.log('salonIds: ', salonIds);
-      setSalonId(salonIds);
-      setCustomerId(customerIdw);
-    } catch (error) {
-      console.log('error: ', error);
+  // Validate employee data
+  const validateEmployeeData = (data: EmployeeData): ValidationErrors => {
+    const errors: ValidationErrors = {};
+
+    // Name validation
+    if (!data.employeeName?.trim()) {
+      errors.employeeName = 'Name is required';
+    } else if (data.employeeName.trim().length < 2) {
+      errors.employeeName = 'Name must be at least 2 characters long';
+    } else if (data.employeeName.trim().length > 50) {
+      errors.employeeName = 'Name cannot exceed 50 characters';
     }
+
+    // Email validation
+    if (!data.employeeEmail?.trim()) {
+      errors.employeeEmail = 'Email is required';
+    } else if (!validateEmail(data.employeeEmail.trim())) {
+      errors.employeeEmail = 'Please enter a valid email address';
+    }
+
+    // Phone validation
+    if (!data.employeeMobileNumber?.trim()) {
+      errors.employeeMobileNumber = 'Mobile number is required';
+    } else if (!validatePhone(data.employeeMobileNumber.trim())) {
+      errors.employeeMobileNumber = 'Please enter a valid 10-digit mobile number';
+    }
+
+    // Address validation
+    if (data.employeeAddress?.trim() && data.employeeAddress.trim().length > 200) {
+      errors.employeeAddress = 'Address cannot exceed 200 characters';
+    }
+
+    // Job role validation
+    if (!data.employeeJobRole?.trim()) {
+      errors.employeeJobRole = 'Job role is required';
+    } else if (data.employeeJobRole.trim().length < 2) {
+      errors.employeeJobRole = 'Job role must be at least 2 characters long';
+    }
+
+    // Employee type validation
+    if (!data.employeeType?.trim()) {
+      errors.employeeType = 'Employee type is required';
+    }
+
+    // Date validations
+    if (data.employeeDOB) {
+      const dob = new Date(data.employeeDOB);
+      const today = new Date();
+      const age = today.getFullYear() - dob.getFullYear();
+      
+      if (isNaN(dob.getTime())) {
+        errors.employeeDOB = 'Invalid date of birth';
+      } else if (age < 18) {
+        errors.employeeDOB = 'Employee must be at least 18 years old';
+      } else if (age > 70) {
+        errors.employeeDOB = 'Employee age cannot exceed 70 years';
+      }
+    }
+
+    if (data.employeeJoiningDate) {
+      const joiningDate = new Date(data.employeeJoiningDate);
+      const today = new Date();
+      
+      if (isNaN(joiningDate.getTime())) {
+        errors.employeeJoiningDate = 'Invalid joining date';
+      } else if (joiningDate > today) {
+        errors.employeeJoiningDate = 'Joining date cannot be in the future';
+      }
+    }
+
+    // Salary validation
+    if (!data.employeeSalaryDetails?.type?.trim()) {
+      errors.salaryType = 'Salary type is required';
+    } else {
+      switch (data.employeeSalaryDetails.type) {
+        case 'Fixed':
+          const fixedSalary = data.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue?.trim();
+          if (!fixedSalary) {
+            errors.fixedSalary = 'Fixed salary amount is required';
+          } else if (!validateSalary(fixedSalary)) {
+            errors.fixedSalary = 'Please enter a valid salary amount';
+          }
+          break;
+
+        case 'Commission':
+          const commissionValue = data.employeeSalaryDetails.salaryType.commissionSalary.commissionValue?.trim();
+    if (!commissionValue) {
+            errors.commissionSalary = 'Commission percentage is required';
+          } else if (!validateSalary(commissionValue) || parseFloat(commissionValue) > 100) {
+            errors.commissionSalary = 'Please enter a valid commission percentage (0-100)';
+          }
+          break;
+
+        case 'Hourly':
+          const hourlySalary = data.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary?.trim();
+          if (!hourlySalary) {
+            errors.hourlySalary = 'Per hour salary is required';
+          } else if (!validateSalary(hourlySalary)) {
+            errors.hourlySalary = 'Please enter a valid hourly rate';
+          }
+          break;
+      }
+    }
+
+    return errors;
   };
-  useEffect(() => {
-    getSalonIdFromLocalStorage();
-  }, []);
 
-  const genderData = [
-    {label: 'Male', value: 'Male'},
-    {label: 'Female', value: 'Female'},
-    {label: 'Other', value: 'Other'},
-  ];
+  // Improved hasChanges function
+  const hasChanges = useMemo(() => {
+    if (!employee || !editableData) return false;
 
-  const employeeTypeData = [
-    {label: 'Full-time', value: 'Full-time'},
-    {label: 'Freelance', value: 'Freelance'},
-  ];
+    // Helper function to compare values
+    const isEqual = (a: any, b: any): boolean => {
+      if (typeof a !== typeof b) return false;
+      if (typeof a !== 'object' || a === null || b === null) return a === b;
+      try {
+        return JSON.stringify(a) === JSON.stringify(b);
+      } catch (error) {
+        console.error('Error comparing values:', error);
+        return false;
+      }
+    };
 
+    // Compare basic fields
+    const basicFields: (keyof EmployeeData)[] = [
+      'employeeName',
+      'employeeEmail',
+      'employeeMobileNumber',
+      'employeeAddress',
+      'employeeGender',
+      'employeeDOB',
+      'employeeJoiningDate',
+      'employeeJobRole',
+      'employeeType',
+    ];
 
-  // Define possible employee types
-  type EmployeeType = 'Full-time' | 'Part-time' | 'Contract' | 'Temporary';
+    // Check if any basic field has changed
+    const hasBasicChanges = basicFields.some(field => {
+      const employeeValue = employee[field];
+      const editableValue = editableData[field];
+      return !isEqual(employeeValue, editableValue);
+    });
 
-  // Function to handle Employee Type change
-  const handleEmployeeTypeChange = (value: EmployeeType) => {
-    handleInputChange('employeeType', value); // Update employee type
-    setSalaryTypeData(employeeTypeOptions[value]); // Update salary type options based on employee type
-    handleInputChange('employeeSalaryType', ''); // Reset salary type when employee type changes
+    // Check if skills have changed
+    const hasSkillsChanged = !isEqual(
+      employee.employeeSkills || [],
+      editableData.employeeSkills || []
+    );
 
-    console.log('Updated salary type data: ', employeeTypeOptions[value]);
+    // Check if certificates have changed
+    const hasCertificatesChanged = !isEqual(
+      employee.employeeCertificates || [],
+      editableData.employeeCertificates || []
+    );
+
+    // Check if salary details have changed
+    const hasSalaryChanged = !isEqual(
+      employee.employeeSalaryDetails || {},
+      editableData.employeeSalaryDetails || {}
+    );
+
+    return hasBasicChanges || hasSkillsChanged || hasCertificatesChanged || hasSalaryChanged;
+  }, [employee, editableData]);
+
+  // Update button component
+  const UpdateButton = () => (
+    <TouchableOpacity
+      style={[
+        styles.updateButton,
+        {
+          opacity: hasChanges ? 1 : 0.5,
+          backgroundColor: hasChanges ? '#007AFF' : '#CCCCCC',
+        },
+      ]}
+      onPress={handleUpdate}
+      disabled={isUpdating || !hasChanges}
+    >
+      <LinearGradient
+        colors={hasChanges ? ['#007AFF', '#0056b3'] : ['#CCCCCC', '#999999']}
+        style={styles.gradientButton}
+      >
+        <Text style={styles.buttonText}>
+          {isUpdating ? 'Updating...' : hasChanges ? 'Update' : 'No Changes'}
+        </Text>
+      </LinearGradient>
+    </TouchableOpacity>
+  );
+
+  // Add these handler functions
+  const handleCertificatePress = (certificate: Certificate) => {
+    // Handle certificate press
+    console.log('Certificate pressed:', certificate);
   };
 
-  const apiHeaders = {
-    'Content-Type': 'application/json',
-    'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-    // Add auth token if needed
+  const handleEmployeeTypeChange = (type: EmployeeTypeOption) => {
+    setEditableData(prev => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        employeeType: type,
+      };
+    });
   };
 
-  const handleDeleteEmployee = async () => {
+  const handleSalaryTypeChange = (type: SalaryTypeOption) => {
+    setEditableData(prev => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        employeeSalaryDetails: {
+          ...prev.employeeSalaryDetails,
+          type,
+        },
+      };
+    });
+  };
+
+  // Add this function inside the EmployeeProfileScreen component, before the return statement
+  const handleImagePicker = async () => {
     try {
-      console.log('Deleting with:', { customerId, salonId, employeeId });
-      if (!customerId || !salonId || !employeeId) {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Missing customerId, salonId, or employeeId',
-        });
+      const result = await ImagePicker.launchImageLibrary({
+        mediaType: 'photo',
+        quality: 1,
+        includeBase64: false,
+        selectionLimit: 1,
+        presentationStyle: 'pageSheet',
+        includeExtra: true,
+      });
+
+      if (result.didCancel) {
         return;
       }
-      const response = await deleteEmployee({
-        customerId,
-        salonId,
-        employeeId,
+
+      if (result.errorCode) {
+        throw new Error(result.errorMessage || 'Failed to pick document');
+      }
+
+      const asset = result.assets?.[0];
+      if (!asset?.uri) {
+        throw new Error('No document selected or invalid file');
+      }
+
+      // Get file extension and validate it's a PDF
+      const fileName = asset.fileName || 'certificate.pdf';
+      if (!fileName.toLowerCase().endsWith('.pdf')) {
+        throw new Error('Only PDF files are allowed');
+      }
+
+      // Show loading toast
+      Toast.show({
+        type: 'info',
+        text1: 'Uploading',
+        text2: 'Please wait while we upload your certificate...',
+        position: 'top',
       });
-      
-      if (response.status === 200) {
-        refreshEmployeeList?.();
-        navigation.goBack();
+
+      // Upload the certificate
+      const certificateUrl = await uploadCertificate(asset.uri, fileName, org);
+
+      // Add the certificate to the employee data
+      setEditableData(prev => {
+        if (!prev) return null;
+        const newCertificate: Certificate = {
+          _id: Date.now().toString(), // Temporary ID until server response
+          certificateName: fileName.replace('.pdf', ''),
+          certificateURL: certificateUrl,
+        };
+        return {
+          ...prev,
+          employeeCertificates: [...(prev.employeeCertificates || []), newCertificate],
+        };
+      });
+
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Certificate uploaded successfully',
+        position: 'top',
+      });
+    } catch (error) {
+      console.error('Image picker error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error instanceof Error ? error.message : 'Failed to upload certificate',
+        position: 'top',
+      });
+    }
+  };
+
+  // Add this function inside the EmployeeProfileScreen component, before the return statement
+  const handleDeleteEmployee = async () => {
+    try {
+      if (!employeeId || !org?.customerId || !org?.salonId) {
+        throw new Error('Missing required data for deletion');
+      }
+
+      setIsDeleteModalVisible(false);
+      Toast.show({
+        type: 'info',
+        text1: 'Deleting',
+        text2: 'Please wait while we delete the employee...',
+        position: 'top',
+      });
+
+      const response = await deleteEmployee({
+        customerId: org.customerId,
+        salonId: org.salonId,
+        employeeId: employeeId
+      });
+
+      if (response?.data?.success || response?.status === 200) {
+        if (refreshEmployeeList) {
+          await refreshEmployeeList();
+        }
         Toast.show({
           type: 'success',
           text1: 'Success',
-          text2: response.data.message || 'Employee deleted successfully',
+          text2: 'Employee deleted successfully',
+          position: 'top',
         });
-      }
-    } catch (error: any) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error.message || 'Failed to delete employee',
-      });
-    }
-  };
-
-  const handleAddService = () => {
-    if (!selectedServiceDetails) {
-      Alert.alert('Error', 'Please select a service');
-      return;
-    }
-    if (!commissionValue) {
-      Alert.alert('Error', 'Please enter commission value');
-      return;
-    }
-
-    if (
-      editableData.employeeSalaryDetails.salaryType.commissionSalary
-        .targetBased === 'Yes' &&
-      !targetValue
-    ) {
-      Alert.alert('Error', 'Please enter target value');
-      return;
-    }
-    console.log('Selected Service Details:', selectedServiceDetails);
-
-    const newService = {
-      serviceId: selectedServiceDetails.serviceId,
-      serviceName: selectedServiceDetails.label,
-      commissionValue: commissionValue,
-      targetValue:
-        editableData.employeeSalaryDetails.salaryType.commissionSalary
-          .targetBased === 'Yes'
-          ? targetValue
-          : null,
-      // targetValue: targetValue || '0',
-    };
-    console.log('New Service being added:', newService);
-
-    setEditableData(prevData => ({
-      ...prevData,
-      employeeSalaryDetails: {
-        ...prevData.employeeSalaryDetails,
-        salaryType: {
-          ...prevData.employeeSalaryDetails.salaryType,
-          commissionSalary: {
-            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-            services: [
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary
-                .services,
-              newService,
-            ],
-          },
-        },
-      },
-    }));
-
-    // Clear the form
-    setSelectedService(null);
-    setSelectedServiceDetails(null);
-    setCommissionValue('');
-    setTargetValue('');
-    setIsServiceModalVisible(false);
-
-    // Show success message
-    Toast.show({
-      type: 'success',
-      text1: 'Service added successfully',
-      position: 'top',
-    });
-
-    setEditableData((prevData: EmployeeData) => ({
-      ...prevData,
-      employeeSalaryDetails: {
-        ...prevData.employeeSalaryDetails,
-        salaryType: {
-          ...prevData.employeeSalaryDetails.salaryType,
-          commissionSalary: {
-            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-            targetBased: '',
-          },
-        },
-      },
-    }));
-  };
-
-  const fetchServices = async () => {
-    try {
-      setIsLoadingServices(true);
-      const response = await getAllServiceList(customerId, salonId);
-      console.log('Services Response:', response);
-  
-      if (response && response.data) {
-        const formattedServices = response.data.map((service: any) => ({
-          label: service.serviceName,
-          value: service._id,
-          serviceAmount: service.serviceAmount,
-          serviceName: service.serviceName // Added this to match Employee.tsx
-        }));
-        console.log('Formatted Services:', formattedServices);
-        setServiceList(formattedServices);
+        navigation.navigate('Employee', { refresh: true });
       } else {
-        console.log('No services found or invalid response format');
-        setServiceList([]);
+        throw new Error(response?.data?.message || 'Failed to delete employee');
       }
     } catch (error) {
-      console.error('Error fetching services:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to load services',
-        position: 'top'
-      });
-      setServiceList([]);
-    } finally {
-      setIsLoadingServices(false);
+      handleError(error);
     }
   };
-
-  useEffect(() => {
-    if (isServiceModalVisible && customerId && salonId) {
-      fetchServices();
-    }
-  }, [isServiceModalVisible, customerId, salonId]);
-
-  const getAllServicesList = async (customerIds: string, salonIds: string) => {
-    try {
-      setIsLoadingServices(true);
-      const response = await getAllServiceList(customerIds, salonIds);
-      console.log('Services API Response:', response);
-  
-      if (response?.data?.length > 0) {
-        const formattedList = response.data.map((item: any) => ({
-          label: item.serviceName,
-          value: item._id,
-          serviceAmount: item.serviceAmount,
-          serviceName: item.serviceName
-        }));
-        console.log('Formatted Services:', formattedList);
-        setServiceList(formattedList);
-      } else {
-        setServiceList([]);
-      }
-    } catch (error) {
-      console.error('Error fetching service list:', error);
-      setServiceList([]);
-    } finally {
-      setIsLoadingServices(false);
-    }
-  };
-  useEffect(() => {
-    if (isServiceModalVisible && customerId && salonId) {
-      getAllServicesList(customerId, salonId);
-    }
-  }, [isServiceModalVisible, customerId, salonId]);
-  
-  // Add the capitalizeFirstLetter helper function if not already present
-  const capitalizeFirstLetter = (string: string) => {
-    return string.charAt(0).toUpperCase() + string.slice(1);
-  };
-
-  // Refresh employee list
-  const handleRefreshEmployeeList = async () => {
-    try {
-      const response = await getAllEmployeeList(customerId, idSalon);
-      if (response?.data?.length > 0) {
-        navigation.navigate('Employee', {refresh: true});
-      }
-    } catch (error) {
-      console.error('Error refreshing employee list:', error);
-    }
-  };
-
-  // Handle document (PDF) upload
-  const handleCertificateUpload = (certificate: Certificate) => {
-    setEditableData(prevData => ({
-      ...prevData,
-      employeeCertificates: [
-        ...(prevData.employeeCertificates || []),
-        certificate
-      ]
-    }));
-  };
-  // Handle image selection for certificate
-  const handleImagePicker = () => {
-    ImagePicker.launchImageLibrary({
-      mediaType: 'photo',
-      includeBase64: true,
-      quality: 0.5,
-    }, (response) => {
-      if (response.didCancel) {
-        console.log('User cancelled image picker');
-      } else if (response.errorCode) {
-        console.log('ImagePicker Error: ', response.errorMessage);
-      } else if (response.assets && response.assets.length > 0) {
-        const selectedImage = response.assets[0].base64 || null;
-        setCertificateBase64(selectedImage);
-        setCertificatePreview(selectedImage);
-      }
-    });
-  };
-
-
-  // To print
-  // const handleCertificatePress = async (certificate: { fileType: string; certificateURL: any; certificateName: any; }) => {
-  //   try {
-  //     // Show loading toast
-  //     Toast.show({
-  //       type: 'info',
-  //       text1: 'Preparing document for print...',
-  //       position: 'top',
-  //     });
-
-  //     if (certificate.fileType === 'pdf') {
-  //       await RNPrint.print({
-  //         html: `<iframe src="${certificate.certificateURL}" width="100%" height="100%"></iframe>`,
-  //         fileName: certificate.certificateName,
-  //       });
-  //     } else {
-  //       // For images, use direct HTML rendering
-  //       await RNPrint.print({
-  //         html: `<img src="${certificate.certificateURL}" style="width: 100%; max-width: 100%;" />`,
-  //         fileName: certificate.certificateName,
-  //       });
-  //     }
-
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Print dialog opened',
-  //       position: 'top',
-  //     });
-  //   } catch (error) {
-  //     console.error('Error printing certificate:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Unable to print certificate',
-  //       text2: 'Please try again later',
-  //       position: 'top',
-  //     });
-  //   }
-  // };
-
-  const handleCertificatePress = async (certificate: Certificate) => {
-    try {
-      Toast.show({
-        type: 'info',
-        text1: 'Opening certificate...',
-      });
-
-      if (certificate.certificateURL?.includes('pdf')) {
-        // Extract base64 data
-        const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
-        
-        // Create a temporary file path
-        const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
-        
-        // Write the PDF to temporary file
-        await RNFS.writeFile(tempFilePath, base64Data, 'base64');
-
-        // Open the PDF file using FileViewer
-        await FileViewer.open(tempFilePath, {
-          showOpenWithDialog: true,
-          displayName: certificate.certificateName,
-          onDismiss: () => {
-            // Clean up the temporary file after viewing
-            RNFS.unlink(tempFilePath)
-              .then(() => console.log('Temp file cleaned up'))
-              .catch(err => console.error('Error cleaning up temp file:', err));
-          }
-        });
-      } else {
-        // Handle image certificates
-        await RNPrint.print({
-          html: `
-            <div style="text-align: center; padding: 20px;">
-              <h2>${certificate.certificateName}</h2>
-              <img src="${certificate.certificateURL}" style="width: 100%; max-width: 500px;" />
-            </div>
-          `,
-        });
-      }
-    } catch (error) {
-      console.error('Error opening certificate:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Error opening certificate',
-      });
-    }
-  };
-
-  const handleTargetBasedChange = (value: string) => {
-    setEditableData((prevData: EmployeeData) => {
-      return {
-        ...prevData,
-        employeeSalaryDetails: {
-          ...prevData.employeeSalaryDetails,
-          salaryType: {
-            ...prevData.employeeSalaryDetails.salaryType,
-            commissionSalary: {
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-              targetBased: value,
-            },
-          },
-        },
-      };
-    });
-  };
-
-  const handleCommissionServiceChange = (service: Service) => {
-    setEditableData((prevData: EmployeeData) => {
-      const currentServices = prevData.employeeSalaryDetails.salaryType.commissionSalary.services;
-      const serviceExists = currentServices.some(s => s.serviceId === service.serviceId);
-      
-      const updatedData: EmployeeData = {
-        ...prevData,
-        employeeSalaryDetails: {
-          ...prevData.employeeSalaryDetails,
-          salaryType: {
-            ...prevData.employeeSalaryDetails.salaryType,
-            commissionSalary: {
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-              services: serviceExists
-                ? currentServices.filter(s => s.serviceId !== service.serviceId)
-                : [...currentServices, service]
-            }
-          }
-        }
-      };
-      
-      return updatedData;
-    });
-  };
-
-  if (loading) {
-    return (
-      <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color="#884EA0" />
-        <Text style={{
-          color: '#884EA0',
-          fontSize: 15,
-          fontWeight: '500',
-          marginTop: 10,
-          textAlign: 'center'
-        }}>
-          Loading Employee Details...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
@@ -1431,7 +1078,7 @@ const handleAddSkill = () => {
                 </View>
 
           {/* Skills Section */}
-          <View style={styles.skillsContainer}>
+          <View style={styles.sectionContainer}>
             <Text style={styles.sectionTitle}>Skills</Text>
             <View style={styles.skillsList}>
               {editableData?.employeeSkills?.map((skill, index) => (
@@ -1500,282 +1147,270 @@ const handleAddSkill = () => {
         backdropOpacity={0.3}
         style={{
           margin: 0,
-          marginHorizontal: responsiveWidth(6),
+          marginHorizontal: responsiveWidth(10), // 10% on each side for 80% width
           justifyContent: 'flex-end',
         }}
       >
-        <KeyboardAvoidingView>
-          <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent' }}>
-            {/* Gradient Header */}
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <View style={{
+            backgroundColor: 'transparent',
+            height: '95%', // Set height to 95%
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            overflow: 'hidden',
+            width: '100%',
+          }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
               end={{ x: 1, y: 0.5 }}
-              style={{
-                borderTopLeftRadius: 20,
-                borderTopRightRadius: 20,
-                paddingVertical: 24,
-                alignItems: 'center',
-              }}
+              style={styles.modalHeader}
             >
-              <Text style={{
-                color: '#fff',
-                fontSize: 22,
-                fontWeight: '700',
-              }}>Edit Employee</Text>
+              <Text style={styles.modalTitle}>Edit Employee</Text>
             </LinearGradient>
-
-            {/* White Modal Body */}
             <View style={{
               backgroundColor: '#fff',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
-              paddingTop: 24,
-              paddingBottom: 16,
-              paddingHorizontal: 20,
-              shadowColor: '#000',
-              shadowOpacity: 0.08,
-              shadowRadius: 8,
-              elevation: 5,
+              flex: 1, // Take remaining height
+              width: '100%',
             }}>
               <ScrollView
-                contentContainerStyle={{
-                  paddingBottom: 20,
-                }}
+                contentContainerStyle={styles.modalScrollContent}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
               >
                 {/* Personal Information */}
+                <View style={styles.inputContainer}>
                 <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    fontSize: 16,
-                    borderWidth: 0,
-                    color: '#222',
-                  }}
+                    style={[
+                      styles.input,
+                      validationErrors.employeeName ? styles.inputError : null
+                    ]}
                   placeholder="Name *"
-                  value={editableData.employeeName}
+                    value={editableData?.employeeName || ''}
                   onChangeText={(text) => handleInputChange('employeeName', text)}
                   placeholderTextColor={'#888'}
                 />
+                  {validationErrors.employeeName && (
+                    <Text style={styles.errorText}>{validationErrors.employeeName}</Text>
+                  )}
+                </View>
 
+                <View style={styles.inputContainer}>
                 <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    fontSize: 16,
-                    borderWidth: 0,
-                    color: '#222',
-                  }}
+                    style={[
+                      styles.input,
+                      validationErrors.employeeEmail ? styles.inputError : null
+                    ]}
                   placeholder="Email *"
-                  value={editableData.employeeEmail}
+                    value={editableData?.employeeEmail || ''}
                   onChangeText={(text) => handleInputChange('employeeEmail', text)}
                   keyboardType="email-address"
                   placeholderTextColor={'#888'}
                 />
+                  {validationErrors.employeeEmail && (
+                    <Text style={styles.errorText}>{validationErrors.employeeEmail}</Text>
+                  )}
+                </View>
 
+                <View style={styles.inputContainer}>
                 <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    fontSize: 16,
-                    borderWidth: 0,
-                    color: '#222',
-                  }}
+                    style={[
+                      styles.input,
+                      validationErrors.employeeMobileNumber ? styles.inputError : null
+                    ]}
                   placeholder="Phone *"
-                  value={editableData.employeeMobileNumber}
+                    value={editableData?.employeeMobileNumber || ''}
                   onChangeText={(text) => handleInputChange('employeeMobileNumber', text)}
                   keyboardType="phone-pad"
                   placeholderTextColor={'#888'}
                 />
-
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    fontSize: 16,
-                    borderWidth: 0,
-                    color: '#222',
-                  }}
-                  placeholder="Address"
-                  value={editableData.employeeAddress}
-                  onChangeText={(text) => handleInputChange('employeeAddress', text)}
-                  multiline
-                  placeholderTextColor={'#888'}
-                />
-
-                {/* Skills Section */}
-                <View style={{ marginBottom: 16 }}>
-                  {/* Selected Skills */}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
-                    {editableData.employeeSkills.length === 0 ? (
-                      <Text style={{ color: '#888' }}>No skills selected</Text>
-                    ) : (
-                      editableData.employeeSkills.map((skill, idx) => (
-                        <View
-                          key={skill.skillId || idx}
-                          style={{
-                            backgroundColor: '#e0e0e0',
-                            borderRadius: 8,
-                            padding: 6,
-                            margin: 4,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                          }}>
-                          <Text>{skill.skillName}</Text>
-                          <TouchableOpacity onPress={() => removeSkill(skill)}>
-                            <Text style={{ color: 'red', marginLeft: 6 }}>x</Text>
-                          </TouchableOpacity>
-                        </View>
-                      ))
-                    )}
-                  </View>
-                  {/* Add Manual Skill */}
-                  <View style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    height: 48,
-                    marginBottom: 16,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}>
-                    <TextInput
-                      style={{
-                        flex: 1,
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: 10,
-                        fontSize: 16,
-                        borderWidth: 0,
-                      }}
-                      placeholder="Add new skill"
-                      value={newSkill}
-                      onChangeText={setNewSkill}
-                      placeholderTextColor={'grey'}
-                    />
-                    <TouchableOpacity
-                      onPress={handleAddSkill}
-                      style={{
-                        backgroundColor: '#8A2BE2',
-                        borderRadius: 8,
-                        paddingVertical: 8,
-                        paddingHorizontal: 18,
-                        marginLeft: 8,
-                        height: 36,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Text style={{ color: '#fff', fontSize: 16 }}>Add</Text>
-                    </TouchableOpacity>
-                  </View>
+                  {validationErrors.employeeMobileNumber && (
+                    <Text style={styles.errorText}>{validationErrors.employeeMobileNumber}</Text>
+                  )}
                 </View>
 
-                {/* Certificates Section */}
-                <View style={{ marginBottom: 16 }}>
-                  <TouchableOpacity
-                    onPress={handleImagePicker}
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                      paddingHorizontal: 15,
-                      height: 48,
-                      marginBottom: 16,
-                      justifyContent: 'center',
-                    }}>
-                    <Text style={{ color: '#888', fontSize: 16 }}>Upload Certificate</Text>
-                  </TouchableOpacity>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={{ flexDirection: 'row' }}>
-                    {(editableData.employeeCertificates || []).length === 0 ? (
-                      <Text style={{ color: '#888' }}>No certificates uploaded</Text>
-                    ) : (
-                      (editableData.employeeCertificates || []).map((cert, idx) => (
-                        <View
-                          key={idx}
-                          style={{
-                            backgroundColor: '#e0e0e0',
-                            borderRadius: 8,
-                            padding: 8,
-                            marginRight: 8,
-                            alignItems: 'center',
-                          }}>
-                          <Text style={{ fontSize: 12 }}>{cert.certificateName}</Text>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setEditableData(prev => ({
-                                ...prev,
-                                employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== idx),
-                              }));
-                            }}>
-                            <Text style={{ color: 'red', marginTop: 4 }}>Remove</Text>
-                          </TouchableOpacity>
-                        </View>
-                      ))
+                <View style={styles.inputContainer}>
+                <TextInput
+                    style={[
+                      styles.input,
+                      validationErrors.employeeAddress ? styles.inputError : null
+                    ]}
+                  placeholder="Address"
+                    value={editableData?.employeeAddress || ''}
+                  onChangeText={(text) => handleInputChange('employeeAddress', text)}
+                  placeholderTextColor={'#888'}
+                    multiline
+                    numberOfLines={2}
+                  />
+                  {validationErrors.employeeAddress && (
+                    <Text style={styles.errorText}>{validationErrors.employeeAddress}</Text>
                     )}
-                  </ScrollView>
+                  </View>
+
+                {/* Gender Dropdown */}
+                <View style={styles.dropdownContainer}>
+                  <Dropdown
+                    style={[
+                      styles.dropdown,
+                      validationErrors.employeeGender ? styles.dropdownError : null
+                    ]}
+                    placeholderStyle={{ color: '#888' }}
+                    selectedTextStyle={{ color: '#222' }}
+                    data={genderData}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Select Gender"
+                    value={editableData?.employeeGender}
+                    onChange={item => handleInputChange('employeeGender', item.value)}
+                    containerStyle={{
+                    borderRadius: 10,
+                      backgroundColor: '#fff',
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 4,
+                      elevation: 3,
+                    }}
+                    activeColor="#f5f5f5"
+                  />
+                  {validationErrors.employeeGender && (
+                    <Text style={styles.errorText}>{validationErrors.employeeGender}</Text>
+                  )}
+                </View>
+
+                {/* Date of Birth */}
+                <View style={styles.inputContainer}>
+                    <TouchableOpacity
+                    style={[
+                      styles.input,
+                      validationErrors.employeeDOB ? styles.inputError : null,
+                      { justifyContent: 'center' }
+                    ]}
+                    onPress={() => {
+                      setCalendarVisible(true);
+                      setDatePickerMode('dob');
+                    }}
+                  >
+                    <Text style={{ color: editableData?.employeeDOB ? '#222' : '#888' }}>
+                      {editableData?.employeeDOB || 'Date of Birth'}
+                    </Text>
+                    </TouchableOpacity>
+                  {validationErrors.employeeDOB && (
+                    <Text style={styles.errorText}>{validationErrors.employeeDOB}</Text>
+                  )}
+                </View>
+
+                {/* Joining Date */}
+                <View style={styles.inputContainer}>
+                  <TouchableOpacity
+                    style={[
+                      styles.input,
+                      validationErrors.employeeJoiningDate ? styles.inputError : null,
+                      { justifyContent: 'center' }
+                    ]}
+                            onPress={() => {
+                      setJoiningCalendarVisible(true);
+                      setDatePickerMode('joining');
+                    }}
+                  >
+                    <Text style={{ color: editableData?.employeeJoiningDate ? '#222' : '#888' }}>
+                      {editableData?.employeeJoiningDate || 'Joining Date *'}
+                    </Text>
+                          </TouchableOpacity>
+                  {validationErrors.employeeJoiningDate && (
+                    <Text style={styles.errorText}>{validationErrors.employeeJoiningDate}</Text>
+                  )}
+                        </View>
+
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      validationErrors.employeeJobRole ? styles.inputError : null
+                    ]}
+                    placeholder="Job Role *"
+                    value={editableData?.employeeJobRole || ''}
+                    onChangeText={(text) => handleInputChange('employeeJobRole', text)}
+                    placeholderTextColor={'#888'}
+                  />
+                  {validationErrors.employeeJobRole && (
+                    <Text style={styles.errorText}>{validationErrors.employeeJobRole}</Text>
+                  )}
                 </View>
 
                 {/* Employee Type Dropdown */}
-                <View style={{ marginBottom: 16 }}>
+                <View style={styles.dropdownContainer}>
                   <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                      paddingHorizontal: 15,
-                      height: 48,
-                      marginBottom: 16,
-                      fontSize: 16,
-                      borderWidth: 0,
-                    }}
+                    style={[
+                      styles.dropdown,
+                      validationErrors.employeeType ? styles.dropdownError : null
+                    ]}
+                    placeholderStyle={{ color: '#888' }}
+                    selectedTextStyle={{ color: '#222' }}
                     data={employeeTypeData}
                     labelField="label"
                     valueField="value"
-                    placeholder="Select Employee Type"
-                    value={editableData.employeeType}
+                    placeholder="Select Employee Type *"
+                    value={editableData?.employeeType}
                     onChange={item => handleEmployeeTypeChange(item.value)}
+                    containerStyle={{
+                      borderRadius: 10,
+                      backgroundColor: '#fff',
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 4,
+                      elevation: 3,
+                    }}
+                    activeColor="#f5f5f5"
                   />
+                  {validationErrors.employeeType && (
+                    <Text style={styles.errorText}>{validationErrors.employeeType}</Text>
+                  )}
                 </View>
 
-                {/* Salary Details Section */}
-                <View style={{ marginBottom: 16 }}>
+                {/* Salary Type Dropdown */}
+                <View style={styles.dropdownContainer}>
                   <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                      paddingHorizontal: 15,
-                      height: 48,
-                      marginBottom: 16,
-                      fontSize: 16,
-                      borderWidth: 0,
-                    }}
+                    style={[
+                      styles.dropdown,
+                      validationErrors.salaryType ? styles.dropdownError : null
+                    ]}
+                    placeholderStyle={{ color: '#888' }}
+                    selectedTextStyle={{ color: '#222' }}
                     data={salaryTypeData}
                     labelField="label"
                     valueField="value"
-                    placeholder="Select Salary Type"
-                    value={editableData.employeeSalaryDetails?.type || ''}
+                    placeholder="Select Salary Type *"
+                    value={editableData?.employeeSalaryDetails?.type}
                     onChange={item => handleSalaryTypeChange(item.value)}
+                    containerStyle={{
+                      borderRadius: 10,
+                      backgroundColor: '#fff',
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 4,
+                      elevation: 3,
+                    }}
+                    activeColor="#f5f5f5"
                   />
-                  {/* Show salary fields based on type */}
-                  {editableData.employeeSalaryDetails?.type === 'Fixed' && (
+                  {validationErrors.salaryType && (
+                    <Text style={styles.errorText}>{validationErrors.salaryType}</Text>
+                  )}
+                </View>
+
+                {/* Salary input fields */}
+                {editableData?.employeeSalaryDetails?.type === 'Fixed' && (
+                  <View style={styles.inputContainer}>
                     <TextInput
-                      style={{ backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 15, height: 48, marginBottom: 8, fontSize: 16, borderWidth: 0 }}
-                      placeholder="Fixed Salary Amount"
+                      style={[
+                        styles.input,
+                        validationErrors.fixedSalary ? styles.inputError : null
+                      ]}
+                      placeholder="Fixed Salary Amount *"
                       value={editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue?.toString() || ''}
                       onChangeText={text => setEditableData(prev => ({
                         ...prev,
@@ -1789,11 +1424,20 @@ const handleAddSkill = () => {
                       }))}
                       keyboardType="numeric"
                     />
-                  )}
-                  {editableData.employeeSalaryDetails?.type === 'Commission' && (
+                    {validationErrors.fixedSalary && (
+                      <Text style={styles.errorText}>{validationErrors.fixedSalary}</Text>
+                    )}
+                  </View>
+                )}
+
+                {editableData?.employeeSalaryDetails?.type === 'Commission' && (
+                  <View style={styles.inputContainer}>
                     <TextInput
-                      style={{ backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 15, height: 48, marginBottom: 8, fontSize: 16, borderWidth: 0 }}
-                      placeholder="Commission Percentage"
+                      style={[
+                        styles.input,
+                        validationErrors.commissionSalary ? styles.inputError : null
+                      ]}
+                      placeholder="Commission Percentage *"
                       value={editableData.employeeSalaryDetails.salaryType.commissionSalary.services[0]?.commissionValue?.toString() || ''}
                       onChangeText={text => setEditableData(prev => ({
                         ...prev,
@@ -1815,11 +1459,20 @@ const handleAddSkill = () => {
                       }))}
                       keyboardType="numeric"
                     />
-                  )}
-                  {editableData.employeeSalaryDetails?.type === 'Hourly' && (
+                    {validationErrors.commissionSalary && (
+                      <Text style={styles.errorText}>{validationErrors.commissionSalary}</Text>
+                    )}
+                  </View>
+                )}
+
+                {editableData?.employeeSalaryDetails?.type === 'Hourly' && (
+                  <View style={styles.inputContainer}>
                     <TextInput
-                      style={{ backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 15, height: 48, marginBottom: 8, fontSize: 16, borderWidth: 0 }}
-                      placeholder="Per Hour Salary"
+                      style={[
+                        styles.input,
+                        validationErrors.hourlySalary ? styles.inputError : null
+                      ]}
+                      placeholder="Per Hour Salary *"
                       value={editableData.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary?.toString() || ''}
                       onChangeText={text => setEditableData(prev => ({
                         ...prev,
@@ -1833,54 +1486,72 @@ const handleAddSkill = () => {
                       }))}
                       keyboardType="numeric"
                     />
+                    {validationErrors.hourlySalary && (
+                      <Text style={styles.errorText}>{validationErrors.hourlySalary}</Text>
                   )}
+                </View>
+                )}
+
+                {/* Certificates Section */}
+                <View style={{ marginBottom: 16 }}>
+                  <TouchableOpacity
+                    onPress={handleImagePicker}
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: 10,
+                      paddingHorizontal: 15,
+                      height: 48,
+                      marginBottom: 16,
+                      justifyContent: 'center',
+                    }}>
+                    <Text style={{ color: '#888', fontSize: 16 }}>Upload Certificate</Text>
+                  </TouchableOpacity>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ flexDirection: 'row' }}>
+                    {(editableData?.employeeCertificates || []).length === 0 ? (
+                      <Text style={{ color: '#888' }}>No certificates uploaded</Text>
+                    ) : (
+                      (editableData?.employeeCertificates || []).map((cert, idx) => (
+                        <View
+                          key={idx}
+                      style={{
+                            backgroundColor: '#e0e0e0',
+                            borderRadius: 8,
+                            padding: 8,
+                            marginRight: 8,
+                        alignItems: 'center',
+                          }}>
+                          <Text style={{ fontSize: 12 }}>{cert.certificateName}</Text>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setEditableData(prev => ({
+                                ...prev,
+                                employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== idx),
+                              }));
+                            }}>
+                            <Text style={{ color: 'red', marginTop: 4 }}>Remove</Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))
+                    )}
+                  </ScrollView>
                 </View>
 
                 {/* Buttons Row */}
-                <View style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginTop: 10,
-                  gap: 12,
-                }}>
+                <View style={styles.buttonContainer}>
                   <TouchableOpacity
-                    style={{
-                      backgroundColor: '#fff',
-                      borderRadius: 10,
-                      borderWidth: 1.5,
-                      borderColor: '#E8E7E7',
-                      flex: 1,
-                      height: 48,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      marginRight: 6,
+                    style={[styles.button, styles.cancelButton]}
+                    onPress={() => {
+                      setIsEditModalVisible(false);
+                      setEditableData(employee);
+                      setValidationErrors({});
                     }}
-                    onPress={() => setIsEditModalVisible(false)}
                   >
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                    <Text style={styles.buttonText}>Cancel</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginLeft: 6 }}
-                    onPress={handleUpdate}
-                    disabled={isUpdating}
-                  >
-                    <LinearGradient
-                      colors={['#273186', '#E194D3']}
-                      start={{ x: 0.1, y: 0.1 }}
-                      end={{ x: 1, y: 0.5 }}
-                      style={{
-                        borderRadius: 10,
-                        height: 48,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
-                        {isUpdating ? 'Updating...' : 'Update'}
-                      </Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
+                  <UpdateButton />
                 </View>
               </ScrollView>
             </View>
@@ -1995,7 +1666,7 @@ const handleAddSkill = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create<Styles>({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
@@ -2085,12 +1756,14 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   skillsContainer: {
-  marginHorizontal: responsiveWidth(4),
+    marginBottom: 24,
+    paddingHorizontal: 16,
   },
   skillsList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: responsiveHeight(1),
+    marginTop: 8,
+    marginBottom: 8,
   },
   skillChip: {
     backgroundColor: '#F0F0F0',
@@ -2105,24 +1778,20 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   certificatesContainer: {
-    marginHorizontal: responsiveWidth(4),
-  
-    width: responsiveWidth(100),
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: responsiveHeight(2),
+    marginBottom: 24,
+    paddingHorizontal: 16,
   },
   certificateCard: {
     backgroundColor: '#F0F0F0',
-    padding: responsiveWidth(2),
+    padding: 16,
     borderRadius: 8,
-   
     alignItems: 'center',
     width: responsiveWidth(30),
     height: responsiveWidth(15),
     justifyContent: 'center',
     flexDirection: 'row',
-    marginLeft: responsiveWidth(25),
+    marginRight: 8,
+    marginBottom: 8,
   },
   certificateIcon: {
     width: responsiveWidth(6),
@@ -2135,21 +1804,25 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   actionButtons: {
-    marginTop: responsiveHeight(2),
+    marginTop: 24,
+    paddingHorizontal: 16,
+    marginBottom: 16,
   },
   editButton: {
     marginBottom: responsiveHeight(2),
   },
   gradientButton: {
     borderRadius: 10,
+    height: 48,
     padding: responsiveHeight(1.5),
+    justifyContent: 'center',
     alignItems: 'center',
-  },
+  } as ViewStyle,
   buttonText: {
     color: '#fff',
     fontSize: responsiveFontSize(1.8),
-    fontWeight: '600',
-  },
+    fontWeight: '700',
+  } as TextStyle,
   deleteButton: {
     padding: responsiveHeight(1.5),
       borderRadius: 10,
@@ -2165,7 +1838,37 @@ const styles = StyleSheet.create({
   modal: {
     margin: 0,
     justifyContent: 'flex-end',
-  },
+  } as ViewStyle,
+  modalContainer: {
+    backgroundColor: 'transparent',
+    maxHeight: '90%',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    overflow: 'hidden',
+  } as ViewStyle,
+  modalHeader: {
+    paddingVertical: 24,
+    alignItems: 'center',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  } as ViewStyle,
+  modalTitle: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: '700',
+  } as TextStyle,
+  modalContent: {
+    backgroundColor: '#fff',
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    maxHeight: '80%',
+    width: '100%',
+  } as ViewStyle,
+  modalScrollContent: {
+    padding: 16,
+    paddingBottom: 32,
+    width: '100%',
+  } as ViewStyle,
   deleteModalContainer: {
     backgroundColor: '#fff',
     borderRadius: 15,
@@ -2238,48 +1941,55 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: responsiveHeight(2),
   },
-  modalScrollContent: {
-    padding: responsiveWidth(4),
-  },
-  modalForm: {
-    paddingBottom: responsiveHeight(4),
-  },
   formSection: {
-    marginBottom: responsiveHeight(3),
-  },
+    marginBottom: 24,
+  } as ViewStyle,
   formSectionTitle: {
-    fontSize: responsiveFontSize(2),
+    fontSize: 18,
     fontWeight: '600',
     color: '#333',
-    marginBottom: responsiveHeight(2),
-  },
+    marginBottom: 16,
+  } as TextStyle,
   inputContainer: {
-    marginBottom: responsiveHeight(2),
-  },
-  inputLabel: {
-    fontSize: responsiveFontSize(1.6),
-    color: '#666',
-    marginBottom: responsiveHeight(0.5),
-  },
+    marginBottom: 16,
+  } as ViewStyle,
   input: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    height: 48,
+    fontSize: 16,
+    borderWidth: 0,
+    color: '#222',
+    marginBottom: 4,
+  } as TextStyle,
+  inputError: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: responsiveWidth(3),
-    fontSize: responsiveFontSize(1.6),
-  },
+    borderColor: '#FF4444',
+  } as ViewStyle,
+  errorText: {
+    color: '#FF4444',
+    fontSize: 12,
+    marginTop: 4,
+    marginBottom: 8,
+  } as TextStyle,
+  dropdownContainer: {
+    marginBottom: 16,
+  } as ViewStyle,
   dropdown: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    height: 48,
+    fontSize: 16,
+    borderWidth: 0,
+    marginBottom: 4,
+    color: '#222',
+  } as ViewStyle,
+  dropdownError: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: responsiveWidth(3),
-  },
-  dateInput: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: responsiveWidth(3),
-  },
+    borderColor: '#FF4444',
+  } as ViewStyle,
   skillsInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2341,6 +2051,93 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: responsiveFontSize(1.6),
   },
+  sectionContainer: {
+    marginBottom: 24,
+    paddingHorizontal: 16,
+  },
+  skillTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E8E7E7',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  removeSkillButton: {
+    marginLeft: 6,
+  },
+  removeSkillText: {
+    color: '#666',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  certificateItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  viewCertificateButton: {
+    backgroundColor: '#273186',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  viewCertificateText: {
+    color: '#fff',
+    fontSize: 12,
+  },
+  workingHoursButton: {
+    backgroundColor: '#f5f5f5',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  workingHoursButtonText: {
+    color: '#273186',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  addButton: {
+    backgroundColor: '#273186',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  } as ViewStyle,
+  addButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  } as TextStyle,
+  updateButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginLeft: 6,
+  } as ViewStyle,
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 10,
+    gap: 12,
+  } as ViewStyle,
+  button: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#E8E7E7',
+    flex: 1,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  } as ViewStyle,
 });
 
 export default EmployeeProfileScreen;

@@ -14,35 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "897380112763-06kkhqdt1iuc3qd761i8hgvqq3amod2d.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.scissortrack",
-            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
-          }
-        },
-        {
-          "client_id": "897380112763-elcd02tkia2gknev2eer6ks257ihfu1a.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.scissortrack",
-            "certificate_hash": "6c6e67b81554c507fc8a360e7e38f2de1db5773a"
-          }
-        },
-        {
           "client_id": "897380112763-g5d4638kp09uar9hclvd4tsgs6qn4k3h.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.scissortrack",
             "certificate_hash": "85c6c2641f810cf9037d26032e473405ec18a018"
-          }
-        },
-        {
-          "client_id": "897380112763-hm2fp3n9slkdp1joubv4vhkladc35f2r.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.scissortrack",
-            "certificate_hash": "5e82790eee099685cb9bc877971fca8b0d6869d9"
           }
         },
         {

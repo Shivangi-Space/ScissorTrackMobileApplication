@@ -1,5 +1,3 @@
-//CustomerProfile.tsx
-
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, TextStyle, ViewStyle, ImageStyle } from 'react-native';
 import Modal from 'react-native-modal';
@@ -160,6 +158,10 @@ const CustomerProfileScreen = () => {
 
   const [date, setDate] = useState(new Date());
   const [open, setOpen] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({
+    clientName: '',
+    clientPhoneNumber: '',
+  });
 
   const [updateFormData, setUpdateFormData] = useState<{
     clientName: string;
@@ -318,6 +320,25 @@ const CustomerProfileScreen = () => {
   };
 
   const handleUpdate = async () => {
+    const errors = {
+      clientName: '',
+      clientPhoneNumber: '',
+    };
+  
+    if (!updateFormData.clientName.trim()) {
+      errors.clientName = 'Customer name is required';
+    }
+  
+    if (!updateFormData.clientPhoneNumber.trim()) {
+      errors.clientPhoneNumber = 'Phone number is required';
+    }
+  
+    setValidationErrors(errors);
+  
+    // Check if there are any errors
+    if (errors.clientName || errors.clientPhoneNumber) {
+      return;
+    }
     try {
       setIsUpdating(true);
 
@@ -500,7 +521,8 @@ const CustomerProfileScreen = () => {
                 </View>
 
                 <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 2 }}>{client.clientName || 'N/A'}</Text>
-                <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus || '-'}</Text>
+                <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus.charAt(0)
+                                          .toUpperCase() + client.clientStatus.slice(1) || '-'}</Text>
               </View>
 
               {/* Personal Information */}
@@ -625,7 +647,7 @@ const CustomerProfileScreen = () => {
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(2),
+                      marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
                       color: '#222'
@@ -633,8 +655,17 @@ const CustomerProfileScreen = () => {
                     placeholder="Customer name *"
                     placeholderTextColor={'#888'}
                     value={updateFormData.clientName}
-                    onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientName: text })}
+                    // onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientName: text })}
+                    onChangeText={(text) => {
+                      setUpdateFormData({ ...updateFormData, clientName: text });
+                      setValidationErrors({ ...validationErrors, clientName: '' });
+                    }}
                   />
+                  {validationErrors.clientName && (
+  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+    {validationErrors.clientName}
+  </Text>
+)}
 
                   <TextInput
                     style={{
@@ -660,7 +691,7 @@ const CustomerProfileScreen = () => {
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(2),
+                      marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
                       color: '#222'
@@ -668,9 +699,18 @@ const CustomerProfileScreen = () => {
                     placeholder="Phone number *"
                     placeholderTextColor={'#888'}
                     value={updateFormData.clientPhoneNumber}
-                    onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientPhoneNumber: text })}
+                    // onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientPhoneNumber: text })}
+                    onChangeText={(text) => {
+                      setUpdateFormData({ ...updateFormData, clientPhoneNumber: text });
+                      setValidationErrors({ ...validationErrors, clientPhoneNumber: '' });
+                    }}
                     keyboardType="numeric"
                   />
+                  {validationErrors.clientPhoneNumber && (
+  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+    {validationErrors.clientPhoneNumber}
+  </Text>
+)}
 
                   <TouchableOpacity
                     onPress={() => setOpen(true)}

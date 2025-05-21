@@ -198,8 +198,8 @@ const SingleEmployeeScreen = () => {
               />
             </View>
             <View style={styles.nameContainer}>
-              <Text style={styles.nameText}>{employee?.employeeName}</Text>
-              <Text style={styles.roleText}>{employee?.employeeJobRole}</Text>
+              <Text style={styles.nameText}>{employee?.employeeName.charAt(0).toUpperCase() + employee?.employeeName.slice(1) || 'N/A'}</Text>
+              <Text style={styles.roleText}>{employee?.employeeJobRole.charAt(0).toUpperCase() + employee?.employeeJobRole.slice(1) || 'N/A'}</Text>  
             </View>
           </View>
           <TouchableOpacity

@@ -1,5 +1,3 @@
-//Dashboardtsx
-
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react-hooks/exhaustive-deps */
@@ -45,6 +43,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
+import DateTimePicker from 'react-native-modal-datetime-picker';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -69,6 +69,13 @@ const Dashboard = ({ navigation, route }: any) => {
   useEffect(() => {
     setGuidMessage(false);
   }, []);
+
+  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
+const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+const [startDate, setStartDate] = useState(new Date());
+const [endDate, setEndDate] = useState(new Date());
+const [isStartDatePickerVisible, setIsStartDatePickerVisible] = useState(false);
+const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
   const [todayData, setTodayData] = useState({
     expense: 0,
@@ -173,7 +180,7 @@ const Dashboard = ({ navigation, route }: any) => {
 
     setIsLoading(true);
     try {
-      console.log('📊 Fetching card data:', { customerId, salonId });
+      // console.log('📊 Fetching card data:', { customerId, salonId });
 
       const [expenseRes, serviceRes, earningRes, profitRes] = await Promise.all([
         getTotalExpense(customerId, salonId, 'current_week'),
@@ -223,11 +230,11 @@ const Dashboard = ({ navigation, route }: any) => {
       const salonIds = await AsyncStorage.getItem('salonId');
       const storedSalonData = await AsyncStorage.getItem(`salon_${salonIds}`);
 
-      console.log('💾 Local Storage Data:', {
-        customerId: customerIdw,
-        salonId: salonIds,
-        storedSalonData: storedSalonData ? JSON.parse(storedSalonData) : null,
-      });
+      // console.log('💾 Local Storage Data:', {
+      //   customerId: customerIdw,
+      //   salonId: salonIds,
+      //   storedSalonData: storedSalonData ? JSON.parse(storedSalonData) : null,
+      // });
 
       if (storedSalonData) {
         const parsedData = JSON.parse(storedSalonData);
@@ -242,7 +249,7 @@ const Dashboard = ({ navigation, route }: any) => {
 
   // Log route params when they change
   useEffect(() => {
-    console.log('🔄 Route Params:', route?.params);
+    // console.log('🔄 Route Params:', route?.params);
     if (route?.params) {
       const {
         selectedMainServices,
@@ -254,15 +261,15 @@ const Dashboard = ({ navigation, route }: any) => {
         savedSelections,
       } = route.params;
 
-      console.log('📥 Received Data:', {
-        selectedMainServices,
-        salonId,
-        customerId,
-        salonName,
-        salonData,
-        categories,
-        savedSelections,
-      });
+      // console.log('📥 Received Data:', {
+      //   selectedMainServices,
+      //   salonId,
+      //   customerId,
+      //   salonName,
+      //   salonData,
+      //   categories,
+      //   savedSelections,
+      // });
 
       // Set all the data from route params
       if (selectedMainServices) setSelectedMainServices(selectedMainServices);
@@ -274,7 +281,7 @@ const Dashboard = ({ navigation, route }: any) => {
       if (categories) setCategories(categories);
       if (savedSelections) setSavedSelections(savedSelections);
       if (salonData) {
-        console.log('Setting salon data:', salonData);
+        // console.log('Setting salon data:', salonData);
         setSalonData(salonData);
       }
     } else {
@@ -285,7 +292,7 @@ const Dashboard = ({ navigation, route }: any) => {
 
   // Log context data
   useEffect(() => {
-    console.log('👤 Auth Context Data:', org);
+    // console.log('👤 Auth Context Data:', org);
     if (org && !salonId) {
       setIdSalon(org.salonId);
       setSalonId(org.salonId);
@@ -311,17 +318,17 @@ const Dashboard = ({ navigation, route }: any) => {
 
   // Log state changes
   useEffect(() => {
-    console.log('📊 Current State:', {
-      salonId,
-      customerId,
-      idSalon,
-      selectedMainServices,
-      categories,
-      savedSelections,
-      salonData,
-      balance,
-      openingbalance,
-    });
+    // console.log('📊 Current State:', {
+    //   salonId,
+    //   customerId,
+    //   idSalon,
+    //   selectedMainServices,
+    //   categories,
+    //   savedSelections,
+    //   salonData,
+    //   balance,
+    //   openingbalance,
+    // });
 
     const getDateRange = () => {
       const today = new Date();
@@ -358,7 +365,7 @@ const Dashboard = ({ navigation, route }: any) => {
 
     // If we have salon data, fetch the balances
     if (salonId && customerId) {
-      console.log('💰 Fetching balances for:', { salonId, customerId });
+      // console.log('💰 Fetching balances for:', { salonId, customerId });
       closingBalance(customerId, salonId, invoicDate);
       openingBalance(customerId, salonId);
       invoiceAllLists(customerId, salonId);
@@ -541,36 +548,68 @@ const Dashboard = ({ navigation, route }: any) => {
   
     try {
       // Get today's date in YYYY/MM/DD format
-      let invoiceDate;
+      // let invoiceDate;
       const today = new Date();
       const year = today.getFullYear();
       const month = String(today.getMonth() + 1).padStart(2, '0');
       const day = String(today.getDate()).padStart(2, '0');
+      const currentDate = `${year}/${month}/${day}`;
+
+    // Use currentDate for Today range
+    // const invoiceDate = currentDate;
   
-            switch (selectedRange) {
-        case 'Today':
-          invoiceDate = `${year}/${month}/${day}`;
-          break;
-        case '1 Week':
-          invoiceDate = 'current_week';
-          break;
-        case '1 Month':
+      //       switch (selectedRange) {
+      //   case 'Today':
+      //     invoiceDate = `${year}/${month}/${day}`;
+      //     break;
+      //   case '1 Week':
+      //     invoiceDate = 'current_week';
+      //     break;
+      //   case '1 Month':
+      //     invoiceDate = `${year}/${month}`;
+      //     break;
+      //   case 'Custom':
+      //     if (customStartDate && customEndDate) {
+      //       const start = customStartDate.split('/').join('');
+      //       const end = customEndDate.split('/').join('');
+      //       invoiceDate = `${start},${end}`;
+      //     } else {
+      //       invoiceDate = `${year}/${month}/${day}`;
+      //     }
+      //     break;
+      //   default:
+      //     invoiceDate = `${year}/${month}/${day}`;
+      // }
+      let invoiceDate;
+    switch (selectedRange) {
+      case 'Week':
+        invoiceDate = 'current_week';
+        console.log('📅 Fetching data for Week range');
+        break;
+        case 'Month':
           invoiceDate = `${year}/${month}`;
+          console.log('📅 Fetching data for Month:', invoiceDate);
           break;
-        case 'Custom':
-          if (customStartDate && customEndDate) {
-            const start = customStartDate.split('/').join('');
-            const end = customEndDate.split('/').join('');
-            invoiceDate = `${start},${end}`;
-          } else {
-            invoiceDate = `${year}/${month}/${day}`;
-          }
-          break;
-        default:
-          invoiceDate = `${year}/${month}/${day}`;
-      }
+          case 'Custom':
+            if (customStartDate && customEndDate) {
+              // Convert dates from DD/MM/YYYY to YYYY/MM/DD format
+              const [startDay, startMonth, startYear] = customStartDate.split('/');
+              const [endDay, endMonth, endYear] = customEndDate.split('/');
+              invoiceDate = `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
+              console.log('📅 Fetching data for Custom range:', invoiceDate);
+            } else {
+              invoiceDate = `${year}/${month}/${day}`;
+            }
+            break;
+      case 'Today':
+      default:
+        invoiceDate = `${year}/${month}/${day}`;
+        console.log('📅 Fetching data for Today:', invoiceDate);
+    }
+
+      console.log('📅 Fetching data for Today:', invoiceDate);
   
-      console.log('📊 Fetching dashboard data for range:', selectedRange);
+      // console.log('📊 Fetching dashboard data for range:', selectedRange);
       console.log('📅 Date Range:', dateRange);
       
       // Fetch all card data in parallel with the formatted date range
@@ -582,14 +621,14 @@ const Dashboard = ({ navigation, route }: any) => {
         getAllInvoice(customerId, salonId, invoiceDate)
       ]);
   
-      // Log today's metrics
-      console.log('📊 Today\'s Metrics:', {
-        date: invoiceDate,
-        expense: expenseRes?.data?.data?.totalExpense || '0',
-        earnings: earningRes?.data?.data || '0',
-        serviceIncome: serviceRes?.data?.serviceIncome || '0',
-        netProfit: profitRes?.data?.data || '0'
-      });
+      // // Log today's metrics
+      // console.log('📊 Today\'s Metrics:', {
+      //   date: invoiceDate,
+      //   expense: expenseRes?.data?.data?.totalExpense || '0',
+      //   earnings: earningRes?.data?.data || '0',
+      //   serviceIncome: serviceRes?.data?.serviceIncome || '0',
+      //   netProfit: profitRes?.data?.data || '0'
+      // });
   
       console.log('💰 Raw API Responses:', {
         expense: expenseRes?.data,
@@ -605,13 +644,26 @@ const Dashboard = ({ navigation, route }: any) => {
   
       // Update card data
       const newCardData = {
-        expense: expenseRes?.data?.totalExpense || '0',
-        serviceIncome: serviceRes?.data?.serviceIncome || '0',
-        earnings: earningRes?.data?.totalIncome || '0',
-        netProfit: profitRes?.data?.netProfit || '0'
+        expense: expenseRes?.data?.totalExpense?.toString() || '0',
+        serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
+        earnings: earningRes?.data?.totalIncome?.toString() || '0',
+        netProfit: profitRes?.data?.netProfit?.toString() || '0'
       };
   
-      console.log('📊 Updated Card Data:', newCardData);
+      // Log data based on selected range
+      switch (selectedRange) {
+        case '1 Week':
+          console.log('📊 Weekly cards data:', newCardData);
+          break;
+        case '1 Month':
+          console.log('📊 Monthly cards data:', newCardData);
+          break;
+          case 'Custom':
+            console.log('📊 Custom cards data:', newCardData);
+            break;
+        default:
+          console.log('📊 Today\'s Card Data:', newCardData);
+      }
       setCardData(newCardData);
   
   
@@ -652,15 +704,83 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
 
-  const handleRangeSelection = (range: string) => {
+  // Add this function to handle date changes
+  const handleDateChange = (event: any, selectedDate: Date | undefined) => {
+    if (event.type === 'set' && selectedDate) {
+      const formattedDate = moment(selectedDate).format('YYYY/MM/DD');
+      
+      // Update the appropriate date state
+      if (showStartDatePicker) {
+        setStartDate(selectedDate);
+        setCustomStartDate(formattedDate);
+        setShowStartDatePicker(false);
+      } else if (showEndDatePicker) {
+        setEndDate(selectedDate);
+        setCustomEndDate(formattedDate);
+        setShowEndDatePicker(false);
+      }
+      
+      // Fetch dashboard data with new date range
+      fetchDashboardData();
+    } else {
+      setShowStartDatePicker(false);
+      setShowEndDatePicker(false);
+    }
+  };
+
+  // Update the handleDateConfirm function
+const handleDateConfirm = (date: Date, isStart: boolean) => {
+  const formattedDate = moment(date).format('DD/MM/YYYY');
+  if (isStart) {
+    setStartDate(date);
+    setCustomStartDate(formattedDate);
+    setIsStartDatePickerVisible(false);
+  } else {
+    setEndDate(date);
+    setCustomEndDate(formattedDate);
+    setIsEndDatePickerVisible(false);
+  }
+  fetchDashboardData();
+};
+
+  const handleRangeSelection = async (range: string) => {
     console.log('🔄 Range Changed:', range);
     setSelectedRange(range);
+    setIsLoading(true);
+
+    // Set the range first and wait for it to update
+  await new Promise(resolve => {
+    setSelectedRange(range);
+    resolve(true);
+  });
+
     if (range === 'Custom') {
       setIsCustomDatePickerVisible(true);
+      setIsLoading(false);
     } else {
-      // Fetch data immediately for non-custom ranges
-      console.log('🔄 Fetching data for new range:', range);
-      fetchDashboardData();
+      try{
+        setCardData({
+          expense: '0',
+          earnings: '0',
+          serviceIncome: '0',
+          netProfit: '0'
+        });
+        // Wait for the dashboard data to be fetched
+      await fetchDashboardData();
+      
+        // Fetch data immediately for non-custom ranges
+        console.log('🔄 Fetching data for new range:', range);
+        // fetchDashboardData();
+      } catch (error) {
+        console.error('Error fetching data for range:', error);
+        Toast.show({
+          text1: 'Failed to fetch data',
+          type: 'error',
+          position: 'top',
+        });
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -690,12 +810,12 @@ const Dashboard = ({ navigation, route }: any) => {
     invoicDate: any,
   ) => {
     try {
-      console.log('💰 Fetching closing balance for:', { customerId, idSalon, invoicDate });
+      // console.log('💰 Fetching closing balance for:', { customerId, idSalon, invoicDate });
       const res = await getClosingBalances(customerId, idSalon, invoicDate);
-      console.log('📥 Closing Balance Response:', res?.data?.data);
+      // console.log('📥 Closing Balance Response:', res?.data?.data);
       setBalance(res?.data?.data);
     } catch (error: any) {
-      console.error('❌ Error fetching closing balance:', error);
+      // console.error('❌ Error fetching closing balance:', error);
     }
   };
 
@@ -709,9 +829,9 @@ const Dashboard = ({ navigation, route }: any) => {
 
   const openingBalance = async (customerId: any, idSalon: any) => {
     try {
-      console.log('💰 Fetching opening balance for:', { customerId, idSalon });
+      // console.log('💰 Fetching opening balance for:', { customerId, idSalon });
       const res = await getOpeningBalances(customerId, idSalon);
-      console.log('📥 Opening Balance Response:', res?.data?.data);
+      // console.log('📥 Opening Balance Response:', res?.data?.data);
       setOpeningBalance(res?.data?.data);
     } catch (error: any) {
       console.error('❌ Error fetching opening balance:', error);
@@ -762,12 +882,12 @@ const Dashboard = ({ navigation, route }: any) => {
     setIsLoading(true);
     try {
       const response = await getAllInvoice(customerId, idSalon, formattedDate);
-      console.log('📥 Invoice Response:', response?.data);
+      // console.log('📥 Invoice Response:', response?.data);
 
       if (response?.data) {
         setAllInvoice(response.data);
         setFilteredInvoiceData(response.data);
-        console.log('📝 Set Invoices:', response.data.length);
+        // console.log('📝 Set Invoices:', response.data.length);
       } else {
         setAllInvoice([]);
         setFilteredInvoiceData([]);
@@ -1102,6 +1222,74 @@ const Dashboard = ({ navigation, route }: any) => {
             </View>
           </LinearGradient>
         </Animated.View>
+
+        {/* Date filter */}
+        
+        {selectedRange === 'Custom' && (
+  <View style={styles.customDateContainer}>
+    <TouchableOpacity
+      style={styles.datePickerButton}
+      onPress={() => setIsStartDatePickerVisible(true)}
+    >
+      <Text style={styles.dateText}>
+        {customStartDate || 'Start Date'}
+      </Text>
+      <View style={styles.dateButtonIcons}>
+        {customStartDate && (
+          <TouchableOpacity 
+            onPress={() => setCustomStartDate('')}
+            style={styles.clearDateButton}
+          >
+            <Text style={styles.clearDateText}>×</Text>
+          </TouchableOpacity>
+        )}
+        <Image
+          source={require('../assets/Icons/inputfieldCalendar.png')}
+          style={styles.calendarIcon}
+        /> 
+      </View>
+    </TouchableOpacity>
+
+    <TouchableOpacity
+      style={styles.datePickerButton}
+      onPress={() => setIsEndDatePickerVisible(true)}
+    >
+      <Text style={styles.dateText}>
+        {customEndDate || 'End Date'}
+      </Text>
+      <View style={styles.dateButtonIcons}>
+        {customEndDate && (
+          <TouchableOpacity 
+            onPress={() => setCustomEndDate('')}
+            style={styles.clearDateButton}
+          >
+            <Text style={styles.clearDateText}>×</Text>
+          </TouchableOpacity>
+        )}
+        <Image
+          source={require('../assets/Icons/inputfieldCalendar.png')}
+          style={styles.calendarIcon}
+        /> 
+      </View>
+    </TouchableOpacity>
+
+    <DateTimePicker
+      isVisible={isStartDatePickerVisible}
+      mode="date"
+      onConfirm={(date) => handleDateConfirm(date, true)}
+      onCancel={() => setIsStartDatePickerVisible(false)}
+      date={startDate}
+    />
+
+    <DateTimePicker
+      isVisible={isEndDatePickerVisible}
+      mode="date"
+      onConfirm={(date) => handleDateConfirm(date, false)}
+      onCancel={() => setIsEndDatePickerVisible(false)}
+      date={endDate}
+    />
+  </View>
+)}
 
         {/* Cards Section - 2x2 grid with parallel animation */}
         <View style={styles.cardsGrid}>
@@ -2200,5 +2388,54 @@ const styles = StyleSheet.create({
   menuButton: {
     padding: 8,
     borderRadius: 8,
+  },
+
+  // Date filter
+  customDateContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: '5%',
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(3),
+  },
+  datePickerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F5F5F5',
+    width: '47%',
+    height: responsiveHeight(5),
+    borderRadius: responsiveWidth(2),
+    paddingHorizontal: responsiveWidth(3),
+  },
+  dateText: {
+    color: '#000',
+    marginLeft: 8,
+    fontSize: 12,
+  },
+  dateSeperator: {
+    color: '#000',
+    marginHorizontal: 8,
+    fontSize: 14,
+  },
+  dateButtonIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  clearDateButton: {
+    padding: 5,
+    marginRight: 5,
+  },
+  clearDateText: {
+    fontSize: 20,
+    color: '#666',
+    fontWeight: 'bold',
+  },
+  calendarIcon: {
+    width: 15,
+    height: 15,
+    marginRight: responsiveWidth(1),
+    alignSelf: 'center',
   },
 });

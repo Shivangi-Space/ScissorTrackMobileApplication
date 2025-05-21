@@ -1,5 +1,3 @@
-//Inventory.tsx
-
 import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
@@ -111,6 +109,10 @@ const Inventory = () => {
 
 
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
+
+  useEffect(() => {
+    setFilteredProducts(productsList);
+  }, [productsList]);
 
   const fetchProducts = async () => {
     setIsLoadingProducts(true);
