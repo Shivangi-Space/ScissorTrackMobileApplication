@@ -2233,13 +2233,41 @@ const Employee = ({ }: EmployeeProps) => {
   );
 
   // Add this function to handle time changes
+  // const handleTimeChange = (time: Date) => {
+  //   const formattedTime = moment(time).format('HH:mm');
+  //   setWorkingHours(prev => ({
+  //     ...prev,
+  //     [activeTimeField.day]: {
+  //       ...prev[activeTimeField.day],
+  //       [activeTimeField.field]: formattedTime,
+  //     },
+  //   }));
+  //   setTimePickerVisible(false);
+  // };
+  const resetShiftTimes = () => {
+    setWorkingHours({
+      Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+    });
+  };
   const handleTimeChange = (time: Date) => {
-    const formattedTime = moment(time).format('HH:mm');
+    const hours = time.getHours();
+    const minutes = time.getMinutes();
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const formattedHours = hours % 12 || 12;
+    const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  
     setWorkingHours(prev => ({
       ...prev,
       [activeTimeField.day]: {
         ...prev[activeTimeField.day],
         [activeTimeField.field]: formattedTime,
+        [`${activeTimeField.field}Period`]: period
       },
     }));
     setTimePickerVisible(false);
@@ -2411,9 +2439,9 @@ const Employee = ({ }: EmployeeProps) => {
                       <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
                     </View>
                   </View>
-                  <View style={styles.employeeCardCommissionRow}>
+                  {/* <View style={styles.employeeCardCommissionRow}>
                     <Text style={styles.employeeCardCommission}>% {value.employeeSalaryDetails?.commissionPercentage || '40'} Commission</Text>
-                  </View>
+                  </View> */}
                   <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
                   <View style={styles.employeeCardSpecializationsRow}>
                     {(value.employeeSkills && value.employeeSkills.length > 0) ? (
@@ -3219,12 +3247,18 @@ const Employee = ({ }: EmployeeProps) => {
                               }}>
                               <TouchableOpacity
                                 // style={styles.cancelButton}
-                                onPress={() => setShiftTimeModalVisible(false)}>
+                                onPress={() => {
+                                  resetShiftTimes();
+                                  setShiftTimeModalVisible(false)
+                                }}>
                                 <View style={styles.CancelBtn}>
                                   <Text style={styles.CancelText}>Cancel</Text>
                                 </View>
                               </TouchableOpacity>
-                              <TouchableOpacity onPress={handleSaveShiftTimes}>
+                              <TouchableOpacity onPress={() => {
+    handleSaveShiftTimes();
+    resetShiftTimes();
+  }}>
                                 <View
                                   style={[
                                     styles.CancelBtn,
@@ -3245,6 +3279,7 @@ const Employee = ({ }: EmployeeProps) => {
                         isVisible={isTimePickerVisible}
                         mode="time"
                         onConfirm={handleTimeChange}
+                        // onConfirm={handleTimeConfirm}
                         onCancel={() => setTimePickerVisible(false)}
                         is24Hour={false}
                       />
@@ -3304,13 +3339,23 @@ const Employee = ({ }: EmployeeProps) => {
   itemTextStyle={{ color: 'black' }}
   placeholderStyle={[
     styles.placeholderStyle, 
-    { color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? 'black' : 'grey' }
+    { 
+      color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? '#000000' : 'grey',
+      fontSize: 16
+    }
   ]}
   selectedTextStyle={[
     styles.selectedTextStyle,
-    { color: 'black', backgroundColor: '#F4F6F8', padding: 5, borderRadius: 5 }
+    { 
+      color: '#000000', 
+      fontSize: 12,
+      backgroundColor: 'transparent',
+      padding: 5, 
+      borderRadius: 5 
+    }
   ]}
-  data={skills}
+  // data={skills}
+  data={skills.length > 0 ? skills : [{ skillId: 'no-skills', skillName: 'No skills found', disabled: true }]}
   maxHeight={300}
   labelField="skillName"
   valueField="skillId"
@@ -3333,30 +3378,30 @@ const Employee = ({ }: EmployeeProps) => {
                     //   setSelectedSkills(selectedItems);
                     //   dropdownRef.current?.close();
                     // }}
-  onChange={selectedItems => {
-    setSelectedSkills(prevSelectedSkills => {
-      const clickCounts = new Map();
-      
-      // Get current click counts
-      prevSelectedSkills.forEach(skill => {
-        const count = clickCounts.get(skill.skillId) || 0;
-        clickCounts.set(skill.skillId, count + 1);
-      });
-      
-      // Update counts for new selections
-      selectedItems.forEach(item => {
-        const count = clickCounts.get(item.skillId) || 0;
-        clickCounts.set(item.skillId, count + 1);
-      });
-      
-      // Filter items based on odd/even clicks
-      return selectedItems.filter(item => {
-        const clickCount = clickCounts.get(item.skillId) || 1;
-        return clickCount % 2 !== 0; // Keep only odd-clicked items
-      });
-    });
-    dropdownRef.current?.close();
-  }}
+                    onChange={selectedItems => {
+                      setSelectedSkills(prevSelectedSkills => {
+                        const clickCounts = new Map();
+                        
+                        // Get current click counts
+                        prevSelectedSkills.forEach(skill => {
+                          const count = clickCounts.get(skill.skillId) || 0;
+                          clickCounts.set(skill.skillId, count + 1);
+                        });
+                        
+                        // Update counts for new selections
+                        selectedItems.forEach(item => {
+                          const count = clickCounts.get(item.skillId) || 0;
+                          clickCounts.set(item.skillId, count + 1);
+                        });
+                        
+                        // Filter items based on odd/even clicks
+                        return selectedItems.filter(item => {
+                          const clickCount = clickCounts.get(item.skillId) || 1;
+                          return clickCount % 2 !== 0; // Keep only odd-clicked items
+                        });
+                      });
+                      dropdownRef.current?.close();
+                    }}
   iconStyle={{
     tintColor: '#8A2BE2',
     marginRight: responsiveWidth(5),
@@ -3409,33 +3454,47 @@ const Employee = ({ }: EmployeeProps) => {
                     //     </TouchableOpacity>
                     //   );
                     // }}
-  renderItem={(item) => {
-    if (!skills || skills.length === 0) {
-      return (
-        <View style={styles.noSkillsContainer}>
-          <Text style={styles.noSkillsText}>No skills available</Text>
-        </View>
-      );
-    }
-
-    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
-    return (
-      <TouchableOpacity
-        style={styles.skillItem}
-        onPress={() => handleSkillSelect(item)}
-      >
-        <Text style={[
-          styles.skillText,
-          { color: isSelected ? '#8A2BE2' : 'grey' }
-        ]}>
-          {item.skillName}
-        </Text>
-        {isSelected && (
-          <MaterialIcons name="check" size={20} color="#8A2BE2" />
-        )}
-      </TouchableOpacity>
-    );
-  }}
+                    renderItem={(item) => {
+                      if (item.disabled) {
+                        return (
+                          <View style={{
+                            padding: responsiveHeight(2),
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            opacity: 0.6,
+                            backgroundColor: '#f5f5f5',
+                            height: 50
+                          }}>
+                            <Text style={{
+                              color: 'grey',
+                              fontSize: 14,
+                              textAlign: 'center'
+                            }}>
+                              {item.skillName}
+                            </Text>
+                          </View>
+                        );
+                      }
+                  
+                      const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                      return (
+                        <TouchableOpacity
+                          style={styles.skillItem}
+                          onPress={() => handleSkillSelect(item)}
+                          disabled={item.disabled}
+                        >
+                          <Text style={[
+                            styles.skillText,
+                            { color: isSelected ? 'black' : 'grey' }
+                          ]}>
+                            {item.skillName}
+                          </Text>
+                          {isSelected && (
+                            <MaterialIcons name="check" size={20} color="#8A2BE2" />
+                          )}
+                        </TouchableOpacity>
+                      );
+                    }}
 />
 
 
@@ -3591,6 +3650,12 @@ const Employee = ({ }: EmployeeProps) => {
                               ? employeeData.employeeCertificates[employeeData.employeeCertificates.length - 1].certificateName
                               : 'Upload certificate'}
                           </Text>
+                          <MaterialIcons 
+      name="file-upload" 
+      size={24} 
+      color="#8A2BE2" 
+      style={{ marginRight: 10 }}
+    />
                         </View>
                       </TouchableOpacity>
                       {/* <TouchableOpacity

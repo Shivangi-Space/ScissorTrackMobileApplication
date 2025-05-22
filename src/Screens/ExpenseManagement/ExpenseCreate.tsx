@@ -77,9 +77,16 @@ type SalonData = {
 };
 
 const ExpenseFormSchema = yup.object().shape({
+  // expenseCategoryName: yup
+  //   .string()
+  //   .required('This field is required'),
+
   expenseCategoryName: yup
     .string()
-    .required('This field is required'),
+    .required('Category is required')
+    .test('category-selected', 'Please select a category', function(value) {
+      return !!value && value !== '';
+    }),
 
   expenseName: yup
     .string()
@@ -408,10 +415,10 @@ const ExpenseCreate = () => {
   });
 
   const [validationErrors, setValidationErrors] = useState({
-    customerId: customerId,
-    salonId: idSalon,
+    customerId: '',
+    salonId: '',
     expenseName: '',
-    expenseCategoryName: categoryName,
+    expenseCategoryName: '',
     expenseAmount: '',
     expenseReceipt: '',
     expenseDescription: '',
@@ -742,95 +749,72 @@ const ExpenseCreate = () => {
   //   expensePaidBy: string,
   // ) => {
   //   try {
-  //     setLoading(true); // Start loading indicator immediately
+  //     setLoading(true);
 
   //     const response = await getAllExpensesList(customerId, idSalon);
 
   //     if (response?.data?.length > 0) {
-  //       // Process and sort data in a single iteration
-  //       const filteredExpenses = response.data.reduce((acc: any[], expense: any) => {
-  //         if (expense.expenseStatus !== 'delete') {
-  //           // Parse date once and add to the object
-  //           const [day, month, year] = expense.expenseCreatedDate.split('/');
-  //           const dateObj = new Date(`${year}-${month}-${day}`);
+  //       // Filter and sort expenses similar to employee list
+  //       const sortedExpenses = response.data
+  //         .filter((expense: any) => expense.expenseStatus !== 'delete')
+  //         // .sort((a: any, b: any) => {
+  //         //   return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  //         // });
+  //         .sort((a: any, b: any) => {
+  //           // Convert DD/MM/YYYY to Date objects for proper sorting
+  //           const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
+  //           const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
+  //           const dateA = new Date(yearA, monthA - 1, dayA);
+  //           const dateB = new Date(yearB, monthB - 1, dayB);
+  //           return dateB.getTime() - dateA.getTime();
+  //         });
+  //         console.log('Sorted expenses:', sortedExpenses); // Add this log
 
-  //           acc.push({
-  //             ...expense,
-  //             dateObj, // Store parsed date temporarily
-  //           });
-  //         }
-  //         return acc;
-  //       }, []);
-
-  //       // Sort only once after filtering
-  //       filteredExpenses.sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime());
-
-  //       // Remove dateObj after sorting
-  //       const finalExpenses = filteredExpenses.map(({ dateObj, ...expense }) => expense);
-
-  //       // Update state once
-  //       setAllList(finalExpenses);
-  //       setExpenseList(finalExpenses.filter((d: any) => d.expenseStatus === 'active'));
+  //       setAllList(sortedExpenses);
+  //       setExpenseList(sortedExpenses);
+  //       setFilteredAllExpenseList(sortedExpenses);
   //     } else {
   //       setAllList([]);
   //       setExpenseList([]);
+  //       setFilteredAllExpenseList([]);
   //     }
   //   } catch (error: any) {
   //     console.error('Error fetching expense list:', error);
-  //     // Toast.show({
-  //     //   type: 'error',
-  //     //   text1: 'Failed to fetch expenses',
-  //     //   position: 'top',
-  //     // });
   //   } finally {
-  //     setLoading(false); // Stop loading after processing
+  //     setLoading(false);
   //   }
   // };
-
-  const getList = async (
-    customerId: any,
-    idSalon: any,
-    expenseReceipt: string,
-    expensePaidBy: string,
-  ) => {
+  
+  // In the getList function, add a filter for active expenses
+  const getList = async (customerId: string, salonId: string, expenseReceipt: string, expensePaidBy: string) => {
     try {
-      setLoading(true);
+      const response = await getAllExpensesList(customerId, salonId);
+      if (response?.data) {
+        // Filter out deleted expenses (where expenseStatus is not 'deleted')
+        const activeExpenses = response.data.filter((expense: any) => 
+          expense.expenseStatus !== 'deleted' && expense.expenseStatus !== 'inactive'
+        );
 
-      const response = await getAllExpensesList(customerId, idSalon);
+        // Sort expenses by date
+        const sortedExpenses = activeExpenses.sort((a: any, b: any) => {
+          const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
+          const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
 
-      if (response?.data?.length > 0) {
-        // Filter and sort expenses similar to employee list
-        const sortedExpenses = response.data
-          .filter((expense: any) => expense.expenseStatus !== 'delete')
-          // .sort((a: any, b: any) => {
-          //   return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-          // });
-          .sort((a: any, b: any) => {
-            // Convert DD/MM/YYYY to Date objects for proper sorting
-            const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
-            const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
-            const dateA = new Date(yearA, monthA - 1, dayA);
-            const dateB = new Date(yearB, monthB - 1, dayB);
-            return dateB.getTime() - dateA.getTime();
-          });
-          console.log('Sorted expenses:', sortedExpenses); // Add this log
+          const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
+          const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
+          return dateB.getTime() - dateA.getTime();
+        });
 
-        setAllList(sortedExpenses);
         setExpenseList(sortedExpenses);
+        setAllList(sortedExpenses);
         setFilteredAllExpenseList(sortedExpenses);
-      } else {
-        setAllList([]);
-        setExpenseList([]);
-        setFilteredAllExpenseList([]);
       }
-    } catch (error: any) {
-      console.error('Error fetching expense list:', error);
+    } catch (error) {
+      console.error('Error fetching expenses:', error);
     } finally {
       setLoading(false);
     }
   };
-  
-
 
   // Optimize the expense list rendering
   {
@@ -1100,15 +1084,22 @@ const ExpenseCreate = () => {
 
   const handleSubmit = async () => {
     try {
-      if (!selectedCategory) {
-        setValidationErrors(prev => ({
-          ...prev,
-          expenseCategoryName: 'This field is required'
-        }));
-        return; // Stop the submission
-      }
+      // if (!selectedCategory) {
+      //   setValidationErrors(prev => ({
+      //     ...prev,
+      //     expenseCategoryName: 'This field is required'
+      //   }));
+      //   return; // Stop the submission
+      // }
+      
       setIsAdding(true);
       setValidationErrors({}); // Reset errors before validation
+      const errors: any = {};
+
+      if (!selectedCategory?.categoryId) {
+        errors.expenseCategoryName = 'Please select a category';
+      }
+
 
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = org?.salonId;
@@ -1916,6 +1907,11 @@ const ExpenseCreate = () => {
                       onPress={() => {
                       
                         setShowDatePicker(true);
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          expenseCreatedDate: ''
+                        }));
+
                       }}>
                       <Text style={{ 
                         color: expenseData.expenseCreatedDate ? '#222' : '#888', 
