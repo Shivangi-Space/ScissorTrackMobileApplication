@@ -335,7 +335,6 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                   setServiceData({ ...serviceData, amount: parseFloat(text) || 0 });
                   setErrors(prev => ({ ...prev, amount: '' }));
                 }}
-                editable={!serviceData.id}
               />
               {errors.amount ? <Text style={styles.errorText}>{errors.amount}</Text> : null}
             </View>
@@ -351,7 +350,6 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                   setServiceData({ ...serviceData, count: parseInt(text) || 0 });
                   setErrors(prev => ({ ...prev, count: '' }));
                 }}
-                editable={!serviceData.id}
               />
               {errors.count ? <Text style={styles.errorText}>{errors.count}</Text> : null}
             </View>
@@ -414,7 +412,6 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                       setErrors(prev => ({ ...prev, commission: 'Invalid percentage' }));
                     }
                   }}
-                  editable={!serviceData.id}
                 />
                 <Text style={styles.percentageSign}>%</Text>
               </View>

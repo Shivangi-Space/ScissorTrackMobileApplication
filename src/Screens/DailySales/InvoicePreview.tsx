@@ -14,7 +14,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import { createInvoice, getSingleInvoice } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
 import RNPrint from 'react-native-print';
@@ -36,6 +36,16 @@ interface Service {
   employeeCommission?: number;
 }
 
+interface Product {
+  id: string;
+  name: string;
+  amount: number;
+  count: number;
+  employeeId?: string;
+  employeeName?: string;
+  employeeCommission?: number;
+}
+
 interface Invoice {
   id: string;
   customer: {
@@ -45,6 +55,7 @@ interface Invoice {
     gender?: string; 
   };
   services: Service[];
+  products: Product[];
   total: number;
   discount?: {
     type: 'none' | 'flat' | 'percentage';
@@ -63,7 +74,7 @@ interface ApiResponse {
   statuscode: number;
 }
 
-const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
+const InvoicePreview: React.FC<Props> = ({ navigation, route }): JSX.Element => {
   const { 
     invoice: initialInvoice, 
     mode = 'create',
@@ -111,6 +122,18 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               employeeId: s.employeeId,
               employeeName: s.employeeName || '',
               employeeCommission: s.employeeCommission
+            };
+          }),
+          products: initialInvoice.products.map(product => {
+            const p = product as any;
+            return {
+              id: p.productId || p.id,
+              name: p.productName || p.name,
+              amount: p.productAmount !== undefined ? Number(p.productAmount) : (p.amount !== undefined ? Number(p.amount) : 0),
+              count: p.count || 1,
+              employeeId: p.employeeId,
+              employeeName: p.employeeName || '',
+              employeeCommission: p.employeeCommission
             };
           }),
           total: initialInvoice.total,
@@ -164,6 +187,16 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                   ? parseInt(service.employee[0].employeeCommission) 
                   : undefined
               })) : initialInvoice.services,
+              products: Array.isArray(response.data.products) ? response.data.products.map((product: any) => ({
+                id: product.productId,
+                name: product.productName,
+                amount: parseFloat(product.productAmount) || 0,
+                count: parseInt(product.quantity) || 1,
+                employeeName: product.employee?.[0]?.employeeName || '',
+                employeeCommission: product.employee?.[0]?.employeeCommission 
+                  ? parseInt(product.employee[0].employeeCommission) 
+                  : undefined
+              })) : initialInvoice.products,
               total: parseFloat(response.data.totalInvoiceAmount) || initialInvoice.total,
               discount: response.data.discount ? {
                 type: response.data.discount.type || 'flat',
@@ -245,6 +278,15 @@ Amount: ₹${formatIndianCurrency(service.amount)}
 Quantity: ${service.count}
 Total: ₹${formatIndianCurrency(service.amount * service.count)}
 ${service.employeeName ? `Employee: ${service.employeeName}` : ''}
+`).join('\n')}
+
+*Products*
+${invoice.products.map(product => `
+Name: ${product.name}
+Amount: ₹${formatIndianCurrency(product.amount)}
+Quantity: ${product.count}
+Total: ₹${formatIndianCurrency(product.amount * product.count)}
+${product.employeeName ? `Employee: ${product.employeeName}` : ''}
 `).join('\n')}
 
 *Summary*
@@ -531,7 +573,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       setIsLoading(true);
 
       // Calculate totals
-      const subtotal = invoice.services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+      const servicesTotal = invoice.services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+      const productsTotal = invoice.products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+      const subtotal = servicesTotal + productsTotal;
       const discountAmount = invoice.discount?.type === 'flat' 
         ? invoice.discount.value 
         : invoice.discount?.type === 'percentage' 
@@ -557,6 +601,15 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
           }] : []
         })),
+        products: invoice.products.map(product => ({
+          productId: product.id,
+          productName: product.name,
+          productAmount: product.amount.toString().padStart(5, '0'),
+          employee: product.employeeId ? [{
+            employeeId: product.employeeId,
+            employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
+          }] : []
+        })),
         discountType: invoice.discount?.type || 'none',
         discount: Number(invoice.discount?.value || 0),
         paymentMethod: invoice.paymentMode.toLowerCase(),
@@ -572,16 +625,16 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         count: service.count,
         total: service.amount * service.count
       })));
+      console.log('Product Details:', invoice.products.map(product => ({
+        name: product.name,
+        amount: product.amount,
+        count: product.count,
+        total: product.amount * product.count
+      })));
       console.log('Subtotal:', subtotal);
       console.log('Discount:', discountAmount);
       console.log('Final Total:', finalTotal);
       console.log('Invoice Data:', JSON.stringify(invoiceData, null, 2));
-
-      // Set proper headers for the API request
-      const apiHeaders = {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      };
 
       const response = await createInvoice(invoiceData);
       const responseData = response.data as ApiResponse;
@@ -662,38 +715,76 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           <Text style={styles.invoiceDate}>{invoice.date}</Text>
         </View>
 
-        <View style={styles.servicesTable}>
-          <View style={styles.tableHeader}>
-            <Text style={[styles.headerCell]}>SERVICES</Text>
-            <Text style={[styles.headerCelll]}>AMOUNT</Text>
-            <Text style={[styles.headerCellll]}>QTY</Text>
-            <Text style={[styles.headerCellll]}>TOTAL</Text>
-          </View>
-
-          {invoice.services.map((service: Service, index) => (
-            <View key={index} style={styles.tableRow}>
-              <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                <Text style={styles.serviceName}>{service.name}</Text>
-                {service.employeeCommission && (
-                  <Text style={styles.serviceCommission}>
-                  {service.employeeName}:   
-                  {service.employeeCommission}%
-                  </Text>
-                )}
-              </View>
-              {/* Display service amount */}
-              <View style={[styles.cellContainer]}>
-                <Text style={styles.cellText}>₹ {service.amount}</Text>
-              </View>
-              <View style={[styles.cellContainerr]}>
-                <Text style={styles.cellText}>{service.count}</Text>
-              </View>
-              <View style={[styles.cellContainerrr]}>
-                <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
-              </View>
+        {/* Services Section */}
+        {invoice.services.length > 0 && (
+          <View style={styles.servicesTable}>
+            <Text style={styles.sectionTitle}>Services</Text>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.headerCell]}>SERVICES</Text>
+              <Text style={[styles.headerCelll]}>AMOUNT</Text>
+              <Text style={[styles.headerCellll]}>QTY</Text>
+              <Text style={[styles.headerCellll]}>TOTAL</Text>
             </View>
-          ))}
-        </View>
+
+            {invoice.services.map((service: Service, index) => (
+              <View key={index} style={styles.tableRow}>
+                <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+                  <Text style={styles.serviceName}>{service.name}</Text>
+                  {service.employeeCommission && (
+                    <Text style={styles.serviceCommission}>
+                      {service.employeeName}: {service.employeeCommission}%
+                    </Text>
+                  )}
+                </View>
+                <View style={[styles.cellContainer]}>
+                  <Text style={styles.cellText}>₹ {service.amount}</Text>
+                </View>
+                <View style={[styles.cellContainerr]}>
+                  <Text style={styles.cellText}>{service.count}</Text>
+                </View>
+                <View style={[styles.cellContainerrr]}>
+                  <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Products Section */}
+        {invoice.products.length > 0 && (
+          <View style={styles.servicesTable}>
+            <Text style={styles.sectionTitle}>Products</Text>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.headerCell]}>PRODUCTS</Text>
+              <Text style={[styles.headerCelll]}>AMOUNT</Text>
+              <Text style={[styles.headerCellll]}>QTY</Text>
+              <Text style={[styles.headerCellll]}>TOTAL</Text>
+            </View>
+
+            {invoice.products.map((product: Product, index) => (
+              <View key={index} style={styles.tableRow}>
+                <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+                  <Text style={styles.serviceName}>{product.name}</Text>
+                  {product.employeeCommission && (
+                    <Text style={styles.serviceCommission}>
+                      {product.employeeName}: {product.employeeCommission}%
+                    </Text>
+                  )}
+                </View>
+                <View style={[styles.cellContainer]}>
+                  <Text style={styles.cellText}>₹ {product.amount}</Text>
+                </View>
+                <View style={[styles.cellContainerr]}>
+                  <Text style={styles.cellText}>{product.count}</Text>
+                </View>
+                <View style={[styles.cellContainerrr]}>
+                  <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
         <View style={styles.summary}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Subtotal</Text>
@@ -994,6 +1085,13 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.7,
+  },
+  sectionTitle: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#6C33A3',
+    marginBottom: responsiveHeight(1),
+    marginLeft: responsiveWidth(4),
   },
 });
 

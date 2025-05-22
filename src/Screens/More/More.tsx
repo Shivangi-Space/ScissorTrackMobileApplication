@@ -152,12 +152,12 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           >
             {salonData?.logo && !imageError ? (
               <>
-                <Image
+          <Image
                   source={{ uri: salonData.logo }}
-                  style={styles.profileImage}
+            style={styles.profileImage}
                   onLoad={handleImageLoad}
                   onError={handleImageError}
-                />
+          />
                 {imageLoading && (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color="#6C33A3" />
@@ -179,14 +179,14 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
             )}
           </Animated.View>
           <View style={styles.profileInfoContainer}>
-            <Text style={styles.profileName}>
-              {salonData?.salonName 
+          <Text style={styles.profileName}>
+            {salonData?.salonName 
                 ? salonData.salonName.split(' ')
                     .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
                     .join(' ')
-                : 'Salon Name'}
-            </Text>
-          
+              : 'Salon Name'}
+          </Text>
+    
           </View>
     
         
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   },
   profileSection: {
     alignItems: 'center',
-   marginTop: responsiveHeight(4),
+    marginTop: responsiveHeight(4),
     backgroundColor: '#fff',
     paddingHorizontal: responsiveWidth(4),
   },

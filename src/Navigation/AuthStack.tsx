@@ -62,6 +62,7 @@ import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
+import AddingProduct from '../Screens/DailySales/AddingProduct';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -185,6 +186,17 @@ export type RootStackParamList = {
       paymentMode: 'Cash' | 'Online';
       date: string;
     };
+  };
+  AddingProduct: {
+    onProductAdd?: (product: {
+      id: string;
+      name: string;
+      amount: number;
+      count: number;
+      employeeId?: string;
+      employeeName?: string;
+      employeeCommission?: number;
+    }) => void;
   };
 };
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -465,6 +477,11 @@ const AuthStack = () => {
             <Stack.Screen 
               name="PrivacyPolicy"
               component={PrivacyPolicyScreen}
+              options={{headerShown: false}}
+            />
+            <Stack.Screen
+              name="AddingProduct"
+              component={AddingProduct}
               options={{headerShown: false}}
             />
           </>

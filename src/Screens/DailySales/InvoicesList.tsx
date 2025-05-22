@@ -34,8 +34,13 @@ interface Invoice {
   invoiceDate: string;
   dateCreated: string; 
   totalInvoiceAmount: number;
+  totalBeforeDiscount?: number;
+  totalDiscount?: number;
+  defaultServiceAmount?: number;
+  afterDiscountServiceAmount?: number;
   clientPhoneNumber?: string;
   clientEmail?: string;
+  clientGender?: string;
   discountType?: string;
   discount?: number;
   paymentMethod?: string;
@@ -108,35 +113,41 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
       const formattedStartDate = startDate.toISOString().split('T')[0];
       const formattedEndDate = endDate.toISOString().split('T')[0];
       
-      const apiHeaders = {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      };
-      
       const response = await getAllInvoice(customerId, salonId, formattedStartDate);
       
       if (response && response.data) {
-        let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => ({
-          invoiceId: invoice.invoiceId,
-          clientName: invoice.clientName || '-',
-          dateCreated: invoice.dateCreated ? invoice.dateCreated.split('/').join('/') : new Date().toLocaleDateString(),
-          totalInvoiceAmount: invoice.totalInvoiceAmount || invoice.afterDiscountServiceAmount || 0,
-          clientPhoneNumber: invoice.clientPhoneNumber,
-          clientEmail: invoice.clientEmail,
-          discountType: invoice.discountType,
-          discount: invoice.discount,
-          paymentMethod: invoice.paymentMethod,
-          clientId: invoice.clientId,
-          services: invoice.services?.map((service: any) => ({
-            serviceId: service.serviceId,
-            serviceName: service.serviceName,
-            serviceAmount: service.serviceAmount,
-            count: 1,
-            employeeId: service.employeeId,
-            employeeName: service.employeeName,
-            employeeCommission: service.employeeCommission
-          })) || []
-        })) : [];
+        let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => {
+          // Format services array
+          const services = Array.isArray(invoice.services) ? invoice.services.map((service: any) => ({
+            serviceId: service.serviceId || '',
+            serviceName: service.serviceName || '',
+            serviceAmount: Number(service.serviceAmount) || 0,
+            count: Number(service.quantity) || 1,
+            employeeId: service.employee?.[0]?.employeeId || '',
+            employeeName: service.employee?.[0]?.employeeName || '',
+            employeeCommission: service.employee?.[0]?.employeeCommission || 0
+          })) : [];
+
+          // Format invoice data
+          return {
+            invoiceId: invoice.invoiceId || '',
+            clientName: invoice.clientName || '-',
+            dateCreated: invoice.dateCreated ? invoice.dateCreated.split('/').join('/') : new Date().toLocaleDateString(),
+            totalInvoiceAmount: Number(invoice.totalInvoiceAmount) || Number(invoice.afterDiscountServiceAmount) || 0,
+            totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+            totalDiscount: Number(invoice.totalDiscount) || 0,
+            defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+            afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+            clientPhoneNumber: invoice.clientPhoneNumber || '',
+            clientEmail: invoice.clientEmail || '',
+            clientGender: invoice.clientGender || 'Other',
+            discountType: invoice.discountType || 'none',
+            discount: Number(invoice.discount) || 0,
+            paymentMethod: invoice.paymentMethod || 'Cash',
+            clientId: invoice.clientId || '',
+            services: services
+          };
+        }) : [];
 
         // Sort by dateCreated descending (newest first)
         formattedInvoices = formattedInvoices.sort((a: any, b: any) => {
@@ -145,7 +156,7 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
           return dateB.getTime() - dateA.getTime();
         });
 
-        console.log('Formatted Invoices:', formattedInvoices);
+        console.log('Formatted Invoices:', JSON.stringify(formattedInvoices, null, 2));
         setInvoices(formattedInvoices);
       } else {
         setInvoices([]);
@@ -296,66 +307,77 @@ const InvoicesList = ({ navigation }: { navigation: any }) => {
     </View>
   );
 
-  const renderInvoiceItem = ({ item }: { item: Invoice }) => (
-    <TouchableOpacity
-      style={styles.invoiceCard}
-      onPress={() => navigation.navigate('InvoicePreview', {
-        invoice: {
-          id: item.invoiceId,
-          customer: {
-            name: item.clientName || 'Unknown Client',
-            phone: item.clientPhoneNumber || 'N/A',
-            email: item.clientEmail || 'N/A',
-            gender: 'Male'
-          },
-          services: item.services?.map(service => ({
-            id: service.serviceId,
-            name: service.serviceName,
-            amount: Number(service.serviceAmount) || 0,
-            count: service.count || 1,
-            employeeName: service.employeeName,
-            employeeCommission: service.employeeCommission
-          })) || [],
-          total: Number(item.totalInvoiceAmount) || 0,
-          discount: item.discount && item.discountType ? {
-            type: item.discountType.toLowerCase() as 'flat' | 'percentage',
-            value: Number(item.discount)
-          } : undefined,
-          paymentMode: item.paymentMethod 
-            ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase()
-            : 'Cash',
-          date: item.dateCreated || new Date().toLocaleDateString(),
-          customerId: customerId,
-          salonId: salonId,
-          clientId: item.clientId || ''
-        },
-        mode: 'view'
-      })}
-    >
-      <View style={styles.invoiceCardHeader}>
-        <View style={styles.invoiceIconCircle}>
-          <Image
-            source={require('../../assets/Icons/Expence.png')}
-            style={styles.invoiceIcon}
-          />
+  const renderInvoiceItem = ({ item }: { item: Invoice }) => {
+    // Format the invoice data for navigation to match API response format
+    const formattedInvoice = {
+      id: item.invoiceId,
+      customer: {
+        name: item.clientName ,
+        phone: item.clientPhoneNumber,
+        email: item.clientEmail,
+        gender: item.clientGender
+      },
+      services: item.services ,
+      total: Number(item.totalInvoiceAmount),
+      totalBeforeDiscount: Number(item.totalBeforeDiscount) ,
+      totalDiscount: Number(item.totalDiscount) ,
+      defaultServiceAmount: Number(item.defaultServiceAmount) ,
+      afterDiscountServiceAmount: Number(item.afterDiscountServiceAmount),
+      discount: item.discountType && item.discount ? {
+        type: item.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+        value: Number(item.discount)
+      } : undefined,
+      paymentMode: item.paymentMethod 
+        ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase()
+        : 'Cash',
+      date: item.dateCreated || new Date().toLocaleDateString(),
+      customerId: customerId,
+      salonId: salonId,
+      clientId: item.clientId || ''
+    };
+
+    return (
+      <TouchableOpacity
+        style={styles.invoiceCard}
+        onPress={() => {
+          console.log('Navigating to InvoicePreview with data:', JSON.stringify(formattedInvoice, null, 2));
+          navigation.navigate('InvoicePreview', {
+            invoice: formattedInvoice,
+            mode: 'view'
+          });
+        }}
+      >
+        <View style={styles.invoiceCardHeader}>
+          <View style={styles.invoiceIconCircle}>
+            <Image
+              source={
+                item.clientGender === 'Female'
+                  ? require('../../assets/Icons/femaleAvatar.png')
+                  : item.clientGender === 'Male'
+                  ? require('../../assets/Icons/maleAvatar.png')
+                  : require('../../assets/Icons/userAvatar.png')
+              }
+              style={styles.invoiceIcon}
+            />
+          </View>
+          <View style={styles.invoiceInfo}>
+            <Text style={styles.invoiceName}>
+              {item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+            </Text>
+            <Text style={styles.invoiceDate}>
+              {formatInvoiceDate(item.dateCreated)}
+            </Text>
+          </View>
+          <View style={styles.invoiceAmountContainer}>
+            <Text style={styles.invoiceAmount}>
+              ₹ {formatIndianCurrency(item.totalInvoiceAmount)}
+            </Text>
+            <MaterialIcons name="chevron-right" size={24} color="#666" />
+          </View>
         </View>
-        <View style={styles.invoiceInfo}>
-          <Text style={styles.invoiceName}>
-            {item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
-          </Text>
-          <Text style={styles.invoiceDate}>
-            {formatInvoiceDate(item.dateCreated)}
-          </Text>
-        </View>
-        <View style={styles.invoiceAmountContainer}>
-          <Text style={styles.invoiceAmount}>
-            ₹ {formatIndianCurrency(item.totalInvoiceAmount)}
-          </Text>
-          <MaterialIcons name="chevron-right" size={24} color="#666" />
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   if (isLoading) {
     return (

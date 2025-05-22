@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  Modal,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
@@ -24,6 +23,7 @@ import { TextInput } from 'react-native-gesture-handler';
 import { updateSalon } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
 import LinearGradient from 'react-native-linear-gradient';
+import RNModal from 'react-native-modal';
 
 type SalonData = {
         salonName: string;
@@ -52,6 +52,19 @@ type SalonProfileProps = {
   };
 };
 
+type ValidationErrors = {
+  salonName?: string;
+  email?: string;
+  phoneNumber?: string;
+  shopNumber?: string;
+  country?: string;
+  state?: string;
+  city?: string;
+  address?: string;
+  landmark?: string;
+  pincode?: string;
+};
+
 const SalonProfile = ({ route }: SalonProfileProps) => {
   const navigation = useNavigation();
   const { salonData } = route.params;
@@ -60,6 +73,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
 
   // Format salon data exactly as per form data
   const formatSalonData = (data: SalonData): SalonData => {
@@ -93,39 +107,68 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
     console.log('SalonProfile - Current editableSalonData:', editableSalonData);
   }, [editableSalonData]);
 
-  // Add validation before update
-  const validateSalonData = (data: SalonData): { isValid: boolean; message?: string } => {
+  // Update validateSalonData to return ValidationErrors
+  const validateSalonData = (data: SalonData): { isValid: boolean; errors: ValidationErrors } => {
+    const errors: ValidationErrors = {};
+    
     if (!data.salonName?.trim()) {
-      return { isValid: false, message: 'Salon name is required' };
+      errors.salonName = 'Salon name is required';
     }
     if (!data.phoneNumber?.trim()) {
-      return { isValid: false, message: 'Phone number is required' };
+      errors.phoneNumber = 'Phone number is required';
     }
     if (!data.email?.trim()) {
-      return { isValid: false, message: 'Email is required' };
+      errors.email = 'Email is required';
+    } else {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(data.email)) {
+        errors.email = 'Invalid email format';
+      }
     }
-    // Add email format validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(data.email)) {
-      return { isValid: false, message: 'Invalid email format' };
+    if (!data.shopNumber?.trim()) {
+      errors.shopNumber = 'Shop number is required';
     }
-    return { isValid: true };
+    if (!data.country?.trim()) {
+      errors.country = 'Country is required';
+    }
+    if (!data.state?.trim()) {
+      errors.state = 'State is required';
+    }
+    if (!data.city?.trim()) {
+      errors.city = 'City is required';
+    }
+    if (!data.address?.trim()) {
+      errors.address = 'Address is required';
+    }
+    if (!data.landmark?.trim()) {
+      errors.landmark = 'Landmark is required';
+    }
+    if (!data.pincode?.trim()) {
+      errors.pincode = 'Pincode is required';
+    }
+
+    return {
+      isValid: Object.keys(errors).length === 0,
+      errors
+    };
   };
 
-  // Update handleUpdate function
+  // Update handleUpdate to use new validation
   const handleUpdate = async () => {
     try {
       const validation = validateSalonData(editableSalonData);
       if (!validation.isValid) {
+        setValidationErrors(validation.errors);
         Toast.show({
           type: 'error',
           text1: 'Validation Error',
-          text2: validation.message || 'Please check your input',
+          text2: 'Please check your input',
         });
         return;
       }
 
       setIsUpdating(true);
+      setValidationErrors({});
       
       const updateData = {
         salonName: editableSalonData.salonName.trim(),
@@ -192,68 +235,53 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
 
   return (
     <View style={styles.container}>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
+        locations={[0, 1]}
+        style={styles.headerGradient}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}>
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={{
+                height: responsiveHeight(4.2),
+                width: responsiveWidth(9),
+              }}
+            />
+          </TouchableOpacity>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Salon Profile</Text>
+            <Text style={styles.headerSubtitle}>{salonData?.salonName || 'Salon Details'}</Text>
+        </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity 
+              style={styles.headerButton}
+              onPress={() => setIsModalVisible(true)}
+            >
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </LinearGradient>
+
       <ScrollView 
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
-          >
-            <Ionicons name="chevron-back" size={24} color="#273186" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Salon Profile</Text>
-          <TouchableOpacity 
-            style={styles.editButton}
-            onPress={() => setIsModalVisible(true)}
-          >
-            <LinearGradient
-              colors={['#273186', '#E194D3']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.editButtonGradient}
-            >
-              <View style={styles.editButtonContent}>
-                <Ionicons name="create-outline" size={18} color="#fff" />
-                <Text style={styles.editButtonText}>Edit</Text>
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-
-        {/* Profile Section */}
-        <View style={styles.profileSection}>
-          <View style={styles.profileImageContainer}>
-            {salonData?.Logo ? (
-              <Image
-                source={{ uri: salonData.Logo }}
-                style={styles.profileImage}
-                onError={(e) => console.log('Image loading error:', e.nativeEvent.error)}
-              />
-            ) : (
-              <View style={styles.initialContainer}>
-                <Text style={styles.initialText}>
-                  {salonData?.salonName
-                    ? salonData.salonName
-                    .split(' ')
-                        .slice(0, 2)
-                    .map(word => word.charAt(0).toUpperCase())
-                        .join('')
-                    : 'S'}
-                </Text>
-              </View>
-            )}
-          </View>
-          <View style={styles.profileInfoContainer}>
-            <Text style={styles.salonName}>
-              {salonData?.salonName || 'No Salon Name'}
-            </Text>
-            <Text style={styles.salonEmail}>{salonData?.email || 'No Email'}</Text>
-          </View>
-        </View>
+      
 
         {/* Profile Details */}
         <View style={styles.profileDetailsSection}>
@@ -312,235 +340,428 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
       </ScrollView>
 
       {/* Edit Modal */}
-      <Modal
-        visible={isModalVisible}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setIsModalVisible(false)}
+      <RNModal
+        isVisible={isModalVisible}
+        animationIn="slideInUp"
+        animationOut="slideOutDown"
+        onBackdropPress={() => {
+          setIsModalVisible(false);
+          setValidationErrors({});
+        }}
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        animationInTiming={300}
+        animationOutTiming={300}
+        backdropOpacity={0.3}
+        style={{
+          margin: 0,
+          marginHorizontal: responsiveWidth(4),
+          justifyContent: 'flex-end',
+        }}
       >
-        <View style={styles.modalOverlay}>
-          <KeyboardAvoidingView 
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.modalContainer}
-          >
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Update Profile</Text>
-                <TouchableOpacity 
-                  onPress={() => setIsModalVisible(false)}
-                  style={styles.closeButton}
-                >
-                  <Ionicons name="close" size={24} color="#273186" />
-                </TouchableOpacity>
-            </View>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{ maxHeight: '90%' }}
+        >
+          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent' }}>
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderTopLeftRadius: responsiveWidth(5),
+                borderTopRightRadius: responsiveWidth(5),
+                paddingVertical: responsiveHeight(3),
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{
+                color: '#fff',
+                fontSize: responsiveFontSize(2.5),
+                fontWeight: '700',
+              }}>Update Profile</Text>
+            </LinearGradient>
 
+            <View style={{
+              backgroundColor: '#fff',
+              borderBottomLeftRadius: responsiveWidth(5),
+              borderBottomRightRadius: responsiveWidth(5),
+              paddingTop: responsiveHeight(2),
+              paddingBottom: 0,
+              shadowColor: '#000',
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              elevation: 5,
+              height: responsiveHeight(80)
+            }}>
             <ScrollView
-                style={styles.modalScrollView}
+                contentContainerStyle={{
+                  paddingHorizontal: responsiveWidth(5),
+                  paddingBottom: responsiveHeight(15),
+                  marginBottom: responsiveHeight(10),
+                  flexGrow: 1,
+                }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
               >
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Salon Name</Text>
+                {/* Salon Name */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter salon name"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Salon name *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.salonName}
                 onChangeText={(text) => handleInputChange('salonName', text)}
                 />
+                  {validationErrors.salonName && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.salonName}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Email</Text>
+                {/* Email */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input}
-                    placeholder="Enter email"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Email *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.email}
                 onChangeText={(text) => handleInputChange('email', text)}
                 />
+                  {validationErrors.email && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.email}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Phone number</Text>
+                {/* Phone Number */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter phone number"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Phone number *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.phoneNumber}
                     onChangeText={(text) => handleInputChange('phoneNumber', text)}
                   />
+                  {validationErrors.phoneNumber && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.phoneNumber}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Shop number</Text>
+                {/* Shop Number */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter shop number"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Shop number *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.shopNumber}
                     onChangeText={(text) => handleInputChange('shopNumber', text)}
                   />
+                  {validationErrors.shopNumber && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.shopNumber}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Country</Text>
+                {/* Country */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter country"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Country *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.country}
                     onChangeText={(text) => handleInputChange('country', text)}
                   />
+                  {validationErrors.country && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.country}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Currency</Text>
+                {/* State */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter currency"
-                    placeholderTextColor="#999"
-                value={editableSalonData.currency}
-                    onChangeText={(text) => handleInputChange('currency', text)}
-                  />
-              </View>
-
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>State</Text>
-                <TextInput 
-                style={styles.input} 
-                    placeholder="Enter state"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="State *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.state}
                     onChangeText={(text) => handleInputChange('state', text)}
                   />
+                  {validationErrors.state && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.state}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>City</Text>
+                {/* City */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter city"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="City *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.city}
                     onChangeText={(text) => handleInputChange('city', text)}
                   />
+                  {validationErrors.city && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.city}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Roadname/Area/Colony</Text>
+                {/* Address */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter roadname/area/colony"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Address *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.address}
                     onChangeText={(text) => handleInputChange('address', text)}
                   />
+                  {validationErrors.address && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.address}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Landmark</Text>
+                {/* Landmark */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter landmark"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Landmark *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.landmark}
                     onChangeText={(text) => handleInputChange('landmark', text)}
                   />
+                  {validationErrors.landmark && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.landmark}
+                    </Text>
+                  )}
               </View>
 
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Pincode</Text>
+                {/* Pincode */}
+                <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput 
-                style={styles.input} 
-                    placeholder="Enter pincode"
-                    placeholderTextColor="#999"
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      color: '#000',
+                    }}
+                    placeholder="Pincode *"
+                placeholderTextColor={'grey'}
                 value={editableSalonData.pincode}
                     onChangeText={(text) => handleInputChange('pincode', text)}
                   />
+                  {validationErrors.pincode && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.pincode}
+                    </Text>
+                  )}
               </View>
             </ScrollView>
 
-              <View style={styles.modalButtons}>
+              {/* Buttons Row */}
+              <View style={{
+                flexDirection: 'row',
+                height: responsiveHeight(12),
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingHorizontal: responsiveWidth(5),
+                paddingBottom: responsiveHeight(2),
+                marginTop: responsiveHeight(1),
+                backgroundColor: '#fff'
+              }}>
                   <TouchableOpacity
-                  style={[styles.modalButton, styles.cancelButton]}
-                  onPress={() => setIsModalVisible(false)}
+                  style={{
+                    backgroundColor: '#fff',
+                    borderRadius: responsiveWidth(2),
+                    borderWidth: 1,
+                    borderColor: '#E8E7E7',
+                    flex: 1,
+                    marginRight: responsiveWidth(2),
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                  onPress={() => {
+                    setIsModalVisible(false);
+                    setValidationErrors({});
+                  }}
                 >
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                  <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                  style={[styles.modalButton, styles.updateButton]}
+                  style={{ flex: 1, height: responsiveHeight(6) }}
                     onPress={handleUpdate}
                   disabled={isUpdating}
                 >
                   <LinearGradient
                     colors={['#273186', '#E194D3']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.updateButtonGradient}
+                    start={{ x: 0.1, y: 0.1 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={{
+                      borderRadius: responsiveWidth(2),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
                   >
-                    {isUpdating ? (
-                      <ActivityIndicator color="#fff" size="small" />
-                    ) : (
-                      <Text style={styles.updateButtonText}>Update</Text>
-                    )}
+                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                      {isUpdating ? 'Updating...' : 'Update'}
+                      </Text>
                   </LinearGradient>
                   </TouchableOpacity>
               </View>
+            </View>
           </View>
          </KeyboardAvoidingView>
+      </RNModal>
         </View>
-      </Modal>
-    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F8F9FB',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
+  },
+  headerContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(4),
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  headerSubtitle: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#fff',
+    opacity: 0.8,
+    marginTop: 2,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  headerButton: {
+    padding: responsiveWidth(2),
+  },
+  backButton: {
+    padding: responsiveWidth(2),
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     paddingBottom: responsiveHeight(4),
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: responsiveWidth(5),
-    paddingVertical: responsiveHeight(2),
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-  },
-  backButton: {
-    padding: responsiveWidth(2),
-  },
-  headerTitle: {
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: '600',
-    color: '#273186',
-  },
-  editButton: {
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  editButtonGradient: {
-    paddingHorizontal: responsiveWidth(4),
-    paddingVertical: responsiveHeight(1),
-  },
-  editButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  editButtonText: {
-    color: '#fff',
-    fontSize: responsiveFontSize(1.6),
-    fontWeight: '600',
-    marginLeft: responsiveWidth(1),
   },
   profileSection: {
     alignItems: 'center',
