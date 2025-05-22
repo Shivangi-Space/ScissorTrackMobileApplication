@@ -469,6 +469,67 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   //   }
   // };
 
+  // const handleUpdateProduct = async () => {
+  //   try {
+  //     if (!updateFormData.name || !selectedBrand || !updateFormData.price || !updateFormData.stock || !selectedProductCategory) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'All fields are required',
+  //         position: 'top',
+  //       });
+  //       return;
+  //     }
+
+  //     // Log the product details for debugging
+  //     console.log('Product Details for Update:', {
+  //       product,
+  //       productDetails
+  //     });
+  
+  //     const payload = {
+  //       customerId,
+  //       salonId,
+  //       inventoryId: product.inventoryId, // Direct access from product
+  //       productId: product.productId,     // Direct access from product
+  //       productName: updateFormData.name,
+  //       brandId: selectedBrand?.brandId,
+  //       sku: product.sku || 'SKU' + Date.now(),
+  //       price: parseFloat(updateFormData.price),
+  //       stockDetails: {
+  //         currentStock: parseInt(updateFormData.stock),
+  //         minimumStock: 5
+  //       },
+  //       productCategoryId: selectedProductCategory?.categoryId,
+  //       user: {
+  //         userId: "user123",
+  //         userName: "John Doe",
+  //         userEmail: "john.doe@example.com"
+  //       }
+  //     };
+  
+  //     const response = await updateProduct(payload);
+      
+  //     if (response) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Product updated successfully',
+  //         position: 'top',
+  //       });
+  //       setUpdateModalVisible(false);
+  //       if (params.onUpdate) {
+  //         params.onUpdate();
+  //       }
+  //       navigation.goBack();
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error updating product:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: error?.response?.data?.message || 'Failed to update product',
+  //       position: 'top',
+  //     });
+  //   }
+  // };
   const handleUpdateProduct = async () => {
     try {
       if (!updateFormData.name || !selectedBrand || !updateFormData.price || !updateFormData.stock || !selectedProductCategory) {
@@ -480,17 +541,11 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         return;
       }
 
-      // Log the product details for debugging
-      console.log('Product Details for Update:', {
-        product,
-        productDetails
-      });
-  
       const payload = {
         customerId,
         salonId,
-        inventoryId: product.inventoryId, // Direct access from product
-        productId: product.productId,     // Direct access from product
+        inventoryId: product.inventoryId,
+        productId: product.productId,
         productName: updateFormData.name,
         brandId: selectedBrand?.brandId,
         sku: product.sku || 'SKU' + Date.now(),
@@ -499,16 +554,22 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
           currentStock: parseInt(updateFormData.stock),
           minimumStock: 5
         },
-        productCategoryId: selectedProductCategory?.categoryId,
-        user: {
-          userId: "user123",
-          userName: "John Doe",
-          userEmail: "john.doe@example.com"
-        }
+        productCategoryId: selectedProductCategory?.categoryId
       };
-  
+
+      // Log the update payload
+      console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+
       const response = await updateProduct(payload);
       
+      // Log the API response
+      console.log('✅ Product Update Response:', {
+        success: true,
+        data: response?.data,
+        statusCode: response?.statusCode,
+        message: response?.message
+      });
+
       if (response) {
         Toast.show({
           type: 'success',
@@ -522,7 +583,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         navigation.goBack();
       }
     } catch (error: any) {
-      console.error('Error updating product:', error);
+      console.error('❌ Error updating product:', error);
       Toast.show({
         type: 'error',
         text1: error?.response?.data?.message || 'Failed to update product',
