@@ -323,6 +323,7 @@ type Styles = {
   updateButton: ViewStyle;
   buttonContainer: ViewStyle;
   button: ViewStyle;
+  avatarContainer: ViewStyle;
 };
 
 // Add these validation helper functions at the top of the file after imports
@@ -1044,10 +1045,18 @@ const [isLoadingSkills, setIsLoadingSkills] = useState(false);
         <View style={styles.profileCard}>
           {/* Profile Info */}
           <View style={styles.profileInfo}>
+            <View style={styles.avatarContainer}>
                     <Image
-              source={require('../../assets/Icons/user.png')}
+                source={
+                  editableData?.employeeGender === 'Female'
+                    ? require('../../assets/Icons/femaleAvatar.png')
+                    : editableData?.employeeGender === 'Male'
+                    ? require('../../assets/Icons/maleAvatar.png')
+                    : require('../../assets/Icons/userAvatar.png')
+                }
               style={styles.profileImage}
             />
+            </View>
             <Text style={styles.employeeName}>{editableData?.employeeName || 'N/A'}</Text>
             <Text style={styles.employeeRole}>{editableData?.employeeJobRole || 'N/A'}</Text>
                 </View>
@@ -1713,11 +1722,19 @@ const styles = StyleSheet.create<Styles>({
     alignItems: 'center',
     marginBottom: responsiveHeight(3),
   },
-  profileImage: {
+  avatarContainer: {
     width: responsiveWidth(25),
     height: responsiveWidth(25),
     borderRadius: responsiveWidth(12.5),
+    backgroundColor: '#F4F6F8',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: responsiveHeight(1),
+  },
+  profileImage: {
+    width: responsiveWidth(15),
+    height: responsiveWidth(15),
+    borderRadius: responsiveWidth(7.5),
   },
   employeeName: {
     fontSize: responsiveFontSize(2.2),

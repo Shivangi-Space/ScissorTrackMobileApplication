@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,8 @@ import {
   ScrollView,
   Modal,
   KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import {
   responsiveFontSize,
@@ -21,11 +23,9 @@ import { useNavigation } from '@react-navigation/native';
 import { TextInput } from 'react-native-gesture-handler';
 import { updateSalon } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
+import LinearGradient from 'react-native-linear-gradient';
 
-type SalonProfileProps = {
-  route: {
-    params: {
-      salonData: {
+type SalonData = {
         salonName: string;
         phoneNumber: string;
         email: string;
@@ -36,9 +36,18 @@ type SalonProfileProps = {
         shopNumber: string;
         pincode: string;
         address: string;
-        Logo?: string | null;
-        currency?: string; // Add currency field
-      };
+  Logo: string | null;
+  currency: string;
+  customerId: string;
+  salonType: string;
+  countryCurrency?: string;
+  salonId?: string;
+};
+
+type SalonProfileProps = {
+  route: {
+    params: {
+      salonData: SalonData;
     };
   };
 };
@@ -46,43 +55,94 @@ type SalonProfileProps = {
 const SalonProfile = ({ route }: SalonProfileProps) => {
   const navigation = useNavigation();
   const { salonData } = route.params;
-  const [isModalVisible, setIsModalVisible] = useState(false);  // Add this
+  
+  console.log('SalonProfile - Received salonData:', salonData);
+  
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const [editableSalonData, setEditableSalonData] = useState({
-    salonName: salonData.salonName || '',
-    phoneNumber: salonData.phoneNumber || '',
-    email: salonData.email || '',
-    country: salonData.country || '',
-    state: salonData.state || '',
-    city: salonData.city || '',
-    landmark: salonData.landmark || '',
-    shopNumber: salonData.shopNumber || '',
-    pincode: salonData.pincode || '',
-    address: salonData.address || '',
-    Logo: salonData.Logo || null,
-    currency: salonData.currency || 'INR',
-  });
+  // Format salon data exactly as per form data
+  const formatSalonData = (data: SalonData): SalonData => {
+    console.log('SalonProfile - Formatting salon data:', data);
+    return {
+      salonName: data.salonName || '',
+      phoneNumber: data.phoneNumber || '',
+      email: data.email || '',
+      country: data.country || '',
+      state: data.state || '',
+      city: data.city || '',
+      landmark: data.landmark || '',
+      shopNumber: data.shopNumber || '',
+      pincode: data.pincode || '',
+      address: data.address || '',
+      Logo: data.Logo || null,
+      currency: data.currency || data.countryCurrency || 'INR',
+      customerId: data.customerId || '',
+      salonType: data.salonType || '',
+      countryCurrency: data.countryCurrency,
+      ...(data.salonId && { salonId: data.salonId })
+    };
+  };
 
-  // Add handleUpdate function
+  const [editableSalonData, setEditableSalonData] = useState<SalonData>(
+    formatSalonData(salonData)
+  );
+
+  // Add useEffect to log state changes
+  useEffect(() => {
+    console.log('SalonProfile - Current editableSalonData:', editableSalonData);
+  }, [editableSalonData]);
+
+  // Add validation before update
+  const validateSalonData = (data: SalonData): { isValid: boolean; message?: string } => {
+    if (!data.salonName?.trim()) {
+      return { isValid: false, message: 'Salon name is required' };
+    }
+    if (!data.phoneNumber?.trim()) {
+      return { isValid: false, message: 'Phone number is required' };
+    }
+    if (!data.email?.trim()) {
+      return { isValid: false, message: 'Email is required' };
+    }
+    // Add email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(data.email)) {
+      return { isValid: false, message: 'Invalid email format' };
+    }
+    return { isValid: true };
+  };
+
+  // Update handleUpdate function
   const handleUpdate = async () => {
     try {
+      const validation = validateSalonData(editableSalonData);
+      if (!validation.isValid) {
+        Toast.show({
+          type: 'error',
+          text1: 'Validation Error',
+          text2: validation.message || 'Please check your input',
+        });
+        return;
+      }
+
       setIsUpdating(true);
       
-      // Prepare the data for API
       const updateData = {
-        salonName: editableSalonData.salonName.toLowerCase(),
-        phoneNumber: editableSalonData.phoneNumber,
-        salonEmail: editableSalonData.email,
-        country: editableSalonData.country,
-        state: editableSalonData.state,
-        city: editableSalonData.city,
-        landmark: editableSalonData.landmark,
-        shopNumber: editableSalonData.shopNumber,
-        pincode: editableSalonData.pincode,
-        salonAddress: editableSalonData.address,
+        salonName: editableSalonData.salonName.trim(),
+        phoneNumber: editableSalonData.phoneNumber.trim(),
+        salonEmail: editableSalonData.email.trim(),
+        country: editableSalonData.country.trim(),
+        state: editableSalonData.state.trim(),
+        city: editableSalonData.city.trim(),
+        landmark: editableSalonData.landmark.trim(),
+        shopNumber: editableSalonData.shopNumber.trim(),
+        pincode: editableSalonData.pincode.trim(),
+        salonAddress: editableSalonData.address.trim(),
         Logo: editableSalonData.Logo,
-        currency: editableSalonData.currency,
+        currency: editableSalonData.currency || editableSalonData.countryCurrency,
+        customerId: editableSalonData.customerId,
+        salonType: editableSalonData.salonType,
+        ...(editableSalonData.salonId && { salonId: editableSalonData.salonId })
       };
 
       const response = await updateSalon(updateData);
@@ -94,13 +154,10 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           text2: 'Salon details updated successfully',
         });
         setIsModalVisible(false);
-        // Update the main profile view
-        route.params.salonData = {
-          ...route.params.salonData,
-          ...editableSalonData,
-        };
+        // Update the main profile view with formatted data
+        route.params.salonData = formatSalonData(editableSalonData);
       } else {
-        throw new Error(response.message || 'Failed to update salon details');
+        throw new Error(response.error?.message || 'Failed to update salon details');
       }
     } catch (error: any) {
       Toast.show({
@@ -120,264 +177,321 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
     }));
   };
 
-  const ProfileItem = ({ icon, text }: { icon: JSX.Element; text: string }) => (
+  // Update ProfileItem to log rendering
+  const ProfileItem = ({ icon, text }: { icon: JSX.Element; text: string }) => {
+    console.log('SalonProfile - Rendering ProfileItem with text:', text);
+    return (
     <View style={styles.profileItem}>
       {icon}
-      <Text style={styles.profileText}>{text}</Text>
+        <Text style={[styles.profileText, !text && styles.profileTextEmpty]}>
+          {text || 'Not specified'}
+        </Text>
     </View>
   );
+  };
 
   return (
-    <>
-      <ScrollView style={styles.container}>
+    <View style={styles.container}>
+      <ScrollView 
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-            <Ionicons name="chevron-back" size={24} color="#000" />
+            <Ionicons name="chevron-back" size={24} color="#273186" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Profile</Text>
-          <TouchableOpacity style={styles.editButton}
-            onPress={() => setIsModalVisible(true)}>
-            <Image
-              source={require('../../assets/Icons/commonEdit.png')}
-              style={{
-                height: 24,
-                width: 24,
-              }}
-            />
+          <Text style={styles.headerTitle}>Salon Profile</Text>
+          <TouchableOpacity 
+            style={styles.editButton}
+            onPress={() => setIsModalVisible(true)}
+          >
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.editButtonGradient}
+            >
+              <View style={styles.editButtonContent}>
+                <Ionicons name="create-outline" size={18} color="#fff" />
+                <Text style={styles.editButtonText}>Edit</Text>
+              </View>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.profileHeader}>
+        {/* Profile Section */}
+        <View style={styles.profileSection}>
           <View style={styles.profileImageContainer}>
-            {/* <Image
-            source={salonData.Logo ? { uri: salonData.Logo } : require('../../assets/Images/salon-image.png')}
-            style={styles.profileImage}
-          /> */}
-            {salonData.Logo ? (
+            {salonData?.Logo ? (
               <Image
                 source={{ uri: salonData.Logo }}
                 style={styles.profileImage}
+                onError={(e) => console.log('Image loading error:', e.nativeEvent.error)}
               />
             ) : (
               <View style={styles.initialContainer}>
                 <Text style={styles.initialText}>
-                  {/* {salonData.salonName.charAt(0).toUpperCase()} */}
-                  {salonData.salonName
+                  {salonData?.salonName
+                    ? salonData.salonName
                     .split(' ')
-                    .slice(0, 2) // Take only first two words
+                        .slice(0, 2)
                     .map(word => word.charAt(0).toUpperCase())
-                    .join('')}
+                        .join('')
+                    : 'S'}
                 </Text>
               </View>
             )}
           </View>
-          <Text style={styles.salonName}>{salonData.salonName.split(' ')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ')}</Text>
+          <View style={styles.profileInfoContainer}>
+            <Text style={styles.salonName}>
+              {salonData?.salonName || 'No Salon Name'}
+            </Text>
+            <Text style={styles.salonEmail}>{salonData?.email || 'No Email'}</Text>
+          </View>
         </View>
 
-        <View style={styles.profileContent}>
+        {/* Profile Details */}
+        <View style={styles.profileDetailsSection}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Contact Information</Text>
+          </View>
+          <View style={styles.detailsCard}>
           <ProfileItem
-            icon={<FontAwesome name="phone" size={20} color="#6C33A3" />}
-            text={salonData.phoneNumber || '-'}
+              icon={<FontAwesome name="phone" size={20} color="#273186" />}
+              text={salonData?.phoneNumber || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="email-outline" size={20} color="#6C33A3" />}
-            text={salonData.email}
+              icon={<MaterialCommunityIcons name="email-outline" size={20} color="#273186" />}
+              text={salonData?.email || '-'}
           />
           <ProfileItem
-            icon={<FontAwesome name="globe" size={20} color="#6C33A3" />}
-            text={salonData.country}
+              icon={<MaterialCommunityIcons name="currency-sign" size={20} color="#273186" />}
+              text={salonData?.currency || 'INR - Indian Rupee'}
+            />
+          </View>
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Location Details</Text>
+          </View>
+          <View style={styles.detailsCard}>
+          <ProfileItem
+              icon={<FontAwesome name="globe" size={20} color="#273186" />}
+              text={salonData?.country || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="currency-sign" size={20} color="#6C33A3" />}
-            text={salonData.currency}
+              icon={<MaterialCommunityIcons name="map-marker-outline" size={20} color="#273186" />}
+              text={salonData?.state || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="map-marker-outline" size={20} color="#6C33A3" />}
-            text={salonData.state}
+              icon={<MaterialCommunityIcons name="city" size={20} color="#273186" />}
+              text={salonData?.city || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="city" size={20} color="#6C33A3" />}
-            text={salonData.city}
+              icon={<MaterialCommunityIcons name="police-badge-outline" size={20} color="#273186" />}
+              text={salonData?.landmark || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="police-badge-outline" size={20} color="#6C33A3" />}
-            text={salonData.landmark}
+              icon={<MaterialCommunityIcons name="store-outline" size={20} color="#273186" />}
+              text={salonData?.shopNumber || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="store-outline" size={20} color="#6C33A3" />}
-            text={salonData.shopNumber}
+              icon={<MaterialCommunityIcons name="map-marker-radius" size={20} color="#273186" />}
+              text={salonData?.pincode || '-'}
           />
           <ProfileItem
-            icon={<MaterialCommunityIcons name="map-marker-radius" size={20} color="#6C33A3" />}
-            text={salonData.pincode}
+              icon={<MaterialCommunityIcons name="road-variant" size={20} color="#273186" />}
+              text={salonData?.address || '-'}
           />
-          <ProfileItem
-            icon={<MaterialCommunityIcons name="road-variant" size={20} color="#6C33A3" />}
-            text={salonData.address}
-          />
-          {/* <ProfileItem
-          icon={<MaterialCommunityIcons name="currency-inr" size={20} color="#6C33A3" />}
-          text={salonData.currency || '-'} // Default to INR if not provided
-        /> */}
+          </View>
         </View>
       </ScrollView>
 
-      {/* Modal */}
+      {/* Edit Modal */}
       <Modal
         visible={isModalVisible}
         transparent={true}
         animationType="slide"
         onRequestClose={() => setIsModalVisible(false)}
-        useNativeDriver={true}
-        hideModalContentWhileAnimating={true}  // Add this line
-        animationInTiming={300}  // Add this line
-        animationOutTiming={300}>
-
+      >
         <View style={styles.modalOverlay}>
-        <KeyboardAvoidingView>
-         <View style={[styles.AddServiceBox,]}>
-            <View style={styles.updateProfileView}>
-                <Text style={styles.FormHeading}>Update Profile</Text>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modalContainer}
+          >
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Update Profile</Text>
+                <TouchableOpacity 
+                  onPress={() => setIsModalVisible(false)}
+                  style={styles.closeButton}
+                >
+                  <Ionicons name="close" size={24} color="#273186" />
+                </TouchableOpacity>
             </View>
+
             <ScrollView
+                style={styles.modalScrollView}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{paddingBottom: responsiveHeight(5)}}>
-              <View>
+              >
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Salon Name</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Salon Name'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter salon name"
+                    placeholderTextColor="#999"
                 value={editableSalonData.salonName}
                 onChangeText={(text) => handleInputChange('salonName', text)}
                 />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Email</Text>
                 <TextInput 
                 style={styles.input}
-                placeholder='Email'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter email"
+                    placeholderTextColor="#999"
                 value={editableSalonData.email}
                 onChangeText={(text) => handleInputChange('email', text)}
                 />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Phone number</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Phone number'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter phone number"
+                    placeholderTextColor="#999"
                 value={editableSalonData.phoneNumber}
-                onChangeText={(text) => handleInputChange('phoneNumber', text)}/>
+                    onChangeText={(text) => handleInputChange('phoneNumber', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Shop number</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Shop number'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter shop number"
+                    placeholderTextColor="#999"
                 value={editableSalonData.shopNumber}
-                onChangeText={(text) => handleInputChange('shopNumber', text)}/>
+                    onChangeText={(text) => handleInputChange('shopNumber', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Country</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Country'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter country"
+                    placeholderTextColor="#999"
                 value={editableSalonData.country}
-                onChangeText={(text) => handleInputChange('country', text)}/>
+                    onChangeText={(text) => handleInputChange('country', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Currency</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Currency'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter currency"
+                    placeholderTextColor="#999"
                 value={editableSalonData.currency}
-                onChangeText={(text) => handleInputChange('currency', text)}/>
+                    onChangeText={(text) => handleInputChange('currency', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>State</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='State'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter state"
+                    placeholderTextColor="#999"
                 value={editableSalonData.state}
-                onChangeText={(text) => handleInputChange('state', text)}/>
+                    onChangeText={(text) => handleInputChange('state', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>City</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='City'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter city"
+                    placeholderTextColor="#999"
                 value={editableSalonData.city}
-                onChangeText={(text) => handleInputChange('city', text)}/>
+                    onChangeText={(text) => handleInputChange('city', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Roadname/Area/Colony</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Roadname/Area/Colony'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter roadname/area/colony"
+                    placeholderTextColor="#999"
                 value={editableSalonData.address}
-                onChangeText={(text) => handleInputChange('address', text)}/>
+                    onChangeText={(text) => handleInputChange('address', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Landmark</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Landmark'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter landmark"
+                    placeholderTextColor="#999"
                 value={editableSalonData.landmark}
-                onChangeText={(text) => handleInputChange('landmark', text)}/>
+                    onChangeText={(text) => handleInputChange('landmark', text)}
+                  />
               </View>
 
-              <View>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Pincode</Text>
                 <TextInput 
                 style={styles.input} 
-                placeholder='Pincode'
-                placeholderTextColor={'grey'}
+                    placeholder="Enter pincode"
+                    placeholderTextColor="#999"
                 value={editableSalonData.pincode}
-                onChangeText={(text) => handleInputChange('pincode', text)}/>
+                    onChangeText={(text) => handleInputChange('pincode', text)}
+                  />
               </View>
             </ScrollView>
 
-            <View style={styles.btnFlex}>
+              <View style={styles.modalButtons}>
                   <TouchableOpacity
-                    style={styles.CancelBtn}
-                    onPress={() => setIsModalVisible(false)}>
-                    <Text style={styles.CancelText}>Cancel</Text>
+                  style={[styles.modalButton, styles.cancelButton]}
+                  onPress={() => setIsModalVisible(false)}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
+                  style={[styles.modalButton, styles.updateButton]}
                     onPress={handleUpdate}
-                    >
-                    <View
-                      style={[
-                        styles.CancelBtn,
-                        {backgroundColor: '#8D4BCD'}
-                      ]}
-                    >
-                      <Text style={styles.AddText2}>
-                      {' '}
-                      {isUpdating ? 'Updating...' : 'Update'}
-                      </Text>
-                    </View>
+                  disabled={isUpdating}
+                >
+                  <LinearGradient
+                    colors={['#273186', '#E194D3']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.updateButtonGradient}
+                  >
+                    {isUpdating ? (
+                      <ActivityIndicator color="#fff" size="small" />
+                    ) : (
+                      <Text style={styles.updateButtonText}>Update</Text>
+                    )}
+                  </LinearGradient>
                   </TouchableOpacity>
               </View>
-
           </View>
          </KeyboardAvoidingView>
         </View>
       </Modal>
-    </>
+    </View>
   );
 };
 
@@ -386,66 +500,71 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: responsiveHeight(4),
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: responsiveWidth(5),
     paddingVertical: responsiveHeight(2),
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
   },
   backButton: {
-    padding: 5,
+    padding: responsiveWidth(2),
   },
   headerTitle: {
-    fontSize: responsiveFontSize(2.5),
+    fontSize: responsiveFontSize(2.2),
     fontWeight: '600',
-    color: '#000',
+    color: '#273186',
   },
   editButton: {
-    padding: 5,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
-  profileHeader: {
-    alignItems: 'center',
-    marginVertical: responsiveHeight(2),
+  editButtonGradient: {
+    paddingHorizontal: responsiveWidth(4),
+    paddingVertical: responsiveHeight(1),
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    justifyContent: 'center',
+  editButtonContent: {
+    flexDirection: 'row',
     alignItems: 'center',
+  },
+  editButtonText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '600',
+    marginLeft: responsiveWidth(1),
+  },
+  profileSection: {
+    alignItems: 'center',
+    paddingVertical: responsiveHeight(4),
+    backgroundColor: '#fff',
+    paddingHorizontal: responsiveWidth(4),
   },
   profileImageContainer: {
     width: responsiveWidth(25),
     height: responsiveWidth(25),
     borderRadius: responsiveWidth(12.5),
     overflow: 'hidden',
-    marginBottom: responsiveHeight(1),
+    marginBottom: responsiveHeight(2),
+    backgroundColor: '#F4F6F8',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
   },
   profileImage: {
     width: '100%',
     height: '100%',
-  },
-  salonName: {
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: '600',
-    color: '#000',
-    marginTop: responsiveHeight(1),
-  },
-  profileContent: {
-    paddingHorizontal: responsiveWidth(5),
-    paddingTop: responsiveHeight(2),
-  },
-  profileItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: responsiveHeight(1.5),
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#E0E0E0',
-  },
-  profileText: {
-    marginLeft: responsiveWidth(5),
-    fontSize: responsiveFontSize(1.8),
-    color: '#000',
+    resizeMode: 'cover',
   },
   initialContainer: {
     width: '100%',
@@ -459,96 +578,146 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontWeight: 'bold',
   },
-
-  AddServiceBox: {
-    height: responsiveHeight(82),
-    width: responsiveWidth(90),
-    borderStyle: 'dashed',
-    alignSelf: 'center',
-    marginTop: responsiveHeight(18),
-    borderRadius: responsiveWidth(5),
-    backgroundColor: 'white',
-    marginVertical: responsiveHeight(-3),
-    // marginBottom: responsiveHeight(4),
-    // backgroundColor: 'green',
+  profileInfoContainer: {
+    alignItems: 'center',
   },
-  updateProfileView: {
-    backgroundColor: '#fff',
-    height: responsiveHeight(8),
-    position: 'relative',
-    borderRadius: responsiveWidth(5),
+  salonName: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginBottom: responsiveHeight(0.5),
+    textAlign: 'center',
   },
-  FormHeading: {
-    // color: '#000' /* Black color */,
-    color: '#8A2BE2',
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: '700',
-    marginLeft: responsiveWidth(7),
-    marginTop: responsiveHeight(3),
+  salonEmail: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    textAlign: 'center',
+  },
+  profileDetailsSection: {
+    paddingHorizontal: responsiveWidth(4),
+  },
+  sectionHeader: {
+    marginTop: responsiveHeight(2),
     marginBottom: responsiveHeight(1),
   },
-  input: {
-    height: responsiveHeight(5), // Adjust as per your design
-    width: responsiveWidth(80),
-    borderWidth: 0, // Keeps a subtle border
-    borderColor: '#e5e5e5', // Light gray for border
-    borderRadius: responsiveWidth(2), // Rounded corners
-    backgroundColor: '#f5f5f5', // Light gray background
-    color: 'black', // Text color
-    marginTop: responsiveHeight(2),
-    marginLeft: responsiveHeight(2.5),
-    paddingLeft: 25, // Adjust spacing for text
-    fontSize: responsiveFontSize(1.5), // Adjust font size if required
-    elevation: 0, // Remove shadow on Android
-    shadowOpacity: 0, // No shadow opacity on iOS
-    shadowRadius: 0, // No shadow radius on iOS
-    shadowOffset: {width: 0, height: 0}, // No shadow offset on iOS
+  sectionTitle: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#273186',
   },
-  btnFlex: {
-    // position: 'absolute', // or 'fixed' if you want it to stay even when scrolling
-    bottom: 0, // Keeps it at the bottom of the screen
-    left: 0,
-    right: 0,
-    display: 'flex',
+  detailsCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  profileItem: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 60,
-    paddingBottom: responsiveHeight(10),
-    height: responsiveHeight(6),
-    // backgroundColor: 'red',
-    marginTop: responsiveHeight(2),
+    alignItems: 'center',
+    paddingVertical: responsiveHeight(1.5),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
   },
-  CancelBtn: {
-    height: responsiveHeight(6),
-    width: responsiveWidth(30),
-    backgroundColor: '#ffffff',
-    marginTop: responsiveHeight(1),
-    borderRadius: responsiveWidth(3),
-    // borderWidth: 2,
-    justifyContent: 'center',
-    // borderColor: 'rgba(141, 75, 205, 1)',
-    borderColor: '#E8E7E7',
-    // shadowColor: '#000',
-    // shadowOffset: {width: 0, height: 2},
-    // shadowOpacity: 0.25,
-    // shadowRadius: 3.84,
-    elevation: 2, // For Android shadow
+  profileText: {
+    marginLeft: responsiveWidth(4),
+    fontSize: responsiveFontSize(1.8),
+    color: '#333',
+    flex: 1,
   },
-  CancelText: {
-    // color: 'rgba(141, 75, 205, 1)',
-    color: '#888282',
-    alignSelf: 'center',
-    fontSize: responsiveFontSize(1.9),
-    fontWeight: '800',
+  profileTextEmpty: {
+    color: '#999',
+    fontStyle: 'italic',
   },
-  AddText2: {
-    color: 'white',
-    textAlign: 'center',
-    fontWeight: '800',
-    fontSize: responsiveFontSize(2),
-    // marginTop: responsiveHeight(1.5),
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  modalContainer: {
+    width: responsiveWidth(90),
+    maxHeight: responsiveHeight(80),
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: responsiveWidth(4),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  modalTitle: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '600',
+    color: '#273186',
+  },
+  closeButton: {
+    padding: responsiveWidth(2),
+  },
+  modalScrollView: {
+    padding: responsiveWidth(4),
+  },
+  inputContainer: {
+    marginBottom: responsiveHeight(2),
+  },
+  inputLabel: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    marginBottom: responsiveHeight(0.5),
+  },
+  input: {
+    height: responsiveHeight(5.5),
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+    paddingHorizontal: responsiveWidth(4),
+    fontSize: responsiveFontSize(1.6),
+    color: '#333',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: responsiveHeight(3),
+    paddingHorizontal: responsiveWidth(4),
+    paddingBottom: responsiveHeight(2),
+  },
+  modalButton: {
+    width: responsiveWidth(40),
+    height: responsiveHeight(5.5),
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#F5F5F5',
+  },
+  cancelButtonText: {
+    color: '#666',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+  },
+  updateButton: {
+    overflow: 'hidden',
+  },
+  updateButtonGradient: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  updateButtonText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
   },
 });
 

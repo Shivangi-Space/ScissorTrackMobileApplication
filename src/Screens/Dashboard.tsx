@@ -1191,23 +1191,39 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
               >
                 <Icon name="menu" size={28} color="#fff" />
               </TouchableOpacity>
-              <View>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.dashboardTitle}>
                   {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')
                     .split(' ')
                     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
                     .join(' ')}
                 </Text>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('SalonProfile', {
+                    salonData: {
+                      salonName: salonData?.salonName || org?.salonName,
+                      phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
+                      email: salonData?.email || org?.salonEmail,
+                      country: salonData?.country || org?.country,
+                      state: salonData?.state || org?.state,
+                      city: salonData?.city || org?.city,
+                      landmark: salonData?.landmark || org?.landmark,
+                      shopNumber: salonData?.shopNumber || org?.shopNumber,
+                      pincode: salonData?.pincode || org?.pincode,
+                      address: salonData?.address || org?.salonAddress,
+                      Logo: salonData?.Logo || null,
+                      currency: salonData?.currency || 'INR',
+                      customerId: salonData?.customerId || org?.customerId,
+                      salonType: salonData?.salonType || '',
+                      salonId: salonData?.salonId || org?.salonId
+                    }
+                  })}
+                  style={styles.profileButton}
+                >
+                  <Icon name="person" size={24} color="#fff" />
+                </TouchableOpacity>
               </View>
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitials}>
-                  {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'S')
-                    .split(' ')
-                    .slice(0, 2)
-                    .map((word: string) => word.charAt(0).toUpperCase())
-                    .join('')}
-                </Text>
-              </View>
+            
             </View>
             <View style={styles.rangeButtonRow}>
               {['Today', 'Week', 'Month', 'Custom'].map((range) => (
@@ -2437,5 +2453,11 @@ const styles = StyleSheet.create({
     height: 15,
     marginRight: responsiveWidth(1),
     alignSelf: 'center',
+  },
+  profileButton: {
+    padding: 8,
+    marginLeft: 10,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
