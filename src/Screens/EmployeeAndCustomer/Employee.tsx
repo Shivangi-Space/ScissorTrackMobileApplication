@@ -708,6 +708,8 @@ const Employee = ({ }: EmployeeProps) => {
     );
   };
 
+  
+
   const [validationErrors, setValidationErrors] = useState({
     userCustomerId: '',
     customerId: customerId,
@@ -2406,7 +2408,7 @@ const Employee = ({ }: EmployeeProps) => {
                     textAlign: 'center',
                   }}>
                     Looks like you haven't added any employee yet.
-                    {'\n'} Tap '+' to create employee!
+                    {'\n'} Tap '+' to create an employee!
                   </Text>
                 </>
               )}
@@ -3287,53 +3289,7 @@ const Employee = ({ }: EmployeeProps) => {
 
                     {/* Add Skill */}
                     <View style={styles.rowContainer}>
-                  {/* <Dropdown
-  style={styles.inputField}
-  itemTextStyle={{ color: 'black' }}
-  placeholderStyle={[styles.placeholderStyle, { color: 'grey' }]}
-  selectedTextStyle={[
-    styles.selectedTextStyle,
-    { color: 'black', backgroundColor: '#F4F6F8', padding: 5, borderRadius: 5 }
-  ]}
-  data={skills}
-  maxHeight={300}
-  labelField="skillName"
-  valueField="skillId"
-  placeholder={selectedSkills.length > 0 ? 
-    selectedSkills.map(skill => skill.skillName).join(', ') 
-    : "Select skills"} 
-  value={selectedSkills.map(skill => skill.skillId)}
-  search
-  searchPlaceholder="Search skills..."
-  multiple={true} // Enable multiple selection
-  onChange={selectedItems => setSelectedSkills(selectedItems)}
-  iconStyle={{
-    tintColor: '#8A2BE2',
-    marginRight: responsiveWidth(5),
-  }}
-  containerStyle={{
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    marginTop: 2,
-  }}
-  activeColor="#F4F6F8"
-  dropdownPosition="bottom"
-  renderItem={(item, selected) => (
-    <View
-      style={{
-        padding: responsiveHeight(1.5),
-        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-      }}>
-      <Text
-        style={{
-          color: selected ? 'black' : 'grey',
-          fontSize: responsiveFontSize(1.5),
-        }}>
-        {item.skillName}
-      </Text>
-    </View>
-  )}
-/> */}
+{/* 
 <Dropdown
   style={styles.inputField}
   itemTextStyle={{ color: 'black' }}
@@ -3495,6 +3451,197 @@ const Employee = ({ }: EmployeeProps) => {
                         </TouchableOpacity>
                       );
                     }}
+/> */}
+
+{/* No Skills Found */}
+{/* <Dropdown
+  ref={dropdownRef}
+  style={styles.inputField}
+  itemTextStyle={{ color: 'black' }}
+  placeholderStyle={[
+    styles.placeholderStyle, 
+    { 
+      color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? '#000000' : 'grey',
+      fontSize: 16
+    }
+  ]}
+  selectedTextStyle={[
+    styles.selectedTextStyle,
+    { 
+      color: '#000000', 
+      fontSize: 12,
+      backgroundColor: 'transparent',
+      padding: 5, 
+      borderRadius: 5 
+    }
+  ]}
+  data={skills.length > 0 ? skills : [{ skillId: 'no-skills', skillName: 'No skills found', disabled: true }]}
+  maxHeight={300}
+  labelField="skillName"
+  valueField="skillId"
+  placeholder="Select skills"
+  value={Array.isArray(selectedSkills) ? selectedSkills.map(skill => skill.skillId) : []}
+  search
+  searchPlaceholder="Search skill"
+  multiple={true}
+  disable={skills.length === 0}
+  onChange={selectedItems => {
+    if (!selectedItems.some(item => item.skillId === 'no-skills')) {
+      setSelectedSkills(prevSelectedSkills => {
+        const clickCounts = new Map();
+        prevSelectedSkills.forEach(skill => {
+          const count = clickCounts.get(skill.skillId) || 0;
+          clickCounts.set(skill.skillId, count + 1);
+        });
+        selectedItems.forEach(item => {
+          const count = clickCounts.get(item.skillId) || 0;
+          clickCounts.set(item.skillId, count + 1);
+        });
+        return selectedItems.filter(item => {
+          const clickCount = clickCounts.get(item.skillId) || 1;
+          return clickCount % 2 !== 0;
+        });
+      });
+    }
+    dropdownRef.current?.close();
+  }}
+  renderItem={(item) => {
+    if (item.skillId === 'no-skills') {
+      return (
+        <View style={{
+          padding: responsiveHeight(2),
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+          height: 50,
+          width: '100%'
+        }}>
+          <Text style={{
+            color: 'grey',
+            fontSize: 16,
+            fontStyle: 'italic'
+          }}>
+            {item.skillName}
+          </Text>
+        </View>
+      );
+    }
+
+    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+    return (
+      <TouchableOpacity
+        style={styles.skillItem}
+        onPress={() => handleSkillSelect(item)}
+      >
+        <Text style={[
+          styles.skillText,
+          { color: isSelected ? 'black' : 'grey' }
+        ]}>
+          {item.skillName}
+        </Text>
+        {isSelected && (
+          <MaterialIcons name="check" size={20} color="#8A2BE2" />
+        )}
+      </TouchableOpacity>
+    );
+  }}
+/> */}
+
+<Dropdown
+  ref={dropdownRef}
+  style={styles.inputField}
+  itemTextStyle={{ color: 'black' }}
+  placeholderStyle={[
+    styles.placeholderStyle, 
+    { 
+      color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? '#000000' : 'grey',
+      fontSize: 16
+    }
+  ]}
+  selectedTextStyle={[
+    styles.selectedTextStyle,
+    { 
+      color: '#000000', 
+      fontSize: 12,
+      backgroundColor: 'transparent',
+      padding: 5, 
+      borderRadius: 5 
+    }
+  ]}
+  data={skills.length > 0 ? skills : [{ skillId: 'no-skills', skillName: 'No skills found', disabled: true }]}
+  maxHeight={300}
+  labelField="skillName"
+  valueField="skillId"
+  placeholder="Select skills"
+  value={Array.isArray(selectedSkills) ? selectedSkills.map(skill => skill.skillId) : []}
+  search
+  searchPlaceholder="Search skill"
+  multiple={true}
+  disable={skills.length === 0}
+  onChange={selectedItems => {
+    if (!selectedItems.some(item => item.skillId === 'no-skills')) {
+      setSelectedSkills(prevSelectedSkills => {
+        const clickCounts = new Map();
+        prevSelectedSkills.forEach(skill => {
+          const count = clickCounts.get(skill.skillId) || 0;
+          clickCounts.set(skill.skillId, count + 1);
+        });
+        selectedItems.forEach(item => {
+          const count = clickCounts.get(item.skillId) || 0;
+          clickCounts.set(item.skillId, count + 1);
+        });
+        return selectedItems.filter(item => {
+          const clickCount = clickCounts.get(item.skillId) || 1;
+          return clickCount % 2 !== 0;
+        });
+      });
+    }
+    dropdownRef.current?.close();
+  }}
+  renderItem={(item) => {
+    if (item.skillId === 'no-skills') {
+      return (
+        <View style={{
+          padding: responsiveHeight(2),
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+          height: 50,
+          width: '100%'
+        }}>
+          <Text style={{
+            color: 'grey',
+            fontSize: 16,
+            fontStyle: 'italic'
+          }}>
+            {item.skillName}
+          </Text>
+        </View>
+      );
+    }
+
+    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+    return (
+      <TouchableOpacity
+        style={styles.skillItem}
+        onPress={() => {
+          handleSkillSelect(item);
+          dropdownRef.current?.close();
+        }
+        }
+      >
+        <Text style={[
+          styles.skillText,
+          { color: isSelected ? 'black' : 'grey' }
+        ]}>
+          {item.skillName}
+        </Text>
+        {isSelected && (
+          <MaterialIcons name="check" size={20} color="#8A2BE2" />
+        )}
+      </TouchableOpacity>
+    );
+  }}
 />
 
 

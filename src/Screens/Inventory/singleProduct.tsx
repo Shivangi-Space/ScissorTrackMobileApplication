@@ -222,7 +222,6 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
       setIsLoadingProductCategories(true);
       try {
         const response = await getProductCategoryList(customerId, salonId);
-        console.log('Product Details:', product); // Add this log to see product data
 
         if (response?.data) {
           const formattedCategories = response.data
@@ -267,8 +266,49 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
 
       setIsLoadingProduct(true);
       try {
-        const response = await getSingleProduct(customerId, salonId, product.productId);
-        console.log('Product Details Response:', response);
+        console.log('SingleProduct API Request:', {
+          customerId,
+          salonId,
+          productId: product?.productId
+        });
+        const response = await getSingleProduct(customerId, salonId, product?.productId);
+
+        // Log the complete API response
+        // console.log('SingleProduct API Response:', {
+        //   statusCode: response?.statuscode,
+        //   message: response?.message,
+        //   data: {
+        //     product: {
+        //       ids: {
+        //         customerId: response?.data?.product?.customerId,
+        //         salonId: response?.data?.product?.salonId,
+        //         inventoryId: response?.data?.product?.inventoryId, // Important ID logged here
+        //         productId: response?.data?.product?.productId
+        //       },
+        //       productDetails: {
+        //         name: response?.data?.product?.productName,
+        //         sku: response?.data?.product?.sku,
+        //         price: response?.data?.product?.price,
+        //         status: response?.data?.product?.productStatus
+        //       },
+        //       brand: response?.data?.product?.brand,
+        //       stockDetails: response?.data?.product?.stockDetails,
+        //       category: response?.data?.product?.category,
+        //       dates: {
+        //         created: response?.data?.product?.dateCreated,
+        //         modified: response?.data?.product?.lastModifiedDate
+        //       }
+        //     },
+        //     relatedData: {
+        //       customerCount: response?.data?.customerList?.length || 0,
+        //       employeeCount: response?.data?.employeeList?.length || 0
+        //     }
+        //   }
+        // });
+        
+
+        console.log('Product Inventory ID:', response?.data?.product?.inventoryId);
+        console.log('Final Data: ', response?.data)
 
         if (response?.data?.product) {
           const productData = response.data.product;
@@ -466,9 +506,6 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
           userEmail: "john.doe@example.com"
         }
       };
-
-      // Log the final payload
-      console.log('Update Payload:', payload);
   
       const response = await updateProduct(payload);
       

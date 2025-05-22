@@ -23,6 +23,7 @@ import axios from 'axios';
 import { createProduct, createBrand, getAllBrand, getProductCategoryList, createProductCategory, getAllProducts } from '../../Store/Api';
 import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import ProductDetails from '../ParticularProductFolder/ProductDetails';
 
 const Inventory = () => {
   const navigation = useNavigation();
@@ -126,9 +127,28 @@ const Inventory = () => {
       }
     };
 
+  // const handleProductPress = (product) => {
+  //   navigation.navigate('SingleProduct', {
+  //     product,
+  //     productCategory: productCategories.find(
+  //       cat => cat.categoryId === product.productCategoryId
+  //     ),
+  //     onDelete: () => {
+  //       fetchProducts();
+  //     }
+  //   });
+  // };
   const handleProductPress = (product) => {
+    console.log('Pressed Product:', product); // <- Add this log
+    const fullProduct = {
+      ...product,
+      inventoryId: product.inventoryId, // current "productId" is actually inventoryId
+      productId: product.productId           // get actual productId from createProduct response
+    };
+    console.log('full product: ', fullProduct);
+  
     navigation.navigate('SingleProduct', {
-      product,
+      product: fullProduct,
       productCategory: productCategories.find(
         cat => cat.categoryId === product.productCategoryId
       ),
@@ -137,6 +157,7 @@ const Inventory = () => {
       }
     });
   };
+  
 
 
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
@@ -157,8 +178,10 @@ const Inventory = () => {
       );
   
       if (response?.data) {
+        console.log('List: ', response?.data);
         setProductsList(response.data);
-      } else {
+      } 
+      else {
         setProductsList([]);
       }
     } catch (error) {
