@@ -103,29 +103,19 @@ const Inventory = () => {
       }
     }, [customerIds, salonId]);
 
-    const fetchProductCategories = async () => {
-      try {
-        setIsLoadingProductCategories(true);
-        // Simulated data
-        const mockCategories = [
-          { categoryId: '1', categoryName: 'Hair Care', productCategoryStatus: 'active' },
-          { categoryId: '2', categoryName: 'Color', productCategoryStatus: 'active' },
-          { categoryId: '3', categoryName: 'Styling', productCategoryStatus: 'active' },
-          { categoryId: '4', categoryName: 'Tools', productCategoryStatus: 'active' },
-        ];
-        setProductCategories(mockCategories);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-        Toast.show({
-          text1: 'Failed to fetch categories',
-          type: 'error',
-          position: 'top',
-          visibilityTime: 3000,
-        });
-      } finally {
-        setIsLoadingProductCategories(false);
+     // Add focus effect to refresh inventory
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (customerIds && salonId) {
+        fetchProducts();
+        fetchBrands();
+        fetchProductCategories();
       }
-    };
+    });
+
+    return unsubscribe;
+  }, [navigation, customerIds, salonId]);
+
 
   // const handleProductPress = (product) => {
   //   navigation.navigate('SingleProduct', {
@@ -179,7 +169,9 @@ const Inventory = () => {
   
       if (response?.data) {
         console.log('List: ', response?.data);
-        setProductsList(response.data);
+        const activeProducts = response.data.filter(product => product.productStatus === 'active');
+        // setProductsList(response.data);
+        setProductsList(activeProducts);
       } 
       else {
         setProductsList([]);
@@ -196,6 +188,34 @@ const Inventory = () => {
       setIsLoadingProducts(false);
     }
   };
+
+  // const fetchProducts = async () => {
+  //   setIsLoadingProducts(true);
+  //   setProductsError(null);
+  //   try {
+  //     const selectedCategoryObj = productCategories.find(cat => cat.categoryName === selectedCategory);
+  //     const response = await getAllProducts(
+  //       customerIds,
+  //       salonId,
+  //       selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
+  //     );
+  
+  //     if (response?.data) {
+  //       console.log('List: ', response?.data);
+  //       // Filter out inactive products
+  //       const activeProducts = response.data.filter(product => product.productStatus === 'active');
+  //       setProductsList(activeProducts);
+  //     } 
+  //     else {
+  //       setProductsList([]);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching products:', error);
+  //     setProductsError('Failed to fetch products');
+  //   } finally {
+  //     setIsLoadingProducts(false);
+  //   }
+  // };
   
   useEffect(() => {
     if (customerIds && salonId) {
@@ -209,16 +229,19 @@ const Inventory = () => {
   //     setIsLoadingProductCategories(true);
   //     try {
   //       const response = await getProductCategoryList(customerIds, salonId);
-  //       if (response?.data?.data) { // Updated to access nested data property
-  //         const formattedCategories = response.data.data
+  //       console.log('Product Categories Response:', response);
+        
+  //       if (response?.data) {  // Access the first data property
+  //         const formattedCategories = response.data
   //           .filter(category => category.productCategoryStatus === 'active')
   //           .map(category => ({
   //             categoryId: category.productCategoryId,
   //             categoryName: category.productCategoryName.charAt(0).toUpperCase() +
   //               category.productCategoryName.slice(1).toLowerCase(),
-  //             createdAt: category.createdAt || Date.now()
+  //             createdAt: category.dateCreated || Date.now()
   //           }))
   //           .sort((a, b) => b.createdAt - a.createdAt);
+  //         console.log('Formatted Categories:', formattedCategories);
   //         setProductCategories(formattedCategories);
   //       } else {
   //         setProductCategories([]);
@@ -235,52 +258,41 @@ const Inventory = () => {
   //       setIsLoadingProductCategories(false);
   //     }
   //   };
-
+  
   //   if (customerIds && salonId) {
-  //     console.log('Fetching with:', { customerIds, salonId });
   //     fetchProductCategories();
   //   }
   // }, [customerIds, salonId]);
 
-  useEffect(() => {
-    const fetchProductCategories = async () => {
-      setIsLoadingProductCategories(true);
-      try {
-        const response = await getProductCategoryList(customerIds, salonId);
-        console.log('Product Categories Response:', response);
-        
-        if (response?.data) {  // Access the first data property
-          const formattedCategories = response.data
-            .filter(category => category.productCategoryStatus === 'active')
-            .map(category => ({
-              categoryId: category.productCategoryId,
-              categoryName: category.productCategoryName.charAt(0).toUpperCase() +
-                category.productCategoryName.slice(1).toLowerCase(),
-              createdAt: category.dateCreated || Date.now()
-            }))
-            .sort((a, b) => b.createdAt - a.createdAt);
-          console.log('Formatted Categories:', formattedCategories);
-          setProductCategories(formattedCategories);
-        } else {
-          setProductCategories([]);
-        }
-      } catch (error) {
-        console.error('Error fetching product categories:', error);
-        Toast.show({
-          text1: 'Failed to fetch categories',
-          type: 'error',
-          position: 'top',
-        });
-        setProductCategories([]);
-      } finally {
-        setIsLoadingProductCategories(false);
+  const fetchProductCategories = async () => {
+    setIsLoadingProductCategories(true);
+    try {
+      const response = await getProductCategoryList(customerIds, salonId);
+      console.log('Product Categories Response:', response);
+      
+      if (response?.data) {
+        const formattedCategories = response.data
+          // Remove the filter to show all categories
+          .map(category => ({
+            categoryId: category.productCategoryId,
+            categoryName: category.productCategoryName.charAt(0).toUpperCase() +
+              category.productCategoryName.slice(1).toLowerCase(),
+            productCategoryStatus: category.productCategoryStatus // Keep the status in the formatted data
+          }));
+        setProductCategories(formattedCategories);
       }
-    };
-  
-    if (customerIds && salonId) {
-      fetchProductCategories();
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      Toast.show({
+        text1: 'Failed to fetch categories',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsLoadingProductCategories(false);
     }
-  }, [customerIds, salonId]);
+  };
 
   // const fetchBrands = async () => {
   //   setIsLoadingBrands(true);
@@ -713,8 +725,8 @@ const Inventory = () => {
                       </View>
                     </View>
 
-                    <View style={styles.stockContainer}>
-                      <Text style={styles.stockLabel}>Stock Level:</Text>
+                    {/* <View style={styles.stockContainer}>
+                      <Text style={styles.stockLabel}>Stock Quantity: {product.stockQuantity}</Text>
                       <View style={styles.stockBarContainer}>
                         <View
                           style={[
@@ -725,7 +737,7 @@ const Inventory = () => {
                         />
                       </View>
                       <Text style={styles.stockValue}>{product.stockLevel} units</Text>
-                    </View>
+                    </View> */}
 
                     <View style={styles.productFooter}>
                       <Text style={styles.price}>₹ {product.price}</Text>

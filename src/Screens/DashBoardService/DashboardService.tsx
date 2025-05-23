@@ -1824,7 +1824,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         borderWidth: 0,
                         color: '#000'
                       }}
-                      placeholder="Service commission* (%)"
+                      placeholder="Service commission *"
                       keyboardType="numeric"
                       placeholderTextColor={'grey'}
                       value={serviceFormData.defaultServiceCommission}

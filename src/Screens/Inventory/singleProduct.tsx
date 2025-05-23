@@ -67,12 +67,22 @@ const [brandList, setBrandList] = useState([]);
 const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
 
 
+  // const [updateFormData, setUpdateFormData] = useState({
+  //   name: product?.productName || '-',
+  //   brand: product?.brand || '-',
+  //   price: product?.price?.toString() || '-',
+  //   stock: product?.stockLevel?.toString() || '',
+  //   category: product?.categoryId || '',
+  // });
+
   const [updateFormData, setUpdateFormData] = useState({
     name: product?.productName || '-',
     brand: product?.brand || '-',
     price: product?.price?.toString() || '-',
-    stock: product?.stockLevel?.toString() || '',
-    category: product?.categoryId || '',
+    stock: product?.stockDetails?.stockQuantity?.toString() || '',
+    currentStock: product?.stockDetails?.currentStock?.toString() || '',
+    minimumStock: product?.stockDetails?.minimumStock?.toString() || '5',
+    category: product?.categoryId || ''
   });
 
   const [isLoading, setIsLoading] = useState(false);
@@ -95,11 +105,21 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   const [productDetails, setProductDetails] = useState(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(false);
 
+  // const [formErrors, setFormErrors] = useState({
+  //   name: '',
+  //   brand: '',
+  //   price: '',
+  //   stock: '',
+  //   category: ''
+  // });
+
   const [formErrors, setFormErrors] = useState({
     name: '',
     brand: '',
     price: '',
     stock: '',
+    currentStock: '',
+    minimumStock: '',
     category: ''
   });
 
@@ -123,14 +143,39 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   const handleDeleteProduct = async () => {
     setIsLoading(true);
     try {
-      const payload = {
-        customerId,
-        salonId,
-        inventoryId: product?.inventoryId,
-        productId: product?.productId,
-        productStatus: 'inActive',
+      // const payload = {
+      //   customerId,
+      //   salonId,
+      //   inventoryId: product?.inventoryId,
+      //   productId: product?.productId,
+      //   productStatus: 'inActive',
 
+      // };
+
+      const payload = {
+        customerId: customerId?.trim(),
+        salonId: salonId?.trim(),
+        inventoryId: productDetails?.inventoryId,
+        productId: product?.productId,
+        productStatus: 'inActive'
       };
+
+      // Validate required fields
+      if (!payload.customerId || !payload.salonId || !payload.inventoryId || !payload.productId) {
+        Toast.show({
+          type: 'error',
+          text1: `Missing required fields: ${[
+            !payload.customerId ? 'customerId' : '',
+            !payload.salonId ? 'salonId' : '',
+            !payload.inventoryId ? 'inventoryId' : '',
+            !payload.productId ? 'productId' : ''
+          ].filter(Boolean).join(', ')}`,
+          position: 'top',
+          visibilityTime: 3000,
+        });
+        setIsLoading(false);
+        return;
+      }
 
       console.log('Deleting product with payload:', payload);
 
@@ -530,9 +575,21 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   //     });
   //   }
   // };
+
   const handleUpdateProduct = async () => {
     try {
-      if (!updateFormData.name || !selectedBrand || !updateFormData.price || !updateFormData.stock || !selectedProductCategory) {
+       // First check if customerId and salonId are available
+       if (!customerId || !salonId) {
+        Toast.show({
+          type: 'error',
+          text1: 'Customer ID and Salon ID are required',
+          position: 'top',
+        });
+        return;
+      }
+      if (!updateFormData.name || !selectedBrand || !updateFormData.price || 
+          !updateFormData.stock || !updateFormData.currentStock || 
+          !updateFormData.minimumStock || !selectedProductCategory) {
         Toast.show({
           type: 'error',
           text1: 'All fields are required',
@@ -540,26 +597,53 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         });
         return;
       }
-
+  
       const payload = {
-        customerId,
-        salonId,
-        inventoryId: product.inventoryId,
-        productId: product.productId,
+        // customerId,
+        // salonId,
+        customerId: customerId.trim(),
+        salonId: salonId.trim(),
+        inventoryId: productDetails?.inventoryId, // Ensure this is not undefined
+        productId: productDetails?.productId,
         productName: updateFormData.name,
         brandId: selectedBrand?.brandId,
         sku: product.sku || 'SKU' + Date.now(),
         price: parseFloat(updateFormData.price),
         stockDetails: {
-          currentStock: parseInt(updateFormData.stock),
-          minimumStock: 5
+          stockQuantity: parseInt(updateFormData.stock),
+          currentStock: parseInt(updateFormData.currentStock),
+          minimumStock: parseInt(updateFormData.minimumStock)
         },
         productCategoryId: selectedProductCategory?.categoryId
       };
 
+      // Add validation for required fields
+      // if (!payload.inventoryId || !payload.customerId || !payload.salonId || !payload.productId) {
+      //   Toast.show({
+      //     type: 'error',
+      //     text1: 'Missing required fields: customerId, salonId, productId or inventoryId',
+      //     position: 'top',
+      //   });
+      //   return;
+      // }
+      if (!payload.customerId?.trim() || !payload.salonId?.trim() || 
+      !payload.productId || !payload.inventoryId) {
+    Toast.show({
+      type: 'error',
+      text1: `Missing required fields: ${[
+        !payload.customerId?.trim() ? 'customerId' : '',
+        !payload.salonId?.trim() ? 'salonId' : '',
+        !payload.productId ? 'productId' : '',
+        !payload.inventoryId ? 'inventoryId' : ''
+      ].filter(Boolean).join(', ')}`,
+      position: 'top',
+    });
+    return;
+  }
+  
       // Log the update payload
       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
-
+  
       const response = await updateProduct(payload);
       
       // Log the API response
@@ -569,7 +653,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         statusCode: response?.statusCode,
         message: response?.message
       });
-
+  
       if (response) {
         Toast.show({
           type: 'success',
@@ -591,6 +675,68 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
       });
     }
   };
+
+  // const handleUpdateProduct = async () => {
+  //   try {
+  //     if (!updateFormData.name || !selectedBrand || !updateFormData.price || !updateFormData.stock || !selectedProductCategory) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'All fields are required',
+  //         position: 'top',
+  //       });
+  //       return;
+  //     }
+
+  //     const payload = {
+  //       customerId,
+  //       salonId,
+  //       inventoryId: product.inventoryId,
+  //       productId: product.productId,
+  //       productName: updateFormData.name,
+  //       brandId: selectedBrand?.brandId,
+  //       sku: product.sku || 'SKU' + Date.now(),
+  //       price: parseFloat(updateFormData.price),
+  //       stockDetails: {
+  //         currentStock: parseInt(updateFormData.stock),
+  //         minimumStock: 5
+  //       },
+  //       productCategoryId: selectedProductCategory?.categoryId
+  //     };
+
+  //     // Log the update payload
+  //     console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+
+  //     const response = await updateProduct(payload);
+      
+  //     // Log the API response
+  //     console.log('✅ Product Update Response:', {
+  //       success: true,
+  //       data: response?.data,
+  //       statusCode: response?.statusCode,
+  //       message: response?.message
+  //     });
+
+  //     if (response) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Product updated successfully',
+  //         position: 'top',
+  //       });
+  //       setUpdateModalVisible(false);
+  //       if (params.onUpdate) {
+  //         params.onUpdate();
+  //       }
+  //       navigation.goBack();
+  //     }
+  //   } catch (error: any) {
+  //     console.error('❌ Error updating product:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: error?.response?.data?.message || 'Failed to update product',
+  //       position: 'top',
+  //     });
+  //   }
+  // };
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -769,10 +915,17 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Brand</Text>
-              <Text style={styles.cardValue}>
-                {/* {product?.brand || 'N/A'} */}
+              {/* <Text style={styles.cardValue}>
                 {productDetails?.brandName || product?.brand || '-'}
-              </Text>
+              </Text> */}
+              <Text style={styles.cardValue}>
+  {productDetails?.brandName
+    ? productDetails.brandName.charAt(0).toUpperCase() + productDetails.brandName.slice(1)
+    : product?.brand
+    ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1)
+    : '-'}
+</Text>
+
             </View>
           </View>
         </View>
@@ -982,7 +1135,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                 <View style={{marginBottom: responsiveHeight(2)}}>
                   <TextInput
                     style={[styles.input, formErrors.stock && styles.inputError]}
-                    placeholder="Stock *"
+                    placeholder="Stock Quantitiy *"
                     placeholderTextColor="grey"
                     keyboardType="numeric"
                     // value={updateFormData.stock}
@@ -996,6 +1149,63 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                     <Text style={styles.errorMessage}>{formErrors.stock}</Text>
                   )}
                 </View>
+
+                {/* <View style={{marginBottom: responsiveHeight(2)}}>
+                <TextInput
+                style={[styles.input, formErrors.stock && styles.inputError]}
+  placeholder="Current Stock"
+  value={updateFormData.currentStock}
+  onChangeText={(text) => setUpdateFormData(prev => ({ ...prev, currentStock: text }))}
+  keyboardType="numeric"
+/>
+                </View>
+
+<View style={{marginBottom: responsiveHeight(2)}}>
+<TextInput
+style={[styles.input, formErrors.stock && styles.inputError]}
+  placeholder="Minimum Stock"
+  value={updateFormData.minimumStock}
+  onChangeText={(text) => setUpdateFormData(prev => ({ ...prev, minimumStock: text }))}
+  keyboardType="numeric"
+/>
+</View> */}
+<View style={{marginBottom: responsiveHeight(2)}}>
+<TextInput
+  style={[styles.input, formErrors.currentStock && styles.inputError]}
+  placeholder="Current Stock"
+  placeholderTextColor="grey"
+  keyboardType="numeric"
+  value={updateFormData.currentStock === '' || updateFormData.currentStock === null
+    ? ''
+    : updateFormData.currentStock.toString()}
+  onChangeText={(text) => {
+    setUpdateFormData({ ...updateFormData, currentStock: text });
+    setFormErrors({ ...formErrors, currentStock: '' });
+  }}
+/>
+  {formErrors.currentStock && (
+    <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
+  )}
+</View>
+
+<View style={{marginBottom: responsiveHeight(2)}}>
+  <TextInput
+    style={[styles.input, formErrors.minimumStock && styles.inputError]}
+    placeholder="Minimum Stock"
+    placeholderTextColor="grey"
+    keyboardType="numeric"
+    value={updateFormData.minimumStock === '' || updateFormData.minimumStock === null
+      ? ''
+      : updateFormData.minimumStock.toString()}
+    onChangeText={(text) => {
+      setUpdateFormData({ ...updateFormData, minimumStock: text });
+      setFormErrors({ ...formErrors, minimumStock: '' });
+    }}
+  />
+  {formErrors.minimumStock && (
+    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
+  )}
+</View>
 
                 <View style={{marginBottom: responsiveHeight(2)}}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
