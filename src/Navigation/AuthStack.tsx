@@ -53,6 +53,7 @@ import EmployeeSpecializedServices from '../Screens/EmployeeAndCustomer/Employee
 import CreateInvoice from '../Screens/DailySales/CreateInvoice';
 import AddCustomer from '../Screens/DailySales/AddCustomer';
 import AddingService from '../Screens/DailySales/AddingService';
+import AddingProduct from '../Screens/DailySales/AddingProduct';
 import AddDiscount from '../Screens/DailySales/AddDiscount';
 import InvoicePreview from '../Screens/DailySales/InvoicePreview';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -62,7 +63,6 @@ import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
-import AddingProduct from '../Screens/DailySales/AddingProduct';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -156,6 +156,16 @@ export type RootStackParamList = {
   AddingService: {
     onServiceAdd?: (service: any) => void;
   };
+  AddingProduct: {
+    onProductAdd?: (product: {
+      id: string;
+      name: string;
+      amount: number;
+      count: number;
+      employeeName?: string;
+      employeeCommission?: number;
+    }) => void;
+  };
   AddDiscount: {
     onDiscountAdd: (discount: {
       type: 'flat' | 'percentage';
@@ -186,17 +196,6 @@ export type RootStackParamList = {
       paymentMode: 'Cash' | 'Online';
       date: string;
     };
-  };
-  AddingProduct: {
-    onProductAdd?: (product: {
-      id: string;
-      name: string;
-      amount: number;
-      count: number;
-      employeeId?: string;
-      employeeName?: string;
-      employeeCommission?: number;
-    }) => void;
   };
 };
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -383,6 +382,11 @@ const AuthStack = () => {
               options={{headerShown: false}}
             />
             <Stack.Screen
+              name="AddingProduct"
+              component={AddingProduct}
+              options={{headerShown: false}}
+            />
+            <Stack.Screen
               name="AddDiscount"
               component={AddDiscount}
               options={{headerShown: false}}
@@ -477,11 +481,6 @@ const AuthStack = () => {
             <Stack.Screen 
               name="PrivacyPolicy"
               component={PrivacyPolicyScreen}
-              options={{headerShown: false}}
-            />
-            <Stack.Screen
-              name="AddingProduct"
-              component={AddingProduct}
               options={{headerShown: false}}
             />
           </>

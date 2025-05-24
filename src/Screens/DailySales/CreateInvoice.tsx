@@ -26,6 +26,14 @@ interface CreateInvoiceProps {
   navigation: any;
 }
 
+interface Customer {
+  id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  gender?: string;
+}
+
 interface Service {
   id: string;
   name: string;
@@ -46,14 +54,6 @@ interface Product {
   employeeCommission?: number;
 }
 
-interface Customer {
-  id: string;
-  name: string;
-  phone?: string;
-  email?: string;
-  gender?: string;
-}
-
 const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -65,7 +65,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [customerId, setCustomerId] = useState<string>('');
   const [salonId, setSalonId] = useState<string>('');
   const [org, setOrg]: any = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState<'services' | 'products'>('services');
 
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -156,9 +155,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   };
 
   const calculateTotal = () => {
-    const servicesTotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
-    const productsTotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
-    const subtotal = servicesTotal + productsTotal;
+    const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+    const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+    const subtotal = serviceSubtotal + productSubtotal;
     const discountAmount = discount?.type === 'flat' 
       ? discount.value 
       : discount?.type === 'percentage' 
@@ -173,7 +172,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   };
 
   const isFormValid = () => {
-    return (services.length > 0 || products.length > 0) && calculateTotal() >= 0;
+    return services.length > 0 && calculateTotal() >= 0;
   };
 
   const resetForm = () => {
@@ -246,98 +245,70 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 <MaterialIcons name="close" size={20} color="#000" />
               </TouchableOpacity>
             </View>
-          ) : (
-            <View style={styles.emptyCustomerCard}>
-              <Text style={styles.emptyCustomerText}>No customer selected</Text>
-            </View>
-          )}
-        </View>
-
-        {/* Services and Products Tabs */}
-        <View style={styles.tabContainer}>
-          <TouchableOpacity 
-            style={[styles.tab, activeTab === 'services' && styles.activeTab]}
-            onPress={() => setActiveTab('services')}
-          >
-            <Text style={[styles.tabText, activeTab === 'services' && styles.activeTabText]}>
-              Services
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.tab, activeTab === 'products' && styles.activeTab]}
-            onPress={() => setActiveTab('products')}
-          >
-            <Text style={[styles.tabText, activeTab === 'products' && styles.activeTabText]}>
-              Products
-            </Text>
-          </TouchableOpacity>
+          ) : null}
         </View>
 
         {/* Services Section */}
-        {activeTab === 'services' && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.label}>Services</Text>
-              <TouchableOpacity onPress={handleAddService}>
-                <Text style={styles.addLink}>+ Add Service*</Text>
-              </TouchableOpacity>
-            </View>
-            {services.map((service) => (
-              <View key={service.id} style={styles.serviceCard}>
-                <View style={styles.serviceInfo}>
-                  <View style={styles.serviceHeader}>
-                    <Text style={styles.serviceName}>
-                      {service.name} ×{service.count}
-                    </Text>
-                    <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
-                  </View>
-                </View>
-                <View style={styles.servicePriceContainer}>
-                  <Text style={styles.servicePrice}>₹ {service.amount}</Text>
-                  <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
-                </View>
-                <View style={styles.serviceCommissionContainer}>
-                  <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
-                    <MaterialIcons name="close" size={20} color="#000" />
-                  </TouchableOpacity>
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.label}>Services</Text>
+            <TouchableOpacity onPress={handleAddService}>
+              <Text style={styles.addLink}>+ Add Service*</Text>
+            </TouchableOpacity>
+          </View>
+          {services.map((service) => (
+            <View key={service.id} style={styles.serviceCard}>
+              <View style={styles.serviceInfo}>
+                <View style={styles.serviceHeader}>
+                  <Text style={styles.serviceName}>
+                    {service.name} ×{service.count}
+                  </Text>
+                  <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
                 </View>
               </View>
-            ))}
-          </View>
-        )}
+              <View style={styles.servicePriceContainer}>
+                <Text style={styles.servicePrice}>₹ {service.amount}</Text>
+                <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
+              </View>
+              <View style={styles.serviceCommissionContainer}>
+                <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
+                  <MaterialIcons name="close" size={20} color="#000" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
 
         {/* Products Section */}
-        {activeTab === 'products' && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.label}>Products</Text>
-              <TouchableOpacity onPress={handleAddProduct}>
-                <Text style={styles.addLink}>+ Add Product</Text>
-              </TouchableOpacity>
-            </View>
-            {products.map((product) => (
-              <View key={product.id} style={styles.serviceCard}>
-                <View style={styles.serviceInfo}>
-                  <View style={styles.serviceHeader}>
-                    <Text style={styles.serviceName}>
-                      {product.name} ×{product.count}
-                    </Text>
-                    <Text style={styles.serviceEmployee}>{product.employeeName}</Text>
-                  </View>
-                </View>
-                <View style={styles.servicePriceContainer}>
-                  <Text style={styles.servicePrice}>₹ {product.amount}</Text>
-                  <Text style={styles.serviceCommission}>{product.employeeCommission}%</Text>
-                </View>
-                <View style={styles.serviceCommissionContainer}>
-                  <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
-                    <MaterialIcons name="close" size={20} color="#000" />
-                  </TouchableOpacity>
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.label}>Products</Text>
+            <TouchableOpacity onPress={handleAddProduct}>
+              <Text style={styles.addLink}>+ Add Product</Text>
+            </TouchableOpacity>
+          </View>
+          {products.map((product) => (
+            <View key={product.id} style={styles.serviceCard}>
+              <View style={styles.serviceInfo}>
+                <View style={styles.serviceHeader}>
+                  <Text style={styles.serviceName}>
+                    {product.name} ×{product.count}
+                  </Text>
+                  <Text style={styles.serviceEmployee}>{product.employeeName}</Text>
                 </View>
               </View>
-            ))}
-          </View>
-        )}
+              <View style={styles.servicePriceContainer}>
+                <Text style={styles.servicePrice}>₹ {product.amount}</Text>
+                <Text style={styles.serviceCommission}>{product.employeeCommission}%</Text>
+              </View>
+              <View style={styles.serviceCommissionContainer}>
+                <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
+                  <MaterialIcons name="close" size={20} color="#000" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
 
         {/* Discount Section */}
         <View style={styles.section}>
@@ -585,21 +556,8 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: '#F8F8F8',
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
+ 
     marginTop: 8,
-  },
-  emptyCustomerCard: {
-    padding: 12,
-    backgroundColor: '#F8F8F8',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-    marginTop: 8,
-  },
-  emptyCustomerText: {
-    color: '#666666',
-    fontSize: 14,
   },
   customerInfo: {
     flex: 1,
@@ -755,31 +713,6 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.7,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    marginHorizontal: responsiveWidth(4),
-    marginBottom: responsiveHeight(2),
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: responsiveHeight(1.5),
-    alignItems: 'center',
-  },
-  activeTab: {
-    borderBottomWidth: 2,
-    borderBottomColor: '#6C33A3',
-  },
-  tabText: {
-    fontSize: responsiveFontSize(1.8),
-    color: '#666',
-    fontWeight: '500',
-  },
-  activeTabText: {
-    color: '#6C33A3',
-    fontWeight: '600',
   },
 });
 

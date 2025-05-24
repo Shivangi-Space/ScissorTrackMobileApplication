@@ -330,7 +330,7 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
                 placeholder="Enter amount *"
                 placeholderTextColor="grey"
                 keyboardType="numeric"
-                value={serviceData.amount !== undefined && serviceData.amount !== null ? serviceData.amount.toString() : ''}
+                value={serviceData.amount === 0 ? '' : serviceData.amount.toString()}
                 onChangeText={(text) => {
                   setServiceData({ ...serviceData, amount: parseFloat(text) || 0 });
                   setErrors(prev => ({ ...prev, amount: '' }));
