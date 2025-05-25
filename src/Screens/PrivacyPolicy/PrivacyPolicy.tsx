@@ -104,7 +104,7 @@ import {
               <Text style={styles.paragraph}>
                 If you have any questions or concerns about this Privacy Policy, please contact us at:
               </Text>
-              <Text style={styles.contactInfo}> Email: Scissortrack@gmail.com</Text>
+              <Text style={styles.contactInfo}> Email: Scissortrack@l.com</Text>
               {/* <Text style={styles.contactInfo}>📞 Phone: +1 (555) 123-4567</Text> */}
             </View>
           </ScrollView>

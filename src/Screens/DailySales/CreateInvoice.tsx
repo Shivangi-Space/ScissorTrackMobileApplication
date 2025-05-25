@@ -44,11 +44,22 @@ interface Service {
   employeeCommission?: number;
 }
 
+interface Product {
+  id: string;
+  name: string;
+  amount: number;
+  count: number;
+  employeeId?: string;
+  employeeName?: string;
+  employeeCommission?: number;
+}
+
 const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [services, setServices] = useState<Service[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [discount, setDiscount] = useState<{ type: 'flat' | 'percentage'; value: number } | null>(null);
   const [paymentMode, setPaymentMode] = useState<'Cash' | 'Online'>('Cash');
   const [customerId, setCustomerId] = useState<string>('');
@@ -111,6 +122,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     });
   };
 
+  const handleAddProduct = () => {
+    navigation.navigate('AddingProduct', {
+      onProductAdd: (newProduct: Product) => {
+        setProducts(prevProducts => [...prevProducts, newProduct]);
+      },
+    });
+  };
+
   const handleAddDiscount = () => {
     navigation.navigate('AddDiscount', {
       onDiscountAdd: (newDiscount: { type: 'flat' | 'percentage'; value: number }) => {
@@ -127,12 +146,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setServices(services.filter(service => service.id !== serviceId));
   };
 
+  const handleRemoveProduct = (productId: string) => {
+    setProducts(products.filter(product => product.id !== productId));
+  };
+
   const handleRemoveDiscount = () => {
     setDiscount(null);
   };
 
   const calculateTotal = () => {
-    const subtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+    const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+    const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+    const subtotal = serviceSubtotal + productSubtotal;
     const discountAmount = discount?.type === 'flat' 
       ? discount.value 
       : discount?.type === 'percentage' 
@@ -154,6 +179,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setSelectedDate(new Date());
     setCustomer(null);
     setServices([]);
+    setProducts([]);
     setDiscount(null);
     setPaymentMode('Cash');
   };
@@ -219,11 +245,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 <MaterialIcons name="close" size={20} color="#000" />
               </TouchableOpacity>
             </View>
-          ) : (
-            <View style={styles.emptyCustomerCard}>
-              <Text style={styles.emptyCustomerText}>No customer selected</Text>
-            </View>
-          )}
+          ) : null}
         </View>
 
         {/* Services Section */}
@@ -250,6 +272,37 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
               </View>
               <View style={styles.serviceCommissionContainer}>
                 <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
+                  <MaterialIcons name="close" size={20} color="#000" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Products Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.label}>Products</Text>
+            <TouchableOpacity onPress={handleAddProduct}>
+              <Text style={styles.addLink}>+ Add Product</Text>
+            </TouchableOpacity>
+          </View>
+          {products.map((product) => (
+            <View key={product.id} style={styles.serviceCard}>
+              <View style={styles.serviceInfo}>
+                <View style={styles.serviceHeader}>
+                  <Text style={styles.serviceName}>
+                    {product.name} ×{product.count}
+                  </Text>
+                  <Text style={styles.serviceEmployee}>{product.employeeName}</Text>
+                </View>
+              </View>
+              <View style={styles.servicePriceContainer}>
+                <Text style={styles.servicePrice}>₹ {product.amount}</Text>
+                <Text style={styles.serviceCommission}>{product.employeeCommission}%</Text>
+              </View>
+              <View style={styles.serviceCommissionContainer}>
+                <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
                   <MaterialIcons name="close" size={20} color="#000" />
                 </TouchableOpacity>
               </View>
@@ -331,7 +384,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       <TouchableOpacity 
         style={[
           styles.generateButton, 
-          (!services.length || calculateTotal() < 0) && styles.disabledButton
+          (!services.length && !products.length || calculateTotal() < 0) && styles.disabledButton
         ]} 
         onPress={() => {
           const formattedDate = selectedDate ? 
@@ -355,6 +408,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 employeeName: service.employeeName,
                 employeeCommission: service.employeeCommission
               })),
+              products: products.map(product => ({
+                productId: product.id,
+                productName: product.name,
+                productAmount: product.amount,
+                count: product.count,
+                employeeId: product.employeeId,
+                employeeName: product.employeeName,
+                employeeCommission: product.employeeCommission
+              })),
               total: calculateTotal(),
               discount: discount,
               paymentMode: paymentMode,
@@ -367,7 +429,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             onInvoiceCreated: resetForm
           });
         }}
-        disabled={!services.length || calculateTotal() < 0}
+        disabled={(!services.length && !products.length) || calculateTotal() < 0}
       >
         <LinearGradient
           colors={['#E194D3', '#273186']}
@@ -398,6 +460,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
+    marginBottom: responsiveHeight(11),
   },
   headerGradient: {
     paddingTop: responsiveHeight(2),
@@ -493,21 +556,8 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: '#F8F8F8',
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
+ 
     marginTop: 8,
-  },
-  emptyCustomerCard: {
-    padding: 12,
-    backgroundColor: '#F8F8F8',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-    marginTop: 8,
-  },
-  emptyCustomerText: {
-    color: '#666666',
-    fontSize: 14,
   },
   customerInfo: {
     flex: 1,

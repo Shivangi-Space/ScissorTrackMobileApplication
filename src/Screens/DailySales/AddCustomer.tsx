@@ -52,6 +52,10 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     clientEmail: '',
     selectedCustomer: '',
   });
+
+  // Add callback ref to store the onCustomerAdd function
+  const onCustomerAddRef = React.useRef<((customer: Customer) => void) | null>(null);
+
   const isValidEmail = (email: string) => {
     const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
     return emailRegex.test(email);
@@ -82,6 +86,13 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     });
   }, [customerId, idSalon]);
 
+  useEffect(() => {
+    // Store the callback in a ref when component mounts
+    if (route.params?.onCustomerAdd) {
+      onCustomerAddRef.current = route.params.onCustomerAdd;
+    }
+  }, [route.params]);
+
   const getSalonIdFromLocalStorage = async () => {
     try {
       const customerIdFromStorage = await AsyncStorage.getItem('customerId');
@@ -96,9 +107,8 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
   const fetchCustomers = async () => {
     try {
       const response = await getAllClientList(customerId, idSalon, '');
-      if (response?.data) {
+      if (response?.data && Array.isArray(response.data)) {
         const formattedCustomers = response.data.map((customer: any) => ({
-          // Capitalize the first letter of each customer name
           label: customer.clientName ? 
             customer.clientName.charAt(0).toUpperCase() + customer.clientName.slice(1) : 
             '',
@@ -106,9 +116,13 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
           phone: customer.clientPhoneNumber
         }));
         setCustomers(formattedCustomers);
+      } else {
+        console.warn('Invalid response format from getAllClientList:', response);
+        setCustomers([]);
       }
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching customers:', error);
+      setCustomers([]);
     }
   };
 
@@ -187,23 +201,22 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     };
     
     // Validate customer selection
-    if (!selectedCustomer && !phone) {
-      errors.selectedCustomer = 'Please select a customer or enter a phone number';
+    if (!selectedCustomer) {
+      errors.selectedCustomer = 'Please select the customer';
       setValidationErrors(errors);
       return;
     }
 
-    if (selectedCustomer || phone) {
-      const customer = customers.find(c => c.value === selectedCustomer);
-      if (route.params?.onCustomerAdd) {
-        route.params.onCustomerAdd({
-          id: selectedCustomer,
-          name: customer?.label || '',
-          phone: phone || customer?.phone || ''
-        });
-      }
-      navigation.goBack();
+    // If customer is selected, use their phone number
+    const customer = customers.find(c => c.value === selectedCustomer);
+    if (onCustomerAddRef.current && customer) {
+      onCustomerAddRef.current({
+        id: selectedCustomer,
+        name: customer.label || '',
+        phone: customer.phone || ''
+      });
     }
+    navigation.goBack();
   };
 
   return (
@@ -251,7 +264,6 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
                       onChange={item => {
                         setSelectedCustomer(item.value);
                         setPhone(item.phone || '');
-                        // Clear validation error when customer is selected
                         setValidationErrors({...validationErrors, selectedCustomer: ''});
                       }}
 
@@ -287,49 +299,21 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
                 </View>
                 
                 {validationErrors.selectedCustomer ? (
-                  <Text style={{
-                    color: 'red',
-    fontSize: 12,
-    marginTop: -10,
-    marginBottom: 15,
-    marginLeft: 4,
-                  }}>{validationErrors.selectedCustomer}</Text>
+                  <Text style={styles.errorText}>{validationErrors.selectedCustomer}</Text>
                 ) : null}
 
                 <View style={styles.inputGroup}>
                   <TextInput
                     style={[
-                      styles.input, 
-                      validationErrors.clientPhoneNumber ? styles.inputError : null,
-                      selectedCustomer ? styles.disabledInput : null
+                      styles.input,
+                      !selectedCustomer ? styles.disabledInput : null
                     ]}
                     placeholder="Mobile number"
                     placeholderTextColor="grey"
                     keyboardType="phone-pad"
                     value={phone}
-                    editable={!selectedCustomer}
-                    onChangeText={(text) => {
-                      // Only allow numbers
-                      const numericValue = text.replace(/[^0-9]/g, '');
-                      setPhone(numericValue);
-                      
-                      if (numericValue.length > 10) {
-                        setValidationErrors({
-                          ...validationErrors,
-                          clientPhoneNumber: 'Mobile number must have only 10 digits'
-                        });
-                      } else {
-                        setValidationErrors({
-                          ...validationErrors,
-                          clientPhoneNumber: '',
-                          selectedCustomer: ''
-                        });
-                      }
-                    }}
+                    editable={false} // Always disabled, value comes from selected customer
                   />
-                  {validationErrors.clientPhoneNumber && (
-    <Text style={styles.errorText}>{validationErrors.clientPhoneNumber}</Text>
-  )}
                 </View>
               </>
             ) : (
@@ -632,6 +616,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 24,
     marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    borderRadius: 8,
   },
   cancelButtonText: {
     fontSize: 16,
@@ -657,6 +644,7 @@ const styles = StyleSheet.create({
   disabledInput: {
     backgroundColor: '#E0E0E0',
     color: '#666666',
+    opacity: 0.7,
   },
 });
 

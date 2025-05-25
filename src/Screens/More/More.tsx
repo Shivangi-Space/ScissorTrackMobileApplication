@@ -7,6 +7,11 @@ import {
   StyleSheet,
   Image,
   ScrollView,
+  Platform,
+  ActivityIndicator,
+  ImageErrorEventData,
+  NativeSyntheticEvent,
+  Animated,
 } from 'react-native';
 import {
   responsiveHeight,
@@ -33,6 +38,9 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
   const [salonData, setSalonData] = useState<any>(null);
   const context = useContext(AuthContext) as any[];
   const org = context[2] || {};
+  const [imageLoading, setImageLoading] = useState(true);
+  const [imageError, setImageError] = useState(false);
+  const scaleAnim = React.useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const fetchSalonData = async () => {
@@ -76,37 +84,122 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
     setShowLogoutModal(true);
   };
 
+  const handleViewProfile = () => {
+    // Get data from both salonData and org context
+    const profileData = {
+      salonName: salonData?.salonName || org?.salonName || '',
+      phoneNumber: org?.salonPhoneNumber || salonData?.phoneNumber || '',
+      email: salonData?.email || org?.salonEmail || '',
+      country: org?.country || salonData?.country || '',
+      state: org?.state || salonData?.state || '',
+      city: org?.city || salonData?.city || '',
+      landmark: org?.landmark || salonData?.landmark || '',
+      shopNumber: org?.shopNumber || salonData?.shopNumber || '',
+      pincode: org?.pincode || salonData?.pincode || '',
+      address: org?.salonAddress || salonData?.address || '',
+      Logo: salonData?.logo || org?.Logo || null,
+      currency: org?.currency || salonData?.currency || 'INR',
+      customerId: org?.customerId || salonData?.customerId || '',
+      salonType: org?.salonType || salonData?.salonType || '',
+      salonId: org?.salonId || salonData?.salonId || ''
+    };
+
+    console.log('More.tsx - Navigating to SalonProfile with data:', profileData);
+    
+    navigation.navigate('SalonProfile', {
+      salonData: profileData
+    });
+  };
+
+  const handleImageError = (error: NativeSyntheticEvent<ImageErrorEventData>) => {
+    console.log('Image loading error:', error.nativeEvent.error);
+    setImageError(true);
+    setImageLoading(false);
+  };
+
+  const handleImageLoad = () => {
+    setImageLoading(false);
+    setImageError(false);
+  };
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.95,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: responsiveHeight(20) }}
+        contentContainerStyle={styles.scrollContent}
       >
         {/* Profile Section - dynamic */}
         <View style={styles.profileSection}>
+          <Animated.View 
+            style={[
+              styles.profileImageContainer,
+              { transform: [{ scale: scaleAnim }] }
+            ]}
+          >
+            {salonData?.logo && !imageError ? (
+              <>
           <Image
-            source={
-              salonData?.logo
-                ? { uri: salonData.logo }
-                : require('../../assets/Images/salon-image.png')
-            }
+                  source={{ uri: salonData.logo }}
             style={styles.profileImage}
+                  onLoad={handleImageLoad}
+                  onError={handleImageError}
           />
-          {/* <Text style={styles.profileName}>{salonData?.salonName || 'Salon Name'}</Text> */}
+                {imageLoading && (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="small" color="#6C33A3" />
+                  </View>
+                )}
+              </>
+            ) : (
+              <View style={[styles.initialContainer, imageError && styles.errorContainer]}>
+                <Text style={styles.initialText}>
+                  {salonData?.salonName
+                    ? salonData.salonName
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((word: string) => word.charAt(0).toUpperCase())
+                        .join('')
+                    : 'SN'}
+                </Text>
+              </View>
+            )}
+          </Animated.View>
+          <View style={styles.profileInfoContainer}>
           <Text style={styles.profileName}>
             {salonData?.salonName 
-              ? salonData.salonName.charAt(0).toUpperCase() + salonData.salonName.slice(1)
+                ? salonData.salonName.split(' ')
+                    .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ')
               : 'Salon Name'}
           </Text>
     
-          <TouchableOpacity style={styles.editProfileBtn}>
-            <Text style={styles.editProfileText}>Edit Profile</Text>
-          </TouchableOpacity>
+          </View>
+    
+        
         </View>
 
-        {/* Divider */}
-        <View style={styles.divider} />
+        {/* Menu Items with enhanced styling */}
+    
 
+        
+    
+
+        {/* Divider */}
+        <View style={styles.divider} >
         {/* Business Settings */}
         {/* <Text style={styles.sectionTitle}>Business Settings</Text>
         <TouchableOpacity style={styles.menuItem} disabled>
@@ -155,16 +248,12 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <Text style={styles.menuTextEnabled}>Backup & Restore</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="help-circle-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Help & Support</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
+     
 
         {/* Old Menu Items - navigation enabled, dark purple icons, black text */}
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Support')}>
           <Icon name="help-circle-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Support</Text>
+          <Text style={styles.menuTextEnabled}>Help & Support</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('FAQ')}>
@@ -177,6 +266,17 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.menuItem, styles.menuItemActive]} 
+            onPress={() => navigation.navigate('PrivacyPolicy')}
+          >
+            <View style={styles.menuItemContent}>
+              <Icon name="shield-checkmark-outline" size={22} color="#273186" style={styles.icon} />
+              <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
+            </View>
+            <Icon name="chevron-forward" size={18} color="#273186" />
+          </TouchableOpacity>
+        </View>
     
       {/* Bottom area for logout and version */}
       <View style={styles.bottomArea}>
@@ -230,44 +330,102 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0,
   },
+  scrollContent: {
+    paddingBottom: responsiveHeight(20),
+  },
   profileSection: {
     alignItems: 'center',
     marginTop: responsiveHeight(4),
-    marginBottom: responsiveHeight(1),
+    backgroundColor: '#fff',
+    paddingHorizontal: responsiveWidth(4),
+  },
+  profileInfoContainer: {
+    alignItems: 'center',
+    marginBottom: responsiveHeight(3),
+  },
+  profileImageContainer: {
+    width: responsiveWidth(25),
+    height: responsiveWidth(25),
+    borderRadius: responsiveWidth(12.5),
+    overflow: 'hidden',
+    marginBottom: responsiveHeight(2),
+    backgroundColor: '#F4F6F8',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
   },
   profileImage: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    marginBottom: 10,
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  loadingContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  initialContainer: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#6C33A3',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    backgroundColor: '#FFE5E5',
+  },
+  initialText: {
+    fontSize: responsiveFontSize(4),
+    color: '#ffffff',
+    fontWeight: 'bold',
   },
   profileName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#222',
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: '600',
+    color: '#1A1A1A',
+
+    textAlign: 'center',
   },
   profileEmail: {
-    fontSize: 14,
-    color: '#888',
-    marginBottom: 10,
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    marginBottom: responsiveHeight(2),
+    textAlign: 'center',
   },
   editProfileBtn: {
-    borderWidth: 1,
-    borderColor: '#6643B5',
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 6,
-    margin: 10,
+    borderRadius: 25,
+    overflow: 'hidden',
+   
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  editProfileGradient: {
+    paddingHorizontal: responsiveWidth(8),
+    paddingVertical: responsiveHeight(1.5),
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonIcon: {
+    marginRight: responsiveWidth(2),
   },
   editProfileText: {
-    color: '#6643B5',
-    fontWeight: 'bold',
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
   },
-  divider: {
+  divider:{
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
-    marginVertical: 16,
-    marginHorizontal: 0,
+    marginHorizontal: responsiveWidth(6),
   },
   sectionTitle: {
     color: '#b0aebf',
@@ -280,17 +438,28 @@ const styles = StyleSheet.create({
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    justifyContent: 'space-between',
+    paddingVertical: responsiveHeight(1.8),
+    paddingHorizontal: responsiveWidth(4),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  menuItemActive: {
+    backgroundColor: '#fff',
+  },
+  menuItemContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
   icon: {
-    marginRight: 15,
+    marginRight: responsiveWidth(4),
   },
   menuTextEnabled: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#222',
-    flex: 1,
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#273186',
+    marginRight: responsiveWidth(6),
   },
   logoutBtn: {
     // backgroundColor: '#F44336',
@@ -381,6 +550,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 16,
     paddingTop: 8,
+  },
+  menuSection: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
   },
 });
 

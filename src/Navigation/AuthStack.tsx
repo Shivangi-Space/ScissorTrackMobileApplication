@@ -53,6 +53,7 @@ import EmployeeSpecializedServices from '../Screens/EmployeeAndCustomer/Employee
 import CreateInvoice from '../Screens/DailySales/CreateInvoice';
 import AddCustomer from '../Screens/DailySales/AddCustomer';
 import AddingService from '../Screens/DailySales/AddingService';
+import AddingProduct from '../Screens/DailySales/AddingProduct';
 import AddDiscount from '../Screens/DailySales/AddDiscount';
 import InvoicePreview from '../Screens/DailySales/InvoicePreview';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -154,6 +155,16 @@ export type RootStackParamList = {
   };
   AddingService: {
     onServiceAdd?: (service: any) => void;
+  };
+  AddingProduct: {
+    onProductAdd?: (product: {
+      id: string;
+      name: string;
+      amount: number;
+      count: number;
+      employeeName?: string;
+      employeeCommission?: number;
+    }) => void;
   };
   AddDiscount: {
     onDiscountAdd: (discount: {
@@ -368,6 +379,11 @@ const AuthStack = () => {
             <Stack.Screen
               name="AddingService"
               component={AddingService}
+              options={{headerShown: false}}
+            />
+            <Stack.Screen
+              name="AddingProduct"
+              component={AddingProduct}
               options={{headerShown: false}}
             />
             <Stack.Screen

@@ -915,7 +915,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 10,
-                opacity: isOtpSent ? 1 : 0.5, // Dim the entire section if OTP not sent
+                opacity: isOtpSent ? 1 : 0.5,
               }}>
               <View>
                 <View style={{ position: 'relative' }}>
@@ -931,7 +931,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         paddingHorizontal: 15,
                         paddingVertical: 10,
                         width: responsiveWidth(58),
-                        paddingRight: 50, // Add padding for timer
+                        paddingRight: 50,
                       },
                     ]}
                     onChangeText={code => {
@@ -947,22 +947,19 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   />
                   {/* Timer display */}
                   {resendTimer && isOtpSent && (
-                    <Text
-                      style={{
-                        position: 'absolute',
-                        right: 10,
-                        top: '50%',
-                        transform: [{ translateY: 0 }],
-                        // color: '#6C33A3', - Purple
+                    <View style={{
+                      position: 'absolute',
+                      right: 10,
+                      top: '50%',
+                      transform: [{ translateY: -10 }],
+                    }}>
+                      <Text style={{
                         color: 'grey',
                         fontSize: responsiveFontSize(1.5),
                       }}>
-                      {/* To show timer in MM:SS format */}
-                      {/* {`${Math.floor(resendTimer / 60)}:${(resendTimer % 60).toString().padStart(2, '0')}`} */}
-
-                      {/* To show timer in SS format */}
-                      {`${resendTimer} s`}
-                    </Text>
+                        {`${resendTimer} s`}
+                      </Text>
+                    </View>
                   )}
                 </View>
                 {verifyOtp && String(otp).trim() !== String(verifyOtp).trim() && verificatoinField && (
@@ -981,24 +978,28 @@ const Organization = ({ navigation }: OrganizationProps) => {
               <TouchableOpacity
                 onPress={oTpVerification}
                 disabled={!isOtpSent || !verifyOtp || String(verifyOtp).length < 4}>
-                <Text
-                  style={[
-                    {
-                      backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
-                      paddingHorizontal: responsiveWidth(4),
-                      paddingVertical: responsiveHeight(2),
-                      marginTop: responsiveHeight(2),
-                      width: responsiveWidth(19),
-                      height: responsiveWidth(12),
-                      color: 'black',
-                      borderRadius: 10,
-                      fontSize: 10,
-                      textAlign: 'center',
-                      opacity: (!isOtpSent || !verifyOtp || String(verifyOtp).length < 4) ? 0.5 : 1,
-                    },
-                  ]}>
-                  {isOtpVerified ? 'Verified' : 'Verify'}
-                </Text>
+                <View style={[
+                  {
+                    backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
+                    paddingHorizontal: responsiveWidth(4),
+                    paddingVertical: responsiveHeight(2),
+                    marginTop: responsiveHeight(2),
+                    width: responsiveWidth(19),
+                    height: responsiveWidth(12),
+                    borderRadius: 10,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    opacity: (!isOtpSent || !verifyOtp || String(verifyOtp).length < 4) ? 0.5 : 1,
+                  },
+                ]}>
+                  <Text style={{
+                    color: 'black',
+                    fontSize: 10,
+                    textAlign: 'center',
+                  }}>
+                    {isOtpVerified ? 'Verified' : 'Verify'}
+                  </Text>
+                </View>
               </TouchableOpacity>
             </View>
             {/* {validationErrors.phoneNumber ? (

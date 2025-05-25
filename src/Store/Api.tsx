@@ -1214,6 +1214,7 @@ export async function createInvoice(invoiceData: any) {
 export async function getSingleInvoice(
   customerId: any,
   salonId: any,
+  idSalon: any,
   invoiceId: any,
   invoiceDate: any,
 ) {
