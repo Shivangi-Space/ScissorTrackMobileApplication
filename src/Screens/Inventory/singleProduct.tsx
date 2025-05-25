@@ -62,9 +62,9 @@ const SingleProduct = () => {
   // });
 
   const [selectedBrand, setSelectedBrand] = useState(null);
-const [showBrandDropdown, setShowBrandDropdown] = useState(false);
-const [brandList, setBrandList] = useState([]);
-const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
+  const [showBrandDropdown, setShowBrandDropdown] = useState(false);
+  const [brandList, setBrandList] = useState([]);
+  const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
 
 
   // const [updateFormData, setUpdateFormData] = useState({
@@ -207,6 +207,22 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
     }
   };
 
+  // const fetchBrands = async () => {
+  //   try {
+  //     const response = await getAllBrand(customerId, salonId);
+  //     if (response?.data) {
+  //       const formattedBrands = response.data
+  //         .filter(brand => brand.brandStatus === 'active')
+  //         .map(brand => ({
+  //           brandId: brand.brandId,
+  //           brandName: brand.brandName
+  //         }));
+  //       setBrandList(formattedBrands);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching brands:', error);
+  //   }
+  // };
   const fetchBrands = async () => {
     try {
       const response = await getAllBrand(customerId, salonId);
@@ -215,7 +231,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
           .filter(brand => brand.brandStatus === 'active')
           .map(brand => ({
             brandId: brand.brandId,
-            brandName: brand.brandName
+            brandName: brand.brandName.charAt(0).toUpperCase() + brand.brandName.slice(1).toLowerCase()
           }));
         setBrandList(formattedBrands);
       }
@@ -223,20 +239,35 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
       console.error('Error fetching brands:', error);
     }
   };
+  
   useEffect(() => {
     if (customerId && salonId) {
       fetchBrands();
     }
   }, [customerId, salonId]);
 
+  // const handleBrandSelect = (brand) => {
+  //   setSelectedBrand(brand);
+  //   setUpdateFormData(prev => ({
+  //     ...prev,
+  //     brand: brand.brandName
+  //   }));
+  //   setShowBrandDropdown(false);
+  //   setFormErrors(prev => ({ ...prev, brand: '' }));
+  // };
+
   const handleBrandSelect = (brand) => {
-    setSelectedBrand(brand);
+    const formattedBrand = {
+      ...brand,
+      brandName: brand.brandName.charAt(0).toUpperCase() + brand.brandName.slice(1).toLowerCase()
+    };
+    setSelectedBrand(formattedBrand);
     setUpdateFormData(prev => ({
       ...prev,
-      brand: brand.brandName
+      brand: formattedBrand.brandName
     }));
     setShowBrandDropdown(false);
-    setFormErrors(prev => ({...prev, brand: ''}));
+    setFormErrors(prev => ({ ...prev, brand: '' }));
   };
 
   // const fetchProductCategories = async () => {
@@ -318,52 +349,31 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         });
         const response = await getSingleProduct(customerId, salonId, product?.productId);
 
-        // Log the complete API response
-        // console.log('SingleProduct API Response:', {
-        //   statusCode: response?.statuscode,
-        //   message: response?.message,
-        //   data: {
-        //     product: {
-        //       ids: {
-        //         customerId: response?.data?.product?.customerId,
-        //         salonId: response?.data?.product?.salonId,
-        //         inventoryId: response?.data?.product?.inventoryId, // Important ID logged here
-        //         productId: response?.data?.product?.productId
-        //       },
-        //       productDetails: {
-        //         name: response?.data?.product?.productName,
-        //         sku: response?.data?.product?.sku,
-        //         price: response?.data?.product?.price,
-        //         status: response?.data?.product?.productStatus
-        //       },
-        //       brand: response?.data?.product?.brand,
-        //       stockDetails: response?.data?.product?.stockDetails,
-        //       category: response?.data?.product?.category,
-        //       dates: {
-        //         created: response?.data?.product?.dateCreated,
-        //         modified: response?.data?.product?.lastModifiedDate
-        //       }
-        //     },
-        //     relatedData: {
-        //       customerCount: response?.data?.customerList?.length || 0,
-        //       employeeCount: response?.data?.employeeList?.length || 0
-        //     }
-        //   }
-        // });
+         // Log the complete API response
+  console.log(' Full SingleProduct API Response:', JSON.stringify(response, null, 2));
+  console.log('Response Structure:', {
+    statusCode: response?.statuscode,
+    message: response?.message,
+    data: {
+      product: response?.data?.product,
+      customerList: response?.data?.customerList,
+      employeeList: response?.data?.employeeList
+    }
+  });
         
-
         console.log('Product Inventory ID:', response?.data?.product?.inventoryId);
         console.log('Final Data: ', response?.data)
 
         if (response?.data?.product) {
           const productData = response.data.product;
           setProductDetails(productData);
-          
+
           // Set the selected brand with correct structure
           if (productData.brand) {
             const brandData = {
               brandId: productData.brand.brandId,
-              brandName: productData.brand.brandName
+              brandName: productData.brand.brandName.charAt(0).toUpperCase() + 
+              productData.brand.brandName.slice(1).toLowerCase()
             };
             setSelectedBrand(brandData);
             setUpdateFormData(prev => ({
@@ -376,7 +386,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
           if (productData.category) {
             const categoryData = {
               categoryId: productData.category.productCategoryId,
-              categoryName: productData.category.categoryName
+              categoryName: productData.category.productCategoryName // Changed from categoryName to productCategoryName
             };
             setSelectedProductCategory(categoryData);
             setUpdateFormData(prev => ({
@@ -393,6 +403,9 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
             stock: productData.stockDetails?.stockQuantity?.toString() || '',
           }));
         }
+         // Set customer and employee lists
+  setCustomerList(response.data.customerList || []);
+  setEmployeeList(response.data.employeeList || []);
       } catch (error: any) {
         console.error('Error fetching product details:', error?.response?.data || error.message);
         Toast.show({
@@ -530,7 +543,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   //       product,
   //       productDetails
   //     });
-  
+
   //     const payload = {
   //       customerId,
   //       salonId,
@@ -551,9 +564,9 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   //         userEmail: "john.doe@example.com"
   //       }
   //     };
-  
+
   //     const response = await updateProduct(payload);
-      
+
   //     if (response) {
   //       Toast.show({
   //         type: 'success',
@@ -578,8 +591,8 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
 
   const handleUpdateProduct = async () => {
     try {
-       // First check if customerId and salonId are available
-       if (!customerId || !salonId) {
+      // First check if customerId and salonId are available
+      if (!customerId || !salonId) {
         Toast.show({
           type: 'error',
           text1: 'Customer ID and Salon ID are required',
@@ -587,9 +600,56 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         });
         return;
       }
-      if (!updateFormData.name || !selectedBrand || !updateFormData.price || 
-          !updateFormData.stock || !updateFormData.currentStock || 
-          !updateFormData.minimumStock || !selectedProductCategory) {
+
+      // Validate mandatory fields and set error messages
+      const errors = {
+        name: '',
+        brand: '',
+        price: '',
+        stock: '',
+        category: '',
+        currentStock: '',
+        minimumStock: ''
+      };
+
+      // Validate mandatory fields
+      if (!updateFormData.name?.trim()) {
+        errors.name = 'This field is required';
+      }
+      if (!updateFormData.brand) {
+        errors.brand = 'This field is required';
+      }
+      if (!updateFormData.price?.trim()) {
+        errors.price = 'This field is required';
+      }
+      if (!updateFormData.stock?.trim()) {
+        errors.stock = 'This field is required';
+      }
+      if (!updateFormData.currentStock?.trim()) {
+        errors.currentStock = 'This field is required';
+      }
+      if (!updateFormData.minimumStock?.trim()) {
+        errors.minimumStock = 'This field is required';
+      }
+      if (!updateFormData.category) {
+        errors.category = 'This field is required';
+      }
+
+      // Set the errors
+      setFormErrors(errors);
+
+      // Check if any mandatory field has an error
+      //   if (Object.entries(errors).some(([key, value]) => 
+      //     value && key !== 'currentStock' && key !== 'minimumStock')) {
+      //   return; // Stop if there are errors in mandatory fields
+      // }
+      if (Object.values(errors).some(error => error !== '')) {
+        return;
+      }
+
+      if (!updateFormData.name || !selectedBrand || !updateFormData.price ||
+        !updateFormData.stock || !updateFormData.currentStock ||
+        !updateFormData.minimumStock || !selectedProductCategory) {
         Toast.show({
           type: 'error',
           text1: 'All fields are required',
@@ -597,13 +657,11 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         });
         return;
       }
-  
+
       const payload = {
-        // customerId,
-        // salonId,
         customerId: customerId.trim(),
         salonId: salonId.trim(),
-        inventoryId: productDetails?.inventoryId, // Ensure this is not undefined
+        inventoryId: productDetails?.inventoryId,
         productId: productDetails?.productId,
         productName: updateFormData.name,
         brandId: selectedBrand?.brandId,
@@ -611,8 +669,8 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         price: parseFloat(updateFormData.price),
         stockDetails: {
           stockQuantity: parseInt(updateFormData.stock),
-          currentStock: parseInt(updateFormData.currentStock),
-          minimumStock: parseInt(updateFormData.minimumStock)
+          currentStock: updateFormData.currentStock ? parseInt(updateFormData.currentStock) : null,
+          minimumStock: updateFormData.minimumStock ? parseInt(updateFormData.minimumStock) : null
         },
         productCategoryId: selectedProductCategory?.categoryId
       };
@@ -626,26 +684,26 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
       //   });
       //   return;
       // }
-      if (!payload.customerId?.trim() || !payload.salonId?.trim() || 
-      !payload.productId || !payload.inventoryId) {
-    Toast.show({
-      type: 'error',
-      text1: `Missing required fields: ${[
-        !payload.customerId?.trim() ? 'customerId' : '',
-        !payload.salonId?.trim() ? 'salonId' : '',
-        !payload.productId ? 'productId' : '',
-        !payload.inventoryId ? 'inventoryId' : ''
-      ].filter(Boolean).join(', ')}`,
-      position: 'top',
-    });
-    return;
-  }
-  
+      if (!payload.customerId?.trim() || !payload.salonId?.trim() ||
+        !payload.productId || !payload.inventoryId) {
+        Toast.show({
+          type: 'error',
+          text1: `Missing required fields: ${[
+            !payload.customerId?.trim() ? 'customerId' : '',
+            !payload.salonId?.trim() ? 'salonId' : '',
+            !payload.productId ? 'productId' : '',
+            !payload.inventoryId ? 'inventoryId' : ''
+          ].filter(Boolean).join(', ')}`,
+          position: 'top',
+        });
+        return;
+      }
+
       // Log the update payload
       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
-  
+
       const response = await updateProduct(payload);
-      
+
       // Log the API response
       console.log('✅ Product Update Response:', {
         success: true,
@@ -653,7 +711,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         statusCode: response?.statusCode,
         message: response?.message
       });
-  
+
       if (response) {
         Toast.show({
           type: 'success',
@@ -674,6 +732,29 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         position: 'top',
       });
     }
+  };
+
+  const resetUpdateForm = () => {
+    setUpdateFormData({
+      name: product?.productName || '-',
+      brand: product?.brand || '-',
+      price: product?.price?.toString() || '-',
+      stock: product?.stockDetails?.stockQuantity?.toString() || '',
+      currentStock: product?.stockDetails?.currentStock?.toString() || '',
+      minimumStock: product?.stockDetails?.minimumStock?.toString() || '5',
+      category: product?.categoryId || ''
+    });
+    setFormErrors({
+      name: '',
+      brand: '',
+      price: '',
+      stock: '',
+      category: '',
+      currentStock: '',
+      minimumStock: ''
+    });
+    setSelectedBrand(null);
+    setSelectedProductCategory(null);
   };
 
   // const handleUpdateProduct = async () => {
@@ -707,7 +788,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
   //     console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
 
   //     const response = await updateProduct(payload);
-      
+
   //     // Log the API response
   //     console.log('✅ Product Update Response:', {
   //       success: true,
@@ -743,7 +824,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
       try {
         const storedCustomerId = await AsyncStorage.getItem('customerId');
         const storedSalonId = await AsyncStorage.getItem('salonId');
-        
+
         if (storedCustomerId && storedSalonId) {
           setCustomerId(storedCustomerId);
           setSalonId(storedSalonId);
@@ -752,9 +833,10 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         console.error('Error fetching user data:', error);
       }
     };
-  
+
     fetchUserData();
   }, []);
+  
 
   const getCustomerList = async (customerId: string, salonId: string) => {
     try {
@@ -783,16 +865,13 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
     }
   };
 
-  // Add this useEffect
-  useEffect(() => {
-    if (customerId && salonId) {
-      if (selectedTab === 'Customer') {
-        getCustomerList(customerId, salonId);
-      } else {
-        getEmployeeList(customerId, salonId);
-      }
-    }
-  }, [selectedTab, customerId, salonId]);
+  // useEffect(() => {
+  //   if (customerId && salonId && selectedTab === 'Customer') {
+  //     getCustomerList(customerId, salonId);
+  //   }
+  // }, [selectedTab, customerId, salonId]);
+  
+  
 
 
   return (
@@ -822,8 +901,8 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
               {productCategories.find(cat => cat.categoryId === product?.categoryId)?.categoryName || 'N/A'}
             </Text> */}
             <Text style={styles.headerSubtitle}>
-    {product?.category?.categoryName.charAt(0).toUpperCase() + product?.category?.categoryName.slice(1) || 'N/A'}
-  </Text>
+              {product?.category?.categoryName.charAt(0).toUpperCase() + product?.category?.categoryName.slice(1) || 'N/A'}
+            </Text>
 
           </View>
           <View style={styles.headerActions}>
@@ -919,12 +998,12 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                 {productDetails?.brandName || product?.brand || '-'}
               </Text> */}
               <Text style={styles.cardValue}>
-  {productDetails?.brandName
-    ? productDetails.brandName.charAt(0).toUpperCase() + productDetails.brandName.slice(1)
-    : product?.brand
-    ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1)
-    : '-'}
-</Text>
+                {productDetails?.brandName
+                  ? productDetails.brandName.charAt(0).toUpperCase() + productDetails.brandName.slice(1)
+                  : product?.brand
+                    ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1)
+                    : '-'}
+              </Text>
 
             </View>
           </View>
@@ -948,7 +1027,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         </TouchableOpacity>
       </View>
 
-      <FlatList
+      {/* <FlatList
         data={selectedTab === 'Customer' ? (customerList || []) : (employeeList || [])}
         keyExtractor={(item, index) => {
           if (!item) return `empty-${index}`;
@@ -998,7 +1077,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         }}
         ListEmptyComponent={() => (
           <View style={styles.emptyContainer}>
-            {isLoadingList ? (
+            {isLoadingProduct ? (
               <View style={styles.loaderContainer}>
                 <ActivityIndicator size="large" color="#7D3C98" />
                 <Text style={styles.loadingText}>
@@ -1007,14 +1086,83 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
               </View>
             ) : (
               <Text style={styles.emptyText}>
-                No {selectedTab === 'Customer' ? 'customers' : 'employees'} found
+                {selectedTab === 'Customer' ? 'No customer found' : 'No employee found'}
               </Text>
             )}
           </View>
         )}
         style={styles.list}
-      />
+      /> */}
+       <FlatList
+  // data={selectedTab === 'Customer' ? productDetails?.customerList : productDetails?.employeeList}
+  data={selectedTab === 'Customer' ? customerList : employeeList}
 
+  keyExtractor={(item, index) => {
+    if (!item) return `empty-${index}`;
+    if (selectedTab === 'Customer' && item.clientId) {
+      return `${item.clientId}-${index}`;
+    }
+    if (selectedTab === 'Employee' && item.employeeId) {
+      return `${item.employeeId}-${index}`;
+    }
+    return `${index}`;
+  }}
+  renderItem={({ item }) => {
+    if (!item) return null;
+
+    const getAvatarSource = () => {
+      const gender = selectedTab === 'Customer' ? item?.clientGender : item?.employeeGender;
+      if (gender?.toLowerCase() === 'male') {
+        return require('../../assets/Icons/maleAvatar.png');
+      } else if (gender?.toLowerCase() === 'female') {
+        return require('../../assets/Icons/femaleAvatar.png');
+      }
+      return require('../../assets/Icons/userAvatar.png');
+    };
+
+    return (
+      <TouchableOpacity style={styles.listItem}>
+        <View style={styles.avatarContainer}>
+          <Image
+            source={getAvatarSource()}
+            style={styles.avatar}
+          />
+        </View>
+        <View style={styles.listItemContent}>
+          <Text style={styles.listItemName}>
+            {selectedTab === 'Customer'
+              ? (item?.clientName || 'Unknown Customer').charAt(0).toUpperCase() +
+                (item?.clientName || 'Unknown Customer').slice(1)
+              : (item?.employeeName || 'Unknown Employee').charAt(0).toUpperCase() +
+                (item?.employeeName || 'Unknown Employee').slice(1)}
+          </Text>
+          <Text style={styles.listItemSubtext}>
+            {selectedTab === 'Customer' 
+              ? `Products: ${item?.products?.length || 0} | Total Amount: ${item?.products?.reduce((sum, prod) => sum + (prod.totalProductAmount || 0), 0) || 0}`
+              : `Products: ${item?.products?.length || 0} | Commission: ${item?.products?.[0]?.commission || 'N/A'}`}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  }}
+  ListEmptyComponent={() => (
+    <View style={styles.emptyContainer}>
+      {isLoadingProduct ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#7D3C98" />
+          <Text style={styles.loadingText}>
+            Loading {selectedTab === 'Customer' ? 'customers' : 'employees'}...
+          </Text>
+        </View>
+      ) : (
+        <Text style={styles.emptyText}>
+          {selectedTab === 'Customer' ? 'No customer found' : 'No employee found'}
+        </Text>
+      )}
+    </View>
+  )}
+  style={styles.list}
+/>
       {/* Delete Modal */}
 
       {/* Update Modal */}
@@ -1024,7 +1172,11 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
         isVisible={isUpdateModalVisible}
         animationIn="slideInUp"
         animationOut="slideOutDown"
-        onBackdropPress={() => setUpdateModalVisible(false)}
+        onBackdropPress={() => {
+          setUpdateModalVisible(false);
+          resetUpdateForm();
+        }}
+        onShow={() => resetUpdateForm()}
         useNativeDriver={true}
         hideModalContentWhileAnimating={true}
         animationInTiming={300}
@@ -1052,7 +1204,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={styles.scrollContent}
               >
-                <View style={{marginBottom: responsiveHeight(2)}}>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
                   <TextInput
                     style={[styles.input, formErrors.name && styles.inputError]}
                     placeholder="Product name *"
@@ -1068,13 +1220,19 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                   )}
                 </View>
 
-                <View style={{marginBottom: responsiveHeight(2)}}>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                  <Dropdown
+                    <Dropdown
                       style={[styles.dropdown, formErrors.brand && styles.dropdownError]}
                       itemTextStyle={styles.dropdownItemText}
-                      placeholderStyle={styles.dropdownPlaceholder}
-                      selectedTextStyle={styles.dropdownSelectedText}
+                      placeholderStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.8),
+                      }}
+                      selectedTextStyle={{
+                        color: 'black',
+                        fontSize: responsiveFontSize(1.8),
+                      }}
                       containerStyle={styles.dropdownContainer}
                       showsVerticalScrollIndicator={true}
                       activeColor="#F4F6F8"
@@ -1115,7 +1273,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                   )}
                 </View>
 
-                <View style={{marginBottom: responsiveHeight(2)}}>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
                   <TextInput
                     style={[styles.input, formErrors.price && styles.inputError]}
                     placeholder="Price *"
@@ -1132,7 +1290,7 @@ const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
                   )}
                 </View>
 
-                <View style={{marginBottom: responsiveHeight(2)}}>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
                   <TextInput
                     style={[styles.input, formErrors.stock && styles.inputError]}
                     placeholder="Stock Quantitiy *"
@@ -1169,51 +1327,57 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   keyboardType="numeric"
 />
 </View> */}
-<View style={{marginBottom: responsiveHeight(2)}}>
-<TextInput
-  style={[styles.input, formErrors.currentStock && styles.inputError]}
-  placeholder="Current Stock"
-  placeholderTextColor="grey"
-  keyboardType="numeric"
-  value={updateFormData.currentStock === '' || updateFormData.currentStock === null
-    ? ''
-    : updateFormData.currentStock.toString()}
-  onChangeText={(text) => {
-    setUpdateFormData({ ...updateFormData, currentStock: text });
-    setFormErrors({ ...formErrors, currentStock: '' });
-  }}
-/>
-  {formErrors.currentStock && (
-    <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
-  )}
-</View>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
+                  <TextInput
+                    style={[styles.input, formErrors.currentStock && styles.inputError]}
+                    placeholder="Current Stock"
+                    placeholderTextColor="grey"
+                    keyboardType="numeric"
+                    value={updateFormData.currentStock === '' || updateFormData.currentStock === null
+                      ? ''
+                      : updateFormData.currentStock.toString()}
+                    onChangeText={(text) => {
+                      setUpdateFormData({ ...updateFormData, currentStock: text });
+                      setFormErrors({ ...formErrors, currentStock: '' });
+                    }}
+                  />
+                  {formErrors.currentStock && (
+                    <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
+                  )}
+                </View>
 
-<View style={{marginBottom: responsiveHeight(2)}}>
-  <TextInput
-    style={[styles.input, formErrors.minimumStock && styles.inputError]}
-    placeholder="Minimum Stock"
-    placeholderTextColor="grey"
-    keyboardType="numeric"
-    value={updateFormData.minimumStock === '' || updateFormData.minimumStock === null
-      ? ''
-      : updateFormData.minimumStock.toString()}
-    onChangeText={(text) => {
-      setUpdateFormData({ ...updateFormData, minimumStock: text });
-      setFormErrors({ ...formErrors, minimumStock: '' });
-    }}
-  />
-  {formErrors.minimumStock && (
-    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )}
-</View>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
+                  <TextInput
+                    style={[styles.input, formErrors.minimumStock && styles.inputError]}
+                    placeholder="Minimum Stock"
+                    placeholderTextColor="grey"
+                    keyboardType="numeric"
+                    value={updateFormData.minimumStock === '' || updateFormData.minimumStock === null
+                      ? ''
+                      : updateFormData.minimumStock.toString()}
+                    onChangeText={(text) => {
+                      setUpdateFormData({ ...updateFormData, minimumStock: text });
+                      setFormErrors({ ...formErrors, minimumStock: '' });
+                    }}
+                  />
+                  {formErrors.minimumStock && (
+                    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
+                  )}
+                </View>
 
-                <View style={{marginBottom: responsiveHeight(2)}}>
+                <View style={{ marginBottom: responsiveHeight(2) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                  <Dropdown
+                    <Dropdown
                       style={[styles.dropdown, formErrors.category && styles.dropdownError]}
                       itemTextStyle={styles.dropdownItemText}
-                      placeholderStyle={styles.dropdownPlaceholder}
-                      selectedTextStyle={styles.dropdownSelectedText}
+                      placeholderStyle={{
+                        color: 'black',
+                        fontSize: responsiveFontSize(1.8),
+                      }}
+                      selectedTextStyle={{
+                        color: 'black',
+                        fontSize: responsiveFontSize(1.8),
+                      }}
                       containerStyle={styles.dropdownContainer}
                       showsVerticalScrollIndicator={true}
                       activeColor="#F4F6F8"
@@ -1622,7 +1786,7 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.8),
   },
   dropdownSelectedText: {
-    color: '#000',
+    color: 'black',
     fontSize: responsiveFontSize(1.8),
   },
   dropdownContainer: {

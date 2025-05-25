@@ -393,6 +393,41 @@ const Inventory = () => {
     }
   };
 
+  // const handleAddCategory = async () => {
+  //   if (!productCategoryName.trim()) {
+  //     setProductCategoryNameError('This field is required');
+  //     return;
+  //   }
+  
+  //   try {
+  //     // Simulated category addition
+  //     const newCategory = {
+  //       categoryId: Date.now().toString(),
+  //       categoryName: productCategoryName.trim(),
+  //       productCategoryStatus: 'active'
+  //     };
+      
+  //     setProductCategories([...productCategories, newCategory]);
+  //     Toast.show({
+  //       text1: 'Category added successfully',
+  //       type: 'success',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //     resetProductCategoryForm();
+  //     setIsAddProductCategoryModalVisible(false);
+  //   } catch (error) {
+  //     console.error('Error adding category:', error);
+  //     Toast.show({
+  //       text1: 'Failed to add category',
+  //       type: 'error',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //   }
+  // };
+
+  
   const handleAddCategory = async () => {
     if (!productCategoryName.trim()) {
       setProductCategoryNameError('This field is required');
@@ -982,7 +1017,9 @@ const Inventory = () => {
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.UpdateBtn}
-                          onPress={handleAddBrand}>
+                          onPress={handleAddBrand}
+                         
+                          >
                           <LinearGradient
                             colors={['#273186', '#E194D3']}
                             start={{ x: 0.1, y: 0.1 }}
@@ -1233,7 +1270,44 @@ const Inventory = () => {
                           //     });
                           //   }
                           // }}
-                          onPress={handleAddCategory} >
+                           onPress={async () => {
+                            try {
+                              if (!productCategoryName.trim()) {
+                                setProductCategoryNameError('This field is required');
+                                return;
+                              }
+                        
+                              const response = await createProductCategory({
+                                customerId: customerIds,
+                                salonId: salonId,
+                                productCategoryName: productCategoryName.trim()
+                              });
+                        
+                              if (response?.data) {
+                                Toast.show({
+                                  text1: 'Category created successfully',
+                                  type: 'success',
+                                  position: 'top',
+                                  visibilityTime: 3000,
+                                });
+                                fetchProductCategories(); // Refresh the categories list
+                                setProductCategoryName('');
+                                toggleAddProductCategory(); // Close the modal
+                              } else {
+                                throw new Error('Failed to create category');
+                              }
+                            } catch (error) {
+                              console.error('Error creating category:', error);
+                              Toast.show({
+                                text1: 'Failed to create category',
+                                type: 'error',
+                                position: 'top',
+                                visibilityTime: 3000,
+                              });
+                            }
+                          }}
+                          // onPress={handleAddCategory} 
+                          >
                           <LinearGradient
                             colors={['#273186', '#E194D3']}
                             start={{ x: 0.1, y: 0.1 }}
