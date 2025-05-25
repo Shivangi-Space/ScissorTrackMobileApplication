@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -59,7 +59,7 @@ const Inventory = () => {
   });
   
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchText, setSearchText] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
 
   const [productsList, setProductsList] = useState([]);
@@ -77,6 +77,34 @@ const Inventory = () => {
     setSelectedBrand(null);
     setSelectedProductCategory(null);
   };
+
+  // Update the search handler
+  const handleSearch = (text: string) => {
+    setSearchText(text);
+  
+    const searchTerm = text.trim().toLowerCase();
+  
+    if (!searchTerm) {
+      // If search is cleared, show all active products
+      const filtered = productsList.filter((product: any) =>
+        product.productStatus === 'active'
+      );
+      setFilteredProducts(filtered);
+      return;
+    }
+  
+    const filtered = productsList.filter((product: any) =>
+      product.productStatus === 'active' &&
+      (
+        product.productName?.toLowerCase().includes(searchTerm) ||
+        product.sku?.toLowerCase().includes(searchTerm)
+      )
+    );
+  
+    setFilteredProducts(filtered);
+  };
+  
+
 
   const resetBrandForm = () => {
     setBrandName('');
@@ -172,6 +200,7 @@ const Inventory = () => {
         const activeProducts = response.data.filter(product => product.productStatus === 'active');
         // setProductsList(response.data);
         setProductsList(activeProducts);
+        setFilteredProducts(activeProducts); // Initialize both
       } 
       else {
         setProductsList([]);
@@ -223,47 +252,6 @@ const Inventory = () => {
     }
   }, [customerIds, salonId, selectedCategory]);
 
-
-  // useEffect(() => {
-  //   const fetchProductCategories = async () => {
-  //     setIsLoadingProductCategories(true);
-  //     try {
-  //       const response = await getProductCategoryList(customerIds, salonId);
-  //       console.log('Product Categories Response:', response);
-        
-  //       if (response?.data) {  // Access the first data property
-  //         const formattedCategories = response.data
-  //           .filter(category => category.productCategoryStatus === 'active')
-  //           .map(category => ({
-  //             categoryId: category.productCategoryId,
-  //             categoryName: category.productCategoryName.charAt(0).toUpperCase() +
-  //               category.productCategoryName.slice(1).toLowerCase(),
-  //             createdAt: category.dateCreated || Date.now()
-  //           }))
-  //           .sort((a, b) => b.createdAt - a.createdAt);
-  //         console.log('Formatted Categories:', formattedCategories);
-  //         setProductCategories(formattedCategories);
-  //       } else {
-  //         setProductCategories([]);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching product categories:', error);
-  //       Toast.show({
-  //         text1: 'Failed to fetch categories',
-  //         type: 'error',
-  //         position: 'top',
-  //       });
-  //       setProductCategories([]);
-  //     } finally {
-  //       setIsLoadingProductCategories(false);
-  //     }
-  //   };
-  
-  //   if (customerIds && salonId) {
-  //     fetchProductCategories();
-  //   }
-  // }, [customerIds, salonId]);
-
   const fetchProductCategories = async () => {
     setIsLoadingProductCategories(true);
     try {
@@ -293,34 +281,6 @@ const Inventory = () => {
       setIsLoadingProductCategories(false);
     }
   };
-
-  // const fetchBrands = async () => {
-  //   setIsLoadingBrands(true);
-  //   try {
-  //     const response = await getAllBrand(customerIds, salonId);
-  //     if (response?.data?.data) { // Updated to access nested data property
-  //       const formattedBrands = response.data.data
-  //         .filter(brand => brand.brandStatus === 'active')
-  //         .map(brand => ({
-  //           brandId: brand.brandId,
-  //           brandName: brand.brandName.charAt(0).toUpperCase() +
-  //             brand.brandName.slice(1).toLowerCase(),
-  //           createdAt: brand.createdAt || Date.now()
-  //         }))
-  //         .sort((a, b) => b.createdAt - a.createdAt);
-  //       setBrands(formattedBrands);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching brands:', error);
-  //     Toast.show({
-  //       text1: 'Failed to fetch brands',
-  //       type: 'error',
-  //       position: 'top',
-  //     });
-  //   } finally {
-  //     setIsLoadingBrands(false);
-  //   }
-  // };
 
   const fetchBrands = async () => {
   setIsLoadingBrands(true);
@@ -656,10 +616,12 @@ const Inventory = () => {
           }}
         />
         <TextInput
-          style={styles.searchInput}
-          placeholder="Search products..."
-          placeholderTextColor="#999"
-        />
+  style={styles.searchInput}
+  placeholder="Search products..."
+  placeholderTextColor="#999"
+  value={searchText}
+  onChangeText={handleSearch}
+/>
       </View>
 
       <View style={{ marginTop: responsiveHeight(3), }}>
@@ -729,7 +691,7 @@ const Inventory = () => {
                 }}>No products found</Text>
               </View>
             ) : (
-              productsList.map((product) => (
+              filteredProducts.map((product) => ( //Changed from productsList to filteredProducts
                 <TouchableOpacity
                   key={product.productId}
                   onPress={() => handleProductPress(product)}
@@ -1396,9 +1358,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(2),
-    marginHorizontal: responsiveWidth(4),
-    marginBottom: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(8),
+    marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1411,10 +1374,6 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
-    marginTop: 0,
-    marginBottom: 0,
     height: responsiveHeight(5.5),
   },
   categoriesContainer: {
@@ -1760,3 +1719,5 @@ const styles = StyleSheet.create({
 });
 
 export default Inventory;
+
+

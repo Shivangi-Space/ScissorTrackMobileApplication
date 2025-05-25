@@ -22,7 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
 import { Dropdown } from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct, getAllBrand } from '../../Store/Api';
+import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct, getAllBrand, createBrand } from '../../Store/Api';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface CustomerItem {
@@ -65,6 +65,9 @@ const SingleProduct = () => {
   const [showBrandDropdown, setShowBrandDropdown] = useState(false);
   const [brandList, setBrandList] = useState([]);
   const [isLoadingBrands, setIsLoadingBrands] = useState(false); // Add this line
+  const [isAddBrandModalVisible, setIsAddBrandModalVisible] = useState(false);
+const [brandName, setBrandName] = useState('');
+const [brandNameError, setBrandNameError] = useState('');
 
 
   // const [updateFormData, setUpdateFormData] = useState({
@@ -125,7 +128,7 @@ const SingleProduct = () => {
 
   useEffect(() => {
     getCustomerIdFromLocalStorage();
-  }, []);
+  }, []);  
 
   const getCustomerIdFromLocalStorage = async () => {
     try {
@@ -246,6 +249,66 @@ const SingleProduct = () => {
     }
   }, [customerId, salonId]);
 
+  
+  const toggleAddBrand = () => {
+    if (isAddBrandModalVisible) {
+      // Reset form when closing
+      setBrandName('');
+      setBrandNameError('');
+    }
+    setIsAddBrandModalVisible(!isAddBrandModalVisible);
+  };
+
+  const handleAddBrand = async () => {
+    if (!brandName.trim()) {
+      setBrandNameError('Please enter a brand name');
+      return;
+    }
+    
+    // Example: Add brand locally to brandList (replace with your API call if needed)
+   try {
+    const newBrand = {
+      customerId: customerId,
+      salonId: salonId,
+      brandId: Date.now().toString(), // or from API response
+      brandName: brandName.trim(),
+    };
+
+    console.log('Sending brand payload:', newBrand);
+      const response = await createBrand(newBrand);
+      console.log('Brand creation response:', response);
+
+      if (response?.data) {
+        Toast.show({
+          text1: 'Brand added successfully',
+          text1Style: { fontSize: 16 },
+          type: 'success',
+          position: 'top',
+          visibilityTime: 3000,
+        });
+        toggleAddBrand();
+        setBrandName('');
+        setIsAddBrandModalVisible(false);
+        fetchBrands();
+  
+    setBrandList((prev) => [...prev, newBrand]);
+    setSelectedBrand(newBrand);
+    
+   }
+  }catch (error: any) {
+      console.error('Error adding brand details:', error);
+      const errorMessage = error.response?.data?.message || 
+                          'Failed to add brand. Please try again later.';
+      Toast.show({
+        text1: errorMessage,
+        text1Style: { fontSize: 14, color: 'red' },
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    }
+  };
+
   // const handleBrandSelect = (brand) => {
   //   setSelectedBrand(brand);
   //   setUpdateFormData(prev => ({
@@ -270,71 +333,79 @@ const SingleProduct = () => {
     setFormErrors(prev => ({ ...prev, brand: '' }));
   };
 
-  // const fetchProductCategories = async () => {
-  //   setIsLoadingProductCategories(true);
-  //   try {
-  //     const response = await getProductCategoryList(customerId, salonId);
-  //     if (response?.data) {
-  //       const formattedCategories = response.data
-  //         .filter(category => category.productCategoryStatus === 'active')
-  //         .map(category => ({
-  //           categoryId: category.productCategoryId,
-  //           categoryName: category.productCategoryName.charAt(0).toUpperCase() + 
-  //             category.productCategoryName.slice(1).toLowerCase(),
-  //           createdAt: category.createdAt || Date.now()
-  //         }))
-  //         .sort((a, b) => b.createdAt - a.createdAt);
-  //       setProductCategories(formattedCategories);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching product categories:', error);
-  //   } finally {
-  //     setIsLoadingProductCategories(false);
-  //   }
-  // };
+  const fetchProductCategories = async () => {
+    setIsLoadingProductCategories(true);
+    try {
+      const response = await getProductCategoryList(customerId, salonId);
+
+      if (response?.data) {
+        const formattedCategories = response.data
+          .filter(category => category.productCategoryStatus === 'active')
+          .map(category => ({
+            categoryId: category.productCategoryId,
+            categoryName: category.productCategoryName.charAt(0).toUpperCase() +
+              category.productCategoryName.slice(1).toLowerCase(),
+            createdAt: category.createdAt || Date.now()
+          }));
+        setProductCategories(formattedCategories);
+
+        // Find and set the current product's category
+        const currentCategory = formattedCategories.find(
+          cat => cat.categoryId === product?.categoryId
+        );
+        if (currentCategory) {
+          setSelectedProductCategory(currentCategory);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching product categories:', error);
+    } finally {
+      setIsLoadingProductCategories(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchProductCategories = async () => {
-      setIsLoadingProductCategories(true);
-      try {
-        const response = await getProductCategoryList(customerId, salonId);
-
-        if (response?.data) {
-          const formattedCategories = response.data
-            .filter(category => category.productCategoryStatus === 'active')
-            .map(category => ({
-              categoryId: category.productCategoryId,
-              categoryName: category.productCategoryName.charAt(0).toUpperCase() +
-                category.productCategoryName.slice(1).toLowerCase(),
-              createdAt: category.createdAt || Date.now()
-            }));
-          setProductCategories(formattedCategories);
-
-          // Find and set the current product's category
-          const currentCategory = formattedCategories.find(
-            cat => cat.categoryId === product?.categoryId
-          );
-          if (currentCategory) {
-            setSelectedProductCategory(currentCategory);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching product categories:', error);
-      } finally {
-        setIsLoadingProductCategories(false);
-      }
-    };
-
     if (customerId && salonId) {
       fetchProductCategories();
     }
   }, [customerId, salonId, product?.categoryId]);
 
   // useEffect(() => {
+  //   const fetchProductCategories = async () => {
+  //     setIsLoadingProductCategories(true);
+  //     try {
+  //       const response = await getProductCategoryList(customerId, salonId);
+
+  //       if (response?.data) {
+  //         const formattedCategories = response.data
+  //           .filter(category => category.productCategoryStatus === 'active')
+  //           .map(category => ({
+  //             categoryId: category.productCategoryId,
+  //             categoryName: category.productCategoryName.charAt(0).toUpperCase() +
+  //               category.productCategoryName.slice(1).toLowerCase(),
+  //             createdAt: category.createdAt || Date.now()
+  //           }));
+  //         setProductCategories(formattedCategories);
+
+  //         // Find and set the current product's category
+  //         const currentCategory = formattedCategories.find(
+  //           cat => cat.categoryId === product?.categoryId
+  //         );
+  //         if (currentCategory) {
+  //           setSelectedProductCategory(currentCategory);
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching product categories:', error);
+  //     } finally {
+  //       setIsLoadingProductCategories(false);
+  //     }
+  //   };
+
   //   if (customerId && salonId) {
   //     fetchProductCategories();
   //   }
-  // }, [customerId, salonId]);
+  // }, [customerId, salonId, product?.categoryId]);
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -457,9 +528,11 @@ const SingleProduct = () => {
         setIsAddProductCategoryModalVisible(false);
         fetchProductCategories();
       }
-    } catch (error) {
+    } catch (error: any) {
+      // Add error logging and show specific error message
+      console.error('Error adding category:', error?.response?.data || error.message);
       Toast.show({
-        text1: 'Failed to add category',
+        text1: error?.response?.data?.message || 'Failed to add category',
         type: 'error',
         position: 'top',
         visibilityTime: 3000,
@@ -741,7 +814,12 @@ const SingleProduct = () => {
       price: product?.price?.toString() || '-',
       stock: product?.stockDetails?.stockQuantity?.toString() || '',
       currentStock: product?.stockDetails?.currentStock?.toString() || '',
-      minimumStock: product?.stockDetails?.minimumStock?.toString() || '5',
+      // minimumStock: product?.stockDetails?.minimumStock?.toString() || '5',
+      minimumStock:
+      product?.stockDetails?.minimumStock != null &&
+      product.stockDetails.minimumStock !== 0
+        ? product.stockDetails.minimumStock.toString()
+        : '',
       category: product?.categoryId || ''
     });
     setFormErrors({
@@ -1273,6 +1351,83 @@ const SingleProduct = () => {
                   )}
                 </View>
 
+                {/* Add Brand Modal */}
+                <Modal
+  isVisible={isAddBrandModalVisible}
+  animationIn="slideInUp"
+  animationOut="slideOutDown"
+  onBackdropPress={toggleAddBrand}
+  useNativeDriver={true}
+  hideModalContentWhileAnimating={true}
+  animationInTiming={300}
+  animationOutTiming={300}
+  backdropOpacity={0.3}
+  style={{
+    margin: 0,
+    justifyContent: 'flex-end',
+  }}
+>
+  <View style={styles.container2}>
+    <LinearGradient
+      colors={['#273186', '#E194D3']}
+      start={{ x: 0.1, y: 0.1 }}
+      end={{ x: 1, y: 0.5 }}
+      style={styles.modalHeader}
+    >
+      <Text style={styles.modalHeaderText}>Add Brand</Text>
+    </LinearGradient>
+
+    <View style={styles.AddServiceBox}>
+      <TextInput
+        style={{
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(3),
+          paddingHorizontal: responsiveWidth(4),
+          height: responsiveHeight(6),
+          marginBottom: responsiveHeight(2),
+          fontSize: responsiveFontSize(1.8),
+          borderWidth: 0,
+          color: '#000',
+          marginTop: responsiveHeight(2),
+        }}
+        placeholder="Enter brand name"
+        value={brandName}
+        onChangeText={text => {
+          setBrandName(text);
+          setBrandNameError('');
+        }}
+      />
+      {brandNameError ? (
+        <Text style={styles.errorText}>{brandNameError}</Text>
+      ) : null}
+
+      <View style={styles.btnFlex}>
+        <TouchableOpacity
+          style={styles.CancalBtn}
+          onPress={toggleAddBrand}
+        >
+          <Text style={styles.CancalText}>Cancel</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.UpdateBtn}
+          onPress={handleAddBrand}
+        >
+          <LinearGradient
+            colors={['#273186', '#E194D3']}
+            start={{ x: 0.1, y: 0.1 }}
+            end={{ x: 1, y: 0.5 }}
+            locations={[0, 1]}
+            style={styles.updateBtnGradient}
+          >
+            <Text style={styles.UpdateText}>Add</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
+
+
                 <View style={{ marginBottom: responsiveHeight(2) }}>
                   <TextInput
                     style={[styles.input, formErrors.price && styles.inputError]}
@@ -1327,43 +1482,74 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   keyboardType="numeric"
 />
 </View> */}
-                <View style={{ marginBottom: responsiveHeight(2) }}>
-                  <TextInput
-                    style={[styles.input, formErrors.currentStock && styles.inputError]}
-                    placeholder="Current Stock"
-                    placeholderTextColor="grey"
-                    keyboardType="numeric"
-                    value={updateFormData.currentStock === '' || updateFormData.currentStock === null
-                      ? ''
-                      : updateFormData.currentStock.toString()}
-                    onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, currentStock: text });
-                      setFormErrors({ ...formErrors, currentStock: '' });
-                    }}
-                  />
-                  {formErrors.currentStock && (
-                    <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
-                  )}
-                </View>
+              <View style={{ marginBottom: responsiveHeight(2) }}>
+  <TextInput
+    style={[
+      styles.input,
+      formErrors.currentStock && styles.inputError,
+      {
+        color:
+          updateFormData.currentStock === '' ||
+          updateFormData.currentStock === null ||
+          updateFormData.currentStock === '0'
+            ? 'grey'
+            : 'black',
+      },
+    ]}
+    placeholder="Current Stock *"
+    placeholderTextColor="grey"
+    keyboardType="numeric"
+    value={
+      updateFormData.currentStock === '' ||
+      updateFormData.currentStock === null ||
+      updateFormData.currentStock === '0'
+        ? ''
+        : updateFormData.currentStock.toString()
+    }
+    onChangeText={(text) => {
+      setUpdateFormData({ ...updateFormData, currentStock: text });
+      setFormErrors({ ...formErrors, currentStock: '' });
+    }}
+  />
+  {formErrors.currentStock && (
+    <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
+  )}
+</View>
 
-                <View style={{ marginBottom: responsiveHeight(2) }}>
-                  <TextInput
-                    style={[styles.input, formErrors.minimumStock && styles.inputError]}
-                    placeholder="Minimum Stock"
-                    placeholderTextColor="grey"
-                    keyboardType="numeric"
-                    value={updateFormData.minimumStock === '' || updateFormData.minimumStock === null
-                      ? ''
-                      : updateFormData.minimumStock.toString()}
-                    onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, minimumStock: text });
-                      setFormErrors({ ...formErrors, minimumStock: '' });
-                    }}
-                  />
-                  {formErrors.minimumStock && (
-                    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-                  )}
-                </View>
+
+
+
+<View style={{ marginBottom: responsiveHeight(2) }}>
+  <TextInput
+    style={[
+      styles.input,
+      formErrors.minimumStock && styles.inputError,
+      {
+        color:
+          !updateFormData.minimumStock || updateFormData.minimumStock === '0'
+            ? 'grey'
+            : 'black',
+      },
+    ]}
+    placeholder="Minimum Stock *"
+    placeholderTextColor="grey"
+    keyboardType="numeric"
+    value={
+      !updateFormData.minimumStock || updateFormData.minimumStock === '0'
+        ? ''
+        : updateFormData.minimumStock
+    }
+    onChangeText={(text) => {
+      setUpdateFormData({ ...updateFormData, minimumStock: text });
+      setFormErrors({ ...formErrors, minimumStock: '' });
+    }}
+  />
+  {formErrors.minimumStock && (
+    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
+  )}
+</View>
+
+
 
                 <View style={{ marginBottom: responsiveHeight(2) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
@@ -1417,6 +1603,83 @@ style={[styles.input, formErrors.stock && styles.inputError]}
                     <Text style={styles.errorMessage}>{formErrors.category}</Text>
                   )}
                 </View>
+
+                {/* Add category modal */}
+                <Modal
+  isVisible={isAddProductCategoryModalVisible}
+  animationIn="slideInUp"
+  animationOut="slideOutDown"
+  onBackdropPress={handleAddCategory}
+  useNativeDriver={true}
+  hideModalContentWhileAnimating={true}
+  animationInTiming={300}
+  animationOutTiming={300}
+  backdropOpacity={0.3}
+  style={{
+    margin: 0,
+    justifyContent: 'flex-end',
+  }}
+>
+  <View style={styles.container2}>
+    <LinearGradient
+      colors={['#273186', '#E194D3']}
+      start={{ x: 0.1, y: 0.1 }}
+      end={{ x: 1, y: 0.5 }}
+      style={styles.modalHeader}
+    >
+      <Text style={styles.modalHeaderText}>Add Category</Text>
+    </LinearGradient>
+
+    <View style={styles.AddServiceBox}>
+      <TextInput
+        style={{
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(3),
+          paddingHorizontal: responsiveWidth(4),
+          height: responsiveHeight(6),
+          marginBottom: responsiveHeight(2),
+          fontSize: responsiveFontSize(1.8),
+          borderWidth: 0,
+          color: '#000',
+          marginTop: responsiveHeight(2),
+        }}
+        placeholder="Enter category name"
+        value={productCategoryName}
+        onChangeText={text => {
+          setProductCategoryName(text);
+          setProductCategoryNameError('');
+        }}
+      />
+      {productCategoryNameError ? (
+        <Text style={styles.errorText}>{productCategoryNameError}</Text>
+      ) : null}
+
+      <View style={styles.btnFlex}>
+        <TouchableOpacity
+          style={styles.CancalBtn}
+          onPress={handleAddCategory}
+        >
+          <Text style={styles.CancalText}>Cancel</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.UpdateBtn}
+          onPress={handleAddCategory}
+        >
+          <LinearGradient
+            colors={['#273186', '#E194D3']}
+            start={{ x: 0.1, y: 0.1 }}
+            end={{ x: 1, y: 0.5 }}
+            locations={[0, 1]}
+            style={styles.updateBtnGradient}
+          >
+            <Text style={styles.UpdateText}>Add</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
+
 
                 <View style={styles.buttonContainer}>
                   <TouchableOpacity
