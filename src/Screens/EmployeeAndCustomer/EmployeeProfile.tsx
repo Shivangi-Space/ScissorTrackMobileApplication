@@ -60,7 +60,7 @@ import DocumentPicker from 'react-native-document-picker';
 // import RNFetchBlob from 'react-native-blob-util';
 
 // Add at the top of the file after imports
-type EmployeeType = 'Full-time' | 'Part-time' | 'Contract' | 'Temporary';
+type EmployeeType = 'Full-time' | 'Freelance';
 type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
 type TimeField = 'start' | 'end';
 
@@ -107,12 +107,11 @@ interface ShiftTime {
 interface Service {
   serviceId: string;
   serviceName: string;
-  commissionValue?: string;
-  targetValue?: string | undefined;
+  serviceAmount?: number;
 }
 
-interface EmployeeSkill {
-  skillId: string;
+interface Skill {
+  skillId?: string; // skillId is optional for manual skills
   skillName: string;
 }
 
@@ -148,13 +147,18 @@ interface EmployeeData {
   };
 }
 
+// type EmployeeProfileRouteProp = RouteProp<
+//   {
+//     EmployeeProfile: {
+//       employeeId: string;
+//       refreshEmployeeList?: () => Promise<void>;
+//     };
+//   },
+//   'EmployeeProfile'
+// >;
+
 type EmployeeProfileRouteProp = RouteProp<
-  {
-    EmployeeProfile: {
-      employeeId: string;
-      refreshEmployeeList?: () => Promise<void>;
-    };
-  },
+  RootStackParamList,
   'EmployeeProfile'
 >;
 
@@ -227,9 +231,7 @@ const genderData = [
 
 const employeeTypeData = [
   { label: 'Full Time', value: 'Full-time' },
-  { label: 'Part Time', value: 'Part-time' },
-  { label: 'Contract', value: 'Contract' },
-  { label: 'Temporary', value: 'Temporary' }
+  { label: 'Freelance', value: 'Freelance' },
 ];
 
 const salaryTypeData = [
@@ -398,617 +400,1251 @@ const uploadCertificate = async (fileUri: string, fileName: string, org: any): P
 };
 
 const EmployeeProfileScreen = () => {
-  const navigation = useNavigation<EmployeeScreenNavigationProp>();
   const route = useRoute<EmployeeProfileRouteProp>();
-  const { employeeId, refreshEmployeeList } = route.params;
-  const [org] = useContext(AuthContext);
 
-  // Core state
-  const [employee, setEmployee] = useState<EmployeeData | null>(null);
-  const [editableData, setEditableData] = useState<EmployeeData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [isMounted, setIsMounted] = useState(true);
+  // Update how we access the employeeId from route params
+  const employeeId = route.params?.employeeId;
+  console.log('Route params:', route.params); // Add this to debug route params
+  const navigation = useNavigation();
 
-  // Modal states
-  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [org, setOrg]: any = useContext(AuthContext);
+
+  const [isShowShiftTimeModalVisible, setIsShowShiftTimeModalVisible] =
+    useState(false);
+
+  const [employee, setEmployee] = useState<any>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
-  const [isServiceModalVisible, setIsServiceModalVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [salonId, setSalonId] = useState<string | null>('');
+  const [customerId, setCustomerId] = useState<string | null>('');
+  const [certificates, setCertificates] = useState<any[]>([]);
+
+  //Edit Certificate
   const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
+const [certificateName, setCertificateName] = useState('');
+const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
+const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
+const [date, setDate] = useState(new Date());
 
-  // Form states
-  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+  // State declarations
 const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
+const [newSkill, setNewSkill] = useState<string>('');
 const [skills, setSkills] = useState<Skill[]>([]);
-  const [serviceList, setServiceList] = useState<Service[]>([]);
 const [isLoadingSkills, setIsLoadingSkills] = useState(false);
-  const [isLoadingServices, setIsLoadingServices] = useState(false);
+const [showAddSkillModal, setShowAddSkillModal] = useState(false);
+const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
+const [modalValidationErrors, setModalValidationErrors] = useState({
+  service: '',
+  commission: '',
+  target: ''
+});
 
-  // Date and time states
-  const [datePickerMode, setDatePickerMode] = useState<'dob' | 'joining' | null>(null);
+  //Edit states
+  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  // const [editableData, setEditableData] = useState(employee || {});
+  // const [editableData, setEditableData] = useState({
+  //   ...employee,
+  //   employeeSalaryDetails: {
+  //     type: '',
+  //     salaryType: {
+  //       fixedSalary: { fixedSalaryValue: '' },
+  //       commissionSalary: { 
+  //         targetBased: 'No',
+  //         services: [],
+  //         commissionValue: ''
+  //       }
+  //     }
+  //   }
+  // });
+
+const [editableData, setEditableData] = useState({
+  ...employee,
+  employeeSalaryDetails: {
+    type: '',
+    salaryType: {
+      fixedSalary: { fixedSalaryValue: '' },
+      commissionSalary: { 
+        targetBased: 'No',
+        services: [],
+        commissionValue: ''
+      },
+      hourlySalary: { perHourSalary: '' }
+    }
+  }
+});
+  const [selectedDate, setSelectedDate] = useState(
+    employee?.employeeJoiningDate || null,
+  );
+  const dropdownRef = useRef(null);
+  const [isServiceModalVisible, setIsServiceModalVisible] = useState(false);
+  const [serviceList, setServiceList] = useState<Array<{
+    label: string;
+    value: string;
+    serviceAmount: number;
+    serviceName: string;
+  }>>([]);
+  const [isLoadingServices, setIsLoadingServices] = useState(false);
+  const [selectedService, setSelectedService] = useState<{
+    serviceId: string;
+    serviceName: string;
+  } | null>(null);
+  const [selectedServiceDetails, setSelectedServiceDetails] = useState<{
+    serviceId: string;
+    label: string;
+    serviceAmount: number;
+  } | null>(null);
+    const [commissionValue, setCommissionValue] = useState('');
+  const [targetValue, setTargetValue] = useState('');
+  const [addedServices, setAddedServices] = useState([]);
+  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+
+  const [selectedDOB, setSelectedDOB] = useState(employee?.employeeDOB || null);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [joiningCalendarVisible, setJoiningCalendarVisible] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedDOB, setSelectedDOB] = useState<string | null>(null);
-
-  // Working hours state
-  const [workingHours, setWorkingHours] = useState<WorkingHours>({
-    Mon: { start: '', end: '', period: 'AM' },
-    Tue: { start: '', end: '', period: 'AM' },
-    Wed: { start: '', end: '', period: 'AM' },
-    Thu: { start: '', end: '', period: 'AM' },
-    Fri: { start: '', end: '', period: 'AM' },
-    Sat: { start: '', end: '', period: 'AM' },
-    Sun: { start: '', end: '', period: 'AM' },
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
+  const [isTimePickerVisible, setTimePickerVisible] = useState(false);
+  const [activeTimeField, setActiveTimeField] = useState<{
+    day: string;
+    field: string;
+  } | null>(null);
+  const [workingHours, setWorkingHours] = useState({
+    Mon: {start: '', end: '', period: 'AM'},
+    Tue: {start: '', end: '', period: 'AM'},
+    Wed: {start: '', end: '', period: 'AM'},
+    Thu: {start: '', end: '', period: 'AM'},
+    Fri: {start: '', end: '', period: 'AM'},
+    Sat: {start: '', end: '', period: 'AM'},
+    Sun: {start: '', end: '', period: 'AM'},
   });
-
-  // Fetch employee data
-  useEffect(() => {
-    const fetchEmployeeData = async () => {
-        if (!employeeId || !org?.customerId || !org?.salonId) {
-        console.error('Missing required data:', { employeeId, customerId: org?.customerId, salonId: org?.salonId });
-          return;
-        }
-  
-      try {
-        setLoading(true);
-        const response = await getSingleEmployee(org.customerId, org.salonId, employeeId);
-        
-        if (!response?.data) {
-          throw new Error('No data received from API');
-        }
-
-          const employeeData = response.data;
-          setEmployee(employeeData);
-        setEditableData(employeeData);
-        
-        // Initialize related states
-        if (employeeData.employeeSkills) {
-          setSelectedSkills(employeeData.employeeSkills);
-        }
-        if (employeeData.employeeShiftTime) {
-          const formattedHours = formatWorkingHours(employeeData.employeeShiftTime);
-          setWorkingHours(formattedHours);
-        }
-      } catch (error) {
-        handleError(error);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-  
-    fetchEmployeeData();
-    return () => setIsMounted(false);
-  }, [employeeId, org?.customerId, org?.salonId]);
-  
-  // Fetch skills when needed
-  useEffect(() => {
-    const fetchSkills = async () => {
-      if (!org?.customerId || !org?.salonId) return;
-
-      try {
-        setIsLoadingSkills(true);
-        const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-        
-        if (response?.data?.success) {
-          const formattedSkills: Skill[] = response.data.data.map((skill: any) => ({
-      _id: skill._id,
-      skillId: skill.skillId,
-      skillName: skill.skillName
-          }));
-          setSkills(formattedSkills);
-        }
-      } catch (error) {
-        handleError(error);
-      } finally {
-        setIsLoadingSkills(false);
-      }
-    };
-
-    fetchSkills();
-  }, [org?.customerId, org?.salonId]);
-
-  // Fetch services when service modal is opened
-  useEffect(() => {
-    const fetchServices = async () => {
-      if (!isServiceModalVisible || !org?.customerId || !org?.salonId) return;
-
-      try {
-        setIsLoadingServices(true);
-        const response = await getAllServiceList(org.customerId, org.salonId);
-        
-        if (response?.data?.success) {
-          const formattedServices = response.data.data.map((service: any) => ({
-            serviceId: service._id,
-            serviceName: service.serviceName,
-            serviceAmount: service.serviceAmount
-          }));
-          setServiceList(formattedServices);
-        }
-    } catch (error) {
-        handleError(error);
-      } finally {
-        setIsLoadingServices(false);
-      }
-    };
-
-    fetchServices();
-  }, [isServiceModalVisible, org?.customerId, org?.salonId]);
-
-  // Helper function to format working hours
-  const formatWorkingHours = (shiftTime: ShiftTime[]): WorkingHours => {
-    const defaultHours = {
-      Mon: { start: '', end: '', period: 'AM' },
-      Tue: { start: '', end: '', period: 'AM' },
-      Wed: { start: '', end: '', period: 'AM' },
-      Thu: { start: '', end: '', period: 'AM' },
-      Fri: { start: '', end: '', period: 'AM' },
-      Sat: { start: '', end: '', period: 'AM' },
-      Sun: { start: '', end: '', period: 'AM' },
-    };
-
-    if (!Array.isArray(shiftTime)) return defaultHours;
-
-    return shiftTime.reduce((acc, shift) => ({
-      ...acc,
-      [shift.day]: {
-        start: shift.startTime || '',
-        end: shift.endTime || '',
-        period: shift.period || 'AM',
-      },
-    }), defaultHours);
-  };
-
-  // Handle edit press
-  const handleEditPress = () => {
-    if (!employee) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Employee data not found',
-        position: 'top',
-      });
-      return;
+  const [salaryTypeData, setSalaryTypeData] = useState<
+  {label: string; value: string}[]
+>([]);
+const salaryOptions: Record<EmployeeType, {label: string; value: string}[]> =
+{
+  'Full-time': [
+    {label: 'Fixed', value: 'Fixed'},
+    {label: 'Commission', value: 'Commission'},
+    {label: 'Fixed + Commission', value: 'Fixed + Commission'},
+  ],
+  Freelance: [
+    {label: 'Hourly', value: 'Hourly'},
+    {label: 'Commission', value: 'Commission'},
+  ],
+};
+// Add this useEffect to fetch skills
+useEffect(() => {
+  fetchSkills();
+}, []);
+const fetchSkills = async () => {
+  setIsLoadingSkills(true);
+  try {
+    const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
+    if (response?.data?.success) {
+      const formattedSkills = response.data.data.map(skill => ({
+        skillId: skill._id,
+        skillName: skill.skillName
+      }));
+      setSkills(formattedSkills);
     }
-
-    setEditableData(employee);
-    setIsEditModalVisible(true);
-  };
-
-  // Handle input changes
-  const handleInputChange = (key: keyof EmployeeData, value: any) => {
-    setEditableData(prev => {
-      if (!prev) return null;
-      return {
-      ...prev,
-      [key]: value,
-      };
+  } catch (error) {
+    console.error('Error fetching skills:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to load skills',
+      position: 'top',
     });
-  };
+  } finally {
+    setIsLoadingSkills(false);
+  }
+};
 
-  // Handle update
-  const handleUpdate = async () => {
-    if (!editableData || !employee) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Employee data not found',
-        position: 'top',
-      });
-      return;
-    }
-
-    try {
-      // Reset validation errors
-      setValidationErrors({});
-
-      // Validate required fields
-      const errors = validateEmployeeData(editableData);
-      if (Object.keys(errors).length > 0) {
-        setValidationErrors(errors);
-        
-        // Show the first error message
-        const firstError = Object.values(errors)[0];
-        Toast.show({
-          type: 'error',
-          text1: 'Validation Error',
-          text2: firstError,
-          position: 'top',
-        });
-        return;
-      }
-
-      // Check for changes
-      if (!hasChanges) {
-        Toast.show({
-          type: 'info',
-          text1: 'No Changes',
-          text2: 'No changes were made to update',
-          position: 'top',
-        });
-        return;
-      }
-
-      // Show confirmation dialog
-      Alert.alert(
-        'Confirm Update',
-        'Are you sure you want to update this employee\'s information?',
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
+  // useEffect(() => {
+  //   if (employee?.employeeShiftTime) {
+  //     const formattedHours = employee.employeeShiftTime.reduce(
+  //       (acc, shift) => ({
+  //         ...acc,
+  //         [shift.day]: {
+  //           start: shift.startTime || '',
+  //           end: shift.endTime || '',
+  //           period: shift.period || 'AM',
+  //         },
+  //       }),
+  //       {},
+  //     );
+  //     setWorkingHours(prev => ({
+  //       ...prev,
+  //       ...formattedHours,
+  //     }));
+  //   }
+  // }, [employee]);
+  useEffect(() => {
+    if (employee?.employeeShiftTime && Array.isArray(employee.employeeShiftTime)) {
+      const formattedHours = employee.employeeShiftTime.reduce(
+        (acc, shift) => ({
+          ...acc,
+          [shift.day]: {
+            start: shift.startTime || '',
+            end: shift.endTime || '',
+            period: shift.period || 'AM',
           },
-          {
-            text: 'Update',
-            onPress: async () => {
-              try {
-                setIsUpdating(true);
-      const response = await UpdateEmployee({
-        ...editableData,
-        employeeId
-      });
-
-                if (response?.data?.success || response?.status === 200) {
-        if (refreshEmployeeList) {
-          await refreshEmployeeList();
+        }),
+        {
+          Mon: {start: '', end: '', period: 'AM'},
+          Tue: {start: '', end: '', period: 'AM'},
+          Wed: {start: '', end: '', period: 'AM'},
+          Thu: {start: '', end: '', period: 'AM'},
+          Fri: {start: '', end: '', period: 'AM'},
+          Sat: {start: '', end: '', period: 'AM'},
+          Sun: {start: '', end: '', period: 'AM'},
         }
-                  setIsEditModalVisible(false);
-        Toast.show({
-          type: 'success',
-                    text1: 'Success',
-                    text2: 'Employee updated successfully',
-          position: 'top',
-        });
-        navigation.navigate('Employee', { refresh: true });
-      } else {
-                  throw new Error(response?.data?.message || 'Failed to update employee');
-      }
-    } catch (error) {
-      handleError(error);
-              } finally {
-                setIsUpdating(false);
+      );
+      setWorkingHours(prev => ({
+        ...prev,
+        ...formattedHours,
+      }));
+    } else {
+      // Set default working hours if no shift time data exists
+      setWorkingHours({
+        Mon: {start: '', end: '', period: 'AM'},
+        Tue: {start: '', end: '', period: 'AM'},
+        Wed: {start: '', end: '', period: 'AM'},
+        Thu: {start: '', end: '', period: 'AM'},
+        Fri: {start: '', end: '', period: 'AM'},
+        Sat: {start: '', end: '', period: 'AM'},
+        Sun: {start: '', end: '', period: 'AM'},
+      });
+    }
+  }, [employee]);
+
+  const [isMounted, setIsMounted] = useState(true);
+  const [idSalon, setIdSalon] = useState<any>();
+  let customerIdw: any;
+  let salonIds: any;
+
+  useEffect(() => {
+    const fetchEmployeeProfile = async () => {
+      try {
+        if (!employeeId || !org?.customerId || !org?.salonId) return;
+  
+        setLoading(true);  // Start loading immediately
+  
+        const response = await getSingleEmployee(
+          org.customerId,
+          org.salonId,
+          employeeId,
+        );
+  
+        console.log('API Response:', response);  // Log the entire response
+  
+        // Set employee data first
+        if (response?.data) {
+          setEmployee(response.data);
+          // setEditableData(response);
+          setEditableData({
+            ...response.data, // Spread the fetched employee data
+            employeeSalaryDetails: response.data.employeeSalaryDetails || { // Ensure salary details exist
+              type: '',
+              salaryType: {
+                fixedSalary: { fixedSalaryValue: '' },
+                commissionSalary: { targetBased: 'No', services: [], commissionValue: '' },
+                hourlySalary: { perHourSalary: '' }
               }
             },
-          },
-        ],
-        { cancelable: true }
-      );
-    } catch (error) {
-      handleError(error);
-    }
-  };
-
-  // Validate employee data
-  const validateEmployeeData = (data: EmployeeData): ValidationErrors => {
-    const errors: ValidationErrors = {};
-
-    // Name validation
-    if (!data.employeeName?.trim()) {
-      errors.employeeName = 'Name is required';
-    } else if (data.employeeName.trim().length < 2) {
-      errors.employeeName = 'Name must be at least 2 characters long';
-    } else if (data.employeeName.trim().length > 50) {
-      errors.employeeName = 'Name cannot exceed 50 characters';
-    }
-
-    // Email validation
-    if (!data.employeeEmail?.trim()) {
-      errors.employeeEmail = 'Email is required';
-    } else if (!validateEmail(data.employeeEmail.trim())) {
-      errors.employeeEmail = 'Please enter a valid email address';
-    }
-
-    // Phone validation
-    if (!data.employeeMobileNumber?.trim()) {
-      errors.employeeMobileNumber = 'Mobile number is required';
-    } else if (!validatePhone(data.employeeMobileNumber.trim())) {
-      errors.employeeMobileNumber = 'Please enter a valid 10-digit mobile number';
-    }
-
-    // Address validation
-    if (data.employeeAddress?.trim() && data.employeeAddress.trim().length > 200) {
-      errors.employeeAddress = 'Address cannot exceed 200 characters';
-    }
-
-    // Job role validation
-    if (!data.employeeJobRole?.trim()) {
-      errors.employeeJobRole = 'Job role is required';
-    } else if (data.employeeJobRole.trim().length < 2) {
-      errors.employeeJobRole = 'Job role must be at least 2 characters long';
-    }
-
-    // Employee type validation
-    if (!data.employeeType?.trim()) {
-      errors.employeeType = 'Employee type is required';
-    }
-
-    // Date validations
-    if (data.employeeDOB) {
-      const dob = new Date(data.employeeDOB);
-      const today = new Date();
-      const age = today.getFullYear() - dob.getFullYear();
-      
-      if (isNaN(dob.getTime())) {
-        errors.employeeDOB = 'Invalid date of birth';
-      } else if (age < 18) {
-        errors.employeeDOB = 'Employee must be at least 18 years old';
-      } else if (age > 70) {
-        errors.employeeDOB = 'Employee age cannot exceed 70 years';
-      }
-    }
-
-    if (data.employeeJoiningDate) {
-      const joiningDate = new Date(data.employeeJoiningDate);
-      const today = new Date();
-      
-      if (isNaN(joiningDate.getTime())) {
-        errors.employeeJoiningDate = 'Invalid joining date';
-      } else if (joiningDate > today) {
-        errors.employeeJoiningDate = 'Joining date cannot be in the future';
-      }
-    }
-
-    // Salary validation
-    if (!data.employeeSalaryDetails?.type?.trim()) {
-      errors.salaryType = 'Salary type is required';
-    } else {
-      switch (data.employeeSalaryDetails.type) {
-        case 'Fixed':
-          const fixedSalary = data.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue?.trim();
-          if (!fixedSalary) {
-            errors.fixedSalary = 'Fixed salary amount is required';
-          } else if (!validateSalary(fixedSalary)) {
-            errors.fixedSalary = 'Please enter a valid salary amount';
-          }
-          break;
-
-        case 'Commission':
-          const commissionValue = data.employeeSalaryDetails.salaryType.commissionSalary.commissionValue?.trim();
-    if (!commissionValue) {
-            errors.commissionSalary = 'Commission percentage is required';
-          } else if (!validateSalary(commissionValue) || parseFloat(commissionValue) > 100) {
-            errors.commissionSalary = 'Please enter a valid commission percentage (0-100)';
-          }
-          break;
-
-        case 'Hourly':
-          const hourlySalary = data.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary?.trim();
-          if (!hourlySalary) {
-            errors.hourlySalary = 'Per hour salary is required';
-          } else if (!validateSalary(hourlySalary)) {
-            errors.hourlySalary = 'Please enter a valid hourly rate';
-          }
-          break;
-      }
-    }
-
-    return errors;
-  };
-
-  // Improved hasChanges function
-  const hasChanges = useMemo(() => {
-    if (!employee || !editableData) return false;
-
-    // Helper function to compare values
-    const isEqual = (a: any, b: any): boolean => {
-      if (typeof a !== typeof b) return false;
-      if (typeof a !== 'object' || a === null || b === null) return a === b;
-      try {
-        return JSON.stringify(a) === JSON.stringify(b);
+            employeeSkills: response.data.employeeSkills || [] // Ensure skills array exists
+          });
+        }
+  
+        // Handle skills
+        if (response?.employeeSkills) {
+          setSelectedSkills(response.employeeSkills);
+          // setSkills(response.employeeSkills);
+        } else {
+          setSelectedSkills([]);
+          // setSkills([]);
+        }
+  
+        // Handle certificates
+        if (response?.employeeCertificates?.length > 0) {
+          setCertificates(response.employeeCertificates);
+          // Process each certificate
+          response.employeeCertificates.forEach((certificate, index) => {
+            if (certificate?.certificateURL) {
+              if (certificate.certificateURL.includes('pdf')) {
+                setCertificatePreview('pdf');
+              } else {
+                setCertificatePreview(certificate.certificateURL);
+              }
+            }
+          });
+        } else {
+          console.warn('No certificates found for the employee.');
+          setCertificates([]);
+          setCertificatePreview(null);
+        }
       } catch (error) {
-        console.error('Error comparing values:', error);
-        return false;
+        console.error('Error fetching employee profile:', error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);  // End loading once data is fetched
+        }
+      }
+    };
+  
+    fetchEmployeeProfile();
+  
+    return () => {
+      setIsMounted(false);
+    };
+  }, [employeeId, org?.customerId, org?.salonId]);
+  
+
+  useEffect(() => {
+    const fetchIdsAndEmployee = async () => {
+      try {
+        setLoading(true);
+
+        // Retrieve customerId and salonId from AsyncStorage
+        const storedCustomerId = await AsyncStorage.getItem('customerId');
+        // const storedSalonId = await AsyncStorage.getItem('salonId');
+        const storedSalonId = org?.salonId;
+        console.log('Debug values:', {
+          storedCustomerId,
+          storedSalonId,
+          employeeId,
+          routeParams: route.params,
+        });
+
+        if (!storedCustomerId || !storedSalonId || !employeeId) {
+          console.error('Missing required data:', {
+            customerId: storedCustomerId,
+            salonId: storedSalonId,
+            employeeId: employeeId,
+          });
+          return;
+        }
+
+        setCustomerId(storedCustomerId);
+        setSalonId(storedSalonId);
+
+        // Fetch employee details
+        const response = await getSingleEmployee(
+          storedCustomerId,
+          storedSalonId,
+          employeeId,
+        );
+        console.log(
+          'Employee Response Structure:',
+          JSON.stringify(response?.data, null, 2),
+        );
+        if (response?.data) {
+          setEmployee(response?.data); // Set the employee data only if available
+        } else {
+          console.error('Employee data is not available');
+        }
+      } catch (error) {
+        console.error('Error fetching employee details: ', error);
+      } finally {
+        setLoading(false);
       }
     };
 
-    // Compare basic fields
-    const basicFields: (keyof EmployeeData)[] = [
-      'employeeName',
-      'employeeEmail',
-      'employeeMobileNumber',
-      'employeeAddress',
-      'employeeGender',
-      'employeeDOB',
-      'employeeJoiningDate',
-      'employeeJobRole',
-      'employeeType',
-    ];
+    fetchIdsAndEmployee();
+  }, [employeeId]);
 
-    // Check if any basic field has changed
-    const hasBasicChanges = basicFields.some(field => {
-      const employeeValue = employee[field];
-      const editableValue = editableData[field];
-      return !isEqual(employeeValue, editableValue);
-    });
+  // useEffect(() => {
+  //   const fetchSkills = async () => {
+  //     try {
+  //       const data = await getAllEmployeeSkillsList(customerId, salonId);
+  //       if (data) {
+  //         setSkills(data);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching skills:', error);
+  //       setSkills([]);
+  //     }
+  //   };
+  
+  //   const loadEmployeeSkills = () => {
+  //     if (editableData?.employeeSkills) {
+  //       setSelectedSkills(editableData.employeeSkills);
+  //     }
+  //   };
+  
+  //   if (customerId && salonId) {
+  //     fetchSkills();
+  //   }
+  
+  //   loadEmployeeSkills();
+  // }, [customerId, salonId, editableData]);
 
-    // Check if skills have changed
-    const hasSkillsChanged = !isEqual(
-      employee.employeeSkills || [],
-      editableData.employeeSkills || []
-    );
+  // const fetchSkills = async () => {
+  //   try {
+  //     const data = await getAllEmployeeSkillsList(customerId, salonId);
+  //     setSkills(Array.isArray(data) ? data : []); // Ensure it's an array
+  //   } catch (error) {
+  //     console.error('Error fetching skills:', error);
+  //     setSkills([]); // Fallback to empty array on error
+  //   }
+  // };
+  
 
-    // Check if certificates have changed
-    const hasCertificatesChanged = !isEqual(
-      employee.employeeCertificates || [],
-      editableData.employeeCertificates || []
-    );
+  // Handle skill selection from the dropdown
 
-    // Check if salary details have changed
-    const hasSalaryChanged = !isEqual(
-      employee.employeeSalaryDetails || {},
-      editableData.employeeSalaryDetails || {}
-    );
-
-    return hasBasicChanges || hasSkillsChanged || hasCertificatesChanged || hasSalaryChanged;
-  }, [employee, editableData]);
-
-  // Update button component
-  const UpdateButton = () => (
-    <TouchableOpacity
-      style={[
-        styles.updateButton,
-        {
-          opacity: hasChanges ? 1 : 0.5,
-          backgroundColor: hasChanges ? '#007AFF' : '#CCCCCC',
-        },
-      ]}
-      onPress={handleUpdate}
-      disabled={isUpdating || !hasChanges}
-    >
-      <LinearGradient
-        colors={hasChanges ? ['#007AFF', '#0056b3'] : ['#CCCCCC', '#999999']}
-        style={styles.gradientButton}
-      >
-        <Text style={styles.buttonText}>
-          {isUpdating ? 'Updating...' : hasChanges ? 'Update' : 'No Changes'}
-        </Text>
-      </LinearGradient>
-    </TouchableOpacity>
+  // Handle skill select, add, and remove as before
+const handleSkillSelect = (item: Skill) => {
+  const isSelected = selectedSkills.some(
+    (skill) => skill.skillId === item.skillId
   );
+  const updatedSkills = isSelected
+    ? selectedSkills.filter((skill) => skill.skillId !== item.skillId)
+    : [...selectedSkills, item];
 
-  // Add these handler functions
-  const handleCertificatePress = (certificate: Certificate) => {
-    // Handle certificate press
-    console.log('Certificate pressed:', certificate);
-  };
+  setSelectedSkills(updatedSkills);
+  setEditableData((prevData) => ({
+    ...prevData,
+    employeeSkills: updatedSkills,
+  }));
+};
 
-  const handleEmployeeTypeChange = (type: EmployeeTypeOption) => {
-    setEditableData(prev => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        employeeType: type,
-      };
-    });
-  };
+// Handle removing a skill
+const removeSkill = (skillToRemove: Skill) => {
+  const updatedSkills = selectedSkills.filter(
+    (skill) => skill.skillId !== skillToRemove.skillId
+  );
+  setSelectedSkills(updatedSkills);
+  setEditableData((prevData) => ({
+    ...prevData,
+    employeeSkills: updatedSkills,
+  }));
+};
 
-  const handleSalaryTypeChange = (type: SalaryTypeOption) => {
-    setEditableData(prev => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        employeeSalaryDetails: {
-          ...prev.employeeSalaryDetails,
-          type,
-        },
-      };
-    });
-  };
+const handleAddManualSkill = () => {
+  if (newSkill.trim()) {
+    const newSkillItem = {
+      skillId: `manual_${Date.now()}`,
+      skillName: newSkill.trim(),
+    };
 
-  // Add this function inside the EmployeeProfileScreen component, before the return statement
-  const handleImagePicker = async () => {
+    const updatedSkills = [...selectedSkills, newSkillItem];
+    setSelectedSkills(updatedSkills);
+    setSkills((prevSkills) => [...prevSkills, newSkillItem]);
+    setEditableData((prevData) => ({
+      ...prevData,
+      employeeSkills: updatedSkills,
+    }));
+
+    setNewSkill('');
+    setShowAddSkillModal(false);
+  }
+};
+
+
+  useEffect(() => {
+    if (employee?.employeeCertificates) {
+      setCertificates(employee.employeeCertificates);
+    }
+  }, [employee]);
+
+  //Get salon Id to fetch salon id easily
+  const getSalonId = async () => {
     try {
-      const result = await ImagePicker.launchImageLibrary({
-        mediaType: 'photo',
-        quality: 1,
-        includeBase64: false,
-        selectionLimit: 1,
-        presentationStyle: 'pageSheet',
-        includeExtra: true,
-      });
-
-      if (result.didCancel) {
-        return;
+      // Try to get salonId from AsyncStorage first
+      const storedSalonId = await AsyncStorage.getItem('salonId');
+      if (storedSalonId) {
+        return storedSalonId;
       }
 
-      if (result.errorCode) {
-        throw new Error(result.errorMessage || 'Failed to pick document');
+      // If not in AsyncStorage, try to get from org context
+      if (org?.salonId) {
+        return org.salonId;
       }
 
-      const asset = result.assets?.[0];
-      if (!asset?.uri) {
-        throw new Error('No document selected or invalid file');
+      // If still not found, try to get from component state
+      if (idSalon) {
+        return idSalon;
       }
 
-      // Get file extension and validate it's a PDF
-      const fileName = asset.fileName || 'certificate.pdf';
-      if (!fileName.toLowerCase().endsWith('.pdf')) {
-        throw new Error('Only PDF files are allowed');
-      }
-
-      // Show loading toast
-      Toast.show({
-        type: 'info',
-        text1: 'Uploading',
-        text2: 'Please wait while we upload your certificate...',
-        position: 'top',
-      });
-
-      // Upload the certificate
-      const certificateUrl = await uploadCertificate(asset.uri, fileName, org);
-
-      // Add the certificate to the employee data
-      setEditableData(prev => {
-        if (!prev) return null;
-        const newCertificate: Certificate = {
-          _id: Date.now().toString(), // Temporary ID until server response
-          certificateName: fileName.replace('.pdf', ''),
-          certificateURL: certificateUrl,
-        };
-        return {
-          ...prev,
-          employeeCertificates: [...(prev.employeeCertificates || []), newCertificate],
-        };
-      });
-
-      Toast.show({
-        type: 'success',
-        text1: 'Success',
-        text2: 'Certificate uploaded successfully',
-        position: 'top',
-      });
+      throw new Error('Salon ID not found in any storage location');
     } catch (error) {
-      console.error('Image picker error:', error);
+      console.error('Error fetching salon ID:', error);
+      throw error;
+    }
+  };
+
+  const handleEditPress = () => {
+    // Pre-fill employee data including salary details
+    setEditableData({
+      ...employee,
+      employeeSalaryDetails: {
+        type: employee?.employeeSalaryDetails?.type || '',
+        salaryType: {
+          fixedSalary: {
+            fixedSalaryValue: employee?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
+          },
+          commissionSalary: {
+            targetBased: employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
+            services: employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
+            commissionValue: employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '',
+          },
+          hourlySalary: {
+            perHourSalary: employee?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary || '',
+          }
+        }
+      }
+    });
+ 
+    // Set salary type options based on employee type
+    if (employee?.employeeType) {
+      setSalaryTypeData(salaryOptions[employee.employeeType]);
+    }
+ 
+    setIsEditModalVisible(true);
+  };
+  
+  // const handleEditPress = () => {
+  //   try {
+  //     if (!employee) {
+  //       console.error('Employee data is undefined or null');
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error',
+  //         text2: 'Employee data not found!',
+  //         position: 'top',
+  //       });
+  //       return;
+  //     }
+  
+  //     const defaultSalaryDetails = {
+  //       type: '',
+  //       salaryType: {
+  //         fixedSalary: { fixedSalaryValue: '' },
+  //         commissionSalary: {
+  //           targetBased: 'No',
+  //           services: [],
+  //           commissionValue: ''
+  //         },
+  //         hourlySalary: { perHourSalary: '' }
+  //       }
+  //     };
+  
+  //     const defaultWorkingHours = {
+  //       Mon: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Tue: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Wed: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Thu: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Fri: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Sat: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Sun: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' }
+  //     };
+  
+  //     const updatedData = {
+  //       employeeName: employee?.employeeName || '',
+  //       employeeEmail: employee?.employeeEmail || '',
+  //       employeeMobileNumber: employee?.employeeMobileNumber || '',
+  //       employeeAddress: employee?.employeeAddress || '',
+  //       employeeGender: employee?.employeeGender || '',
+  //       employeeJobRole: employee?.employeeJobRole || '',
+  //       employeeDOB: employee?.employeeDOB || '',
+  //       employeeJoiningDate: employee?.employeeJoiningDate || '',
+  //       employeeType: employee?.employeeType || '',
+  //       employeeSkills: Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : [],
+  //       employeeCertificates: employee?.employeeCertificates || [],
+  //       employeeSalaryDetails:
+  //         employee?.employeeSalaryDetails && typeof employee.employeeSalaryDetails === 'object'
+  //           ? employee.employeeSalaryDetails
+  //           : defaultSalaryDetails,
+  //       employeeShiftTime: employee?.employeeShiftTime || []
+  //     };
+  
+  //     console.log('Updated Data:', updatedData);
+  //     setEditableData(updatedData);
+  
+  //     // Set selected skills safely
+  //     setSelectedSkills(Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : []);
+  
+  //     // Set salary type dropdown options
+  //     if (employee?.employeeType) {
+  //       setSalaryTypeData(salaryOptions[employee.employeeType] || []);
+  //     }
+  
+  //     // Format working hours safely
+  //     const formattedHours = Array.isArray(employee?.employeeShiftTime)
+  //       ? employee.employeeShiftTime.reduce(
+  //           (acc, shift) => ({
+  //             ...acc,
+  //             [shift.day]: {
+  //               start: shift.start || '',
+  //               end: shift.end || '',
+  //               startPeriod: shift.startPeriod || 'AM',
+  //               endPeriod: shift.endPeriod || 'PM'
+  //             },
+  //           }),
+  //           defaultWorkingHours
+  //         )
+  //       : defaultWorkingHours;
+  
+  //     setWorkingHours(formattedHours);
+  
+  //     // Set dates safely
+  //     if (employee?.employeeJoiningDate) {
+  //       setSelectedDate(employee.employeeJoiningDate);
+  //     }
+  //     if (employee?.employeeDOB) {
+  //       setSelectedDOB(employee.employeeDOB);
+  //     }
+  
+  //     setIsEditModalVisible(true);
+  //   } catch (error) {
+  //     console.error('Error in handleEditPress:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to open edit form',
+  //       position: 'top',
+  //     });
+  //   }
+  // };
+  
+
+  // const handleSalaryTypeChange = (selectedSalaryType: any) => {
+  //   setEditableData((prevData: {employeeSalaryDetails: any}) => ({
+  //     ...prevData,
+  //     employeeSalaryDetails: {
+  //       ...prevData.employeeSalaryDetails,
+  //       type: selectedSalaryType,
+  //     },
+  //   }));
+  // };
+
+  const handleSalaryTypeChange = (selectedSalaryType: string) => {
+    setEditableData(prevData => ({
+      ...prevData,
+      employeeSalaryDetails: {
+        ...prevData.employeeSalaryDetails,
+        type: selectedSalaryType,
+        salaryType: {
+          ...prevData.employeeSalaryDetails.salaryType,
+          fixedSalary: selectedSalaryType.includes('Fixed') 
+            ? prevData.employeeSalaryDetails.salaryType.fixedSalary 
+            : { fixedSalaryValue: '' },
+          commissionSalary: selectedSalaryType.includes('Commission')
+            ? prevData.employeeSalaryDetails.salaryType.commissionSalary
+            : { targetBased: 'No', services: [], commissionValue: '' },
+          hourlySalary: selectedSalaryType === 'Hourly'
+            ? prevData.employeeSalaryDetails.salaryType.hourlySalary
+            : { perHourSalary: '' }
+        }
+      }
+    }));
+  };
+
+  const toggleCalendar = () => {
+    setCalendarVisible(!calendarVisible);
+  };
+
+  const handleInputChange = (key: string, value: any) => {
+    setEditableData(prev => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+
+  // const handleDateChange = (date: Date, type: 'dob' | 'joining') => {
+  //   const formattedDate = moment(date).format('DD/MM/YYYY');
+
+  //   if (type === 'joining') {
+  //     setSelectedDate(formattedDate);
+  //     setEditableData(prev => ({
+  //       ...prev,
+  //       employeeJoiningDate: formattedDate,
+  //     }));
+  //     setJoiningCalendarVisible(false);
+  //   } else if (type === 'dob') {
+  //     setSelectedDOB(formattedDate);
+  //     setEditableData(prev => ({
+  //       ...prev,
+  //       employeeDOB: formattedDate,
+  //     }));
+  //     setCalendarVisible(false);
+  //   }
+  // };
+
+  const handleDateChange = (date: string | Date, type: 'dob' | 'joining') => {
+    // If date is already a string, use it directly, otherwise format it
+    const formattedDate = typeof date === 'string' ? date : moment(date).format('DD/MM/YYYY');
+  
+    if (type === 'joining') {
+      setSelectedDate(formattedDate);
+      setEditableData(prev => ({
+        ...prev,
+        employeeJoiningDate: formattedDate,
+      }));
+      setJoiningCalendarVisible(false);
+    } else if (type === 'dob') {
+      setSelectedDOB(formattedDate);
+      setEditableData(prev => ({
+        ...prev,
+        employeeDOB: formattedDate,
+      }));
+      setCalendarVisible(false);
+    }
+  };
+
+  const handleTimeChange = (date: Date) => {
+    if (!activeTimeField) return;
+
+    const {day, field} = activeTimeField;
+    const formattedTime = moment(date).format('hh:mm A');
+
+    setWorkingHours(prev => ({
+      ...prev,
+      [day]: {
+        ...prev[day],
+        [field]: formattedTime,
+      },
+    }));
+
+    setTimePickerVisible(false);
+  };
+
+  const handleSaveShiftTimes = () => {
+    const formattedShiftTimes = Object.entries(workingHours).map(
+      ([day, hours]) => ({
+        day,
+        startTime: hours.start,
+        endTime: hours.end,
+        period: hours.period,
+      }),
+    );
+
+    setEditableData(prev => ({
+      ...prev,
+      employeeShiftTime: formattedShiftTimes,
+    }));
+
+    setShiftTimeModalVisible(false);
+  };
+
+  const handleUpdate = async () => {
+    try {
+      setIsUpdating(true);
+
+      const storedCustomerId = await AsyncStorage.getItem('customerId');
+      const storedSalonId = await getSalonId();
+
+      if (!storedCustomerId || !storedSalonId) {
+        throw new Error('Missing required customer ID or salon ID');
+      }
+
+      const updateData = {
+        customerId: storedCustomerId,
+        salonId: storedSalonId,
+        employeeId: employee?.employeeId,
+        employeeName: editableData.employeeName,
+        employeeEmail: editableData.employeeEmail,
+        employeeMobileNumber: editableData.employeeMobileNumber,
+        employeeAddress: editableData.employeeAddress,
+        employeeJobRole: editableData.employeeJobRole,
+        employeeDOB: editableData.employeeDOB,
+        employeeJoiningDate: editableData.employeeJoiningDate,
+        employeeGender: editableData.employeeGender,
+        employeeType: editableData.employeeType || employee?.employeeType,
+        employeeSkills:
+          editableData.employeeSkills || employee?.employeeSkills || [],
+        // employeeSalaryDetails: employee?.employeeSalaryDetails,
+        employeeSalaryDetails: {
+          type: editableData.employeeSalaryDetails.type,
+          salaryType: {
+            fixedSalary: editableData.employeeSalaryDetails.salaryType.fixedSalary,
+            commissionSalary: editableData.employeeSalaryDetails.salaryType.commissionSalary,
+            hourlySalary: editableData.employeeSalaryDetails.salaryType.hourlySalary
+          }
+        },
+        employeeStatus: 'active',
+        employeeShiftTime: employee?.employeeShiftTime || [],
+        employeeCertificates: employee?.employeeCertificates || [],
+      };
+
+      const response = await UpdateEmployee(updateData);
+
+      if (response?.status === 200) {
+        // Refresh employee details
+        const refreshedData = await getSingleEmployee(
+          storedCustomerId,
+          storedSalonId,
+          employee?.employeeId,
+        );
+
+        if (refreshedData?.data) {
+          setEmployee(refreshedData.data);
+        }
+
+        Toast.show({
+          type: 'success',
+          text1: 'Employee Updated Successfully',
+          position: 'top',
+        });
+        setIsEditModalVisible(false);
+
+        // Refresh employee list if needed
+        if (route.params?.refreshEmployeeList) {
+          await route.params.refreshEmployeeList();
+        }
+      } else {
+        throw new Error(response?.message || 'Failed to update employee');
+      }
+    } catch (error) {
+      console.error('Error updating employee:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to update employee',
+        text2: error.message || 'Please try again',
+        position: 'top',
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const getSalonIdFromLocalStorage = async () => {
+    try {
+      customerIdw = await AsyncStorage.getItem('customerId');
+      salonIds = await AsyncStorage.getItem('salonId');
+      console.log('customerIdw: ', customerIdw);
+      console.log('salonIds: ', salonIds);
+      setSalonId(idSalon);
+      setCustomerId(customerIdw);
+    } catch (error) {
+      console.log('error: ', error);
+    }
+  };
+  useEffect(() => {
+    getSalonIdFromLocalStorage();
+  }, []);
+
+  const genderData = [
+    {label: 'Male', value: 'Male'},
+    {label: 'Female', value: 'Female'},
+    {label: 'Other', value: 'Other'},
+  ];
+
+  const employeeTypeData = [
+    {label: 'Full-time', value: 'Full-time'},
+    {label: 'Freelance', value: 'Freelance'},
+  ];
+
+
+  // Define possible employee types
+  type EmployeeType = 'Full-time' | 'Freelance';
+
+  // Function to handle Employee Type change
+  const handleEmployeeTypeChange = (value: EmployeeType) => {
+    handleInputChange('employeeType', value); // Update employee type
+    setSalaryTypeData(salaryOptions[value]); // Update salary type options based on employee type
+    handleInputChange('employeeSalaryType', ''); // Reset salary type when employee type changes
+
+    console.log('Updated salary type data: ', salaryOptions[value]);
+  };
+
+  const handleDeleteEmployee = async () => {
+    try {
+      setLoading(true);
+      const deleteData = {
+        customerId: customerId,
+        salonId: org?.salonId,
+        employeeId: employeeId,
+        user: {},
+        employeeStatus: 'delete',
+      };
+
+      const response = await deleteEmployee(deleteData);
+
+      if (response) {
+        Toast.show({
+          type: 'success',
+          text1: 'Employee deleted successfully',
+          position: 'top',
+        });
+
+        // Close the modal and navigate back
+        setIsDeleteModalVisible(false);
+        navigation.navigate('Employee', {refresh: true});
+      }
+    } catch (error) {
+      console.error('Error deleting employee:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to delete employee',
+        position: 'top',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddService = () => {
+    if (!selectedServiceDetails) {
+      Alert.alert('Error', 'Please select a service');
+      return;
+    }
+    if (!commissionValue) {
+      Alert.alert('Error', 'Please enter commission value');
+      return;
+    }
+
+    if (
+      editableData.employeeSalaryDetails.salaryType.commissionSalary
+        .targetBased === 'Yes' &&
+      !targetValue
+    ) {
+      Alert.alert('Error', 'Please enter target value');
+      return;
+    }
+    console.log('Selected Service Details:', selectedServiceDetails);
+
+    const newService = {
+      serviceId: selectedServiceDetails.serviceId,
+      serviceName: selectedServiceDetails.label,
+      commissionValue: commissionValue,
+      targetValue:
+        editableData.employeeSalaryDetails.salaryType.commissionSalary
+          .targetBased === 'Yes'
+          ? targetValue
+          : null,
+      // targetValue: targetValue || '0',
+    };
+    console.log('New Service being added:', newService);
+
+    setEditableData(prevData => ({
+      ...prevData,
+      employeeSalaryDetails: {
+        ...prevData.employeeSalaryDetails,
+        salaryType: {
+          ...prevData.employeeSalaryDetails.salaryType,
+          commissionSalary: {
+            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+            services: [
+              ...prevData.employeeSalaryDetails.salaryType.commissionSalary
+                .services,
+              newService,
+            ],
+          },
+        },
+      },
+    }));
+
+    // Clear the form
+    setSelectedService(null);
+    setSelectedServiceDetails(null);
+    setCommissionValue('');
+    setTargetValue('');
+    setIsServiceModalVisible(false);
+
+    // Show success message
+    Toast.show({
+      type: 'success',
+      text1: 'Service added successfully',
+      position: 'top',
+    });
+
+    setEditableData(
+      (prevData: {
+        employeeSalaryDetails: {salaryType: {commissionSalary: any}};
+      }) => ({
+        ...prevData,
+        employeeSalaryDetails: {
+          ...prevData.employeeSalaryDetails,
+          salaryType: {
+            ...prevData.employeeSalaryDetails.salaryType,
+            commissionSalary: {
+              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+              targetBased: '',
+            },
+          },
+        },
+      }),
+    );
+  };
+
+  const fetchServices = async () => {
+    try {
+      setIsLoadingServices(true);
+      const response = await getAllServiceList(customerId, salonId);
+      console.log('Services Response:', response);
+  
+      if (response && response.data) {
+        const formattedServices = response.data.map((service: any) => ({
+          label: service.serviceName,
+          value: service._id,
+          serviceAmount: service.serviceAmount,
+          serviceName: service.serviceName // Added this to match Employee.tsx
+        }));
+        console.log('Formatted Services:', formattedServices);
+        setServiceList(formattedServices);
+      } else {
+        console.log('No services found or invalid response format');
+        setServiceList([]);
+      }
+    } catch (error) {
+      console.error('Error fetching services:', error);
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error instanceof Error ? error.message : 'Failed to upload certificate',
-        position: 'top',
+        text2: 'Failed to load services',
+        position: 'top'
       });
+      setServiceList([]);
+    } finally {
+      setIsLoadingServices(false);
     }
   };
 
-  // Add this function inside the EmployeeProfileScreen component, before the return statement
-  const handleDeleteEmployee = async () => {
+  useEffect(() => {
+    if (isServiceModalVisible && customerId && salonId) {
+      fetchServices();
+    }
+  }, [isServiceModalVisible, customerId, salonId]);
+
+  const getAllServicesList = async (customerIds: string, salonIds: string) => {
     try {
-      if (!employeeId || !org?.customerId || !org?.salonId) {
-        throw new Error('Missing required data for deletion');
-      }
-
-      setIsDeleteModalVisible(false);
-      Toast.show({
-        type: 'info',
-        text1: 'Deleting',
-        text2: 'Please wait while we delete the employee...',
-        position: 'top',
-      });
-
-      const response = await deleteEmployee({
-        customerId: org.customerId,
-        salonId: org.salonId,
-        employeeId: employeeId
-      });
-
-      if (response?.data?.success || response?.status === 200) {
-        if (refreshEmployeeList) {
-          await refreshEmployeeList();
-        }
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Employee deleted successfully',
-          position: 'top',
-        });
-        navigation.navigate('Employee', { refresh: true });
+      setIsLoadingServices(true);
+      const response = await getAllServiceList(customerIds, salonIds);
+      console.log('Services API Response:', response);
+  
+      if (response?.data?.length > 0) {
+        const formattedList = response.data.map((item: any) => ({
+          label: item.serviceName,
+          value: item._id,
+          serviceAmount: item.serviceAmount,
+          serviceName: item.serviceName
+        }));
+        console.log('Formatted Services:', formattedList);
+        setServiceList(formattedList);
       } else {
-        throw new Error(response?.data?.message || 'Failed to delete employee');
+        setServiceList([]);
       }
     } catch (error) {
-      handleError(error);
+      console.error('Error fetching service list:', error);
+      setServiceList([]);
+    } finally {
+      setIsLoadingServices(false);
     }
   };
+  useEffect(() => {
+    if (isServiceModalVisible && customerId && salonId) {
+      getAllServicesList(customerId, salonId);
+    }
+  }, [isServiceModalVisible, customerId, salonId]);
+  
+  // Add the capitalizeFirstLetter helper function if not already present
+  const capitalizeFirstLetter = (string: string) => {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
+
+  // Refresh employee list
+  const refreshEmployeeList = async () => {
+    try {
+      const response = await getAllEmployeeList(customerId, idSalon);
+      if (response?.data?.length > 0) {
+        navigation.navigate('Employee', {refresh: true});
+      }
+    } catch (error) {
+      console.error('Error refreshing employee list:', error);
+    }
+  };
+
+  // Handle document (PDF) upload
+  const handleCertificateUpload = async () => {
+    try {
+      const result = await DocumentPicker.pick({
+        presentationStyle: 'fullScreen',
+        allowMultiSelection: false,  // Changed to false to match profile update needs
+        type: DocumentPicker.types.allFiles  // Changed to use correct type
+      });
+  
+      if (result[0]) {
+        const file = result[0];
+        
+        if (file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf')) {
+          const filePath = file.uri;
+          const base64Data = await RNFS.readFile(filePath, 'base64');
+          const pdfUrl = `data:application/pdf;base64,${base64Data}`;
+          
+          setEditableData(prev => ({
+            ...prev,
+            employeeCertificates: [
+              ...(prev.employeeCertificates || []),
+              {
+                certificateName: file.name,
+                certificateURL: pdfUrl,
+                fileType: 'pdf'
+              },
+            ],
+          }));
+  
+          Toast.show({
+            type: 'success',
+            text1: 'Certificate uploaded successfully',
+            position: 'top',
+          });
+        } else {
+          Toast.show({
+            type: 'error',
+            text1: 'Please select a PDF file',
+            position: 'top',
+          });
+        }
+      }
+    } catch (error) {
+      if (!DocumentPicker.isCancel(error)) {
+        console.error('Error uploading certificate:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error uploading certificate',
+          text2: 'Please try again',
+          position: 'top',
+        });
+      }
+    }
+  };
+  // Handle image selection for certificate
+  const handleImagePick = () => {
+    ImagePicker.launchImageLibrary(
+      { mediaType: 'photo', includeBase64: true },
+      response => {
+        if (response.didCancel) {
+          console.log('User cancelled image picker');
+        } else if (response.errorMessage) {
+          console.log('Image picker error:', response.errorMessage);
+        } else if (response.assets && response.assets.length > 0) {
+          const selectedImage = response.assets[0].base64;
+          setCertificateBase64(selectedImage);
+          setCertificatePreview(selectedImage); // Set the selected image for preview
+        }
+      },
+    );
+  };
+
+
+  // To print
+  // const handleCertificatePress = async (certificate: { fileType: string; certificateURL: any; certificateName: any; }) => {
+  //   try {
+  //     // Show loading toast
+  //     Toast.show({
+  //       type: 'info',
+  //       text1: 'Preparing document for print...',
+  //       position: 'top',
+  //     });
+
+  //     if (certificate.fileType === 'pdf') {
+  //       await RNPrint.print({
+  //         html: `<iframe src="${certificate.certificateURL}" width="100%" height="100%"></iframe>`,
+  //         fileName: certificate.certificateName,
+  //       });
+  //     } else {
+  //       // For images, use direct HTML rendering
+  //       await RNPrint.print({
+  //         html: `<img src="${certificate.certificateURL}" style="width: 100%; max-width: 100%;" />`,
+  //         fileName: certificate.certificateName,
+  //       });
+  //     }
+
+  //     Toast.show({
+  //       type: 'success',
+  //       text1: 'Print dialog opened',
+  //       position: 'top',
+  //     });
+  //   } catch (error) {
+  //     console.error('Error printing certificate:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Unable to print certificate',
+  //       text2: 'Please try again later',
+  //       position: 'top',
+  //     });
+  //   }
+  // };
+
+  const handleCertificatePress = async (certificate: any) => {
+  try {
+    Toast.show({
+      type: 'success',
+      text1: 'Opening certificate...',
+      position: 'top',
+    });
+
+    if (certificate.certificateURL?.includes('pdf')) {
+      // Extract base64 data
+      const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
+      
+      // Create a temporary file path
+      const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
+      
+      // Write the PDF to temporary file
+      await RNFS.writeFile(tempFilePath, base64Data, 'base64');
+
+      // Open the PDF file using FileViewer
+      await FileViewer.open(tempFilePath, {
+        showOpenWithDialog: true,
+        displayName: certificate.certificateName,
+        onDismiss: () => {
+          // Clean up the temporary file after viewing
+          RNFS.unlink(tempFilePath)
+            .then(() => console.log('Temp file cleaned up'))
+            .catch(err => console.error('Error cleaning up temp file:', err));
+        }
+      });
+    } else {
+      // Handle image certificates
+      await RNPrint.print({
+        html: `
+          <div style="text-align: center; padding: 20px;">
+            <h2>${certificate.certificateName}</h2>
+            <img src="${certificate.certificateURL}" style="width: 100%; max-width: 500px;" />
+          </div>
+        `,
+      });
+    }
+  } catch (error) {
+    console.error('Error opening certificate:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to open certificate',
+      text2: 'Please try again',
+      position: 'top',
+    });
+  }
+};
+
+  
+
+  // function setIsServiceModalVisible(arg0: boolean) {
+  //   throw new Error('Function not implemented.');
+  // }
+
+  // function setShiftTimeModalVisible(arg0: boolean): void {
+  //   throw new Error('Function not implemented.');
+  // }
+
+  if (loading) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ActivityIndicator size="large" color="#884EA0" />
+        <Text style={{
+          color: '#884EA0',
+          fontSize: 15,
+          fontWeight: '500',
+          marginTop: 10,
+          textAlign: 'center'
+        }}>
+          Loading Employee Details...
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -1674,6 +2310,7 @@ const [isLoadingSkills, setIsLoadingSkills] = useState(false);
     </View>
   );
 };
+
 
 const styles = StyleSheet.create<Styles>({
   container: {
