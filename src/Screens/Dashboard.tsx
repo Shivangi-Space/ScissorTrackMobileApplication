@@ -1220,7 +1220,15 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
                   })}
                   style={styles.profileButton}
                 >
-                  <Icon name="person" size={24} color="#fff" />
+                 {salonData?.Logo ? (
+  <Image 
+    source={{ uri: salonData.Logo }} 
+    style={{ width: 24, height: 24, borderRadius: 12 }} 
+    resizeMode="cover"
+  />
+) : (
+  <Icon name="person" size={24} color="#fff" />
+)}
                 </TouchableOpacity>
               </View>
             
