@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -23,6 +23,7 @@ import axios from 'axios';
 import { createProduct, createBrand, getAllBrand, getProductCategoryList, createProductCategory, getAllProducts } from '../../Store/Api';
 import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import ProductDetails from '../ParticularProductFolder/ProductDetails';
 
 const Inventory = () => {
   const navigation = useNavigation();
@@ -58,7 +59,7 @@ const Inventory = () => {
   });
   
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchText, setSearchText] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
 
   const [productsList, setProductsList] = useState([]);
@@ -76,6 +77,34 @@ const Inventory = () => {
     setSelectedBrand(null);
     setSelectedProductCategory(null);
   };
+
+  // Update the search handler
+  const handleSearch = (text: string) => {
+    setSearchText(text);
+  
+    const searchTerm = text.trim().toLowerCase();
+  
+    if (!searchTerm) {
+      // If search is cleared, show all active products
+      const filtered = productsList.filter((product: any) =>
+        product.productStatus === 'active'
+      );
+      setFilteredProducts(filtered);
+      return;
+    }
+  
+    const filtered = productsList.filter((product: any) =>
+      product.productStatus === 'active' &&
+      (
+        product.productName?.toLowerCase().includes(searchTerm) ||
+        product.sku?.toLowerCase().includes(searchTerm)
+      )
+    );
+  
+    setFilteredProducts(filtered);
+  };
+  
+
 
   const resetBrandForm = () => {
     setBrandName('');
@@ -102,33 +131,42 @@ const Inventory = () => {
       }
     }, [customerIds, salonId]);
 
-    const fetchProductCategories = async () => {
-      try {
-        setIsLoadingProductCategories(true);
-        // Simulated data
-        const mockCategories = [
-          { categoryId: '1', categoryName: 'Hair Care', productCategoryStatus: 'active' },
-          { categoryId: '2', categoryName: 'Color', productCategoryStatus: 'active' },
-          { categoryId: '3', categoryName: 'Styling', productCategoryStatus: 'active' },
-          { categoryId: '4', categoryName: 'Tools', productCategoryStatus: 'active' },
-        ];
-        setProductCategories(mockCategories);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-        Toast.show({
-          text1: 'Failed to fetch categories',
-          type: 'error',
-          position: 'top',
-          visibilityTime: 3000,
-        });
-      } finally {
-        setIsLoadingProductCategories(false);
+     // Add focus effect to refresh inventory
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      if (customerIds && salonId) {
+        fetchProducts();
+        fetchBrands();
+        fetchProductCategories();
       }
-    };
+    });
 
+    return unsubscribe;
+  }, [navigation, customerIds, salonId]);
+
+
+  // const handleProductPress = (product) => {
+  //   navigation.navigate('SingleProduct', {
+  //     product,
+  //     productCategory: productCategories.find(
+  //       cat => cat.categoryId === product.productCategoryId
+  //     ),
+  //     onDelete: () => {
+  //       fetchProducts();
+  //     }
+  //   });
+  // };
   const handleProductPress = (product) => {
+    console.log('Pressed Product:', product); // <- Add this log
+    const fullProduct = {
+      ...product,
+      inventoryId: product.inventoryId, // current "productId" is actually inventoryId
+      productId: product.productId           // get actual productId from createProduct response
+    };
+    console.log('full product: ', fullProduct);
+  
     navigation.navigate('SingleProduct', {
-      product,
+      product: fullProduct,
       productCategory: productCategories.find(
         cat => cat.categoryId === product.productCategoryId
       ),
@@ -137,6 +175,7 @@ const Inventory = () => {
       }
     });
   };
+  
 
 
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
@@ -157,8 +196,13 @@ const Inventory = () => {
       );
   
       if (response?.data) {
-        setProductsList(response.data);
-      } else {
+        console.log('List: ', response?.data);
+        const activeProducts = response.data.filter(product => product.productStatus === 'active');
+        // setProductsList(response.data);
+        setProductsList(activeProducts);
+        setFilteredProducts(activeProducts); // Initialize both
+      } 
+      else {
         setProductsList([]);
       }
     } catch (error) {
@@ -173,6 +217,34 @@ const Inventory = () => {
       setIsLoadingProducts(false);
     }
   };
+
+  // const fetchProducts = async () => {
+  //   setIsLoadingProducts(true);
+  //   setProductsError(null);
+  //   try {
+  //     const selectedCategoryObj = productCategories.find(cat => cat.categoryName === selectedCategory);
+  //     const response = await getAllProducts(
+  //       customerIds,
+  //       salonId,
+  //       selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
+  //     );
+  
+  //     if (response?.data) {
+  //       console.log('List: ', response?.data);
+  //       // Filter out inactive products
+  //       const activeProducts = response.data.filter(product => product.productStatus === 'active');
+  //       setProductsList(activeProducts);
+  //     } 
+  //     else {
+  //       setProductsList([]);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching products:', error);
+  //     setProductsError('Failed to fetch products');
+  //   } finally {
+  //     setIsLoadingProducts(false);
+  //   }
+  // };
   
   useEffect(() => {
     if (customerIds && salonId) {
@@ -180,112 +252,35 @@ const Inventory = () => {
     }
   }, [customerIds, salonId, selectedCategory]);
 
-
-  // useEffect(() => {
-  //   const fetchProductCategories = async () => {
-  //     setIsLoadingProductCategories(true);
-  //     try {
-  //       const response = await getProductCategoryList(customerIds, salonId);
-  //       if (response?.data?.data) { // Updated to access nested data property
-  //         const formattedCategories = response.data.data
-  //           .filter(category => category.productCategoryStatus === 'active')
-  //           .map(category => ({
-  //             categoryId: category.productCategoryId,
-  //             categoryName: category.productCategoryName.charAt(0).toUpperCase() +
-  //               category.productCategoryName.slice(1).toLowerCase(),
-  //             createdAt: category.createdAt || Date.now()
-  //           }))
-  //           .sort((a, b) => b.createdAt - a.createdAt);
-  //         setProductCategories(formattedCategories);
-  //       } else {
-  //         setProductCategories([]);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching product categories:', error);
-  //       Toast.show({
-  //         text1: 'Failed to fetch categories',
-  //         type: 'error',
-  //         position: 'top',
-  //       });
-  //       setProductCategories([]);
-  //     } finally {
-  //       setIsLoadingProductCategories(false);
-  //     }
-  //   };
-
-  //   if (customerIds && salonId) {
-  //     console.log('Fetching with:', { customerIds, salonId });
-  //     fetchProductCategories();
-  //   }
-  // }, [customerIds, salonId]);
-
-  useEffect(() => {
-    const fetchProductCategories = async () => {
-      setIsLoadingProductCategories(true);
-      try {
-        const response = await getProductCategoryList(customerIds, salonId);
-        console.log('Product Categories Response:', response);
-        
-        if (response?.data) {  // Access the first data property
-          const formattedCategories = response.data
-            .filter(category => category.productCategoryStatus === 'active')
-            .map(category => ({
-              categoryId: category.productCategoryId,
-              categoryName: category.productCategoryName.charAt(0).toUpperCase() +
-                category.productCategoryName.slice(1).toLowerCase(),
-              createdAt: category.dateCreated || Date.now()
-            }))
-            .sort((a, b) => b.createdAt - a.createdAt);
-          console.log('Formatted Categories:', formattedCategories);
-          setProductCategories(formattedCategories);
-        } else {
-          setProductCategories([]);
-        }
-      } catch (error) {
-        console.error('Error fetching product categories:', error);
-        Toast.show({
-          text1: 'Failed to fetch categories',
-          type: 'error',
-          position: 'top',
-        });
-        setProductCategories([]);
-      } finally {
-        setIsLoadingProductCategories(false);
+  const fetchProductCategories = async () => {
+    setIsLoadingProductCategories(true);
+    try {
+      const response = await getProductCategoryList(customerIds, salonId);
+      console.log('Product Categories Response:', response);
+      
+      if (response?.data) {
+        const formattedCategories = response.data
+          // Remove the filter to show all categories
+          .map(category => ({
+            categoryId: category.productCategoryId,
+            categoryName: category.productCategoryName.charAt(0).toUpperCase() +
+              category.productCategoryName.slice(1).toLowerCase(),
+            productCategoryStatus: category.productCategoryStatus // Keep the status in the formatted data
+          }));
+        setProductCategories(formattedCategories);
       }
-    };
-  
-    if (customerIds && salonId) {
-      fetchProductCategories();
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      Toast.show({
+        text1: 'Failed to fetch categories',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsLoadingProductCategories(false);
     }
-  }, [customerIds, salonId]);
-
-  // const fetchBrands = async () => {
-  //   setIsLoadingBrands(true);
-  //   try {
-  //     const response = await getAllBrand(customerIds, salonId);
-  //     if (response?.data?.data) { // Updated to access nested data property
-  //       const formattedBrands = response.data.data
-  //         .filter(brand => brand.brandStatus === 'active')
-  //         .map(brand => ({
-  //           brandId: brand.brandId,
-  //           brandName: brand.brandName.charAt(0).toUpperCase() +
-  //             brand.brandName.slice(1).toLowerCase(),
-  //           createdAt: brand.createdAt || Date.now()
-  //         }))
-  //         .sort((a, b) => b.createdAt - a.createdAt);
-  //       setBrands(formattedBrands);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching brands:', error);
-  //     Toast.show({
-  //       text1: 'Failed to fetch brands',
-  //       type: 'error',
-  //       position: 'top',
-  //     });
-  //   } finally {
-  //     setIsLoadingBrands(false);
-  //   }
-  // };
+  };
 
   const fetchBrands = async () => {
   setIsLoadingBrands(true);
@@ -358,6 +353,41 @@ const Inventory = () => {
     }
   };
 
+  // const handleAddCategory = async () => {
+  //   if (!productCategoryName.trim()) {
+  //     setProductCategoryNameError('This field is required');
+  //     return;
+  //   }
+  
+  //   try {
+  //     // Simulated category addition
+  //     const newCategory = {
+  //       categoryId: Date.now().toString(),
+  //       categoryName: productCategoryName.trim(),
+  //       productCategoryStatus: 'active'
+  //     };
+      
+  //     setProductCategories([...productCategories, newCategory]);
+  //     Toast.show({
+  //       text1: 'Category added successfully',
+  //       type: 'success',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //     resetProductCategoryForm();
+  //     setIsAddProductCategoryModalVisible(false);
+  //   } catch (error) {
+  //     console.error('Error adding category:', error);
+  //     Toast.show({
+  //       text1: 'Failed to add category',
+  //       type: 'error',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //   }
+  // };
+
+  
   const handleAddCategory = async () => {
     if (!productCategoryName.trim()) {
       setProductCategoryNameError('This field is required');
@@ -586,10 +616,12 @@ const Inventory = () => {
           }}
         />
         <TextInput
-          style={styles.searchInput}
-          placeholder="Search products..."
-          placeholderTextColor="#999"
-        />
+  style={styles.searchInput}
+  placeholder="Search products..."
+  placeholderTextColor="#999"
+  value={searchText}
+  onChangeText={handleSearch}
+/>
       </View>
 
       <View style={{ marginTop: responsiveHeight(3), }}>
@@ -659,7 +691,7 @@ const Inventory = () => {
                 }}>No products found</Text>
               </View>
             ) : (
-              productsList.map((product) => (
+              filteredProducts.map((product) => ( //Changed from productsList to filteredProducts
                 <TouchableOpacity
                   key={product.productId}
                   onPress={() => handleProductPress(product)}
@@ -685,13 +717,15 @@ const Inventory = () => {
                           fontSize: responsiveFontSize(1.4),
                           fontWeight: '500',
                         }}>
-                          {product.brand}
+                          {product.brand && typeof product.brand === 'string' 
+    ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1).toLowerCase() 
+    : product.brand}
                         </Text>
                       </View>
                     </View>
 
-                    <View style={styles.stockContainer}>
-                      <Text style={styles.stockLabel}>Stock Level:</Text>
+                    {/* <View style={styles.stockContainer}>
+                      <Text style={styles.stockLabel}>Stock Quantity: {product.stockQuantity}</Text>
                       <View style={styles.stockBarContainer}>
                         <View
                           style={[
@@ -702,7 +736,7 @@ const Inventory = () => {
                         />
                       </View>
                       <Text style={styles.stockValue}>{product.stockLevel} units</Text>
-                    </View>
+                    </View> */}
 
                     <View style={styles.productFooter}>
                       <Text style={styles.price}>₹ {product.price}</Text>
@@ -947,7 +981,9 @@ const Inventory = () => {
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.UpdateBtn}
-                          onPress={handleAddBrand}>
+                          onPress={handleAddBrand}
+                         
+                          >
                           <LinearGradient
                             colors={['#273186', '#E194D3']}
                             start={{ x: 0.1, y: 0.1 }}
@@ -1198,7 +1234,44 @@ const Inventory = () => {
                           //     });
                           //   }
                           // }}
-                          onPress={handleAddCategory} >
+                           onPress={async () => {
+                            try {
+                              if (!productCategoryName.trim()) {
+                                setProductCategoryNameError('This field is required');
+                                return;
+                              }
+                        
+                              const response = await createProductCategory({
+                                customerId: customerIds,
+                                salonId: salonId,
+                                productCategoryName: productCategoryName.trim()
+                              });
+                        
+                              if (response?.data) {
+                                Toast.show({
+                                  text1: 'Category created successfully',
+                                  type: 'success',
+                                  position: 'top',
+                                  visibilityTime: 3000,
+                                });
+                                fetchProductCategories(); // Refresh the categories list
+                                setProductCategoryName('');
+                                toggleAddProductCategory(); // Close the modal
+                              } else {
+                                throw new Error('Failed to create category');
+                              }
+                            } catch (error) {
+                              console.error('Error creating category:', error);
+                              Toast.show({
+                                text1: 'Failed to create category',
+                                type: 'error',
+                                position: 'top',
+                                visibilityTime: 3000,
+                              });
+                            }
+                          }}
+                          // onPress={handleAddCategory} 
+                          >
                           <LinearGradient
                             colors={['#273186', '#E194D3']}
                             start={{ x: 0.1, y: 0.1 }}
@@ -1287,9 +1360,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(2),
-    marginHorizontal: responsiveWidth(4),
-    marginBottom: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(8),
+    marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1302,10 +1376,6 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
-    marginTop: 0,
-    marginBottom: 0,
     height: responsiveHeight(5.5),
   },
   categoriesContainer: {
@@ -1651,3 +1721,5 @@ const styles = StyleSheet.create({
 });
 
 export default Inventory;
+
+

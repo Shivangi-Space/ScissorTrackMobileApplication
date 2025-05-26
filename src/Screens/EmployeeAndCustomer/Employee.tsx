@@ -706,6 +706,8 @@ const Employee = ({ }: EmployeeProps) => {
     );
   };
 
+  
+
   const [validationErrors, setValidationErrors] = useState({
     userCustomerId: '',
     customerId: customerId,
@@ -2442,7 +2444,7 @@ const Employee = ({ }: EmployeeProps) => {
                     textAlign: 'center',
                   }}>
                     Looks like you haven't added any employee yet.
-                    {'\n'} Tap '+' to create employee!
+                    {'\n'} Tap '+' to create an employee!
                   </Text>
                 </>
               )}

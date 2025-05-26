@@ -1722,7 +1722,7 @@ const SingleService = () => {
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
                   }}
-                  placeholder="Service commission* (%)"
+                  placeholder="Service commission *"
                   keyboardType="numeric"
                   placeholderTextColor={'grey'}
                   value={updateServiceFormData.defaultServiceCommission}

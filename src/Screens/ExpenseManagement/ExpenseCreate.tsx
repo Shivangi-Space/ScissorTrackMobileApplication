@@ -814,7 +814,7 @@ const ExpenseCreate = () => {
     } finally {
       setLoading(false);
     }
-  };
+  };  
 
   // Optimize the expense list rendering
   {

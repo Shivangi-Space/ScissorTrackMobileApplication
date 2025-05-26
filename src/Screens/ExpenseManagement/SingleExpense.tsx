@@ -473,30 +473,74 @@ const handleUpdateExpenseAndRefresh = async () => {
     }
   };
 
+  // const handleCancelEdit = () => {
+  //   // Reset all form data to original expense data
+  //   setEditExpenseData({
+  //     expenseName: expense?.expenseName || '',
+  //     expenseAmount: expense?.expenseAmount || '',
+  //     expenseDescription: expense?.expenseDescription || '',
+  //     expenseCreatedDate: expense?.expenseCreatedDate || '',
+  //     paymentStatus: expense?.paymentStatus || '',
+  //     paymentMode: expense?.paymentMode || '',
+  //     expenseReceipt: expense?.expenseReceipt || '', // Reset to original receipt
+  //   });
+  //   // Reset receipt related states
+  //   setReceiptPreview(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
+  //   setReceiptImage(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
+  //   setReceiptBase64(expense?.expenseReceipt || null);
+
+  //   // Reset category
+  //   setSelectedCategory({
+  //     categoryId: expense?.expenseCategoryId,
+  //     categoryName: expense?.expenseCategoryName,
+  //   });
+  //   // Reset validation errors
+  //   setErrors({});
+  //   // Close modal
+  //   setIsEditModalVisible(false);
+  // };
   const handleCancelEdit = () => {
-    // Reset all form data to original expense data
+    // Reset form data to original expense data without triggering any refreshes
     setEditExpenseData({
+      customerId: expense?.customerId || '',
+      salonId: expense?.salonId || '',
       expenseName: expense?.expenseName || '',
-      expenseAmount: expense?.expenseAmount || '',
+      expenseCategoryName: expense?.expenseCategoryName || '',
+      expenseAmount: expense?.expenseAmount?.toString() || '',
+      expenseReceipt: expense?.expenseReceipt || '',
       expenseDescription: expense?.expenseDescription || '',
       expenseCreatedDate: expense?.expenseCreatedDate || '',
       paymentStatus: expense?.paymentStatus || '',
       paymentMode: expense?.paymentMode || '',
-      expenseReceipt: expense?.expenseReceipt || '', // Reset to original receipt
+      expensePaidBy: expense?.expensePaidBy || '',
     });
-    // Reset receipt related states
-    setReceiptPreview(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
-    setReceiptImage(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
-    setReceiptBase64(expense?.expenseReceipt || null);
-
-    // Reset category
-    setSelectedCategory({
-      categoryId: expense?.expenseCategoryId,
-      categoryName: expense?.expenseCategoryName,
-    });
+  
+    // Reset receipt states to original values without refreshing
+    if (expense?.expenseReceipt) {
+      setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
+      setReceiptBase64(expense.expenseReceipt);
+    } else {
+      setReceiptPreview(null);
+      setReceiptBase64(null);
+    }
+  
+    // Reset category to original value
+    if (expense?.expenseCategoryId && expense?.expenseCategoryName) {
+      setSelectedCategory({
+        categoryId: expense.expenseCategoryId,
+        categoryName: expense.expenseCategoryName,
+      });
+    }
+  
     // Reset validation errors
-    setErrors({});
-    // Close modal
+    setErrors({
+      expenseCategoryName: '',
+      expenseName: '',
+      expenseAmount: '',
+      expenseCreatedDate: '',
+    });
+  
+    // Simply close the modal
     setIsEditModalVisible(false);
   };
 
