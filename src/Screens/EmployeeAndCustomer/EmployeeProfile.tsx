@@ -1225,7 +1225,8 @@ const EmployeeProfileScreen = () => {
           }
         },
         employeeStatus: 'active',
-        employeeShiftTime: employee?.employeeShiftTime || [],
+        // employeeShiftTime: employee?.employeeShiftTime || [],
+        employeeShiftTime: editableData?.employeeShiftTime || [],
         employeeCertificates: employee?.employeeCertificates || [],
       };
 
