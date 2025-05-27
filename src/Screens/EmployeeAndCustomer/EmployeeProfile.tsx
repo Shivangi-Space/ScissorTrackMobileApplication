@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState, useMemo, useRef} from 'react';
+import React, { useContext, useEffect, useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import {
   ViewStyle,
   ImageStyle,
 } from 'react-native';
-import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import axios, { AxiosError, AxiosResponse } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,8 +24,8 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import {RootStackParamList} from '../../Navigation/AuthStack';
-import {AuthContext} from '../Context/authContext';
+import { RootStackParamList } from '../../Navigation/AuthStack';
+import { AuthContext } from '../Context/authContext';
 import { Calendar } from 'react-native-calendars';
 import {
   getSingleEmployee,
@@ -37,14 +37,14 @@ import {
 } from '../../Store/Api';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Employee from './Employee';
-import {get} from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 import Modal from 'react-native-modal';
 import Toast from 'react-native-toast-message';
-import {Image as RNImage} from 'react-native';
+import { Image as RNImage } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
 import * as ImagePicker from 'react-native-image-picker';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BASE_URL } from '../../config';
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -54,8 +54,10 @@ import RNPrint from 'react-native-print';
 import FileViewer from 'react-native-file-viewer';
 import RNFS from 'react-native-fs';
 import CustomDatePicker from '../CustomDatePicker';
-import {Dropdown} from 'react-native-element-dropdown';
+import { Dropdown } from 'react-native-element-dropdown';
 import DocumentPicker from 'react-native-document-picker';
+import { SlideInUp } from 'react-native-reanimated';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 // import RNFetchBlob from 'react-native-blob-util';
 
@@ -438,24 +440,25 @@ const EmployeeProfileScreen = () => {
 
   //Edit Certificate
   const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
-const [certificateName, setCertificateName] = useState('');
-const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
-const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
-const [date, setDate] = useState(new Date());
-const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+  const [certificateName, setCertificateName] = useState('');
+  const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
+  const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
+  const [date, setDate] = useState(new Date());
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
 
   // State declarations
-const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
-const [newSkill, setNewSkill] = useState<string>('');
-const [skills, setSkills] = useState<Skill[]>([]);
-const [isLoadingSkills, setIsLoadingSkills] = useState(false);
-const [showAddSkillModal, setShowAddSkillModal] = useState(false);
-const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
-const [modalValidationErrors, setModalValidationErrors] = useState({
-  service: '',
-  commission: '',
-  target: ''
-});
+  const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
+  const [newSkill, setNewSkill] = useState<string>('');
+  const [isAdding, setIsAdding] = useState(false);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [isLoadingSkills, setIsLoadingSkills] = useState(false);
+  const [showAddSkillModal, setShowAddSkillModal] = useState(false);
+  const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
+  const [modalValidationErrors, setModalValidationErrors] = useState({
+    service: '',
+    commission: '',
+    target: ''
+  });
 
   //Edit states
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
@@ -475,21 +478,21 @@ const [modalValidationErrors, setModalValidationErrors] = useState({
   //   }
   // });
 
-const [editableData, setEditableData] = useState({
-  ...employee,
-  employeeSalaryDetails: {
-    type: '',
-    salaryType: {
-      fixedSalary: { fixedSalaryValue: '' },
-      commissionSalary: { 
-        targetBased: 'No',
-        services: [],
-        commissionValue: ''
-      },
-      hourlySalary: { perHourSalary: '' }
+  const [editableData, setEditableData] = useState({
+    ...employee,
+    employeeSalaryDetails: {
+      type: '',
+      salaryType: {
+        fixedSalary: { fixedSalaryValue: '' },
+        commissionSalary: {
+          targetBased: 'No',
+          services: [],
+          commissionValue: ''
+        },
+        hourlySalary: { perHourSalary: '' }
+      }
     }
-  }
-});
+  });
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
   );
@@ -511,7 +514,7 @@ const [editableData, setEditableData] = useState({
     label: string;
     serviceAmount: number;
   } | null>(null);
-    const [commissionValue, setCommissionValue] = useState('');
+  const [commissionValue, setCommissionValue] = useState('');
   const [targetValue, setTargetValue] = useState('');
   const [addedServices, setAddedServices] = useState([]);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
@@ -527,55 +530,55 @@ const [editableData, setEditableData] = useState({
     field: string;
   } | null>(null);
   const [workingHours, setWorkingHours] = useState({
-    Mon: {start: '', end: '', period: 'AM'},
-    Tue: {start: '', end: '', period: 'AM'},
-    Wed: {start: '', end: '', period: 'AM'},
-    Thu: {start: '', end: '', period: 'AM'},
-    Fri: {start: '', end: '', period: 'AM'},
-    Sat: {start: '', end: '', period: 'AM'},
-    Sun: {start: '', end: '', period: 'AM'},
+    Mon: { start: '', end: '', period: 'AM' },
+    Tue: { start: '', end: '', period: 'AM' },
+    Wed: { start: '', end: '', period: 'AM' },
+    Thu: { start: '', end: '', period: 'AM' },
+    Fri: { start: '', end: '', period: 'AM' },
+    Sat: { start: '', end: '', period: 'AM' },
+    Sun: { start: '', end: '', period: 'AM' },
   });
   const [salaryTypeData, setSalaryTypeData] = useState<
-  {label: string; value: string}[]
->([]);
-const salaryOptions: Record<EmployeeType, {label: string; value: string}[]> =
-{
-  'Full-time': [
-    {label: 'Fixed', value: 'Fixed'},
-    {label: 'Commission', value: 'Commission'},
-    {label: 'Fixed + Commission', value: 'Fixed + Commission'},
-  ],
-  Freelance: [
-    {label: 'Hourly', value: 'Hourly'},
-    {label: 'Commission', value: 'Commission'},
-  ],
-};
-// Add this useEffect to fetch skills
-useEffect(() => {
-  fetchSkills();
-}, []);
-const fetchSkills = async () => {
-  setIsLoadingSkills(true);
-  try {
-    const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-    if (response?.data?.success) {
-      const formattedSkills = response.data.data.map(skill => ({
-        skillId: skill._id,
-        skillName: skill.skillName
-      }));
-      setSkills(formattedSkills);
+    { label: string; value: string }[]
+  >([]);
+  const salaryOptions: Record<EmployeeType, { label: string; value: string }[]> =
+  {
+    'Full-time': [
+      { label: 'Fixed', value: 'Fixed' },
+      { label: 'Commission', value: 'Commission' },
+      { label: 'Fixed + Commission', value: 'Fixed + Commission' },
+    ],
+    Freelance: [
+      { label: 'Hourly', value: 'Hourly' },
+      { label: 'Commission', value: 'Commission' },
+    ],
+  };
+  // Add this useEffect to fetch skills
+  useEffect(() => {
+    fetchSkills();
+  }, []);
+  const fetchSkills = async () => {
+    setIsLoadingSkills(true);
+    try {
+      const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
+      if (response?.data?.success) {
+        const formattedSkills = response.data.data.map(skill => ({
+          skillId: skill._id,
+          skillName: skill.skillName
+        }));
+        setSkills(formattedSkills);
+      }
+    } catch (error) {
+      console.error('Error fetching skills:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load skills',
+        position: 'top',
+      });
+    } finally {
+      setIsLoadingSkills(false);
     }
-  } catch (error) {
-    console.error('Error fetching skills:', error);
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to load skills',
-      position: 'top',
-    });
-  } finally {
-    setIsLoadingSkills(false);
-  }
-};
+  };
 
   // useEffect(() => {
   //   if (employee?.employeeShiftTime) {
@@ -644,17 +647,29 @@ const fetchSkills = async () => {
     const fetchEmployeeProfile = async () => {
       try {
         if (!employeeId || !org?.customerId || !org?.salonId) return;
-  
+
         setLoading(true);  // Start loading immediately
-  
+
         const response = await getSingleEmployee(
           org.customerId,
           org.salonId,
           employeeId,
         );
-  
+
         console.log('API Response:', response);  // Log the entire response
-  
+        
+        // Add the employee's skills to the skills array if they don't exist
+    if (response.data.employeeSkills && Array.isArray(response.data.employeeSkills)) {
+      setSkills(prevSkills => {
+        const existingSkillIds = new Set(prevSkills.map(skill => skill.skillId));
+        const newSkills = response.data.employeeSkills.filter(
+          skill => !existingSkillIds.has(skill.skillId)
+        );
+        return [...prevSkills, ...newSkills];
+      });
+      setSelectedSkills(response.data.employeeSkills);
+    }
+
         // Set employee data first
         if (response?.data) {
           setEmployee(response.data);
@@ -672,16 +687,8 @@ const fetchSkills = async () => {
             employeeSkills: response.data.employeeSkills || [] // Ensure skills array exists
           });
         }
-  
-        // Handle skills
-        if (response?.employeeSkills) {
-          setSelectedSkills(response.employeeSkills);
-          // setSkills(response.employeeSkills);
-        } else {
-          setSelectedSkills([]);
-          // setSkills([]);
-        }
-  
+
+
         // Handle certificates
         if (response?.employeeCertificates?.length > 0) {
           setCertificates(response.employeeCertificates);
@@ -708,14 +715,14 @@ const fetchSkills = async () => {
         }
       }
     };
-  
+
     fetchEmployeeProfile();
-  
+
     return () => {
       setIsMounted(false);
     };
   }, [employeeId, org?.customerId, org?.salonId]);
-  
+
 
   useEffect(() => {
     const fetchIdsAndEmployee = async () => {
@@ -770,6 +777,43 @@ const fetchSkills = async () => {
     fetchIdsAndEmployee();
   }, [employeeId]);
 
+  useEffect(() => {
+    if (employee) {
+      setEditableData({
+        ...employee,
+        employeeSalaryDetails: {
+          ...employee.employeeSalaryDetails,
+          type: employee.employeeSalaryDetails?.type || '',
+          salaryType: {
+            fixedSalary: {
+              fixedSalaryValue:
+                employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString() || '',
+            },
+            commissionSalary: {
+              targetBased:
+                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
+              services:
+                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
+              commissionValue:
+                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString() || '',
+            },
+            hourlySalary: {
+              perHourSalary:
+                employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString() || '',
+            },
+          },
+        },
+      });
+  
+      // Dynamically set salary options based on employee type
+      const employeeType = employee?.employeeType;
+      if (employeeType === 'Full-time' || employeeType === 'Freelance') {
+        setSalaryTypeData(salaryOptions[employeeType]);
+      }
+    }
+  }, [employee]);
+  
+
   // useEffect(() => {
   //   const fetchSkills = async () => {
   //     try {
@@ -782,17 +826,17 @@ const fetchSkills = async () => {
   //       setSkills([]);
   //     }
   //   };
-  
+
   //   const loadEmployeeSkills = () => {
   //     if (editableData?.employeeSkills) {
   //       setSelectedSkills(editableData.employeeSkills);
   //     }
   //   };
-  
+
   //   if (customerId && salonId) {
   //     fetchSkills();
   //   }
-  
+
   //   loadEmployeeSkills();
   // }, [customerId, salonId, editableData]);
 
@@ -805,57 +849,57 @@ const fetchSkills = async () => {
   //     setSkills([]); // Fallback to empty array on error
   //   }
   // };
-  
+
 
   // Handle skill selection from the dropdown
 
   // Handle skill select, add, and remove as before
-const handleSkillSelect = (item: Skill) => {
-  const isSelected = selectedSkills.some(
-    (skill) => skill.skillId === item.skillId
-  );
-  const updatedSkills = isSelected
-    ? selectedSkills.filter((skill) => skill.skillId !== item.skillId)
-    : [...selectedSkills, item];
+  const handleSkillSelect = (item: Skill) => {
+    const isSelected = selectedSkills.some(
+      (skill) => skill.skillId === item.skillId
+    );
+    const updatedSkills = isSelected
+      ? selectedSkills.filter((skill) => skill.skillId !== item.skillId)
+      : [...selectedSkills, item];
 
-  setSelectedSkills(updatedSkills);
-  setEditableData((prevData) => ({
-    ...prevData,
-    employeeSkills: updatedSkills,
-  }));
-};
-
-// Handle removing a skill
-const removeSkill = (skillToRemove: Skill) => {
-  const updatedSkills = selectedSkills.filter(
-    (skill) => skill.skillId !== skillToRemove.skillId
-  );
-  setSelectedSkills(updatedSkills);
-  setEditableData((prevData) => ({
-    ...prevData,
-    employeeSkills: updatedSkills,
-  }));
-};
-
-const handleAddManualSkill = () => {
-  if (newSkill.trim()) {
-    const newSkillItem = {
-      skillId: `manual_${Date.now()}`,
-      skillName: newSkill.trim(),
-    };
-
-    const updatedSkills = [...selectedSkills, newSkillItem];
     setSelectedSkills(updatedSkills);
-    setSkills((prevSkills) => [...prevSkills, newSkillItem]);
     setEditableData((prevData) => ({
       ...prevData,
       employeeSkills: updatedSkills,
     }));
+  };
 
-    setNewSkill('');
-    setShowAddSkillModal(false);
-  }
-};
+  // Handle removing a skill
+  const removeSkill = (skillToRemove: Skill) => {
+    const updatedSkills = selectedSkills.filter(
+      (skill) => skill.skillId !== skillToRemove.skillId
+    );
+    setSelectedSkills(updatedSkills);
+    setEditableData((prevData) => ({
+      ...prevData,
+      employeeSkills: updatedSkills,
+    }));
+  };
+
+  const handleAddManualSkill = () => {
+    if (newSkill.trim()) {
+      const newSkillItem = {
+        skillId: `manual_${Date.now()}`,
+        skillName: newSkill.trim(),
+      };
+
+      const updatedSkills = [...selectedSkills, newSkillItem];
+      setSelectedSkills(updatedSkills);
+      setSkills((prevSkills) => [...prevSkills, newSkillItem]);
+      setEditableData((prevData) => ({
+        ...prevData,
+        employeeSkills: updatedSkills,
+      }));
+
+      setNewSkill('');
+      setShowAddSkillModal(false);
+    }
+  };
 
 
   useEffect(() => {
@@ -911,15 +955,15 @@ const handleAddManualSkill = () => {
         }
       }
     });
- 
+
     // Set salary type options based on employee type
     if (employee?.employeeType) {
       setSalaryTypeData(salaryOptions[employee.employeeType]);
     }
- 
+
     setIsEditModalVisible(true);
   };
-  
+
   // const handleEditPress = () => {
   //   try {
   //     if (!employee) {
@@ -932,7 +976,7 @@ const handleAddManualSkill = () => {
   //       });
   //       return;
   //     }
-  
+
   //     const defaultSalaryDetails = {
   //       type: '',
   //       salaryType: {
@@ -945,7 +989,7 @@ const handleAddManualSkill = () => {
   //         hourlySalary: { perHourSalary: '' }
   //       }
   //     };
-  
+
   //     const defaultWorkingHours = {
   //       Mon: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
   //       Tue: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
@@ -955,7 +999,7 @@ const handleAddManualSkill = () => {
   //       Sat: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
   //       Sun: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' }
   //     };
-  
+
   //     const updatedData = {
   //       employeeName: employee?.employeeName || '',
   //       employeeEmail: employee?.employeeEmail || '',
@@ -974,18 +1018,18 @@ const handleAddManualSkill = () => {
   //           : defaultSalaryDetails,
   //       employeeShiftTime: employee?.employeeShiftTime || []
   //     };
-  
+
   //     console.log('Updated Data:', updatedData);
   //     setEditableData(updatedData);
-  
+
   //     // Set selected skills safely
   //     setSelectedSkills(Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : []);
-  
+
   //     // Set salary type dropdown options
   //     if (employee?.employeeType) {
   //       setSalaryTypeData(salaryOptions[employee.employeeType] || []);
   //     }
-  
+
   //     // Format working hours safely
   //     const formattedHours = Array.isArray(employee?.employeeShiftTime)
   //       ? employee.employeeShiftTime.reduce(
@@ -1001,9 +1045,9 @@ const handleAddManualSkill = () => {
   //           defaultWorkingHours
   //         )
   //       : defaultWorkingHours;
-  
+
   //     setWorkingHours(formattedHours);
-  
+
   //     // Set dates safely
   //     if (employee?.employeeJoiningDate) {
   //       setSelectedDate(employee.employeeJoiningDate);
@@ -1011,7 +1055,7 @@ const handleAddManualSkill = () => {
   //     if (employee?.employeeDOB) {
   //       setSelectedDOB(employee.employeeDOB);
   //     }
-  
+
   //     setIsEditModalVisible(true);
   //   } catch (error) {
   //     console.error('Error in handleEditPress:', error);
@@ -1023,7 +1067,7 @@ const handleAddManualSkill = () => {
   //     });
   //   }
   // };
-  
+
 
   // const handleSalaryTypeChange = (selectedSalaryType: any) => {
   //   setEditableData((prevData: {employeeSalaryDetails: any}) => ({
@@ -1043,8 +1087,8 @@ const handleAddManualSkill = () => {
         type: selectedSalaryType,
         salaryType: {
           ...prevData.employeeSalaryDetails.salaryType,
-          fixedSalary: selectedSalaryType.includes('Fixed') 
-            ? prevData.employeeSalaryDetails.salaryType.fixedSalary 
+          fixedSalary: selectedSalaryType.includes('Fixed')
+            ? prevData.employeeSalaryDetails.salaryType.fixedSalary
             : { fixedSalaryValue: '' },
           commissionSalary: selectedSalaryType.includes('Commission')
             ? prevData.employeeSalaryDetails.salaryType.commissionSalary
@@ -1092,7 +1136,7 @@ const handleAddManualSkill = () => {
   const handleDateChange = (date: string | Date, type: 'dob' | 'joining') => {
     // If date is already a string, use it directly, otherwise format it
     const formattedDate = typeof date === 'string' ? date : moment(date).format('DD/MM/YYYY');
-  
+
     if (type === 'joining') {
       setSelectedDate(formattedDate);
       setEditableData(prev => ({
@@ -1113,7 +1157,7 @@ const handleAddManualSkill = () => {
   const handleTimeChange = (date: Date) => {
     if (!activeTimeField) return;
 
-    const {day, field} = activeTimeField;
+    const { day, field } = activeTimeField;
     const formattedTime = moment(date).format('hh:mm A');
 
     setWorkingHours(prev => ({
@@ -1243,14 +1287,14 @@ const handleAddManualSkill = () => {
   }, []);
 
   const genderData = [
-    {label: 'Male', value: 'Male'},
-    {label: 'Female', value: 'Female'},
-    {label: 'Other', value: 'Other'},
+    { label: 'Male', value: 'Male' },
+    { label: 'Female', value: 'Female' },
+    { label: 'Other', value: 'Other' },
   ];
 
   const employeeTypeData = [
-    {label: 'Full-time', value: 'Full-time'},
-    {label: 'Freelance', value: 'Freelance'},
+    { label: 'Full-time', value: 'Full-time' },
+    { label: 'Freelance', value: 'Freelance' },
   ];
 
 
@@ -1288,7 +1332,7 @@ const handleAddManualSkill = () => {
 
         // Close the modal and navigate back
         setIsDeleteModalVisible(false);
-        navigation.navigate('Employee', {refresh: true});
+        navigation.navigate('Employee', { refresh: true });
       }
     } catch (error) {
       console.error('Error deleting employee:', error);
@@ -1369,7 +1413,7 @@ const handleAddManualSkill = () => {
 
     setEditableData(
       (prevData: {
-        employeeSalaryDetails: {salaryType: {commissionSalary: any}};
+        employeeSalaryDetails: { salaryType: { commissionSalary: any } };
       }) => ({
         ...prevData,
         employeeSalaryDetails: {
@@ -1391,7 +1435,7 @@ const handleAddManualSkill = () => {
       setIsLoadingServices(true);
       const response = await getAllServiceList(customerId, salonId);
       console.log('Services Response:', response);
-  
+
       if (response && response.data) {
         const formattedServices = response.data.map((service: any) => ({
           label: service.serviceName,
@@ -1430,7 +1474,7 @@ const handleAddManualSkill = () => {
       setIsLoadingServices(true);
       const response = await getAllServiceList(customerIds, salonIds);
       console.log('Services API Response:', response);
-  
+
       if (response?.data?.length > 0) {
         const formattedList = response.data.map((item: any) => ({
           label: item.serviceName,
@@ -1455,7 +1499,7 @@ const handleAddManualSkill = () => {
       getAllServicesList(customerId, salonId);
     }
   }, [isServiceModalVisible, customerId, salonId]);
-  
+
   // Add the capitalizeFirstLetter helper function if not already present
   const capitalizeFirstLetter = (string: string) => {
     return string.charAt(0).toUpperCase() + string.slice(1);
@@ -1466,15 +1510,15 @@ const handleAddManualSkill = () => {
     try {
       const response = await getAllEmployeeList(customerId, idSalon);
       if (response?.data?.length > 0) {
-        navigation.navigate('Employee', {refresh: true});
+        navigation.navigate('Employee', { refresh: true });
       }
     } catch (error) {
       console.error('Error refreshing employee list:', error);
     }
   };
 
-  // Handle document (PDF) upload
-  const handleCertificateUpload = async () => {
+   // Handle document (PDF) upload
+   const handleCertificateUpload = async () => {
     try {
       const result = await DocumentPicker.pick({
         presentationStyle: 'fullScreen',
@@ -1527,6 +1571,7 @@ const handleAddManualSkill = () => {
       }
     }
   };
+
   // Handle image selection for certificate
   const handleImagePicker = () => {
     ImagePicker.launchImageLibrary(
@@ -1636,8 +1681,6 @@ const handleAddManualSkill = () => {
   }
 };
 
-  
-
   // function setIsServiceModalVisible(arg0: boolean) {
   //   throw new Error('Function not implemented.');
   // }
@@ -1673,46 +1716,46 @@ const handleAddManualSkill = () => {
         style={styles.headerGradient}
       >
         <View style={styles.headerContent}>
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-        <Image
-          source={require('../../assets/Icons/arrowleft.png')}
-          style={{
-            height: responsiveHeight(4),
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={{
+                height: responsiveHeight(4),
                 width: responsiveHeight(4),
-              
-          }}
-        />
-      </TouchableOpacity>
+
+              }}
+            />
+          </TouchableOpacity>
           <Text style={styles.headerTitle}>Employee Profile</Text>
         </View>
       </LinearGradient>
 
       {/* Main Content */}
-              <ScrollView
-                showsVerticalScrollIndicator={false}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.profileCard}>
           {/* Profile Info */}
           <View style={styles.profileInfo}>
             <View style={styles.avatarContainer}>
-                    <Image
+              <Image
                 source={
                   editableData?.employeeGender === 'Female'
                     ? require('../../assets/Icons/femaleAvatar.png')
                     : editableData?.employeeGender === 'Male'
-                    ? require('../../assets/Icons/maleAvatar.png')
-                    : require('../../assets/Icons/userAvatar.png')
+                      ? require('../../assets/Icons/maleAvatar.png')
+                      : require('../../assets/Icons/userAvatar.png')
                 }
-              style={styles.profileImage}
-            />
+                style={styles.profileImage}
+              />
             </View>
             <Text style={styles.employeeName}>{editableData?.employeeName || 'N/A'}</Text>
             <Text style={styles.employeeRole}>{editableData?.employeeJobRole || 'N/A'}</Text>
-                </View>
+          </View>
 
           {/* Employee Details */}
           <View style={styles.detailsContainer}>
@@ -1720,24 +1763,24 @@ const handleAddManualSkill = () => {
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Email</Text>
               <Text style={styles.detailValue}>{editableData?.employeeEmail || 'N/A'}</Text>
-                      </View>
+            </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Phone</Text>
               <Text style={styles.detailValue}>{editableData?.employeeMobileNumber || 'N/A'}</Text>
-                </View>
+            </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Address</Text>
               <Text style={styles.detailValue}>{editableData?.employeeAddress || 'N/A'}</Text>
-                </View>
+            </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Date of Birth</Text>
               <Text style={styles.detailValue}>{editableData?.employeeDOB || 'N/A'}</Text>
-                </View>
+            </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Joining Date</Text>
               <Text style={styles.detailValue}>{editableData?.employeeJoiningDate || 'N/A'}</Text>
-                    </View>
-                </View>
+            </View>
+          </View>
 
           {/* Skills Section */}
           <View style={styles.sectionContainer}>
@@ -1746,34 +1789,34 @@ const handleAddManualSkill = () => {
               {editableData?.employeeSkills?.map((skill, index) => (
                 <View key={index} style={styles.skillChip}>
                   <Text style={styles.skillText}>{skill.skillName}</Text>
-                            </View>
-                          )) || <Text style={styles.noDataText}>No skills added</Text>}
-                                </View>
-                        </View>
+                </View>
+              )) || <Text style={styles.noDataText}>No skills added</Text>}
+            </View>
+          </View>
 
           {/* Certificates Section */}
           <View style={styles.certificatesContainer}>
             <Text style={styles.sectionTitle}>Certificates</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {editableData?.employeeCertificates?.map((cert, index) => (
-    <TouchableOpacity 
-      key={index} 
+                <TouchableOpacity
+                  key={index}
                   style={styles.certificateCard}
                   onPress={() => handleCertificatePress(cert)}
                 >
-          <Image
+                  <Image
                     source={require('../../assets/Icons/certificate.png')}
                     style={styles.certificateIcon}
                   />
                   <Text style={styles.certificateName}>{cert.certificateName}</Text>
-    </TouchableOpacity>
-  )) || <Text style={styles.noDataText}>No certificates added</Text>}
-</ScrollView>
-                    </View>
+                </TouchableOpacity>
+              )) || <Text style={styles.noDataText}>No certificates added</Text>}
+            </ScrollView>
+          </View>
 
           {/* Action Buttons */}
           <View style={styles.actionButtons}>
-                                  <TouchableOpacity
+            <TouchableOpacity
               style={styles.editButton}
               onPress={() => setIsEditModalVisible(true)}
             >
@@ -1785,990 +1828,1622 @@ const handleAddManualSkill = () => {
               >
                 <Text style={styles.buttonText}>Edit Profile</Text>
               </LinearGradient>
-                                  </TouchableOpacity>
-                                  <TouchableOpacity
+            </TouchableOpacity>
+            <TouchableOpacity
               style={styles.deleteButton}
               onPress={() => setIsDeleteModalVisible(true)}
             >
               <Text style={styles.deleteButtonText}>Delete Employee</Text>
-</TouchableOpacity>
-    </View>
-                                        </View>
-              </ScrollView>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
 
       {/* Edit Modal */}
       {/* Edit modal */}
       <Modal isVisible={isEditModalVisible}
-          useNativeDriver={true}
-          hideModalContentWhileAnimating={true}  // Add this line
-          animationInTiming={300}  // Add this line
-          animationOutTiming={300}>
-            {/* <View style={styles.container2}> */}
-            <KeyboardAvoidingView>
-            <View style={styles.AddServiceBox}>
-            <View style={styles.updateEmployeeView}>
-                <Text style={styles.FormHeading}>Update Employee</Text>
+        animationIn="slideInUp"
+        animationOut="slideOutDown"
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}  // Add this line
+        animationInTiming={300}  // Add this line
+        animationOutTiming={300}
+        backdropOpacity={0.3}
+        style={{
+          marginTop: responsiveHeight(15)
+        }}>
+        {/* <View style={styles.container2}> */}
+        <KeyboardAvoidingView>
+          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'fff', marginBottom: responsiveHeight(7), }}>
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderTopLeftRadius: responsiveWidth(5),
+                borderTopRightRadius: responsiveWidth(5),
+                paddingVertical: responsiveHeight(3),
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{
+                color: '#fff',
+                fontSize: responsiveFontSize(2.5),
+                fontWeight: '700',
+              }}>Update Employee</Text>
+            </LinearGradient>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingBottom: responsiveHeight(5) }}
+              style={{
+                backgroundColor: '#fff',
+                borderBottomLeftRadius: responsiveWidth(5),
+                borderBottomRightRadius: responsiveWidth(5),
+                paddingTop: responsiveHeight(2),
+                paddingBottom: responsiveHeight(20),
+                shadowColor: '#000',
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+                elevation: 5,
+                marginBottom: responsiveHeight(6),
+              }}>
+              {/* Name Input */}
+              <View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Employee name *"
+                  placeholderTextColor={'grey'}
+                  value={editableData.employeeName}
+                  onChangeText={text =>
+                    handleInputChange('employeeName', text)
+                  }
+                />
               </View>
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{paddingBottom: responsiveHeight(5)}}
-                style={styles.scrollContainer}>
-                {/* Name Input */}
-                <View>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Employee name *"
-                    placeholderTextColor={'grey'}
-                    value={editableData.employeeName}
-                    onChangeText={text =>
-                      handleInputChange('employeeName', text)
-                    }
-                  />
-                </View>
 
-                {/* Mobile Number */}
-                <View>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Mobile number *"
-                    placeholderTextColor={'grey'}
-                    value={editableData.employeeMobileNumber}
-                    onChangeText={text =>
-                      handleInputChange('employeeMobileNumber', text)
-                    }
-                    keyboardType="numeric"
-                  />
-                </View>
+              {/* Mobile Number */}
+              <View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Mobile number *"
+                  placeholderTextColor={'grey'}
+                  value={editableData.employeeMobileNumber}
+                  onChangeText={text =>
+                    handleInputChange('employeeMobileNumber', text)
+                  }
+                  keyboardType="numeric"
+                />
+              </View>
 
-                {/* Email */}
-                <View>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Email *"
-                    placeholderTextColor={'grey'}
-                    value={editableData.employeeEmail}
-                    onChangeText={text =>
-                      handleInputChange('employeeEmail', text)
-                    }
-                    keyboardType="email-address"
-                  />
-                </View>
+              {/* Email */}
+              <View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email *"
+                  placeholderTextColor={'grey'}
+                  value={editableData.employeeEmail}
+                  onChangeText={text =>
+                    handleInputChange('employeeEmail', text)
+                  }
+                  keyboardType="email-address"
+                />
+              </View>
 
-                {/*  Date of birth */}
-                <View style={{position: 'relative', zIndex: 999}}>
-                  <TouchableOpacity
-                    //   for calendar -> inputs2
-                    style={styles.inputss2}
-                    onPress={() => setShowDatePicker(true)}>
-                    <Text
-                      style={{
-                        color: editableData.employeeDOB ? 'black' : 'grey',
-                        fontSize: responsiveFontSize(1.5),
-                        marginLeft: 6,
-                      }}>
-                      {/* {selectedDOB || 'Date of birth'} */}
-                      {editableData.employeeDOB || 'Date of birth'}
-                    </Text>
-                    <Image
-                      source={require('../../assets/Icons/inputfieldCalendar.png')}
-                      style={{
-                        width: 15,
-                        height: 15,
-                        marginRight: responsiveWidth(1),
-                        alignSelf: 'center',
-                      }}
-                    />
-                  </TouchableOpacity>
-
-  {showDatePicker && (
-  <DateTimePicker
-    value={
-      editableData.employeeDOB
-        ? moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate()
-        : new Date()
-    }
-    mode="date"
-    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-    onChange={(event, selectedDate) => {
-      setShowDatePicker(false);
-      if (selectedDate) {
-        setDate(selectedDate);
-        const formattedDate = selectedDate.toISOString().split('T')[0];
-        const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
-        setSelectedDOB(displayFormat);
-        handleInputChange('employeeDOB', formattedDate);
-      }
-    }}
-    maximumDate={new Date()}
-  />
-)}
-                </View>
-
-                {/* Gender Selection */}
-                <View>
-                  <Dropdown
-                    style={styles.input}
-                    itemTextStyle={{color: 'black'}}
-                    placeholderStyle={styles.placeholderStyle}
-                    selectedTextStyle={styles.selectedTextStyle}
-                    data={genderData}
-                    maxHeight={300}
-                    labelField="label"
-                    valueField="value"
-                    placeholder="Gender"
-                    value={editableData.employeeGender}
-                    onChange={item => {
-                      handleInputChange('employeeGender', item.value);
+              {/*  Date of birth */}
+              <View style={{ position: 'relative', zIndex: 999 }}>
+                <TouchableOpacity
+                  //   for calendar -> inputs2
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    flexDirection: 'row', // Align text and icon horizontally
+                    alignItems: 'center', // Center alignment vertically
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5', // Light gray for border
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
+                    paddingHorizontal: 15, // Adjust spacing for text and icon
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    shadowRadius: 0,
+                    shadowOffset: { width: 0, height: 0 },
+                    justifyContent: 'space-between',
+                  }}
+                  onPress={() => setShowDatePicker(true)}>
+                  <Text
+                    style={{
+                      color: editableData.employeeDOB ? 'black' : 'grey',
+                      fontSize: responsiveFontSize(1.5),
+                      marginLeft: 6,
+                    }}>
+                    {/* {selectedDOB || 'Date of birth'} */}
+                    {editableData.employeeDOB || 'Date of birth'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
                     }}
-                    iconStyle={{
-                      tintColor: '#8A2BE2',
-                      marginRight: responsiveWidth(5),
-                    }} // Change the icon color here and applying right margin
+                  />
+                </TouchableOpacity>
 
-                    //added
-                    containerStyle={{
-                      borderRadius: 10,
-                      backgroundColor: '#FFFFFF',
-                      // shadowColor: '#000',
-                      // shadowOffset: { width: 0, height: 2 },
-                      // shadowOpacity: 0.1,
-                      // shadowRadius: 4,
-                      // elevation: 3,
-                      marginTop: 2
+                {showDatePicker && (
+                  <DateTimePicker
+                    value={
+                      editableData.employeeDOB
+                        ? moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate()
+                        : new Date()
+                    }
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      setShowDatePicker(false);
+                      if (selectedDate) {
+                        setDate(selectedDate);
+                        const formattedDate = selectedDate.toISOString().split('T')[0];
+                        const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
+                        setSelectedDOB(displayFormat);
+                        handleInputChange('employeeDOB', formattedDate);
+                      }
                     }}
-                    activeColor="#F4F6F8"
-                    dropdownPosition="bottom"
-                    renderItem={(item, selected) => (
-                      <View style={{
-                        padding: responsiveHeight(1.5),
-                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                      }}>
-                        <Text style={{
-                          color: selected ? '#8A2BE2' : 'black',
-                          fontSize: responsiveFontSize(1.5)
-                        }}>
-                          {item.label}
-                        </Text>
-                      </View>
-                    )}
+                    maximumDate={new Date()}
                   />
-                </View>
+                )}
+              </View>
 
-                {/* Address */}
-                <View>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Address"
-                    placeholderTextColor={'grey'}
-                    value={editableData.employeeAddress}
-                    onChangeText={text =>
-                      handleInputChange('employeeAddress', text)
-                    }
-                  />
-                </View>
+              {/* Gender Selection */}
+              <View>
+                <Dropdown
+                  style={styles.input}
+                  itemTextStyle={{ color: 'black' }}
+                  placeholderStyle={{
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    fontSize: responsiveFontSize(1.8),
+                    color: '#999999', // Subtle gray placeholder text
+                    fontFamily: 'Roboto-Regular',
+                  }}
+                  selectedTextStyle={{
+                    fontSize: responsiveFontSize(1.6),
+                    color: 'black',
+                    fontFamily: 'Roboto-Medium',
+                  }}
+                  data={genderData}
+                  maxHeight={300}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Gender"
+                  value={editableData.employeeGender}
+                  onChange={item => {
+                    handleInputChange('employeeGender', item.value);
+                  }}
+                  iconStyle={{
+                    tintColor: '#8A2BE2',
+                    marginRight: responsiveWidth(5),
+                  }} // Change the icon color here and applying right margin
 
-                {/* Job Role */}
-                <View>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Job Role"
-                    placeholderTextColor={'grey'}
-                    value={editableData.employeeJobRole}
-                    onChangeText={text =>
-                      handleInputChange('employeeJobRole', text)
-                    }
-                  />
-                </View>
-
-                {/* Joining Date */}
-                <View>
-                  <TouchableOpacity
-                    onPress={() =>
-                      setJoiningCalendarVisible(!joiningCalendarVisible)
-                    }
-                    style={styles.inputss2}>
-                    <Text
-                      style={{
-                        color: editableData.employeeJoiningDate
-                          ? 'black'
-                          : 'grey',
-                        fontSize: responsiveFontSize(1.5),
-                        marginLeft: 6,
+                  //added
+                  containerStyle={{
+                    borderRadius: 10,
+                    backgroundColor: '#FFFFFF',
+                    // shadowColor: '#000',
+                    // shadowOffset: { width: 0, height: 2 },
+                    // shadowOpacity: 0.1,
+                    // shadowRadius: 4,
+                    // elevation: 3,
+                    marginTop: 2
+                  }}
+                  activeColor="#F4F6F8"
+                  dropdownPosition="bottom"
+                  renderItem={(item, selected) => (
+                    <View style={{
+                      padding: responsiveHeight(1.5),
+                      backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                    }}>
+                      <Text style={{
+                        color: selected ? '#8A2BE2' : 'black',
+                        fontSize: responsiveFontSize(1.5)
                       }}>
-                      {editableData.employeeJoiningDate || 'Joining Date'}
-                    </Text>
-                    <Image
-                      source={require('../../assets/Icons/inputfieldCalendar.png')}
-                      style={{
-                        width: 15,
-                        height: 15,
-                        marginRight: responsiveWidth(1),
-                        alignSelf: 'center',
-                      }}
-                    />
-                  </TouchableOpacity>
-
-                  {joiningCalendarVisible && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: 0,
-                        zIndex: 999,
-                        width: responsiveWidth(80),
-                        marginTop: 10,
-                        marginLeft: responsiveWidth(6),
-                      }}>
-                      <CustomDatePicker
-                        onDateSelect={date => handleDateChange(date, 'joining')}
-                        selectedDate={
-                          selectedDate
-                            ? moment(selectedDate, 'DD/MM/YYYY').format(
-                                'YYYY-MM-DD',
-                              )
-                            : undefined
-                        }
-                        onClose={() => setJoiningCalendarVisible(false)}
-                      />
+                        {item.label}
+                      </Text>
                     </View>
                   )}
-                </View>
+                />
+              </View>
 
-                {/* Shift Time */}
-                <View style={styles.rowContainer}>
-                  <TouchableOpacity
-                    style={styles.input}
-                    onPress={() => setShiftTimeModalVisible(true)}>
-                    <Text
-                      style={[
-                        styles.inputText,
-                        {
-                          color: editableData?.employeeShiftTime?.length
-                            ? 'black'
-                            : 'grey',
-                        },
-                      ]}>
-                      {editableData?.employeeShiftTime?.length
-                        ? 'View shift time'
-                        : 'Shift time *'}
-                    </Text>
-                  </TouchableOpacity>
+              {/* Address */}
+              <View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Address"
+                  placeholderTextColor={'grey'}
+                  value={editableData.employeeAddress}
+                  onChangeText={text =>
+                    handleInputChange('employeeAddress', text)
+                  }
+                />
+              </View>
 
-                  <Modal
-                    visible={shiftTimeModalVisible}
-                    transparent={true}
-                    animationType="slide"
-                    onRequestClose={() => setShiftTimeModalVisible(false)}>
-                    <View style={styles.shiftModalContainer}>
-                      <View style={styles.shiftModalContent}>
-                        <View style={styles.shiftModalHeader}>
-                          <Text style={styles.shiftModalTitle}>
-                            Add Shift Time
-                          </Text>
-                          <TouchableOpacity
-                            onPress={() => setShiftTimeModalVisible(false)}>
-                            <Text style={styles.closeButtonText}>✕</Text>
-                          </TouchableOpacity>
-                        </View>
+              {/* Job Role */}
+              <View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Job Role"
+                  placeholderTextColor={'grey'}
+                  value={editableData.employeeJobRole}
+                  onChangeText={text =>
+                    handleInputChange('employeeJobRole', text)
+                  }
+                />
+              </View>
 
-                        <ScrollView style={styles.timePickerContainer}>
-                          {Object.entries(workingHours).map(([day, hours]) => (
-                            <View key={day} style={styles.dayRow}>
-                              <Text style={styles.dayText}>{day}</Text>
-                              <View style={styles.timeInputContainer}>
-                                <TouchableOpacity
-                                  style={styles.timeInput}
-                                  onPress={() => {
-                                    setActiveTimeField({day, field: 'start'});
-                                    setTimePickerVisible(true);
-                                  }}>
-                                  <Text style={styles.timeText}>
-                                    {hours.start ||
-                                      // employee?.employeeShiftTime?.find(
-                                      //   shift => shift.day === day,
-                                      // )?.start
-                                      employee?.employeeShiftTime &&
-Array.isArray(employee.employeeShiftTime) &&
-employee.employeeShiftTime.find(shift => shift.day === day)?.start
-                                       ||
-                                      '00:00'}
-                                  </Text>
-                                </TouchableOpacity>
+              {/* Joining Date */}
+              <View>
+                <TouchableOpacity
+                  onPress={() =>
+                    setJoiningCalendarVisible(!joiningCalendarVisible)
+                  }
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    flexDirection: 'row', // Align text and icon horizontally
+                    alignItems: 'center', // Center alignment vertically
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5', // Light gray for border
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
+                    paddingHorizontal: 15, // Adjust spacing for text and icon
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    shadowRadius: 0,
+                    shadowOffset: { width: 0, height: 0 },
+                    justifyContent: 'space-between',
+                  }}>
+                  <Text
+                    style={{
+                      color: editableData.employeeJoiningDate
+                        ? 'black'
+                        : 'grey',
+                      fontSize: responsiveFontSize(1.5),
+                      marginLeft: 6,
+                    }}>
+                    {editableData.employeeJoiningDate || 'Joining Date'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
+                    }}
+                  />
+                </TouchableOpacity>
 
-                                <TouchableOpacity
-                                  style={styles.periodButton}
-                                  onPress={() => {
-                                    setWorkingHours(prev => ({
-                                      ...prev,
-                                      [day]: {
-                                        ...prev[day],
-                                        period:
-                                          prev[day].period === 'AM'
-                                            ? 'PM'
-                                            : 'AM',
-                                      },
-                                    }));
-                                  }}>
-                                  <Text style={styles.periodText}>
-                                    {hours.period ||
-                                      employee?.employeeShiftTime?.find(
-                                        shift => shift.day === day,
-                                      )?.startPeriod ||
-                                      'AM'}
-                                  </Text>
-                                </TouchableOpacity>
+                {joiningCalendarVisible && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: '100%',
+                      left: 0,
+                      zIndex: 999,
+                      width: responsiveWidth(80),
+                      marginTop: 10,
+                      marginLeft: responsiveWidth(6),
+                    }}>
+                    <CustomDatePicker
+                      onDateSelect={date => handleDateChange(date, 'joining')}
+                      selectedDate={
+                        selectedDate
+                          ? moment(selectedDate, 'DD/MM/YYYY').format(
+                            'YYYY-MM-DD',
+                          )
+                          : undefined
+                      }
+                      onClose={() => setJoiningCalendarVisible(false)}
+                    />
+                  </View>
+                )}
+              </View>
 
-                                <Text style={styles.toText}>to</Text>
+              {/* Shift Time */}
+              <View style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 35, //Adjust spacing between elements if needed
+              }}>
+                <TouchableOpacity
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5',
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    color: 'black',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
 
-                                <TouchableOpacity
-                                  style={styles.timeInput}
-                                  onPress={() => {
-                                    setActiveTimeField({day, field: 'end'});
-                                    setTimePickerVisible(true);
-                                  }}>
-                                  {/* <Text style={styles.timeText}>
+                    paddingLeft: 25, // Adjust spacing for text
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0, // Remove shadow on Android
+                    shadowOpacity: 0, // No shadow opacity on iOS
+                    shadowRadius: 0, // No shadow radius on iOS
+                    shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+                  }}
+                  onPress={() => setShiftTimeModalVisible(true)}>
+                  <Text
+                    style={[
+                      {
+                        fontSize: responsiveFontSize(1.8),
+                        color: '#999999', // Subtle gray placeholder text
+                        fontFamily: 'Roboto-Regular',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: responsiveHeight(1.5),
+                      },
+                      {
+                        color: editableData?.employeeShiftTime?.length
+                          ? 'black'
+                          : 'grey',
+                      },
+                    ]}>
+                    {editableData?.employeeShiftTime?.length
+                      ? 'View shift time'
+                      : 'Shift time *'}
+                  </Text>
+                </TouchableOpacity>
+
+                <Modal
+                  visible={shiftTimeModalVisible}
+                  transparent={true}
+                  animationType="slide"
+                  onRequestClose={() => setShiftTimeModalVisible(false)}>
+                  <View style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                    // backgroundColor: 'red',
+                    maxHeight: '100%',
+                    marginBottom: -40,
+                  }}>
+                    <View style={{
+                       backgroundColor: 'white',
+                       borderRadius: 10,
+                       width: '90%',
+                       maxHeight: '80%',
+                    }}>
+                      <View style={{
+                         padding: 15,
+                         // borderBottomWidth: 1,
+                         // borderBottomColor: '#eee',
+                         display: 'flex',
+                         flexDirection: 'row',
+                         justifyContent: 'space-between',
+                      }}>
+                        <Text style={{
+                          fontSize: 16,
+                          fontWeight: '600',
+                          color: '#000',
+                        }}>
+                          Add Shift Time
+                        </Text>
+                        <TouchableOpacity
+                          onPress={() => setShiftTimeModalVisible(false)}
+                          style={{
+                            height: responsiveHeight(3),
+                            width: responsiveWidth(6),
+                            backgroundColor: '#F4F6F8',
+                            borderRadius: 20,
+                            alignItems: 'center',
+                            justifyContent: 'center', // Added this to center vertically
+                            display: 'flex', // Added to ensure proper flexbox behavior
+                          }}>
+                          <Text style={{
+                            color: 'black',
+                            fontWeight: '800',
+                            fontSize: responsiveFontSize(1.3),
+                          }}>✕</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <ScrollView style={{
+                        padding: 15,
+                      }}>
+                        {Object.entries(workingHours).map(([day, hours]) => (
+                          <View key={day} style={{
+                            flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+                          }}>
+                            <Text style={{
+                              width: 40,
+                              fontSize: 12,
+                              color: '#000',
+                            }}>{day}</Text>
+                            <View style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                            }}>
+                              <TouchableOpacity
+                                style={{
+                                  borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 5,
+    padding: 5,
+    width: 50,
+    height: 30,
+    textAlign: 'center',
+    justifyContent: 'center',
+    fontSize: 12,
+                                }}
+                                onPress={() => {
+                                  setActiveTimeField({ day, field: 'start' });
+                                  setTimePickerVisible(true);
+                                }}>
+                                <Text style={{
+                                      color: 'grey',
+                                    }}>
+                                  {hours.start ||
+                                    // employee?.employeeShiftTime?.find(
+                                    //   shift => shift.day === day,
+                                    // )?.start
+                                    employee?.employeeShiftTime &&
+                                    Array.isArray(employee.employeeShiftTime) &&
+                                    employee.employeeShiftTime.find(shift => shift.day === day)?.start
+                                    ||
+                                    '00:00'}
+                                </Text>
+                              </TouchableOpacity>
+
+                              <TouchableOpacity
+                                style={{
+                                  backgroundColor: '#f0f0f0',
+    padding: 5,
+    borderRadius: 5,
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+                                }}
+                                onPress={() => {
+                                  setWorkingHours(prev => ({
+                                    ...prev,
+                                    [day]: {
+                                      ...prev[day],
+                                      period:
+                                        prev[day].period === 'AM'
+                                          ? 'PM'
+                                          : 'AM',
+                                    },
+                                  }));
+                                }}>
+                                <Text style={{
+                                  color: '#000',
+                                  fontSize: 10,
+                                }}>
+                                  {hours.period ||
+                                    employee?.employeeShiftTime?.find(
+                                      shift => shift.day === day,
+                                    )?.startPeriod ||
+                                    'AM'}
+                                </Text>
+                              </TouchableOpacity>
+
+                              <Text style={{
+                                marginHorizontal: 10,
+                                color: '#000',
+                              }}>to</Text>
+
+                              <TouchableOpacity
+                                style={{
+                                  borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 5,
+    padding: 5,
+    width: 50,
+    height: 30,
+    textAlign: 'center',
+    justifyContent: 'center',
+    fontSize: 12,
+                                }}
+                                onPress={() => {
+                                  setActiveTimeField({ day, field: 'end' });
+                                  setTimePickerVisible(true);
+                                }}>
+                                {/* <Text style={styles.timeText}>
                                     {hours.end ||
                                       employee?.employeeShiftTime?.find(
                                         shift => shift.day === day,
                                       )?.end ||
                                       '00:00'}
                                   </Text> */}
-                                  <Text style={styles.timeText}>
-  {hours.end ||
-    (Array.isArray(employee?.employeeShiftTime) &&
-      employee.employeeShiftTime.find(shift => shift.day === day)?.end) ||
-    '00:00'}
-</Text>
+                                <Text style={{
+                                      color: 'grey',
+                                    }}>
+                                  {hours.end ||
+                                    (Array.isArray(employee?.employeeShiftTime) &&
+                                      employee.employeeShiftTime.find(shift => shift.day === day)?.end) ||
+                                    '00:00'}
+                                </Text>
 
-                                </TouchableOpacity>
+                              </TouchableOpacity>
 
-                                <TouchableOpacity
-                                  style={styles.periodButton}
-                                  onPress={() => {
-                                    setWorkingHours(prev => ({
-                                      ...prev,
-                                      [day]: {
-                                        ...prev[day],
-                                        period:
-                                          prev[day].period === 'AM'
-                                            ? 'PM'
-                                            : 'AM',
-                                      },
-                                    }));
-                                  }}>
-                                  <Text style={styles.periodText}>
-                                    {hours.period ||
-                                      employee?.employeeShiftTime?.find(
-                                        shift => shift.day === day,
-                                      )?.endPeriod ||
-                                      'AM'}
-                                  </Text>
-                                </TouchableOpacity>
-                              </View>
+                              <TouchableOpacity
+                                style={{
+                                  backgroundColor: '#f0f0f0',
+    padding: 5,
+    borderRadius: 5,
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+                                }}
+                                onPress={() => {
+                                  setWorkingHours(prev => ({
+                                    ...prev,
+                                    [day]: {
+                                      ...prev[day],
+                                      period:
+                                        prev[day].period === 'AM'
+                                          ? 'PM'
+                                          : 'AM',
+                                    },
+                                  }));
+                                }}>
+                                <Text style={{
+                                  color: '#000',
+                                  fontSize: 10,
+                                }}>
+                                  {hours.period ||
+                                    employee?.employeeShiftTime?.find(
+                                      shift => shift.day === day,
+                                    )?.endPeriod ||
+                                    'AM'}
+                                </Text>
+                              </TouchableOpacity>
                             </View>
-                          ))}
-                        </ScrollView>
+                          </View>
+                        ))}
+                      </ScrollView>
 
-                        <View
-                              style={{
-                                bottom: 0,
-                                left: 0,
-                                right: 0,
-                                display: 'flex',
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
-                                paddingHorizontal: responsiveWidth(4),
-                                // gap: 60,
-                                paddingBottom: responsiveHeight(4),
-                                height: responsiveHeight(10),
-                              }}>
-                          <TouchableOpacity
-                            onPress={() => setShiftTimeModalVisible(false)}>
-                            <View style={styles.CancelBtn}>
-                                  <Text style={styles.CancelText}>Cancel</Text>
-                                </View>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.addShiftButton}
-                            onPress={handleSaveShiftTimes}>
-                              
-                            <Text style={styles.addShiftButtonText}>Add</Text>
-                          </TouchableOpacity>
-                        </View>
+                      <View
+                        style={{
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          paddingHorizontal: responsiveWidth(4),
+                          // gap: 60,
+                          paddingBottom: responsiveHeight(4),
+                          height: responsiveHeight(10),
+                        }}>
+                        <TouchableOpacity
+                          onPress={() => setShiftTimeModalVisible(false)}>
+                          <View style={{
+                backgroundColor: '#fff',
+                borderRadius: 10,
+                borderWidth: 1.5,
+                borderColor: '#E8E7E7',
+                flex: 1,
+                height: 48,
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginHorizontal: responsiveWidth(2),
+                marginRight: 6,
+                paddingHorizontal: responsiveWidth(5),
+              }}>
+                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 14 }}>Cancel</Text>
+                          </View>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={{
+                            height: responsiveHeight(6),
+    width: responsiveWidth(30),
+    backgroundColor: '#ffffff',
+    marginTop: responsiveHeight(1),
+    borderRadius: responsiveWidth(3),
+    // borderWidth: 2,
+    justifyContent: 'center',
+    // borderColor: 'rgba(141, 75, 205, 1)',
+    borderColor: '#E8E7E7',
+    // shadowColor: '#000',
+    // shadowOffset: {width: 0, height: 2},
+    // shadowOpacity: 0.25,
+    // shadowRadius: 3.84,
+    elevation: 2, // For Android shadow
+                          }}
+                          onPress={handleSaveShiftTimes}>
+
+<LinearGradient
+                  colors={['#273186', '#E194D3']}
+                  start={{ x: 0.1, y: 0.1 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={{
+                    borderRadius: 10,
+                    height: 48,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                          <Text style={{
+                            color: 'white',
+                            textAlign: 'center',
+                            fontWeight: '800',
+                            fontSize: responsiveFontSize(2),
+                            // marginTop: responsiveHeight(1.5),
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}>Add</Text>
+                          </LinearGradient>
+                        </TouchableOpacity>
                       </View>
                     </View>
-                  </Modal>
+                  </View>
+                </Modal>
 
-                  <DateTimePickerModal
-                    isVisible={isTimePickerVisible}
-                    mode="time"
-                    onConfirm={handleTimeChange}
-                    onCancel={() => setTimePickerVisible(false)}
-                  />
-                </View>
+                <DateTimePickerModal
+                  isVisible={isTimePickerVisible}
+                  mode="time"
+                  onConfirm={handleTimeChange}
+                  onCancel={() => setTimePickerVisible(false)}
+                />
+              </View>
 
-                {/* Skill */}
-                {/* Add Skill Section */}
-                <View style={styles.rowContainer}>
+              {/* Skill */}
+              {/* Add Skill Section */}
+              <View style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 35, //Adjust spacing between elements if needed
+              }}>
                 <Dropdown
-  style={styles.inputField}
-  itemTextStyle={{color: 'black'}}
-  placeholderStyle={[
-    styles.placeholderStyle,
-    { color: selectedSkills.length > 0 ? 'black' : 'grey' }
-  ]}
-  selectedTextStyle={styles.selectedTextStyle}
-  data={skills}  // This should now reflect the employee's skills
-  maxHeight={300}
-  labelField="skillName"
-  valueField="skillId"
-  placeholder={
-    selectedSkills.length > 0
-      ? selectedSkills.map(skill => skill.skillName).join(', ')
-      : isLoadingSkills 
-        ? "Loading skills..." 
-        : "Select skills"
-  }
-  value={
-    selectedSkills.length > 0
-      ? selectedSkills.map(skill => skill.skillId) 
-      : [] // Ensure this value is always an array of skill IDs
-  }
-  search
-  searchPlaceholder="Search skills..."
-  multiple={true}
-  disable={isLoadingSkills}
-  renderItem={item => (
-    <View style={styles.dropdownItem}>
-      <Text style={[
-        styles.dropdownItemText,
-        { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#8A2BE2' : 'black' }
-      ]}> {item.skillName}</Text>
-          </View>
-  )}
-  renderSelectedItem={() => (
-    <View style={[styles.selectedItem, {width: '100%'}]}>
-      <Text
-        style={[
-          styles.selectedTextStyle,
-          {
-            overflow: 'hidden',
-            width: '100%',
-          },
-        ]}
-        numberOfLines={1}
-        ellipsizeMode="tail">
-        {selectedSkills.map(skill => skill.skillName).join(', ')}
-      </Text>
-    </View>
-  )}
-  onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
-  iconStyle={{
-    tintColor: '#8A2BE2',
-    marginRight: responsiveWidth(5),
-  }}
-/>
+                  style={{
+                    height: responsiveHeight(5), // Adjust as per your design
+                    width: responsiveWidth(66),
+                    borderWidth: 0, // Keeps a subtle border
+                    borderColor: '#e5e5e5', // Light gray for border
+                    borderRadius: responsiveWidth(2), // Rounded corners
+                    backgroundColor: '#f5f5f5', // Light gray background
+                    color: 'black', // Text color
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
+                    paddingLeft: 25, // Adjust spacing for text
+                    fontSize: responsiveFontSize(1.8), // Adjust font size if required
+                    elevation: 0, // Remove shadow on Android
+                    shadowOpacity: 0, // No shadow opacity on iOS
+                    shadowRadius: 0, // No shadow radius on iOS
+                    shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+                  }}
+                  itemTextStyle={{
+                    color: '#000000',
+                    fontSize: responsiveFontSize(1.8),
+                    fontFamily: 'Roboto-Regular',
+                    fontWeight: '500'
+                  }}
+                  placeholderStyle={[
+                    {
+                      color: '#666666',
+                      fontSize: responsiveFontSize(1.8),
+                      fontFamily: 'Roboto-Regular',
+                      fontWeight: '400'
+                    },
+                    { color: selectedSkills.length > 0 ? 'black' : 'grey' }
+                  ]}
+                  selectedTextStyle={{
+                    color: '#000000',
+                    fontSize: responsiveFontSize(1.8),
+                    fontFamily: 'Roboto-Regular',
+                    fontWeight: '500'
+                  }}
+                  // data={skills}  // This should now reflect the employee's skills
+                  data={skills.map(skill => ({
+                    label: skill.skillName,
+                    value: skill.skillId,
+                    ...skill
+                  }))}
+                  maxHeight={300}
+                  labelField="skillName"
+                  valueField="skillId"
+                  placeholder={
+                    selectedSkills.length > 0
+                      ? selectedSkills.map(skill => skill.skillName).join(', ')
+                      : isLoadingSkills
+                        ? "Loading skills..."
+                        : "Select skills"
+                  }
+                  // value={
+                  //   selectedSkills.length > 0
+                  //     ? selectedSkills.map(skill => skill.skillId)
+                  //     : []
+                  // }
+                  value={selectedSkills.map(skill => skill.skillId)}
+                  search
+                  searchPlaceholder="Search skills..."
+                  multi={true}
+                  disable={isLoadingSkills}
+                  renderItem={item => (
+                    <View style={{
+                      height: responsiveHeight(5),
+    width: responsiveWidth(80), // Width for dropdown
+    borderWidth: 0,
+    borderColor: '#e5e5e5', // Light gray border
+    borderRadius: responsiveWidth(2), // Rounded corners
+    backgroundColor: '#f9f9f9', // Subtle gray background
+    justifyContent: 'center', // Align placeholder/selected text in center
+    // marginBottom: 10,
+                    }}>
+                      <Text style={[
+                        {fontSize: responsiveFontSize(1.8),
+                          color: 'grey',
+                          fontFamily: 'Roboto-Regular',},
+                        { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#8A2BE2' : 'black' }
+                      ]}> {item.skillName}</Text>
+                    </View>
+                  )}
+                  renderSelectedItem={() => (
+                    <View style={[styles.selectedItem, { width: '100%' }]}>
+                      <Text
+                        style={[
+                          styles.selectedTextStyle,
+                          {
+                            overflow: 'hidden',
+                            width: '100%',
+                          },
+                        ]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail">
+                        {selectedSkills.map(skill => skill.skillName).join(', ')}
+                      </Text>
+                    </View>
+                  )}
+                  onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
+                  iconStyle={{
+                    tintColor: '#8A2BE2',
+                    marginRight: responsiveWidth(5),
+                  }}
+                />
 
 
-  {/* Add Skill Button */}
-  <TouchableOpacity
-    onPress={() => setShowAddSkillModal(true)}
-    style={styles.AddButtonWithInputField}>
-    <View style={styles.AddButtonWithInputFieldCircular}>
-      <Text style={styles.AddBtnTextWithInputField}>+</Text>
-    </View>
-  </TouchableOpacity>
+                {/* Add Skill Button */}
+                <TouchableOpacity
+                  onPress={() => setShowAddSkillModal(true)}
+                  style={{
+                    right: responsiveWidth(5),
+                    // bottom: responsiveHeight(14),
+                    alignItems: 'flex-end',
+                    justifyContent: 'flex-end',
+                    marginTop: responsiveHeight(2),
+                  }}>
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      height: responsiveHeight(4),
+                      width: responsiveHeight(4),
+                      borderRadius: responsiveHeight(3),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Text style={{
+                      color: 'white', // "+" sign color
+                      fontSize: responsiveFontSize(2.5), // Size of the "+" sign
+                      fontWeight: '400', // Bold text
+                      textAlign: 'center',
+                    }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
 
-  {/* Add Skill Modal */}
-  <Modal
-    visible={showAddSkillModal}
-    transparent={true}
-    animationType="none">
-    <View style={styles.modalSkillContainer}>
-      <View style={styles.overlay} />
-      <View style={styles.modalContent}>
-        <Text style={styles.modalText}>Add Skill</Text>
+                {/* Add Skill Modal */}
+                <Modal
+                  visible={showAddSkillModal}
+                  transparent={true}
+                  animationInTiming={300}
+                  animationOutTiming={300}
+                  style={{ justifyContent: 'center', alignItems: 'center', margin: 0 }}>
+                  <View style={{ borderRadius: 20, backgroundColor: '#fff', width: '85%' }}>
+                    <View style={styles.overlay} />
+                    <View style={styles.modalContent}>
 
-        {/* Input field for new skill */}
-        <TextInput
-          style={styles.popUpInputField}
-          placeholder="Enter skill name"
-          value={newSkill}
-          onChangeText={setNewSkill}
-        />
+                      <LinearGradient
+                        colors={['#273186', '#E194D3']}
+                        start={{ x: 0.1, y: 0.1 }}
+                        end={{ x: 1, y: 0.5 }}
+                        style={{
+                          borderTopLeftRadius: 20,
+                          borderTopRightRadius: 20,
+                          paddingVertical: 22,
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Text style={{
+                          color: '#fff',
+                          fontSize: 20,
+                          fontWeight: '700',
+                        }}>Add Skill</Text>
+                      </LinearGradient>
 
-        {/* Buttons */}
-        <View style={styles.skillsBtnFlex}>
-          <TouchableOpacity
-            onPress={() => setShowAddSkillModal(false)}
-            style={styles.popUpCancelBtn}>
-            <Text style={styles.popUpCancelText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={handleAddManualSkill}
-            style={styles.popUpAddBtn}>
-            <Text style={styles.popUpAddBtnText}>Add</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
-  </Modal>
+                      <View style={{
+                        backgroundColor: '#fff',
+                        borderBottomLeftRadius: 20,
+                        borderBottomRightRadius: 20,
+                        paddingTop: 20,
+                        paddingBottom: 10,
+                        paddingHorizontal: 20,
+                        alignItems: 'center',
+                      }}>
+                        {/* Input field for new skill */}
+                        <TextInput
+                          style={{
+                            height: 48,
+                            width: '100%',
+                            borderRadius: 10,
+                            backgroundColor: '#f5f5f5',
+                            color: 'black',
+                            paddingLeft: 16,
+                            fontSize: 16,
+                            marginBottom: 18,
+                          }}
+                          placeholder="Enter skill name"
+                          placeholderTextColor={'grey'}
+                          value={newSkill}
+                          onChangeText={setNewSkill}
+                        />
+                      </View>
 
-  {/* Display Selected Skills */}
-  <View style={styles.selectedSkillsContainer}>
-    {selectedSkills.map((skill, index) => (
-      <View key={index} style={styles.skillTag}>
-        <Text>{skill.skillName}</Text>
-        <TouchableOpacity onPress={() => removeSkill(skill)}>
-          <Text style={styles.removeSkill}>X</Text>
-        </TouchableOpacity>
-      </View>
-    ))}
-  </View>
-</View>
+                      {/* Buttons */}
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            setNewSkill('');
+                            setShowAddSkillModal(false)
+                          }}
+                          style={{
+                            backgroundColor: '#fff',
+                            borderRadius: 10,
+                            borderWidth: 1.5,
+                            borderColor: '#E8E7E7',
+                            flex: 1,
+                            height: 44,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            marginRight: 8,
+                          }}>
+                          <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={handleAddManualSkill}
+                          style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }} disabled={!newSkill.trim() || isAdding}>
+
+                          <LinearGradient
+                            colors={['#273186', '#E194D3']}
+                            start={{ x: 0.1, y: 0.1 }}
+                            end={{ x: 1, y: 0.5 }}
+                            style={{
+                              borderRadius: 10,
+                              height: 44,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
+                            }}
+                          >
+                            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                              {isAdding ? 'Adding...' : 'Add'}
+                            </Text>
+                          </LinearGradient>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </Modal>
+
+                {/* Display Selected Skills */}
+                {selectedSkills.length > 0 && (
+                  <View style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    marginTop: 10,
+                    marginLeft: responsiveHeight(2.5)
+                  }}>
+                    {selectedSkills.map((skill, index) => (
+                      <View key={index} style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        backgroundColor: '#F4F6F8',
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        borderRadius: 5,
+                        marginRight: 8,
+                        marginBottom: 8,
+                        borderWidth: 1,
+                        borderColor: '#e5e5e5'
+                      }}>
+                        <Text style={{
+                          color: '#000000',
+                          fontSize: responsiveFontSize(1.8),
+                          fontFamily: 'Roboto-Regular',
+                          marginRight: 4
+                        }}>
+                          {skill.skillName}
+                        </Text>
+                        <TouchableOpacity onPress={() => removeSkill(skill)}>
+                          {/* <Text style={styles.removeSkill}>X</Text> */}
+                          <MaterialIcons name="close" size={20} color="#666666" />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
 
 
-                {/* Certificate upload section */}
-                <View style={styles.rowContainer}>
-                      <TouchableOpacity>
-                        <View style={styles.input}>
-                          {/* <Text style={styles.inputText}>
+              {/* Certificate upload section */}
+              <View style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 35,
+              }}>
+                <TouchableOpacity>
+                  <View style={{
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5',
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    color: 'black',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
+
+                    paddingLeft: 25, // Adjust spacing for text
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0, // Remove shadow on Android
+                    shadowOpacity: 0, // No shadow opacity on iOS
+                    shadowRadius: 0, // No shadow radius on iOS
+                    shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+                    flexDirection: 'row',
+                  }}>
+                    <Ionicons
+                      // name="file-upload" 
+                      name="cloud-upload-outline"
+                      size={20}
+                      color="grey"
+                      style={{ marginRight: 10, marginTop: 10, }}
+                    />
+                    {/* <Text style={styles.inputText}>
                             Upload Certificate
                           </Text> */}
-                          <Text style={[styles.inputText, { color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey' }]}>
-        {editableData?.employeeCertificates?.length > 0
+                    <Text style={[{
+                      fontSize: responsiveFontSize(1.8),
+                      color: '#999999', // Subtle gray placeholder text
+                      fontFamily: 'Roboto-Regular',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      marginTop: responsiveHeight(1.5),
+                    }, { color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey' }]}>
+ {editableData?.employeeCertificates?.length > 0
           ? editableData.employeeCertificates[editableData.employeeCertificates.length - 1].certificateName
           : 'Upload Certificate'}
-      </Text>
-                        </View>
-                      </TouchableOpacity>
-                      {/* <TouchableOpacity
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+                {/* <TouchableOpacity
                         onPress={handleCertificateUpload}
                         style={styles.AddButtonWithInputField}>
                         <View style={styles.AddButtonWithInputFieldCircular}>
                           <Text style={styles.AddBtnTextWithInputField}>+</Text>
                         </View>
                       </TouchableOpacity> */}
+              </View>
+
+              {/* Certificate preview */}
+              {certificatePreview && (
+                <View style={{
+                  alignItems: 'center',
+                  marginTop: 10,
+                  height: 120,
+                  width: responsiveWidth(80),
+                  justifyContent: 'center',
+                  alignContent: 'center',
+                  marginLeft: 20,
+                  alignSelf: 'center',
+                }}>
+                  {certificatePreview === 'pdf' ? (
+                    <View style={{
+                      width: 120,
+                      height: 120,
+                      borderRadius: 5,
+                      backgroundColor: '#f5f5f5',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+
+                    }}>
+                      <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+                      <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
                     </View>
+                  ) : (
+                    <Image
+                      source={{ uri: certificatePreview }}
+                      style={{
+                        width: 120,
+                        height: 120,
+                        borderRadius: 5,
+                      }}
+                    />
+                  )}
+                  <TouchableOpacity
+                    onPress={() => {
+                      setCertificatePreview(null);
+                      setCertificateBase64(null);
+                      setEditableData(prev => ({
+                        ...prev,
+                        employeeCertificates: prev.employeeCertificates?.filter(
+                          (_, index) => index !== prev.employeeCertificates.length - 1,
+                        ) || [],
+                      }));
+                    }}
+                    style={{
+                      position: 'absolute',
+                      top: -5,
+                      right: 75,
+                      backgroundColor: '#F8F8F8',
+                      borderRadius: 12,
+                      width: 20,
+                      height: 20,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{
+                      color: '#000',
+                      fontWeight: 'bold',
+                      fontSize: 10,
+                    }}>
+                      X
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
 
-                {/* Certificate preview */}
-                {certificatePreview && (
-  <View style={{
-    alignItems: 'center',
-    marginTop: 10,
-    height: 120,
-    width: responsiveWidth(80),
-    justifyContent: 'center',
-    alignContent: 'center',
-    marginLeft: 20,
-  }}>
-    {certificatePreview === 'pdf' ? (
-      <View style={{
-        width: 120,
-        height: 120,
-        borderRadius: 5,
-        backgroundColor: '#f5f5f5',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}>
-        <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-        <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
-      </View>
-    ) : (
-      <Image
-        source={{uri: certificatePreview}}
-        style={{
-          width: 120,
-          height: 120,
-          borderRadius: 5,
-        }}
-      />
-    )}
-    <TouchableOpacity
-      onPress={() => {
-        setCertificatePreview(null);
-        setCertificateBase64(null);
-        setEditableData(prev => ({
-          ...prev,
-          employeeCertificates: prev.employeeCertificates?.filter(
-            (_, index) => index !== prev.employeeCertificates.length - 1,
-          ) || [],
-        }));
-      }}
-      style={{
-        position: 'absolute',
-        top: -5,
-        right: 75,
-        backgroundColor: '#F8F8F8',
-        borderRadius: 12,
-        width: 20,
-        height: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}>
-      <Text style={{
-        color: '#000',
-        fontWeight: 'bold',
-        fontSize: 10,
-      }}>
-        X
-      </Text>
-    </TouchableOpacity>
-  </View>
-)}
+              <ScrollView
+                horizontal
+                style={{
+                  marginTop: 10,
+                  marginLeft: 20,
+                  marginBottom: 10,
+                }}>
+                {editableData?.employeeCertificates?.map((cert, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => handleCertificatePress(cert)}
+                    style={{
+                      marginRight: 15,
+                      alignItems: 'center',
+                      width: 120,
+                    }}>
+                    <Text
+                      style={{
+                        marginBottom: 5,
+                        fontSize: 12,
+                        textAlign: 'center',
+                      }}
+                      numberOfLines={1}>
+                      {cert.certificateName}
+                    </Text>
+                    <View style={{
+                      width: 120,
+                      height: 120,
+                      borderRadius: 5,
+                      backgroundColor: '#f5f5f5',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                      {cert.certificateURL?.includes('pdf') ? (
+                        <>
+                          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+                          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+                        </>
+                      ) : (
+                        <Image
+                          source={{ uri: cert.certificateURL }}
+                          style={{
+                            width: 120,
+                            height: 120,
+                            borderRadius: 5,
+                          }}
+                        />
+                      )}
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setEditableData(prev => ({
+                          ...prev,
+                          employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index)
+                        }));
+                      }}
+                      style={{
+                        position: 'absolute',
+                        top: -5,
+                        right: -5,
+                        backgroundColor: '#F8F8F8',
+                        borderRadius: 12,
+                        width: 20,
+                        height: 20,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{
+                        color: '#000',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                      }}>X</Text>
+                    </TouchableOpacity>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
 
-<ScrollView 
-  horizontal 
-  style={{
-    marginTop: 10,
-    marginLeft: 20,
-    marginBottom: 10,
-  }}>
-  {editableData?.employeeCertificates?.map((cert, index) => (
-    <TouchableOpacity 
-      key={index} 
-      onPress={() => handleCertificatePress(cert)}
-      style={{
-        marginRight: 15,
-        alignItems: 'center',
-        width: 120,
-      }}>
-      <Text 
-        style={{
-          marginBottom: 5,
-          fontSize: 12,
-          textAlign: 'center',
-        }} 
-        numberOfLines={1}>
-        {cert.certificateName}
-      </Text>
-      <View style={{
-        width: 120,
-        height: 120,
-        borderRadius: 5,
-        backgroundColor: '#f5f5f5',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}>
-        {cert.certificateURL?.includes('pdf') ? (
-          <>
-            <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-            <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
-          </>
-        ) : (
-          <Image
-            source={{ uri: cert.certificateURL }}
-            style={{
-              width: 120,
-              height: 120,
-              borderRadius: 5,
-            }}
-          />
-        )}
-      </View>
-      <TouchableOpacity
-        onPress={() => {
-          setEditableData(prev => ({
-            ...prev,
-            employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index)
-          }));
-        }}
-        style={{
-          position: 'absolute',
-          top: -5,
-          right: -5,
-          backgroundColor: '#F8F8F8',
-          borderRadius: 12,
-          width: 20,
-          height: 20,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}>
-        <Text style={{
-          color: '#000',
-          fontWeight: 'bold',
-          fontSize: 10,
-        }}>X</Text>
-      </TouchableOpacity>
-    </TouchableOpacity>
-  ))}
-</ScrollView>
+              {/* Employee type Section */}
+              <View>
+                <Dropdown
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5',
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    color: 'black',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
 
-                {/* Employee type Section */}
-                <View>
-                      <Dropdown
-                        style={styles.input}
-                        itemTextStyle={{color: 'black'}}
-                        placeholderStyle={styles.placeholderStyle}
-                        selectedTextStyle={styles.selectedTextStyle}
-                        data={employeeTypeData}
-                        maxHeight={300}
-                        labelField="label"
-                        valueField="value"
-                        placeholder="Employee type *"
-                        value={editableData?.employeeType} // Ensure it reflects selected value
-                        onChange={item => {
-                          handleEmployeeTypeChange(item.value);
-                          handleInputChange('employeeType', item.value);
-                        }}
-                        iconStyle={{
-                          tintColor: '#8A2BE2',
-                          marginRight: responsiveWidth(5),
-                        }} // Change the icon color here and applying right margin
+                    paddingLeft: 25, // Adjust spacing for text
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0, // Remove shadow on Android
+                    shadowOpacity: 0, // No shadow opacity on iOS
+                    shadowRadius: 0, // No shadow radius on iOS
+                    shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+                  }}
+                  itemTextStyle={{ color: 'black' }}
+                  placeholderStyle={{
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    fontSize: responsiveFontSize(1.8),
+                    color: '#999999', // Subtle gray placeholder text
+                    fontFamily: 'Roboto-Regular',
+                  }}
+                  selectedTextStyle={{
+                    fontSize: responsiveFontSize(1.6),
+                    color: 'black',
+                    fontFamily: 'Roboto-Medium',
+                  }}
+                  data={employeeTypeData}
+                  maxHeight={300}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Employee type *"
+                  value={editableData?.employeeType} // Ensure it reflects selected value
+                  onChange={item => {
+                    handleEmployeeTypeChange(item.value);
+                    handleInputChange('employeeType', item.value);
+                  }}
+                  iconStyle={{
+                    tintColor: '#8A2BE2',
+                    marginRight: responsiveWidth(5),
+                  }} // Change the icon color here and applying right margin
 
-                        containerStyle={{
-                          borderRadius: 10,
-                          backgroundColor: '#FFFFFF',
-                          // shadowColor: '#000',
-                          // shadowOffset: { width: 0, height: 2 },
-                          // shadowOpacity: 0.1,
-                          // shadowRadius: 4,
-                          // elevation: 3,
-                          marginTop: 2
-                        }}
-                        activeColor="#F4F6F8"
-                        dropdownPosition="bottom"
-                        renderItem={(item, selected) => (
+                  containerStyle={{
+                    borderRadius: 10,
+                    backgroundColor: '#FFFFFF',
+                    // shadowColor: '#000',
+                    // shadowOffset: { width: 0, height: 2 },
+                    // shadowOpacity: 0.1,
+                    // shadowRadius: 4,
+                    // elevation: 3,
+                    marginTop: 2
+                  }}
+                  activeColor="#F4F6F8"
+                  dropdownPosition="bottom"
+                  renderItem={(item, selected) => (
+                    <View style={{
+                      padding: responsiveHeight(1.5),
+                      backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                    }}>
+                      <Text style={{
+                        color: selected ? '#8A2BE2' : 'black',
+                        fontSize: responsiveFontSize(1.5)
+                      }}>
+                        {item.label}
+                      </Text>
+                    </View>
+                  )}
+                />
+              </View>
+
+              {/* Salary Type Section */}
+
+              <Dropdown
+                key={salaryTypeData.length}
+                style={{
+                  height: responsiveHeight(5),
+                  width: responsiveWidth(80), // Width for dropdown
+                  borderWidth: 0,
+                  borderColor: '#e5e5e5', // Light gray border
+                  borderRadius: responsiveWidth(2), // Rounded corners
+                  backgroundColor: '#f9f9f9', // Subtle gray background
+                  paddingHorizontal: responsiveWidth(3), // Space inside dropdown
+                  justifyContent: 'center', // Align placeholder/selected text in center
+                  marginLeft: responsiveWidth(5),
+                  marginTop: responsiveHeight(2),
+                }}
+                itemTextStyle={{
+                  fontSize: responsiveFontSize(1.8),
+                  color: 'grey',
+                  fontFamily: 'Roboto-Regular',
+                }}
+                placeholderStyle={[{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  fontSize: responsiveFontSize(1.8),
+                  color: '#999999', // Subtle gray placeholder text
+                  fontFamily: 'Roboto-Regular',
+                }, {
+                  marginLeft: 10,
+                }]}
+                selectedTextStyle={[
+                  {
+                    fontSize: responsiveFontSize(1.6),
+                    color: 'black',
+                    fontFamily: 'Roboto-Medium',
+                  },
+                  { marginLeft: 10 }
+                ]}
+                data={salaryTypeData}
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder=" Salary Type"
+                value={editableData?.employeeSalaryDetails?.type}
+                // value={editableData?.employeeSalaryDetails?.type || ''}
+                // onChange={item => {
+                //   handleSalaryTypeChange(item.value);
+                // }}
+                onChange={item => {
+                  handleSalaryTypeChange(item.value);
+                  setEditableData(prev => ({
+                    ...prev,
+                    employeeSalaryDetails: {
+                      ...prev.employeeSalaryDetails,
+                      type: item.value
+                    }
+                  }));
+                }}
+                iconStyle={{
+                  tintColor: '#8A2BE2',
+                  marginRight: responsiveWidth(3),
+                }}
+
+                //added
+                containerStyle={{
+                  borderRadius: 10,
+                  backgroundColor: '#FFFFFF',
+                  // shadowColor: '#000',
+                  // shadowOffset: { width: 0, height: 2 },
+                  // shadowOpacity: 0.1,
+                  // shadowRadius: 4,
+                  // elevation: 3,
+                  marginTop: 2
+                }}
+                activeColor="#F4F6F8"
+                dropdownPosition="bottom"
+                renderItem={(item, selected) => (
+                  <View style={{
+                    padding: responsiveHeight(1.5),
+                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                  }}>
+                    <Text style={{
+                      color: selected ? '#8A2BE2' : 'black',
+                      fontSize: responsiveFontSize(1.5)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+              />
+
+              {/* New view */}
+              {editableData.employeeType === 'Full-time' && (
+                <>
+                  {editableData.employeeSalaryDetails.type ===
+                    'Fixed' && (
+                      <View style={{ marginBottom: 10, }}>
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            width: responsiveWidth(80),
+                            borderWidth: 0,
+                            borderColor: '#e5e5e5',
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: '#f5f5f5',
+                            color: 'black',
+                            marginTop: responsiveHeight(2),
+                            marginLeft: responsiveHeight(2.5),
+
+                            paddingLeft: 25, // Adjust spacing for text
+                            fontSize: responsiveFontSize(1.8),
+                            elevation: 0, // Remove shadow on Android
+                            shadowOpacity: 0, // No shadow opacity on iOS
+                            shadowRadius: 0, // No shadow radius on iOS
+                            shadowOffset: { width: 0, height: 0 },
+                          }}
+                          placeholder="Enter fixed amount"
+                          keyboardType="numeric"
+                          placeholderTextColor="grey"
+                          value={String(
+                            editableData.employeeSalaryDetails.salaryType
+                              .fixedSalary.fixedSalaryValue || '',
+                          )}
+                          onChangeText={value =>
+                            setEditableData(prevData => ({
+                              ...prevData,
+                              employeeSalaryDetails: {
+                                ...prevData.employeeSalaryDetails,
+                                salaryType: {
+                                  ...prevData.employeeSalaryDetails
+                                    .salaryType,
+                                  fixedSalary: { fixedSalaryValue: value },
+                                },
+                              },
+                            }))
+                          }
+                        />
+                      </View>
+                    )}
+
+                  {editableData.employeeSalaryDetails.type ===
+                    'Commission' && (
+                      <View style={{ marginBottom: 10, }}>
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            width: responsiveWidth(80),
+                            borderWidth: 0,
+                            borderColor: '#e5e5e5',
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: '#f5f5f5',
+                            color: 'black',
+                            marginTop: responsiveHeight(2),
+                            marginLeft: responsiveHeight(2.5),
+
+                            paddingLeft: 25, // Adjust spacing for text
+                            fontSize: responsiveFontSize(1.8),
+                            elevation: 0, // Remove shadow on Android
+                            shadowOpacity: 0, // No shadow opacity on iOS
+                            shadowRadius: 0, // No shadow radius on iOS
+                            shadowOffset: { width: 0, height: 0 },
+                          }}
+                          placeholder="Enter Commission Percentage"
+                          keyboardType="numeric"
+                          placeholderTextColor="grey"
+                          value={String(
+                            editableData.employeeSalaryDetails.salaryType
+                              .commissionSalary.commissionValue || '',
+                          )}
+                          onChangeText={value =>
+                            setEditableData(prevData => ({
+                              ...prevData,
+                              employeeSalaryDetails: {
+                                ...prevData.employeeSalaryDetails,
+                                salaryType: {
+                                  ...prevData.employeeSalaryDetails
+                                    .salaryType,
+                                  commissionSalary: {
+                                    ...prevData.employeeSalaryDetails
+                                      .salaryType.commissionSalary,
+                                    commissionValue: value,
+                                  },
+                                },
+                              },
+                            }))
+                          }
+                        />
+                      </View>
+                    )}
+
+                  {editableData.employeeSalaryDetails.type ===
+                    'Fixed + Commission' && (
+                      <View style={{ marginBottom: 10, }}>
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            width: responsiveWidth(80),
+                            borderWidth: 0,
+                            borderColor: '#e5e5e5',
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: '#f5f5f5',
+                            color: 'black',
+                            marginTop: responsiveHeight(2),
+                            marginLeft: responsiveHeight(2.5),
+
+                            paddingLeft: 25, // Adjust spacing for text
+                            fontSize: responsiveFontSize(1.8),
+                            elevation: 0, // Remove shadow on Android
+                            shadowOpacity: 0, // No shadow opacity on iOS
+                            shadowRadius: 0, // No shadow radius on iOS
+                            shadowOffset: { width: 0, height: 0 },
+                          }}
+                          placeholder="Enter fixed amount"
+                          keyboardType="numeric"
+                          placeholderTextColor="grey"
+                          value={
+                            editableData.employeeSalaryDetails.salaryType
+                              .fixedSalary.fixedSalaryValue
+                          }
+                          onChangeText={value =>
+                            setEditableData(prevData => ({
+                              ...prevData,
+                              employeeSalaryDetails: {
+                                ...prevData.employeeSalaryDetails,
+                                salaryType: {
+                                  ...prevData.employeeSalaryDetails
+                                    .salaryType,
+                                  fixedSalary: { fixedSalaryValue: value },
+                                },
+                              },
+                            }))
+                          }
+                        />
+
+                        <View style={{ marginBottom: 10, }}>
                           <View style={{
-                            padding: responsiveHeight(1.5),
-                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                            display: 'flex',
+                            flexDirection: 'row',
+                            marginTop: 15,
+                            marginBottom: 10,
+                            justifyContent: 'space-between',
                           }}>
                             <Text style={{
-                              color: selected ? '#8A2BE2' : 'black',
-                              fontSize: responsiveFontSize(1.5)
+                              color: '#b0b0b0' /* Light gray color */,
+                              fontSize: responsiveFontSize(1.8),
+                              fontWeight: '500',
+                              marginLeft: responsiveWidth(7),
+                              marginTop: responsiveHeight(2),
+                              marginBottom: responsiveHeight(0.2),
                             }}>
-                              {item.label}
+                              Do you want to add target?
                             </Text>
-                          </View>
-                        )}
-                      />
-                    </View>
-
-                    {/* Salary Type */}
-
-                    <Dropdown
-                      key={salaryTypeData.length}
-                      style={styles.dropdown}
-                      itemTextStyle={styles.dropdownItemText}
-                      placeholderStyle={[styles.placeholderStyle, {
-                        marginLeft: 10,
-                      }]}
-                      selectedTextStyle={[
-                        styles.selectedTextStyle,
-                        { marginLeft: 10 }
-                      ]}
-                      data={salaryTypeData}
-                      maxHeight={300}
-                      labelField="label"
-                      valueField="value"
-                      placeholder=" Salary Type"
-                      value={editableData?.employeeSalaryDetails?.type}
-                      // value={editableData?.employeeSalaryDetails?.type || ''}
-                      onChange={item => {
-                        handleSalaryTypeChange(item.value);
-                      }}
-                      iconStyle={{
-                        tintColor: '#8A2BE2',
-                        marginRight: responsiveWidth(3),
-                      }}
-
-                       //added
-                       containerStyle={{
-                        borderRadius: 10,
-                        backgroundColor: '#FFFFFF',
-                        // shadowColor: '#000',
-                        // shadowOffset: { width: 0, height: 2 },
-                        // shadowOpacity: 0.1,
-                        // shadowRadius: 4,
-                        // elevation: 3,
-                        marginTop: 2
-                      }}
-                      activeColor="#F4F6F8"
-                      dropdownPosition="bottom"
-                      renderItem={(item, selected) => (
-                        <View style={{
-                          padding: responsiveHeight(1.5),
-                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                        }}>
-                          <Text style={{
-                            color: selected ? '#8A2BE2' : 'black',
-                            fontSize: responsiveFontSize(1.5)
-                          }}>
-                            {item.label}
-                          </Text>
-                        </View>
-                      )}
-                    />
-
-                    {/* New view */}
-                    {editableData.employeeType === 'Full-time' && (
-                      <>
-                        {editableData.employeeSalaryDetails.type ===
-                          'Fixed' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter fixed amount"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={String(
-                                editableData.employeeSalaryDetails.salaryType
-                                  .fixedSalary.fixedSalaryValue || '',
-                              )}
-                              onChangeText={value =>
-                                setEditableData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      fixedSalary: {fixedSalaryValue: value},
-                                    },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )}
-
-                        {editableData.employeeSalaryDetails.type ===
-                          'Commission' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter Commission Percentage"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={String(
-                                editableData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.commissionValue || '',
-                              )}
-                              onChangeText={value =>
-                                setEditableData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      commissionSalary: {
+                            <View style={{
+                              flexDirection: 'row',
+                              justifyContent: 'flex-start',
+                              marginTop: 8,
+                              marginLeft: 15,
+                              gap: 5,
+                            }}>
+                              <TouchableOpacity
+                                style={{
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  marginRight: 20,
+                                }}
+                                onPress={() => {
+                                  setEditableData(prevData => ({
+                                    ...prevData,
+                                    employeeSalaryDetails: {
+                                      ...prevData.employeeSalaryDetails,
+                                      salaryType: {
                                         ...prevData.employeeSalaryDetails
-                                          .salaryType.commissionSalary,
-                                        commissionValue: value,
+                                          .salaryType,
+                                        commissionSalary: {
+                                          ...prevData.employeeSalaryDetails
+                                            .salaryType.commissionSalary,
+                                          targetBased: 'Yes',
+                                        },
                                       },
                                     },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )}
+                                  }));
+                                  setIsServiceModalVisible(true);
+                                }}>
+                                <View style={{
+                                  height: 12,
+                                  width: 12,
+                                  borderRadius: 12,
+                                  borderWidth: 1,
+                                  borderColor: '#7E57C2',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  marginRight: 5,
+                                }}>
+                                  {editableData.employeeSalaryDetails
+                                    .salaryType.commissionSalary
+                                    .targetBased === 'Yes' && (
+                                      <View
+                                        style={{
+                                          height: 8,
+                                          width: 8,
+                                          borderRadius: 6,
+                                          backgroundColor: '#7E57C2',
+                                        }}
+                                      />
+                                    )}
+                                </View>
+                                <Text style={{
+                                  color: '#000',
+                                  fontSize: responsiveFontSize(1.8),
+                                }}>Yes</Text>
+                              </TouchableOpacity>
 
-                        {editableData.employeeSalaryDetails.type ===
-                          'Fixed + Commission' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter fixed amount"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={
-                                editableData.employeeSalaryDetails.salaryType
-                                  .fixedSalary.fixedSalaryValue
-                              }
-                              onChangeText={value =>
-                                setEditableData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      fixedSalary: {fixedSalaryValue: value},
+                              <TouchableOpacity
+                                style={{
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  marginRight: 20,
+                                }}
+                                onPress={() => {
+                                  setEditableData(prevData => ({
+                                    ...prevData,
+                                    employeeSalaryDetails: {
+                                      ...prevData.employeeSalaryDetails,
+                                      salaryType: {
+                                        ...prevData.employeeSalaryDetails
+                                          .salaryType,
+                                        commissionSalary: {
+                                          ...prevData.employeeSalaryDetails
+                                            .salaryType.commissionSalary,
+                                          targetBased: 'No',
+                                        },
+                                      },
                                     },
-                                  },
-                                }))
-                              }
-                            />
+                                  }));
+                                  setIsServiceModalVisible(true);
+                                }}>
+                                <View style={{
+                                  height: 12,
+                                  width: 12,
+                                  borderRadius: 12,
+                                  borderWidth: 1,
+                                  borderColor: '#7E57C2',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  marginRight: 5,
+                                }}>
+                                  {editableData.employeeSalaryDetails
+                                    .salaryType.commissionSalary
+                                    .targetBased === 'No' && (
+                                      <View
+                                        style={{
+                                          height: 8,
+                                          width: 8,
+                                          borderRadius: 6,
+                                          backgroundColor: '#7E57C2',
+                                        }}
+                                      />
+                                    )}
+                                </View>
+                                <Text style={styles.radioText}>No</Text>
+                              </TouchableOpacity>
 
-                            <View style={styles.targetContainer}>
-                              <View style={styles.questionContainer}>
-                                <Text style={styles.InputHeading}>
-                                  Do you want to add target?
-                                </Text>
-                                <View style={styles.radioContainer}>
-                                  <TouchableOpacity
-                                    style={styles.checkboxRow}
-                                    onPress={() => {
-                                      setEditableData(prevData => ({
-                                        ...prevData,
-                                        employeeSalaryDetails: {
-                                          ...prevData.employeeSalaryDetails,
-                                          salaryType: {
-                                            ...prevData.employeeSalaryDetails
-                                              .salaryType,
-                                            commissionSalary: {
-                                              ...prevData.employeeSalaryDetails
-                                                .salaryType.commissionSalary,
-                                              targetBased: 'Yes',
-                                            },
-                                          },
-                                        },
-                                      }));
-                                      setIsServiceModalVisible(true);
-                                    }}>
-                                    <View style={styles.circularCheckbox}>
-                                      {editableData.employeeSalaryDetails
-                                        .salaryType.commissionSalary
-                                        .targetBased === 'Yes' && (
-                                        <View
-                                          style={
-                                            styles.circularCheckboxSelected
-                                          }
-                                        />
-                                      )}
-                                    </View>
-                                    <Text style={styles.radioText}>Yes</Text>
-                                  </TouchableOpacity>
-
-                                  <TouchableOpacity
-                                    style={styles.checkboxRow}
-                                    onPress={() => {
-                                      setEditableData(prevData => ({
-                                        ...prevData,
-                                        employeeSalaryDetails: {
-                                          ...prevData.employeeSalaryDetails,
-                                          salaryType: {
-                                            ...prevData.employeeSalaryDetails
-                                              .salaryType,
-                                            commissionSalary: {
-                                              ...prevData.employeeSalaryDetails
-                                                .salaryType.commissionSalary,
-                                              targetBased: 'No',
-                                            },
-                                          },
-                                        },
-                                      }));
-                                      setIsServiceModalVisible(true);
-                                    }}>
-                                    <View style={styles.circularCheckbox}>
-                                      {editableData.employeeSalaryDetails
-                                        .salaryType.commissionSalary
-                                        .targetBased === 'No' && (
-                                        <View
-                                          style={
-                                            styles.circularCheckboxSelected
-                                          }
-                                        />
-                                      )}
-                                    </View>
-                                    <Text style={styles.radioText}>No</Text>
-                                  </TouchableOpacity>
-
-                                  {/* Display added services */}
-                                  {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
+                              {/* Display added services */}
+                              {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
                                   (service, index) => (
                                     <View
                                       key={index}
@@ -2788,22 +3463,32 @@ employee.employeeShiftTime.find(shift => shift.day === day)?.start
                                   ),
                                 )} */}
 
-                                  {/* Service Modal */}
-                                  <Modal
-                                    visible={isServiceModalVisible}
-                                    transparent
-                                    animationType="slide"
-                                    onRequestClose={() => {
-                                      setIsServiceModalVisible(false);
-                                      setModalValidationErrors({ service: '', commission: '', target: '' });
-                                    }}>
-                                    <View style={styles.serviceModalOverlay}>
-                                      <View style={styles.serviceModalContent}>
-                                        <Text style={styles.modalTitle}>
-                                          Add Service Details
-                                        </Text>
+                              {/* Service Modal */}
+                              <Modal
+                                visible={isServiceModalVisible}
+                                transparent
+                                animationType="slide"
+                                onRequestClose={() => {
+                                  setIsServiceModalVisible(false);
+                                  setModalValidationErrors({ service: '', commission: '', target: '' });
+                                }}>
+                                <View style={{
+                                  flex: 1,
+                                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}>
+                                  <View style={{
+                                    backgroundColor: 'white',
+                                    padding: 20,
+                                    borderRadius: 10,
+                                    width: '90%',
+                                  }}>
+                                    <Text style={styles.modalTitle}>
+                                      Add Service Details
+                                    </Text>
 
-                                        {/* <Dropdown
+                                    {/* <Dropdown
                                           style={styles.modalDropdown}
                                           data={serviceList}
                                           
@@ -2841,448 +3526,628 @@ employee.employeeShiftTime.find(shift => shift.day === day)?.start
                                           // search
                                           // searchPlaceholder="Search for a service..."
                                         /> */}
-                                        <TouchableOpacity
-  style={[
-    styles.modalDropdown,
-    modalValidationErrors.service ? { borderColor: 'red' } : {},
-    {
-      justifyContent: 'space-between',
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-  ]}
-  onPress={() => {
-    if (!isLoadingServices) {
-      if (dropdownRef.current) {
-        dropdownRef.current.open();
-      }
-    }
-  }}
->
-<Text style={{ color: 'grey' }}>
-    {selectedService?.serviceName || 'Select service'}
-  </Text>
-  <MaterialIcons
-    name="arrow-drop-down"
-    size={24}
-    color="#8A2BE2"
-  />
-</TouchableOpacity>
+                                    <TouchableOpacity
+                                      style={[
+                                        {
+                                          borderWidth: 1,
+                                          borderColor: '#ddd',
+                                          borderRadius: 5,
+                                          marginBottom: 10,
+                                          padding: 10,
+                                        },
+                                        modalValidationErrors.service ? { borderColor: 'red' } : {},
+                                        {
+                                          justifyContent: 'space-between',
+                                          flexDirection: 'row',
+                                          alignItems: 'center',
+                                        },
+                                      ]}
+                                      onPress={() => {
+                                        if (!isLoadingServices) {
+                                          if (dropdownRef.current) {
+                                            dropdownRef.current.open();
+                                          }
+                                        }
+                                      }}
+                                    >
+                                      <Text style={{ color: 'grey' }}>
+                                        {selectedService?.serviceName || 'Select service'}
+                                      </Text>
+                                      <MaterialIcons
+                                        name="arrow-drop-down"
+                                        size={24}
+                                        color="#8A2BE2"
+                                      />
+                                    </TouchableOpacity>
 
-{modalValidationErrors.service && (
-  <Text style={{
-    color: 'red',
-    fontSize: 10,
-    marginLeft: 10,
-    marginBottom: 15,
-  }}>{modalValidationErrors.service}</Text>
-)}
+                                    {modalValidationErrors.service && (
+                                      <Text style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: 10,
+                                        marginBottom: 15,
+                                      }}>{modalValidationErrors.service}</Text>
+                                    )}
 
-<Dropdown
-  ref={dropdownRef}
-  style={[
-    styles.modalDropdown,
-    {
-      position: 'absolute',
-      top: 0,
-      opacity: 0,
-      marginLeft: 20,
-      width: '100%',
-      marginTop: responsiveHeight(10),
-      height: 20,
-      maxHeight: 100,
-    },
-  ]}
-  itemTextStyle={{ color: 'black' }}
-  placeholderStyle={[styles.placeholderStyle, { color: 'grey' }]}
-  selectedTextStyle={styles.selectedTextStyle}
-  maxHeight={300}
-  data={serviceList} // Make sure serviceList is being populated
-  labelField="label"
-  valueField="value"
-  placeholder={selectedService?.serviceName || 'Select service'}
-  value={selectedService?.serviceId}
-  onChange={item => {
-    if (item) {
-      setSelectedService({
-        serviceId: item.value,
-        serviceName: item.label
-      });
-      setSelectedServiceDetails({
-        serviceId: item.value,
-        label: item.label,
-        serviceAmount: item.serviceAmount
-      });
-      setModalValidationErrors(prev => ({ ...prev, service: '' }));
-    }
-  }}
-  disable={isLoadingServices}
-  search
-  searchPlaceholder="Search for a service..."
-  iconStyle={{
-    tintColor: '#8A2BE2',
-    marginRight: responsiveWidth(5),
-  }}
-  containerStyle={{
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    marginTop: 2
-  }}
-  activeColor="#F4F6F8"
-  dropdownPosition="bottom"
-  renderItem={(item, selected) => (
-    <View style={{
-      padding: responsiveHeight(1.5),
-      backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-    }}>
-      <Text style={{
-        color: selected ? '#8A2BE2' : 'black',
-        fontSize: responsiveFontSize(1.5)
-      }}>
-        {item.label}
-      </Text>
-    </View>
-  )}
-/>
+                                    <Dropdown
+                                      ref={dropdownRef}
+                                      style={[
+                                        {
+                                          borderWidth: 1,
+                                          borderColor: '#ddd',
+                                          borderRadius: 5,
+                                          marginBottom: 10,
+                                          padding: 10,
+                                        },
+                                        {
+                                          position: 'absolute',
+                                          top: 0,
+                                          opacity: 0,
+                                          marginLeft: 20,
+                                          width: '100%',
+                                          marginTop: responsiveHeight(10),
+                                          height: 20,
+                                          maxHeight: 100,
+                                        },
+                                      ]}
+                                      itemTextStyle={{ color: 'black' }}
+                                      placeholderStyle={[{
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        fontSize: responsiveFontSize(1.8),
+                                        color: '#999999', // Subtle gray placeholder text
+                                        fontFamily: 'Roboto-Regular',
+                                      }, { color: 'grey' }]}
+                                      selectedTextStyle={{
+                                        fontSize: responsiveFontSize(1.6),
+                                        color: 'black',
+                                        fontFamily: 'Roboto-Medium',
+                                      }}
+                                      maxHeight={300}
+                                      data={serviceList} // Make sure serviceList is being populated
+                                      labelField="label"
+                                      valueField="value"
+                                      placeholder={selectedService?.serviceName || 'Select service'}
+                                      value={selectedService?.serviceId}
+                                      onChange={item => {
+                                        if (item) {
+                                          setSelectedService({
+                                            serviceId: item.value,
+                                            serviceName: item.label
+                                          });
+                                          setSelectedServiceDetails({
+                                            serviceId: item.value,
+                                            label: item.label,
+                                            serviceAmount: item.serviceAmount
+                                          });
+                                          setModalValidationErrors(prev => ({ ...prev, service: '' }));
+                                        }
+                                      }}
+                                      disable={isLoadingServices}
+                                      search
+                                      searchPlaceholder="Search for a service..."
+                                      iconStyle={{
+                                        tintColor: '#8A2BE2',
+                                        marginRight: responsiveWidth(5),
+                                      }}
+                                      containerStyle={{
+                                        borderRadius: 10,
+                                        backgroundColor: '#FFFFFF',
+                                        marginTop: 2
+                                      }}
+                                      activeColor="#F4F6F8"
+                                      dropdownPosition="bottom"
+                                      renderItem={(item, selected) => (
+                                        <View style={{
+                                          padding: responsiveHeight(1.5),
+                                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                        }}>
+                                          <Text style={{
+                                            color: selected ? '#8A2BE2' : 'black',
+                                            fontSize: responsiveFontSize(1.5)
+                                          }}>
+                                            {item.label}
+                                          </Text>
+                                        </View>
+                                      )}
+                                    />
 
+                                    <TextInput
+                                      style={{
+                                        borderWidth: 1,
+                                        borderColor: modalValidationErrors?.commission ? 'red' : '#ddd',
+                                        borderRadius: 10,
+                                        padding: 10,
+                                        marginBottom: 10,
+                                        width: '100%',
+                                        backgroundColor: '#f5f5f5',
+                                      }}
+                                      placeholder="Enter Commission Percentage"
+                                      keyboardType="numeric"
+                                      value={commissionValue}
+                                      onChangeText={setCommissionValue}
+                                      placeholderTextColor="grey"
+                                    />
+
+                                    {editableData.employeeSalaryDetails
+                                      .salaryType.commissionSalary
+                                      .targetBased === 'Yes' && (
                                         <TextInput
-                                          style={styles.modalInput}
-                                          placeholder="Enter Commission Percentage"
+                                          style={{
+                                            borderWidth: 1,
+                                            borderColor: modalValidationErrors?.commission ? 'red' : '#ddd',
+                                            borderRadius: 10,
+                                            padding: 10,
+                                            marginBottom: 10,
+                                            width: '100%',
+                                            backgroundColor: '#f5f5f5',
+                                          }}
+                                          placeholder="Enter Target Value"
                                           keyboardType="numeric"
-                                          value={commissionValue}
-                                          onChangeText={setCommissionValue}
+                                          value={targetValue}
+                                          onChangeText={setTargetValue}
                                           placeholderTextColor="grey"
                                         />
+                                      )}
 
-                                        {editableData.employeeSalaryDetails
-                                          .salaryType.commissionSalary
-                                          .targetBased === 'Yes' && (
-                                          <TextInput
-                                            style={styles.modalInput}
-                                            placeholder="Enter Target Value"
-                                            keyboardType="numeric"
-                                            value={targetValue}
-                                            onChangeText={setTargetValue}
-                                            placeholderTextColor="grey"
-                                          />
-                                        )}
-
-                                        <View style={styles.modalButtons}>
-                                          <TouchableOpacity
-                                            style={[
-                                              styles.modalButton,
-                                              styles.CancelBtn,
-                                            ]}
-                                            onPress={() => {
-                                              setIsServiceModalVisible(false);
-                                              setSelectedService(null);
-                                              setCommissionValue('');
-                                              setTargetValue('');
-                                              // Reset the targetBased selection
-                                              setEditableData(prevData => ({
-                                                ...prevData,
-                                                employeeSalaryDetails: {
-                                                  ...prevData.employeeSalaryDetails,
-                                                  salaryType: {
-                                                    ...prevData
-                                                      .employeeSalaryDetails
-                                                      .salaryType,
-                                                    commissionSalary: {
-                                                      ...prevData
-                                                        .employeeSalaryDetails
-                                                        .salaryType
-                                                        .commissionSalary,
-                                                      targetBased: '',
-                                                    },
-                                                  },
+                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                                      <TouchableOpacity
+                                        style={{
+                                          backgroundColor: '#fff',
+                                          borderRadius: 10,
+                                          borderWidth: 1.5,
+                                          borderColor: '#E8E7E7',
+                                          flex: 1,
+                                          height: 44,
+                                          justifyContent: 'center',
+                                          alignItems: 'center',
+                                          marginRight: 8,
+                                        }}
+                                        onPress={() => {
+                                          setIsServiceModalVisible(false);
+                                          setSelectedService(null);
+                                          setCommissionValue('');
+                                          setTargetValue('');
+                                          // Reset the targetBased selection
+                                          setEditableData(prevData => ({
+                                            ...prevData,
+                                            employeeSalaryDetails: {
+                                              ...prevData.employeeSalaryDetails,
+                                              salaryType: {
+                                                ...prevData
+                                                  .employeeSalaryDetails
+                                                  .salaryType,
+                                                commissionSalary: {
+                                                  ...prevData
+                                                    .employeeSalaryDetails
+                                                    .salaryType
+                                                    .commissionSalary,
+                                                  targetBased: '',
                                                 },
-                                              }));
-                                            }}>
-                                            <Text style={{color: 'grey'}}>
-                                              Cancel
-                                            </Text>
-                                          </TouchableOpacity>
-                                          <TouchableOpacity
-                                            style={[
-                                              styles.CancelBtn,
-                                              {backgroundColor: '#8D4BCD'},
-                                            ]}
-                                            onPress={handleAddService}>
-                                            <Text
-                                              style={styles.AddText2}>
-                                              Add
-                                            </Text>
-                                          </TouchableOpacity>
-                                        </View>
-                                      </View>
+                                              },
+                                            },
+                                          }));
+                                        }}>
+                                        <Text style={{ color: 'grey' }}>
+                                          Cancel
+                                        </Text>
+                                      </TouchableOpacity>
+                                      <TouchableOpacity
+                                        style={[
+                                          {
+                                            flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8
+                                          },
+                                          { backgroundColor: '#8D4BCD' },
+                                        ]}
+                                        onPress={handleAddService}>
+                                        <LinearGradient
+                                          colors={['#273186', '#E194D3']}
+                                          start={{ x: 0.1, y: 0.1 }}
+                                          end={{ x: 1, y: 0.5 }}
+                                          style={{
+                                            borderRadius: 10,
+                                            height: 44,
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            // opacity: !selectedService?.value || !commissionValue || (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) ? 0.5 : 1,
+                                          }}
+                                        >
+                                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                                            Add
+                                          </Text>
+                                        </LinearGradient>
+                                      </TouchableOpacity>
                                     </View>
-                                  </Modal>
-                                </View>
-                              </View>
-
-
-                              {/* Display added services */}
-
-                              {editableData.employeeSalaryDetails.salaryType
-                                .commissionSalary.services &&
-                                editableData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.services.length > 0 && (
-                                  <View style={styles.servicesContainer}>
-                                    {editableData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
-                                      (service, index) =>
-                                        service.serviceName && (
-                                          <View
-                                            key={index}
-                                            style={styles.serviceListItem}>
-                                            <View style={styles.serviceContent}>
-                                              {/* Service Name - Always show */}
-                                              <View
-                                                style={styles.serviceNameRow}>
-                                                <Text
-                                                  style={
-                                                    styles.serviceListText
-                                                  }>
-                                                  Service:
-                                                </Text>
-                                                <Text
-                                                  style={
-                                                    styles.serviceListText
-                                                  }>
-                                                  {service.serviceName}
-                                                </Text>
-                                              </View>
-
-                                              {/* Commission - Always show */}
-                                              <View
-                                                style={styles.serviceCommRow}>
-                                                <Text
-                                                  style={
-                                                    styles.serviceListText
-                                                  }>
-                                                  Commission:{' '}
-                                                </Text>
-                                                <Text
-                                                  style={
-                                                    styles.serviceListText
-                                                  }>
-                                                  {service.commissionValue}%
-                                                </Text>
-                                              </View>
-
-                                              {/* Target - Only show if service has targetValue */}
-                                              {service.targetValue && (
-                                                <View
-                                                  style={
-                                                    styles.serviceTargetRow
-                                                  }>
-                                                  <Text
-                                                    style={
-                                                      styles.serviceListText
-                                                    }>
-                                                    Target:
-                                                  </Text>
-                                                  <Text
-                                                    style={
-                                                      styles.serviceListText
-                                                    }>
-                                                    ₹ {service.targetValue}
-                                                  </Text>
-                                                </View>
-                                              )}
-                                            </View>
-                                            <TouchableOpacity
-                                              style={styles.removeServiceButton}
-                                              onPress={() => {
-                                                setEditableData(prevData => ({
-                                                  ...prevData,
-                                                  employeeSalaryDetails: {
-                                                    ...prevData.employeeSalaryDetails,
-                                                    salaryType: {
-                                                      ...prevData
-                                                        .employeeSalaryDetails
-                                                        .salaryType,
-                                                      commissionSalary: {
-                                                        ...prevData
-                                                          .employeeSalaryDetails
-                                                          .salaryType
-                                                          .commissionSalary,
-                                                        services:
-                                                          prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
-                                                            (_: any, i: any) =>
-                                                              i !== index,
-                                                          ),
-                                                      },
-                                                    },
-                                                  },
-                                                }));
-                                              }}>
-                                              <View style={styles.crossCircle}>
-                                                <Text
-                                                  style={
-                                                    styles.removeButtonText
-                                                  }>
-                                                  ×
-                                                </Text>
-                                              </View>
-                                            </TouchableOpacity>
-                                          </View>
-                                        ),
-                                    )}
                                   </View>
-                                )}
+                                </View>
+                              </Modal>
                             </View>
                           </View>
-                        )}
-                      </>
+
+
+                          {/* Display added services */}
+
+                          {editableData.employeeSalaryDetails.salaryType
+                            .commissionSalary.services &&
+                            editableData.employeeSalaryDetails.salaryType
+                              .commissionSalary.services.length > 0 && (
+                              <View style={styles.servicesContainer}>
+                                {editableData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
+                                  (service, index) =>
+                                    service.serviceName && (
+                                      <View
+                                        key={index}
+                                        style={{
+                                          flexDirection: 'row',
+                                          justifyContent: 'space-between',
+                                          alignItems: 'center',
+                                          padding: 10,
+                                          // gap: 10,
+                                          borderRadius: 5,
+                                          width: '100%',
+                                        }}>
+                                        <View style={{
+                                          backgroundColor: '#F9F9F9',
+                                          // borderWidth: 1,
+                                          // borderColor: 'black',
+                                          width: responsiveWidth(70),
+                                          marginLeft: responsiveHeight(1.5),
+                                          borderRadius: 5,
+                                          // marginTop: responsiveHeight(2),
+                                          padding: 15,
+                                        }}>
+                                          {/* Service Name - Always show */}
+                                          <View
+                                            style={{
+                                              flexDirection: 'row',
+                                              justifyContent: 'space-between',
+                                            }}>
+                                            <Text
+                                              style={{
+                                                color: '#000',
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginBottom: 3,
+                                              }}>
+                                              Service:
+                                            </Text>
+                                            <Text
+                                              style={{
+                                                color: '#000',
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginBottom: 3,
+                                              }}>
+                                              {service.serviceName}
+                                            </Text>
+                                          </View>
+
+                                          {/* Commission - Always show */}
+                                          <View
+                                            style={{
+                                              flexDirection: 'row',
+                                              justifyContent: 'space-between',
+                                            }}>
+                                            <Text
+                                              style={{
+                                                color: '#000',
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginBottom: 3,
+                                              }}>
+                                              Commission:{' '}
+                                            </Text>
+                                            <Text
+                                              style={{
+                                                color: '#000',
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginBottom: 3,
+                                              }}>
+                                              {service.commissionValue}%
+                                            </Text>
+                                          </View>
+
+                                          {/* Target - Only show if service has targetValue */}
+                                          {service.targetValue && (
+                                            <View
+                                              style={{
+                                                flexDirection: 'row',
+                                                justifyContent: 'space-between',
+                                              }}>
+                                              <Text
+                                                style={{
+                                                  color: '#000',
+                                                  fontSize: responsiveFontSize(1.7),
+                                                  marginBottom: 3,
+                                                }}>
+                                                Target:
+                                              </Text>
+                                              <Text
+                                                style={{
+                                                  color: '#000',
+                                                  fontSize: responsiveFontSize(1.7),
+                                                  marginBottom: 3,
+                                                }}>
+                                                ₹ {service.targetValue}
+                                              </Text>
+                                            </View>
+                                          )}
+                                        </View>
+                                        <TouchableOpacity
+                                          style={{
+                                            marginRight: responsiveHeight(1.5),
+                                          }}
+                                          onPress={() => {
+                                            setEditableData(prevData => ({
+                                              ...prevData,
+                                              employeeSalaryDetails: {
+                                                ...prevData.employeeSalaryDetails,
+                                                salaryType: {
+                                                  ...prevData
+                                                    .employeeSalaryDetails
+                                                    .salaryType,
+                                                  commissionSalary: {
+                                                    ...prevData
+                                                      .employeeSalaryDetails
+                                                      .salaryType
+                                                      .commissionSalary,
+                                                    services:
+                                                      prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
+                                                        (_: any, i: any) =>
+                                                          i !== index,
+                                                      ),
+                                                  },
+                                                },
+                                              },
+                                            }));
+                                          }}>
+                                          <View style={{
+                                            backgroundColor: '#F9F9F9',
+                                            height: responsiveHeight(3),
+                                            width: responsiveWidth(5.9),
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: 10,
+                                          }}>
+                                            <Text
+                                              style={
+                                                styles.removeButtonText
+                                              }>
+                                              ×
+                                            </Text>
+                                          </View>
+                                        </TouchableOpacity>
+                                      </View>
+                                    ),
+                                )}
+                              </View>
+                            )}
+                        </View>
+                      </View>
+                    )}
+                </>
+              )}
+
+              {editableData.employeeType === 'Freelance' && (
+                <>
+                  {editableData.employeeSalaryDetails.type ===
+                    'Hourly' && (
+                      <View style={{ marginBottom: 10, }}>
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            width: responsiveWidth(80),
+                            borderWidth: 0,
+                            borderColor: '#e5e5e5',
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: '#f5f5f5',
+                            color: 'black',
+                            marginTop: responsiveHeight(2),
+                            marginLeft: responsiveHeight(2.5),
+
+                            paddingLeft: 25, // Adjust spacing for text
+                            fontSize: responsiveFontSize(1.8),
+                            elevation: 0, // Remove shadow on Android
+                            shadowOpacity: 0, // No shadow opacity on iOS
+                            shadowRadius: 0, // No shadow radius on iOS
+                            shadowOffset: { width: 0, height: 0 },
+                          }}
+                          placeholder="Enter Hourly Amount"
+                          keyboardType="numeric"
+                          placeholderTextColor="grey"
+                          value={String(
+                            editableData.employeeSalaryDetails.salaryType
+                              .hourlySalary.perHourSalary || '',
+                          )}
+                          onChangeText={value =>
+                            setEditableData(prevData => ({
+                              ...prevData,
+                              employeeSalaryDetails: {
+                                ...prevData.employeeSalaryDetails,
+                                salaryType: {
+                                  ...prevData.employeeSalaryDetails
+                                    .salaryType,
+                                  hourlySalary: { perHourSalary: value },
+                                },
+                              },
+                            }))
+                          }
+                        />
+                      </View>
                     )}
 
-                    {editableData.employeeType === 'Freelance' && (
-                      <>
-                        {editableData.employeeSalaryDetails.type ===
-                          'Hourly' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter Hourly Amount"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={String(
-                                editableData.employeeSalaryDetails.salaryType
-                                  .hourlySalary.perHourSalary || '',
-                              )}
-                              onChangeText={value =>
-                                setEditableData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      hourlySalary: {perHourSalary: value},
-                                    },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )}
+                  {editableData.employeeSalaryDetails.type ===
+                    'Commission' && (
+                      <View style={{ marginBottom: 10, }}>
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            width: responsiveWidth(80),
+                            borderWidth: 0,
+                            borderColor: '#e5e5e5',
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: '#f5f5f5',
+                            color: 'black',
+                            marginTop: responsiveHeight(2),
+                            marginLeft: responsiveHeight(2.5),
 
-                        {editableData.employeeSalaryDetails.type ===
-                          'Commission' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter Commission Percentage"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={
-                                editableData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.commissionValue
-                              }
-                              onChangeText={value =>
-                                setEditableData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      commissionSalary: {
-                                        ...prevData.employeeSalaryDetails
-                                          .salaryType.commissionSalary,
-                                        commissionValue: value,
-                                      },
-                                    },
+                            paddingLeft: 25, // Adjust spacing for text
+                            fontSize: responsiveFontSize(1.8),
+                            elevation: 0, // Remove shadow on Android
+                            shadowOpacity: 0, // No shadow opacity on iOS
+                            shadowRadius: 0, // No shadow radius on iOS
+                            shadowOffset: { width: 0, height: 0 },
+                          }}
+                          placeholder="Enter Commission Percentage"
+                          keyboardType="numeric"
+                          placeholderTextColor="grey"
+                          value={
+                            editableData.employeeSalaryDetails.salaryType
+                              .commissionSalary.commissionValue
+                          }
+                          onChangeText={value =>
+                            setEditableData(prevData => ({
+                              ...prevData,
+                              employeeSalaryDetails: {
+                                ...prevData.employeeSalaryDetails,
+                                salaryType: {
+                                  ...prevData.employeeSalaryDetails
+                                    .salaryType,
+                                  commissionSalary: {
+                                    ...prevData.employeeSalaryDetails
+                                      .salaryType.commissionSalary,
+                                    commissionValue: value,
                                   },
-                                }))
-                              }
-                            />
-                          </View>
-                        )}
-                      </>
+                                },
+                              },
+                            }))
+                          }
+                        />
+                      </View>
                     )}
-                    
+                </>
+              )}
 
-                {/* Add other fields similarly */}
 
-              </ScrollView>
-              {/* Action Buttons */}
-              <View style={styles.btnFlex}>
-                  <TouchableOpacity
-                    style={styles.CancelBtn}
-                    onPress={() => setIsEditModalVisible(false)}>
-                    <Text style={styles.CancelText}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={handleUpdate}
-                    >
-                    <View
-                      style={[
-                        styles.CancelBtn,
-                        {backgroundColor: '#8D4BCD'}
-                      ]}
-                    >
-                      <Text style={styles.AddText2}>
-                      {' '}
-                      {isUpdating ? 'Updating...' : 'Update'}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-              </View>
-            </View>
-            </KeyboardAvoidingView>
-            {/* </View> */}
-          </Modal>
+              {/* Add other fields similarly */}
 
+            </ScrollView>
+            {/* Action Buttons */}
+          </View>
+        </KeyboardAvoidingView>
+        <View style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            marginTop: responsiveHeight(-8),
+            marginBottom: responsiveHeight(5),
+            padding: 8,
+            gap: 2,
+        }}>
           <TouchableOpacity
-            // onPress={handleDeleteExpense}
-            onPress={() => setIsDeleteModalVisible(true)}
-            style={styles.deleteBtn}>
-            <Image
-              source={require('../../assets/Icons/commonDelete.png')}
-              style={{
-                height: 24,
-                width: 24,
-              }}
-            />
+            style={{
+              backgroundColor: '#fff',
+                      borderRadius: responsiveWidth(2),
+                      borderWidth: 1,
+                      borderColor: '#E8E7E7',
+                      marginVertical: responsiveWidth(2),
+                      marginHorizontal: responsiveWidth(2),
+                      height: responsiveHeight(6),
+                      paddingHorizontal: responsiveWidth(5),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+            }}
+            onPress={() => setIsEditModalVisible(false)}>
+            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
           </TouchableOpacity>
-
-          {/* modal */}
-          <Modal
-            isVisible={isDeleteModalVisible}
-            onBackdropPress={() => setIsDeleteModalVisible(false)}
-            backdropOpacity={0.5}
-            animationIn="fadeIn"
-            animationOut="fadeOut"
-            useNativeDriver={true}
-         hideModalContentWhileAnimating={true}  // Add this line
-         animationInTiming={300}  // Add this line
-         animationOutTiming={300}>
-            <View style={styles.modalOverlay}>
-              <View style={styles.modalContainer}>
-                {/* <Text style={styles.modalTitle}>Delete Employee</Text> */}
-                <Text style={styles.modalText}>
-                  Are you sure you want to delete this employee?
+          <TouchableOpacity
+            onPress={handleUpdate}
+            style={{
+              // borderRadius: responsiveWidth(2),
+              //         borderWidth: 1,
+              //         borderColor: '#E8E7E7',
+                     
+                      height: responsiveHeight(6),
+                      // paddingHorizontal: responsiveWidth(5),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      marginRight: responsiveWidth(32)
+            }}
+          >
+            <View
+              style={{ height: 48, borderRadius: 10, marginHorizontal: responsiveWidth(2), width: responsiveWidth(5),
+                marginLeft: responsiveWidth(2)
+              }}
+            >
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderRadius: 10,
+                  height: 48,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                 width: responsiveWidth(35),
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                  {' '}
+                  {isUpdating ? 'Updating...' : 'Update'}
                 </Text>
-                <View style={styles.modalButtons}>
-                  <TouchableOpacity
-                    style={[styles.modalButton, styles.cancelButton]}
-                    onPress={() => setIsDeleteModalVisible(false)}>
-                    <Text style={styles.buttonText}>No</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.modalButton, styles.deleteButton]}
-                    onPress={handleDeleteEmployee}>
-                    <Text style={[styles.buttonText, {color: 'white'}]}>
-                      Yes
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
+              </LinearGradient>
             </View>
-          </Modal>
+          </TouchableOpacity>
         </View>
-      // </View>
+      </Modal>
+
+      <TouchableOpacity
+        // onPress={handleDeleteExpense}
+        onPress={() => setIsDeleteModalVisible(true)}
+        style={styles.deleteBtn}>
+        <Image
+          source={require('../../assets/Icons/commonDelete.png')}
+          style={{
+            height: 24,
+            width: 24,
+          }}
+        />
+      </TouchableOpacity>
+
+      {/* modal */}
+      <Modal
+        isVisible={isDeleteModalVisible}
+        onBackdropPress={() => setIsDeleteModalVisible(false)}
+        backdropOpacity={0.5}
+        animationIn="fadeIn"
+        animationOut="fadeOut"
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}  // Add this line
+        animationInTiming={300}  // Add this line
+        animationOutTiming={300}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            {/* <Text style={styles.modalTitle}>Delete Employee</Text> */}
+            <Text style={styles.modalText}>
+              Are you sure you want to delete this employee?
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setIsDeleteModalVisible(false)}>
+                <Text style={styles.buttonText}>No</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.deleteButton]}
+                onPress={handleDeleteEmployee}>
+                <Text style={[styles.buttonText, { color: 'white' }]}>
+                  Yes
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+    // </View>
     // </View>
   );
 };
@@ -3455,10 +4320,10 @@ const styles = StyleSheet.create<Styles>({
   } as TextStyle,
   deleteButton: {
     padding: responsiveHeight(1.5),
-      borderRadius: 10,
-      borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 1,
     borderColor: '#FF4444',
-      alignItems: 'center',
+    alignItems: 'center',
   },
   deleteButtonText: {
     color: '#FF4444',
@@ -3511,7 +4376,7 @@ const styles = StyleSheet.create<Styles>({
   certificateImage: {
     width: '100%',
     height: '100%',
-      borderRadius: 8,
+    borderRadius: 8,
   },
   certificateType: {
     fontSize: responsiveFontSize(1.4),
@@ -3520,9 +4385,9 @@ const styles = StyleSheet.create<Styles>({
   },
   noCertificatesText: {
     color: '#666',
-      fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.6),
     fontStyle: 'italic',
-      textAlign: 'center',
+    textAlign: 'center',
     paddingVertical: responsiveHeight(2),
   },
   loaderContainer: {

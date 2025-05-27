@@ -758,35 +758,73 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       const finalTotal = subtotal - discountAmount;
       
       // Transform the invoice data to match API requirements
-      const invoiceData = {
-        customerId: invoice.customerId,
-        salonId: invoice.salonId,
-        clientId: invoice.clientId,
-        clientName: invoice.customer.name || '-',
-        clientPhoneNumber: invoice.customer.phone || '',
-        clientDOB: '',
-        clientEmail: invoice.customer.email || '',
-        services: (invoice.services || []).map(service => ({
-          serviceId: service.id,
-          employee: service.employeeId ? [{
-            employeeId: service.employeeId,
-            employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-          }] : []
-        })),
-        products: (invoice.products || []).map(product => ({
-          productId: product.id,
-          employee: product.employeeId ? [{
-            employeeId: product.employeeId,
-            employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-          }] : []
-        })),
-        discountType: invoice.discount?.type || 'none',
-        discount: Number(invoice.discount?.value || 0),
-        paymentMethod: invoice.paymentMode.toLowerCase(),
-        defaultServiceAmount: subtotal.toString().padStart(5, '0'),
-        afterDiscountServiceAmount: finalTotal,
-        totalInvoiceAmount: finalTotal
-      };
+      // const invoiceData = {
+      //   customerId: invoice.customerId,
+      //   salonId: invoice.salonId,
+      //   // clientId: invoice.clientId,
+      //   // clientId: invoice.customer?.name ? invoice.clientId : '', 
+      //   clientId: invoice.customer?.name ? invoice.clientId : '', // Set clientId to '' if no customer name
+      //   clientName: invoice.customer.name || '-',
+      //   clientPhoneNumber: invoice.customer.phone || '',
+      //   clientDOB: '',
+      //   clientEmail: invoice.customer.email || '',
+      //   services: (invoice.services || []).map(service => ({
+      //     serviceId: service.id,
+      //     employee: service.employeeId ? [{
+      //       employeeId: service.employeeId,
+      //       employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
+      //     }] : []
+      //   })),
+      //   products: (invoice.products || []).map(product => ({
+      //     productId: product.id,
+      //     employee: product.employeeId ? [{
+      //       employeeId: product.employeeId,
+      //       employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
+      //     }] : []
+      //   })),
+      //   discountType: invoice.discount?.type || 'none',
+      //   discount: Number(invoice.discount?.value || 0),
+      //   paymentMethod: invoice.paymentMode.toLowerCase(),
+      //   defaultServiceAmount: subtotal.toString().padStart(5, '0'),
+      //   afterDiscountServiceAmount: finalTotal,
+      //   totalInvoiceAmount: finalTotal
+      // };
+
+      const hasCustomerDetails = invoice.customer?.name || invoice.customer?.phone;
+
+const invoiceData = {
+  customerId: invoice.customerId,
+  salonId: invoice.salonId,
+  ...(hasCustomerDetails && {
+    clientId: invoice.clientId,
+    clientName: invoice.customer.name || '-',
+    clientPhoneNumber: invoice.customer.phone || '',
+    clientDOB: '',
+    clientEmail: invoice.customer.email || '',
+  }),
+  services: (invoice.services || []).map(service => ({
+    serviceId: service.id,
+    employee: service.employeeId ? [{
+      employeeId: service.employeeId,
+      employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
+    }] : []
+  })),
+  products: (invoice.products || []).map(product => ({
+    productId: product.id,
+    employee: product.employeeId ? [{
+      employeeId: product.employeeId,
+      employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
+    }] : []
+  })),
+  discountType: invoice.discount?.type || 'none',
+  discount: Number(invoice.discount?.value || 0),
+  paymentMethod: invoice.paymentMode.toLowerCase(),
+  defaultServiceAmount: subtotal.toString().padStart(5, '0'),
+  afterDiscountServiceAmount: finalTotal,
+  totalInvoiceAmount: finalTotal
+};
+
+      
 
       // Log the data before sending
       console.log('Service Details:', invoice.services.map(service => ({
