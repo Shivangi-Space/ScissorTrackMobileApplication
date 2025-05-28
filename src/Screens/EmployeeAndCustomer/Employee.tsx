@@ -833,20 +833,18 @@ useEffect(() => {
   //   setShowDropdown(false);
   // };
 
-  const handleSkillSelect = (item: Skill) => {
-    const exists = selectedSkills.some(s => s.skillId === item.skillId);
-    let updatedSkills;
-  
-    if (exists) {
-      updatedSkills = selectedSkills.filter(s => s.skillId !== item.skillId);
+  const handleSkillSelect = (item: any) => {
+    const isSelected = selectedSkills.some(
+      skill => skill.skillId === item.skillId,
+    );
+    if (isSelected) {
+      setSelectedSkills(
+        selectedSkills.filter(skill => skill.skillId !== item.skillId),
+      );
     } else {
-      updatedSkills = [...selectedSkills, item];
+      setSelectedSkills([...selectedSkills, item]);
     }
-  
-    setSelectedSkills(updatedSkills);
-    setEmployeeData(prev => ({ ...prev, employeeSkills: updatedSkills }));
-  
-    console.log('After selection:', updatedSkills);
+    setIsSkillsDropdownOpen(false);
   };
 
   
@@ -3656,12 +3654,12 @@ useEffect(() => {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
-                  placeholderStyle={{
+                  placeholderStyle={[{
                     color: '#666666',
                     fontSize: responsiveFontSize(1.8),
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '400'
-                  }}
+                  },{ color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? 'black' : 'grey' }]}
                   selectedTextStyle={{
                     color: '#000000',
                     fontSize: responsiveFontSize(1.8),
@@ -3672,7 +3670,14 @@ useEffect(() => {
                   maxHeight={300}
                   labelField="skillName"
                   valueField="skillId"
-                  placeholder="Select Skills"
+                  // placeholder="Select Skills"
+                  placeholder={
+                    Array.isArray(selectedSkills) && selectedSkills.length > 0
+                      ? selectedSkills.length > 3
+                        ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                        : selectedSkills.map(skill => skill.skillName).join(', ')
+                      : "Select skills"
+                  }  
                   // value={selectedSkills.map(skill => skill.skillId)}
                   value={selectedSkills.map(skill => skill.skillId)}
 
