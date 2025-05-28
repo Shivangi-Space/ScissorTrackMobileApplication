@@ -833,18 +833,20 @@ useEffect(() => {
   //   setShowDropdown(false);
   // };
 
-  const handleSkillSelect = (item: any) => {
-    const isSelected = selectedSkills.some(
-      skill => skill.skillId === item.skillId,
-    );
-    if (isSelected) {
-      setSelectedSkills(
-        selectedSkills.filter(skill => skill.skillId !== item.skillId),
-      );
+  const handleSkillSelect = (item: Skill) => {
+    const exists = selectedSkills.some(s => s.skillId === item.skillId);
+    let updatedSkills;
+  
+    if (exists) {
+      updatedSkills = selectedSkills.filter(s => s.skillId !== item.skillId);
     } else {
-      setSelectedSkills([...selectedSkills, item]);
+      updatedSkills = [...selectedSkills, item];
     }
-    setIsSkillsDropdownOpen(false);
+  
+    setSelectedSkills(updatedSkills);
+    setEmployeeData(prev => ({ ...prev, employeeSkills: updatedSkills }));
+  
+    console.log('After selection:', updatedSkills);
   };
 
   
@@ -3654,12 +3656,15 @@ useEffect(() => {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
-                  placeholderStyle={[{
-                    color: '#666666',
-                    fontSize: responsiveFontSize(1.8),
-                    fontFamily: 'Roboto-Regular',
-                    fontWeight: '400'
-                  },{ color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? 'black' : 'grey' }]}
+                  placeholderStyle={[
+                    {
+                      color: '#666666',
+                      fontSize: responsiveFontSize(1.8),
+                      fontFamily: 'Roboto-Regular',
+                      fontWeight: '400'
+                    },
+                    { color: Array.isArray(selectedSkills) && selectedSkills.length > 0 ? 'black' : 'grey' }
+                  ]}
                   selectedTextStyle={{
                     color: '#000000',
                     fontSize: responsiveFontSize(1.8),
@@ -5151,7 +5156,7 @@ useEffect(() => {
               <TouchableOpacity style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
                 onPress={() => {
                   debouncedHandleSubmit();
-                  resetForm();
+                  // resetForm();
                 }}
                 disabled={isAdding}>
                 <LinearGradient
