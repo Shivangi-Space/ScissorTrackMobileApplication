@@ -237,11 +237,11 @@ const SingleService = () => {
         }
       } catch (error) {
         console.error('Error fetching employees:', error);
-        Toast.show({
-          text1: 'Failed to fetch employees',
-          type: 'error',
-          position: 'top',
-        });
+        // Toast.show({
+        //   text1: 'Failed to fetch employees',
+        //   type: 'error',
+        //   position: 'top',
+        // });
       }
     };
 

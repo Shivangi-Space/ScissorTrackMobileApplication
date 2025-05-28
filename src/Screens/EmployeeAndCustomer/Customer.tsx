@@ -205,16 +205,12 @@ const Customer = ({ navigation }: CustomerProps) => {
         setAllList([]);
         setFilteredCustomer([]);
       }
-      // if (response?.data.length > 0) {
-      //   setFilteredCustomer(response?.data);
-      // }
     } catch (error: any) {
       console.log('error', error);
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     if (customerId && idSalon) {
       getList(customerId, idSalon);

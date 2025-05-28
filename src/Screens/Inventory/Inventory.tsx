@@ -123,6 +123,7 @@ const Inventory = () => {
     brand: '',
     price: '',
     stock: '',
+    sku: '',
     category: '',
   });
 
@@ -273,12 +274,12 @@ const Inventory = () => {
       }
     } catch (error) {
       console.error('Error fetching categories:', error);
-      Toast.show({
-        text1: 'Failed to fetch categories',
-        type: 'error',
-        position: 'top',
-        visibilityTime: 3000,
-      });
+      // Toast.show({
+      //   text1: 'Failed to fetch categories',
+      //   type: 'error',
+      //   position: 'top',
+      //   visibilityTime: 3000,
+      // });
     } finally {
       setIsLoadingProductCategories(false);
     }
@@ -341,6 +342,7 @@ const Inventory = () => {
         brand: '',
         price: '',
         stock: '',
+        sku: '',
         category: ''
       });
     }
@@ -510,7 +512,8 @@ const Inventory = () => {
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
         productStatus: 'active',
-        sku: `SKU${Date.now()}`,
+        // sku: `SKU${Date.now()}`,
+        sku: productFormData.sku ,
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
@@ -1053,7 +1056,22 @@ const Inventory = () => {
 )}
                 </View>
 
-                
+                <View style={{marginBottom: responsiveHeight(2)}}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Stock keeping unit (SKU)"
+                  placeholderTextColor="grey"
+                  // keyboardType="numeric"
+                  value={productFormData.sku}
+                  onChangeText={(text) => {
+                    setProductFormData({ ...productFormData, sku: text });
+                    // setFormErrors({ ...formErrors, price: '' });
+                  }}
+                />
+                {/* {formErrors.price && (
+  <Text style={styles.errorMessage}>{formErrors.price}</Text>
+)} */}
+                </View>
 
                 <View style={{marginBottom: responsiveHeight(2)}}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>

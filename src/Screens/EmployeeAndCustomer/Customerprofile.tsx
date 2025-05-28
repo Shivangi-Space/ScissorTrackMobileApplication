@@ -165,7 +165,7 @@ const CustomerProfileScreen = () => {
             year: 'numeric'
           });
         };
-  
+
         const updatedClient = {
           ...response.data,
           clientEmail: response.data.clientEmail || '-',
@@ -281,8 +281,22 @@ const CustomerProfileScreen = () => {
       clientPhoneNumber: !updateFormData.clientPhoneNumber.trim() ? 'Phone number is required' : '',
     };
 
+<<<<<<< HEAD
     setValidationErrors(errors);
 
+=======
+    if (!updateFormData.clientName.trim()) {
+      errors.clientName = 'Customer name is required';
+    }
+
+    if (!updateFormData.clientPhoneNumber.trim()) {
+      errors.clientPhoneNumber = 'Phone number is required';
+    }
+
+    setValidationErrors(errors);
+
+    // Check if there are any errors
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
     if (errors.clientName || errors.clientPhoneNumber) {
       return;
     }
@@ -291,6 +305,7 @@ const CustomerProfileScreen = () => {
       setIsUpdating(true);
 
       const removedServices = client.services
+<<<<<<< HEAD
         .filter(clientService => 
           !updateFormData.services.some(selectedService => selectedService.serviceId === clientService.serviceId)
         )
@@ -300,6 +315,22 @@ const CustomerProfileScreen = () => {
       const formattedDOB = updateFormData.clientDOB instanceof Date
         ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
         : '';
+=======
+        .filter(clientService =>
+          !selectedServices.some(selectedService => selectedService.serviceId === clientService.serviceId)
+        )
+        .map(service => service.serviceId);
+
+      // Find services to remove (compare existing with selected)
+      const serviceIdsToRemove = removedServices.length > 0 ? removedServices.join(',') : '';
+
+      // Extract just the serviceIds from selected services
+      const selectedServiceIds = selectedServices.map(service => service.serviceId);
+
+      const formattedDOB = updateFormData.clientDOB && updateFormData.clientDOB instanceof Date
+        ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
+        : ''; // Send empty string if no valid date
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
 
       const updateData = {
         customerId: client.customerId,
@@ -309,9 +340,17 @@ const CustomerProfileScreen = () => {
         clientPhoneNumber: updateFormData.clientPhoneNumber,
         clientEmail: updateFormData.clientEmail,
         clientGender: updateFormData.clientGender,
+<<<<<<< HEAD
         clientDOB: formattedDOB,
         serviceIdToRemove: removedServices.join(','),
         services: updateFormData.services.map(service => service.serviceId),
+=======
+        // clientDOB: updateFormData.clientDOB,
+        // clientDOB: updateFormData.clientDOB ? moment(updateFormData.clientDOB).format('DD/MM/YYYY') : '',
+        clientDOB: formattedDOB, // Use the formatted date
+        serviceIdToRemove: removedServices.join(','), // Join the array directly
+        services: selectedServiceIds,
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
         clientStatus: client.clientStatus,
         status: client.status,
       };
@@ -352,6 +391,15 @@ const CustomerProfileScreen = () => {
       const parsedDate = moment(client.clientDOB, ['YYYY-MM-DD', 'DD/MM/YYYY']);
       if (parsedDate.isValid()) {
         initialDate = parsedDate.toDate();
+<<<<<<< HEAD
+=======
+      } else {
+        // Handle potential DD/MM/YYYY format if already updated locally
+        const parsedDateAlt = moment(client.clientDOB, 'DD/MM/YYYY');
+        if (parsedDateAlt.isValid()) {
+          initialDate = parsedDateAlt.toDate();
+        }
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
       }
     }
 
@@ -422,7 +470,7 @@ const CustomerProfileScreen = () => {
                 shadowRadius: 4,
                 elevation: 2,
               }}>
-                <Image source={require('../../assets/Icons/arrowleft.png')} style={{ width: 22, height: 22,  }} />
+                <Image source={require('../../assets/Icons/arrowleft.png')} style={{ width: 22, height: 22, }} />
               </TouchableOpacity>
               <Text style={{ color: '#fff', fontWeight: '700', fontSize: 21, marginLeft: 18 }}>Customer Profile</Text>
             </View>
@@ -449,22 +497,22 @@ const CustomerProfileScreen = () => {
                 <View style={{ width: 90, height: 90, borderRadius: 45, backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
                   {/* <Image source={require('../../assets/Icons/user.png')} style={{ width: 70, height: 70, resizeMode: 'contain' }} /> */}
                   <Image
-      source={
-        client.clientGender === 'Male'
-          ? require('../../assets/Icons/maleAvatar.png')
-          : client.clientGender === 'Female'
-          ? require('../../assets/Icons/femaleAvatar.png')
-          : require('../../assets/Icons/userAvatar.png')
-      }
-      style={{ width: 70, height: 70, resizeMode: 'contain' }}
-    />
+                    source={
+                      client.clientGender === 'Male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : client.clientGender === 'Female'
+                          ? require('../../assets/Icons/femaleAvatar.png')
+                          : require('../../assets/Icons/userAvatar.png')
+                    }
+                    style={{ width: 70, height: 70, resizeMode: 'contain' }}
+                  />
                 </View>
 
                 <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 2 }}>
                   {client.clientName.charAt(0).toUpperCase() + client.clientName.slice(1) || 'N/A'}
                 </Text>
                 <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus.charAt(0)
-                                          .toUpperCase() + client.clientStatus.slice(1) || '-'}</Text>
+                  .toUpperCase() + client.clientStatus.slice(1) || '-'}</Text>
               </View>
 
               {/* Personal Information */}
@@ -485,7 +533,12 @@ const CustomerProfileScreen = () => {
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Date of Birth</Text>
                   <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>
+<<<<<<< HEAD
                     {client.clientDOB && client.clientDOB !== '-'
+=======
+                    {/* {client.clientDOB || 'N/A'} */}
+                    {client.clientDOB
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
                       ? moment(client.clientDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
                       : '-'}
                   </Text>
@@ -497,11 +550,11 @@ const CustomerProfileScreen = () => {
               </View>
 
               {/* Skills */}
-             
+
               <View style={{ minHeight: 20, marginBottom: 12 }} />
 
               {/* Certificates */}
-             
+
               <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 18 }}>
                 {client.certificates && client.certificates.length > 0 ? (
                   client.certificates.map((cert: Certificate, idx: number) => (
@@ -526,7 +579,7 @@ const CustomerProfileScreen = () => {
           </ScrollView>
 
           {/* Update Modal */}
-          <Modal 
+          <Modal
             isVisible={updateModalVisible}
             animationIn="slideInUp"
             animationOut="slideOutDown"
@@ -611,12 +664,16 @@ const CustomerProfileScreen = () => {
                     maxLength={50}
                   />
                   {validationErrors.clientName && (
+<<<<<<< HEAD
                     <Text style={{ 
                       color: 'red', 
                       fontSize: responsiveFontSize(1.4), 
                       marginBottom: responsiveHeight(2), 
                       marginLeft: responsiveWidth(2) 
                     }}>
+=======
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
                       {validationErrors.clientName}
                     </Text>
                   )}
@@ -660,12 +717,16 @@ const CustomerProfileScreen = () => {
                     keyboardType="numeric"
                   />
                   {validationErrors.clientPhoneNumber && (
+<<<<<<< HEAD
                     <Text style={{ 
                       color: 'red', 
                       fontSize: responsiveFontSize(1.4), 
                       marginBottom: responsiveHeight(2), 
                       marginLeft: responsiveWidth(2) 
                     }}>
+=======
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
                       {validationErrors.clientPhoneNumber}
                     </Text>
                   )}
@@ -682,7 +743,7 @@ const CustomerProfileScreen = () => {
                       alignItems: 'center',
                       justifyContent: 'space-between'
                     }}>
-                    <Text style={{ 
+                    <Text style={{
                       color: updateFormData.clientDOB ? '#222' : '#888',
                       fontSize: responsiveFontSize(1.8)
                     }}>
@@ -853,6 +914,73 @@ const CustomerProfileScreen = () => {
                     activeColor="#F4F6F8"
                     dropdownPosition="bottom"
                   />
+
+                  {/* Services */}
+
+                  <View style={styles.section}>
+
+                    <Dropdown
+                      ref={dropdownRef}
+                      // style={[styles.inputDropdown, { marginBottom: 10 }]}
+                      style={{backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(2),
+                        borderWidth: 0,}}
+                      placeholderStyle={[styles.placeholderStyle, { color: 'black' }]}
+                      selectedTextStyle={[styles.selectedTextStyle, { color: 'black' }]}
+                      data={serviceList.filter(service =>
+                        !selectedServices.some(selected => selected.serviceId === service.value)
+                      )}
+                      labelField="label"
+                      valueField="value"
+                      placeholder={selectedServices.length > 0
+                        ? selectedServices.map(service => service.serviceName.charAt(0).toUpperCase() + service.serviceName.slice(1)).join(', ')
+                        : "Select services"}
+                      value=""
+                      onChange={item => {
+                        const serviceExists = selectedServices.some(service => service.serviceId === item.value);
+                        if (!serviceExists) {
+                          setSelectedServices([...selectedServices, {
+                            serviceId: item.value,
+                            serviceName: item.label,
+                            serviceAmount: item.serviceAmount,
+                            avgProcessingTime: item.avgProcessingTime
+                          }]);
+                        }
+                      }}
+                      search
+                      searchPlaceholder="Search for a service..."
+                      iconStyle={{
+                        tintColor: '#8A2BE2',
+                        marginRight: responsiveWidth(5),
+                      }}
+                    />
+
+                    {/* Display selected services */}
+                    {selectedServices.map((service, index) => (
+                      <View key={index} style={styles.serviceItem}>
+                        <View style={styles.serviceDetails}>
+                          <Text style={styles.serviceName}>{service.serviceName.charAt(0).toUpperCase() + service.serviceName.slice(1)}</Text>
+                          <Text style={styles.serviceInfo}>₹ {service.serviceAmount}</Text>
+                        </View>
+                        <TouchableOpacity
+                          onPress={() => {
+                            const updatedServices = selectedServices.filter((_, idx) => idx !== index);
+                            setSelectedServices(updatedServices);
+                          }}
+                          style={styles.removeButton}>
+                          <Text style={styles.removeButtonText}>✕</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+
+                  <View>
+
+                  </View>
+
                 </ScrollView>
 
                 {/* Buttons Row */}
@@ -908,6 +1036,7 @@ const CustomerProfileScreen = () => {
 
           {/* Delete Confirmation Modal */}
           <Modal
+<<<<<<< HEAD
         isVisible={deleteModalVisible}
         useNativeDriver={true}
         hideModalContentWhileAnimating={true}
@@ -942,6 +1071,72 @@ const CustomerProfileScreen = () => {
           </View>
         </View>
       </Modal>
+=======
+            isVisible={deleteModalVisible}
+            useNativeDriver={true}
+            hideModalContentWhileAnimating={true}
+            onBackdropPress={() => setDeleteModalVisible(false)}
+          >
+            <View style={styles.deleteModalContainer}>
+              <Text style={styles.deleteModalText}>
+                Are you sure you want to delete this service?
+              </Text>
+              <View style={styles.deleteModalButtons}>
+                <TouchableOpacity
+                  style={[styles.deleteModalButton, styles.cancelButton]}
+                  onPress={() => setDeleteModalVisible(false)}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.deleteModalButton, styles.yesBtn]}
+                  onPress={async () => {
+                    setDeleteModalVisible(false);
+                    setIsLoading(true);
+                    try {
+                      const deleteData = {
+                        customerId: client.customerId,
+                        salonId: client.salonId,
+                        clientId: client.clientId,
+                        clientStatus: 'Inactive',
+                      };
+                      await deleteClient(deleteData);
+                      Toast.show({
+                        text1: 'Customer deleted successfully',
+                        text1Style: { fontSize: 16 },
+                        type: 'success',
+                        position: 'top',
+                        visibilityTime: 5000,
+                      });
+                      navigation.reset({
+                        index: 0,
+                        routes: [{ name: 'Customer' } as never],
+                      });
+                    } catch (error) {
+                      console.error('Error deleting customer:', error);
+                      Toast.show({
+                        text1: 'Failed to delete customer',
+                        text1Style: { fontSize: 16 },
+                        type: 'error',
+                        position: 'top',
+                        visibilityTime: 5000,
+                      });
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  }}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="white" />
+                  ) : (
+                    <Text style={styles.deleteButtonText}>Delete</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
+>>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
         </>
       )}
     </View>
@@ -1098,19 +1293,29 @@ const styles = StyleSheet.create<Styles>({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: responsiveHeight(1.5),
-    borderBottomWidth: 1,
-    borderBottomColor: '#F4F6F8',
-  },
-  serviceName: {
-    flex: 1,
-    fontSize: responsiveFontSize(1.8),
-    color: '#333',
+    gap: 10,
+    marginTop: responsiveHeight(0.5),
+    // backgroundColor: '#F8F8F8',
+    // padding: responsiveHeight(1.5),
+    // borderRadius: 8,
+    // marginBottom: responsiveHeight(1),
   },
   serviceDetails: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: responsiveWidth(4),
+    backgroundColor: '#f5f5f5',
+    padding: responsiveHeight(1.5),
+    borderRadius: 8,
+    marginBottom: responsiveHeight(1),
+    flex: 1,
+  },
+  serviceName: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+    color: '#000',
+  },
+  serviceInfo: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    marginTop: 4,
   },
   servicePrice: {
     fontSize: responsiveFontSize(1.8),
@@ -1319,8 +1524,8 @@ const styles = StyleSheet.create<Styles>({
     color: '#000000',
   },
   section: {
-    marginVertical: responsiveHeight(2),
-    paddingHorizontal: responsiveWidth(5),
+    // marginVertical: responsiveHeight(2),
+    // paddingHorizontal: responsiveWidth(5),
   },
   serviceInfo: {
     fontSize: responsiveFontSize(1.6),

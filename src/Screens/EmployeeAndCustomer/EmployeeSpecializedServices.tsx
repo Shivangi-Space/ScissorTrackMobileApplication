@@ -169,28 +169,22 @@ const EmployeeSpecializedServices = () => {
         data={services}
         renderItem={({item}) => (
           <View style={styles.serviceCard}>
-            <View style={styles.serviceInfo}>
+            <View style={{
+               flexDirection: 'row',
+               justifyContent: 'space-between',
+               alignItems: 'center',
+            }}>
               <Text style={styles.serviceName}>
                 {item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1)}
               </Text>
-              <View style={styles.detailsContainer}>
                 <View style={styles.commissionContainer}>
-                  <Image
-                    source={require('../../assets/Icons/Phone.png')}
-                    style={styles.detailIcon}
-                  />
-                  <Text style={styles.commissionText}>Commission: {item.commission}%</Text>
+                  <Text style={styles.commissionText}>Comm: {item.commission}%</Text>
                 </View>
                 {item.target && (
                   <View style={styles.targetContainer}>
-                    <Image
-                      source={require('../../assets/Icons/Phone.png')}
-                      style={styles.detailIcon}
-                    />
                     <Text style={styles.targetText}>Target: ₹{item.target}</Text>
                   </View>
                 )}
-              </View>
             </View>
           </View>
         )}
@@ -297,21 +291,28 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   serviceInfo: {
-    flex: 1,
+    // flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   serviceName: {
     fontSize: responsiveFontSize(2),
     fontWeight: '600',
     color: '#1A1A1A',
-    marginBottom: responsiveHeight(1),
+    // marginBottom: responsiveHeight(1),
   },
   detailsContainer: {
     marginTop: responsiveHeight(1),
   },
   commissionContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(0.5),
+    // alignItems: 'center',
+    // marginBottom: responsiveHeight(0.5),
+    backgroundColor: '#E8F5E9',
+    paddingHorizontal: responsiveWidth(2),
+    paddingVertical: responsiveHeight(0.5),
+    borderRadius: 12,
   },
   targetContainer: {
     flexDirection: 'row',
@@ -326,6 +327,7 @@ const styles = StyleSheet.create({
   commissionText: {
     fontSize: responsiveFontSize(1.6),
     color: '#666',
+    fontWeight: '600'
   },
   targetText: {
     fontSize: responsiveFontSize(1.6),

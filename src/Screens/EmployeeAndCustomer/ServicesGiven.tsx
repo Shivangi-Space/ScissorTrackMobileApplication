@@ -49,44 +49,48 @@ const ServicesGiven = () => {
 
       try {
         setIsLoading(true);
-        // Fetch employee data - assuming this might contain services given
-        // You might need a different API endpoint specifically for services given by an employee
         const response = await getSingleEmployee(
           org.customerId,
           org.salonId,
           employeeId
         );
-        console.log('Single Employee API Response for Services:', response);
+        // Log the full response using JSON.stringify to see nested objects
+        console.log('Single Employee API Response (Full):', JSON.stringify(response, null, 2));
 
         if (response.data) {
           setEmployeeName(response.data.employeeName || 'Employee'); // Store employee name
 
-          // *** Assumption: Check if response.data contains a 'services' array ***
-          // Adjust this logic based on the actual API response structure for employee services
-          if (response.data?.services && Array.isArray(response.data.services)) {
-            // Process services similar to ServiceTaken.tsx
+          // *** MODIFIED LOGIC TO ACCESS COMMISSION SERVICES ***
+          // Access the services array from the correct nested path
+          const commissionServices = response.data?.employeeSalaryDetails?.salaryType?.commissionSalary?.services;
+
+          if (commissionServices && Array.isArray(commissionServices)) {
+            // Filter out services with empty serviceId if necessary
+            const validCommissionServices = commissionServices.filter(service => service.serviceId);
+
+            // Process the commission services
             const uniqueServicesMap = new Map();
-            response.data.services.forEach((service: any) => {
+            validCommissionServices.forEach((service: any) => { // Iterate over the valid services
               if (!uniqueServicesMap.has(service.serviceId)) {
                 uniqueServicesMap.set(service.serviceId, {
-                  id: service.serviceId || String(Math.random()),
-                  // Assuming similar fields exist for employee services
-                  avgProcessingTime: service.avgProcessingTime || '-- min',
-                  amount: service.serviceAmount ? `₹ ${service.serviceAmount}` : '₹ 0',
-                  serviceName: service.serviceName || 'Unknown Service'
+                  id: service.serviceId, // Use the actual serviceId
+                  avgProcessingTime: '-- min', // Placeholder or fetch separately
+                  amount: `Comm: ${service.commissionValue}%`, // Example: Display commission info
+                  serviceName: service.serviceName || 'Unnamed Service', // Use serviceName from commission data
+                  targetValue: service.targetValue // *** Ensure targetValue is added here ***
                 });
               }
             });
 
             const serviceData = Array.from(uniqueServicesMap.values());
-            serviceData.sort((a, b) => a.serviceName.localeCompare(b.serviceName));
+            serviceData.sort((a, b) => (a.serviceName || '').localeCompare(b.serviceName || '')); // Added null check for safety
 
-            console.log('Formatted Unique Service Data for Employee:', serviceData);
+            console.log('Formatted Commission Service Data for Employee:', serviceData);
             setServices(serviceData);
             setFilteredServices(serviceData);
           } else {
-            // Handle case where services array is missing or not an array
-            console.log('No services data found for this employee in the response.');
+            // Handle case where commission services array is missing or not an array
+            console.log('No commission services data found for this employee in the response.');
             setServices([]);
             setFilteredServices([]);
           }
@@ -105,7 +109,7 @@ const ServicesGiven = () => {
     };
 
     fetchEmployeeServices();
-  }, [org?.customerId, org?.salonId, employeeId]); // Dependencies
+  }, [org?.customerId, org?.salonId, employeeId]);
 
   const handleSearch = (text: string) => {
     setSearchText(text);
@@ -186,18 +190,9 @@ const ServicesGiven = () => {
               <Text style={styles.serviceName}>
                 {item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1)}
               </Text>
-              <View style={styles.timeContainer}>
-                <Image
-                  source={require('../../assets/Icons/clock.png')}
-                  style={styles.timeIcon}
-                />
-                <Text style={styles.serviceTime}>{item.avgProcessingTime}</Text>
-              </View>
-            </View>
-            <View style={styles.amountContainer}>
-              <Text style={styles.amount}>{item.amount}</Text>
               <View style={styles.discountBadge}>
-                <Text style={styles.discountText}>30% off</Text>
+                {/* <Text style={styles.discountText}>30% off</Text> */}
+                <Text style={styles.amount}>{item.amount}</Text>
               </View>
             </View>
           </View>
@@ -289,13 +284,18 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   serviceInfo: {
-    flex: 1,
+    // flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   serviceName: {
     fontSize: responsiveFontSize(2),
     fontWeight: '600',
     color: '#1A1A1A',
-    marginBottom: responsiveHeight(1),
+    // marginBottom: responsiveHeight(1),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   timeContainer: {
     flexDirection: 'row',
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
   },
   amount: {
-    fontSize: responsiveFontSize(2),
+    fontSize: responsiveFontSize(1.2),
     fontWeight: '600',
     color: '#1A1A1A',
     marginRight: responsiveWidth(2),
@@ -342,6 +342,8 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.8),
     color: '#666',
     textAlign: 'center',
+    alignContent: 'center',
+    marginTop: responsiveHeight(20),
   },
   loaderContainer: {
     flex: 1,

@@ -85,6 +85,7 @@ const [brandNameError, setBrandNameError] = useState('');
     stock: product?.stockDetails?.stockQuantity?.toString() || '',
     currentStock: product?.stockDetails?.currentStock?.toString() || '',
     minimumStock: product?.stockDetails?.minimumStock?.toString() || '5',
+    sku: product?.sku || '',
     category: product?.categoryId || ''
   });
 
@@ -160,7 +161,7 @@ const [brandNameError, setBrandNameError] = useState('');
         salonId: salonId?.trim(),
         inventoryId: productDetails?.inventoryId,
         productId: product?.productId,
-        productStatus: 'inActive'
+        productStatus: 'inActive',
       };
 
       // Validate required fields
@@ -853,6 +854,7 @@ const [brandNameError, setBrandNameError] = useState('');
         product.stockDetails.minimumStock !== 0
           ? product.stockDetails.minimumStock.toString()
           : '',
+      sku: product?.sku || '',
       category: product?.categoryId || product?.category?.productCategoryId || ''
     });
     setFormErrors({
@@ -1603,7 +1605,35 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   )}
 </View>
 
-
+<View style={{ marginBottom: responsiveHeight(2) }}>
+  <TextInput
+    style={[
+      styles.input,
+      formErrors.minimumStock && styles.inputError,
+      {
+        color:
+          !updateFormData.sku || updateFormData.sku === '0'
+            ? 'grey'
+            : 'black',
+      },
+    ]}
+    placeholder="Stock keeping unit (SKU)"
+    placeholderTextColor="grey"
+    // keyboardType="numeric"
+    value={
+      !updateFormData.sku || updateFormData.sku === '0'
+        ? ''
+        : updateFormData.sku
+    }
+    onChangeText={(text) => {
+      setUpdateFormData({ ...updateFormData, sku: text });
+      // setFormErrors({ ...formErrors, minimumStock: '' });
+    }}
+  />
+  {/* {formErrors.minimumStock && (
+    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
+  )} */}
+</View>
 
                 <View style={{ marginBottom: responsiveHeight(2) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
