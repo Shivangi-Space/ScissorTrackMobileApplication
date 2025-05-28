@@ -51,6 +51,18 @@ const Inventory = () => {
   const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
+  const handleInputChange = (field: string, value: string) => {
+    setProductFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+    // Clear error for the field being typed in
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: ''
+    }));
+  };
+
   const [formErrors, setFormErrors] = useState({
     name: '',
     brand: '',
@@ -301,6 +313,15 @@ const Inventory = () => {
           createdAt: brand.dateCreated || Date.now()
         }))
         .sort((a, b) => b.createdAt - a.createdAt);
+        // If no brands, add an unselectable placeholder item
+if (formattedBrands.length === 0) {
+  formattedBrands.push({
+    brandId: 'no_brands',
+    brandName: 'No brand found',
+    disabled: true
+  });
+}
+setBrands(formattedBrands);
       console.log('Formatted Brands:', formattedBrands);
       setBrands(formattedBrands);
     }
@@ -820,12 +841,12 @@ const Inventory = () => {
         animationOutTiming={300}
         backdropOpacity={0.3}
         style={{
-          margin: 0,
+          marginTop: responsiveHeight(25),
           justifyContent: 'flex-end'
         }}
       >
         <KeyboardAvoidingView>
-          <View style={styles.modalContainer}>
+          <View  style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent'}}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
@@ -835,19 +856,28 @@ const Inventory = () => {
               <Text style={styles.modalTitle}>Add Product</Text>
             </LinearGradient>
 
-            <View style={styles.modalContent}>
+            {/* <View style={styles.modalContent}> */}
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.scrollContent}
-              >
+                contentContainerStyle={[styles.scrollContent, {
+                  backgroundColor: '#fff',
+                  paddingHorizontal: responsiveWidth(5),
+                  paddingVertical: responsiveHeight(2),
+                  borderRadius: responsiveWidth(5),
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.2,
+                  paddingBottom: responsiveHeight(8),
+                }]}
+              > 
                 <View style={{marginBottom: responsiveHeight(2)}}>
                 <TextInput
                   style={styles.input}
                   placeholder="Product name *"
                   placeholderTextColor="grey"
                   value={productFormData.name}
-                  onChangeText={(text) => setProductFormData({ ...productFormData, name: text })}
+                  onChangeText={(value) => handleInputChange('name', value)}
                 />
                 {formErrors.name && (
   <Text style={styles.errorMessage}>{formErrors.name}</Text>
@@ -884,10 +914,16 @@ const Inventory = () => {
                     value={selectedBrand?.brandId}
                     onFocus={() => setShowBrandDropdown(true)}
                     onBlur={() => setShowBrandDropdown(false)}
+                    // onChange={(item) => {
+                    //   handleBrandSelect(item);
+                    //   setFormErrors({ ...formErrors, brand: '' });
+                    // }}
                     onChange={(item) => {
-                      handleBrandSelect(item);
-                      setFormErrors({ ...formErrors, brand: '' });
-                    }}
+  if (item.brandId === 'no_brands') return; // do nothing
+  handleBrandSelect(item);
+  setFormErrors({ ...formErrors, brand: '' });
+}}
+
                     disable={isLoadingBrands}
                     iconStyle={{ tintColor: '#6643b5' }}
                     renderEmptyMessage={() => (
@@ -905,6 +941,21 @@ const Inventory = () => {
                         </Text>
                       </View>
                     )}
+                    renderItem={(item) => (
+                      <View style={{
+                        padding: responsiveHeight(1.5),
+                        paddingHorizontal: responsiveWidth(4),
+                        backgroundColor: item.brandId === 'no_brands' ? '#f0f0f0' : '#fff'
+                      }}>
+                        <Text style={{
+                          color: item.brandId === 'no_brands' ? '#999' : '#000',
+                          fontSize: responsiveFontSize(1.8)
+                        }}>
+                          {item.brandName}
+                        </Text>
+                      </View>
+                    )}
+                    
                   />
                   <TouchableOpacity
                     onPress={toggleAddBrand}
@@ -985,7 +1036,7 @@ const Inventory = () => {
                           color: '#000',
                           marginTop: responsiveHeight(2),
                         }}
-                        placeholder="Enter brand name"
+                        placeholder="Enter brand name *"
                         value={brandName}
                         onChangeText={text => {
                           setBrandName(text);
@@ -1029,10 +1080,7 @@ const Inventory = () => {
                   placeholderTextColor="grey"
                   keyboardType="numeric"
                   value={productFormData.price}
-                  onChangeText={(text) => {
-                    setProductFormData({ ...productFormData, price: text });
-                    setFormErrors({ ...formErrors, price: '' });
-                  }}
+                  onChangeText={(value) => handleInputChange('price', value)}
                 />
                 {formErrors.price && (
   <Text style={styles.errorMessage}>{formErrors.price}</Text>
@@ -1046,10 +1094,7 @@ const Inventory = () => {
                   placeholderTextColor="grey"
                   keyboardType="numeric"
                   value={productFormData.stock}
-                  onChangeText={(text) => {
-                    setProductFormData({ ...productFormData, stock: text });
-                    setFormErrors({ ...formErrors, stock: '' });
-                  }}
+                  onChangeText={(value) => handleInputChange('stock', value)}
                 />
                 {formErrors.stock && (
   <Text style={styles.errorMessage}>{formErrors.stock}</Text>
@@ -1063,10 +1108,7 @@ const Inventory = () => {
                   placeholderTextColor="grey"
                   // keyboardType="numeric"
                   value={productFormData.sku}
-                  onChangeText={(text) => {
-                    setProductFormData({ ...productFormData, sku: text });
-                    // setFormErrors({ ...formErrors, price: '' });
-                  }}
+                  onChangeText={(value) => handleInputChange('sku', value)}
                 />
                 {/* {formErrors.price && (
   <Text style={styles.errorMessage}>{formErrors.price}</Text>
@@ -1121,7 +1163,7 @@ const Inventory = () => {
                           color: '#666',
                           textAlign: 'center'
                         }}>
-                          No categories found
+                          No category found
                         </Text>
                       </View>
                     )}
@@ -1205,7 +1247,7 @@ const Inventory = () => {
                           color: '#000',
                           marginTop: responsiveHeight(2),
                         }}
-                        placeholder="Enter category name"
+                        placeholder="Enter category name *"
                         value={productCategoryName}
                         onChangeText={text => {
                           setProductCategoryName(text);
@@ -1325,9 +1367,9 @@ const Inventory = () => {
                   </View>
                 </Modal>
               </ScrollView>
-
-              {/* Buttons */}
-              <View style={styles.buttonContainer}>
+            {/* </View> */}
+            {/* Buttons */}
+            <View style={styles.buttonContainer}>
                 <TouchableOpacity
                   style={styles.cancelButton}
                   // onPress={() => setIsModalVisible(false)}
@@ -1353,7 +1395,6 @@ const Inventory = () => {
                   </LinearGradient>
                 </TouchableOpacity>
               </View>
-            </View>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -1586,10 +1627,11 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    backgroundColor: '#fff',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(5),
     paddingBottom: responsiveHeight(2),
-    marginTop: 0,
+    marginTop: responsiveHeight(-2),
   },
   cancelButton: {
     backgroundColor: '#fff',
@@ -1675,6 +1717,7 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: responsiveFontSize(1.4),
     marginBottom: responsiveHeight(1),
+    marginTop: responsiveHeight(-1),
   },
   btnFlex: {
     flexDirection: 'row',
@@ -1753,7 +1796,7 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: responsiveFontSize(1.4),
     marginTop: responsiveHeight(0),
-    marginBottom: responsiveHeight(1),
+    marginBottom: responsiveHeight(0),
     marginLeft: responsiveWidth(1),
   },
 });
