@@ -39,6 +39,7 @@ import { Calendar } from 'react-native-calendars';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 interface Category {
   categoryId?: string; // cateoryId is optional since it might not be available when adding a new categry
@@ -83,10 +84,12 @@ const ExpenseFormSchema = yup.object().shape({
 
   expenseCategoryName: yup
     .string()
-    .required('Category is required')
-    .test('category-selected', 'Please select a category', function(value) {
-      return !!value && value !== '';
-    }),
+    .matches(
+      /^[A-Za-z]+(?:\s*[A-Za-z]*)*$/,
+      'Only alphabet characters are allowed with spaces between names',
+    )
+    .required('This field is required')
+    .max(25, 'Expense category name must be 25 characters'),
 
   expenseName: yup
     .string()
@@ -249,18 +252,55 @@ const ExpenseCreate = () => {
   useEffect(() => {
     if (!customerIds || !salonId) return;
 
+    // const fetchExpenseData = async () => {
+    //   setLoading(true);
+    //   try {
+    //     // Parallel data fetching
+    //     const [expenseList, categories] = await Promise.all([
+    //       getAllExpensesList(customerIds, salonId),
+    //       getExpenseCategories(customerIds, salonId)
+    //     ]);
+
+    //     if (expenseList?.data) {
+    //       setExpenseList(expenseList.data);
+    //     }
+    //     if (categories?.data) {
+    //       setExpenseCategoryName(categories.data);
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching expense data:', error);
+    //   } finally {
+    //     setLoading(false);
+    //   }
+    // };
     const fetchExpenseData = async () => {
       setLoading(true);
       try {
-        // Parallel data fetching
         const [expenseList, categories] = await Promise.all([
           getAllExpensesList(customerIds, salonId),
           getExpenseCategories(customerIds, salonId)
         ]);
-
+    
         if (expenseList?.data) {
-          setExpenseList(expenseList.data);
+          // Filter to only active expenses
+          const activeExpenses = expenseList.data.filter(
+            (expense: any) => expense.expenseStatus === 'active'
+          );
+    
+          // Sort by date descending
+          const sortedExpenses = activeExpenses.sort((a: any, b: any) => {
+            const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
+            const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
+            const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
+            const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
+            return dateB.getTime() - dateA.getTime();
+          });
+    
+          setExpenseList(sortedExpenses);
+        } else {
+          setExpenseList([]); // fallback
         }
+    
         if (categories?.data) {
           setExpenseCategoryName(categories.data);
         }
@@ -270,6 +310,8 @@ const ExpenseCreate = () => {
         setLoading(false);
       }
     };
+    
+    
 
     fetchExpenseData();
   }, [customerIds, salonId]);
@@ -792,7 +834,8 @@ const ExpenseCreate = () => {
       if (response?.data) {
         // Filter out deleted expenses (where expenseStatus is not 'deleted')
         const activeExpenses = response.data.filter((expense: any) => 
-          expense.expenseStatus !== 'deleted' && expense.expenseStatus !== 'inactive'
+          // expense.expenseStatus !== 'deleted' && expense.expenseStatus !== 'inactive'
+        expense.expenseStatus === 'active'
         );
 
         // Sort expenses by date
@@ -1724,7 +1767,7 @@ const ExpenseCreate = () => {
                             //     ? 'Loading categories...'
                             //     : 'Select category'
                             // }
-                            placeholder="Select category *"
+                            placeholder="Select category"
                             search
                             searchPlaceholder='Search category'
                             value={selectedCategory?.categoryId}
@@ -1796,13 +1839,14 @@ const ExpenseCreate = () => {
                         </View>
                       </View>
                       {validationErrors.expenseCategoryName && (
-                        <Text style={{
-                          color: 'red',
-                          fontSize: 12,
-                          marginBottom: 16,
-                          marginLeft: 4
-                        }}>
-                          {validationErrors.expenseCategoryName}
+                      <Text style={{
+                        color: 'red',
+                        marginLeft: responsiveWidth(7),
+                        // marginTop: 4,
+                        marginBottom: responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.3),
+                      }}>
+                        {validationErrors.expenseCategoryName}
                         </Text>
                       )}
                       {categoryError && <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontSize: 12, }}>{categoryError}</Text>}
@@ -2046,15 +2090,25 @@ const ExpenseCreate = () => {
                       onPress={handleImageUpload}
                       style={[
                         {
+                          flexDirection: 'row',
                           backgroundColor: '#F5F5F8',
                           borderRadius: 12,
                           paddingHorizontal: 16,
                           height: 48,
                           marginBottom: 16,
-                          justifyContent: 'center'
+                          fontSize: 16,
+                          borderWidth: 0,
+                          color: '#222'
                         }
                       ]}>
-                      <Text style={{ color: receiptPreview ? '#222' : '#888', fontSize: 16 }}>
+                        <Ionicons
+                      // name="file-upload" 
+                      name="cloud-upload-outline"
+                      size={20}
+                      color="grey"
+                      style={{ marginRight: 10, marginTop: 12, }}
+                    />
+                      <Text style={{ color: receiptPreview ? '#222' : '#888', fontSize: 16, alignItems: 'center', marginTop: 10, }}>
                         {expenseData.receiptFileName || 'Upload receipt'}
                       </Text>
                     </TouchableOpacity>
