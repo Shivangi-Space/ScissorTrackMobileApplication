@@ -670,6 +670,13 @@ const ExpenseCreate = () => {
     setNewCategory('');
     setCategoryError('');
   };
+
+  const categoryFieldSchema = yup.object({
+    expenseCategoryName: yup
+      .string()
+      .max(25, 'Expense category name must be 25 characters')
+      .required('This field is required'),
+  });
   const handleAddCategory = async () => {
     if (newCategory.trim() === '') {
       setCategoryError('This field is required');
@@ -677,6 +684,8 @@ const ExpenseCreate = () => {
     }
 
     try {
+      await categoryFieldSchema.validate({ expenseCategoryName: newCategory.trim() });
+
       setCategoryError(''); // Clear error when attempting to add
       setIsAdding(true);
       const storedCustomerId = await AsyncStorage.getItem('customerId');
@@ -968,163 +977,6 @@ const ExpenseCreate = () => {
     });
   };
 
-  // const handleSubmit = async () => {
-  //   try {
-  //     setIsAdding(true);
-          
-  //     setValidationErrors({}); // Reset errors before validation
-
-  //     if (!selectedCategory) {
-  //       setCategoryError('This field is required');
-  //       return;
-  //   }
-    
-  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
-  //     const storedSalonId = org?.salonId;
-
-  //     console.log('Customer ID:', storedCustomerId);
-  //     console.log('Salon ID:', storedSalonId);
-
-  //     if (!storedCustomerId || !storedSalonId) {
-  //       //   type: 'error',
-  //       //   text1: 'Missing required data',
-  //       //   text2: 'Please ensure you are logged in with a valid salon',
-  //       //   position: 'top',
-  //       // });
-  //       return;
-  //     }
-  //     const createdExpenseData = {
-  //       ...expenseData,
-  //       customerId: storedCustomerId,
-  //       salonId: storedSalonId,
-  //       expenseReceipt: receiptBase64 || '',
-  //       expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-  //       expenseCategoryId: selectedCategory?.categoryId || '',
-  //       expenseCategoryName: selectedCategory?.categoryName || 'Miscellaneous',
-  //       categoryId: selectedCategory?.categoryId || '', // Include both formats
-  //       categoryName: selectedCategory?.categoryName || '', // Include both formats
-  //       expenseStatus: 'active', // Set the status to 'active'
-  //       paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
-  //       // Only include paymentMode if status is 'paid'
-  //       paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
-  //     };
-
-  //     console.log('Expense Data Before Validation:', createdExpenseData);
-
-  //     if (!createdExpenseData.customerId || !createdExpenseData.salonId) {
-  //       throw new Error('Customer ID or Salon ID is missing.');
-  //     }
-
-  //     // Validate form data
-  //     // await ExpenseFormSchema.validate(expenseData, { abortEarly: false });
-  //     await ExpenseFormSchema.validate(createdExpenseData, { abortEarly: false });
-
-  //     // Create Expense
-  //     const response = await CreateExpenses(createdExpenseData);
-  //     console.log('Create Expense API Response:', response); // Log the response
-
-  //     toggleModal();
-  //     setExpenseData({
-  //       customerId: createdExpenseData.customerId,
-  //       salonId: createdExpenseData.salonId,
-  //       expenseName: '',
-  //       expenseCategoryName: '',
-  //       expenseAmount: '',
-  //       expenseReceipt: '',
-  //       expenseDescription: '',
-  //       expenseCreatedDate: formatDate(new Date().toISOString().split('T')[0]),
-  //       paymentStatus: '',
-  //       paymentMode: '',
-  //       expensePaidBy: 'Self',
-  //     });
-
-  //     if (response?.data) {
-  //       const newExpense = {
-  //         ...response.data,
-  //         expenseStatus: 'active',
-  //         expenseCreatedDate: expenseData.expenseCreatedDate,
-  //         expenseName: createdExpenseData.expenseName,
-  //         expenseAmount: createdExpenseData.expenseAmount,
-  //         expenseCategoryName: createdExpenseData.expenseCategoryName,
-  //       };
-
-  //       // Update lists optimistically
-  //       setExpenseList(prevList => {
-  //         const updatedList = [newExpense, ...prevList];
-  //         // Sort the list to maintain consistency
-  //         return updatedList.sort((a, b) => {
-  //           const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
-  //           const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
-
-  //           const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
-  //           const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
-  //           return dateB.getTime() - dateA.getTime();
-  //         });
-  //       });
-  //       setAllList(prevList => [newExpense, ...prevList]);
-
-  //       toggleModal();
-
-  //       Toast.show({
-  //         text1: 'Expense created successfully',
-  //         text1Style: { fontSize: 16 },
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 5000,
-  //       });
-
-  //       // Refresh the list after a short delay to ensure server sync
-  //       getList(storedCustomerId, storedSalonId, '', '').catch(error =>
-  //         console.log('Background refresh error:', error)
-  //       );
-  //     }
-
-  //     // Add the new expense to the expense list immediately
-  //     setExpenseList(prevList => [...prevList, createdExpenseData]);
-
-  //     if (!createdExpenseData.customerId || !createdExpenseData.salonId) {
-  //       throw new Error('Customer ID or Salon ID is missing.');
-  //     }
-
-
-  //     // Fetch the updated expense list
-  //     setLoading(true);
-  //     await getList(
-  //       createdExpenseData.customerId,
-  //       createdExpenseData.salonId,
-  //       createdExpenseData.expenseReceipt,
-  //       createdExpenseData.expensePaidBy,
-  //     );
-  //   } catch (error) {
-  //     if (error instanceof yup.ValidationError) {
-  //       const errors: any = {};
-  //       error.inner.forEach((e: any) => {
-  //         console.log(
-  //           `Validation error in field: ${e.path}, Message: ${e.message}`,
-  //         );
-  //         errors[e.path] = e.message;
-  //       });
-  //       setValidationErrors(errors);
-
-  //       //Snackbar removed
-
-  //       // Toast.show({
-  //       //   text1: 'Form Validation Error',
-  //       //   text2: 'Please correct the fields',
-  //       //   text1Style: {fontSize: 18, color: 'red'},
-  //       //   text2Style: {fontSize: 11, color: 'red'},
-  //       //   type: 'error',
-  //       //   position: 'top',
-  //       //   visibilityTime: 5000,
-  //       // });
-  //     } else {
-  //       console.error('Error:', error);
-  //     }
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
   const handleSubmit = async () => {
     try {
       // if (!selectedCategory) {
@@ -1170,21 +1022,34 @@ const ExpenseCreate = () => {
       // };
 
       // Include category information in the expense data
+      // const createdExpenseData = {
+      //   ...expenseData,
+      //   customerId: storedCustomerId,
+      //   salonId: storedSalonId,
+      //   expenseReceipt: receiptBase64 || '',
+      //   expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
+      //   expenseCategoryId: selectedCategory?.categoryId || '',
+      //   expenseCategoryName: selectedCategory?.categoryName || 'Miscellaneous',
+      //   categoryId: selectedCategory?.categoryId || '', // Include both formats
+      //   categoryName: selectedCategory?.categoryName || '', // Include both formats
+      //   expenseStatus: 'active', // Set the status to 'active'
+      //   paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
+      //   // Only include paymentMode if status is 'paid'
+      //   paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
+      // };
+
       const createdExpenseData = {
         ...expenseData,
         customerId: storedCustomerId,
         salonId: storedSalonId,
         expenseReceipt: receiptBase64 || '',
         expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-        expenseCategoryId: selectedCategory?.categoryId || '',
-        expenseCategoryName: selectedCategory?.categoryName || 'Miscellaneous',
-        categoryId: selectedCategory?.categoryId || '', // Include both formats
-        categoryName: selectedCategory?.categoryName || '', // Include both formats
-        expenseStatus: 'active', // Set the status to 'active'
+        categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [], // Correct structure
+        expenseStatus: 'active',
         paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
-        // Only include paymentMode if status is 'paid'
         paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
       };
+      
 
       console.log('Expense Data Before Validation:', createdExpenseData);
 
@@ -1732,7 +1597,7 @@ const ExpenseCreate = () => {
                     <View>
                       {/* Expense Category Dropdown */}
                       <View style={styles.rowContainer}>
-                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
                           <Dropdown
                             style={[
                               {
@@ -1750,7 +1615,7 @@ const ExpenseCreate = () => {
                             ]}
                             itemTextStyle={{ color: '#222', fontSize: 16 }}
                             placeholderStyle={[
-                              { fontSize: 16, marginLeft: 0 },
+                              { fontSize: 16, marginLeft: 0,  },
                               { color: '#888' }
                             ]}
                             selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
@@ -1767,7 +1632,7 @@ const ExpenseCreate = () => {
                             //     ? 'Loading categories...'
                             //     : 'Select category'
                             // }
-                            placeholder="Select category"
+                            placeholder="Select category *"
                             search
                             searchPlaceholder='Search category'
                             value={selectedCategory?.categoryId}
@@ -1841,10 +1706,10 @@ const ExpenseCreate = () => {
                       {validationErrors.expenseCategoryName && (
                       <Text style={{
                         color: 'red',
-                        marginLeft: responsiveWidth(7),
+                        marginLeft: responsiveWidth(2),
                         // marginTop: 4,
-                        marginBottom: responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.3),
+                        marginBottom: responsiveHeight(2),
+                        fontSize: 12,
                       }}>
                         {validationErrors.expenseCategoryName}
                         </Text>
@@ -1901,7 +1766,8 @@ const ExpenseCreate = () => {
                       keyboardType="numeric"
                       placeholderTextColor={'#888'}
                       onChangeText={text => {
-                        const regex = /^\d*\.?\d{0,2}$/;
+                        // const regex = /^\d*\.?\d{0,2}$/;
+                        const regex = /^\d*$/; // Only digits allowed
                         if (regex.test(text) || text === '') {
                           handleInputChange('expenseAmount', text);
                         }
@@ -2249,7 +2115,7 @@ const ExpenseCreate = () => {
               Add Category
             </Text>
           </LinearGradient>
-
+ 
           <View style={{ 
             backgroundColor: '#fff', 
             borderBottomLeftRadius: 24, 
@@ -2304,8 +2170,8 @@ const ExpenseCreate = () => {
                   marginRight: 8
                 }}
                 onPress={() => {
-                  setShowAddCategoryModal(false);
-                  resetCategoryModal();
+                  resetCategoryModal();       // clear error first
+    setShowAddCategoryModal(false);  // then close modal
                 }}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
@@ -2407,16 +2273,27 @@ const ExpenseCreate = () => {
           }
           mode="date"
           display="default"
+          // onChange={(event, selectedDate) => {
+          //   setShowDatePicker(false);
+          //   if (selectedDate) {
+          //     const formattedDate = `${selectedDate.getDate()}/${selectedDate.getMonth() + 1}/${selectedDate.getFullYear()}`;
+          //     setExpenseData(prev => ({
+          //       ...prev,
+          //       expenseCreatedDate: formattedDate
+          //     }));
+          //   }
+          // }}
           onChange={(event, selectedDate) => {
-            setShowDatePicker(false);
-            if (selectedDate) {
+            if (event.type === 'set' && selectedDate) {
               const formattedDate = `${selectedDate.getDate()}/${selectedDate.getMonth() + 1}/${selectedDate.getFullYear()}`;
               setExpenseData(prev => ({
                 ...prev,
                 expenseCreatedDate: formattedDate
               }));
             }
+            setShowDatePicker(false); // Only close after checking event type
           }}
+          
         />
       )}
     </View>

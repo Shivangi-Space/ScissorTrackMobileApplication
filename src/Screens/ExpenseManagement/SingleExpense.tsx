@@ -167,6 +167,11 @@ const SingleExpenseScreen = () => {
     }).format(numAmount);
   };
 
+  const resetCategoryModal = () => {
+    setNewCategory('');
+    setCategoryError('');
+  };
+
   // Image sharing
   const shareReceipt = async () => {
     if (!receiptImage) {
@@ -357,6 +362,12 @@ const handleInputChange = (field: any, value: any) => {
   }));
 };
 
+const capitalizeFirstLetter = (text) => {
+  if (!text) return '';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+
   const handleUpdateExpense = async () => {
     setErrors({
       expenseName: '',
@@ -491,6 +502,7 @@ const handleInputChange = (field: any, value: any) => {
     }
   };
 
+
   // const handleCancelEdit = () => {
   //   // Reset all form data to original expense data
   //   setEditExpenseData({
@@ -527,127 +539,28 @@ const handleInputChange = (field: any, value: any) => {
       expenseCreatedDate: expense?.expenseCreatedDate || '',
       paymentStatus: expense?.paymentStatus || '',
       paymentMode: expense?.paymentMode || '',
-      expenseReceipt: expense?.expenseReceipt || '', // Reset to original receipt
+      expenseReceipt: expense?.expenseReceipt || '',
     });
+  
     // Reset receipt related states
     setReceiptPreview(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
     setReceiptImage(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
     setReceiptBase64(expense?.expenseReceipt || null);
-
-    // Reset category
+  
+    // ✅ Reset category correctly from array
+    const category = Array.isArray(expense?.category) ? expense.category[0] : null;
     setSelectedCategory({
-      categoryId: expense?.expenseCategoryId,
-      categoryName: expense?.expenseCategoryName,
+      categoryId: category?.categoryId || '',
+      categoryName: category?.expenseCategoryName || '',
     });
+  
     // Reset validation errors
     setErrors({});
     // Close modal
     setIsEditModalVisible(false);
   };
-  // const handleCancelEdit = () => {
-  //   // Reset form data to original expense data without triggering any refreshes
-  //   setEditExpenseData({
-  //     customerId: expense?.customerId || '',
-  //     salonId: expense?.salonId || '',
-  //     expenseName: expense?.expenseName || '',
-  //     expenseCategoryName: expense?.expenseCategoryName || '',
-  //     expenseAmount: expense?.expenseAmount?.toString() || '',
-  //     expenseReceipt: expense?.expenseReceipt || '',
-  //     expenseDescription: expense?.expenseDescription || '',
-  //     expenseCreatedDate: expense?.expenseCreatedDate || '',
-  //     paymentStatus: expense?.paymentStatus || '',
-  //     paymentMode: expense?.paymentMode || '',
-  //     expensePaidBy: expense?.expensePaidBy || '',
-  //   });
   
-  //   // Reset receipt states to original values without refreshing
-  //   if (expense?.expenseReceipt) {
-  //     setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
-  //     setReceiptBase64(expense.expenseReceipt);
-  //   } else {
-  //     setReceiptPreview(null);
-  //     setReceiptBase64(null);
-  //   }
-  
-  //   // Reset category to original value
-  //   if (expense?.expenseCategoryId && expense?.expenseCategoryName) {
-  //     setSelectedCategory({
-  //       categoryId: expense.expenseCategoryId,
-  //       categoryName: expense.expenseCategoryName,
-  //     });
-  //   }
-  
-  //   // Reset validation errors
-  //   setErrors({
-  //     expenseCategoryName: '',
-  //     expenseName: '',
-  //     expenseAmount: '',
-  //     expenseCreatedDate: '',
-  //   });
-  
-  //   // Simply close the modal
-  //   setIsEditModalVisible(false);
-  // };
 
-  // const handleDeleteExpense = async () => {
-  //   try {
-  //     setIsDeleting(true);
-
-  //     // Get the required IDs
-  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
-  //     const storedSalonId = await getSalonId();
-
-  //     if (!expense?.expenseId || !storedCustomerId || !storedSalonId) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Required information is missing',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-
-  //     const deleteData = {
-  //       customerId: storedCustomerId,
-  //       salonId: storedSalonId,
-  //       expenseId: expense.expenseId,
-  //       expenseCreatedDate: expense.expenseCreatedDate,
-  //       expenseName: expense.expenseName,
-  //       expenseAmount: expense.expenseAmount,
-  //       paymentMode: expense.paymentMode,
-  //       paymentStatus: expense.paymentStatus,
-  //       expenseDescription: expense.expenseDescription,
-  //     };
-
-  //     const response = await DeleteExpense(deleteData);
-
-  //     // Check if the response indicates success
-  //     if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
-  //       setIsDeleteModalVisible(false);
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Expense deleted successfully',
-  //         position: 'top',
-  //       });
-
-  //       if (route.params?.refreshExpenseList) {
-  //         await route.params.refreshExpenseList();
-  //       }
-  //       navigation.goBack();
-  //     } else {
-  //       throw new Error(response?.data?.message || 'Delete operation failed');
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error in delete operation:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: error.message || 'Failed to delete expense',
-  //       position: 'top',
-  //     });
-  //   } finally {
-  //     setIsDeleting(false);
-  //   }
-  // };
-  
   const handleDeleteExpense = async () => {
     try {
       setIsDeleting(true);
@@ -764,117 +677,177 @@ const handleInputChange = (field: any, value: any) => {
   };
 
 
+  // useEffect(() => {
+  //   const fetchExpenseDetails = async () => {
+  //     try {
+  //       setLoading(true);
+
+  //       if (!expenseId || !expenseCreatedDate) {
+  //         console.error('Error: Expense ID or Date is missing.');
+  //         return;
+  //       }
+
+  //       // Retrieve customerId and salonId from AsyncStorage
+  //       const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //       // const storedSalonId = await AsyncStorage.getItem('salonId');
+  //       const currentSalonId = org?.salonId;
+  //       console.log('Retrieved customerId:', storedCustomerId);
+  //       console.log('Current salonId:', currentSalonId);
+  //       console.log('ExpenseId: ', expenseId);
+
+  //       if (!storedCustomerId || !currentSalonId || !expenseId) {
+  //         console.error('Customer ID or Salon ID is missing');
+  //         return;
+  //       }
+
+  //       setcustomerId(storedCustomerId);
+  //       setSalonId(currentSalonId);
+
+  //       console.log('Fetching expense details for:', {
+  //         customerId: storedCustomerId,
+  //         salonId: currentSalonId,
+  //         expenseId,
+  //         expenseCreatedDate,
+  //       });
+
+  //       // Fetch expense details
+  //       const response = await getSingleExpense(
+  //         storedCustomerId,
+  //         currentSalonId,
+  //         expenseId,
+  //         expenseCreatedDate,
+  //       );
+  //       console.log(
+  //         'Full API Response:',
+  //         JSON.stringify(response.data, null, 2),
+  //       );
+
+  //       if (response?.data) {
+  //         setExpenseDetails(response.data);
+
+  //         const categoryId = response.data.expense?.categoryId;
+  //         console.log('Category ID from response:', categoryId);
+  //         if (categoryId) {
+  //           const categoryResponse = await getSingleExpenseCategory(
+  //             storedCustomerId,
+  //             currentSalonId,
+  //             categoryId
+  //           );
+  //           console.log('Category Response:', categoryResponse?.data);
+
+  //           // if (categoryResponse?.data) {
+  //           //   setSelectedCategory({
+  //           //     categoryId: categoryResponse.data.expenseCategoryId,
+  //           //     categoryName: categoryResponse.data.expenseCategoryName
+  //           //   });
+  //           //   setCategoryDetails({
+  //           //     categoryId: categoryResponse.data.expenseCategoryId,
+  //           //     categoryName: categoryResponse.data.expenseCategoryName
+  //           //   });
+  //           // }
+  //           if (categoryResponse?.data?.data) {  // Note the nested data property
+  //             setSelectedCategory({
+  //               categoryId: categoryResponse.data.data.categoryId,
+  //               categoryName: categoryResponse.data.data.expenseCategoryName
+  //             });
+  //             setCategoryDetails({
+  //               categoryId: categoryResponse.data.data.categoryId,
+  //               categoryName: categoryResponse.data.data.expenseCategoryName
+  //             });
+
+  //             // Update edit expense data with category info
+  //             setEditExpenseData(prev => ({
+  //               ...prev,
+  //               expenseCategoryName: categoryResponse.data.data.expenseCategoryName,
+  //               categoryId: categoryResponse.data.data.categoryId
+  //             }));
+  //           }
+  //         }
+
+
+  //         // Check if receipt data is available
+  //         const expenseReceipt = response.data.expense?.expenseReceipt;
+
+  //         if (response.data, expense?.expenseReceipt) {
+  //           // Assuming the format is JPEG if not explicitly provided
+  //           const imageBase64 = `data:image/jpeg;base64,${expenseReceipt}`;
+  //           console.log('Setting receipt image:', imageBase64);
+  //           setReceiptImage(imageBase64);
+  //         } else {
+  //           console.error('Receipt image data is missing or malformed');
+  //           alert('No receipt image available or the data is malformed.');
+  //           setReceiptImage(null);
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching expense details: ', error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchExpenseDetails();
+  // }, [expenseId, org?.salonId, expenseCreatedDate]);
+
   useEffect(() => {
     const fetchExpenseDetails = async () => {
       try {
         setLoading(true);
-
+  
         if (!expenseId || !expenseCreatedDate) {
           console.error('Error: Expense ID or Date is missing.');
           return;
         }
-
-        // Retrieve customerId and salonId from AsyncStorage
+  
         const storedCustomerId = await AsyncStorage.getItem('customerId');
-        // const storedSalonId = await AsyncStorage.getItem('salonId');
         const currentSalonId = org?.salonId;
-        console.log('Retrieved customerId:', storedCustomerId);
-        console.log('Current salonId:', currentSalonId);
-        console.log('ExpenseId: ', expenseId);
-
+  
         if (!storedCustomerId || !currentSalonId || !expenseId) {
           console.error('Customer ID or Salon ID is missing');
           return;
         }
-
+  
         setcustomerId(storedCustomerId);
         setSalonId(currentSalonId);
-
-        console.log('Fetching expense details for:', {
-          customerId: storedCustomerId,
-          salonId: currentSalonId,
-          expenseId,
-          expenseCreatedDate,
-        });
-
-        // Fetch expense details
+  
         const response = await getSingleExpense(
           storedCustomerId,
           currentSalonId,
           expenseId,
-          expenseCreatedDate,
+          expenseCreatedDate
         );
-        console.log(
-          'Full API Response:',
-          JSON.stringify(response.data, null, 2),
-        );
-
-        if (response?.data) {
-          setExpenseDetails(response.data);
-
-          // Set category data from the expense object
-          // if (expense?.expenseCategoryName) {
-          //   setSelectedCategory({
-          //     categoryId: expense.expenseCategoryId || '',
-          //     categoryName: expense.expenseCategoryName
-          //   });
-          //   setCategoryDetails({
-          //     categoryName: expense.expenseCategoryName,
-          //     categoryId: expense.expenseCategoryId || ''
-          //   });
-          // }
-
-          const categoryId = response.data.expense?.categoryId;
-          console.log('Category ID from response:', categoryId);
-          if (categoryId) {
-            const categoryResponse = await getSingleExpenseCategory(
-              storedCustomerId,
-              currentSalonId,
-              categoryId
-            );
-            console.log('Category Response:', categoryResponse?.data);
-
-            // if (categoryResponse?.data) {
-            //   setSelectedCategory({
-            //     categoryId: categoryResponse.data.expenseCategoryId,
-            //     categoryName: categoryResponse.data.expenseCategoryName
-            //   });
-            //   setCategoryDetails({
-            //     categoryId: categoryResponse.data.expenseCategoryId,
-            //     categoryName: categoryResponse.data.expenseCategoryName
-            //   });
-            // }
-            if (categoryResponse?.data?.data) {  // Note the nested data property
-              setSelectedCategory({
-                categoryId: categoryResponse.data.data.categoryId,
-                categoryName: categoryResponse.data.data.expenseCategoryName
-              });
-              setCategoryDetails({
-                categoryId: categoryResponse.data.data.categoryId,
-                categoryName: categoryResponse.data.data.expenseCategoryName
-              });
-
-              // Update edit expense data with category info
-              setEditExpenseData(prev => ({
-                ...prev,
-                expenseCategoryName: categoryResponse.data.data.expenseCategoryName,
-                categoryId: categoryResponse.data.data.categoryId
-              }));
-            }
+  
+        if (response?.data?.expense) {
+          const expense = response.data.expense;
+          setExpenseDetails(expense);
+  
+          // ✅ Handle category array safely
+          const categoryArray = expense.category;
+          if (Array.isArray(categoryArray) && categoryArray.length > 0) {
+            const category = categoryArray[0];
+            const { categoryId, expenseCategoryName } = category;
+  
+            const categoryObj = {
+              categoryId,
+              categoryName: expenseCategoryName,
+            };
+  
+            setSelectedCategory(categoryObj);
+            setCategoryDetails(categoryObj);
+            setEditExpenseData(prev => ({
+              ...prev,
+              expenseCategoryName,
+              categoryId,
+            }));
           }
-
-
-          // Check if receipt data is available
-          const expenseReceipt = response.data.expense?.expenseReceipt;
-
-          if (response.data, expense?.expenseReceipt) {
-            // Assuming the format is JPEG if not explicitly provided
+  
+          // ✅ Handle receipt image if exists
+          const expenseReceipt = expense.expenseReceipt;
+          if (expenseReceipt) {
             const imageBase64 = `data:image/jpeg;base64,${expenseReceipt}`;
-            console.log('Setting receipt image:', imageBase64);
             setReceiptImage(imageBase64);
           } else {
-            console.error('Receipt image data is missing or malformed');
-            alert('No receipt image available or the data is malformed.');
+            console.warn('No receipt image found.');
             setReceiptImage(null);
           }
         }
@@ -884,9 +857,10 @@ const handleInputChange = (field: any, value: any) => {
         setLoading(false);
       }
     };
-
+  
     fetchExpenseDetails();
   }, [expenseId, org?.salonId, expenseCreatedDate]);
+  
 
   if (!expenseId) {
     return (
@@ -1044,6 +1018,10 @@ const handleInputChange = (field: any, value: any) => {
       // });
       setCategoryError('This field is required');
     return;
+    }
+    if(newCategory.trim().length > 25) {
+      setCategoryError('Expense category name must be 25 characters');
+      return;
     }
 
     try {
@@ -1223,9 +1201,13 @@ const handleInputChange = (field: any, value: any) => {
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>{expense?.expenseName || 'Expense Details'}</Text>
+            <Text style={styles.headerTitle}>
+              {/* {expense?.expenseName || 'Expense Details'} */}
+              {capitalizeFirstLetter(expense?.expenseName) || 'Expense Details'}
+            </Text>
             <Text style={styles.headerSubtitle}>
-              {selectedCategory?.categoryName || expense?.expenseCategoryName || '-'}
+              {/* {selectedCategory?.categoryName || '-'} */}
+              {capitalizeFirstLetter(selectedCategory?.categoryName) || '-'}
             </Text>
           </View>
           <View style={styles.headerActions}>
@@ -1416,11 +1398,14 @@ const handleInputChange = (field: any, value: any) => {
                     maxHeight={responsiveHeight(40)}
                     labelField="categoryName"
                     valueField="categoryId"
-                    // placeholder="Select category"
-                    placeholder={selectedCategory?.categoryName || 'Select category'}
+                    // placeholder={selectedCategory?.categoryName || 'Select category'}
+                    placeholder={
+                      capitalizeFirstLetter(selectedCategory?.categoryName) || 'Select category'
+                    }
                     search
                     searchPlaceholder="Search category"
-                    value={editExpenseData.expenseCategoryName}
+                    // value={editExpenseData.expenseCategoryName}
+                    value={capitalizeFirstLetter(editExpenseData.expenseCategoryName)}
                     onChange={handleCategorySelect}
                     iconStyle={{ tintColor: '#6643b5' }}
                   />
@@ -1474,12 +1459,14 @@ const handleInputChange = (field: any, value: any) => {
                   }}
                   placeholder="Expense name *"
                   placeholderTextColor={'grey'}
-                  value={editExpenseData.expenseName}
+                  // value={editExpenseData.expenseName}
+                  value={capitalizeFirstLetter(editExpenseData.expenseName)}
+
                   onChangeText={(text) => handleInputChange('expenseName', text)}
                   maxLength={50}
                 />
                 {errors.expenseName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), }}>
                     {errors.expenseName}
                   </Text>
                 )}
@@ -1498,14 +1485,21 @@ const handleInputChange = (field: any, value: any) => {
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
                   }}
-                  placeholder="Amount *"
+                  placeholder="Expense amount *"
                   keyboardType="numeric"
                   placeholderTextColor={'grey'}
                   value={editExpenseData.expenseAmount}
-                  onChangeText={(text) => handleInputChange('expenseAmount', text)}
+                  // onChangeText={(text) => handleInputChange('expenseAmount', text)}
+                  onChangeText={text => {
+                    
+                    const regex = /^\d*$/; // Only digits allowed
+                    if (regex.test(text) || text === '') {
+                      handleInputChange('expenseAmount', text);
+                    }
+                  }}
                 />
                 {errors.expenseAmount && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), }}>
                     {errors.expenseAmount}
                   </Text>
                 )}
@@ -1864,7 +1858,7 @@ const handleInputChange = (field: any, value: any) => {
                 borderRadius: responsiveWidth(3),
                 paddingHorizontal: responsiveWidth(4),
                 height: responsiveHeight(6),
-                marginBottom: responsiveHeight(2),
+                marginBottom: responsiveHeight(1),
                 fontSize: responsiveFontSize(1.8),
                 borderWidth: 0,
                 color: '#000',
@@ -1875,7 +1869,7 @@ const handleInputChange = (field: any, value: any) => {
               onChangeText={setNewCategory}
             />
             {categoryError && (
-              <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
+              <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),  }}>
                 {categoryError}
               </Text>
             )}
@@ -1892,7 +1886,8 @@ const handleInputChange = (field: any, value: any) => {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}
-                onPress={() => setShowAddCategoryModal(false)}
+                onPress={() =>{ 
+                  resetCategoryModal(); setShowAddCategoryModal(false)}}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
               </TouchableOpacity>
