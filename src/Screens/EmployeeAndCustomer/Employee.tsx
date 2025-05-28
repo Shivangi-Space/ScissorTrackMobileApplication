@@ -1406,12 +1406,11 @@ const Employee = ({ }: EmployeeProps) => {
       const filtered = allList.filter(
         (employee: any) =>
           employee.employeeStatus === 'active' &&
-          (employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
-          employee.employeeJobRole.toLowerCase().includes(text.toLowerCase())),
+          employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
+          employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
       );
       setFilteredEmployees(filtered);
     } else {
-      // Reset to show all active employees when search is cleared
       const activeEmployees = allList.filter(
         (employee: any) => employee.employeeStatus !== 'delete',
       );
@@ -2545,28 +2544,6 @@ const Employee = ({ }: EmployeeProps) => {
     }
   };
 
-<<<<<<< HEAD
-  // Add focus/blur handlers
-  useEffect(() => {
-    const unsubscribeBlur = navigation.addListener('blur', () => {
-      // Reset search when leaving the screen
-      setSearchText('');
-      setFilteredEmployees(allList.filter((employee: any) => employee.employeeStatus !== 'delete'));
-    });
-
-    const unsubscribeFocus = navigation.addListener('focus', () => {
-      // Reset search when returning to the screen
-      setSearchText('');
-      setFilteredEmployees(allList.filter((employee: any) => employee.employeeStatus !== 'delete'));
-    });
-
-    // Cleanup listeners
-    return () => {
-      unsubscribeBlur();
-      unsubscribeFocus();
-    };
-  }, [navigation, allList]);
-=======
   // const handleServiceSelection = (selectedItem: any) => {
   //   if (selectedItem) {
   //     console.log('Service selected:', selectedItem);
@@ -2600,7 +2577,6 @@ const Employee = ({ }: EmployeeProps) => {
   };
 
 
->>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
 
   return (
     <View style={styles.container}>

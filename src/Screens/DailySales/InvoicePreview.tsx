@@ -810,7 +810,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       });
 
       // Transform the invoice data to match API requirements
-<<<<<<< HEAD
       const invoiceData = {
         customerId: invoice.customerId,
         salonId: invoice.salonId,
@@ -842,75 +841,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         invoiceDate: invoice.invoiceDate || route.params.invoiceDate,
         invoiceMetaDate: (invoice.invoiceDate || route.params.invoiceDate)?.substring(0, 7)
       };
-=======
-      // const invoiceData = {
-      //   customerId: invoice.customerId,
-      //   salonId: invoice.salonId,
-      //   // clientId: invoice.clientId,
-      //   // clientId: invoice.customer?.name ? invoice.clientId : '', 
-      //   clientId: invoice.customer?.name ? invoice.clientId : '', // Set clientId to '' if no customer name
-      //   clientName: invoice.customer.name || '-',
-      //   clientPhoneNumber: invoice.customer.phone || '',
-      //   clientDOB: '',
-      //   clientEmail: invoice.customer.email || '',
-      //   services: (invoice.services || []).map(service => ({
-      //     serviceId: service.id,
-      //     employee: service.employeeId ? [{
-      //       employeeId: service.employeeId,
-      //       employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-      //     }] : []
-      //   })),
-      //   products: (invoice.products || []).map(product => ({
-      //     productId: product.id,
-      //     employee: product.employeeId ? [{
-      //       employeeId: product.employeeId,
-      //       employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-      //     }] : []
-      //   })),
-      //   discountType: invoice.discount?.type || 'none',
-      //   discount: Number(invoice.discount?.value || 0),
-      //   paymentMethod: invoice.paymentMode.toLowerCase(),
-      //   defaultServiceAmount: subtotal.toString().padStart(5, '0'),
-      //   afterDiscountServiceAmount: finalTotal,
-      //   totalInvoiceAmount: finalTotal
-      // };
-
-      const hasCustomerDetails = invoice.customer?.name || invoice.customer?.phone;
-
-const invoiceData = {
-  customerId: invoice.customerId,
-  salonId: invoice.salonId,
-  ...(hasCustomerDetails && {
-    clientId: invoice.clientId,
-    clientName: invoice.customer.name || '-',
-    clientPhoneNumber: invoice.customer.phone || '',
-    clientDOB: '',
-    clientEmail: invoice.customer.email || '',
-  }),
-  services: (invoice.services || []).map(service => ({
-    serviceId: service.id,
-    employee: service.employeeId ? [{
-      employeeId: service.employeeId,
-      employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-    }] : []
-  })),
-  products: (invoice.products || []).map(product => ({
-    productId: product.id,
-    employee: product.employeeId ? [{
-      employeeId: product.employeeId,
-      employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-    }] : []
-  })),
-  discountType: invoice.discount?.type || 'none',
-  discount: Number(invoice.discount?.value || 0),
-  paymentMethod: invoice.paymentMode.toLowerCase(),
-  defaultServiceAmount: subtotal.toString().padStart(5, '0'),
-  afterDiscountServiceAmount: finalTotal,
-  totalInvoiceAmount: finalTotal
-};
-
-      
->>>>>>> 41fa3bf3f59bf62e7b9e374de146c091fa2e837f
 
       // Log the final invoice data being sent to API
       console.log('Creating invoice with data:', {
