@@ -63,6 +63,7 @@ interface Invoice {
   salonId: string;
   clientId: string;
   date: string;
+  invoiceDate?: string;
   customer: {
     name: string;
     phone?: string;
@@ -428,33 +429,35 @@ const handleShare = async () => {
 *Invoice Details*
 
 *Customer Information*
-Name: ${invoice.customer.name}
+Name: ${capitalizeFirstLetter(invoice.customer.name)}
 Phone: ${invoice.customer.phone || '-'}
 Email: ${invoice.customer.email || '-'}
 Date: ${invoice.date}
 
 *Services*
 ${invoice.services.map(service => `
-Name: ${service.name}
+Name: ${capitalizeFirstLetter(service.name)}
 Amount: ₹${formatIndianCurrency(service.amount)}
 Quantity: ${service.count}
 Total: ₹${formatIndianCurrency(service.amount * service.count)}
-${service.employeeName ? `Employee: ${service.employeeName}` : ''}
+${service.employeeName ? `Employee: ${capitalizeFirstLetter(service.employeeName)} (${service.employeeCommission}%)` : ''}
 `).join('\n')}
 
+${invoice.products && invoice.products.length > 0 ? `
 *Products*
 ${invoice.products.map(product => `
-Name: ${product.name}
+Name: ${capitalizeFirstLetter(product.name)}
 Amount: ₹${formatIndianCurrency(product.amount)}
 Quantity: ${product.count}
 Total: ₹${formatIndianCurrency(product.amount * product.count)}
-${product.employeeName ? `Employee: ${product.employeeName}` : ''}
+${product.employeeName ? `Employee: ${capitalizeFirstLetter(product.employeeName)} (${product.employeeCommission}%)` : ''}
 `).join('\n')}
+` : ''}
 
 *Summary*
 Subtotal: ₹${formatIndianCurrency(calculateSubtotal())}
-${invoice.discount ? `Discount (${invoice.discount.type}): ₹${formatIndianCurrency(calculateDiscountAmount())}` : ''}
-Payment Mode: ${invoice.paymentMode}
+${invoice.discount ? `Discount (${invoice.discount.type === 'percentage' ? `${invoice.discount.value}%` : 'flat'}): ₹${formatIndianCurrency(calculateDiscountAmount())}` : ''}
+Payment Mode: ${capitalizeFirstLetter(invoice.paymentMode)}
 Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
 *Thanks for visiting us!*
@@ -511,19 +514,24 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 padding: 10px;
                 border-bottom: 1px solid #eee;
               }
-              .services-table {
+              .table {
                 width: 100%;
                 border-collapse: collapse;
                 margin: 20px 0;
               }
-              .services-table th, .services-table td {
+              .table th, .table td {
                 border: 1px solid #ddd;
                 padding: 8px;
                 text-align: left;
               }
-              .services-table th {
+              .table th {
                 background-color: #f8f8f8;
                 color: #6C33A3;
+              }
+              .employee-info {
+                font-size: 12px;
+                color: #666;
+                margin-top: 4px;
               }
               .summary {
                 margin-top: 20px;
@@ -536,6 +544,11 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 color: #6C33A3;
                 margin-top: 10px;
               }
+              .section-title {
+                color: #6C33A3;
+                font-weight: bold;
+                margin: 20px 0 10px 0;
+              }
             </style>
           </head>
           <body>
@@ -546,11 +559,13 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
   
             <div class="customer-info">
               <h3>Customer Details</h3>
-              <p>Name: ${invoice.customer.name}</p>
+              <p>Name: ${capitalizeFirstLetter(invoice.customer.name)}</p>
               ${invoice.customer.phone ? `<p>Phone: ${invoice.customer.phone}</p>` : ''}
+              ${invoice.customer.email ? `<p>Email: ${invoice.customer.email}</p>` : ''}
             </div>
   
-            <table class="services-table">
+            <h3 class="section-title">Services</h3>
+            <table class="table">
               <thead>
                 <tr>
                   <th>Service</th>
@@ -563,9 +578,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 ${invoice.services.map(service => `
                   <tr>
                     <td>
-                      ${service.name}
-                      ${service.employeeCommission ? 
-                        `<br><small>${service.employeeName} (${service.employeeCommission}%)</small>` 
+                      ${capitalizeFirstLetter(service.name)}
+                      ${service.employeeName ? 
+                        `<div class="employee-info">${capitalizeFirstLetter(service.employeeName)} (${service.employeeCommission}%)</div>` 
                         : ''}
                     </td>
                     <td>₹ ${formatIndianCurrency(service.amount)}</td>
@@ -576,6 +591,35 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               </tbody>
             </table>
   
+            ${invoice.products && invoice.products.length > 0 ? `
+              <h3 class="section-title">Products</h3>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Amount</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${invoice.products.map(product => `
+                    <tr>
+                      <td>
+                        ${capitalizeFirstLetter(product.name)}
+                        ${product.employeeName ? 
+                          `<div class="employee-info">${capitalizeFirstLetter(product.employeeName)} (${product.employeeCommission}%)</div>` 
+                          : ''}
+                      </td>
+                      <td>₹ ${formatIndianCurrency(product.amount)}</td>
+                      <td>${product.count}</td>
+                      <td>₹ ${formatIndianCurrency(product.amount * product.count)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            ` : ''}
+  
             <div class="summary">
               <p>Subtotal: ₹ ${formatIndianCurrency(calculateSubtotal())}</p>
               ${invoice.discount ? 
@@ -583,7 +627,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                   ? `(${invoice.discount.value}%)` 
                   : '(flat)'}: ₹ ${formatIndianCurrency(calculateDiscountAmount())}</p>` 
                 : ''}
-              <p>Payment mode: ${invoice.paymentMode}</p>
+              <p>Payment mode: ${capitalizeFirstLetter(invoice.paymentMode)}</p>
               <p class="grand-total">Grand Total: ₹ ${formatIndianCurrency(calculateFinalTotal())}</p>
             </div>
           </body>
@@ -757,6 +801,14 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           : 0;
       const finalTotal = subtotal - discountAmount;
       
+      // Log the date values before creating invoice data
+      console.log('Date values before creating invoice:', {
+        invoiceDate: invoice.invoiceDate,
+        routeParamsDate: route.params.invoiceDate,
+        selectedDate: invoice.date,
+        rawDate: new Date(invoice.date)
+      });
+
       // Transform the invoice data to match API requirements
       const invoiceData = {
         customerId: invoice.customerId,
@@ -785,26 +837,19 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         paymentMethod: invoice.paymentMode.toLowerCase(),
         defaultServiceAmount: subtotal.toString().padStart(5, '0'),
         afterDiscountServiceAmount: finalTotal,
-        totalInvoiceAmount: finalTotal
+        totalInvoiceAmount: finalTotal,
+        invoiceDate: invoice.invoiceDate || route.params.invoiceDate,
+        invoiceMetaDate: (invoice.invoiceDate || route.params.invoiceDate)?.substring(0, 7)
       };
 
-      // Log the data before sending
-      console.log('Service Details:', invoice.services.map(service => ({
-        name: service.name,
-        amount: service.amount,
-        count: service.count,
-        total: service.amount * service.count
-      })));
-      console.log('Subtotal:', subtotal);
-      console.log('Discount:', discountAmount);
-      console.log('Final Total:', finalTotal);
-      console.log('Invoice Data:', JSON.stringify(invoiceData, null, 2));
-
-      // Set proper headers for the API request
-      const apiHeaders = {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      };
+      // Log the final invoice data being sent to API
+      console.log('Creating invoice with data:', {
+        invoiceDate: invoiceData.invoiceDate,
+        invoiceMetaDate: invoiceData.invoiceMetaDate,
+        displayDate: invoice.date,
+        routeParams: route.params,
+        requestBody: invoiceData
+      });
 
       const response = await createInvoice(invoiceData);
       const responseData = response.data as ApiResponse;
@@ -901,7 +946,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             <Text style={[styles.headerCell]}>SERVICES</Text>
             <Text style={[styles.headerCelll]}>AMOUNT</Text>
             <Text style={[styles.headerCellll]}>QTY</Text>
-            <Text style={[styles.headerCellll]}>TOTAL</Text>
+            <Text style={[styles.headerCelllll]}>TOTAL</Text>
           </View>
 
           {invoice.services.map((service: Service, index: number) => (
@@ -1130,7 +1175,17 @@ const styles = StyleSheet.create({
     color: '#6C33A3',
     fontWeight: '600',
     textAlign: 'right',
-    width: responsiveWidth(20),
+    width: responsiveWidth(10),
+    marginLeft: responsiveWidth(15),
+
+  },
+  headerCelllll: {
+    fontSize: 12,
+    color: '#6C33A3',
+    fontWeight: '600',
+    textAlign: 'right',
+    width: responsiveWidth(10),
+    marginLeft: responsiveWidth(6),
   },
   tableRow: {
     flexDirection: 'row',

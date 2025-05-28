@@ -8,7 +8,8 @@ import {
   TouchableOpacity,
   Image,
   KeyboardAvoidingView,
-  ActivityIndicator
+  ActivityIndicator,
+  RefreshControl
 } from 'react-native';
 import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -28,7 +29,7 @@ import ProductDetails from '../ParticularProductFolder/ProductDetails';
 const Inventory = () => {
   const navigation = useNavigation();
   const [selectedCategory, setSelectedCategory] = useState('All');
-  // Add state for search focus
+  // Add state for search
   const [searchFocused, setSearchFocused] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -65,6 +66,7 @@ const Inventory = () => {
   const [productsList, setProductsList] = useState([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [productsError, setProductsError] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const resetProductForm = () => {
     setProductFormData({
@@ -578,6 +580,16 @@ const Inventory = () => {
     }
   ];
 
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    if (customerIds && salonId) {
+      await fetchProducts();
+      await fetchBrands();
+      await fetchProductCategories();
+    }
+    setRefreshing(false);
+  }, [customerIds, salonId]);
+
   return (
     <View style={styles.container}>
       {/* <View style={styles.header}>
@@ -672,7 +684,15 @@ const Inventory = () => {
           {/* Products List */}
           {filteredProducts.length > 0 ? (
             <ScrollView style={[styles.productsList, { maxHeight: responsiveHeight(65) }]}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={['#2C3E50']} // Android
+                tintColor="#2C3E50" // iOS
+              />
+            }>
             {isLoadingProducts ? (
               <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
             ) : productsError ? (

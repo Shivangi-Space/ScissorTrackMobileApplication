@@ -18,6 +18,7 @@ import { AuthContext } from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Toast from 'react-native-toast-message';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -184,6 +185,78 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setPaymentMode('Cash');
   };
 
+  const handleCreateInvoice = () => {
+    try {
+      // Format the date in DD/MM/YYYY format for API and display
+      const formattedDate = selectedDate ? 
+        `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}` : 
+        new Date().toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '/');
+
+      console.log('Creating invoice with date:', {
+        selectedDate,
+        formattedDate,
+        rawDate: selectedDate?.toISOString()
+      });
+
+      const invoiceData = {
+        id: Math.random().toString(36).substring(2, 10),
+        customer: { 
+          name: customer?.name || '', 
+          phone: customer?.phone || '',
+          email: customer?.email || '',
+          gender: customer?.gender || ''
+        },
+        services: services.map(service => ({
+          serviceId: service.id,
+          serviceName: service.name,
+          serviceAmount: service.amount,
+          count: service.count,
+          employeeId: service.employeeId,
+          employeeName: service.employeeName,
+          employeeCommission: service.employeeCommission
+        })),
+        products: products.map(product => ({
+          productId: product.id,
+          productName: product.name,
+          productAmount: product.amount,
+          count: product.count,
+          employeeId: product.employeeId,
+          employeeName: product.employeeName,
+          employeeCommission: product.employeeCommission
+        })),
+        total: calculateTotal(),
+        discount: discount,
+        paymentMode: paymentMode,
+        date: formattedDate, // For display
+        invoiceDate: formattedDate, // For API - This is the key date that will be used
+        customerId: customerId,
+        salonId: salonId,
+        clientId: customer?.id || ''
+      };
+
+      console.log('Creating invoice with data:', {
+        selectedDate,
+        formattedDate,
+        invoiceData
+      });
+
+      navigation.navigate('InvoicePreview', {
+        invoice: invoiceData,
+        mode: 'create',
+        onInvoiceCreated: resetForm,
+        invoiceDate: formattedDate // Explicitly pass the invoice date
+      });
+    } catch (error) {
+      console.error('Error creating invoice:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error creating invoice',
+        text2: error instanceof Error ? error.message : 'Unknown error occurred',
+        position: 'bottom'
+      });
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -253,7 +326,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           <View style={styles.sectionHeader}>
             <Text style={styles.label}>Services</Text>
             <TouchableOpacity onPress={handleAddService}>
-              <Text style={styles.addLink}>+ Add Service*</Text>
+              <Text style={styles.addLink}>+ Add Service</Text>
             </TouchableOpacity>
           </View>
           {services.map((service) => (
@@ -386,49 +459,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           styles.generateButton, 
           (!services.length && !products.length || calculateTotal() < 0) && styles.disabledButton
         ]} 
-        onPress={() => {
-          const formattedDate = selectedDate ? 
-            `${selectedDate.getDate().toString().padStart(2, '0')}/${(selectedDate.getMonth() + 1).toString().padStart(2, '0')}/${selectedDate.getFullYear()}` : 
-            new Date().toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '/');
-            
-          navigation.navigate('InvoicePreview', {
-            invoice: {
-              id: Math.random().toString(36).substring(2, 10),
-              customer: { 
-                name: customer?.name || '', 
-                phone: customer?.phone || '',
-                email: customer?.email || '' 
-              },
-              services: services.map(service => ({
-                serviceId: service.id,
-                serviceName: service.name,
-                serviceAmount: service.amount,
-                count: service.count,
-                employeeId: service.employeeId,
-                employeeName: service.employeeName,
-                employeeCommission: service.employeeCommission
-              })),
-              products: products.map(product => ({
-                productId: product.id,
-                productName: product.name,
-                productAmount: product.amount,
-                count: product.count,
-                employeeId: product.employeeId,
-                employeeName: product.employeeName,
-                employeeCommission: product.employeeCommission
-              })),
-              total: calculateTotal(),
-              discount: discount,
-              paymentMode: paymentMode,
-              date: formattedDate,
-              customerId: customerId,
-              salonId: salonId,
-              clientId: customer?.id || ''
-            },
-            mode: 'create',
-            onInvoiceCreated: resetForm
-          });
-        }}
+        onPress={handleCreateInvoice}
         disabled={(!services.length && !products.length) || calculateTotal() < 0}
       >
         <LinearGradient

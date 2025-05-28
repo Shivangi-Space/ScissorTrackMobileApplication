@@ -13,6 +13,7 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 
 import {
@@ -103,6 +104,7 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
   const [idSalon, setIdSalon] = useState<any>();
   const [employeeCount, setEmployeeCount] = useState(0);
   const [isAdding, setIsAdding] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (org) {
@@ -611,6 +613,16 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
     }
   };
 
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    if (customerIds && idSalon) {
+      await getAllList(customerIds, idSalon);
+      await getCategory(customerIds, idSalon);
+      await getEmployeeList(customerIds, idSalon);
+    }
+    setRefreshing(false);
+  }, [customerIds, idSalon]);
+
   return (
     <View style={styles.container}>
       {isModalVisible && (
@@ -637,7 +649,16 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
           </View>
 
           <View style={{height: responsiveScreenWidth(105), marginTop: 10}}>
-            <ScrollView>
+            <ScrollView
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  colors={['#2C3E50']}
+                  tintColor="#2C3E50"
+                />
+              }
+            >
               {isLoading && allList.length === 0 ? (
                 <ActivityIndicator
                   size="large"

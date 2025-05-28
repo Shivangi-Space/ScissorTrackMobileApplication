@@ -1177,16 +1177,36 @@ export async function getOpeningBalances(customerId: any, idSalon: any) {
 export async function createInvoice(invoiceData: any) {
   try {
     const CREATE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/createInvoice';
+    
+    // Log the exact request payload
+    console.log('Creating invoice with API payload:', {
+      url: CREATE_INVOICE_URL,
+      invoiceDate: invoiceData.invoiceDate,
+      invoiceMetaDate: invoiceData.invoiceMetaDate,
+      fullPayload: invoiceData
+    });
+
     const response = await axios.post(CREATE_INVOICE_URL, invoiceData, {
       headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    console.log('Invoice created successfully:', response.data);
+
+    // Log the API response
+    console.log('Invoice API Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      data: response.data
+    });
+
     return response;
   } catch (error: any) {
-    console.error('Error creating invoice:', error?.response?.data || error.message);
+    console.error('Error creating invoice:', {
+      message: error?.message,
+      response: error?.response?.data,
+      request: error?.config?.data
+    });
     throw error;
   }
 }

@@ -163,7 +163,9 @@ const SingleCustomerScreen = () => {
               />
             </View>
             <View style={styles.nameContainer}>
-              <Text style={styles.nameText}>{client.clientName}</Text>
+              <Text style={styles.nameText}>
+                {client.clientName.charAt(0).toUpperCase() + client.clientName.slice(1)}
+              </Text>
               <Text style={styles.phoneText}>{client.clientPhoneNumber}</Text>
             </View>
           </View>

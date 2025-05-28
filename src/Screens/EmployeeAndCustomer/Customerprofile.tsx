@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, TextStyle, ViewStyle, ImageStyle } from 'react-native';
 import Modal from 'react-native-modal';
-import { useNavigation, useFocusEffect, useRoute } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, useRoute, DrawerActions, NavigationProp } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import { deleteClient, updateClient, getAllClientList, getSingleClient } from '../../Store/Api';
@@ -16,51 +16,29 @@ import Delete from 'react-native-vector-icons/MaterialCommunityIcons';
 import { RouteProp } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getAllServiceList } from '../../Store/Api';
+import { RootStackParamList, DrawerParamList, Client, Service, ServiceListItem, Certificate } from '../../navigation/types';
+import { DrawerNavigationProp } from '@react-navigation/drawer';
 
-// Add these type definitions at the top after imports
-type Service = {
-  serviceId: string;
-  serviceName: string;
-  serviceAmount: number;
-  avgProcessingTime: string;
+// Add this validation function after the imports
+const validateCustomerName = (name: string): string => {
+  if (!name.trim()) {
+    return 'Customer name is required';
+  }
+  if (!/^[A-Za-z\s]*$/.test(name)) {
+    return 'Customer name should only contain letters and spaces';
+  }
+  if (name.trim().length < 2) {
+    return 'Customer name must be at least 2 characters';
+  }
+  if (name.trim().length > 50) {
+    return 'Customer name cannot exceed 50 characters';
+  }
+  return '';
 };
 
-type RouteParams = {
-  client: {
-    clientName: string;
-    clientEmail: string;
-    clientPhoneNumber: string;
-    dateCreated: string;
-    clientDOB: string;
-    clientGender: string;
-    customerId: string;
-    salonId: string;
-    clientId: string;
-    clientStatus: string;
-    services: Service[];
-    status: string;
-    invoiceHistory: any[];
-    clientAddress?: string;
-  };
-};
+// Update the navigation type to include drawer capabilities
+type DrawerNavigationProps = DrawerNavigationProp<DrawerParamList>;
 
-// Update the route type definition
-type RootStackParamList = {
-  CustomerProfile: RouteParams;
-  Customer: undefined;
-};
-
-type CustomerProfileScreenRouteProp = RouteProp<RootStackParamList, 'CustomerProfile'>;
-
-// Add type for service list
-type ServiceListItem = {
-  label: string;
-  value: string;
-  serviceAmount: number;
-  avgProcessingTime: string;
-};
-
-// Update the style types
 type Styles = {
   container: ViewStyle;
   headerGradient: ViewStyle;
@@ -116,36 +94,20 @@ type Styles = {
   CancelText: TextStyle;
   AddText2: TextStyle;
   noDataText: TextStyle;
+  deleteModalContainer: ViewStyle;
+  deleteModalText: TextStyle;
+  deleteModalButtons: ViewStyle;
+  deleteModalButton: ViewStyle;
+  cancelButtonText: TextStyle;
+  deleteButtonText: TextStyle;
+  yesBtn: ViewStyle;
 };
 
-// Update the client interface
-interface Certificate {
-  certificateName: string;
-  certificateURL?: string;
-}
-
-interface Client {
-  clientName: string;
-  clientEmail: string;
-  clientPhoneNumber: string;
-  dateCreated: string;
-  clientDOB: string;
-  clientGender: string;
-  customerId: string;
-  salonId: string;
-  clientId: string;
-  clientStatus: string;
-  services: Service[];
-  status: string;
-  invoiceHistory: any[];
-  clientAddress?: string;
-  certificates?: Certificate[];
-}
-
 const CustomerProfileScreen = () => {
-  const navigation = useNavigation();
-  const route = useRoute<CustomerProfileScreenRouteProp>();
-  const params = route.params;
+  const navigation = useNavigation<DrawerNavigationProps>();
+  const route = useRoute<RouteProp<DrawerParamList, 'CustomerProfile'>>();
+  const { client: routeClient } = route.params;
+  const [client, setClient] = useState<Client>(routeClient);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -168,39 +130,25 @@ const CustomerProfileScreen = () => {
     clientEmail: string;
     clientPhoneNumber: string;
     clientGender: string;
-    clientDOB: string | Date;
+    clientDOB: Date | null;
+    services: Service[];
   }>({
     clientName: '',
     clientEmail: '',
     clientPhoneNumber: '',
     clientGender: '',
-    clientDOB: new Date(),
-  });
-
-  const paramsClient: Client = (params?.client as Client) ?? {
-    clientName: '-',
-    clientEmail: '-',
-    clientPhoneNumber: '-',
-    dateCreated: '-',
-    clientDOB: '-',
-    clientGender: '-',
-    customerId: '',
-    salonId: '',
-    clientId: '',
+    clientDOB: null,
     services: [],
-    clientStatus: 'Inactive',
-    status: 'Inactive',
-    invoiceHistory: [],
-    clientAddress: '',
-    certificates: [],
-  };
-  const client: Client = paramsClient;
+  });
 
   const genderData = [
     { label: 'Male', value: 'Male' },
     { label: 'Female', value: 'Female' },
     { label: 'Other', value: 'Other' },
   ];
+
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+  const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
 
   const refreshData = async () => {
     try {
@@ -256,7 +204,7 @@ const CustomerProfileScreen = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const response = await getAllServiceList(params.client.customerId, params.client.salonId);
+        const response = await getAllServiceList(routeClient.customerId, routeClient.salonId);
         const formattedServices = response.data.map((service: any) => ({
           label: service.serviceName,
           value: service.serviceId,
@@ -266,8 +214,8 @@ const CustomerProfileScreen = () => {
         setServiceList(formattedServices);
 
         // Pre-fill with existing services
-        if (params.client.services) {
-          setSelectedServices(params.client.services);
+        if (routeClient.services) {
+          setSelectedServices(routeClient.services);
         }
       } catch (error) {
         console.error('Error fetching services:', error);
@@ -298,10 +246,17 @@ const CustomerProfileScreen = () => {
         visibilityTime: 5000,
       });
 
-      // Reset navigation to Customer screen to force a fresh load
+      // Navigate back to Dashboard which has the drawer
       navigation.reset({
         index: 0,
-        routes: [{ name: 'Customer' } as never],
+        routes: [
+          {
+            name: 'Dashboard',
+            params: {
+              screen: 'Customer'
+            }
+          }
+        ]
       });
 
     } catch (error) {
@@ -320,43 +275,31 @@ const CustomerProfileScreen = () => {
   };
 
   const handleUpdate = async () => {
+    const nameValidation = validateCustomerName(updateFormData.clientName);
     const errors = {
-      clientName: '',
-      clientPhoneNumber: '',
+      clientName: nameValidation,
+      clientPhoneNumber: !updateFormData.clientPhoneNumber.trim() ? 'Phone number is required' : '',
     };
-  
-    if (!updateFormData.clientName.trim()) {
-      errors.clientName = 'Customer name is required';
-    }
-  
-    if (!updateFormData.clientPhoneNumber.trim()) {
-      errors.clientPhoneNumber = 'Phone number is required';
-    }
-  
+
     setValidationErrors(errors);
-  
-    // Check if there are any errors
+
     if (errors.clientName || errors.clientPhoneNumber) {
       return;
     }
+
     try {
       setIsUpdating(true);
 
       const removedServices = client.services
-      .filter(clientService => 
-        !selectedServices.some(selectedService => selectedService.serviceId === clientService.serviceId)
-      )
-      .map(service => service.serviceId);
+        .filter(clientService => 
+          !updateFormData.services.some(selectedService => selectedService.serviceId === clientService.serviceId)
+        )
+        .map(service => service.serviceId);
 
-      // Find services to remove (compare existing with selected)
-      const serviceIdsToRemove = removedServices.length > 0 ? removedServices.join(',') : '';
-
-    // Extract just the serviceIds from selected services
-    const selectedServiceIds = selectedServices.map(service => service.serviceId);
-
-    const formattedDOB = updateFormData.clientDOB && updateFormData.clientDOB instanceof Date
-        ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
-        : ''; // Send empty string if no valid date
+      // Format the date properly for the API
+      const formattedDOB = updateFormData.clientDOB instanceof Date
+        ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
+        : '';
 
       const updateData = {
         customerId: client.customerId,
@@ -366,11 +309,9 @@ const CustomerProfileScreen = () => {
         clientPhoneNumber: updateFormData.clientPhoneNumber,
         clientEmail: updateFormData.clientEmail,
         clientGender: updateFormData.clientGender,
-        // clientDOB: updateFormData.clientDOB,
-        // clientDOB: updateFormData.clientDOB ? moment(updateFormData.clientDOB).format('DD/MM/YYYY') : '',
-        clientDOB: formattedDOB, // Use the formatted date
-        serviceIdToRemove: removedServices.join(','), // Join the array directly
-      services: selectedServiceIds,
+        clientDOB: formattedDOB,
+        serviceIdToRemove: removedServices.join(','),
+        services: updateFormData.services.map(service => service.serviceId),
         clientStatus: client.clientStatus,
         status: client.status,
       };
@@ -379,7 +320,7 @@ const CustomerProfileScreen = () => {
 
       if (response?.data?.statuscode === 200) {
         setUpdateModalVisible(false);
-        await refreshData(); // Refresh data after successful update
+        await refreshData();
         Toast.show({
           text1: 'Customer updated successfully',
           text1Style: { fontSize: 16 },
@@ -405,33 +346,30 @@ const CustomerProfileScreen = () => {
   };
 
   const toggleUpdateModal = () => {
-
-    // Parse the date string from client data correctly using moment
-    let initialDate = new Date(); // Default to today
+    let initialDate: Date | null = null;
     if (client.clientDOB && client.clientDOB !== '-') {
-      // Assuming API returns YYYY-MM-DD
-      const parsedDate = moment(client.clientDOB, 'YYYY-MM-DD');
+      // Try parsing the date in different formats
+      const parsedDate = moment(client.clientDOB, ['YYYY-MM-DD', 'DD/MM/YYYY']);
       if (parsedDate.isValid()) {
         initialDate = parsedDate.toDate();
-      } else {
-         // Handle potential DD/MM/YYYY format if already updated locally
-         const parsedDateAlt = moment(client.clientDOB, 'DD/MM/YYYY');
-         if (parsedDateAlt.isValid()) {
-            initialDate = parsedDateAlt.toDate();
-         }
       }
     }
+
+    // Initialize services with single state
+    const initialServices = client.services || [];
+    const uniqueServices = Array.from(new Map(initialServices.map(s => [s.serviceId, s])).values());
+    setSelectedServices(uniqueServices);
+    
     setUpdateFormData({
       clientName: client.clientName === '-' ? '' : client.clientName,
       clientEmail: client.clientEmail === '-' ? '' : client.clientEmail,
       clientPhoneNumber: client.clientPhoneNumber === '-' ? '' : client.clientPhoneNumber,
       clientGender: client.clientGender === '-' ? '' : client.clientGender,
-      // clientDOB: client.clientDOB === '-' ? '' : client.clientDOB,
-      clientDOB: initialDate, // Set the Date object
+      clientDOB: initialDate || null,
+      services: uniqueServices,
     });
-    setDate(client.clientDOB && client.clientDOB !== '-' ? new Date(client.clientDOB) : new Date());
-    setSelectedServices(client.services || []);
-    setUpdateModalVisible(true);;
+    setDate(initialDate || new Date()); // Keep a default date for the picker but don't show it
+    setUpdateModalVisible(true);
   };
 
   const deleteServicePopUp = () => {
@@ -442,9 +380,11 @@ const CustomerProfileScreen = () => {
   const onChangeDate = (event: any, selectedDate?: Date) => {
     setOpen(false);
     if (event.type === 'set' && selectedDate) {
-      const currentDate = selectedDate || date;
-      setDate(currentDate);
-      setUpdateFormData({ ...updateFormData, clientDOB: currentDate });
+      setDate(selectedDate);
+      setUpdateFormData(prev => ({
+        ...prev,
+        clientDOB: selectedDate
+      }));
     }
   };
 
@@ -520,13 +460,15 @@ const CustomerProfileScreen = () => {
     />
                 </View>
 
-                <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 2 }}>{client.clientName || 'N/A'}</Text>
+                <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 2 }}>
+                  {client.clientName.charAt(0).toUpperCase() + client.clientName.slice(1) || 'N/A'}
+                </Text>
                 <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus.charAt(0)
                                           .toUpperCase() + client.clientStatus.slice(1) || '-'}</Text>
               </View>
 
               {/* Personal Information */}
-              <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 10, color: '#222' }}>Personal Information</Text>
+              <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 10, color: '#222' }}>Personal Inf</Text>
               <View style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Email</Text>
@@ -543,10 +485,9 @@ const CustomerProfileScreen = () => {
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Date of Birth</Text>
                   <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>
-                    {/* {client.clientDOB || 'N/A'} */}
-                  {client.clientDOB
+                    {client.clientDOB && client.clientDOB !== '-'
                       ? moment(client.clientDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
-                      : 'Date of birth'}
+                      : '-'}
                   </Text>
                 </View>
                 {/* <View style={{ flexDirection: 'row', marginBottom: 6 }}>
@@ -650,22 +591,35 @@ const CustomerProfileScreen = () => {
                       marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
-                      color: '#222'
+                      color: '#222',
+                      borderColor: validationErrors.clientName ? 'red' : '#f5f5f5',
                     }}
                     placeholder="Customer name *"
                     placeholderTextColor={'#888'}
-                    value={updateFormData.clientName}
-                    // onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientName: text })}
+                    value={updateFormData.clientName.charAt(0).toUpperCase() + updateFormData.clientName.slice(1)}
                     onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, clientName: text });
-                      setValidationErrors({ ...validationErrors, clientName: '' });
+                      // Only allow alphabetic characters and spaces
+                      const filteredText = text.replace(/[^A-Za-z\s]/g, '');
+                      // Capitalize first letter
+                      const capitalizedText = filteredText.charAt(0).toUpperCase() + filteredText.slice(1);
+                      setUpdateFormData({ ...updateFormData, clientName: capitalizedText });
+                      // Clear validation error if input is valid
+                      if (!validateCustomerName(capitalizedText)) {
+                        setValidationErrors({ ...validationErrors, clientName: '' });
+                      }
                     }}
+                    maxLength={50}
                   />
                   {validationErrors.clientName && (
-  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
-    {validationErrors.clientName}
-  </Text>
-)}
+                    <Text style={{ 
+                      color: 'red', 
+                      fontSize: responsiveFontSize(1.4), 
+                      marginBottom: responsiveHeight(2), 
+                      marginLeft: responsiveWidth(2) 
+                    }}>
+                      {validationErrors.clientName}
+                    </Text>
+                  )}
 
                   <TextInput
                     style={{
@@ -699,7 +653,6 @@ const CustomerProfileScreen = () => {
                     placeholder="Phone number *"
                     placeholderTextColor={'#888'}
                     value={updateFormData.clientPhoneNumber}
-                    // onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientPhoneNumber: text })}
                     onChangeText={(text) => {
                       setUpdateFormData({ ...updateFormData, clientPhoneNumber: text });
                       setValidationErrors({ ...validationErrors, clientPhoneNumber: '' });
@@ -707,10 +660,15 @@ const CustomerProfileScreen = () => {
                     keyboardType="numeric"
                   />
                   {validationErrors.clientPhoneNumber && (
-  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
-    {validationErrors.clientPhoneNumber}
-  </Text>
-)}
+                    <Text style={{ 
+                      color: 'red', 
+                      fontSize: responsiveFontSize(1.4), 
+                      marginBottom: responsiveHeight(2), 
+                      marginLeft: responsiveWidth(2) 
+                    }}>
+                      {validationErrors.clientPhoneNumber}
+                    </Text>
+                  )}
 
                   <TouchableOpacity
                     onPress={() => setOpen(true)}
@@ -728,7 +686,9 @@ const CustomerProfileScreen = () => {
                       color: updateFormData.clientDOB ? '#222' : '#888',
                       fontSize: responsiveFontSize(1.8)
                     }}>
-                      {updateFormData.clientDOB ? moment(updateFormData.clientDOB).format('DD/MM/YYYY') : 'Date of birth'}
+                      {updateFormData.clientDOB instanceof Date 
+                        ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
+                        : 'Date of birth'}
                     </Text>
                     <Image
                       source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -746,6 +706,123 @@ const CustomerProfileScreen = () => {
                     />
                   )}
 
+                  <View style={{ marginBottom: responsiveHeight(2) }}>
+                   
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        borderWidth: 0,
+                      }}
+                      itemTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
+                      placeholderStyle={[
+                        { fontSize: responsiveFontSize(1.8), marginLeft: 0 },
+                        { color: selectedServices.length > 0 ? '#222' : '#888' }
+                      ]}
+                      selectedTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8), marginLeft: 0 }}
+                      data={serviceList.length > 0 ? serviceList : [{ label: "No services found", value: "no-services", disabled: true }]}
+                      maxHeight={200}
+                      labelField="label"
+                      valueField="value"
+                      placeholder={selectedServices.length > 0 
+                        ? selectedServices.map(s => s.serviceName).join(', ') 
+                        : "Select services"}
+                      value={selectedServices.map(s => s.serviceId)}
+                      onChange={(item: any) => {
+                        if (item.value === "no-services") return;
+
+                        const isSelected = selectedServices.some(s => s.serviceId === item.value);
+                        
+                        if (isSelected) {
+                          // Remove service
+                          const newServices = selectedServices.filter(s => s.serviceId !== item.value);
+                          setSelectedServices(newServices);
+                          setUpdateFormData(prev => ({
+                            ...prev,
+                            services: newServices
+                          }));
+                        } else {
+                          // Add service
+                          const newService = {
+                            serviceId: item.value,
+                            serviceName: item.label,
+                            serviceAmount: item.serviceAmount,
+                            avgProcessingTime: item.avgProcessingTime
+                          };
+                          const newServices = [...selectedServices, newService];
+                          setSelectedServices(newServices);
+                          setUpdateFormData(prev => ({
+                            ...prev,
+                            services: newServices
+                          }));
+                        }
+                      }}
+                      renderItem={(item: any) => {
+                        const isSelected = selectedServices.some(s => s.serviceId === item.value);
+                        return (
+                          <View style={{
+                            padding: 16,
+                            backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between'
+                          }}>
+                            <Text style={{
+                              color: isSelected ? '#8A2BE2' : '#222',
+                              fontSize: responsiveFontSize(1.8),
+                            }}>
+                              {item.label}
+                            </Text>
+                            {isSelected && (
+                              <Icon name="check" size={20} color="#8A2BE2" />
+                            )}
+                          </View>
+                        );
+                      }}
+                    />
+                    {selectedServices.length > 0 && (
+                      <View style={{ 
+                        flexDirection: 'row', 
+                        flexWrap: 'wrap', 
+                        marginTop: responsiveHeight(1),
+                        gap: responsiveWidth(2)
+                      }}>
+                        {selectedServices.map((service, index) => (
+                          <View key={service.serviceId} style={{
+                            backgroundColor: '#F4F6F8',
+                            paddingHorizontal: responsiveWidth(3),
+                            paddingVertical: responsiveHeight(0.5),
+                            borderRadius: responsiveWidth(2),
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: responsiveWidth(1)
+                          }}>
+                            <Text style={{ 
+                              color: '#8A2BE2', 
+                              fontSize: responsiveFontSize(1.6) 
+                            }}>
+                              {service.serviceName}
+                            </Text>
+                            <TouchableOpacity
+                              onPress={() => {
+                                const newServices = selectedServices.filter(s => s.serviceId !== service.serviceId);
+                                setSelectedServices(newServices);
+                                setUpdateFormData(prev => ({
+                                  ...prev,
+                                  services: newServices
+                                }));
+                              }}
+                            >
+                              <Icon name="close" size={16} color="#8A2BE2" />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+
                   <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -762,7 +839,7 @@ const CustomerProfileScreen = () => {
                     maxHeight={300}
                     labelField="label"
                     valueField="value"
-                    placeholder="Gender"
+                    placeholder="Select gender"
                     value={updateFormData.clientGender}
                     onChange={item => {
                       setUpdateFormData({ ...updateFormData, clientGender: item.value });
@@ -830,108 +907,6 @@ const CustomerProfileScreen = () => {
           </Modal>
 
           {/* Delete Confirmation Modal */}
-          {/* <Modal
-            isVisible={deleteModalVisible}
-            animationIn="slideInUp"
-            animationOut="slideOutDown"
-            onBackdropPress={() => setDeleteModalVisible(false)}
-            useNativeDriver={true}
-            hideModalContentWhileAnimating={true}
-            animationInTiming={300}
-            animationOutTiming={300}
-            backdropOpacity={0.3}
-            style={{
-              margin: 0,
-              marginHorizontal: responsiveWidth(6),
-              justifyContent: 'flex-end'
-            }}
-          >
-            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent' }}>
-              
-              <LinearGradient
-                colors={['#273186', '#E194D3']}
-                start={{ x: 0.1, y: 0.1 }}
-                end={{ x: 1, y: 0.5 }}
-                style={{
-                  borderTopLeftRadius: 20,
-                  borderTopRightRadius: 20,
-                  paddingVertical: 24,
-                  alignItems: 'center',
-                }}
-              >
-                <Text style={{
-                  color: '#fff',
-                  fontSize: 22,
-                  fontWeight: '700',
-                }}>Delete Customer</Text>
-              </LinearGradient>
-
-              
-              <View style={{
-                backgroundColor: '#fff',
-                borderBottomLeftRadius: 20,
-                borderBottomRightRadius: 20,
-                padding: 20,
-                shadowColor: '#000',
-                shadowOpacity: 0.08,
-                shadowRadius: 8,
-                elevation: 5,
-              }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: 16,
-                  textAlign: 'center',
-                  marginBottom: 20,
-                  lineHeight: 24,
-                }}>
-                  Are you sure you want to delete this customer? This action cannot be undone.
-                </Text>
-
-           
-                <View style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginTop: 20,
-                }}>
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: '#fff',
-                      borderRadius: 8,
-                      borderWidth: 1,
-                      borderColor: '#E8E7E7',
-                      flex: 1,
-                      marginRight: 10,
-                      height: 48,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
-                    onPress={() => setDeleteModalVisible(false)}
-                  >
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{ flex: 1, height: 48 }}
-                    onPress={handleDelete}
-                  >
-                    <LinearGradient
-                      colors={['#FF6B6B', '#FF4444']}
-                      start={{ x: 0.1, y: 0.1 }}
-                      end={{ x: 1, y: 0.5 }}
-                      style={{
-                        borderRadius: 8,
-                        height: 48,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>Delete</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </Modal> */}
           <Modal
         isVisible={deleteModalVisible}
         useNativeDriver={true}
@@ -940,7 +915,7 @@ const CustomerProfileScreen = () => {
       >
         <View style={styles.deleteModalContainer}>
           <Text style={styles.deleteModalText}>
-            Are you sure you want to delete this service?
+            Are you sure you want to delete this customer?
           </Text>
           <View style={styles.deleteModalButtons}>
             <TouchableOpacity
@@ -950,50 +925,20 @@ const CustomerProfileScreen = () => {
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-  style={[styles.deleteModalButton, styles.yesBtn]}
-  onPress={async () => {
-    setDeleteModalVisible(false);
-    setIsLoading(true);
-    try {
-      const deleteData = {
-        customerId: client.customerId,
-        salonId: client.salonId,
-        clientId: client.clientId,
-        clientStatus: 'Inactive',
-      };
-      await deleteClient(deleteData);
-      Toast.show({
-        text1: 'Customer deleted successfully',
-        text1Style: { fontSize: 16 },
-        type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
-      });
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'Customer' } as never],
-      });
-    } catch (error) {
-      console.error('Error deleting customer:', error);
-      Toast.show({
-        text1: 'Failed to delete customer',
-        text1Style: { fontSize: 16 },
-        type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }}
-  disabled={isLoading}
->
-  {isLoading ? (
-    <ActivityIndicator size="small" color="white" />
-  ) : (
-    <Text style={styles.deleteButtonText}>Delete</Text>
-  )}
-</TouchableOpacity>
+              style={[styles.deleteModalButton, styles.yesBtn]}
+              onPress={() => {
+                setDeleteModalVisible(false);
+                setIsLoading(true);
+                handleDelete();
+              }}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator size="small" color="white" />
+              ) : (
+                <Text style={styles.deleteButtonText}>Delete</Text>
+              )}
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -1323,12 +1268,6 @@ const styles = StyleSheet.create<Styles>({
     alignItems: 'center',
     marginHorizontal: responsiveWidth(1.5),
   },
-  cancelButton: {
-    backgroundColor: '#F2F2F2',
-  },
-  yesBtn: {
-    backgroundColor: '#E194D3',
-  },
   cancelButtonText: {
     color: '#888282',
     fontSize: responsiveFontSize(1.8),
@@ -1338,6 +1277,9 @@ const styles = StyleSheet.create<Styles>({
     color: '#fff',
     fontSize: responsiveFontSize(1.8),
     fontWeight: '700',
+  },
+  yesBtn: {
+    backgroundColor: '#E194D3',
   },
   CancelText: {
     color: '#888282',
