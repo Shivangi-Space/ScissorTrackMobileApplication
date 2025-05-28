@@ -16,7 +16,6 @@ import {
   ImageStyle,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import axios, { AxiosError, AxiosResponse } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -36,6 +35,7 @@ import {
   getAllServiceList
 } from '../../Store/Api';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePickerModal from "react-native-modal-datetime-picker";
 import Employee from './Employee';
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 import Modal from 'react-native-modal';
@@ -437,6 +437,8 @@ const EmployeeProfileScreen = () => {
   const [salonId, setSalonId] = useState<string | null>('');
   const [customerId, setCustomerId] = useState<string | null>('');
   const [certificates, setCertificates] = useState<any[]>([]);
+  const [showJoiningDatePicker, setShowJoiningDatePicker] = useState(false);
+
 
   //Edit Certificate
   const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
@@ -1227,7 +1229,8 @@ const EmployeeProfileScreen = () => {
         employeeStatus: 'active',
         // employeeShiftTime: employee?.employeeShiftTime || [],
         employeeShiftTime: editableData?.employeeShiftTime || [],
-        employeeCertificates: employee?.employeeCertificates || [],
+        // employeeCertificates: employee?.employeeCertificates || [],
+        employeeCertificates: editableData?.employeeCertificates || [],
       };
 
       const response = await UpdateEmployee(updateData);
@@ -1754,8 +1757,8 @@ const EmployeeProfileScreen = () => {
                 style={styles.profileImage}
               />
             </View>
-            <Text style={styles.employeeName}>{editableData?.employeeName || 'N/A'}</Text>
-            <Text style={styles.employeeRole}>{editableData?.employeeJobRole || 'N/A'}</Text>
+            <Text style={styles.employeeName}>{capitalizeFirstLetter(editableData?.employeeName || 'N/A')}</Text>
+            <Text style={styles.employeeRole}>{capitalizeFirstLetter(editableData?.employeeJobRole || 'N/A')}</Text>
           </View>
 
           {/* Employee Details */}
@@ -1775,7 +1778,13 @@ const EmployeeProfileScreen = () => {
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Date of Birth</Text>
-              <Text style={styles.detailValue}>{editableData?.employeeDOB || 'N/A'}</Text>
+              {/* <Text style={styles.detailValue}>{editableData?.employeeDOB || 'N/A'}</Text> */}
+
+              <Text style={styles.detailValue}>
+  {editableData?.employeeDOB
+    ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+    : 'N/A'}
+</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Joining Date</Text>
@@ -1961,8 +1970,11 @@ const EmployeeProfileScreen = () => {
                       fontSize: responsiveFontSize(1.5),
                       marginLeft: 6,
                     }}>
-                    {/* {selectedDOB || 'Date of birth'} */}
-                    {editableData.employeeDOB || 'Date of birth'}
+                    
+                    {/* {editableData.employeeDOB || 'Date of birth'} */}
+                    {editableData.employeeDOB
+    ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+    : 'Date of birth'}
                   </Text>
                   <Image
                     source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -2086,7 +2098,7 @@ const EmployeeProfileScreen = () => {
               </View>
 
               {/* Joining Date */}
-              <View>
+              {/* <View>
                 <TouchableOpacity
                   onPress={() =>
                     setJoiningCalendarVisible(!joiningCalendarVisible)
@@ -2132,30 +2144,96 @@ const EmployeeProfileScreen = () => {
                 </TouchableOpacity>
 
                 {joiningCalendarVisible && (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: '100%',
-                      left: 0,
-                      zIndex: 999,
-                      width: responsiveWidth(80),
-                      marginTop: 10,
-                      marginLeft: responsiveWidth(6),
-                    }}>
-                    <CustomDatePicker
-                      onDateSelect={date => handleDateChange(date, 'joining')}
-                      selectedDate={
-                        selectedDate
-                          ? moment(selectedDate, 'DD/MM/YYYY').format(
-                            'YYYY-MM-DD',
-                          )
-                          : undefined
-                      }
-                      onClose={() => setJoiningCalendarVisible(false)}
-                    />
-                  </View>
-                )}
-              </View>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: '100%',
+                        left: 0,
+                        zIndex: 999,
+                        width: responsiveWidth(80),
+                        marginTop: 10,
+                        marginLeft: responsiveWidth(6),
+                      }}>
+                      <CustomDatePicker
+                        onDateSelect={date => handleDateChange(date, 'joining')}
+                        selectedDate={
+                          selectedDate
+                            ? moment(selectedDate, 'DD/MM/YYYY').format(
+                                'YYYY-MM-DD',
+                              )
+                            : undefined
+                        }
+                        onClose={() => setJoiningCalendarVisible(false)}
+                      />
+                    </View>
+                  )}
+              </View> */}
+
+<View>
+  <TouchableOpacity
+    onPress={() => setShowJoiningDatePicker(true)}
+    style={{
+      height: responsiveHeight(5),
+      width: responsiveWidth(80),
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderWidth: 0,
+      borderColor: '#e5e5e5',
+      borderRadius: responsiveWidth(2),
+      backgroundColor: '#f5f5f5',
+      marginTop: responsiveHeight(2),
+      marginLeft: responsiveHeight(2.5),
+      paddingHorizontal: 15,
+      fontSize: responsiveFontSize(1.8),
+      elevation: 0,
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      shadowOffset: { width: 0, height: 0 },
+      justifyContent: 'space-between',
+    }}>
+    <Text
+      style={{
+        color: editableData.employeeJoiningDate ? 'black' : 'grey',
+        fontSize: responsiveFontSize(1.5),
+        marginLeft: 6,
+      }}>
+      {editableData.employeeJoiningDate || 'Joining Date'}
+    </Text>
+    <Image
+      source={require('../../assets/Icons/inputfieldCalendar.png')}
+      style={{
+        width: 15,
+        height: 15,
+        marginRight: responsiveWidth(1),
+        alignSelf: 'center',
+      }}
+    />
+  </TouchableOpacity>
+
+  {showJoiningDatePicker && (
+    <DateTimePicker
+      value={
+        editableData.employeeJoiningDate
+          ? moment(editableData.employeeJoiningDate, 'DD/MM/YYYY').toDate()
+          : new Date()
+      }
+      mode="date"
+      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+      onChange={(event, selectedDate) => {
+        setShowJoiningDatePicker(false);
+        if (selectedDate) {
+          const formattedDate = moment(selectedDate).format('DD/MM/YYYY');
+          setEditableData(prev => ({
+            ...prev,
+            employeeJoiningDate: formattedDate,
+          }));
+        }
+      }}
+      maximumDate={new Date()}
+    />
+  )}
+</View>
+
 
               {/* Shift Time */}
               <View style={{
@@ -2621,6 +2699,7 @@ const EmployeeProfileScreen = () => {
                     marginRight: responsiveWidth(5),
                   }}
                 />
+                
 
 
                 {/* Add Skill Button */}
@@ -2658,106 +2737,135 @@ const EmployeeProfileScreen = () => {
 
                 {/* Add Skill Modal */}
                 <Modal
-                  visible={showAddSkillModal}
-                  transparent={true}
-                  animationInTiming={300}
-                  animationOutTiming={300}
-                  style={{ justifyContent: 'center', alignItems: 'center', margin: 0 }}>
-                  <View style={{ borderRadius: 20, backgroundColor: '#fff', width: '85%' }}>
-                    <View style={styles.overlay} />
-                    <View style={styles.modalContent}>
+  visible={showAddSkillModal}
+  transparent={true} // ✅ Make background transparent
+  useNativeDriver={true}
+  hideModalContentWhileAnimating={true}
+  animationInTiming={300}
+  animationOutTiming={300}
+  style={{ margin: 0 }}
+>
+  {/* ✅ Black background with opacity 0.5 */}
+  <View style={{
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // ✅ dim background
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+  }}>
+    <View style={{ backgroundColor: '#fff',
+    borderTopLeftRadius: responsiveWidth(8),
+    borderTopRightRadius: responsiveWidth(8),
+    overflow: 'hidden',
+    maxHeight: responsiveHeight(60),
+    width: '100%',}}>
+      <View>
+        <LinearGradient
+          colors={['#273186', '#E194D3']}
+          start={{ x: 0.1, y: 0.1 }}
+          end={{ x: 1, y: 0.5 }}
+          style={{
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            paddingVertical: 22,
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{
+            color: '#fff',
+            fontSize: 20,
+            fontWeight: '700',
+          }}>Add Skill</Text>
+        </LinearGradient>
 
-                      <LinearGradient
-                        colors={['#273186', '#E194D3']}
-                        start={{ x: 0.1, y: 0.1 }}
-                        end={{ x: 1, y: 0.5 }}
-                        style={{
-                          borderTopLeftRadius: 20,
-                          borderTopRightRadius: 20,
-                          paddingVertical: 22,
-                          alignItems: 'center',
-                        }}
-                      >
-                        <Text style={{
-                          color: '#fff',
-                          fontSize: 20,
-                          fontWeight: '700',
-                        }}>Add Skill</Text>
-                      </LinearGradient>
+        <View style={{
+          backgroundColor: '#fff',
+          borderBottomLeftRadius: 20,
+          borderBottomRightRadius: 20,
+          paddingTop: 20,
+          paddingBottom: 10,
+          paddingHorizontal: 20,
+          alignItems: 'center',
+        }}>
+          <TextInput
+            style={{
+              height: 48,
+              width: '100%',
+              borderRadius: 10,
+              backgroundColor: '#f5f5f5',
+              color: 'black',
+              paddingLeft: 16,
+              fontSize: 16,
+              marginBottom: 18,
+            }}
+            placeholder="Enter skill name"
+            placeholderTextColor={'grey'}
+            value={newSkill}
+            onChangeText={setNewSkill}
+          />
+        </View>
 
-                      <View style={{
-                        backgroundColor: '#fff',
-                        borderBottomLeftRadius: 20,
-                        borderBottomRightRadius: 20,
-                        paddingTop: 20,
-                        paddingBottom: 10,
-                        paddingHorizontal: 20,
-                        alignItems: 'center',
-                      }}>
-                        {/* Input field for new skill */}
-                        <TextInput
-                          style={{
-                            height: 48,
-                            width: '100%',
-                            borderRadius: 10,
-                            backgroundColor: '#f5f5f5',
-                            color: 'black',
-                            paddingLeft: 16,
-                            fontSize: 16,
-                            marginBottom: 18,
-                          }}
-                          placeholder="Enter skill name"
-                          placeholderTextColor={'grey'}
-                          value={newSkill}
-                          onChangeText={setNewSkill}
-                        />
-                      </View>
+        <View style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          width: '100%',
+          marginTop: 5,
+          marginBottom: responsiveHeight(5),
+          marginHorizontal: responsiveWidth(4),
+        }}>
+          <TouchableOpacity
+            onPress={() => {
+              setNewSkill('');
+              setShowAddSkillModal(false);
+            }}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: 10,
+              borderWidth: 1.5,
+              borderColor: '#E8E7E7',
+              // flex: 1,
+              height: 44,
+              justifyContent: 'center',
+              alignItems: 'center',
+              // marginRight: 8,
+            }}>
+            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handleAddManualSkill}
+            style={{
+              // flex: 1,
+              height: 44,
+              borderRadius: 10,
+              // overflow: 'hidden',
+              marginRight: responsiveWidth(12),
+              marginLeft: responsiveWidth(-12),
+            }}
+            disabled={!newSkill.trim() || isAdding}>
 
-                      {/* Buttons */}
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            setNewSkill('');
-                            setShowAddSkillModal(false)
-                          }}
-                          style={{
-                            backgroundColor: '#fff',
-                            borderRadius: 10,
-                            borderWidth: 1.5,
-                            borderColor: '#E8E7E7',
-                            flex: 1,
-                            height: 44,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            marginRight: 8,
-                          }}>
-                          <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={handleAddManualSkill}
-                          style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }} disabled={!newSkill.trim() || isAdding}>
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderRadius: 10,
+                height: 44,
+                justifyContent: 'center',
+                alignItems: 'center',
+                opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
+                width: responsiveWidth(35),
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                {isAdding ? 'Adding...' : 'Add'}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  </View>
+</Modal>
 
-                          <LinearGradient
-                            colors={['#273186', '#E194D3']}
-                            start={{ x: 0.1, y: 0.1 }}
-                            end={{ x: 1, y: 0.5 }}
-                            style={{
-                              borderRadius: 10,
-                              height: 44,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
-                            }}
-                          >
-                            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
-                              {isAdding ? 'Adding...' : 'Add'}
-                            </Text>
-                          </LinearGradient>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                </Modal>
 
                 {/* Display Selected Skills */}
                 {selectedSkills.length > 0 && (
@@ -2799,14 +2907,15 @@ const EmployeeProfileScreen = () => {
               </View>
 
 
-              {/* Certificate upload section */}
+              <View>
+                {/* Certificate upload section */}
               <View style={{
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 35,
               }}>
-                <TouchableOpacity>
+                <TouchableOpacity onPress={handleCertificateUpload}>
                   <View style={{
                     height: responsiveHeight(5),
                     width: responsiveWidth(80),
@@ -2861,7 +2970,8 @@ const EmployeeProfileScreen = () => {
 
               {/* Certificate preview */}
               {certificatePreview && (
-                <View style={{
+                <View
+                style={{
                   alignItems: 'center',
                   marginTop: 10,
                   height: 120,
@@ -2869,20 +2979,21 @@ const EmployeeProfileScreen = () => {
                   justifyContent: 'center',
                   alignContent: 'center',
                   marginLeft: 20,
-                  alignSelf: 'center',
                 }}>
                   {certificatePreview === 'pdf' ? (
-                    <View style={{
+                    <View
+                    style={{
                       width: 120,
                       height: 120,
                       borderRadius: 5,
                       backgroundColor: '#f5f5f5',
                       justifyContent: 'center',
                       alignItems: 'center',
-
                     }}>
                       <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-                      <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+                      <Text style={{ marginTop: 5, fontSize: 12 }}>
+                        PDF Document
+                      </Text>
                     </View>
                   ) : (
                     <Image
@@ -2916,21 +3027,23 @@ const EmployeeProfileScreen = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
                     }}>
-                    <Text style={{
-                      color: '#000',
-                      fontWeight: 'bold',
-                      fontSize: 10,
-                    }}>
+                     <Text
+                      style={{
+                        color: '#000',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                      }}>
                       X
                     </Text>
                   </TouchableOpacity>
                 </View>
               )}
+              </View>
 
               <ScrollView
                 horizontal
                 style={{
-                  marginTop: 10,
+                  // marginTop: 5,
                   marginLeft: 20,
                   marginBottom: 10,
                 }}>
@@ -4100,7 +4213,7 @@ const EmployeeProfileScreen = () => {
         </View>
       </Modal>
 
-      <TouchableOpacity
+      {/* <TouchableOpacity
         // onPress={handleDeleteExpense}
         onPress={() => setIsDeleteModalVisible(true)}
         style={styles.deleteBtn}>
@@ -4111,7 +4224,7 @@ const EmployeeProfileScreen = () => {
             width: 24,
           }}
         />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       {/* modal */}
       <Modal
@@ -4125,19 +4238,54 @@ const EmployeeProfileScreen = () => {
         animationInTiming={300}  // Add this line
         animationOutTiming={300}>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
+          <View style={{
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(4),
+            padding: responsiveWidth(6),
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
             {/* <Text style={styles.modalTitle}>Delete Employee</Text> */}
-            <Text style={styles.modalText}>
+            <Text style={{
+              fontSize: responsiveFontSize(2),
+              color: '#2D2D2D',
+              textAlign: 'center',
+              marginBottom: responsiveHeight(3),
+              fontWeight: '600',
+            }}>
               Are you sure you want to delete this employee?
             </Text>
-            <View style={styles.modalButtons}>
+            <View style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              width: '100%',
+              marginTop: responsiveHeight(2),
+            }}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.cancelButton]}
+                style={[{
+                  flex: 1,
+    height: responsiveHeight(5.5),
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1.5),
+                }, {backgroundColor: '#F2F2F2',}]}
                 onPress={() => setIsDeleteModalVisible(false)}>
-                <Text style={styles.buttonText}>No</Text>
+                <Text style={{
+                  color: '#888282',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '700',
+                }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButton, styles.deleteButton]}
+                style={[{
+                  flex: 1,
+    height: responsiveHeight(5.5),
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1.5),
+                }, {backgroundColor: '#E194D3',}]}
                 onPress={handleDeleteEmployee}>
                 <Text style={[styles.buttonText, { color: 'white' }]}>
                   Yes

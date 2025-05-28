@@ -200,6 +200,15 @@ const Employee = ({ }: EmployeeProps) => {
 
   const [siftTimeError, setShiftTimeError] = useState('');
 
+  const [hasFetchedOnce, setHasFetchedOnce] = useState(false);
+
+// Call this once loading is done:
+useEffect(() => {
+  if (!isLoading) {
+    setHasFetchedOnce(true);
+  }
+}, [isLoading]);
+
 
 
   const [modalValidationErrors, setModalValidationErrors] = useState({
@@ -218,6 +227,7 @@ const Employee = ({ }: EmployeeProps) => {
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
   const [newSkill, setNewSkill] = useState('');
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [isLoadingSkills, setIsLoadingSkills] = useState(false);
   const [showAddSkillModal, setShowAddSkillModal] = useState(false);
   const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
 
@@ -516,73 +526,50 @@ const Employee = ({ }: EmployeeProps) => {
     },
   ];
 
-  // Request storage permission
-  // const requestStoragePermission = async () => {
-  //   if (Platform.OS === 'android') {
-  //     try {
-  //       const granted = await PermissionsAndroid.request(
-  //         PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES, // Use for Android 13+
-  //         {
-  //           title: 'Storage Permission Required',
-  //           message: 'App needs access to your photos to upload certificates',
-  //           buttonPositive: 'OK',
-  //         },
-  //       );
+  
 
-  //       return granted === PermissionsAndroid.RESULTS.GRANTED;
-  //     } catch (error) {
-  //       console.warn('Permission request error:', error);
-  //       return false;
-  //     }
-  //   }
-  //   return true; // iOS doesn't need manual permission
-  // };
-
-  // // Request permission when the component mounts
   // useEffect(() => {
-  //   requestStoragePermission();
-  // }, []);
+  //   const fetchSkills = async () => {
+  //     try {
+  //       const customerId = await AsyncStorage.getItem('customerId');
+  //       const salonId = await AsyncStorage.getItem('salonId');
 
-  useEffect(() => {
-    const fetchSkills = async () => {
-      try {
-        const customerId = await AsyncStorage.getItem('customerId');
-        const salonId = await AsyncStorage.getItem('salonId');
+  //       if (!customerId || !salonId) {
+  //         console.error('Customer ID or Salon ID not found');
+  //         setSkills([]); // Initialize with empty array
+  //         return;
+  //       }
 
-        if (!customerId || !salonId) {
-          console.error('Customer ID or Salon ID not found');
-          setSkills([]); // Initialize with empty array
-          return;
-        }
+  //       const response = await getAllEmployeeSkillsList(customerId, salonId);
 
-        const response = await getAllEmployeeSkillsList(customerId, salonId);
+  //       if (response?.data) {
+  //         // Filter out any invalid or empty skills and ensure proper formatting
+  //         const formattedSkills: Skill[] = Array.isArray(response.data)
+  //           ? response.data
+  //             .filter((skill: any) => skill && skill.skillName && skill.skillName.trim() !== '')
+  //             .map((skill: any) => ({
+  //               skillId: skill.skillId || String(Date.now()), // Fallback ID if not provided
+  //               skillName: skill.skillName.trim()
+  //             }))
+  //           : [];
 
-        if (response?.data) {
-          // Filter out any invalid or empty skills and ensure proper formatting
-          const formattedSkills: Skill[] = Array.isArray(response.data)
-            ? response.data
-              .filter((skill: any) => skill && skill.skillName && skill.skillName.trim() !== '')
-              .map((skill: any) => ({
-                skillId: skill.skillId || String(Date.now()), // Fallback ID if not provided
-                skillName: skill.skillName.trim()
-              }))
-            : [];
+  //         console.log('Fetched skills:', formattedSkills); // Debug log
+  //         setSkills(formattedSkills);
+  //       } else {
+  //         setSkills([]); // Initialize with empty array if no data
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching skills:', error);
+  //       setSkills([]); // Initialize with empty array on error
+  //     }
+  //   };
 
-          console.log('Fetched skills:', formattedSkills); // Debug log
-          setSkills(formattedSkills);
-        } else {
-          setSkills([]); // Initialize with empty array if no data
-        }
-      } catch (error) {
-        console.error('Error fetching skills:', error);
-        setSkills([]); // Initialize with empty array on error
-      }
-    };
+  //   if (customerId && salonId) {
+  //     fetchSkills();
+  //   }
+  // }, [customerId, salonId]); // Add dependencies to prevent infinite re-renders
 
-    if (customerId && salonId) {
-      fetchSkills();
-    }
-  }, [customerId, salonId]); // Add dependencies to prevent infinite re-renders
+  
 
   useEffect(() => {
     const loadInitialData = async () => {
@@ -845,52 +832,92 @@ const Employee = ({ }: EmployeeProps) => {
   //   }
   //   setShowDropdown(false);
   // };
-  const handleSkillSelect = (item: any) => {
-    const isSelected = selectedSkills.some(
-      skill => skill.skillId === item.skillId,
-    );
-    if (isSelected) {
-      setSelectedSkills(
-        selectedSkills.filter(skill => skill.skillId !== item.skillId),
-      );
+
+  const handleSkillSelect = (item: Skill) => {
+    const exists = selectedSkills.some(s => s.skillId === item.skillId);
+    let updatedSkills;
+  
+    if (exists) {
+      updatedSkills = selectedSkills.filter(s => s.skillId !== item.skillId);
     } else {
-      setSelectedSkills([...selectedSkills, item]);
+      updatedSkills = [...selectedSkills, item];
     }
-    setIsSkillsDropdownOpen(false);
+  
+    setSelectedSkills(updatedSkills);
+    setEmployeeData(prev => ({ ...prev, employeeSkills: updatedSkills }));
+  
+    console.log('After selection:', updatedSkills);
   };
+
+  
+  // const handleSkillSelect = (item: any) => {
+  //   const isSelected = selectedSkills.some(
+  //     skill => skill.skillId === item.skillId,
+  //   );
+  //   if (isSelected) {
+  //     setSelectedSkills(
+  //       selectedSkills.filter(skill => skill.skillId !== item.skillId),
+  //     );
+  //   } else {
+  //     setSelectedSkills([...selectedSkills, item]);
+  //   }
+  //   setIsSkillsDropdownOpen(false);
+  //   console.log('After selection:', updated);
+  // };
 
 
   // Handle manual skill addition
+ 
+  // const handleAddManualSkill = () => {
+  //   if (!newSkill.trim()) {
+  //     Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
+  //     return;
+  //   }
+  
+  //   const newSkillItem: Skill = {
+  //     skillId: Date.now().toString(),
+  //     skillName: newSkill.trim()
+  //   };
+  
+  //   console.log("Created new skill:", newSkillItem);
+  
+  //   setSkills(prevSkills => [...prevSkills, newSkillItem]);
+  //   setSelectedSkills(prevSelected => [...prevSelected, newSkillItem]);
+  
+  //   setEmployeeData(prevData => ({
+  //     ...prevData,
+  //     employeeSkills: [...(prevData.employeeSkills || []), newSkillItem]
+  //   }));
+  
+  //   setNewSkill('');
+  //   setShowAddSkillModal(false);
+  // };
+  
   const handleAddManualSkill = () => {
     if (!newSkill.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please enter a skill name',
-        position: 'top',
-      });
+      Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
       return;
     }
-
+  
     const newSkillItem: Skill = {
-      skillId: Date.now().toString(), // Generate a temporary ID
+      skillId: Date.now().toString(),
       skillName: newSkill.trim()
     };
-
-    // Add to skills list
+  
+    // Add to available skills list
     setSkills(prevSkills => [...prevSkills, newSkillItem]);
-
-    // Add to selected skills
-    setSelectedSkills(prevSkills => [...prevSkills, newSkillItem]);
-
-    // Update employee data
-    setEmployeeData(prevData => ({
-      ...prevData,
-      employeeSkills: [...(prevData.employeeSkills || []), newSkillItem]
-    }));
-
-    // Reset and close modal
+    
+    // Automatically select the new skill
+    handleSkillSelect(newSkillItem);
+  
     setNewSkill('');
     setShowAddSkillModal(false);
+  
+    Toast.show({
+      type: 'success',
+      text1: 'Skill added and selected successfully',
+      position: 'top'
+    });
   };
 
   // Handle skill removal
@@ -2676,23 +2703,25 @@ const Employee = ({ }: EmployeeProps) => {
       {/* Employees list */}
       {isEmployeeFormVisible && (
         <View style={{ flex: 1, marginBottom: responsiveHeight(15) }}>
-          {isLoading ? (
-            <View style={{
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-              <ActivityIndicator size="large" color="#8A2BE2" />
-              <Text style={{
-                color: '#8A2BE2',
-                fontSize: responsiveFontSize(1.8),
-                fontWeight: '500',
-                marginTop: 5,
-              }}>
-                Loading employees...
-              </Text>
-            </View>
-          ) : filteredEmployees.length === 0 ? (
+          {isLoading && !hasFetchedOnce ? (
+  <View
+    style={{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    }}>
+    <ActivityIndicator size="large" color="#8A2BE2" />
+    <Text
+      style={{
+        color: '#8A2BE2',
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '500',
+        marginTop: 5,
+      }}>
+      Loading employees...
+    </Text>
+  </View>
+) : !isLoading && filteredEmployees.length === 0 ? (
             <View style={{
               flex: 1,
               justifyContent: 'center',
@@ -3644,19 +3673,41 @@ const Employee = ({ }: EmployeeProps) => {
                   labelField="skillName"
                   valueField="skillId"
                   placeholder="Select Skills"
+                  // value={selectedSkills.map(skill => skill.skillId)}
                   value={selectedSkills.map(skill => skill.skillId)}
+
+                  // onChange={item => {
+                  //   if (!item) return;
+
+                  //   const newSelectedSkills = [...selectedSkills];
+                  //   const existingIndex = newSelectedSkills.findIndex(skill => skill.skillId === item.skillId);
+
+                  //   if (existingIndex >= 0) {
+                  //     newSelectedSkills.splice(existingIndex, 1);
+                  //   } else {
+                  //     newSelectedSkills.push(item);
+                  //   }
+
+                  //   setSelectedSkills(newSelectedSkills);
+                  //   setEmployeeData(prevData => ({
+                  //     ...prevData,
+                  //     employeeSkills: newSelectedSkills
+                  //   }));
+                  // }}
+                  // onChange={handleSkillSelect}
+
                   onChange={item => {
                     if (!item) return;
-
+                    // For multiple selection, item will be the selected item
                     const newSelectedSkills = [...selectedSkills];
                     const existingIndex = newSelectedSkills.findIndex(skill => skill.skillId === item.skillId);
-
+                    
                     if (existingIndex >= 0) {
                       newSelectedSkills.splice(existingIndex, 1);
                     } else {
                       newSelectedSkills.push(item);
                     }
-
+                    
                     setSelectedSkills(newSelectedSkills);
                     setEmployeeData(prevData => ({
                       ...prevData,
@@ -3676,27 +3727,27 @@ const Employee = ({ }: EmployeeProps) => {
                     elevation: 3
                   }}
                   activeColor="#F4F6F8"
-                  renderItem={(item: Skill) => {
-                    if (!item || !item.skillName) return null; // Don't render invalid items
-                    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
-                    return (
-                      <View style={{
-                        padding: 15,
-                        borderBottomWidth: 1,
-                        borderBottomColor: '#e5e5e5',
-                        backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF'
-                      }}>
-                        <Text style={{
-                          color: isSelected ? '#8A2BE2' : '#000000',
-                          fontSize: responsiveFontSize(1.8),
-                          fontFamily: 'Roboto-Regular',
-                          fontWeight: '500'
-                        }}>
-                          {item.skillName}
-                        </Text>
-                      </View>
-                    );
-                  }}
+                  // renderItem={(item: Skill) => {
+                  //   if (!item || !item.skillName) return null; // Don't render invalid items
+                  //   const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                  //   return (
+                  //     <View style={{
+                  //       padding: 15,
+                  //       borderBottomWidth: 1,
+                  //       borderBottomColor: '#e5e5e5',
+                  //       backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF'
+                  //     }}>
+                  //       <Text style={{
+                  //         color: isSelected ? '#8A2BE2' : '#000000',
+                  //         fontSize: responsiveFontSize(1.8),
+                  //         fontFamily: 'Roboto-Regular',
+                  //         fontWeight: '500'
+                  //       }}>
+                  //         {item.skillName}
+                  //       </Text>
+                  //     </View>
+                  //   );
+                  // }}
                   search
                   searchPlaceholder="Search skills..."
                   searchPlaceholderStyle={{
@@ -3715,37 +3766,64 @@ const Employee = ({ }: EmployeeProps) => {
                   showsVerticalScrollIndicator={true}
                   dropdownPosition="bottom"
                   multiple={true}
-                  renderSelectedItem={(item: Skill, unSelect?: () => void) => (
-                    <TouchableOpacity
-                      onPress={unSelect}
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        backgroundColor: '#F4F6F8',
-                        paddingHorizontal: 12,
-                        paddingVertical: 6,
-                        borderRadius: 5,
-                        marginRight: 8,
-                        marginBottom: 8,
-                        borderWidth: 1,
-                        borderColor: '#e5e5e5'
-                      }}
-                    >
-                      <Text style={{
-                        color: '#000000',
-                        fontSize: responsiveFontSize(1.8),
-                        fontFamily: 'Roboto-Regular',
-                        marginRight: 4
+                  // renderSelectedItem={(item: Skill, unSelect?: () => void) => (
+                  //   <TouchableOpacity
+                  //     onPress={unSelect}
+                  //     style={{
+                  //       flexDirection: 'row',
+                  //       alignItems: 'center',
+                  //       backgroundColor: '#F4F6F8',
+                  //       paddingHorizontal: 12,
+                  //       paddingVertical: 6,
+                  //       borderRadius: 5,
+                  //       marginRight: 8,
+                  //       marginBottom: 8,
+                  //       borderWidth: 1,
+                  //       borderColor: '#e5e5e5'
+                  //     }}
+                  //   >
+                  //     <Text style={{
+                  //       color: '#000000',
+                  //       fontSize: responsiveFontSize(1.8),
+                  //       fontFamily: 'Roboto-Regular',
+                  //       marginRight: 4
+                  //     }}>
+                  //       {item.skillName}
+                  //     </Text>
+                  //     <MaterialIcons name="close" size={20} color="#666666" />
+                  //   </TouchableOpacity>
+                  // )}
+
+                  renderItem={(item: Skill) => {
+                    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                    return (
+                      <View style={{
+                        padding: 15,
+                        backgroundColor: isSelected ? '#F4F6F8' : '#FFF',
+                        borderBottomWidth: 1,
+                        borderBottomColor: '#e5e5e5',
                       }}>
-                        {item.skillName}
+                        <Text style={{ color: isSelected ? '#8A2BE2' : '#000' }}>
+                          {item.skillName}
+                        </Text>
+                      </View>
+                    );
+                  }}
+                  renderSelectedItem={() => (
+                    <View style={{ width: '100%' }}>
+                      <Text numberOfLines={1} ellipsizeMode="tail" style={{
+                        color: selectedSkills.length > 0 ? '#000' : '#666666',
+                        fontWeight: '500',
+                        fontSize: responsiveFontSize(1.8),
+                        fontFamily: 'Roboto-Regular'
+                      }}>
+                       {selectedSkills.map(skill => skill.skillName).join(', ')}
                       </Text>
-                      <MaterialIcons name="close" size={20} color="#666666" />
-                    </TouchableOpacity>
+                    </View>
                   )}
+                  
+                  
                 />
-
-
-
                 {/* Add button  */}
                 <TouchableOpacity
                   onPress={() => setShowAddSkillModal(true)}
@@ -3857,7 +3935,7 @@ const Employee = ({ }: EmployeeProps) => {
                 </Modal>
 
                 {/* Display Selected Skills */}
-                {selectedSkills.length > 0 && (
+                {/* {selectedSkills.length > 0 && (
                   <View style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
@@ -3894,7 +3972,20 @@ const Employee = ({ }: EmployeeProps) => {
                       </View>
                     ))}
                   </View>
-                )}
+                )} */}
+                {selectedSkills.length > 0 && (
+  <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
+    <Text style={{
+      fontSize: responsiveFontSize(1.8),
+      color: '#000000',
+      fontFamily: 'Roboto-Regular',
+      fontWeight: '500',
+    }}>
+      Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
+    </Text>
+  </View>
+)}
+
 
               </View>
 
