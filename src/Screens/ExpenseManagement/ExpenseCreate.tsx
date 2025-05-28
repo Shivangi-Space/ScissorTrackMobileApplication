@@ -1378,6 +1378,18 @@ const ExpenseCreate = () => {
     }
   };
 
+  // Add this useFocusEffect
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset search text when screen comes into focus
+      setSearchText('');
+      // Also reset expense list to show all expenses
+      if (allList.length > 0) {
+        setExpenseList(allList);
+      }
+    }, [allList])
+  );
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -1400,41 +1412,15 @@ const ExpenseCreate = () => {
       <View style={styles.searchContainer}>
         <Image
           source={require('../../assets/Icons/search.png')}
-          style={{
-            width: 20,
-            height: 20,
-            tintColor: '#7A92A5',
-            marginRight: 10,
-            resizeMode: 'contain',
-            opacity: 0.7
-          }}
+          style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by name"
-          placeholderTextColor="#7A92A5"
+          placeholder="Search by name or category"
           value={searchText}
-          // onChangeText={handleSearch}
-          onChangeText={(text) => {
-            setSearchText(text);
-            if (!text.trim()) {
-              setExpenseList(allList);
-            }
-          }}
-          />
-        {searchText.length > 0 && (
-          <TouchableOpacity
-            onPress={() => {
-              setSearchText('');
-              setExpenseList(allList);
-            }}
-            style={{
-              padding: 5,
-              marginLeft: 'auto'
-            }}>
-            <MaterialIcons name="close" size={20} color="#7A92A5" />
-          </TouchableOpacity>
-        )}
+          onChangeText={handleSearch}
+          placeholderTextColor="#7A92A5"
+        />
       </View>
 
       <View>
@@ -2432,6 +2418,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
+  },
+  searchIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#7A92A5',
+    marginRight: 10,
+    resizeMode: 'contain',
+    opacity: 0.7
   },
   searchInput: {
     flex: 1,

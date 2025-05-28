@@ -12,6 +12,7 @@ import {
   FlatList,
   Platform,
   KeyboardAvoidingView,
+  RefreshControl,
 } from 'react-native';
 import { Avatar } from '@rneui/themed';
 import React, { useContext } from 'react';
@@ -40,8 +41,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import Toast from 'react-native-toast-message';
 import Cross from 'react-native-vector-icons/AntDesign';
-import { useNavigation } from '@react-navigation/native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { NavigationProp } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/AntDesign';
@@ -620,6 +620,28 @@ const Customer = ({ navigation }: CustomerProps) => {
     handleUpdateInputChange('clientDateofBirth', formattedDate);
   };
 
+  // Add this useFocusEffect
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset search text when screen comes into focus
+      setSearchText('');
+      // Also reset filtered customer list to show all customers
+      if (allList.length > 0) {
+        setFilteredCustomer(allList);
+      }
+    }, [allList])
+  );
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    if (customerId && idSalon) {
+      await getList(customerId, idSalon);
+    }
+    setRefreshing(false);
+  }, [customerId, idSalon]);
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -649,14 +671,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       <View style={styles.searchContainer}>
         <Image
           source={require('../../assets/Icons/search.png')}
-          style={{
-            width: 20,
-            height: 20,
-            tintColor: '#7A92A5',
-            marginRight: 10,
-            resizeMode: 'contain',
-            opacity: 0.7
-          }}
+          style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
@@ -926,7 +941,7 @@ const Customer = ({ navigation }: CustomerProps) => {
   maxHeight={300}
   labelField="label"
   valueField="value"
-  placeholder="Select Gender *"
+  placeholder="Select gender"
   value={client.clientGender}
   onChange={item => {
     handleInputChange('clientGender', item.value);
@@ -1278,6 +1293,63 @@ const Customer = ({ navigation }: CustomerProps) => {
           </View>
         </View>
       </Modal>
+      <FlatList
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#2C3E50']} // Android
+            tintColor="#2C3E50" // iOS
+          />
+        }
+        data={filteredCustomer}
+        keyExtractor={(item) => item.clientId.toString()}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={styles.customerCard}
+            onPress={() => navigation.navigate('SingleCustomer', { client: item })}
+          >
+            <View style={styles.customerCardHeader}>
+              <View
+                style={{
+                  marginLeft: responsiveWidth(3),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor: '#F4F6F8',
+                  borderRadius: 60,
+                  width: 40,
+                  height: 40,
+                }}>
+                <Image
+                  source={
+                    item?.clientGender === 'Female'
+                      ? require('../../assets/Icons/femaleAvatar.png')
+                      : item?.clientGender === 'Male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : require('../../assets/Icons/userAvatar.png')
+                  }
+                  style={{
+                    height: 30,
+                    width: 30,
+                    borderRadius: 50,
+                  }}
+                />
+              </View>
+              <View style={styles.customerInfo}>
+                <Text style={styles.customerName}>
+                  {item.clientName
+                    ? item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)
+                    : '---'}
+                </Text>
+                <Text style={styles.customerPhone}>
+                  {item.clientPhoneNumber || '---'}
+                </Text>
+              </View>
+              <MaterialIcons name="chevron-right" size={24} color="#666" />
+            </View>
+          </TouchableOpacity>
+        )}
+      />
     </View>
   );
 };
@@ -1329,6 +1401,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
+  },
+  searchIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#7A92A5',
+    marginRight: 10,
+    resizeMode: 'contain',
+    opacity: 0.7
   },
   searchInput: {
     flex: 1,

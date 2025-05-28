@@ -276,6 +276,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       serviceCategoryId: item.categoryId,
       serviceCategoryName: item.categoryName
     }));
+    // Clear category validation error
+    setVailidationErrors(prev => ({
+      ...prev,
+      serviceCategoryName: '',
+      serviceCategoryId: ''
+    }));
   };
 
   // Add focus effect to refresh list when screen comes into focus
@@ -679,6 +685,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   const handleSearch = (text: string) => {
     setSearchText(text);
     setSearch(text); // Update the search state that's used for filtering
+    setSearchQuery(text); // Update searchQuery state as well
   };
 
 
@@ -1260,7 +1267,28 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   // Add state for search focus
   const [searchFocused, setSearchFocused] = useState(false);
 
+  // Add focus/blur handlers for search reset
+  useEffect(() => {
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // Reset search when leaving the screen
+      setSearch('');
+      setSearchText('');
+      setSearchQuery('');
+    });
 
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // Reset search when returning to the screen
+      setSearch('');
+      setSearchText('');
+      setSearchQuery('');
+    });
+
+    // Cleanup listeners
+    return () => {
+      unsubscribeBlur();
+      unsubscribeFocus();
+    };
+  }, [navigation]);
 
   return (
     <View style={styles.container}>
@@ -1391,7 +1419,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                         <View style={styles.categoryTag}>
                           <Text style={styles.categoryTagText}>
-                            {value.serviceCategoryName}
+                            {value.serviceCategoryName.charAt(0).toUpperCase() + value.serviceCategoryName.slice(1).toLowerCase()}
                           </Text>
                         </View>
 
@@ -1509,11 +1537,31 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           flex: 1,
                           borderWidth: 0,
                         }}
-                        itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                        placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-                        selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                        containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
-                        activeColor="#F4F6F8"
+                        itemTextStyle={{ 
+                          color: '#000', 
+                          fontSize: responsiveFontSize(1.8),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        placeholderStyle={{ 
+                          color: '#888', 
+                          fontSize: responsiveFontSize(1.8),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        selectedTextStyle={{ 
+                          color: '#000', 
+                          fontSize: responsiveFontSize(1.8),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        containerStyle={{
+                          borderRadius: responsiveWidth(3),
+                          backgroundColor: '#FFFFFF',
+                          marginTop: 2,
+                          elevation: 5,
+                          shadowColor: '#000',
+                          shadowOffset: { width: 0, height: 2 },
+                          shadowOpacity: 0.1,
+                          shadowRadius: 4,
+                        }}
                         data={allCategory.length > 0
                           ? allCategory
                             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -1587,13 +1635,22 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         marginBottom: responsiveHeight(1),
                         fontSize: responsiveFontSize(1.8),
                         borderWidth: 0,
-                        color: '#000'
+                        color: '#000',
+                        fontWeight: '400'
                       }}
                       placeholder="Service name *"
-                      placeholderTextColor={'grey'}
+                      placeholderTextColor="#888"
                       value={serviceFormData.serviceName}
-                      onChangeText={text => handleInputChange('serviceName', text)}
+                      onChangeText={text => {
+                        if (text.length <= 30) {
+                          handleInputChange('serviceName', text);
+                        }
+                      }}
+                      maxLength={30}
                     />
+                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {serviceFormData.serviceName?.length || 0}/30 characters
+                    </Text>
                     {vailidationErrors.serviceName && (
                       <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceName}</Text>
                     )}
@@ -1610,19 +1667,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         marginBottom: responsiveHeight(1),
                         fontSize: responsiveFontSize(1.8),
                         borderWidth: 0,
-                        color: '#000'
+                        color: '#000',
+                        fontWeight: '400'
                       }}
                       placeholder="Price *"
+                      placeholderTextColor="#888"
                       keyboardType="numeric"
-                      placeholderTextColor={'grey'}
                       value={serviceFormData.serviceAmount}
-                      // onChangeText={text => {
-                      //   // Format to allow only 2 decimal places
-                      //   const regex = /^\d*\.?\d{0,2}$/;
-                      //   if (regex.test(text) || text === '') {
-                      //     handleInputChange('serviceAmount', text);
-                      //   }
-                      // }}
                       onChangeText={text => {
                         if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
                           handleInputChange('serviceAmount', text);
@@ -1642,15 +1693,15 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        // marginBottom: responsiveHeight(2),
                         marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
                         fontSize: responsiveFontSize(1.8),
                         borderWidth: 0,
-                        color: '#000'
+                        color: '#000',
+                        fontWeight: '400'
                       }}
                       placeholder="Service processing time *"
+                      placeholderTextColor="#888"
                       keyboardType="numeric"
-                      placeholderTextColor={'grey'}
                       value={serviceFormData.avgProcessingTime}
                       onChangeText={text => {
                         const numericValue = text.replace(/[^0-9]/g, '');
@@ -1676,29 +1727,20 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        // marginBottom: responsiveHeight(2),
                         marginBottom: vailidationErrors.repetitionIntervalDays ? responsiveHeight(0.5) : responsiveHeight(1),
                         fontSize: responsiveFontSize(1.8),
                         borderWidth: 0,
-                        color: '#000'
+                        color: '#000',
+                        fontWeight: '400'
                       }}
                       placeholder="Repetition interval *"
+                      placeholderTextColor="#888"
                       keyboardType="numeric"
-                      placeholderTextColor={'grey'}
                       value={serviceFormData.repetitionIntervalDays}
-                      // onChangeText={text => {
-                      //   const numericValue = text.replace(/[^0-9]/g, '');
-                      //   // handleInputChange('repetitionIntervalDays', numericValue);
-                      //   if (numericValue.length <= 3) {
-                      //     handleInputChange('repetitionIntervalDays', numericValue);
-                      //   }
-                      // }}
-
                       onChangeText={text => {
                         const numericValue = text.replace(/[^0-9]/g, '');
                         handleInputChange('repetitionIntervalDays', numericValue);
                       }}
-                      
                     />
                     <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                       Repetition interval is calculated in days.
@@ -1725,79 +1767,166 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: vailidationErrors.selectemployees ? responsiveHeight(0.5) : responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
+                        marginBottom: responsiveHeight(1),
                         borderWidth: 0,
-                        color: '#000'
                       }}
-                      itemTextStyle={{ color: 'black' }}
-                      placeholderStyle={styles.placeholderStyle}
-                      placeholderTextColor={'grey'}
-                      selectedTextStyle={styles.selectedTextStyle}
-                      // data={employeeList.map(employee => ({
-                      //   label: employee.employeeName,
-                      //   value: employee.employeeId
-                      // }))}
-                      data={employeeList.length > 0 
-                        ? employeeList.map(employee => ({
+                      itemTextStyle={{ 
+                        color: '#000', 
+                        fontSize: responsiveFontSize(1.8),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      placeholderStyle={{ 
+                        color: '#888', 
+                        fontSize: responsiveFontSize(1.8),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      selectedTextStyle={{ 
+                        color: '#000', 
+                        fontSize: responsiveFontSize(1.8),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(3),
+                        backgroundColor: '#FFFFFF',
+                        marginTop: 2,
+                        elevation: 5,
+                        shadowColor: '#000',
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: 0.1,
+                        shadowRadius: 4,
+                      }}
+                      data={employeeList
+                        .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
+                        .map(employee => ({
                             label: employee.employeeName,
                             value: employee.employeeId
-                          }))
-                        : [{ label: "No employee found", value: "no-employees" }]
-                      }
+                        }))}
                       maxHeight={180}
                       labelField="label"
                       valueField="value"
-                      placeholder={
-                        Array.isArray(selectedEmployees) && selectedEmployees.length > 0
-                          ? selectedEmployees.length > 3
-                            ? employeeList.filter(emp => selectedEmployees.includes(emp.employeeId))
-                              .slice(0, 3)
-                              .map(emp => emp.employeeName)
-                              .join(', ') + '...'
-                            : employeeList.filter(emp => selectedEmployees.includes(emp.employeeId))
-                              .map(emp => emp.employeeName)
-                              .join(', ')
-                          : "Select employees *"
-                      }
                       search
                       searchPlaceholder="Search employee"
-                      value={selectedEmployees}
-                      multiple={true}
-                      onChange={items => {
-                        if (items) {
-                          const selectedIds = Array.isArray(items) ? items.map(item => item.value) : [items.value];
-                          setSelectedEmployees(selectedIds);
-                          handleInputChange('serviceProviderEmployees', selectedIds);
+                      value={null} // Changed from serviceFormData.serviceProviderEmployees?.[0] to null
+                      onChange={item => {
+                        if (item) {
+                          const currentSelected = serviceFormData.serviceProviderEmployees || [];
+                          const isAlreadySelected = currentSelected.includes(item.value);
+                          
+                          let newSelected;
+                          if (isAlreadySelected) {
+                            // Remove if already selected
+                            newSelected = currentSelected.filter(id => id !== item.value);
+                          } else {
+                            // Add if not selected
+                            newSelected = [...currentSelected, item.value];
+                          }
+                          
+                          handleInputChange('serviceProviderEmployees', newSelected);
+                          // Clear validation error when employees are selected
+                          setVailidationErrors(prev => ({
+                            ...prev,
+                            selectemployees: ''
+                          }));
                         }
                       }}
-                      iconStyle={{
-                        tintColor: '#8A2BE2',
-                        marginRight: responsiveWidth(5),
+                      renderLeftIcon={() => (
+                        <ScrollView 
+                          horizontal 
+                          showsHorizontalScrollIndicator={false}
+                          style={{ 
+                            flex: 1,
+                            minWidth: responsiveWidth(60), // Set minimum width
+                            maxWidth: responsiveWidth(80), // Set maximum width
+                          }}
+                          contentContainerStyle={{ 
+                            alignItems: 'center',
+                            flexGrow: 1,
+                            paddingRight: responsiveWidth(2)
+                          }}
+                        >
+                          {serviceFormData.serviceProviderEmployees?.length > 0 ? (
+                            employeeList
+                              .filter(emp => serviceFormData.serviceProviderEmployees.includes(emp.employeeId))
+                              .map((emp) => (
+                                <TouchableOpacity
+                                  key={emp.employeeId}
+                                  onPress={() => {
+                                    const newSelected = serviceFormData.serviceProviderEmployees.filter(
+                                      id => id !== emp.employeeId
+                                    );
+                                    handleInputChange('serviceProviderEmployees', newSelected);
                       }}
-                      containerStyle={{
-                        borderRadius: 10,
-                        backgroundColor: '#FFFFFF',
-                        marginTop: 2
+                                  style={{
+                                    backgroundColor: '#F4F6F8',
+                                    paddingHorizontal: responsiveWidth(2),
+                                    paddingVertical: responsiveHeight(0.5),
+                                    borderRadius: responsiveWidth(2),
+                                    marginRight: responsiveWidth(1),
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    minWidth: responsiveWidth(20), // Minimum width for each chip
+                                    maxWidth: responsiveWidth(40), // Maximum width for each chip
+                                  }}
+                                >
+                                  <Text style={{
+                                    color: '#000',
+                                    fontSize: responsiveFontSize(1.6),
+                                    marginRight: responsiveWidth(1),
+                                    flexShrink: 1, // Allow text to shrink if needed
+                                  }} numberOfLines={1}>
+                                    {emp.employeeName}
+                                  </Text>
+                                  <Text style={{
+                                    color: '#6643b5',
+                                    fontSize: responsiveFontSize(1.8),
+                                    fontWeight: 'bold',
+                                    marginLeft: responsiveWidth(1),
+                                  }}>×</Text>
+                                </TouchableOpacity>
+                              ))
+                          ) : (
+                            <Text style={{
+                              color: '#888',
+                              fontSize: responsiveFontSize(1.8),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              Select employees *
+                            </Text>
+                          )}
+                        </ScrollView>
+                      )}
+                      iconStyle={{
+                        tintColor: '#6643b5',
+                        marginRight: responsiveWidth(2),
                       }}
                       activeColor="#F4F6F8"
-                      dropdownPosition="bottom"
-
-                      renderItem={(item, selected) => (
+                      renderItem={(item, selected) => {
+                        const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
+                        return (
                         <View style={{
                           padding: responsiveHeight(1.5),
-                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                            borderBottomWidth: 1,
+                            borderBottomColor: '#f0f0f0',
+                            backgroundColor: isSelected ? '#F4F6F8' : 'transparent',
                         }}>
                           <Text style={{
-                            color: selected ? '#8A2BE2' : '#000',
-                            fontSize: responsiveFontSize(1.5),
+                              color: isSelected ? '#6643b5' : '#000',
+                              fontSize: responsiveFontSize(1.8),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
                           }}>
                             {item.label}
                           </Text>
                         </View>
-                      )}
+                        );
+                      }}
+                      placeholder=""
+                      selectedTextProps={{
+                        numberOfLines: 1,
+                        ellipsizeMode: 'tail'
+                      }}
                     />
-
                     <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
                       Select the employees who will be delivering this service.
                     </Text>
@@ -1818,15 +1947,15 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        // marginBottom: responsiveHeight(2),
                         marginBottom: vailidationErrors.defaultServiceCommission ? responsiveHeight(0.5) : responsiveHeight(1),
                         fontSize: responsiveFontSize(1.8),
                         borderWidth: 0,
-                        color: '#000'
+                        color: '#000',
+                        fontWeight: '400'
                       }}
                       placeholder="Service commission *"
+                      placeholderTextColor="#888"
                       keyboardType="numeric"
-                      placeholderTextColor={'grey'}
                       value={serviceFormData.defaultServiceCommission}
                       onChangeText={text => {
                         const numericValue = text.replace(/[^0-9]/g, '');
@@ -1953,10 +2082,16 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 placeholder="Enter Service"
                 placeholderTextColor={'grey'}
                 value={updateServiceFormData.serviceName}
-                onChangeText={text =>
-                  handleUpdateInputChange('serviceName', text)
+                onChangeText={text => {
+                  if (text.length <= 30) {
+                    handleUpdateInputChange('serviceName', text);
                 }
+                }}
+                maxLength={30}
               />
+              <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                {updateServiceFormData.serviceName?.length || 0}/30 characters
+              </Text>
               {vailidationErrors.serviceName ? (
                 <Text style={{ color: 'red', marginLeft: 25, marginTop: 5 }}>
                   {vailidationErrors?.serviceName}
@@ -2469,12 +2604,12 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   placeholderStyle: {
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.8),
     color: '#888',
     fontWeight: '400',
   },
   selectedTextStyle: {
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.8),
     color: '#000',
     fontWeight: '400',
   },
@@ -2945,6 +3080,46 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
+  },
+  dropdown: {
+    borderWidth: 0,
+  },
+  dropdownItemText: {
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  },
+  dropdownPlaceholder: {
+    color: '#888',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  },
+  dropdownSelectedText: {
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  },
+  dropdownContainer: {
+    borderRadius: responsiveWidth(3),
+    backgroundColor: '#FFFFFF',
+    marginTop: 2,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  dropdownIcon: {
+    tintColor: '#6643b5',
+    marginRight: responsiveWidth(2),
+  },
+  dropdownItem: {
+    padding: responsiveHeight(1.5),
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  dropdownItemTextSelected: {
+    color: '#6643b5',
   },
 });
 function setCurrentSubOptions(arg0: any) {

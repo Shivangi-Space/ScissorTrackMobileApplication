@@ -1727,7 +1727,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
           color: '#000',
           marginTop: responsiveHeight(2),
         }}
-        placeholder="Enter category name"
+        placeholder="Enter category name*"
         value={productCategoryName}
         onChangeText={text => {
           setProductCategoryName(text);

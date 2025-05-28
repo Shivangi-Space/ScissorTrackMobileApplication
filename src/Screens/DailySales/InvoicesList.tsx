@@ -26,7 +26,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import InvoiceDetailsScreen from '../InvoiceDetailsScreen';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { useIsFocused, useNavigation, DrawerActions } from '@react-navigation/native';
+import { useIsFocused, useNavigation, DrawerActions, useFocusEffect } from '@react-navigation/native';
 
 interface Invoice {
   invoiceId: string;
@@ -103,177 +103,60 @@ const InvoicesList = () => {
   }, []);
 
   useEffect(() => {
-    if (isFocused && customerId && salonId) {
+    if (isFocused && customerId && salonId && datesSelected) {
       fetchInvoices(customerId, salonId);
     }
-  }, [isFocused, customerId, salonId]);
+  }, [isFocused, customerId, salonId, datesSelected, startDate, endDate]);
 
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
   };
 
-  // const fetchInvoices = async (customerId: string, salonId: string) => {
-  //   try {
-  //     setIsLoading(true);
-
-  //     console.log('Fetching invoices with params:', {
-  //       customerId,
-  //       salonId,
-  //       startDate: startDate.toISOString().split('T')[0]
-  //     });
-
-  //     const formattedStartDate = startDate.toISOString().split('T')[0];
-  //     const formattedEndDate = endDate.toISOString().split('T')[0];
-      
-  //     const response = await getAllInvoice(customerId, salonId, formattedStartDate);
-      
-  //     console.log('Raw API Response:', JSON.stringify(response?.data, null, 2));
-      
-  //     if (response && response.data) {
-  //       let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => {
-  //         // Parse the date string to a Date object for sorting
-  //         let invoiceDate: Date;
-  //         if (invoice.dateCreated) {
-  //           const [day, month, year] = invoice.dateCreated.split('/').map(Number);
-  //           invoiceDate = new Date(year, month - 1, day);
-  //         } else {
-  //           invoiceDate = new Date();
-  //         }
-
-  //         // Log each invoice's raw data
-  //         console.log('Processing invoice:', {
-  //           id: invoice.invoiceId,
-  //           clientName: invoice.clientName,
-  //           phone: invoice.clientPhoneNumber,
-  //           products: invoice.products,
-  //           services: invoice.services,
-  //           totalAmount: invoice.totalInvoiceAmount
-  //         });
-
-  //         // Format invoice data with all fields from API
-  //         return {
-  //           invoiceId: invoice.invoiceId || '',
-  //           clientName: invoice.clientName || '-',
-  //           dateCreated: invoice.dateCreated || new Date().toLocaleDateString(),
-  //           invoiceDate: invoiceDate,
-  //           totalInvoiceAmount: Number(invoice.totalInvoiceAmount) || 0,
-  //           totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
-  //           totalDiscount: Number(invoice.totalDiscount) || 0,
-  //           defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
-  //           defaultProductAmount: Number(invoice.defaultProductAmount) || 0,
-  //           afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
-  //           afterDiscountProductAmount: Number(invoice.afterDiscountProductAmount) || 0,
-  //           clientId: invoice.clientId || '',
-  //           clientPhoneNumber: invoice.clientPhoneNumber || '',
-  //           clientEmail: invoice.clientEmail || '',
-  //           clientGender: invoice.clientGender || 'Other',
-  //           discountType: invoice.discountType || 'none',
-  //           discount: Number(invoice.discount) || 0,
-  //           paymentMethod: invoice.paymentMethod || 'Cash',
-  //           services: Array.isArray(invoice.services) ? invoice.services.map((service: any) => ({
-  //             serviceId: service.serviceId || '',
-  //             serviceName: service.serviceName || '',
-  //             serviceAmount: Number(service.serviceAmount) || 0,
-  //             count: Number(service.quantity) || 1,
-  //             employeeId: service.employee?.[0]?.employeeId || '',
-  //             employeeName: service.employee?.[0]?.employeeName || '',
-  //             employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0
-  //           })) : [],
-  //           products: Array.isArray(invoice.products) ? invoice.products.map((product: any) => ({
-  //             productId: product.productId || '',
-  //             productName: product.productName || '',
-  //             productAmount: Number(product.productAmount) || 0,
-  //             count: Number(product.quantity) || 1,
-  //             employeeId: product.employee?.[0]?.employeeId || '',
-  //             employeeName: product.employee?.[0]?.employeeName || '',
-  //             employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0
-  //           })) : []
-  //         };
-  //       }) : [];
-
-  //       // Sort by invoiceDate in descending order (newest first)
-  //       formattedInvoices.sort((a: Invoice, b: Invoice) => {
-  //         return b.invoiceDate.getTime() - a.invoiceDate.getTime();
-  //       });
-
-  //       console.log('Formatted Invoices:', JSON.stringify(formattedInvoices.map((inv: Invoice) => ({
-  //         id: inv.invoiceId,
-  //         clientName: inv.clientName,
-  //         phone: inv.clientPhoneNumber,
-  //         products: inv.products,
-  //         services: inv.services,
-  //         totalAmount: inv.totalInvoiceAmount,
-  //         rawData: inv // Log complete invoice data for debugging
-  //       })), null, 2));
-
-  //       // Log first invoice details for debugging
-  //       if (formattedInvoices.length > 0) {
-  //         const firstInvoice = formattedInvoices[0];
-  //         console.log('First Invoice Details:', {
-  //           id: firstInvoice.invoiceId,
-  //           clientName: firstInvoice.clientName,
-  //           phone: firstInvoice.clientPhoneNumber,
-  //           email: firstInvoice.clientEmail,
-  //           gender: firstInvoice.clientGender,
-  //           products: firstInvoice.products?.map(p => ({
-  //             name: p.productName,
-  //             amount: p.productAmount,
-  //             count: p.count,
-  //             employee: p.employeeName
-  //           })),
-  //           services: firstInvoice.services?.map(s => ({
-  //             name: s.serviceName,
-  //             amount: s.serviceAmount,
-  //             count: s.count,
-  //             employee: s.employeeName
-  //           })),
-  //           totalAmount: firstInvoice.totalInvoiceAmount,
-  //           discount: firstInvoice.discount,
-  //           paymentMethod: firstInvoice.paymentMethod
-  //         });
-  //       }
-
-  //       setInvoices(formattedInvoices);
-  //     } else {
-  //       setInvoices([]);
-  //       Toast.show({
-  //         type: 'info',
-  //         text1: 'No invoices found for the selected date',
-  //         position: 'bottom'
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching invoices:', error);
-  //     Toast.show({
-  //       text1: 'Failed to fetch invoices',
-  //       type: 'error',
-  //       position: 'top',
-  //       visibilityTime: 3000,
-  //     });
-  //     setInvoices([]);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-
   const fetchInvoices = async (customerId: string, salonId: string) => {
     try {
       setIsLoading(true);
-      const formattedStartDate = startDate.toISOString().split('T')[0];
+
+      // Format dates in DD/MM/YYYY format for API
+      const formatDateForAPI = (date: Date) => {
+        return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+      };
+
+      const formattedStartDate = formatDateForAPI(startDate);
+      const formattedEndDate = formatDateForAPI(endDate);
+
+      console.log('Fetching invoices with params:', {
+        customerId,
+        salonId,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate
+      });
+      
       const response = await getAllInvoice(customerId, salonId, formattedStartDate);
+      
+      console.log('Raw API Response:', JSON.stringify(response?.data, null, 2));
       
       if (response && response.data) {
         let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => {
-          // Parse date
+          // Parse the date string to a Date object for sorting
           let invoiceDate: Date;
           if (invoice.dateCreated) {
+            // Parse DD/MM/YYYY format
             const [day, month, year] = invoice.dateCreated.split('/').map(Number);
             invoiceDate = new Date(year, month - 1, day);
           } else {
             invoiceDate = new Date();
           }
-  
-          // Format invoice data
+
+          // Log each invoice's raw data
+          console.log('Processing invoice:', {
+            id: invoice.invoiceId,
+            clientName: invoice.clientName,
+            dateCreated: invoice.dateCreated,
+            invoiceDate: invoiceDate,
+            totalAmount: invoice.totalInvoiceAmount
+          });
+
+          // Format invoice data with all fields from API
           return {
             invoiceId: invoice.invoiceId || '',
             clientName: invoice.clientName || '-',
@@ -313,13 +196,27 @@ const InvoicesList = () => {
             })) : []
           };
         }) : [];
-  
-        // Sort by date (newest first)
+
+        // Sort by invoiceDate in descending order (newest first)
         formattedInvoices.sort((a: Invoice, b: Invoice) => {
           return b.invoiceDate.getTime() - a.invoiceDate.getTime();
         });
-  
+
+        console.log('Formatted Invoices:', JSON.stringify(formattedInvoices.map((inv: Invoice) => ({
+          id: inv.invoiceId,
+          clientName: inv.clientName,
+          dateCreated: inv.dateCreated,
+          totalAmount: inv.totalInvoiceAmount
+        })), null, 2));
+
         setInvoices(formattedInvoices);
+      } else {
+        setInvoices([]);
+        Toast.show({
+          type: 'info',
+          text1: 'No invoices found for the selected date range',
+          position: 'bottom'
+        });
       }
     } catch (error) {
       console.error('Error fetching invoices:', error);
@@ -386,6 +283,15 @@ const InvoicesList = () => {
         setStartDate(selectedDate);
         setShowStartPicker(false);
       } else {
+        // Ensure end date is not before start date
+        if (selectedDate < startDate) {
+          Toast.show({
+            type: 'error',
+            text1: 'End date cannot be before start date',
+            position: 'bottom'
+          });
+          return;
+        }
         setEndDate(selectedDate);
         setShowEndPicker(false);
       }
@@ -394,9 +300,10 @@ const InvoicesList = () => {
   };
 
   const isDateInRange = (dateStr: string) => {
-    if (!dateStr) return true;
+    if (!dateStr || !datesSelected) return true;
     
     try {
+      // Parse DD/MM/YYYY format
       const [day, month, year] = dateStr.split('/').map(num => parseInt(num));
       const invoiceDate = new Date(year, month - 1, day);
       invoiceDate.setHours(0, 0, 0, 0);
@@ -407,18 +314,30 @@ const InvoicesList = () => {
       const end = new Date(endDate);
       end.setHours(23, 59, 59, 999);
       
-      return invoiceDate >= start && invoiceDate <= end;
+      const isInRange = invoiceDate >= start && invoiceDate <= end;
+      console.log('Date check:', {
+        dateStr,
+        invoiceDate: invoiceDate.toISOString(),
+        start: start.toISOString(),
+        end: end.toISOString(),
+        isInRange
+      });
+      
+      return isInRange;
     } catch (error) {
       console.error('Error parsing date:', dateStr, error);
       return true;
     }
   };
 
-  const clearDateSelection = () => {
+  const clearStartDate = () => {
     setStartDate(new Date());
+    setDatesSelected(false);
+  };
+
+  const clearEndDate = () => {
     setEndDate(new Date());
     setDatesSelected(false);
-    fetchInvoices(customerId, salonId);
   };
 
   useEffect(() => {
@@ -506,7 +425,7 @@ const InvoicesList = () => {
       salonId: salonId
     };
 
-    // console.log('Navigating to InvoicePreview with formatted data:', JSON.stringify(formattedInvoice, null, 2));
+    console.log('Navigating to InvoicePreview with formatted data:', JSON.stringify(formattedInvoice, null, 2));
 
     return (
       <TouchableOpacity
@@ -554,6 +473,13 @@ const InvoicesList = () => {
     );
   };
 
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset search text when screen comes into focus
+      setSearchQuery('');
+    }, [])
+  );
+
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
@@ -587,14 +513,7 @@ const InvoicesList = () => {
       <View style={styles.searchContainer}>
         <Image
           source={require('../../assets/Icons/search.png')}
-          style={{
-            width: 20,
-            height: 20,
-            tintColor: '#7A92A5',
-            marginRight: 10,
-            resizeMode: 'contain',
-            opacity: 0.7
-          }}
+          style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
@@ -616,16 +535,24 @@ const InvoicesList = () => {
                 `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}` 
                 : 'Start date'}
             </Text>
-            <Image
-              source={require('../../assets/Icons/inputfieldCalendar.png')}
-              style={styles.calendarIcon}
-            />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {startDate && datesSelected && (
+                <TouchableOpacity
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    clearStartDate();
+                  }}
+                  style={{ padding: 5, marginRight: 5 }}
+                >
+                  <MaterialIcons name="close" size={18} color="#666" />
+                </TouchableOpacity>
+              )}
+              <Image
+                source={require('../../assets/Icons/inputfieldCalendar.png')}
+                style={styles.calendarIcon}
+              />
+            </View>
           </TouchableOpacity>
-          {datesSelected && (
-            <TouchableOpacity onPress={clearDateSelection} style={styles.clearButton}>
-              <MaterialIcons name="close" size={20} color="#666" />
-            </TouchableOpacity>
-          )}
         </View>
         <View style={styles.dateInputWrapper}>
           <TouchableOpacity
@@ -637,10 +564,23 @@ const InvoicesList = () => {
                 `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`
                 : 'End date'}
             </Text>
-            <Image
-              source={require('../../assets/Icons/inputfieldCalendar.png')}
-              style={styles.calendarIcon}
-            />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {endDate && datesSelected && (
+                <TouchableOpacity
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    clearEndDate();
+                  }}
+                  style={{ padding: 5, marginRight: 5 }}
+                >
+                  <MaterialIcons name="close" size={18} color="#666" />
+                </TouchableOpacity>
+              )}
+              <Image
+                source={require('../../assets/Icons/inputfieldCalendar.png')}
+                style={styles.calendarIcon}
+              />
+            </View>
           </TouchableOpacity>
         </View>
       </View>
@@ -739,6 +679,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
+  },
+  searchIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#7A92A5',
+    marginRight: 10,
+    resizeMode: 'contain',
+    opacity: 0.7
   },
   searchInput: {
     flex: 1,
@@ -873,15 +821,6 @@ const styles = StyleSheet.create({
     color: '#000',
     marginRight: 10,
     fontWeight: '500',
-  },
-  clearButton: {
-    marginLeft: responsiveWidth(2),
-    width: responsiveWidth(5),
-    height: responsiveWidth(5),
-    borderRadius: responsiveWidth(2.5),
-    backgroundColor: '#F5F5F5',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
 });
 
