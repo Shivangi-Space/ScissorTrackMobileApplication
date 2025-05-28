@@ -576,12 +576,10 @@ const Employee = ({ }: EmployeeProps) => {
       try {
         const response = await getAllEmployeeSkillsList(customerId);
         const fetchedSkills = response?.data || [];
-  
-        setSkills(fetchedSkills); // Only set real skills
-  
+        setSkills(fetchedSkills); // Directly set fetched skills
       } catch (error) {
         console.error('Error fetching skills:', error);
-        setSkills([]); // Fallback to empty list
+        setSkills([]); // Set empty array on error
       }
     };
   
@@ -3613,34 +3611,24 @@ const Employee = ({ }: EmployeeProps) => {
                   maxHeight={300}
                   labelField="skillName"
                   valueField="skillId"
-                  // placeholder="Select Skills"
                   placeholder={
-                    selectedSkills.length > 0
-                      ? selectedSkills.length > 3
-                        ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                        : selectedSkills.map(skill => skill.skillName).join(', ')
-                      : "Select skills"
+                    skills.length === 0
+                      ? "No skills available"
+                      : selectedSkills.length > 0
+                        ? selectedSkills.length > 3
+                          ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                          : selectedSkills.map(skill => skill.skillName).join(', ')
+                        : "Select skills"
                   }
-                  // value={selectedSkills.map(skill => skill.skillId)}
                   value={selectedSkills
                     .filter(skill => skill.skillId !== 'no-skill')
                     .map(skill => skill.skillId)
                   }
                   onChange={(item) => {
-                    if (item.skillId === 'no-skill') return;
-                  
-                    const isSelected = selectedSkills.find(skill => skill.skillId === item.skillId);
-                    const updatedList = isSelected
-                      ? selectedSkills.filter(skill => skill.skillId !== item.skillId)
-                      : [...selectedSkills, item];
-                  
-                    setSelectedSkills(updatedList);
-                    setEmployeeData(prev => ({
-                      ...prev,
-                      employeeSkills: updatedList
-                    }));
+                    if (!item || !item.skillId) return;
+                    handleSkillSelect(item);
                   }}
-                  
+                  disable={skills.length === 0}
                   containerStyle={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: 8,
@@ -3651,7 +3639,8 @@ const Employee = ({ }: EmployeeProps) => {
                     shadowOffset: { width: 0, height: 2 },
                     shadowOpacity: 0.1,
                     shadowRadius: 4,
-                    elevation: 3
+                    elevation: 3,
+                    opacity: skills.length === 0 ? 0.7 : 1
                   }}
                   activeColor="#F4F6F8"
                   search
@@ -3672,43 +3661,19 @@ const Employee = ({ }: EmployeeProps) => {
                   showsVerticalScrollIndicator={true}
                   dropdownPosition="bottom"
                   multiple={true}
-
+                  iconStyle={{
+                    tintColor: '#8A2BE2',
+                    marginRight: responsiveWidth(5),
+                    display: skills.length === 0 ? 'none' : 'flex'
+                  }}
                   renderItem={(item) => {
-                    if (item.skillId === 'no-skill') {
-                      return (
-                        <View style={{
-                          padding: 15,
-                          backgroundColor: '#FFF',
-                          borderBottomWidth: 1,
-                          borderBottomColor: '#e5e5e5',
-                          alignItems: 'center'
-                        }}>
-                          <Text style={{
-                            color: '#999',
-                            fontSize: responsiveFontSize(1.8),
-                            fontStyle: 'italic'
-                          }}>
-                            No skills found
-                          </Text>
-                        </View>
-                      );
-                    }
-                  
+                    if (!item || !item.skillId) return null;
+                    
                     const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
-                  
+                    
                     return (
                       <TouchableOpacity
-                        onPress={() => {
-                          const updatedList = isSelected
-                            ? selectedSkills.filter(skill => skill.skillId !== item.skillId)
-                            : [...selectedSkills, item];
-                  
-                          setSelectedSkills(updatedList);
-                          setEmployeeData(prev => ({
-                            ...prev,
-                            employeeSkills: updatedList
-                          }));
-                        }}
+                        onPress={() => handleSkillSelect(item)}
                         style={{
                           padding: 15,
                           backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF',
@@ -6514,6 +6479,15 @@ const styles = StyleSheet.create({
     marginTop: 0,
     marginBottom: 0,
     height: responsiveHeight(5.5),
+  },
+  dropdownItem: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e5e5',
+  },
+  dropdownItemText: {
+    fontSize: 16,
+    color: '#333',
   },
 });
 function setServiceModal(arg0: boolean) {
