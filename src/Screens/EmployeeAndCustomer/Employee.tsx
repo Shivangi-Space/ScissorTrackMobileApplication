@@ -150,6 +150,7 @@ const Employee = ({ }: EmployeeProps) => {
 
   //shift time modal
   const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
+
   const [isTimePickerVisible, setTimePickerVisible] = useState(false);
   // const [activeTimeField, setActiveTimeField] = useState({day: '', type: ''});
   const [activeTimeField, setActiveTimeField] = useState<{
@@ -198,16 +199,17 @@ const Employee = ({ }: EmployeeProps) => {
   const [showJoiningDatePicker, setShowJoiningDatePicker] = useState(false);
   const [datePickerMode, setDatePickerMode] = useState<'dob' | 'joining' | null>(null);
 
-  const [siftTimeError, setShiftTimeError] = useState('');
+  const [shiftTimeError, setShiftTimeError] = useState('');
+
 
   const [hasFetchedOnce, setHasFetchedOnce] = useState(false);
 
-// Call this once loading is done:
-useEffect(() => {
-  if (!isLoading) {
-    setHasFetchedOnce(true);
-  }
-}, [isLoading]);
+  // Call this once loading is done:
+  useEffect(() => {
+    if (!isLoading) {
+      setHasFetchedOnce(true);
+    }
+  }, [isLoading]);
 
 
 
@@ -526,7 +528,7 @@ useEffect(() => {
     },
   ];
 
-  
+
 
   // useEffect(() => {
   //   const fetchSkills = async () => {
@@ -569,35 +571,52 @@ useEffect(() => {
   //   }
   // }, [customerId, salonId]); // Add dependencies to prevent infinite re-renders
 
-  
-
   useEffect(() => {
-    const loadInitialData = async () => {
+    const fetchSkills = async () => {
       try {
-        const [employeeResponse, skillsResponse] = await Promise.all([
-          getAllEmployeeList(customerId, idSalon),
-          getAllEmployeeSkillsList(customerId, idSalon),
-        ]);
-
-        if (employeeResponse?.data) {
-          setAllList(employeeResponse.data);
-          setFilteredEmployees(employeeResponse.data);
-        }
-        if (skillsResponse?.data) {
-          setSkills(skillsResponse.data);
-        }
+        const response = await getAllEmployeeSkillsList(customerId);
+        const fetchedSkills = response?.data || [];
+  
+        setSkills(fetchedSkills); // Only set real skills
+  
       } catch (error) {
-        console.error('Error loading initial data:', error);
-      } finally {
-        setIsInitialLoad(false);
-        setLoading(false);
+        console.error('Error fetching skills:', error);
+        setSkills([]); // Fallback to empty list
       }
     };
+  
+    fetchSkills();
+  }, [customerId]);
+  
 
-    if (customerId && idSalon) {
-      loadInitialData();
-    }
-  }, [customerId, idSalon]);
+
+  // useEffect(() => {
+  //   const loadInitialData = async () => {
+  //     try {
+  //       const [employeeResponse, skillsResponse] = await Promise.all([
+  //         getAllEmployeeList(customerId, idSalon),
+  //         getAllEmployeeSkillsList(customerId, idSalon),
+  //       ]);
+
+  //       if (employeeResponse?.data) {
+  //         setAllList(employeeResponse.data);
+  //         setFilteredEmployees(employeeResponse.data);
+  //       }
+  //       if (skillsResponse?.data) {
+  //         setSkills(skillsResponse.data);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error loading initial data:', error);
+  //     } finally {
+  //       setIsInitialLoad(false);
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   if (customerId && idSalon) {
+  //     loadInitialData();
+  //   }
+  // }, [customerId, idSalon]);
 
   useEffect(() => {
     if (isServiceModalVisible) {
@@ -836,20 +855,20 @@ useEffect(() => {
   const handleSkillSelect = (item: Skill) => {
     const exists = selectedSkills.some(s => s.skillId === item.skillId);
     let updatedSkills;
-  
+
     if (exists) {
       updatedSkills = selectedSkills.filter(s => s.skillId !== item.skillId);
     } else {
       updatedSkills = [...selectedSkills, item];
     }
-  
+
     setSelectedSkills(updatedSkills);
     setEmployeeData(prev => ({ ...prev, employeeSkills: updatedSkills }));
-  
+
     console.log('After selection:', updatedSkills);
   };
 
-  
+
   // const handleSkillSelect = (item: any) => {
   //   const isSelected = selectedSkills.some(
   //     skill => skill.skillId === item.skillId,
@@ -867,52 +886,52 @@ useEffect(() => {
 
 
   // Handle manual skill addition
- 
+
   // const handleAddManualSkill = () => {
   //   if (!newSkill.trim()) {
   //     Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
   //     return;
   //   }
-  
+
   //   const newSkillItem: Skill = {
   //     skillId: Date.now().toString(),
   //     skillName: newSkill.trim()
   //   };
-  
+
   //   console.log("Created new skill:", newSkillItem);
-  
+
   //   setSkills(prevSkills => [...prevSkills, newSkillItem]);
   //   setSelectedSkills(prevSelected => [...prevSelected, newSkillItem]);
-  
+
   //   setEmployeeData(prevData => ({
   //     ...prevData,
   //     employeeSkills: [...(prevData.employeeSkills || []), newSkillItem]
   //   }));
-  
+
   //   setNewSkill('');
   //   setShowAddSkillModal(false);
   // };
-  
+
   const handleAddManualSkill = () => {
     if (!newSkill.trim()) {
       Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
       return;
     }
-  
+
     const newSkillItem: Skill = {
       skillId: Date.now().toString(),
       skillName: newSkill.trim()
     };
-  
+
     // Add to available skills list
     setSkills(prevSkills => [...prevSkills, newSkillItem]);
-    
+
     // Automatically select the new skill
     handleSkillSelect(newSkillItem);
-  
+
     setNewSkill('');
     setShowAddSkillModal(false);
-  
+
     Toast.show({
       type: 'success',
       text1: 'Skill added and selected successfully',
@@ -1782,21 +1801,20 @@ useEffect(() => {
       const trimmedPhone = employeeData.employeeMobileNumber.trim();
 
       const isDuplicatePhone = allList.some(
-        (item: { employeeMobileNumber: string, employeeStatus: string }) =>
+        (item: { employeeMobileNumber: string; employeeStatus: string }) =>
           item.employeeMobileNumber.trim() === trimmedPhone &&
-          item.employeeStatus !== 'delete'
+          item.employeeStatus !== 'delete',
       );
 
       if (isDuplicatePhone) {
-        Toast.show({
-          text1: 'Employee with this phone number already exists...',
-          text1Style: { fontSize: 13, color: 'red' },
-          type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
-        });
+        setValidationErrors(prevErrors => ({
+          ...prevErrors,
+          employeeMobileNumber: 'Employee with this phone number already exists...',
+        }));
+
         return;
       }
+
 
       // Convert email to lowercase but don't check for duplicates
       const trimmedEmail = employeeData.employeeEmail.trim().toLowerCase();
@@ -1907,7 +1925,7 @@ useEffect(() => {
           position: 'top',
           visibilityTime: 1000,
         });
-      } 
+      }
       else if (response?.data?.statusCode === 204) {
         Toast.show({
           text1: 'Employee already exists',
@@ -2195,120 +2213,6 @@ useEffect(() => {
     setDeleteData(obj);
   };
 
-  // const employeeFormSchema = yup.object().shape({
-  //   employeeName: yup
-  //     .string()
-  //     .matches(
-  //       /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-  //       'Only alphabet characters are allowed with space between names',
-  //     )
-  //     .max(25, 'Employee name must be 25 characters')
-  //     .required('This field is required'),
-
-  //   employeeEmail: yup
-  //     .string()
-  //     .required('This field is required')
-  //     .matches(
-  //       /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
-  //       'Invalid email format'
-  //     )
-  //     // .email()
-  //     .required('This field is required'),
-
-  //   employeeJobRole: yup
-  //     .string()
-  //     .matches(
-  //       /^[A-Za-z\s]+$/,
-  //       'Only alphabet characters are allowed in Designation',
-  //     )
-  //     .nullable()
-  //     .transform((curr, orig) => (orig === '' ? null : curr))
-  //     .required('This field is required'),
-
-  //   employeeJoiningDate: yup
-  //     .string()
-  //     .matches(
-  //       /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
-  //       'Date must be in DD/MM/YYYY format'
-  //     )
-  //     .transform((curr, orig) => (orig === '' ? null : curr))
-  //     .required('This field is required'),
-
-
-  //   employeeMobileNumber: yup
-  //     .string()
-  //     .matches(
-  //       /^[0-9]{10}$/,
-  //       // 'Contact number must be 10 digits long and contain only numbers',
-  //       'Mobile number must be of 10 digits',
-  //     )
-  //     .required('This field is required'),
-
-  //   employeeType: yup
-  //     .string()
-  //     .oneOf(['Full-time', 'Freelance'], 'Please select a valid employee type')
-  //     .required('This field is required'),
-
-  //   employeeAddress: yup
-  //     .string()
-  //     .nullable()
-  //     .transform((curr, orig) => (orig === '' ? null : curr)),
-  //   employeeBankDetails: yup.object().shape({
-  //     employeeBankName: yup
-  //       .string()
-  //       .matches(
-  //         /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-  //         'Only alphabet characters are allowed with spaces between names',
-  //       )
-  //       .max(35, 'Bank name must be 35 characters')
-  //       .nullable()
-  //       .transform((curr, orig) => (orig === '' ? null : curr)),
-  //     employeeAccountNo: yup
-  //       .string()
-  //       .matches(/^\d{8,18}$/, 'Account number must be between 8 and 18 digits')
-  //       .nullable()
-  //       .transform((curr, orig) => (orig === '' ? null : curr)),
-  //     employeeIfsceCode: yup
-  //       .string()
-  //       .matches(
-  //         /^[A-Z]{4}[0][A-Z0-9]{6}$/,
-  //         'Invalid IFSC code. Example: ABCD0123456',
-  //       )
-  //       .nullable()
-  //       .transform((curr, orig) => (orig === '' ? null : curr)),
-  //   }),
-
-  //   employeeSalaryDetails: yup.object().shape({
-  //     salaryStructure: yup.object().shape({
-  //       employeeSalaryValue: yup
-  //         .string()
-  //         .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
-
-  //         .max(15, 'Salary Value must be up to 15 characters')
-  //         .nullable()
-  //         .transform((curr, orig) => (orig === '' ? null : curr)),
-  //       employeeSalaryTarget: yup
-  //         .string()
-  //         .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
-
-  //         .max(15, 'Salary Target must be up to 15 characters')
-  //         .nullable()
-  //         .transform((curr, orig) => (orig === '' ? null : curr)),
-  //       employeeIncentivePercentage: yup
-  //         .string()
-  //         .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
-  //         .test('is-valid-percentage', 'Invalid percentage', value => {
-  //           if (value) {
-  //             const intValue = parseInt(value, 10);
-  //             return intValue >= 0 && intValue <= 100;
-  //           }
-  //           return true;
-  //         })
-  //         .nullable()
-  //         .transform((curr, orig) => (orig === '' ? null : curr)),
-  //     }),
-  //   }),
-  // });
   const employeeFormSchema = yup.object().shape({
     employeeName: yup
       .string()
@@ -2333,7 +2237,7 @@ useEffect(() => {
       .string()
       .matches(
         /^[A-Za-z\s]+$/,
-        'Only alphabet characters are allowed in Designation',
+        'Only alphabet characters are allowed',
       )
       .nullable()
       .transform((curr, orig) => (orig === '' ? null : curr))
@@ -2570,6 +2474,7 @@ useEffect(() => {
       Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
       Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
     });
+    setShiftTimeError('');
   };
   const handleTimeChange = (time: Date) => {
     const hours = time.getHours();
@@ -2591,6 +2496,19 @@ useEffect(() => {
 
   // Add this function to handle saving shift times
   const handleSaveShiftTimes = () => {
+
+    // Check for incomplete entries
+    const hasInvalidShift = Object.entries(workingHours).some(
+      ([_, times]) =>
+        (times.start !== '00:00' && times.end === '00:00') ||
+        (times.start === '00:00' && times.end !== '00:00')
+    );
+
+    if (hasInvalidShift) {
+      setShiftTimeError('Please complete both start and end time for each selected day.');
+      return;
+    }
+
     const shiftTimes = Object.entries(workingHours)
       .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
       .map(([day, times]) => ({
@@ -2704,24 +2622,24 @@ useEffect(() => {
       {isEmployeeFormVisible && (
         <View style={{ flex: 1, marginBottom: responsiveHeight(15) }}>
           {isLoading && !hasFetchedOnce ? (
-  <View
-    style={{
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-    }}>
-    <ActivityIndicator size="large" color="#8A2BE2" />
-    <Text
-      style={{
-        color: '#8A2BE2',
-        fontSize: responsiveFontSize(1.8),
-        fontWeight: '500',
-        marginTop: 5,
-      }}>
-      Loading employees...
-    </Text>
-  </View>
-) : !isLoading && filteredEmployees.length === 0 ? (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <ActivityIndicator size="large" color="#8A2BE2" />
+              <Text
+                style={{
+                  color: '#8A2BE2',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '500',
+                  marginTop: 5,
+                }}>
+                Loading employees...
+              </Text>
+            </View>
+          ) : !isLoading && filteredEmployees.length === 0 ? (
             <View style={{
               flex: 1,
               justifyContent: 'center',
@@ -3271,7 +3189,7 @@ useEffect(() => {
                   />
                 </TouchableOpacity>
 
-                {validationErrors.employeeJobRole && (
+                {validationErrors.employeeJoiningDate && (
                   <Text
                     style={{
                       color: 'red',
@@ -3279,7 +3197,7 @@ useEffect(() => {
                       marginLeft: responsiveWidth(6),
                       marginTop: 4,
                     }}>
-                    {validationErrors.employeeJobRole}
+                    {validationErrors.employeeJoiningDate}
                   </Text>
                 )}
 
@@ -3586,6 +3504,21 @@ useEffect(() => {
                         )}
                       </ScrollView>
 
+                      {shiftTimeError !== '' && (
+                        <Text
+                          style={{
+                            color: 'red',
+                            fontSize: responsiveFontSize(1.5),
+                            marginLeft: responsiveWidth(5),
+                            marginTop: -4,
+                            textAlign: 'left',
+                            marginBottom: responsiveHeight(1),
+                          }}>
+                          {shiftTimeError}
+                        </Text>
+                      )}
+
+
                       <View
                         style={{
                           bottom: 0,
@@ -3671,59 +3604,43 @@ useEffect(() => {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
-                  data={skills.filter(skill => skill && skill.skillName)} // Additional filter to ensure only valid skills
+                  // data={skills.length === 0 ? [{ skillName: 'No skills found', skillId: 'no-skill' }] : skills}
+                  data={
+                    skills.length === 0
+                      ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
+                      : skills
+                  }
                   maxHeight={300}
                   labelField="skillName"
                   valueField="skillId"
                   // placeholder="Select Skills"
                   placeholder={
-                    Array.isArray(selectedSkills) && selectedSkills.length > 0
+                    selectedSkills.length > 0
                       ? selectedSkills.length > 3
                         ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
                         : selectedSkills.map(skill => skill.skillName).join(', ')
                       : "Select skills"
-                  }  
+                  }
                   // value={selectedSkills.map(skill => skill.skillId)}
-                  value={selectedSkills.map(skill => skill.skillId)}
-
-                  // onChange={item => {
-                  //   if (!item) return;
-
-                  //   const newSelectedSkills = [...selectedSkills];
-                  //   const existingIndex = newSelectedSkills.findIndex(skill => skill.skillId === item.skillId);
-
-                  //   if (existingIndex >= 0) {
-                  //     newSelectedSkills.splice(existingIndex, 1);
-                  //   } else {
-                  //     newSelectedSkills.push(item);
-                  //   }
-
-                  //   setSelectedSkills(newSelectedSkills);
-                  //   setEmployeeData(prevData => ({
-                  //     ...prevData,
-                  //     employeeSkills: newSelectedSkills
-                  //   }));
-                  // }}
-                  // onChange={handleSkillSelect}
-
-                  onChange={item => {
-                    if (!item) return;
-                    // For multiple selection, item will be the selected item
-                    const newSelectedSkills = [...selectedSkills];
-                    const existingIndex = newSelectedSkills.findIndex(skill => skill.skillId === item.skillId);
-                    
-                    if (existingIndex >= 0) {
-                      newSelectedSkills.splice(existingIndex, 1);
-                    } else {
-                      newSelectedSkills.push(item);
-                    }
-                    
-                    setSelectedSkills(newSelectedSkills);
-                    setEmployeeData(prevData => ({
-                      ...prevData,
-                      employeeSkills: newSelectedSkills
+                  value={selectedSkills
+                    .filter(skill => skill.skillId !== 'no-skill')
+                    .map(skill => skill.skillId)
+                  }
+                  onChange={(item) => {
+                    if (item.skillId === 'no-skill') return;
+                  
+                    const isSelected = selectedSkills.find(skill => skill.skillId === item.skillId);
+                    const updatedList = isSelected
+                      ? selectedSkills.filter(skill => skill.skillId !== item.skillId)
+                      : [...selectedSkills, item];
+                  
+                    setSelectedSkills(updatedList);
+                    setEmployeeData(prev => ({
+                      ...prev,
+                      employeeSkills: updatedList
                     }));
                   }}
+                  
                   containerStyle={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: 8,
@@ -3737,27 +3654,6 @@ useEffect(() => {
                     elevation: 3
                   }}
                   activeColor="#F4F6F8"
-                  // renderItem={(item: Skill) => {
-                  //   if (!item || !item.skillName) return null; // Don't render invalid items
-                  //   const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
-                  //   return (
-                  //     <View style={{
-                  //       padding: 15,
-                  //       borderBottomWidth: 1,
-                  //       borderBottomColor: '#e5e5e5',
-                  //       backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF'
-                  //     }}>
-                  //       <Text style={{
-                  //         color: isSelected ? '#8A2BE2' : '#000000',
-                  //         fontSize: responsiveFontSize(1.8),
-                  //         fontFamily: 'Roboto-Regular',
-                  //         fontWeight: '500'
-                  //       }}>
-                  //         {item.skillName}
-                  //       </Text>
-                  //     </View>
-                  //   );
-                  // }}
                   search
                   searchPlaceholder="Search skills..."
                   searchPlaceholderStyle={{
@@ -3776,62 +3672,90 @@ useEffect(() => {
                   showsVerticalScrollIndicator={true}
                   dropdownPosition="bottom"
                   multiple={true}
-                  // renderSelectedItem={(item: Skill, unSelect?: () => void) => (
-                  //   <TouchableOpacity
-                  //     onPress={unSelect}
-                  //     style={{
-                  //       flexDirection: 'row',
-                  //       alignItems: 'center',
-                  //       backgroundColor: '#F4F6F8',
-                  //       paddingHorizontal: 12,
-                  //       paddingVertical: 6,
-                  //       borderRadius: 5,
-                  //       marginRight: 8,
-                  //       marginBottom: 8,
-                  //       borderWidth: 1,
-                  //       borderColor: '#e5e5e5'
-                  //     }}
-                  //   >
-                  //     <Text style={{
-                  //       color: '#000000',
-                  //       fontSize: responsiveFontSize(1.8),
-                  //       fontFamily: 'Roboto-Regular',
-                  //       marginRight: 4
-                  //     }}>
-                  //       {item.skillName}
-                  //     </Text>
-                  //     <MaterialIcons name="close" size={20} color="#666666" />
-                  //   </TouchableOpacity>
-                  // )}
 
-                  renderItem={(item: Skill) => {
+                  renderItem={(item) => {
+                    if (item.skillId === 'no-skill') {
+                      return (
+                        <View style={{
+                          padding: 15,
+                          backgroundColor: '#FFF',
+                          borderBottomWidth: 1,
+                          borderBottomColor: '#e5e5e5',
+                          alignItems: 'center'
+                        }}>
+                          <Text style={{
+                            color: '#999',
+                            fontSize: responsiveFontSize(1.8),
+                            fontStyle: 'italic'
+                          }}>
+                            No skills found
+                          </Text>
+                        </View>
+                      );
+                    }
+                  
                     const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                  
                     return (
-                      <View style={{
-                        padding: 15,
-                        backgroundColor: isSelected ? '#F4F6F8' : '#FFF',
-                        borderBottomWidth: 1,
-                        borderBottomColor: '#e5e5e5',
-                      }}>
-                        <Text style={{ color: isSelected ? '#8A2BE2' : '#000' }}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          const updatedList = isSelected
+                            ? selectedSkills.filter(skill => skill.skillId !== item.skillId)
+                            : [...selectedSkills, item];
+                  
+                          setSelectedSkills(updatedList);
+                          setEmployeeData(prev => ({
+                            ...prev,
+                            employeeSkills: updatedList
+                          }));
+                        }}
+                        style={{
+                          padding: 15,
+                          backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF',
+                          borderBottomWidth: 1,
+                          borderBottomColor: '#e5e5e5'
+                        }}
+                      >
+                        <Text style={{
+                          color: isSelected ? '#8A2BE2' : '#000',
+                          fontSize: responsiveFontSize(1.8)
+                        }}>
+                          {item.skillName}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }}
+                  
+                  // renderSelectedItem={() => (
+                  //   <View style={{ width: '100%' }}>
+                  //     <Text
+                  //       numberOfLines={1}
+                  //       ellipsizeMode="tail"
+                  //       style={{
+                  //         color: selectedSkills.length > 0 ? '#000' : '#666666',
+                  //         fontWeight: '500',
+                  //         fontSize: responsiveFontSize(1.8),
+                  //         fontFamily: 'Roboto-Regular'
+                  //       }}
+                  //     >
+                  //       {selectedSkills.map(skill => skill.skillName).join(', ')}
+                  //     </Text>
+                  //   </View>
+                  // )}
+                  renderSelectedItem={({ item }) => {
+                    if (item.skillId === 'no-skill') return null;
+                  
+                    return (
+                      <View style={{ marginRight: 5 }}>
+                        <Text style={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.8),
+                        }}>
                           {item.skillName}
                         </Text>
                       </View>
                     );
                   }}
-                  renderSelectedItem={() => (
-                    <View style={{ width: '100%' }}>
-                      <Text numberOfLines={1} ellipsizeMode="tail" style={{
-                        color: selectedSkills.length > 0 ? '#000' : '#666666',
-                        fontWeight: '500',
-                        fontSize: responsiveFontSize(1.8),
-                        fontFamily: 'Roboto-Regular'
-                      }}>
-                       {selectedSkills.map(skill => skill.skillName).join(', ')}
-                      </Text>
-                    </View>
-                  )}
-                  
                   
                 />
                 {/* Add button  */}
@@ -3984,17 +3908,17 @@ useEffect(() => {
                   </View>
                 )} */}
                 {selectedSkills.length > 0 && (
-  <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
-    <Text style={{
-      fontSize: responsiveFontSize(1.8),
-      color: '#000000',
-      fontFamily: 'Roboto-Regular',
-      fontWeight: '500',
-    }}>
-      Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
-    </Text>
-  </View>
-)}
+                  <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
+                    <Text style={{
+                      fontSize: responsiveFontSize(1.8),
+                      color: '#000000',
+                      fontFamily: 'Roboto-Regular',
+                      fontWeight: '500',
+                    }}>
+                      Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
+                    </Text>
+                  </View>
+                )}
 
 
               </View>
@@ -4177,65 +4101,65 @@ useEffect(() => {
 
               {/* Salary Type */}
 
-               <Dropdown
-                 key={salaryTypeData.length}
-                 style={[
-                   styles.dropdown,
-                   employeeData.employeeSalaryDetails.type && {
-                     // backgroundColor: '#ffebee', // Light red background when selected
-                   }
-               ]}
-               itemTextStyle={styles.dropdownItemText}
-                 placeholderStyle={[styles.placeholderStyle, {
-                   marginLeft: 10,
-                 }]}
-                 selectedTextStyle={[
-                   styles.selectedTextStyle,
-                   { marginLeft: 10 }
-                 ]}
-                 data={salaryTypeData}
-                 maxHeight={300}
-                 labelField="label"
-                 valueField="value"
-                 placeholder=" Salary type"
-                 value={employeeData.employeeSalaryDetails.type}
-                 onChange={item => {
-                   handleSalaryTypeChange(item.value);
-                 }}
-                 iconStyle={{
-                   tintColor: '#8A2BE2',
-                   marginRight: responsiveWidth(3),
-                 }}
+              <Dropdown
+                key={salaryTypeData.length}
+                style={[
+                  styles.dropdown,
+                  employeeData.employeeSalaryDetails.type && {
+                    // backgroundColor: '#ffebee', // Light red background when selected
+                  }
+                ]}
+                itemTextStyle={styles.dropdownItemText}
+                placeholderStyle={[styles.placeholderStyle, {
+                  marginLeft: 10,
+                }]}
+                selectedTextStyle={[
+                  styles.selectedTextStyle,
+                  { marginLeft: 10 }
+                ]}
+                data={salaryTypeData}
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder=" Salary type"
+                value={employeeData.employeeSalaryDetails.type}
+                onChange={item => {
+                  handleSalaryTypeChange(item.value);
+                }}
+                iconStyle={{
+                  tintColor: '#8A2BE2',
+                  marginRight: responsiveWidth(3),
+                }}
 
-                 //added
-                 containerStyle={{
-                   borderRadius: 10,
-                   backgroundColor: '#FFFFFF',
-                   // shadowColor: '#000',
-                   // shadowOffset: { width: 0, height: 2 },
-                   // shadowOpacity: 0.1,
-                   // shadowRadius: 4,
-                   // elevation: 3,
-                   marginTop: 2
-                 }}
-                 activeColor="#F4F6F8"
-                 dropdownPosition="bottom"
-                 renderItem={(item, selected) => (
-                   <View style={{
-                     padding: responsiveHeight(1.5),
-                     backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                   }}>
-                     <Text style={{
-                       color: selected ? '#8A2BE2' : 'black',
-                       fontSize: responsiveFontSize(1.8)
-                     }}>
-                       {item.label}
-                     </Text>
-                   </View>
-                 )}
-               />
+                //added
+                containerStyle={{
+                  borderRadius: 10,
+                  backgroundColor: '#FFFFFF',
+                  // shadowColor: '#000',
+                  // shadowOffset: { width: 0, height: 2 },
+                  // shadowOpacity: 0.1,
+                  // shadowRadius: 4,
+                  // elevation: 3,
+                  marginTop: 2
+                }}
+                activeColor="#F4F6F8"
+                dropdownPosition="bottom"
+                renderItem={(item, selected) => (
+                  <View style={{
+                    padding: responsiveHeight(1.5),
+                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                  }}>
+                    <Text style={{
+                      color: selected ? '#8A2BE2' : 'black',
+                      fontSize: responsiveFontSize(1.8)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+              />
 
-              
+
 
               {/* New view */}
               {employeeData.employeeType === 'Full-time' && (
@@ -4254,7 +4178,7 @@ useEffect(() => {
                           )}
                           onChangeText={value =>
                             setEmployeeData(prevData => ({
-                              prevData,
+                              ...prevData,
                               employeeSalaryDetails: {
                                 ...prevData.employeeSalaryDetails,
                                 salaryType: {
@@ -4660,12 +4584,15 @@ useEffect(() => {
                                         color="#8A2BE2"
                                       />
                                     </TouchableOpacity>
+
+
                                     {modalValidationErrors.service && (
                                       <Text style={{
                                         color: 'red',
                                         fontSize: 10,
-                                        marginLeft: 10,
-                                        marginBottom: 15,
+                                        marginBottom: 10,
+                                        marginLeft: 5,
+                                        alignSelf: 'flex-start',
                                       }}>{modalValidationErrors.service}</Text>
                                     )}
 
@@ -4693,7 +4620,9 @@ useEffect(() => {
                                         styles.selectedTextStyle
                                       }
                                       maxHeight={300}
-                                      data={serviceList}
+                                      // data={serviceList}
+                                      data={serviceList.length > 0 ? serviceList : [{ label: 'No service found', value: 'no-service' }]}
+
                                       labelField="label"
                                       valueField="value"
                                       placeholder={
@@ -4703,7 +4632,7 @@ useEffect(() => {
                                       }
                                       value={selectedService?.serviceId}
                                       onChange={item => {
-                                        if (item) {
+                                        if (item?.value !== 'no-service') {
                                           setSelectedService({
                                             serviceId: item.value,
                                             serviceName: item.label,
@@ -4740,10 +4669,11 @@ useEffect(() => {
                                       renderItem={(item, selected) => (
                                         <View style={{
                                           padding: responsiveHeight(1.5),
-                                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                                          // opacity: item.value === 'no-service'? 0 : 1,
                                         }}>
                                           <Text style={{
-                                            color: selected ? '#8A2BE2' : 'black',
+                                            color: item.value === 'no-service' ? 'grey' : selected ? '#8A2BE2' : 'black',
                                             fontSize: responsiveFontSize(1.5)
                                           }}>
                                             {item.label}
@@ -4787,7 +4717,7 @@ useEffect(() => {
                                       <Text style={{
                                         color: 'red',
                                         fontSize: 10,
-                                        marginLeft: 10,
+                                        marginLeft: 5,
                                         marginBottom: 15,
                                         alignSelf: 'flex-start',
                                       }}>
@@ -4816,7 +4746,7 @@ useEffect(() => {
                                         placeholderTextColor="grey"
                                       />
                                     )}
-                                    {modalValidationErrors.target && (
+                                    {/* {modalValidationErrors.target && (
                                       <Text style={{
                                         color: 'red',
                                         fontSize: 10,
@@ -4826,7 +4756,8 @@ useEffect(() => {
                                       }}>
                                         {modalValidationErrors.target}
                                       </Text>
-                                    )}
+                                    )} */}
+
                                     {/* Buttons */}
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
                                       <TouchableOpacity
@@ -5127,57 +5058,57 @@ useEffect(() => {
               )}
             </ScrollView>
 
-           
+
           </ScrollView>
         </View>
 
-                   {/* Buttons */}
-                   <View 
-           style={styles.btnFlex}>
-              <TouchableOpacity onPress={() => {
-                resetForm();
-                toogle();
-              }} style={{
-                backgroundColor: '#fff',
+        {/* Buttons */}
+        <View
+          style={styles.btnFlex}>
+          <TouchableOpacity onPress={() => {
+            resetForm();
+            toogle();
+          }} style={{
+            backgroundColor: '#fff',
+            borderRadius: 10,
+            borderWidth: 1.5,
+            borderColor: '#E8E7E7',
+            flex: 1,
+            height: 48,
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginHorizontal: responsiveWidth(2),
+            marginRight: 6,
+          }}>
+
+            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+
+          </TouchableOpacity>
+          <TouchableOpacity style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+            onPress={() => {
+              debouncedHandleSubmit();
+              // resetForm();
+            }}
+            disabled={isAdding}>
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
                 borderRadius: 10,
-                borderWidth: 1.5,
-                borderColor: '#E8E7E7',
-                flex: 1,
                 height: 48,
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginHorizontal: responsiveWidth(2),
-                marginRight: 6,
-              }}>
+              }}
+            >
+              <Text style={styles.AddText2}>
+                {' '}
+                {isAdding ? 'Adding...' : 'Add'}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
-                <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-
-              </TouchableOpacity>
-              <TouchableOpacity style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
-                onPress={() => {
-                  debouncedHandleSubmit();
-                  // resetForm();
-                }}
-                disabled={isAdding}>
-                <LinearGradient
-                  colors={['#273186', '#E194D3']}
-                  start={{ x: 0.1, y: 0.1 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={{
-                    borderRadius: 10,
-                    height: 48,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text style={styles.AddText2}>
-                    {' '}
-                    {isAdding ? 'Adding...' : 'Add'}
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
-
-            </View>
+        </View>
       </Modal>
 
       {/* Custom Exit Modal */}
@@ -6093,6 +6024,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
     // backgroundColor: 'red',
     maxHeight: '100%',
+    maxWidth: '100%',
     marginBottom: -40,
   },
   shiftModalContent: {

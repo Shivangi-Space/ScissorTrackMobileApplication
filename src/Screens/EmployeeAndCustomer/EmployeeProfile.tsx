@@ -23,6 +23,7 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
+import * as yup from 'yup';
 import { RootStackParamList } from '../../Navigation/AuthStack';
 import { AuthContext } from '../Context/authContext';
 import { Calendar } from 'react-native-calendars';
@@ -446,7 +447,7 @@ const EmployeeProfileScreen = () => {
   const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
   const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
   const [date, setDate] = useState(new Date());
-  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+  
 
   // State declarations
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
@@ -495,6 +496,118 @@ const EmployeeProfileScreen = () => {
       }
     }
   });
+  const [validationErrors, setValidationErrors] = useState({
+    employeeName: '',
+    employeeEmail: '',
+    employeeMobileNumber: '',
+    employeeJobRole: '',
+    employeeJoiningDate: '',
+    employeeType: '',
+  });
+
+  const resetUpdateForm = () => {
+    setEditableData({
+      userCustomerId: '',
+      customerId: customerId,
+      salonId: idSalon,
+      employeeName: '',
+      employeeEmail: '',
+      employeeGender: '',
+      employeeMobileNumber: '',
+      employeeAddress: '',
+      employeeDOB: '',
+      employeeJobRole: '',
+      employeeJoiningDate: '',
+      employeeShiftTime: [],
+      employeeType: '',
+      employeeSkills: [],
+      employeeCertificates: [],
+      employeeStatus: '',
+      employeeSalaryDetails: {
+        type: '',
+        salaryType: {
+          fixedSalary: { fixedSalaryValue: 0 },
+          commissionSalary: {
+            targetBased: 'No',
+            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+          },
+          hourlySalary: { perHourSalary: 0 },
+        },
+      },
+    });
+  
+    setSelectedSkills([]);
+    setSelectedJoiningDate(null);
+    setSelectedDOB(null);
+    setSelectedDate(null);
+    setCertificatePreview(null);
+    setCertificateBase64(null);
+    setValidationErrors({});
+    setSalaryTypeData([]);
+    setSelectedService(null);
+    setSelectedServiceDetails(null);
+    setWorkingHours({
+      Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+    });
+  };
+
+  const toggleUpdateForm = () => {
+    setShowDatePicker(false);
+    setCalendarVisible(false);
+    setJoiningCalendarVisible(false);
+  
+    setIsEditModalVisible(!isEditModalVisible); // Assuming this is your update modal
+  
+    setEditableData({
+      userCustomerId: '',
+      customerId: customerId,
+      salonId: idSalon,
+      employeeName: '',
+      employeeEmail: '',
+      employeeGender: '',
+      employeeMobileNumber: '',
+      employeeAddress: '',
+      employeeDOB: '',
+      employeeJobRole: '',
+      employeeJoiningDate: '',
+      employeeShiftTime: [],
+      employeeType: '',
+      employeeSkills: [],
+      employeeCertificates: [],
+      employeeStatus: '',
+      employeeSalaryDetails: {
+        type: '',
+        salaryType: {
+          fixedSalary: { fixedSalaryValue: 0 },
+          commissionSalary: {
+            targetBased: 'No',
+            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+          },
+          hourlySalary: { perHourSalary: 0 },
+        },
+      },
+    });
+  
+    setValidationErrors({
+      employeeName: '',
+      employeeEmail: '',
+      employeeMobileNumber: '',
+      employeeJobRole: '',
+      employeeJoiningDate: '',
+      employeeType: '',
+    });
+  
+    resetUpdateForm(); // Reset rest of the UI states too
+  };
+  
+  
+
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
   );
@@ -903,12 +1016,67 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+  const updateFormSchema = yup.object().shape({
+    employeeName: yup.string()
+    .matches(
+      /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+      'Only alphabet characters are allowed with space between names',
+    )
+    .max(25, 'Employee name must be 25 characters')
+    .required('This field is required'),
+
+    employeeEmail: yup
+      .string()
+      .required('This field is required')
+      .matches(
+        /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
+        'Invalid email format'
+      )
+      // .email()
+      .required('This field is required'),
+
+      employeeJobRole: yup
+      .string()
+      .matches(
+        /^[A-Za-z\s]+$/,
+        'Only alphabet characters are allowed in Designation',
+      )
+      .nullable()
+      .transform((curr, orig) => (orig === '' ? null : curr))
+      .required('This field is required'),
+
+      employeeJoiningDate: yup
+      .string()
+      .matches(
+        /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
+        'Date must be in DD/MM/YYYY format'
+      )
+      .transform((curr, orig) => (orig === '' ? null : curr))
+      .required('This field is required'),
+
+      employeeMobileNumber: yup
+      .string()
+      .matches(
+        /^[0-9]{10}$/,
+        // 'Contact number must be 10 digits long and contain only numbers',
+        'Mobile number must be of 10 digits',
+      )
+      .required('This field is required'),
+
+      employeeType: yup
+      .string()
+      .oneOf(['Full-time', 'Freelance'], 'Please select a valid employee type')
+      .required('This field is required'),
+  })
+
 
   useEffect(() => {
     if (employee?.employeeCertificates) {
       setCertificates(employee.employeeCertificates);
     }
   }, [employee]);
+
+
 
   //Get salon Id to fetch salon id easily
   const getSalonId = async () => {
@@ -1195,6 +1363,12 @@ const EmployeeProfileScreen = () => {
     try {
       setIsUpdating(true);
 
+      // Step 1: Run schema validation before proceeding
+      await updateFormSchema.validate(editableData, { abortEarly: false });
+      setValidationErrors({});  // Clear previous errors on successful validation
+      await updateFormSchema.validate(editableData, {abortEarly: false});
+      setValidationErrors({});
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
 
@@ -1263,12 +1437,20 @@ const EmployeeProfileScreen = () => {
       }
     } catch (error) {
       console.error('Error updating employee:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to update employee',
-        text2: error.message || 'Please try again',
-        position: 'top',
-      });
+      // Toast.show({
+      //   type: 'error',
+      //   text1: 'Failed to update employee',
+      //   text2: error.message || 'Please try again',
+      //   position: 'top',
+      // });
+
+      if(error instanceof yup.ValidationError) {
+        const errors: any = {};
+        error.inner.forEach((e: any) => {
+          errors[e.path.split('.').pop()] = e.message;
+        });
+        setValidationErrors(errors);
+      }
     } finally {
       setIsUpdating(false);
     }
@@ -1360,6 +1542,34 @@ const EmployeeProfileScreen = () => {
       return;
     }
 
+    console.log('Selected Service:', {
+      serviceName: selectedService?.serviceName,
+      serviceId: selectedService?.serviceId,
+      commissionValue: commissionValue
+    });
+    // Reset validation errors
+    setModalValidationErrors({});
+    let hasErrors = false;
+    const newErrors = {
+      service: '',
+      commission: '',
+      target: ''
+    };
+
+    // Validate service selection
+    if (!selectedService?.serviceId) {
+      newErrors.service = 'Please select a service';
+      hasErrors = true;
+    }
+
+    // Validate commission
+    if (!commissionValue) {
+      newErrors.commission = 'Please enter commission percentage';
+      hasErrors = true;
+    }
+
+
+
     if (
       editableData.employeeSalaryDetails.salaryType.commissionSalary
         .targetBased === 'Yes' &&
@@ -1370,43 +1580,46 @@ const EmployeeProfileScreen = () => {
     }
     console.log('Selected Service Details:', selectedServiceDetails);
 
-    const newService = {
-      serviceId: selectedServiceDetails.serviceId,
-      serviceName: selectedServiceDetails.label,
-      commissionValue: commissionValue,
-      targetValue:
-        editableData.employeeSalaryDetails.salaryType.commissionSalary
-          .targetBased === 'Yes'
-          ? targetValue
-          : null,
-      // targetValue: targetValue || '0',
-    };
-    console.log('New Service being added:', newService);
+if(!hasErrors) {
+  const newService = {
+    serviceId: selectedServiceDetails.serviceId,
+    serviceName: selectedServiceDetails.label,
+    commissionValue: commissionValue,
+    targetValue:
+      editableData.employeeSalaryDetails.salaryType.commissionSalary
+        .targetBased === 'Yes'
+        ? targetValue
+        : null,
+    // targetValue: targetValue || '0',
+  };
+  console.log('New Service being added:', newService);
 
-    setEditableData(prevData => ({
-      ...prevData,
-      employeeSalaryDetails: {
-        ...prevData.employeeSalaryDetails,
-        salaryType: {
-          ...prevData.employeeSalaryDetails.salaryType,
-          commissionSalary: {
-            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-            services: [
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary
-                .services,
-              newService,
-            ],
-          },
+  setEditableData(prevData => ({
+    ...prevData,
+    employeeSalaryDetails: {
+      ...prevData.employeeSalaryDetails,
+      salaryType: {
+        ...prevData.employeeSalaryDetails.salaryType,
+        commissionSalary: {
+          ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+          services: [
+            ...prevData.employeeSalaryDetails.salaryType.commissionSalary
+              .services,
+            newService,
+          ],
         },
       },
-    }));
+    },
+  }));
 
-    // Clear the form
-    setSelectedService(null);
-    setSelectedServiceDetails(null);
-    setCommissionValue('');
-    setTargetValue('');
-    setIsServiceModalVisible(false);
+  // Clear the form
+  setSelectedService(null);
+  setSelectedServiceDetails(null);
+  setCommissionValue('');
+  setTargetValue('');
+  setIsServiceModalVisible(false);
+  setModalValidationErrors({service: '', commission: '', target: ''});
+}
 
     // Show success message
     Toast.show({
@@ -1910,6 +2123,17 @@ const EmployeeProfileScreen = () => {
                     handleInputChange('employeeName', text)
                   }
                 />
+                 {validationErrors.employeeName ? (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeName}
+                </Text>
+              ) : null}
               </View>
 
               {/* Mobile Number */}
@@ -1924,6 +2148,17 @@ const EmployeeProfileScreen = () => {
                   }
                   keyboardType="numeric"
                 />
+                {validationErrors.employeeMobileNumber ? (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeMobileNumber}
+                </Text>
+              ) : null}
               </View>
 
               {/* Email */}
@@ -1938,6 +2173,17 @@ const EmployeeProfileScreen = () => {
                   }
                   keyboardType="email-address"
                 />
+                {validationErrors.employeeEmail ? (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeEmail}
+                </Text>
+              ) : null}
               </View>
 
               {/*  Date of birth */}
@@ -2095,6 +2341,17 @@ const EmployeeProfileScreen = () => {
                     handleInputChange('employeeJobRole', text)
                   }
                 />
+                {validationErrors.employeeJobRole ? (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeJobRole}
+                </Text>
+              ) : null}
               </View>
 
               {/* Joining Date */}
@@ -2209,6 +2466,18 @@ const EmployeeProfileScreen = () => {
       }}
     />
   </TouchableOpacity>
+
+  {validationErrors.employeeJoiningDate ? (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeJoiningDate}
+                </Text>
+              ) : null}
 
   {showJoiningDatePicker && (
     <DateTimePicker
@@ -3192,6 +3461,17 @@ const EmployeeProfileScreen = () => {
                     </View>
                   )}
                 />
+                {validationErrors.employeeType ? (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(6),
+                    marginTop: 4,
+                  }}>
+                  {validationErrors.employeeType}
+                </Text>
+              ) : null}
               </View>
 
               {/* Salary Type Section */}
@@ -3673,7 +3953,6 @@ const EmployeeProfileScreen = () => {
                                         color="#8A2BE2"
                                       />
                                     </TouchableOpacity>
-
                                     {modalValidationErrors.service && (
                                       <Text style={{
                                         color: 'red',
@@ -3782,6 +4061,17 @@ const EmployeeProfileScreen = () => {
                                       onChangeText={setCommissionValue}
                                       placeholderTextColor="grey"
                                     />
+                                     {modalValidationErrors?.commission && (
+                                      <Text style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: 10,
+                                        marginBottom: 15,
+                                        alignSelf: 'flex-start',
+                                      }}>
+                                        {modalValidationErrors.commission}
+                                      </Text>
+                                    )}
 
                                     {editableData.employeeSalaryDetails
                                       .salaryType.commissionSalary
@@ -3803,6 +4093,7 @@ const EmployeeProfileScreen = () => {
                                           placeholderTextColor="grey"
                                         />
                                       )}
+                                      
 
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
                                       <TouchableOpacity
@@ -4157,6 +4448,10 @@ const EmployeeProfileScreen = () => {
             gap: 2,
         }}>
           <TouchableOpacity
+          onPress={() => {
+            resetUpdateForm();
+            toggleUpdateForm();
+          }}
             style={{
               backgroundColor: '#fff',
                       borderRadius: responsiveWidth(2),
@@ -4169,7 +4464,8 @@ const EmployeeProfileScreen = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
             }}
-            onPress={() => setIsEditModalVisible(false)}>
+            // onPress={() => setIsEditModalVisible(false)}
+            >
             <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
