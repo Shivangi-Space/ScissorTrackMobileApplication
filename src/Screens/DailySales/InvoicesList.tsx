@@ -452,12 +452,12 @@ const InvoicesList = () => {
         style={styles.emptyStateImage}
       />
       <Text style={styles.emptyStateTitle}>
-        {datesSelected ? 'No invoices found for selected dates' : 'No Invoices found'}
+        {datesSelected ? 'No invoices found for selected dates' : 'No Invoice added yet'}
       </Text>
       <Text style={styles.emptyStateSubtitle}>
         {datesSelected
           ? 'No invoices found between selected dates.\nTry a different date range!'
-          : 'No invoices found for the selected period.'}
+          : 'Looks like you have not added any Invoice yet'}
       </Text>
     </View>
   );
