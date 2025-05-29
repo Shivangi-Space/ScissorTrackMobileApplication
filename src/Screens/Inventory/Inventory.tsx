@@ -191,6 +191,15 @@ const Inventory = () => {
     });
   };
   
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
 
 
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
@@ -743,7 +752,12 @@ setBrands(formattedBrands);
                   <View style={styles.productCard}>
                     <View style={styles.productInfo}>
                       <View>
-                        <Text style={styles.productName}>{product.productName}</Text>
+                        <Text style={styles.productName}>
+                          <StringReduce 
+                            text={product.productName}
+                            maxLength={20}
+                          />
+                        </Text>
                         {/* <Text style={styles.brandName}>{product.brand}</Text> */}
                       </View>
 

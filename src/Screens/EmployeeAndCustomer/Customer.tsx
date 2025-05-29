@@ -193,6 +193,16 @@ const Customer = ({ navigation }: CustomerProps) => {
     }, [customerId, idSalon, isInitialDataLoading]), // Add isInitialDataLoading dependency
   );
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
+
   const getList = async (customerId: any, idSalon: any) => {
     try {
       setLoading(true);
@@ -725,9 +735,12 @@ const Customer = ({ navigation }: CustomerProps) => {
                   </View>
                   <View style={styles.customerInfo}>
                     <Text style={styles.customerName}>
-                      {value.clientName
-                        ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
-                        : '---'}
+                      <StringReduce 
+                        text={value.clientName
+                          ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
+                          : '---'}
+                          maxLength={20}
+                      />
                     </Text>
                     <Text style={styles.customerPhone}>
                       {value.clientPhoneNumber || '---'}

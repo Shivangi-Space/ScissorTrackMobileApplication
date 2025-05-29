@@ -405,6 +405,16 @@ const InvoicesList = () => {
     </View>
   );
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
+
   const renderInvoiceItem = ({ item }: { item: Invoice }) => {
     const formattedInvoice = {
       id: item.invoiceId,
@@ -480,7 +490,10 @@ const InvoicesList = () => {
           </View>
           <View style={styles.invoiceInfo}>
             <Text style={styles.invoiceName}>
-              {item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+              <StringReduce 
+                text={item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+                maxLength={20}
+              />
             </Text>
             <Text style={styles.invoiceDate}>
               {formatInvoiceDate(item.dateCreated)}

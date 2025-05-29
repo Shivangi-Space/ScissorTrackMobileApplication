@@ -319,6 +319,16 @@ const Employee = ({ }: EmployeeProps) => {
   //   }
   // };
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
+
   const handleCertificateUpload = async () => {
     try {
       const result = await DocumentPicker.pick({
@@ -2702,7 +2712,10 @@ const Employee = ({ }: EmployeeProps) => {
                     </View>
                     <View>
                       <Text style={styles.employeeCardName}>
-                        {value.employeeName ? value.employeeName.charAt(0).toUpperCase() + value.employeeName.slice(1) : ''}
+                        <StringReduce 
+                          text={value.employeeName ? value.employeeName.charAt(0).toUpperCase() + value.employeeName.slice(1) : ''}
+                          maxLength={20}
+                        />
                       </Text>
                       <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
                     </View>
