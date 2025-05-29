@@ -776,21 +776,22 @@ export async function createDailyProduct(productData: any) {
   }
 }
 
-export async function getSingleSalon(salonId: any, customerId: any) {
+export async function getSingleSalon(customerId: string, salonId: string) {
   try {
-    const response = await axios.get(
-      `${Config.GET_SINGLE_SALON}?customerId=${customerId}&salonId=${salonId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      },
-    );
+    const SINGLE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/singleSalonList';
+    
+    const response = await axios.get(SINGLE_SALON_URL, { 
+      params: { customerId, salonId },
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
+    });
+    
     return response.data;
   } catch (error: any) {
-    console.log('error', error);
-    return error;
+    console.error('❌ Get Single Salon Error:', error);
+    throw error;
   }
 }
 

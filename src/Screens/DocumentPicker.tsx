@@ -8,6 +8,7 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface DocumentPickerProps {
   formData: any;
@@ -24,9 +25,9 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
   const pickDocument = async () => {
     try {
       const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images], // Accept image files only
+        type: [DocumentPicker.types.images],
       });
-      
+
       const fileType = result[0].name?.split('.').pop()?.toLowerCase();
       const validTypes = ['jpg', 'jpeg', 'png', 'gif'];
       if (fileType && validTypes.includes(fileType)) {
@@ -37,9 +38,10 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
         });
         setPickedDocument(result[0]);
         setImageSelected(true);
+
         Toast.show({
           text1: 'Logo selected',
-          text1Style: { fontSize: responsiveWidth(4), color: 'green' },
+          text1Style: { fontSize: 16, color: 'green' },
           type: 'success',
           position: 'top',
           visibilityTime: 3000,
@@ -60,21 +62,60 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
     }
   };
 
+  const removeImage = () => {
+    setPickedDocument(null);
+    setImageSelected(false);
+    setFormData({
+      ...formData,
+      Logo: '',
+    });
+  };
+
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={pickDocument}
-    >
+    <TouchableOpacity style={styles.container} onPress={pickDocument}>
       {imageSelected && pickedDocument ? (
-        <Image
-          source={{ uri: pickedDocument.uri }}
-          style={styles.image}
-          resizeMode="contain"
-        />
+        <View style={{position: 'relative',}}>
+          <Image
+            source={{ uri: pickedDocument.uri }}
+            style={{
+              width: 100,
+    height: 100,
+    borderRadius: 8,
+            }}
+            resizeMode="contain"
+          />
+          <TouchableOpacity style={{
+             position: 'absolute',
+             top: -8,
+             right: -8,
+             backgroundColor: 'grey',
+             borderRadius: 12,
+             padding: 2,
+             zIndex: 1,
+          }} onPress={removeImage}>
+            <Icon name="close" size={20} color="white" />
+          </TouchableOpacity>
+        </View>
       ) : (
-        <View style={styles.placeholder}>
-          <Text style={styles.plusIcon}>+</Text>
-          <Text style={styles.placeholderText}>Add Logo</Text>
+        <View style={{
+          alignItems: 'center',
+    justifyContent: 'center',
+    // borderWidth: 1,
+    // borderColor: '#ccc',
+    // borderRadius: 8,
+    padding: 20,
+    width: 100,
+    height: 100,
+        }}>
+          <Text style={{
+             fontSize: 24,
+             color: '#aaa',
+          }}>+</Text>
+          <Text style={{
+            marginTop: 4,
+            fontSize: 12,
+            color: '#888',
+          }}>Add Logo</Text>
         </View>
       )}
     </TouchableOpacity>

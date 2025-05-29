@@ -2,6 +2,7 @@
 declare module '@env' {
   // export const SIGNUP_OR_SIGNIN = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin';
   export const CREATE_SALON: 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
+  export const GET_SINGLE_SALON: 'https://scissor-track-apim-dev.azure-api.net/salon-registration/singleSalonList';
   export const UPDATE_SALON= 'https://scissor-track-apim-dev.azure-api.net/salon-registration/updateSalon';
     export const GET_SINGLE_VENDOR_API: string;
     export const GET_SINGLE_PRODUCT_API: 'https://scissor-track-apim-dev.azure-api.net/inventory/singleInventory';
