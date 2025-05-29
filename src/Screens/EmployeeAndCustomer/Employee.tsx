@@ -3613,7 +3613,7 @@ const Employee = ({ }: EmployeeProps) => {
                   valueField="skillId"
                   placeholder={
                     skills.length === 0
-                      ? "No skills available"
+                      ? "Create skill"
                       : selectedSkills.length > 0
                         ? selectedSkills.length > 3
                           ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'

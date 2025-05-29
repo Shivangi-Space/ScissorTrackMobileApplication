@@ -468,7 +468,7 @@ const CustomerProfileScreen = () => {
               </View>
 
               {/* Personal Information */}
-              <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 10, color: '#222' }}>Personal Inf</Text>
+              <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 10, color: '#222' }}>Personal Info</Text>
               <View style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Email</Text>

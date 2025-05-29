@@ -862,19 +862,28 @@ export async function getSingleServiceData(
   serviceId: any,
 ) {
   try {
+    const GET_SINGLE_SERVICE_URL = 'https://scissor-track-apim-dev.azure-api.net/services/getSingleService';
+    console.log('Fetching service data:', { customerId, salonId, serviceId });
+    
     const response = await axios.get(
-      `${GET_SIGNLE_SERVICE_DATA}?customerId=${customerId}&salonId=${salonId}&serviceId=${serviceId}`,
+      `${GET_SINGLE_SERVICE_URL}?customerId=${customerId}&salonId=${salonId}&serviceId=${serviceId}`,
       {
         headers: {
           'Content-Type': 'application/json',
           'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
         }
-      },
+      }
     );
+    
+    console.log('Single Service API Response:', response.data);
     return response.data;
   } catch (error: any) {
-    console.log('error', error);
-    return error;
+    console.error('Error fetching single service:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+    throw error;
   }
 }
 

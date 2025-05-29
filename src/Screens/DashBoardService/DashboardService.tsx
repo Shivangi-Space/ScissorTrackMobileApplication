@@ -1648,9 +1648,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       }}
                       maxLength={30}
                     />
-                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                      {serviceFormData.serviceName?.length || 0}/30 characters
-                    </Text>
                     {vailidationErrors.serviceName && (
                       <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceName}</Text>
                     )}
@@ -1889,7 +1886,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               color: '#888',
                               fontSize: responsiveFontSize(1.8),
                               paddingVertical: responsiveHeight(0.5),
-                              paddingLeft: responsiveWidth(2),
+                        
                             }}>
                               Select employees *
                             </Text>
@@ -2264,7 +2261,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 color: '#000',
                 marginTop: responsiveHeight(2),
               }}
-              placeholder="Enter category name"
+              placeholder="Enter category name*"
               value={categoryName}
               placeholderTextColor={'grey'}
               onChangeText={text => {
