@@ -35,6 +35,10 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
   const [activeTimeField, setActiveTimeField] = useState({ day: '', field: '' });
   const [selectedTime, setSelectedTime] = useState('');
+  const [canContinue, setCanContinue] = useState(false);
+  const [setAllSame, setSetAllSame] = useState(false);
+const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: string} | null>(null);
+
 
   const [isSubmitButtonDisabled, setIsSubmitButtonDisabled] = useState(true);
   console.log(salonData, 'salonDatax');
@@ -108,6 +112,30 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
     setIsTimePickerVisible(false);
   };
 
+  // const handleSubmit = () => {
+  //   // Process working hours data
+  //   const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
+  //     day: day,
+  //     openTime: `${hours.from} ${hours.fromPeriod}`,
+  //     closeTime: `${hours.to} ${hours.toPeriod}`,
+  //     isClosed: closedDays.includes(weekDays.indexOf(day))
+  //   }));
+  
+  //   // Prepare salon data with working hours
+  //   const salonDataWithHours = {
+  //     ...salonData,
+  //     workingHours: processedWorkingHours,
+  //     closedDays: closedDays
+  //   };
+  
+  //   console.log('Final Salon Data:', salonDataWithHours);
+  
+  //   // Navigate to next screen with complete data
+  //   navigation.navigate('SalonCategoryList', {
+  //     salonData: salonDataWithHours,
+  //   });
+  // };
+
   const handleSubmit = () => {
     // Process working hours data
     const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
@@ -117,11 +145,11 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
       isClosed: closedDays.includes(weekDays.indexOf(day))
     }));
   
-    // Prepare salon data with working hours
+    // Prepare salon data with working hours and conditionally closedDays
     const salonDataWithHours = {
       ...salonData,
       workingHours: processedWorkingHours,
-      closedDays: closedDays
+      ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
     };
   
     console.log('Final Salon Data:', salonDataWithHours);
@@ -131,7 +159,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
       salonData: salonDataWithHours,
     });
   };
-
+  
 
   const toggleClosedDay = (index: number) => {
     if (closedDays.includes(index)) {
@@ -182,20 +210,6 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   return (
     <View style={styles.container}>
-      {/* <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/arrowleft.png')}
-            style={{
-              height: responsiveHeight(4),
-              width: responsiveWidth(8),
-            }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.title}>Working Hours</Text>
-      </View> */}
 
 <LinearGradient
       colors={['#E194D3', '#273186']}
@@ -226,6 +240,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
       }}>
       <View contentContainerStyle={styles.scrollContainer}>
         <Text style={styles.subtitle}>Select your closed days</Text>
+
+        {/* New */}
         <View style={styles.daysContainer}>
           {days.map((day, index) => (
             <TouchableOpacity
@@ -265,48 +281,6 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         </View>
 
         <Text style={styles.subtitle}>Select your working hours</Text>
-        {/* {weekDays.map((day, index) => (
-          <View key={index} style={styles.timeRow}>
-            <Text style={styles.dayLabel}>{day}</Text>
-            <View style={styles.timeInputContainer}>
-              <TouchableOpacity
-                style={[styles.timeInput, { justifyContent: 'center' }]}
-                onPress={() => {
-                  setActiveTimeField({ day, field: 'from' });
-                  setIsTimePickerVisible(true);
-                }}>
-                <Text style={{ color: 'black', textAlign: 'center' }}>
-                  {workingHours[day].from || '00:00'}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.periodButton}
-                onPress={() => togglePeriod(day, 'fromPeriod')}>
-                <Text style={styles.periodText}>
-                  {workingHours[day].fromPeriod}
-                </Text>
-              </TouchableOpacity>
-              <Text style={styles.toText}>to</Text>
-              <TouchableOpacity
-                style={[styles.timeInput, { justifyContent: 'center' }]}
-                onPress={() => {
-                  setActiveTimeField({ day, field: 'to' });
-                  setIsTimePickerVisible(true);
-                }}>
-                <Text style={{ color: 'black', textAlign: 'center' }}>
-                  {workingHours[day].to || '00:00'}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.periodButton}
-                onPress={() => togglePeriod(day, 'toPeriod')}>
-                <Text style={styles.periodText}>
-                  {workingHours[day].toPeriod}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ))} */}
 
 {weekDays.map((day, index) => {
   const isClosedDay = closedDays.includes(index);

@@ -46,13 +46,17 @@ interface OrganizationProps {
 const salonFormSchema = yup.object().shape({
   salonName: yup
     .string()
+    // .matches(
+    //   // /^[A-Za-z0-9]+(\s*[A-Za-z0-9]*)*$/,
+    //   /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+    //   'Only alphabet characters are allowed',
+    // )
     .matches(
-      // /^[A-Za-z0-9]+(\s*[A-Za-z0-9]*)*$/,
-      /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-      'Only alphabet characters are allowed',
+      /^[A-Za-z0-9\s!@#$%^&*()_+.,'"\/\\-]{1,50}$/,
+      'Salon name can contain letters, numbers, and special characters',
     )
-    .max(30, 'Salon name must be 30 characters')
-    .required('Salon name is required'),
+    .max(50, 'Salon name must be 50 characters')
+    .required('This field is required'),
 
   phoneNumber: yup
     .string()
@@ -226,30 +230,30 @@ const Organization = ({ navigation }: OrganizationProps) => {
       const errors: any = {};
 
       if (!formData.salonName?.trim()) {
-        errors.salonName = 'Salon name is required';
+        errors.salonName = 'This field is required';
       }
       // Email validation
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!formData.email?.trim()) {
-        errors.email = 'Email is required';
+        errors.email = 'This field is required';
       } else if (!emailRegex.test(formData.email)) {
         errors.email = 'Enter a valid email';
       }
       if (!formData.phoneNumber?.trim()) {
-        errors.phoneNumber = 'Phone number is required';
-      } else if (formData.phoneNumber.length > 10) {
-        errors.phoneNumber = 'Phone number must have 10 digits';
+        errors.phoneNumberRequired = 'This field is required';
+      } else if (formData.phoneNumber.length !== 10) {
+        errors.phoneNumberInvalidLength = 'Phone number must be exactly 10 digits';
       }
 
 
       if (!formData.shopNumber?.trim()) {
-        errors.shopNumber = 'Shop number is required';
+        errors.shopNumber = 'This field is required';
       }
       if (!formData.address?.trim()) {
-        errors.address = 'Address is required';
+        errors.address = 'This field is required';
       }
       if (!formData.landmark?.trim()) {
-        errors.landmark = 'Landmark is required';
+        errors.landmark = 'This field is required';
       }
       // if (!formData.pincode || formData.pincode.length !== 6) {
       //   errors.pincode = 'Pincode must be of 6 digits';
@@ -261,16 +265,16 @@ const Organization = ({ navigation }: OrganizationProps) => {
         errors.pincode = 'Pincode must be of 6 digits';
       }
       if (!selectedCountry) {
-        errors.country = 'Country is required';
+        errors.country = 'This field is required';
       }
       if (!selectedState) {
-        errors.state = 'State is required';
+        errors.state = 'This field is required';
       }
       if (!selectedCity) {
-        errors.city = 'City is required';
+        errors.city = 'This field is required';
       }
       if (!selectedcurrency) {
-        errors.currency = 'Currency is required';
+        errors.currency = 'This field is required';
       }
 
       // If there are any validation errors, show them and stop submission
@@ -637,19 +641,19 @@ const Organization = ({ navigation }: OrganizationProps) => {
       </View> */}
 
       <View>
-      <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Create Salon</Text>
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{ x: 0.65, y: 0.95 }}
+          end={{ x: 0.41, y: 0.01 }}
+          locations={[0, 1]}
+          style={styles.headerGradient}
+        >
+          <View style={styles.header}>
+            <View style={styles.headerContent}>
+              <Text style={styles.headerTitle}>Create Salon</Text>
+            </View>
           </View>
-        </View>
-      </LinearGradient>
+        </LinearGradient>
       </View>
 
       <ScrollView>
@@ -672,16 +676,26 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     width: responsiveWidth(80),
                   },
                 ]}
-                onChangeText={text => {
-                  // Filter out any non-alphabet characters
-                  const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-                  handleInputChange('salonName', filteredText);
+                // onChangeText={text => {
+                //   // Filter out any non-alphabet characters
+                //   const filteredText = text.replace(/[^A-Za-z\s]/g, '');
+                //   handleInputChange('salonName', filteredText);
 
-                  // Check length and update validation error
-                  if (filteredText.length > 30) {
+                //   // Check length and update validation error
+                //   if (filteredText.length > 50) {
+                //     setValidationErrors(prev => ({
+                //       ...prev,
+                //       salonName: 'Salon name must be 50 characters'
+                //     }));
+                //   }
+                // }}
+                onChangeText={text => {
+                  handleInputChange('salonName', text); // Don't filter out anything
+              
+                  if (text.length > 50) {
                     setValidationErrors(prev => ({
                       ...prev,
-                      salonName: 'Salon name must be 30 characters'
+                      salonName: 'Salon name must be 50 characters',
                     }));
                   }
                 }}
@@ -698,6 +712,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 </Text>
               ) : null}
             </View>
+
             <View>
               {/* <Text style={styles.inputupartext}>Email*</Text> */}
               <TextInput
@@ -864,34 +879,31 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 </Text>
               </TouchableOpacity>
             </View>
-            {/* {validationErrors.phoneNumber && (
+
+            {validationErrors.phoneNumberRequired && (
               <Text
                 style={{
                   color: 'red',
-                  marginBottom: 5,
                   marginTop: 5,
-                  marginLeft: -105,
+                  marginRight: responsiveWidth(50),
                   fontSize: responsiveFontSize(1.5),
                 }}>
-                {typeof validationErrors.phoneNumber === 'string' 
-                  ? validationErrors.phoneNumber 
-                  : validationErrors.phoneNumber?.message || 'Invalid phone number'}
-              </Text>
-            )} */}
-            {validationErrors.phoneNumber && (
-              <Text
-                style={{
-                  color: 'red',
-                  marginBottom: 5,
-                  marginTop: 5,
-                  marginLeft: -105,  // Changed from -105 to 5 to match other validation errors
-                  fontSize: responsiveFontSize(1.5),
-                }}>
-                {typeof validationErrors.phoneNumber === 'string'
-                  ? validationErrors.phoneNumber
-                  : validationErrors.phoneNumber?.message || 'Invalid phone number'}
+                {validationErrors.phoneNumberRequired}
               </Text>
             )}
+
+            {validationErrors.phoneNumberInvalidLength && (
+              <Text
+                style={{
+                  color: 'red',
+                  marginTop: 5,
+                  marginLeft: responsiveWidth(-22),
+                  fontSize: responsiveFontSize(1.5),
+                }}>
+                {validationErrors.phoneNumberInvalidLength}
+              </Text>
+            )}
+
 
 
             {/* Phone number error messages */}
@@ -946,13 +958,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     maxLength={6}
                   />
                   {/* Timer display */}
-                  {resendTimer && isOtpSent && (
+                  {/* {resendTimer && isOtpSent && ( */}
+                  {resendTimer && isOtpSent && !isOtpVerified && (
                     <View style={{
                       position: 'absolute',
                       right: 10,
                       top: '50%',
                       transform: [{ translateY: -10 }],
-                    }}>
+                    }}> 
                       <Text style={{
                         color: 'grey',
                         fontSize: responsiveFontSize(1.5),
@@ -1049,6 +1062,43 @@ const Organization = ({ navigation }: OrganizationProps) => {
             </View>
 
             <View>
+              {/* <Text style={styles.inputupartext}>Road Name, Area, Colony*</Text> */}
+              <TextInput
+                placeholder="Road name, Area, Colony *"
+                placeholderTextColor={'grey'}
+                style={[
+                  styles.textInput,
+                  {
+                    borderColor: validationErrors.address ? 'red' : '#EEEBEB',
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
+                    width: responsiveWidth(80),
+                  },
+                ]}
+                onChangeText={text => {
+                  // Filter out any characters that don't match the pattern
+                  const filteredText = text.replace(/[^a-zA-Z0-9\s,.\-\/]/g, '');
+                  handleInputChange('address', filteredText);
+                }}
+                value={formData.address}
+              />
+              {validationErrors.address ? (
+                <Text style={{
+                  color: 'red',
+                  marginTop: 5,
+                  marginLeft: 3,
+                  fontSize: responsiveFontSize(1.5),
+                }}>
+                  {validationErrors.address}
+                </Text>
+              ) : null}
+            </View>
+
+            {/* Country and currency */}
+            <View>
               {/* <Text style={styles.inputupartext}>Country*</Text> */}
               <Dropdown
                 style={[
@@ -1103,8 +1153,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     // backgroundColor: 'white', 
                     backgroundColor: '#f5f5f5',
                     borderRadius: 10,
-                    paddingHorizontal: 15, 
-                    paddingVertical: 10, 
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
                     width: responsiveWidth(80), // Adjust width as needed
                   },
                 ]}
@@ -1151,7 +1201,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
-                    width: responsiveWidth(80), 
+                    width: responsiveWidth(80),
                   },
                 ]}
                 itemTextStyle={{ color: 'black' }}
@@ -1193,9 +1243,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     borderColor: validationErrors.city ? 'red' : '#EEEBEB',
                     // backgroundColor: 'white',
                     backgroundColor: '#f5f5f5',
-                    borderRadius: 10, 
-                    paddingHorizontal: 15, 
-                    paddingVertical: 10, 
+                    borderRadius: 10,
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
                     width: responsiveWidth(80),
                   },
                 ]}
@@ -1240,9 +1290,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     borderColor: validationErrors.address ? 'red' : '#EEEBEB',
                     // backgroundColor: 'white', 
                     backgroundColor: '#f5f5f5',
-                    borderRadius: 10, 
+                    borderRadius: 10,
                     paddingHorizontal: 15,
-                    paddingVertical: 10, 
+                    paddingVertical: 10,
                     width: responsiveWidth(80),
                   },
                 ]}
@@ -1344,6 +1394,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
               ) : null}
             </View>
 
+            
+
             <DocumentPickerComponent
               formData={formData}
               setFormData={setFormData}
@@ -1362,7 +1414,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
         </Text>
       </TouchableOpacity> */}
 
-<TouchableOpacity
+      <TouchableOpacity
         onPress={handleSubmit}
         style={[
           styles.UpdateBtn,

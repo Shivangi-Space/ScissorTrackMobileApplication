@@ -46,6 +46,17 @@ type SingleProductRouteParams = {
 };
 
 const SingleProduct = () => {
+  const handleUpdateInputChange = (field: string, value: string) => {
+    setUpdateFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+    // Clear error for the field being typed in
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: ''
+    }));
+  };
   const navigation = useNavigation();
   const route = useRoute();
   const params = route.params as SingleProductRouteParams;
@@ -262,7 +273,7 @@ const [brandNameError, setBrandNameError] = useState('');
 
   const handleAddBrand = async () => {
     if (!brandName.trim()) {
-      setBrandNameError('Please enter a brand name');
+      setBrandNameError('This field is required');
       return;
     }
     
@@ -541,6 +552,13 @@ const [brandNameError, setBrandNameError] = useState('');
     }
   };
 
+  const cancelAddCategory = () => {
+    setProductCategoryName('');
+    setProductCategoryNameError('');
+    setIsAddProductCategoryModalVisible(false);
+  };
+  
+
   // const handleUpdateProduct = async () => {
   //   try {
   //     const payload = {
@@ -677,42 +695,49 @@ const [brandNameError, setBrandNameError] = useState('');
 
       // Validate mandatory fields and set error messages
       const errors = {
-        name: '',
-        brand: '',
-        price: '',
-        stock: '',
-        category: '',
-        currentStock: '',
-        minimumStock: ''
+        name: !updateFormData.name ? 'This field is required' : '',
+        brand: !selectedBrand ? 'This field is required' : '',
+        price: !updateFormData.price ? 'This field is required' : '',
+        stock: !updateFormData.stock ? 'This field is required' : '',
+        // currentStock: !updateFormData.currentStock ? 'This field is required' : '',
+        currentStock:
+  updateFormData.currentStock === '' ||
+  updateFormData.currentStock === null ||
+  updateFormData.currentStock === undefined
+    ? 'This field is required'
+    : '',
+
+        minimumStock: !updateFormData.minimumStock ? 'This field is required' : '',
+        category: !selectedProductCategory ? 'This field is required' : ''
       };
 
       // Validate mandatory fields
-      if (!updateFormData.name?.trim()) {
-        errors.name = 'This field is required';
-      }
-      if (!updateFormData.brand) {
-        errors.brand = 'This field is required';
-      }
-      if (!updateFormData.price?.trim()) {
-        errors.price = 'This field is required';
-      }
-      if (!updateFormData.stock?.trim()) {
-        errors.stock = 'This field is required';
-      }
-      if (!updateFormData.currentStock?.trim()) {
-        errors.currentStock = 'This field is required';
-      }
-      if (!updateFormData.minimumStock?.trim()) {
-        errors.minimumStock = 'This field is required';
-      }
-      if (!updateFormData.category) {
-        errors.category = 'This field is required';
-      }
+      // if (!updateFormData.name?.trim()) {
+      //   errors.name = 'This field is required';
+      // }
+      // if (!updateFormData.brand) {
+      //   errors.brand = 'This field is required';
+      // }
+      // if (!updateFormData.price?.trim()) {
+      //   errors.price = 'This field is required';
+      // }
+      // if (!updateFormData.stock?.trim()) {
+      //   errors.stock = 'This field is required';
+      // }
+      // if (!updateFormData.currentStock?.trim()) {
+      //   errors.currentStock = 'This field is required';
+      // }
+      // if (!updateFormData.minimumStock?.trim()) {
+      //   errors.minimumStock = 'This field is required';
+      // }
+      // if (!updateFormData.category) {
+      //   errors.category = 'This field is required';
+      // }
 
        // Only set category error if both selectedProductCategory and product.category are missing
-    if (!selectedProductCategory && !product?.category) {
-      errors.category = 'This field is required';
-    }
+    // if (!selectedProductCategory && !product?.category) {
+    //   errors.category = 'This field is required';
+    // }
 
 
       // Set the errors
@@ -1317,26 +1342,44 @@ const [brandNameError, setBrandNameError] = useState('');
         animationOutTiming={300}
         backdropOpacity={0.3}
         style={{
-          margin: 0,
+          marginTop: responsiveHeight(20),
           justifyContent: 'flex-end'
         }}
       >
         <KeyboardAvoidingView>
-          <View style={styles.modalContainer}>
+          <View style={{ borderRadius: responsiveWidth(5),  backgroundColor: 'transparent'}}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
               end={{ x: 1, y: 0.5 }}
-              style={styles.modalHeader}
+              style={[styles.modalHeader, ]}
             >
               <Text style={styles.modalTitle}>Update Product</Text>
             </LinearGradient>
 
-            <View style={styles.modalContent}>
+            {/* <View style={[ {
+                  backgroundColor: '#fff',
+                  paddingHorizontal: responsiveWidth(5),
+                  paddingVertical: responsiveHeight(2),
+                  borderRadius: responsiveWidth(5),
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.2,
+                  paddingBottom: responsiveHeight(8),
+                }]}> */}
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.scrollContent}
+                contentContainerStyle={[styles.scrollContent, {
+                  backgroundColor: '#fff',
+                  paddingHorizontal: responsiveWidth(5),
+                  paddingVertical: responsiveHeight(2),
+                  borderRadius: responsiveWidth(3),
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.2,
+                  paddingBottom: responsiveHeight(8),
+                }]}
               >
                 <View style={{ marginBottom: responsiveHeight(2) }}>
                   <TextInput
@@ -1344,10 +1387,7 @@ const [brandNameError, setBrandNameError] = useState('');
                     placeholder="Product name *"
                     placeholderTextColor="grey"
                     value={updateFormData.name}
-                    onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, name: text });
-                      setFormErrors({ ...formErrors, name: '' });
-                    }}
+                    onChangeText={(value) => handleUpdateInputChange('name', value)}
                   />
                   {formErrors.name && (
                     <Text style={styles.errorMessage}>{formErrors.name}</Text>
@@ -1446,7 +1486,7 @@ const [brandNameError, setBrandNameError] = useState('');
           color: '#000',
           marginTop: responsiveHeight(2),
         }}
-        placeholder="Enter brand name"
+        placeholder="Enter brand name *"
         value={brandName}
         onChangeText={text => {
           setBrandName(text);
@@ -1454,7 +1494,12 @@ const [brandNameError, setBrandNameError] = useState('');
         }}
       />
       {brandNameError ? (
-        <Text style={styles.errorText}>{brandNameError}</Text>
+        <Text style={[styles.errorText, {
+          color: 'red',
+          fontSize: responsiveFontSize(1.8),
+          marginBottom: responsiveHeight(2),
+          marginTop: responsiveHeight(-1),
+        }]}>{brandNameError}</Text>
       ) : null}
 
       <View style={styles.btnFlex}>
@@ -1491,10 +1536,7 @@ const [brandNameError, setBrandNameError] = useState('');
                     placeholderTextColor="grey"
                     keyboardType="numeric"
                     value={updateFormData.price}
-                    onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, price: text });
-                      setFormErrors({ ...formErrors, price: '' });
-                    }}
+                    onChangeText={(value) => handleUpdateInputChange('price', value)}
                   />
                   {formErrors.price && (
                     <Text style={styles.errorMessage}>{formErrors.price}</Text>
@@ -1509,10 +1551,7 @@ const [brandNameError, setBrandNameError] = useState('');
                     keyboardType="numeric"
                     // value={updateFormData.stock}
                     value={updateFormData?.stockDetails?.stockQuantity || updateFormData?.stock || 0}
-                    onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, stock: text });
-                      setFormErrors({ ...formErrors, stock: '' });
-                    }}
+                    onChangeText={(value) => handleUpdateInputChange('stock', value)}
                   />
                   {formErrors.stock && (
                     <Text style={styles.errorMessage}>{formErrors.stock}</Text>
@@ -1542,7 +1581,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   <TextInput
     style={[
       styles.input,
-      formErrors.currentStock && styles.inputError,
+      formErrors.minimumStock && styles.inputError,
       {
         color:
           updateFormData.currentStock === '' ||
@@ -1562,13 +1601,13 @@ style={[styles.input, formErrors.stock && styles.inputError]}
         ? ''
         : updateFormData.currentStock.toString()
     }
-    onChangeText={(text) => {
-      setUpdateFormData({ ...updateFormData, currentStock: text });
-      setFormErrors({ ...formErrors, currentStock: '' });
-    }}
+    onChangeText={(value) => handleUpdateInputChange('currentStock', value)}
   />
-  {formErrors.currentStock && (
+  {/* {formErrors.currentStock && (
     <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
+  )} */}
+  {formErrors.minimumStock && (
+    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
   )}
 </View>
 
@@ -1595,10 +1634,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
         ? ''
         : updateFormData.minimumStock
     }
-    onChangeText={(text) => {
-      setUpdateFormData({ ...updateFormData, minimumStock: text });
-      setFormErrors({ ...formErrors, minimumStock: '' });
-    }}
+    onChangeText={(value) => handleUpdateInputChange('minimumStock', value)}
   />
   {formErrors.minimumStock && (
     <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
@@ -1609,7 +1645,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   <TextInput
     style={[
       styles.input,
-      formErrors.minimumStock && styles.inputError,
+      // formErrors.minimumStock && styles.inputError,
       {
         color:
           !updateFormData.sku || updateFormData.sku === '0'
@@ -1625,10 +1661,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
         ? ''
         : updateFormData.sku
     }
-    onChangeText={(text) => {
-      setUpdateFormData({ ...updateFormData, sku: text });
-      // setFormErrors({ ...formErrors, minimumStock: '' });
-    }}
+    onChangeText={(value) => handleUpdateInputChange('sku', value)}
   />
   {/* {formErrors.minimumStock && (
     <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
@@ -1693,7 +1726,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   isVisible={isAddProductCategoryModalVisible}
   animationIn="slideInUp"
   animationOut="slideOutDown"
-  onBackdropPress={handleAddCategory}
+  onBackdropPress={cancelAddCategory}
   useNativeDriver={true}
   hideModalContentWhileAnimating={true}
   animationInTiming={300}
@@ -1727,7 +1760,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
           color: '#000',
           marginTop: responsiveHeight(2),
         }}
-        placeholder="Enter category name*"
+        placeholder="Enter category name *"
         value={productCategoryName}
         onChangeText={text => {
           setProductCategoryName(text);
@@ -1735,13 +1768,17 @@ style={[styles.input, formErrors.stock && styles.inputError]}
         }}
       />
       {productCategoryNameError ? (
-        <Text style={styles.errorText}>{productCategoryNameError}</Text>
+        <Text style={[styles.errorText, {
+          color: 'red',
+          marginBottom: responsiveHeight(2),
+        }]}>{productCategoryNameError}</Text>
       ) : null}
 
       <View style={styles.btnFlex}>
         <TouchableOpacity
           style={styles.CancalBtn}
-          onPress={handleAddCategory}
+          // onPress={handleAddCategory}
+          onPress={cancelAddCategory}
         >
           <Text style={styles.CancalText}>Cancel</Text>
         </TouchableOpacity>
@@ -1788,7 +1825,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
                   </TouchableOpacity>
                 </View>
               </ScrollView>
-            </View>
+            {/* </View> */}
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -2002,11 +2039,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   modalHeader: {
-    paddingVertical: responsiveHeight(2),
-    borderTopLeftRadius: responsiveWidth(4),
-    borderTopRightRadius: responsiveWidth(4),
+    borderTopLeftRadius: responsiveWidth(5),
+    borderTopRightRadius: responsiveWidth(5),
+    paddingVertical: responsiveHeight(3),
     alignItems: 'center',
-    justifyContent: 'center',
   },
   modalHeaderText: {
     color: '#fff',
@@ -2082,9 +2118,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     maxHeight: responsiveHeight(85),
   },
-  modalHeader: {
-    padding: responsiveWidth(4),
-  },
+  
   modalTitle: {
     color: '#fff',
     fontSize: responsiveFontSize(2.2),

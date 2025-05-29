@@ -635,6 +635,7 @@ const EmployeeProfileScreen = () => {
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   const [selectedDOB, setSelectedDOB] = useState(employee?.employeeDOB || null);
+  const [selectedJoiningDate, setSelectedJoiningDate] = useState(null);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [joiningCalendarVisible, setJoiningCalendarVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -2334,7 +2335,7 @@ if(!hasErrors) {
               <View>
                 <TextInput
                   style={styles.input}
-                  placeholder="Job Role"
+                  placeholder="Job role *"
                   placeholderTextColor={'grey'}
                   value={editableData.employeeJobRole}
                   onChangeText={text =>
@@ -2454,7 +2455,7 @@ if(!hasErrors) {
         fontSize: responsiveFontSize(1.5),
         marginLeft: 6,
       }}>
-      {editableData.employeeJoiningDate || 'Joining Date'}
+      {editableData.employeeJoiningDate || 'Date of joining *'}
     </Text>
     <Image
       source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -3007,23 +3008,24 @@ if(!hasErrors) {
                 {/* Add Skill Modal */}
                 <Modal
   visible={showAddSkillModal}
-  transparent={true} // ✅ Make background transparent
-  useNativeDriver={true}
   hideModalContentWhileAnimating={true}
   animationInTiming={300}
   animationOutTiming={300}
-  style={{ margin: 0 }}
+  style={{ justifyContent: 'center', alignItems: 'center', margin: 0, 
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 20,
+   }}
 >
   {/* ✅ Black background with opacity 0.5 */}
   <View style={{
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // ✅ dim background
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
+    // flex: 1,
+    borderRadius: 20, width: '85%',
   }}>
     <View style={{ backgroundColor: '#fff',
     borderTopLeftRadius: responsiveWidth(8),
     borderTopRightRadius: responsiveWidth(8),
+    borderBottomLeftRadius: responsiveWidth(8),
+    borderBottomRightRadius: responsiveWidth(8),
     overflow: 'hidden',
     maxHeight: responsiveHeight(60),
     width: '100%',}}>
@@ -3091,23 +3093,23 @@ if(!hasErrors) {
               borderRadius: 10,
               borderWidth: 1.5,
               borderColor: '#E8E7E7',
-              // flex: 1,
+              flex: 1,
               height: 44,
               justifyContent: 'center',
               alignItems: 'center',
-              // marginRight: 8,
+              marginRight: 8,
             }}>
             <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleAddManualSkill}
             style={{
-              // flex: 1,
+              flex: 1,
               height: 44,
               borderRadius: 10,
               // overflow: 'hidden',
               marginRight: responsiveWidth(12),
-              marginLeft: responsiveWidth(-12),
+             
             }}
             disabled={!newSkill.trim() || isAdding}>
 
@@ -3865,61 +3867,42 @@ if(!hasErrors) {
                                 onRequestClose={() => {
                                   setIsServiceModalVisible(false);
                                   setModalValidationErrors({ service: '', commission: '', target: '' });
-                                }}>
-                                <View style={{
+                                }}
+                                style={{ justifyContent: 'center', alignItems: 'center', margin: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', }}
+                                >
+                                {/* <View style={{
                                   flex: 1,
                                   backgroundColor: 'rgba(0, 0, 0, 0.5)',
                                   justifyContent: 'center',
                                   alignItems: 'center',
-                                }}>
+                                }}> */}
                                   <View style={{
                                     backgroundColor: 'white',
-                                    padding: 20,
-                                    borderRadius: 10,
+                                    // padding: 20,
+                                    borderRadius: 20,
                                     width: '90%',
                                   }}>
-                                    <Text style={styles.modalTitle}>
-                                      Add Service Details
-                                    </Text>
+                                    <LinearGradient
+                                    colors={['#273186', '#E194D3']}
+                                    start={{ x: 0.1, y: 0.1 }}
+                                    end={{ x: 1, y: 0.5 }}
+                                    style={{
+                                      borderTopLeftRadius: 20,
+                                      borderTopRightRadius: 20,
+                                      paddingVertical: 22,
+                                      alignItems: 'center',
+                                    }}
+                                  >
+                                    <Text style={{
+                                      color: '#fff',
+                                      fontSize: 20,
+                                      fontWeight: '700',
+                                    }}>Add Service Details</Text>
+                                  </LinearGradient>
 
-                                    {/* <Dropdown
-                                          style={styles.modalDropdown}
-                                          data={serviceList}
-                                          
-                                          labelField="label"
-                                          valueField="value"
-                                          placeholder={isLoadingServices ? 'Loading services...' : 'Select Service'}
-                                          value={selectedService}
-                                          onChange={item => {
-                                            console.log(
-                                              'Selected dropdown item:',
-                                              item,
-                                            );
-                                            if (item) {
-                                              setSelectedService(item.value); // Correctly set the selected service
-                                              setSelectedServiceDetails({
-                                                serviceId: item.value,
-                                                label: item.label, // Changed from serviceName to label
-                                                serviceAmount:
-                                                  item.serviceAmount,
-                                              });
-                                            } else {
-                                              Alert.alert(
-                                                'Error',
-                                                'Invalid service selected',
-                                              );
-                                            }
-                                          }}
-                                          placeholderStyle={
-                                            styles.placeholderStyle
-                                          }
-                                          selectedTextStyle={
-                                            styles.selectedTextStyle
-                                          }
-                                          disable={isLoadingServices}
-                                          // search
-                                          // searchPlaceholder="Search for a service..."
-                                        /> */}
+                                    <View style={{
+                                      padding: 20,
+                                    }}>
                                     <TouchableOpacity
                                       style={[
                                         {
@@ -3928,6 +3911,7 @@ if(!hasErrors) {
                                           borderRadius: 5,
                                           marginBottom: 10,
                                           padding: 10,
+                                          backgroundColor: '#f5f5f5',
                                         },
                                         modalValidationErrors.service ? { borderColor: 'red' } : {},
                                         {
@@ -4163,8 +4147,9 @@ if(!hasErrors) {
                                         </LinearGradient>
                                       </TouchableOpacity>
                                     </View>
+                                    </View>
                                   </View>
-                                </View>
+                                {/* </View> */}
                               </Modal>
                             </View>
                           </View>

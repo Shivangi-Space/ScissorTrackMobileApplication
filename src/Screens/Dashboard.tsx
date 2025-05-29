@@ -38,6 +38,7 @@ import {
   getTotalService,
   getTotalEarning,
   getTotalExpense,
+  getSingleSalon,
 } from '../Store/Api';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
@@ -164,6 +165,58 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       setIsLoading(false);
     }
   };
+
+  // const fetchSalonData = async () => {
+  //   if (!customerId || !salonId) {
+  //     console.log('❌ Missing customerId or salonId');
+  //     return;
+  //   }
+  
+  //   try {
+  //     const response = await getSingleSalon(customerId, salonId);
+  //     if (response?.data) {
+  //       setSalonData(response.data);
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ Error fetching salon data:', error);
+  //   }
+  // };
+  
+  // Update the useEffect that handles salon data
+  
+  const fetchSalonData = async () => {
+    if (!customerId || !salonId) {
+      console.log('❌ Missing customerId or salonId');
+      return;
+    }
+  
+    try {
+      const response = await getSingleSalon(customerId, salonId);
+      if (response?.data) {
+        const salon = response.data;
+  
+        // Convert base64 logo (if present) to proper URI
+        if (salon?.Logo && !salon.Logo.startsWith('data:image')) {
+          salon.Logo = `data:image/png;base64,${salon.Logo}`; // or jpeg, depending on the format
+        }
+  
+        setSalonData(salon);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching salon data:', error);
+    }
+  };
+  
+  
+  useEffect(() => {
+    if (customerId && salonId) {
+      fetchSalonData();
+    } else if (org && !salonId) {
+      setIdSalon(org.salonId);
+      setSalonId(org.salonId);
+      setcustomerId(org.customerId);
+    }
+  }, [org, salonId, customerId]);
 
   // Add useEffect to fetch today's data
   useEffect(() => {
@@ -413,56 +466,35 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     }
   };
 
-  // Update your fetchDashboardData function
-  // const fetchDashboardData = async () => {
+  
+  // const fetchDashboardData = async (range: string) => {
   //   if (!customerId || !salonId) {
   //     console.log('❌ Missing customerId or salonId');
   //     return;
   //   }
-
+  
   //   setIsLoading(true);
-  //   const dateRange = getFormattedDateRange();
-
+  //   setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+  
+  //   const today = new Date();
+  //   const year = today.getFullYear();
+  //   const month = String(today.getMonth() + 1).padStart(2, '0');
+  //   const day = String(today.getDate()).padStart(2, '0');
+  //   let invoiceDate = `${year}/${month}/${day}`; // default Today
+  
+  //   if (range === 'Week') {
+  //     invoiceDate = 'current_week';
+  //   } else if (range === 'Month') {
+  //     invoiceDate = `${year}/${month}`;
+  //   } else if (range === 'Custom' && customStartDate && customEndDate) {
+  //     const [startDay, startMonth, startYear] = customStartDate.split('/');
+  //     const [endDay, endMonth, endYear] = customEndDate.split('/');
+  //     invoiceDate = `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
+  //   }
+  
+  //   console.log('📅 Fetching for:', range, 'with invoiceDate:', invoiceDate);
+  
   //   try {
-  //     // Get today's date in YYYY/MM/DD format
-  //     let invoiceDate;
-  //     const today = new Date();
-  //     const year = today.getFullYear();
-  //     const month = String(today.getMonth() + 1).padStart(2, '0');
-  //     const day = String(today.getDate()).padStart(2, '0');
-
-  //     switch (selectedRange) {
-  //       case 'Today':
-  //         invoiceDate = `${year}/${month}/${day}`;
-  //         break;
-  //       case '1 Week':
-  //         invoiceDate = 'current_week';
-  //         console.log('--> Current week metric -->', {
-  //           customerId,
-  //           salonId,
-  //           invoiceDate: 'current_week'
-  //         });
-  //         break;
-  //       case '1 Month':
-  //         invoiceDate = `${year}/${month}`;
-  //         break;
-  //       case 'Custom':
-  //         if (customStartDate && customEndDate) {
-  //           const start = customStartDate.split('/').join('');
-  //           const end = customEndDate.split('/').join('');
-  //           invoiceDate = `${start},${end}`;
-  //         } else {
-  //           invoiceDate = `${year}/${month}/${day}`;
-  //         }
-  //         break;
-  //       default:
-  //         invoiceDate = `${year}/${month}/${day}`;
-  //     }
-
-  //     console.log('📊 Fetching dashboard data for range:', selectedRange);
-  //     console.log('📅 Date Range:', dateRange);
-
-  //     // Fetch all card data in parallel with the formatted date range
   //     const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
   //       getTotalExpense(customerId, salonId, invoiceDate),
   //       getTotalService(customerId, salonId, invoiceDate),
@@ -470,239 +502,125 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
   //       getNetProfit(customerId, salonId, invoiceDate),
   //       getAllInvoice(customerId, salonId, invoiceDate)
   //     ]);
-
-  //     // Log today's metrics
-  //     console.log('📊 Today\'s Metrics:', {
-  //       date: invoiceDate,
-  //       expense: expenseRes?.data?.data?.totalExpense || '0',
-  //       earnings: earningRes?.data?.data || '0',
-  //       serviceIncome: serviceRes?.data?.serviceIncome || '0',
-  //       netProfit: profitRes?.data?.data || '0'
-  //     });
-
-  //     console.log('💰 Raw API Responses:', {
-  //       expense: expenseRes?.data,
-  //       service: serviceRes?.data,
-  //       earning: earningRes?.data,
-  //       profit: profitRes?.data
-  //     });
-
-  //     // Parse the expense value from the response
-  //     const expenseValue = expenseRes?.data?.data?.totalExpense
-  //       ? parseInt(expenseRes.data.data.totalExpense, 10).toString()
-  //       : '0';
-
-  //     // Update card data
+  
   //     const newCardData = {
-  //       expense: expenseRes?.data?.totalExpense
-  //         ? parseInt(expenseRes.data.totalExpense, 10).toString()
-  //         : '0',
+  //       expense: expenseRes?.data?.totalExpense?.toString() || '0',
   //       serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
   //       earnings: earningRes?.data?.totalIncome?.toString() || '0',
   //       netProfit: profitRes?.data?.netProfit?.toString() || '0'
   //     };
-
-  //     console.log('📊 Updated Card Data:', newCardData);
+  
   //     setCardData(newCardData);
-
-
-  //     // Update card data
-  //     setCardData({
-  //       expense: expenseRes?.data?.data || '0',
-  //       serviceIncome: serviceRes?.data?.serviceIncome || '0',
-  //       earnings: earningRes?.data?.data || '0',
-  //       netProfit: profitRes?.data?.data || '0'
-  //     });
-  //     console.log('📊 Updated Card Data:', newCardData);
-  //     setCardData(newCardData);
-
-  //     // Update invoice list
-  //     if (invoiceRes?.data) {
-  //       setAllInvoice(invoiceRes.data);
-  //       setFilteredInvoiceData(invoiceRes.data);
-  //     }
-
+  //     setAllInvoice(invoiceRes?.data || []);
+  //     setFilteredInvoiceData(invoiceRes?.data || []);
   //   } catch (error) {
   //     console.error('❌ Error fetching dashboard data:', error);
-  //     setCardData({
-  //       expense: '0',
-  //       earnings: '0',
-  //       serviceIncome: '0',
-  //       netProfit: '0'
-  //     });
+  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
   //     setAllInvoice([]);
   //     setFilteredInvoiceData([]);
   //   } finally {
   //     setIsLoading(false);
   //   }
   // };
- 
-  const fetchDashboardData = async () => {
+
+  const fetchDashboardData = async (range: string) => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
       return;
     }
   
     setIsLoading(true);
-    const dateRange = getFormattedDateRange();
+    setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
   
-    try {
-      // Get today's date in YYYY/MM/DD format
-      // let invoiceDate;
+    let invoiceDate = '';
+    let useTodayLogic = false;
+  
+    if (range === 'Today') {
+      // ✅ Use special today logic
+      useTodayLogic = true;
+    } else if (range === 'Week') {
+      invoiceDate = 'current_week';
+    } else if (range === 'Month') {
       const today = new Date();
       const year = today.getFullYear();
       const month = String(today.getMonth() + 1).padStart(2, '0');
-      const day = String(today.getDate()).padStart(2, '0');
-      const currentDate = `${year}/${month}/${day}`;
-
-    // Use currentDate for Today range
-    // const invoiceDate = currentDate;
-  
-      //       switch (selectedRange) {
-      //   case 'Today':
-      //     invoiceDate = `${year}/${month}/${day}`;
-      //     break;
-      //   case '1 Week':
-      //     invoiceDate = 'current_week';
-      //     break;
-      //   case '1 Month':
-      //     invoiceDate = `${year}/${month}`;
-      //     break;
-      //   case 'Custom':
-      //     if (customStartDate && customEndDate) {
-      //       const start = customStartDate.split('/').join('');
-      //       const end = customEndDate.split('/').join('');
-      //       invoiceDate = `${start},${end}`;
-      //     } else {
-      //       invoiceDate = `${year}/${month}/${day}`;
-      //     }
-      //     break;
-      //   default:
-      //     invoiceDate = `${year}/${month}/${day}`;
-      // }
-      let invoiceDate;
-    switch (selectedRange) {
-      case 'Week':
-        invoiceDate = 'current_week';
-        console.log('📅 Fetching data for Week range');
-        break;
-        case 'Month':
-          invoiceDate = `${year}/${month}`;
-          console.log('📅 Fetching data for Month:', invoiceDate);
-          break;
-          case 'Custom':
-            if (customStartDate && customEndDate) {
-              // Convert dates from DD/MM/YYYY to YYYY/MM/DD format
-              const [startDay, startMonth, startYear] = customStartDate.split('/');
-              const [endDay, endMonth, endYear] = customEndDate.split('/');
-              invoiceDate = `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
-              console.log('📅 Fetching data for Custom range:', invoiceDate);
-            } else {
-              invoiceDate = `${year}/${month}/${day}`;
-            }
-            break;
-      case 'Today':
-      default:
-        invoiceDate = `${year}/${month}/${day}`;
-        console.log('📅 Fetching data for Today:', invoiceDate);
+      invoiceDate = `${year}/${month}`;
+    } else if (range === 'Custom' && customStartDate && customEndDate) {
+      const [startDay, startMonth, startYear] = customStartDate.split('/');
+      const [endDay, endMonth, endYear] = customEndDate.split('/');
+      invoiceDate = `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
     }
-
-      console.log('📅 Fetching data for Today:', invoiceDate);
   
-      // console.log('📊 Fetching dashboard data for range:', selectedRange);
-      console.log('📅 Date Range:', dateRange);
-      
-      // Fetch all card data in parallel with the formatted date range
-      const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
-        getTotalExpense(customerId, salonId, invoiceDate),
-        getTotalService(customerId, salonId, invoiceDate),
-        getTotalEarning(customerId, salonId, invoiceDate),
-        getNetProfit(customerId, salonId, invoiceDate),
-        getAllInvoice(customerId, salonId, invoiceDate)
-      ]);
+    try {
+      let expenseRes, serviceRes, earningRes, profitRes, invoiceRes;
   
-      // // Log today's metrics
-      // console.log('📊 Today\'s Metrics:', {
-      //   date: invoiceDate,
-      //   expense: expenseRes?.data?.data?.totalExpense || '0',
-      //   earnings: earningRes?.data?.data || '0',
-      //   serviceIncome: serviceRes?.data?.serviceIncome || '0',
-      //   netProfit: profitRes?.data?.data || '0'
-      // });
+      if (useTodayLogic) {
+        // ✅ Special logic just for "Today"
+        const today = new Date();
+        const formattedDate = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
   
-      console.log('💰 Raw API Responses:', {
-        expense: expenseRes?.data,
-        service: serviceRes?.data,
-        earning: earningRes?.data,
-        profit: profitRes?.data
-      });
+        [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
+          getTotalExpense(customerId, salonId, formattedDate),
+          getTotalService(customerId, salonId, formattedDate),
+          getTotalEarning(customerId, salonId, formattedDate),
+          getNetProfit(customerId, salonId, formattedDate),
+          getAllInvoice(customerId, salonId, formattedDate)
+        ]);
+      } else {
+        // ✅ Standard logic for Week, Month, Custom
+        [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
+          getTotalExpense(customerId, salonId, invoiceDate),
+          getTotalService(customerId, salonId, invoiceDate),
+          getTotalEarning(customerId, salonId, invoiceDate),
+          getNetProfit(customerId, salonId, invoiceDate),
+          getAllInvoice(customerId, salonId, invoiceDate)
+        ]);
+      }
   
-      // Parse the expense value from the response
-      const expenseValue = expenseRes?.data?.data?.totalExpense 
-        ? parseInt(expenseRes.data.data.totalExpense, 10).toString()
-        : '0';
-  
-      // Update card data
       const newCardData = {
-        expense: expenseRes?.data?.totalExpense?.toString() || '0',
+        expense: expenseRes?.data?.data?.toString() || expenseRes?.data?.totalExpense?.toString() || '0',
         serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
-        earnings: earningRes?.data?.totalIncome?.toString() || '0',
-        netProfit: profitRes?.data?.netProfit?.toString() || '0'
+        earnings: earningRes?.data?.data?.toString() || earningRes?.data?.totalIncome?.toString() || '0',
+        netProfit: profitRes?.data?.data?.toString() || profitRes?.data?.netProfit?.toString() || '0',
       };
   
-      // Log data based on selected range
-      switch (selectedRange) {
-        case '1 Week':
-          console.log('📊 Weekly cards data:', newCardData);
-          break;
-        case '1 Month':
-          console.log('📊 Monthly cards data:', newCardData);
-          break;
-          case 'Custom':
-            console.log('📊 Custom cards data:', newCardData);
-            break;
-        default:
-          console.log('📊 Today\'s Card Data:', newCardData);
-      }
       setCardData(newCardData);
-  
-  
-      // Update card data
-      setCardData({
-        expense: expenseRes?.data?.data || '0',
-        serviceIncome: serviceRes?.data?.serviceIncome || '0',
-        earnings: earningRes?.data?.data || '0',
-        netProfit: profitRes?.data?.data || '0'
-      });
-       console.log('📊 Updated Card Data:', newCardData);
-      setCardData(newCardData);
-  
-      // Update invoice list
-      if (invoiceRes?.data) {
-        setAllInvoice(invoiceRes.data);
-        setFilteredInvoiceData(invoiceRes.data);
-      }
+      setAllInvoice(invoiceRes?.data || []);
+      setFilteredInvoiceData(invoiceRes?.data || []);
   
     } catch (error) {
       console.error('❌ Error fetching dashboard data:', error);
-      setCardData({
-        expense: '0',
-        earnings: '0',
-        serviceIncome: '0',
-        netProfit: '0'
-      });
+      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
       setAllInvoice([]);
       setFilteredInvoiceData([]);
     } finally {
       setIsLoading(false);
     }
   };
+  
+  
   // Update useEffect to include selectedRange in dependencies
-  useEffect(() => {
-    if (customerId && salonId) {
-      fetchDashboardData();
+  // useEffect(() => {
+  //   if (customerId && salonId) {
+  //     fetchDashboardData();
+  //   }
+  // }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
+
+useEffect(() => {
+  if (customerId && salonId && selectedRange) {
+    fetchDashboardData(selectedRange);
+  }
+}, [customerId, salonId, selectedRange]);
+
+useFocusEffect(
+  React.useCallback(() => {
+    if (customerId && salonId && selectedRange) {
+      fetchDashboardData(selectedRange);
     }
-  }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
+  }, [customerId, salonId, selectedRange])
+);
+
+  
 
   // Add this function to handle date changes
   const handleDateChange = (event: any, selectedDate: Date | undefined) => {
@@ -740,49 +658,25 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
     setCustomEndDate(formattedDate);
     setIsEndDatePickerVisible(false);
   }
-  fetchDashboardData();
+  if (isStart && customEndDate || !isStart && customStartDate) {
+    fetchDashboardData();
+  }
 };
 
-  const handleRangeSelection = async (range: string) => {
-    console.log('🔄 Range Changed:', range);
-    setSelectedRange(range);
-    setIsLoading(true);
+const handleRangeSelection = async (range: string) => {
+  if (range === selectedRange && range !== 'Custom') {
+    return; // 🛑 prevent redundant fetch
+  }
 
-    // Set the range first and wait for it to update
-  await new Promise(resolve => {
-    setSelectedRange(range);
-    resolve(true);
-  });
+  console.log('🔄 Range Changed:', range);
+  setSelectedRange(range);
 
-    if (range === 'Custom') {
-      setIsCustomDatePickerVisible(true);
-      setIsLoading(false);
-    } else {
-      try{
-        setCardData({
-          expense: '0',
-          earnings: '0',
-          serviceIncome: '0',
-          netProfit: '0'
-        });
-        // Wait for the dashboard data to be fetched
-      await fetchDashboardData();
-      
-        // Fetch data immediately for non-custom ranges
-        console.log('🔄 Fetching data for new range:', range);
-        // fetchDashboardData();
-      } catch (error) {
-        console.error('Error fetching data for range:', error);
-        Toast.show({
-          text1: 'Failed to fetch data',
-          type: 'error',
-          position: 'top',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    }
-  };
+  if (range === 'Custom') {
+    setIsCustomDatePickerVisible(true);
+  } else {
+    await fetchDashboardData(range);
+  }
+};
 
 
   const date = new Date();
@@ -803,6 +697,16 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
         closingBalance(customerId, idSalon, invoicDate);
       }
     }, [customerId, idSalon]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (customerId && salonId) {
+        fetchTodayData();
+        fetchCardData();
+        fetchWeeklyServiceIncome();
+      }
+    }, [customerId, salonId])
   );
   const closingBalance = async (
     customerId: any,
@@ -1025,36 +929,6 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
 
   const ranges = ['Today', '1 Week', '1 Month', 'Custom'];
 
-  const fetchEmployees = async () => {
-    if (!customerId || !salonId) return;
-
-    setLoadingEmployees(true);
-    try {
-      const response = await getAllEmployeeList(customerId, salonId);
-
-
-      if (response?.data) {
-        const formattedEmployees = response.data.map((emp: any) => ({
-          name: emp.employeeName,
-          salary: emp.salary || '0',
-          avatarColor: '#6643b5',
-          employeeId: emp.employeeId
-        }));
-        setEmployeeData(formattedEmployees);
-      }
-    } catch (error) {
-      console.error('❌ Error fetching employees:', error);
-    } finally {
-      setLoadingEmployees(false);
-    }
-  };
-
-  useEffect(() => {
-    if (salonId && customerId) {
-      fetchEmployees();
-    }
-  }, [salonId, customerId]);
-
   const formatInvoiceDate = (dateStr: string | Date) => {
     if (!dateStr) return 'No Date';
 
@@ -1200,8 +1074,25 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
                 </Text>
                 <TouchableOpacity
                   onPress={() => navigation.navigate('SalonProfile', {
+                    // salonData: {
+                    //   salonName: salonData?.salonName || org?.salonName,
+                    //   phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
+                    //   email: salonData?.email || org?.salonEmail,
+                    //   country: salonData?.country || org?.country,
+                    //   state: salonData?.state || org?.state,
+                    //   city: salonData?.city || org?.city,
+                    //   landmark: salonData?.landmark || org?.landmark,
+                    //   shopNumber: salonData?.shopNumber || org?.shopNumber,
+                    //   pincode: salonData?.pincode || org?.pincode,
+                    //   address: salonData?.address || org?.salonAddress,
+                    //   Logo: salonData?.Logo || null,
+                    //   currency: salonData?.currency || 'INR',
+                    //   customerId: salonData?.customerId || org?.customerId,
+                    //   salonType: salonData?.salonType || '',
+                    //   salonId: salonData?.salonId || org?.salonId
+                    // }
                     salonData: {
-                      salonName: salonData?.salonName || org?.salonName,
+                      salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
                       phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
                       email: salonData?.email || org?.salonEmail,
                       country: salonData?.country || org?.country,
@@ -1212,10 +1103,6 @@ const handleDateConfirm = (date: Date, isStart: boolean) => {
                       pincode: salonData?.pincode || org?.pincode,
                       address: salonData?.address || org?.salonAddress,
                       Logo: salonData?.Logo || null,
-                      currency: salonData?.currency || 'INR',
-                      customerId: salonData?.customerId || org?.customerId,
-                      salonType: salonData?.salonType || '',
-                      salonId: salonData?.salonId || org?.salonId
                     }
                   })}
                   style={styles.profileButton}
