@@ -372,7 +372,7 @@ setBrands(formattedBrands);
         brand: '',
         price: '',
         stock: '',
-        sku: '',
+        // sku: '',
         category: ''
       });
     }
@@ -543,7 +543,7 @@ setBrands(formattedBrands);
         productCategoryId: selectedProductCategory.categoryId,
         productStatus: 'active',
         // sku: `SKU${Date.now()}`,
-        sku: productFormData.sku ,
+        sku: productFormData.sku || '' ,
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }

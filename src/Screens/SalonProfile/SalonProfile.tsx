@@ -233,6 +233,14 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   );
   };
 
+  const handleEdit = () => {
+    navigation.navigate('UpdateSalon', {
+      salonId: salonData.salonId,
+      customerId: salonData.customerId,
+    });
+  };
+  
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -262,6 +270,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
             <TouchableOpacity 
               style={styles.headerButton}
               onPress={() => setIsModalVisible(true)}
+              // onPress={handleEdit}
             >
               <Image
                 source={require('../../assets/Icons/commonEdit.png')}

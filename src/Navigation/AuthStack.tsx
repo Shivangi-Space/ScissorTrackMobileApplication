@@ -63,6 +63,7 @@ import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
+import UpdateSalon from '../Screens/UpdateSalon';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -138,6 +139,7 @@ export type RootStackParamList = {
   ServicesGiven: {
     employeeId: string;
   };
+  UpdateSalon: { salonId: string; customerId: string };
   CreateInvoice: {
     service?: {
       id: string;
@@ -309,6 +311,9 @@ const AuthStack = () => {
               component={DashboardCategoryAndServices}
               options={{headerShown: false}}
             />
+
+{/* <Stack.Screen name="UpdateSalon" component={UpdateSalon} /> */}
+
             <Stack.Screen
               name="Dashboard"
               component={DrawerNavigation}

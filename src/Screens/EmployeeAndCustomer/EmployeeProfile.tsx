@@ -557,54 +557,41 @@ const EmployeeProfileScreen = () => {
     });
   };
 
-  const toggleUpdateForm = () => {
+  const toggleUpdateForm = (open: boolean) => {
     setShowDatePicker(false);
     setCalendarVisible(false);
     setJoiningCalendarVisible(false);
   
-    setIsEditModalVisible(!isEditModalVisible); // Assuming this is your update modal
+    setIsEditModalVisible(open);
   
-    setEditableData({
-      userCustomerId: '',
-      customerId: customerId,
-      salonId: idSalon,
-      employeeName: '',
-      employeeEmail: '',
-      employeeGender: '',
-      employeeMobileNumber: '',
-      employeeAddress: '',
-      employeeDOB: '',
-      employeeJobRole: '',
-      employeeJoiningDate: '',
-      employeeShiftTime: [],
-      employeeType: '',
-      employeeSkills: [],
-      employeeCertificates: [],
-      employeeStatus: '',
-      employeeSalaryDetails: {
-        type: '',
-        salaryType: {
-          fixedSalary: { fixedSalaryValue: 0 },
-          commissionSalary: {
-            targetBased: 'No',
-            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+    if (open) {
+      // When opening the modal, optionally reset or set editableData from employee info
+      setEditableData({
+        ...employee, // set with current employee data you want to edit
+        employeeSalaryDetails: {
+          type: '',
+          salaryType: {
+            fixedSalary: { fixedSalaryValue: 0 },
+            commissionSalary: {
+              targetBased: 'No',
+              services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+            },
+            hourlySalary: { perHourSalary: 0 },
           },
-          hourlySalary: { perHourSalary: 0 },
         },
-      },
-    });
+      });
   
-    setValidationErrors({
-      employeeName: '',
-      employeeEmail: '',
-      employeeMobileNumber: '',
-      employeeJobRole: '',
-      employeeJoiningDate: '',
-      employeeType: '',
-    });
-  
-    resetUpdateForm(); // Reset rest of the UI states too
+      setValidationErrors({
+        employeeName: '',
+        employeeEmail: '',
+        employeeMobileNumber: '',
+        employeeJobRole: '',
+        employeeJoiningDate: '',
+        employeeType: '',
+      });
+    }
   };
+  
   
   
 
@@ -1497,6 +1484,42 @@ const EmployeeProfileScreen = () => {
     console.log('Updated salary type data: ', salaryOptions[value]);
   };
 
+  // const handleDeleteEmployee = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const deleteData = {
+  //       customerId: customerId,
+  //       salonId: org?.salonId,
+  //       employeeId: employeeId,
+  //       user: {},
+  //       employeeStatus: 'delete',
+  //     };
+
+  //     const response = await deleteEmployee(deleteData);
+
+  //     if (response) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Employee deleted successfully',
+  //         position: 'top',
+  //       });
+
+  //       // Close the modal and navigate back
+  //       setIsDeleteModalVisible(false);
+  //       navigation.navigate('Employee', {refresh: true});
+  //     }
+  //   } catch (error) {
+  //     console.error('Error deleting employee:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Failed to delete employee',
+  //       position: 'top',
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleDeleteEmployee = async () => {
     try {
       setLoading(true);
@@ -1507,19 +1530,31 @@ const EmployeeProfileScreen = () => {
         user: {},
         employeeStatus: 'delete',
       };
-
+  
       const response = await deleteEmployee(deleteData);
-
+  
       if (response) {
         Toast.show({
           type: 'success',
           text1: 'Employee deleted successfully',
           position: 'top',
         });
-
-        // Close the modal and navigate back
+  
+        // Close the modal
         setIsDeleteModalVisible(false);
-        navigation.navigate('Employee', { refresh: true });
+        
+        // Navigate back to Employee screen while preserving tab navigation
+        navigation.reset({
+          index: 0,
+          routes: [
+            { 
+              name: 'Employee',
+              state: {
+                routes: [{ name: 'Employee' }]
+              }
+            }
+          ],
+        });
       }
     } catch (error) {
       console.error('Error deleting employee:', error);
@@ -3223,6 +3258,7 @@ if(!hasErrors) {
                       justifyContent: 'center',
                       alignItems: 'center',
                       marginTop: responsiveHeight(1.5),
+                      
                     }, { color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey' }]}>
  {editableData?.employeeCertificates?.length > 0
           ? editableData.employeeCertificates[editableData.employeeCertificates.length - 1].certificateName
@@ -3230,13 +3266,6 @@ if(!hasErrors) {
                     </Text>
                   </View>
                 </TouchableOpacity>
-                {/* <TouchableOpacity
-                        onPress={handleCertificateUpload}
-                        style={styles.AddButtonWithInputField}>
-                        <View style={styles.AddButtonWithInputFieldCircular}>
-                          <Text style={styles.AddBtnTextWithInputField}>+</Text>
-                        </View>
-                      </TouchableOpacity> */}
               </View>
 
               {/* Certificate preview */}
@@ -4433,10 +4462,13 @@ if(!hasErrors) {
             gap: 60,
         }}>
           <TouchableOpacity
-          onPress={() => {
-            resetUpdateForm();
-            toggleUpdateForm();
-          }}
+          // onPress={() => {
+          //   // resetUpdateForm();
+          //   toggleUpdateForm();
+          //   setIsEditModalVisible(false);
+          // }}
+          onPress={() => toggleUpdateForm(false)}
+
             style={{
               backgroundColor: '#fff',
                       borderRadius: responsiveWidth(2),
@@ -4469,7 +4501,7 @@ if(!hasErrors) {
           >
             <View
               style={{ height: 48, borderRadius: 10, 
-                borderWidth: 1,marginHorizontal: responsiveWidth(2), width: responsiveWidth(5),
+                // borderWidth: 1,marginHorizontal: responsiveWidth(2), width: responsiveWidth(5),
                 marginRight: responsiveWidth(2),
                 width: responsiveWidth(35),
               }}

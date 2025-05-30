@@ -2628,7 +2628,9 @@ const Employee = ({ }: EmployeeProps) => {
 
       {/* Employees list */}
       {isEmployeeFormVisible && (
-        <View style={{ flex: 1, marginBottom: responsiveHeight(15) }}>
+        <View style={{ flex: 1, 
+          marginBottom: responsiveHeight(5)
+         }}>
           {isLoading && !hasFetchedOnce ? (
             <View
               style={{
@@ -2693,7 +2695,8 @@ const Employee = ({ }: EmployeeProps) => {
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                paddingBottom: responsiveHeight(15),
+                // paddingBottom: responsiveHeight(15),
+                // backgroundColor: 'red',
               }}
             >
               {filteredEmployees.map((value: any, index: any) => (
@@ -3006,14 +3009,25 @@ const Employee = ({ }: EmployeeProps) => {
                     value={date || new Date()} // Use existing date or default to current date
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'} // Different display for iOS/Android
+                    // onChange={(event, selectedDate) => {
+                    //   setShowDatePicker(false);
+                    //   if (selectedDate) {
+                    //     setDate(selectedDate);
+                    //     const formattedDate = selectedDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+                    //     setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY')); // Format for display
+                    //     handleInputChange('employeeDOB', formattedDate);
+                    //   }
+                    // }}
                     onChange={(event, selectedDate) => {
-                      setShowDatePicker(false);
-                      if (selectedDate) {
-                        setDate(selectedDate);
-                        const formattedDate = selectedDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-                        setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY')); // Format for display
+                      if (event.type === 'set') { // 👈 Only do something if user confirms!
+                        setDate(selectedDate!);
+                        const formattedDate = selectedDate!.toISOString().split('T')[0];
+                        setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY'));
                         handleInputChange('employeeDOB', formattedDate);
+                      } else {
+                        // Cancelled: do nothing, just close the picker
                       }
+                      setShowDatePicker(false);
                     }}
                     maximumDate={new Date()} // Prevents selecting future dates
                   />
@@ -3218,16 +3232,30 @@ const Employee = ({ }: EmployeeProps) => {
                     value={new Date()}
                     mode="date"
                     display="default"
+                    // onChange={(event, date) => {
+                    //   setShowJoiningDatePicker(false);
+                    //   if (date) {
+                    //     const formattedDate =
+                    //       moment(date).format('DD/MM/YYYY');
+                    //     setSelectedJoiningDate(formattedDate);
+                    //     handleInputChange(
+                    //       'employeeJoiningDate',
+                    //       formattedDate,
+                    //     );
+                    //   }
+                    // }}
                     onChange={(event, date) => {
                       setShowJoiningDatePicker(false);
+                
+                      if (event.type === 'dismissed') {
+                        // User canceled, do nothing!
+                        return;
+                      }
+                
                       if (date) {
-                        const formattedDate =
-                          moment(date).format('DD/MM/YYYY');
+                        const formattedDate = moment(date).format('DD/MM/YYYY');
                         setSelectedJoiningDate(formattedDate);
-                        handleInputChange(
-                          'employeeJoiningDate',
-                          formattedDate,
-                        );
+                        handleInputChange('employeeJoiningDate', formattedDate);
                       }
                     }}
                   />
@@ -4486,7 +4514,6 @@ const Employee = ({ }: EmployeeProps) => {
                                           marginLeft: 20,
                                           width: '100%',
                                           marginTop: responsiveHeight(7),
-                                          marginBottom: 10,
                                           height: 20,
                                           maxHeight: 100,
                                         },
@@ -5056,9 +5083,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 0, // Removed extra padding
-    paddingTop: 0,
-
+    // backgroundColor: 'yellow',
+    
+    
   },
   header: {
     flexDirection: 'row',
@@ -5550,7 +5577,7 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(0), // Adjust as needed for your tab bar height
+    bottom: responsiveHeight(6), // Adjust as needed for your tab bar height
     right: responsiveWidth(10), // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',
