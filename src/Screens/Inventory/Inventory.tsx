@@ -191,6 +191,15 @@ const Inventory = () => {
     });
   };
   
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
 
 
   const categories = ['All', 'Hair Care', 'Color', 'Styling', 'Tools', 'Treatment'];
@@ -717,6 +726,7 @@ setBrands(formattedBrands);
                 tintColor="#2C3E50"
               />
             }>
+<<<<<<< HEAD
               {isLoadingProducts ? (
                 <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
               ) : productsError ? (
@@ -746,6 +756,42 @@ setBrands(formattedBrands);
                           <Text style={styles.productName}>{product.productName}</Text>
                           {/* <Text style={styles.brandName}>{product.brand}</Text> */}
                         </View>
+=======
+            {isLoadingProducts ? (
+              <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
+            ) : productsError ? (
+              <Text style={styles.errorText}>{productsError}</Text>
+            ) : productsList.length === 0 ? (
+              <View style={{
+                flex: 1,
+                height: responsiveHeight(50),
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <Text style={{
+                  fontSize: responsiveFontSize(1.8),
+                  color: '#666',
+                  textAlign: 'center'
+                }}>No products found</Text>
+              </View>
+            ) : (
+              filteredProducts.map((product) => ( //Changed from productsList to filteredProducts
+                <TouchableOpacity
+                  key={product.productId}
+                  onPress={() => handleProductPress(product)}
+                >
+                  <View style={styles.productCard}>
+                    <View style={styles.productInfo}>
+                      <View>
+                        <Text style={styles.productName}>
+                          <StringReduce 
+                            text={product.productName}
+                            maxLength={20}
+                          />
+                        </Text>
+                        {/* <Text style={styles.brandName}>{product.brand}</Text> */}
+                      </View>
+>>>>>>> 0c6f0e6644d519edfa3d2d85802722cdf17ab812
 
                         <View style={{
                           backgroundColor: '#F3EEFF',

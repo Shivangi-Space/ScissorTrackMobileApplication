@@ -269,6 +269,16 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     });
   }, [serviceAmountId]);
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
+
   const handleCategorySelect = (item: any) => {
     setSelectedCategory(item);
     setServiceFormData((prev: any) => ({
@@ -1399,7 +1409,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         onPress={() => singleService(value)}>
                         <View style={styles.serviceHeader}>
                           <Text style={styles.serviceName}>
-                            {value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)}
+                            {/* {value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)} */}
+                            <StringReduce 
+                              text={value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)} 
+                              maxLength={20} 
+                            />
                           </Text>
 
                           <View style={styles.discountBadge}>

@@ -115,6 +115,110 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
     });
   };
 
+  // const handleContinue = async () => {
+  //   if (selectedMainServices.length === 0) {
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Please select at least one service category',
+  //     });
+  //     return;
+  //   }
+
+  //   setLoading(true);
+  //   try {
+  //     // First create the organization
+  //     const response = await createOrganization(salonData);
+  //     console.log('📥 Organization API Response:', response);
+
+  //     let salonId;
+
+  //     // Handle different response cases
+  //     if (response?.statusCode === 204) {
+  //       // Salon already exists, get the salon ID from the data
+  //       const existingSalonResponse = await getAllSalonList(customerId);
+  //       console.log('📥 Existing Salon Response:', existingSalonResponse);
+
+  //       if (existingSalonResponse?.data?.data) {
+  //         const existingSalon = existingSalonResponse.data.data.find(
+  //           (salon: any) => salon.salonName.toLowerCase() === salonData.salonName.toLowerCase()
+  //         );
+  //         if (existingSalon) {
+  //           salonId = existingSalon.salonId;
+  //           console.log('✅ Found existing salon:', existingSalon);
+  //         }
+  //       }
+  //     } else if (response?.success && response.data) {
+  //       salonId = response.data.salonId || response.data?.data?.salonId;
+  //       console.log('✅ Created new salon with ID:', salonId);
+  //     }
+
+  //     if (!salonId) {
+  //       // throw new Error('Could not find salon ID');
+  //     }
+
+  //     // Store salon data
+  //     await AsyncStorage.setItem('salonId', salonId.toString());
+  //     await AsyncStorage.setItem(`salon_${salonId}`, JSON.stringify({ ...salonData, salonId }));
+
+  //     // Prepare data for navigation
+  //     const navigationData = {
+  //       selectedMainServices,
+  //       salonId,
+  //       customerId: salonData.customerId,
+  //       salonName: salonData.salonName,
+  //       salonData: {
+  //         salonId,
+  //         salonName: salonData.salonName,
+  //         phoneNumber: salonData.phoneNumber,
+  //         email: salonData.email,
+  //         address: salonData.address,
+  //         shopNumber: salonData.shopNumber,
+  //         landmark: salonData.landmark,
+  //         pincode: salonData.pincode,
+  //         city: salonData.city,
+  //         state: salonData.state,
+  //         country: salonData.country,
+  //         currency: salonData.currency,
+  //         Logo: salonData.Logo,
+  //         customerId: salonData.customerId,
+  //       },
+  //       categories,
+  //       savedSelections,
+  //       closedDays: [],
+  //       workingHours: {},
+  //     };
+
+  //     console.log('🚀 Navigating to Dashboard with data:', navigationData);
+
+  //     Toast.show({
+  //       type: 'success',
+  //       text1: 'Success',
+  //       text2: 'Salon created successfully',
+  //     });
+
+  //     // Navigate to Dashboard with all data
+  //     navigation.reset({
+  //       index: 0,
+  //       routes: [{ name: 'Dashboard', params: navigationData }],
+  //     });
+  //   } catch (error: any) {
+  //     console.error('❌ Error:', {
+  //       message: error.message,
+  //       response: error.response?.data,
+  //       status: error.response?.status
+  //     });
+
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: error.response?.data?.message || error.message || 'Failed to create salon',
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleContinue = async () => {
     if (selectedMainServices.length === 0) {
       Toast.show({
@@ -124,24 +228,50 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       });
       return;
     }
-
+  
     setLoading(true);
     try {
-      // First create the organization
-      const response = await createOrganization(salonData);
+      // Prepare final payload
+      const payload = {
+        customerId: salonData.customerId,
+        salonName: salonData.salonName,
+        salonType: salonData.salonType,
+        phoneNumber: salonData.phoneNumber,
+        email: salonData.email,
+        address: salonData.address,
+        shopNumber: salonData.shopNumber,
+        landmark: salonData.landmark,
+        pincode: salonData.pincode,
+        city: salonData.city,
+        state: salonData.state,
+        country: salonData.country,
+        Logo: salonData.Logo || "", // ensure it is a string
+        serviceCategories: selectedMainServices.map((item: any) => ({
+          categoryId: item.categoryId,
+          categoryName: item.categoryName,
+        })),
+        closedDays: ['Sunday'], // you can make this dynamic later
+        businessHours: {
+          start: '10:00 AM',
+          end: '08:00 PM',
+        },
+      };
+  
+      console.log('📤 Sending payload to createOrganization:', payload);
+  
+      const response = await createOrganization(payload);
       console.log('📥 Organization API Response:', response);
-
+  
       let salonId;
-
-      // Handle different response cases
+  
       if (response?.statusCode === 204) {
-        // Salon already exists, get the salon ID from the data
         const existingSalonResponse = await getAllSalonList(customerId);
         console.log('📥 Existing Salon Response:', existingSalonResponse);
-
+  
         if (existingSalonResponse?.data?.data) {
           const existingSalon = existingSalonResponse.data.data.find(
-            (salon: any) => salon.salonName.toLowerCase() === salonData.salonName.toLowerCase()
+            (salon: any) =>
+              salon.salonName.toLowerCase() === salonData.salonName.toLowerCase()
           );
           if (existingSalon) {
             salonId = existingSalon.salonId;
@@ -152,16 +282,14 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         salonId = response.data.salonId || response.data?.data?.salonId;
         console.log('✅ Created new salon with ID:', salonId);
       }
-
+  
       if (!salonId) {
-        // throw new Error('Could not find salon ID');
+        throw new Error('Could not determine salon ID');
       }
-
-      // Store salon data
+  
       await AsyncStorage.setItem('salonId', salonId.toString());
       await AsyncStorage.setItem(`salon_${salonId}`, JSON.stringify({ ...salonData, salonId }));
-
-      // Prepare data for navigation
+  
       const navigationData = {
         selectedMainServices,
         salonId,
@@ -186,18 +314,20 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         categories,
         savedSelections,
         closedDays: [],
-        workingHours: {},
+        workingHours: {
+          start: '',
+          end: '',
+        },
       };
-
+  
       console.log('🚀 Navigating to Dashboard with data:', navigationData);
-
+  
       Toast.show({
         type: 'success',
         text1: 'Success',
         text2: 'Salon created successfully',
       });
-
-      // Navigate to Dashboard with all data
+  
       navigation.reset({
         index: 0,
         routes: [{ name: 'Dashboard', params: navigationData }],
@@ -206,9 +336,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       console.error('❌ Error:', {
         message: error.message,
         response: error.response?.data,
-        status: error.response?.status
+        status: error.response?.status,
       });
-
+  
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -218,6 +348,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       setLoading(false);
     }
   };
+  
 
   useEffect(() => {
     if (categories) {

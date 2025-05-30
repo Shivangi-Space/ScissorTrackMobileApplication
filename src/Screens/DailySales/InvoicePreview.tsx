@@ -981,6 +981,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         initialInvoice: initialInvoice
       });
 
+<<<<<<< HEAD
       // Validate required fields with detailed error messages
       const missingFields = [];
       if (!invoice.customerId) missingFields.push('customerId');
@@ -1000,6 +1001,11 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           routeParams: route.params
         });
         throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+=======
+      // Validate required fields
+      if (!invoice.customerId || !invoice.salonId) {
+        throw new Error('Missing required fields');
+>>>>>>> 0c6f0e6644d519edfa3d2d85802722cdf17ab812
       }
 
       // Transform the invoice data to match API requirements

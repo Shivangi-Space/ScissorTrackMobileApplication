@@ -356,6 +356,16 @@ const ExpenseCreate = () => {
     return matchesSearch && matchesDateRange;
   });
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
+
   const fetchSalonDetails = async () => {
     try {
       const storedSalonData = await AsyncStorage.getItem('salonData');
@@ -1496,7 +1506,10 @@ const ExpenseCreate = () => {
                         </View>
                         <View style={styles.expenseInfo}>
                           <Text style={styles.expenseName}>
-                            {expense.expenseName.charAt(0).toUpperCase() + expense.expenseName.slice(1)}
+                           <StringReduce 
+                            text= {expense.expenseName.charAt(0).toUpperCase() + expense.expenseName.slice(1)}
+                            maxLength={20}
+                           />
                           </Text>
                           <Text style={styles.expenseDate}>
                             {expense.expenseCreatedDate}

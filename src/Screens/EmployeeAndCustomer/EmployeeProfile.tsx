@@ -3929,7 +3929,7 @@ if(!hasErrors) {
                                       }}
                                     >
                                       <Text style={{ color: 'grey' }}>
-                                        {selectedService?.serviceName || 'Select service'}
+                                        {selectedService?.serviceName || 'Select service *'}
                                       </Text>
                                       <MaterialIcons
                                         name="arrow-drop-down"
@@ -4039,7 +4039,7 @@ if(!hasErrors) {
                                         width: '100%',
                                         backgroundColor: '#f5f5f5',
                                       }}
-                                      placeholder="Enter Commission Percentage"
+                                      placeholder="Enter Commission Percentage *"
                                       keyboardType="numeric"
                                       value={commissionValue}
                                       onChangeText={setCommissionValue}
@@ -4430,7 +4430,7 @@ if(!hasErrors) {
             marginTop: responsiveHeight(-8),
             marginBottom: responsiveHeight(5),
             padding: 8,
-            gap: 2,
+            gap: 60,
         }}>
           <TouchableOpacity
           onPress={() => {
@@ -4468,8 +4468,10 @@ if(!hasErrors) {
             }}
           >
             <View
-              style={{ height: 48, borderRadius: 10, marginHorizontal: responsiveWidth(2), width: responsiveWidth(5),
-                marginLeft: responsiveWidth(2)
+              style={{ height: 48, borderRadius: 10, 
+                borderWidth: 1,marginHorizontal: responsiveWidth(2), width: responsiveWidth(5),
+                marginRight: responsiveWidth(2),
+                width: responsiveWidth(35),
               }}
             >
               <LinearGradient
