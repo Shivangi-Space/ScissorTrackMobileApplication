@@ -4097,10 +4097,13 @@ const Employee = ({ }: EmployeeProps) => {
 
               <Dropdown
                 key={salaryTypeData.length}
+                dropdownPosition="bottom"
                 style={[
                   styles.dropdown,
                   employeeData.employeeSalaryDetails.type && {
                     // backgroundColor: '#ffebee', // Light red background when selected
+                    marginBottom: 5,
+                    zIndex: 9999, // Add this
                   }
                 ]}
                 itemTextStyle={styles.dropdownItemText}
@@ -4134,10 +4137,11 @@ const Employee = ({ }: EmployeeProps) => {
                   // shadowOpacity: 0.1,
                   // shadowRadius: 4,
                   // elevation: 3,
-                  marginTop: 2
+                  marginTop: 2,
+                  zIndex: 9999, // Add this
                 }}
                 activeColor="#F4F6F8"
-                dropdownPosition="bottom"
+                dropdownPosition="top"
                 renderItem={(item, selected) => (
                   <View style={{
                     padding: responsiveHeight(1.5),

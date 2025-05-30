@@ -2249,7 +2249,7 @@ if(!hasErrors) {
                   <Text
                     style={{
                       color: editableData.employeeDOB ? 'black' : 'grey',
-                      fontSize: responsiveFontSize(1.5),
+                      fontSize: responsiveFontSize(1.7),
                       marginLeft: 6,
                     }}>
                     
@@ -2487,7 +2487,7 @@ if(!hasErrors) {
     <Text
       style={{
         color: editableData.employeeJoiningDate ? 'black' : 'grey',
-        fontSize: responsiveFontSize(1.5),
+        fontSize: responsiveFontSize(1.7),
         marginLeft: 6,
       }}>
       {editableData.employeeJoiningDate || 'Date of joining *'}
@@ -3982,7 +3982,7 @@ if(!hasErrors) {
                                           borderWidth: 1,
                                           borderColor: '#ddd',
                                           borderRadius: 5,
-                                          marginBottom: 10,
+                                          marginBottom: 5,
                                           padding: 10,
                                         },
                                         {
@@ -3991,7 +3991,7 @@ if(!hasErrors) {
                                           opacity: 0,
                                           marginLeft: 20,
                                           width: '100%',
-                                          marginTop: responsiveHeight(10),
+                                          marginTop: responsiveHeight(7),
                                           height: 20,
                                           maxHeight: 100,
                                         },
@@ -4742,15 +4742,18 @@ const styles = StyleSheet.create<Styles>({
   },
   certificateCard: {
     backgroundColor: '#F0F0F0',
-    padding: 16,
+    padding: 10,
+    paddingVertical: -5,
     borderRadius: 8,
     alignItems: 'center',
-    width: responsiveWidth(30),
+    // width: responsiveWidth(30),
+    minWidth: responsiveWidth(20),  // minimum width for consistency
     height: responsiveWidth(15),
     justifyContent: 'center',
     flexDirection: 'row',
     marginRight: 8,
     marginBottom: 8,
+    gap: 5,
   },
   certificateIcon: {
     width: responsiveWidth(6),
