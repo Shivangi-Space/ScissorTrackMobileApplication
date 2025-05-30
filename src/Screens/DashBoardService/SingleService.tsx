@@ -113,40 +113,153 @@ const SingleService = () => {
   }, [service]);
 
   // Fetch service data when IDs are available
+  // useEffect(() => {
+  //   const fetchSingleServiceData = async () => {
+  //     if (!serviceId || !customerId || !idSalon) {
+  //       console.log('Waiting for required IDs:', { serviceId, customerId, salonId: idSalon });
+  //       return;
+  //     }
+
+  //     try {
+  //       setIsLoading(true);
+  //       console.log('Fetching service data with:', { serviceId, customerId, salonId: idSalon });
+
+  //       const response = await getSingleServiceData(customerId, idSalon, serviceId);
+        
+  //       if (response.data.serviceProviderEmployees) {
+  //         let activeEmployees = response.data.serviceProviderEmployees;
+        
+  //         // Check if `employeeStatus` exists for any employee
+  //         const hasEmployeeStatus = activeEmployees.some((emp: any) => 'employeeStatus' in emp);
+        
+  //         if (hasEmployeeStatus) {
+  //           activeEmployees = activeEmployees.filter(
+  //             (emp: any) => emp.employeeStatus === 'active'
+  //           );
+  //         }
+        
+  //         console.log('Employees from API:', activeEmployees);
+        
+  //         setEmployeeList(activeEmployees);
+  //         setServiceProviderEmployees(activeEmployees);
+  //       }
+        
+        
+  //       if (response && response.data) {
+  //         console.log('Service API Response:', response.data);
+  //         setCurrentServiceData(response.data);
+          
+  //         // Handle customer list - filter customers who have used this service
+  //         if (response.data.customerList && Array.isArray(response.data.customerList)) {
+  //           console.log('Customer list from API:', response.data.customerList);
+            
+  //           // Filter customers to only include those who have used this service
+  //           const serviceCustomers = response.data.customerList.filter((customer: any) => {
+  //             // Check if customer has services array and if it includes this service
+  //             const hasUsedService = customer.services && 
+  //               Array.isArray(customer.services) && 
+  //               customer.services.some((service: any) => service.serviceId === serviceId);
+              
+  //             console.log(`Customer ${customer.clientName} has used service:`, hasUsedService);
+  //             return hasUsedService;
+  //           });
+
+  //           console.log('Filtered service customers:', serviceCustomers);
+            
+  //           const formattedCustomers = serviceCustomers.map((customer: any) => ({
+  //             clientId: customer.clientId,
+  //             clientName: customer.clientName,
+  //             name: customer.clientName,
+  //             clientGender: customer.clientGender || '',
+  //             lastVisit: 'Today',
+  //             serviceCount: customer.services?.filter((s: any) => s.serviceId === serviceId).length || 1
+  //           }));
+
+  //           console.log('Setting formatted customers:', formattedCustomers);
+  //           setCustomerList(formattedCustomers);
+  //           setCustomers(formattedCustomers);
+  //         } else {
+  //           console.log('No customer list in response or invalid format');
+  //           setCustomerList([]);
+  //           setCustomers([]);
+  //         }
+
+  //         // Handle employee list separately
+  //         if (response.data.serviceProviderEmployees) {
+  //           const activeEmployees = response.data.serviceProviderEmployees.filter(
+  //             (emp: any) => emp.employeeStatus === 'active'
+  //           );
+  //           setEmployeeList(activeEmployees);
+  //           setServiceProviderEmployees(activeEmployees);
+  //         }
+  //       } else {
+  //         console.warn('No data received from API');
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'No data received',
+  //           text2: 'Please try again later',
+  //         });
+  //       }
+  //     } catch (error: any) {
+  //       console.error('Error in fetchSingleServiceData:', {
+  //         message: error.message,
+  //         response: error.response?.data,
+  //         status: error.response?.status
+  //       });
+        
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error Loading Service',
+  //         text2: error.response?.data?.message || 'Please check your connection and try again',
+  //       });
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   fetchSingleServiceData();
+  // }, [serviceId, customerId, idSalon]);
+
   useEffect(() => {
     const fetchSingleServiceData = async () => {
       if (!serviceId || !customerId || !idSalon) {
         console.log('Waiting for required IDs:', { serviceId, customerId, salonId: idSalon });
         return;
       }
-
+  
       try {
         setIsLoading(true);
         console.log('Fetching service data with:', { serviceId, customerId, salonId: idSalon });
-
+  
         const response = await getSingleServiceData(customerId, idSalon, serviceId);
-        
-        if (response && response.data) {
+  
+        if (response?.data) {
           console.log('Service API Response:', response.data);
           setCurrentServiceData(response.data);
-          
-          // Handle customer list - filter customers who have used this service
+  
+          // ✅ Fetch employees directly from the API response
+          if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
+            console.log('Employees from API:', response.data.serviceProviderEmployees);
+            // If there’s no employeeStatus, just use them all
+            setEmployeeList(response.data.serviceProviderEmployees);
+            setServiceProviderEmployees(response.data.serviceProviderEmployees);
+          } else {
+            console.log('No serviceProviderEmployees in response.');
+            setEmployeeList([]);
+            setServiceProviderEmployees([]);
+          }
+  
+          // ✅ Process customers
           if (response.data.customerList && Array.isArray(response.data.customerList)) {
             console.log('Customer list from API:', response.data.customerList);
-            
-            // Filter customers to only include those who have used this service
+  
             const serviceCustomers = response.data.customerList.filter((customer: any) => {
-              // Check if customer has services array and if it includes this service
-              const hasUsedService = customer.services && 
-                Array.isArray(customer.services) && 
+              const hasUsedService = customer.services &&
+                Array.isArray(customer.services) &&
                 customer.services.some((service: any) => service.serviceId === serviceId);
-              
-              console.log(`Customer ${customer.clientName} has used service:`, hasUsedService);
               return hasUsedService;
             });
-
-            console.log('Filtered service customers:', serviceCustomers);
-            
+  
             const formattedCustomers = serviceCustomers.map((customer: any) => ({
               clientId: customer.clientId,
               clientName: customer.clientName,
@@ -155,23 +268,13 @@ const SingleService = () => {
               lastVisit: 'Today',
               serviceCount: customer.services?.filter((s: any) => s.serviceId === serviceId).length || 1
             }));
-
-            console.log('Setting formatted customers:', formattedCustomers);
+  
             setCustomerList(formattedCustomers);
             setCustomers(formattedCustomers);
           } else {
             console.log('No customer list in response or invalid format');
             setCustomerList([]);
             setCustomers([]);
-          }
-
-          // Handle employee list separately
-          if (response.data.serviceProviderEmployees) {
-            const activeEmployees = response.data.serviceProviderEmployees.filter(
-              (emp: any) => emp.employeeStatus === 'active'
-            );
-            setEmployeeList(activeEmployees);
-            setServiceProviderEmployees(activeEmployees);
           }
         } else {
           console.warn('No data received from API');
@@ -187,7 +290,7 @@ const SingleService = () => {
           response: error.response?.data,
           status: error.response?.status
         });
-        
+  
         Toast.show({
           type: 'error',
           text1: 'Error Loading Service',
@@ -197,9 +300,10 @@ const SingleService = () => {
         setIsLoading(false);
       }
     };
-
+  
     fetchSingleServiceData();
   }, [serviceId, customerId, idSalon]);
+  
 
   const toggle = () => {
     setAddModalVisible(!isAddModalVisible);
@@ -444,9 +548,73 @@ const SingleService = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const fetchData = async () => {
+    // const fetchData = async () => {
+    //   if (customerId && idSalon) {
+    //     setIsLoading(true);
+    //     console.log('Tab changed to:', selectedTab);
+
+    //     if (selectedTab === 'Customer') {
+    //       // Clear the list first
+    //       setCustomerList([]);
+
+    //       try {
+    //         const response = await getAllClientList(customerId, idSalon, '');
+
+    //         // Only update state if component is still mounted
+    //         if (isMounted && response && response.data) {
+    //           console.log('Customers found:', response.data.length);
+    //           setCustomerList(response.data);
+    //         }
+    //       } catch (error) {
+    //         console.error('Error fetching customer list:', error);
+    //         if (isMounted) {
+    //           // Toast.show({
+    //           //   text1: 'Error fetching customer list',
+    //           //   text1Style: { fontSize: 14, color: 'red' },
+    //           //   type: 'error',
+    //           //   position: 'top',
+    //           //   visibilityTime: 3000,
+    //           // });
+    //         }
+    //       }
+    //     } else if (selectedTab === 'Employees') {
+    //       // Clear the list first
+    //       setEmployeeList([]);
+
+    //       try {
+    //         const response = await getAllEmployeeList(customerId, idSalon);
+
+    //         // Only update state if component is still mounted
+    //         if (isMounted && response && response.data) {
+    //           const employeeLists = response.data.filter(
+    //             (d: any) => d.employeeStatus === 'active',
+    //           );
+
+    //           console.log('Active Employees found:', employeeLists.length);
+    //           setEmployeeList(employeeLists);
+    //         }
+    //       } catch (error) {
+    //         console.error('Error fetching employee list:', error);
+    //         if (isMounted) {
+    //           // Toast.show({
+    //           //   text1: 'Error fetching employee list',
+    //           //   text1Style: {fontSize: 14, color: 'red'},
+    //           //   type: 'error',
+    //           //   position: 'top',
+    //           //   visibilityTime: 3000,
+    //           // });
+    //         }
+    //       }
+    //     }
+    //     if (isMounted) {
+    //       setIsLoading(false);
+    //     }
+    //   }
+    // };
+
+     const fetchData = async () => {
       if (customerId && idSalon) {
-        setIsLoading(true);
+        setIsLoadingList(true);
         console.log('Tab changed to:', selectedTab);
 
         if (selectedTab === 'Customer') {
@@ -503,10 +671,11 @@ const SingleService = () => {
           }
         }
         if (isMounted) {
-          setIsLoading(false);
+          setIsLoadingList(false);
         }
       }
     };
+
 
     fetchData();
 
@@ -1123,7 +1292,7 @@ const SingleService = () => {
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>{serviceName}</Text>
-            <Text style={styles.headerSubtitle}>{category}</Text>
+            <Text style={styles.headerSubtitle}>{category.charAt(0).toUpperCase() + category.slice(1).toLowerCase()}</Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={() => debouncedHandleUpdate(service)} style={styles.headerButton}>
@@ -1205,6 +1374,7 @@ const SingleService = () => {
       </View>
 
       <FlatList
+        // data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
         data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
         extraData={[selectedTab, customerList, serviceProviderEmployees]}
         refreshing={isLoading}

@@ -4207,7 +4207,7 @@ const Employee = ({ }: EmployeeProps) => {
                     <View style={styles.inputContainer}>
                       <TextInput
                         style={styles.input}
-                        placeholder="Enter commission percentage"
+                        placeholder="Enter commission percentage *"
                         keyboardType="numeric"
                         placeholderTextColor={'grey'}
                         value={String(
@@ -4425,105 +4425,6 @@ const Employee = ({ }: EmployeeProps) => {
                                     paddingHorizontal: 20,
                                     alignItems: 'center',
                                   }}>
-                                    {/* Service Dropdown */}
-                                    {/* <TouchableOpacity
-                                      style={[
-                                        styles.modalDropdown,
-                                        modalValidationErrors.service ? { borderColor: 'red' } : {},
-                                        {
-                                          justifyContent: 'space-between',
-                                          flexDirection: 'row',
-                                          alignItems: 'center',
-                                          width: '100%',
-                                          marginBottom: 12,
-                                        },
-                                      ]}
-                                      onPress={() => {
-                                        if (!isLoadingServices) {
-                                          if (dropdownRef.current) {
-                                            dropdownRef.current.open();
-                                          }
-                                        }
-                                      }}
-                                    >
-                                      <Text style={{ color: 'grey' }}>
-                                        {selectedService?.serviceName || 'Select service'}
-                                      </Text>
-                                      <MaterialIcons
-                                        name="arrow-drop-down"
-                                        size={24}
-                                        color="#8A2BE2"
-                                      />
-                                    </TouchableOpacity>
-                                    {modalValidationErrors.service && (
-                                      <Text style={{
-                                        color: 'red',
-                                        fontSize: 10,
-                                        marginLeft: 10,
-                                        marginBottom: 15,
-                                        alignSelf: 'flex-start',
-                                      }}>{modalValidationErrors.service}</Text>
-                                    )} */}
-                                    {/* Service Dropdown */}
-                                    {/* <Dropdown
-                                      ref={dropdownRef}
-                                      style={[styles.modalDropdown, modalValidationErrors.service ? { borderColor: 'red' } : {}, { width: '100%', marginBottom: 12 }]}
-                                      itemTextStyle={{ color: 'black' }}
-                                      placeholderStyle={[styles.placeholderStyle, { color: 'grey' }]}
-                                      selectedTextStyle={styles.selectedTextStyle}
-                                      maxHeight={300}
-                                      data={serviceList}
-                                      labelField="label"
-                                      valueField="value"
-                                      placeholder={selectedService?.label || 'Select service'}
-                                      value={selectedService?.value}
-                                      onChange={item => {
-                                        if (item) {
-                                          setSelectedService(item); // Store the whole item
-                                          setSelectedServiceDetails({
-                                            serviceId: item.value,
-                                            label: item.label,
-                                            serviceAmount: item.serviceAmount,
-                                          });
-                                        }
-                                      }}
-                                      disable={isLoadingServices}
-                                      search
-                                      searchPlaceholder="Search for a service..."
-                                      iconStyle={{
-                                        tintColor: '#8A2BE2',
-                                        marginRight: responsiveWidth(5),
-                                      }}
-                                      containerStyle={{
-                                        borderRadius: 10,
-                                        backgroundColor: '#FFFFFF',
-                                        marginTop: 2,
-                                      }}
-                                      activeColor="#F4F6F8"
-                                      dropdownPosition="bottom"
-                                      renderItem={(item, selected) => (
-                                        <View style={{
-                                          padding: responsiveHeight(1.5),
-                                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                        }}>
-                                          <Text style={{
-                                            color: selected ? '#8A2BE2' : 'black',
-                                            fontSize: responsiveFontSize(1.8),
-                                          }}>
-                                            {item.label}
-                                          </Text>
-                                        </View>
-                                      )}
-                                    />
-                                    {modalValidationErrors.service && (
-                                      <Text style={{
-                                        color: 'red',
-                                        fontSize: 10,
-                                        marginLeft: 10,
-                                        marginBottom: 15,
-                                        alignSelf: 'flex-start',
-                                      }}>{modalValidationErrors.service}</Text>
-                                    )} */}
 
                                     {/* Newly added */}
                                     <TouchableOpacity
@@ -4554,7 +4455,7 @@ const Employee = ({ }: EmployeeProps) => {
                                     >
                                       <Text style={{ color: 'grey' }}>
                                         {selectedService?.serviceName ||
-                                          'Select service'}
+                                          'Select service *'}
                                       </Text>
                                       <MaterialIcons
                                         name="arrow-drop-down"
@@ -4585,6 +4486,7 @@ const Employee = ({ }: EmployeeProps) => {
                                           marginLeft: 20,
                                           width: '100%',
                                           marginTop: responsiveHeight(7),
+                                          marginBottom: 10,
                                           height: 20,
                                           maxHeight: 100,
                                         },
@@ -4605,7 +4507,7 @@ const Employee = ({ }: EmployeeProps) => {
                                       valueField="value"
                                       placeholder={
                                         selectedService?.serviceName ||
-                                        'Select service'
+                                        'Select service *'
 
                                       }
                                       value={selectedService?.serviceId}
@@ -4621,6 +4523,11 @@ const Employee = ({ }: EmployeeProps) => {
                                             serviceAmount:
                                               item.serviceAmount,
                                           });
+                                          // Clear validation error
+                                          setModalValidationErrors(prev => ({
+                                            ...prev,
+                                            service: '',
+                                          }))
                                         }
                                       }}
                                       disable={isLoadingServices}
@@ -4671,7 +4578,7 @@ const Employee = ({ }: EmployeeProps) => {
                                         width: '100%',
                                         backgroundColor: '#f5f5f5',
                                       }}
-                                      placeholder="Enter commission percentage"
+                                      placeholder="Enter commission percentage *"
                                       keyboardType="numeric"
                                       value={commissionValue}
                                       onChangeText={(value) => {
@@ -4697,6 +4604,7 @@ const Employee = ({ }: EmployeeProps) => {
                                         fontSize: 10,
                                         marginLeft: 5,
                                         marginBottom: 15,
+                                        marginTop: responsiveHeight(-0.5),
                                         alignSelf: 'flex-start',
                                       }}>
                                         {modalValidationErrors.commission}
@@ -4724,17 +4632,18 @@ const Employee = ({ }: EmployeeProps) => {
                                         placeholderTextColor="grey"
                                       />
                                     )}
-                                    {/* {modalValidationErrors.target && (
+                                    {modalValidationErrors.target && (
                                       <Text style={{
                                         color: 'red',
                                         fontSize: 10,
-                                        marginLeft: 10,
+                                        marginLeft: 5,
                                         marginBottom: 15,
+                                        marginTop: responsiveHeight(-0.5),
                                         alignSelf: 'flex-start',
                                       }}>
                                         {modalValidationErrors.target}
                                       </Text>
-                                    )} */}
+                                    )}
 
                                     {/* Buttons */}
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
@@ -4774,6 +4683,15 @@ const Employee = ({ }: EmployeeProps) => {
                                           setSelectedService(null);
                                           setCommissionValue('');
                                           setTargetValue('');
+
+                                          //Reset validation errors:
+                                          setModalValidationErrors(prev => ({
+                                            ...prev,
+                                            service: '',
+                                            commission: '',
+                                            target: '',
+                                          }))
+
                                           // Reset the targetBased selection
                                           setEmployeeData(prevData => ({
                                             ...prevData,
@@ -4976,7 +4894,7 @@ const Employee = ({ }: EmployeeProps) => {
                     <View style={styles.inputContainer}>
                       <TextInput
                         style={styles.input}
-                        placeholder="Enter commission percentage"
+                        placeholder="Enter commission percentage *"
                         keyboardType="numeric"
                         placeholderTextColor="grey"
                         value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}

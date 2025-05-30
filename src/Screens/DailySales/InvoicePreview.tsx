@@ -970,8 +970,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       });
 
       // Validate required fields
-      if (!invoice.customerId || !invoice.salonId || !invoice.clientId) {
-        throw new Error('Missing required fields: customerId, salonId, or clientId');
+      if (!invoice.customerId || !invoice.salonId) {
+        throw new Error('Missing required fields');
       }
 
       // Transform the invoice data to match API requirements
