@@ -814,6 +814,50 @@ const Employee = ({ }: EmployeeProps) => {
     }
   };
 
+  const populateWorkingHoursFromEmployeeData = () => {
+    if (employeeData?.employeeShiftTime?.length) {
+      const updatedWorkingHours = {
+        Mon: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Tue: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Wed: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Thu: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Fri: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Sat: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Sun: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+      };
+  
+      employeeData.employeeShiftTime.forEach(shift => {
+        const day = shift.day;
+        if (day && updatedWorkingHours[day]) {
+          if (shift.start && shift.end) {
+            // If the data includes period together
+            const [startTime, startPeriod] = shift.start.split(' ');
+            const [endTime, endPeriod] = shift.end.split(' ');
+  
+            updatedWorkingHours[day] = {
+              start: startTime,
+              startPeriod,
+              end: endTime,
+              endPeriod,
+            };
+          } else {
+            updatedWorkingHours[day] = {
+              start: shift.startTime || '00:00',
+              startPeriod: shift.startPeriod || 'AM',
+              end: shift.endTime || '00:00',
+              endPeriod: shift.endPeriod || 'PM',
+            };
+          }
+        }
+      });
+  
+      console.log('Mapped workingHours:', updatedWorkingHours);
+      setWorkingHours(updatedWorkingHours);
+    }
+  };
+  
+  
+
   const getAllServicesList = async (customerIds: any, idSalon: any) => {
     try {
       setIsLoadingServices(true);
@@ -1903,7 +1947,7 @@ const Employee = ({ }: EmployeeProps) => {
         toogle();
 
         Toast.show({
-          text1: 'Employee Created Successfully',
+          text1: 'Employee created successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
           position: 'top',
@@ -1960,7 +2004,7 @@ const Employee = ({ }: EmployeeProps) => {
       setSelectedJoiningDate(null);
       setSelectedDate(null);
       Toast.show({
-        text1: 'Employee Created Successfully',
+        text1: 'Employee created successfully',
         text1Style: { fontSize: 16 },
         type: 'success',
         position: 'top',
@@ -2479,7 +2523,36 @@ const Employee = ({ }: EmployeeProps) => {
   };
 
   // Add this function to handle saving shift times
+  // const handleSaveShiftTimes = () => {
+  //   const hasInvalidShift = Object.entries(workingHours).some(
+  //     ([_, times]) =>
+  //       (times.start !== '00:00' && times.end === '00:00') ||
+  //       (times.start === '00:00' && times.end !== '00:00')
+  //   );
+  
+  //   if (hasInvalidShift) {
+  //     setShiftTimeError('Please complete both start and end time for each selected day.');
+  //     return false;   // validation failed
+  //   }
+  
+  //   const shiftTimes = Object.entries(workingHours)
+  //     .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
+  //     .map(([day, times]) => ({
+  //       day,
+  //       ...times,
+  //     }));
+  
+  //   setEmployeeData(prev => ({
+  //     ...prev,
+  //     employeeShiftTime: shiftTimes,
+  //   }));
+  //   setShiftTimeModalVisible(false);
+  //   setShiftTimeError('');  // clear any previous errors
+  //   return true;   // validation passed
+  // };
+  
   const handleSaveShiftTimes = () => {
+    // Check for incomplete entries
     const hasInvalidShift = Object.entries(workingHours).some(
       ([_, times]) =>
         (times.start !== '00:00' && times.end === '00:00') ||
@@ -2488,7 +2561,7 @@ const Employee = ({ }: EmployeeProps) => {
   
     if (hasInvalidShift) {
       setShiftTimeError('Please complete both start and end time for each selected day.');
-      return false;   // validation failed
+      return false; // Return false for validation error
     }
   
     const shiftTimes = Object.entries(workingHours)
@@ -2502,9 +2575,9 @@ const Employee = ({ }: EmployeeProps) => {
       ...prev,
       employeeShiftTime: shiftTimes,
     }));
+    setShiftTimeError(''); // Clear error
     setShiftTimeModalVisible(false);
-    setShiftTimeError('');  // clear any previous errors
-    return true;   // validation passed
+    return true; // Return true for successful save
   };
   
 
@@ -3384,7 +3457,7 @@ const Employee = ({ }: EmployeeProps) => {
                       </Modal>
                     </View> */}
               <View style={styles.rowContainer}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={styles.input}
                   onPress={() => setShiftTimeModalVisible(true)}>
                   <Text
@@ -3406,7 +3479,33 @@ const Employee = ({ }: EmployeeProps) => {
                       : ''
                     }
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+
+<TouchableOpacity
+  style={styles.input}
+  onPress={() => {
+    console.log('employeeData.employeeShiftTime:', employeeData?.employeeShiftTime);
+
+    populateWorkingHoursFromEmployeeData();
+    setShiftTimeModalVisible(true);
+  }}
+>
+  <Text
+    style={[
+      styles.inputText,
+      {
+        color: employeeData?.employeeShiftTime?.length
+          ? 'black'
+          : 'grey',
+      },
+    ]}
+  >
+    {employeeData?.employeeShiftTime?.length
+      ? 'View shift time'
+      : 'Shift time'}
+  </Text>
+</TouchableOpacity>
+
 
                 <Modal
                   visible={shiftTimeModalVisible}
@@ -3531,61 +3630,7 @@ const Employee = ({ }: EmployeeProps) => {
                           ),
                         )}
                       </ScrollView>
-{/* 
-                      {shiftTimeError !== '' && (
-                        <Text
-                          style={{
-                            color: 'red',
-                            fontSize: responsiveFontSize(1.5),
-                            marginLeft: responsiveWidth(5),
-                            marginTop: -4,
-                            textAlign: 'left',
-                            marginBottom: responsiveHeight(1),
-                          }}>
-                          {shiftTimeError}
-                        </Text>
-                      )}
 
-
-                      <View
-                        style={{
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          display: 'flex',
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          gap: 60,
-                          paddingBottom: responsiveHeight(4),
-                          height: responsiveHeight(10),
-                        }}>
-                        <TouchableOpacity
-                          // style={styles.cancelButton}
-                          onPress={() => {
-                            resetShiftTimes();
-                            setShiftTimeModalVisible(false)
-                          }}>
-                          <View style={styles.CancelBtn}>
-                            <Text style={styles.CancelText}>Cancel</Text>
-                          </View>
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => {
-                          handleSaveShiftTimes();
-                          resetShiftTimes();
-                        }}>
-                          <View
-                            style={[
-                              styles.CancelBtn,
-                              { backgroundColor: '#8D4BCD' },
-                            ]}>
-                            <Text style={styles.AddText2}>
-                              {' '}
-                              {isAdding ? 'Adding...' : 'Add'}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      </View> */}
-                      {/* Validation error message moved here! */}
 {shiftTimeError !== '' && (
   <Text
     style={{
@@ -3612,24 +3657,22 @@ const Employee = ({ }: EmployeeProps) => {
     height: responsiveHeight(10),
   }}>
   <TouchableOpacity
-    onPress={() => {
-      resetShiftTimes();
-      setShiftTimeModalVisible(false);
-    }}>
+   onPress={() => {
+    resetShiftTimes();
+    setShiftTimeModalVisible(false);
+  }}>
     <View style={styles.CancelBtn}>
       <Text style={styles.CancelText}>Cancel</Text>
     </View>
   </TouchableOpacity>
-  {/* <TouchableOpacity onPress={() => {
-    handleSaveShiftTimes();
-    resetShiftTimes();
-  }}> */}
-  <TouchableOpacity onPress={() => {
-  const isValid = handleSaveShiftTimes();
-  if (isValid) {
-    resetShiftTimes();
-  }
-}}>
+  {/* <TouchableOpacity 
+  onPress={() => {
+    const isValid = handleSaveShiftTimes();
+    if (isValid) {
+      resetShiftTimes();
+    }
+  }}
+  >
 
     <View
       style={[
@@ -3640,7 +3683,29 @@ const Employee = ({ }: EmployeeProps) => {
         {isAdding ? 'Adding...' : 'Add'}
       </Text>
     </View>
-  </TouchableOpacity>
+  </TouchableOpacity> */}
+  <TouchableOpacity onPress={() => {
+  console.log('Shift Times:');
+  Object.entries(workingHours).forEach(([day, times]) => {
+    console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+  });
+
+  const isValid = handleSaveShiftTimes();
+  if (isValid) {
+    resetShiftTimes();
+  }
+}}>
+  <View
+    style={[
+      styles.CancelBtn,
+      { backgroundColor: '#8D4BCD' },
+    ]}>
+    <Text style={styles.AddText2}>
+      {isAdding ? 'Adding...' : 'Add'}
+    </Text>
+  </View>
+</TouchableOpacity>
+
 </View>
                     </View>
                   </View>

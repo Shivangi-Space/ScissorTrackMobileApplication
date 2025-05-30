@@ -700,15 +700,15 @@ const [brandNameError, setBrandNameError] = useState('');
         price: !updateFormData.price ? 'This field is required' : '',
         stock: !updateFormData.stock ? 'This field is required' : '',
         // currentStock: !updateFormData.currentStock ? 'This field is required' : '',
-        currentStock:
-  updateFormData.currentStock === '' ||
-  updateFormData.currentStock === null ||
-  updateFormData.currentStock === undefined
-    ? 'This field is required'
-    : '',
+  //       currentStock:
+  // updateFormData.currentStock === '' ||
+  // updateFormData.currentStock === null ||
+  // updateFormData.currentStock === undefined
+  //   ? 'This field is required'
+  //   : '',
 
-        minimumStock: !updateFormData.minimumStock ? 'This field is required' : '',
-        category: !selectedProductCategory ? 'This field is required' : ''
+  //       minimumStock: !updateFormData.minimumStock ? 'This field is required' : '',
+  //       category: !selectedProductCategory ? 'This field is required' : ''
       };
 
       // Validate mandatory fields
@@ -753,8 +753,7 @@ const [brandNameError, setBrandNameError] = useState('');
       }
 
       if (!updateFormData.name || !selectedBrand || !updateFormData.price ||
-        !updateFormData.stock || !updateFormData.currentStock ||
-        !updateFormData.minimumStock || !selectedProductCategory) {
+        !updateFormData.stock || !selectedProductCategory) {
         Toast.show({
           type: 'error',
           text1: 'All fields are required',
@@ -1132,7 +1131,7 @@ const [brandNameError, setBrandNameError] = useState('');
         <View style={styles.cardRow}>
           <View style={styles.card}>
             <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Current Stock</Text>
+              <Text style={styles.cardLabel}>Stock Quantity</Text>
               <Text style={styles.cardValue}>
                 {/* {product?.stock || 0} */}
                 {/* {productDetails?.stockLevel || product?.stock || 0} */}
@@ -1397,7 +1396,7 @@ const [brandNameError, setBrandNameError] = useState('');
                 <View style={{ marginBottom: responsiveHeight(2) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                     <Dropdown
-                      style={[styles.dropdown, formErrors.brand && styles.dropdownError]}
+                      style={[styles.dropdown, formErrors.brand && styles.dropdownError,]}
                       itemTextStyle={styles.dropdownItemText}
                       placeholderStyle={{
                         color: '#000',
@@ -1591,7 +1590,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
             : 'black',
       },
     ]}
-    placeholder="Current Stock *"
+    placeholder="Current Stock"
     placeholderTextColor="grey"
     keyboardType="numeric"
     value={
@@ -1606,9 +1605,9 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   {/* {formErrors.currentStock && (
     <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
   )} */}
-  {formErrors.minimumStock && (
+  {/* {formErrors.minimumStock && (
     <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )}
+  )} */}
 </View>
 
 
@@ -1626,7 +1625,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
             : 'black',
       },
     ]}
-    placeholder="Minimum Stock *"
+    placeholder="Minimum Stock "
     placeholderTextColor="grey"
     keyboardType="numeric"
     value={
@@ -1636,9 +1635,9 @@ style={[styles.input, formErrors.stock && styles.inputError]}
     }
     onChangeText={(value) => handleUpdateInputChange('minimumStock', value)}
   />
-  {formErrors.minimumStock && (
+  {/* {formErrors.minimumStock && (
     <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )}
+  )} */}
 </View>
 
 <View style={{ marginBottom: responsiveHeight(2) }}>

@@ -2587,7 +2587,7 @@ if(!hasErrors) {
                     ]}>
                     {editableData?.employeeShiftTime?.length
                       ? 'View shift time'
-                      : 'Shift time *'}
+                      : 'Shift time '}
                   </Text>
                 </TouchableOpacity>
 
@@ -2939,28 +2939,41 @@ if(!hasErrors) {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
-                  // data={skills}  // This should now reflect the employee's skills
-                  data={skills.map(skill => ({
-                    label: skill.skillName,
-                    value: skill.skillId,
-                    ...skill
-                  }))}
+                  
+                  // data={skills.map(skill => ({
+                  //   label: skill.skillName,
+                  //   value: skill.skillId,
+                  //   ...skill
+                  // }))}
+                  data={
+                    skills.length === 0
+                      ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
+                      : skills
+                  }
                   maxHeight={300}
                   labelField="skillName"
                   valueField="skillId"
+                  // placeholder={
+                  //   selectedSkills.length > 0
+                  //     ? selectedSkills.map(skill => skill.skillName).join(', ')
+                  //     : isLoadingSkills
+                  //       ? "Loading skills..."
+                  //       : "Select skills"
+                  // }
                   placeholder={
-                    selectedSkills.length > 0
-                      ? selectedSkills.map(skill => skill.skillName).join(', ')
-                      : isLoadingSkills
-                        ? "Loading skills..."
+                    skills.length === 0
+                      ? "Create skill"
+                      : selectedSkills.length > 0
+                        ? selectedSkills.length > 3
+                          ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                          : selectedSkills.map(skill => skill.skillName).join(', ')
                         : "Select skills"
                   }
-                  // value={
-                  //   selectedSkills.length > 0
-                  //     ? selectedSkills.map(skill => skill.skillId)
-                  //     : []
-                  // }
-                  value={selectedSkills.map(skill => skill.skillId)}
+                  // value={selectedSkills.map(skill => skill.skillId)}
+                  value={selectedSkills
+                    .filter(skill => skill.skillId !== 'no-skill')
+                    .map(skill => skill.skillId)
+                  }
                   search
                   searchPlaceholder="Search skills..."
                   multi={true}
@@ -3001,9 +3014,14 @@ if(!hasErrors) {
                     </View>
                   )}
                   onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
+                  // iconStyle={{
+                  //   tintColor: '#8A2BE2',
+                  //   marginRight: responsiveWidth(5),
+                  // }}
                   iconStyle={{
                     tintColor: '#8A2BE2',
                     marginRight: responsiveWidth(5),
+                    display: skills.length === 0 ? 'none' : 'flex'
                   }}
                 />
                 
@@ -3430,7 +3448,7 @@ if(!hasErrors) {
                     borderRadius: responsiveWidth(2),
                     backgroundColor: '#f5f5f5',
                     color: 'black',
-                    marginTop: responsiveHeight(2),
+                    marginTop: responsiveHeight(1),
                     marginLeft: responsiveHeight(2.5),
 
                     paddingLeft: 25, // Adjust spacing for text
