@@ -2480,32 +2480,33 @@ const Employee = ({ }: EmployeeProps) => {
 
   // Add this function to handle saving shift times
   const handleSaveShiftTimes = () => {
-
-    // Check for incomplete entries
     const hasInvalidShift = Object.entries(workingHours).some(
       ([_, times]) =>
         (times.start !== '00:00' && times.end === '00:00') ||
         (times.start === '00:00' && times.end !== '00:00')
     );
-
+  
     if (hasInvalidShift) {
       setShiftTimeError('Please complete both start and end time for each selected day.');
-      return;
+      return false;   // validation failed
     }
-
+  
     const shiftTimes = Object.entries(workingHours)
       .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
       .map(([day, times]) => ({
         day,
         ...times,
       }));
-
+  
     setEmployeeData(prev => ({
       ...prev,
       employeeShiftTime: shiftTimes,
     }));
     setShiftTimeModalVisible(false);
+    setShiftTimeError('');  // clear any previous errors
+    return true;   // validation passed
   };
+  
 
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -3530,7 +3531,7 @@ const Employee = ({ }: EmployeeProps) => {
                           ),
                         )}
                       </ScrollView>
-
+{/* 
                       {shiftTimeError !== '' && (
                         <Text
                           style={{
@@ -3583,7 +3584,64 @@ const Employee = ({ }: EmployeeProps) => {
                             </Text>
                           </View>
                         </TouchableOpacity>
-                      </View>
+                      </View> */}
+                      {/* Validation error message moved here! */}
+{shiftTimeError !== '' && (
+  <Text
+    style={{
+      color: 'red',
+      fontSize: responsiveFontSize(1.5),
+      marginLeft: responsiveWidth(5),
+      marginBottom: responsiveHeight(1),
+      textAlign: 'left',
+    }}>
+    {shiftTimeError}
+  </Text>
+)}
+
+<View
+  style={{
+    bottom: 0,
+    left: 0,
+    right: 0,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 60,
+    paddingBottom: responsiveHeight(4),
+    height: responsiveHeight(10),
+  }}>
+  <TouchableOpacity
+    onPress={() => {
+      resetShiftTimes();
+      setShiftTimeModalVisible(false);
+    }}>
+    <View style={styles.CancelBtn}>
+      <Text style={styles.CancelText}>Cancel</Text>
+    </View>
+  </TouchableOpacity>
+  {/* <TouchableOpacity onPress={() => {
+    handleSaveShiftTimes();
+    resetShiftTimes();
+  }}> */}
+  <TouchableOpacity onPress={() => {
+  const isValid = handleSaveShiftTimes();
+  if (isValid) {
+    resetShiftTimes();
+  }
+}}>
+
+    <View
+      style={[
+        styles.CancelBtn,
+        { backgroundColor: '#8D4BCD' },
+      ]}>
+      <Text style={styles.AddText2}>
+        {isAdding ? 'Adding...' : 'Add'}
+      </Text>
+    </View>
+  </TouchableOpacity>
+</View>
                     </View>
                   </View>
                 </Modal>

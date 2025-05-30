@@ -1611,8 +1611,10 @@ const EmployeeProfileScreen = () => {
         .targetBased === 'Yes' &&
       !targetValue
     ) {
-      Alert.alert('Error', 'Please enter target value');
-      return;
+      // Alert.alert('Error', 'Please enter target value');
+      // return;
+      newErrors.target = 'Please enter target value';
+      hasErrors = true;
     }
     console.log('Selected Service Details:', selectedServiceDetails);
 
@@ -5023,7 +5025,7 @@ const styles = StyleSheet.create<Styles>({
     fontSize: responsiveFontSize(1.6),
   },
   sectionContainer: {
-    marginBottom: 24,
+    // marginBottom: 2,
     paddingHorizontal: 16,
   },
   skillTag: {
