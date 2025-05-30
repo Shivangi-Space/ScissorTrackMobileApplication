@@ -36,6 +36,7 @@ import Toast from 'react-native-toast-message';
 import * as yup from 'yup';
 import { Dropdown } from 'react-native-element-dropdown';
 import LinearGradient from 'react-native-linear-gradient';
+import { showToast } from '../../utils/toast';
 
 // Add type for route params at the top of the file after imports
 type SingleServiceRouteParams = {
@@ -240,7 +241,7 @@ const SingleService = () => {
           // ✅ Fetch employees directly from the API response
           if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
             console.log('Employees from API:', response.data.serviceProviderEmployees);
-            // If there’s no employeeStatus, just use them all
+            // If there's no employeeStatus, just use them all
             setEmployeeList(response.data.serviceProviderEmployees);
             setServiceProviderEmployees(response.data.serviceProviderEmployees);
           } else {
@@ -655,7 +656,7 @@ const SingleService = () => {
 
      const fetchData = async () => {
       if (customerId && idSalon) {
-        setIsLoadingList(true);
+        setIsLoading(true);
         console.log('Tab changed to:', selectedTab);
 
         if (selectedTab === 'Customer') {
@@ -712,7 +713,7 @@ const SingleService = () => {
           }
         }
         if (isMounted) {
-          setIsLoadingList(false);
+          setIsLoading(false);
         }
       }
     };
@@ -935,17 +936,16 @@ const SingleService = () => {
 
   // Add the missing handleUpdateInputChange function
   const handleUpdateInputChange = (field: string, value: any) => {
-    setUpdateServiceFormData((prev: typeof updateServiceFormData) => ({
-      ...prev,
-      [field]: value,
-    }));
-
-    // Clear validation error for this field if it has a value
-    if (value) {
-      setVailidationErrors({
-        ...vailidationErrors,
-        [field]: '',
-      });
+    if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+      setUpdateServiceFormData(prev => ({
+        ...prev,
+        [field]: value.map(emp => emp.employeeId || emp)
+      }));
+    } else {
+      setUpdateServiceFormData(prev => ({
+        ...prev,
+        [field]: value
+      }));
     }
   };
 
@@ -971,12 +971,15 @@ const SingleService = () => {
       defaultServiceCommission: '',
       repetitionIntervalDays: '',
     };
+
     // Validate required fields
     if (!updateServiceFormData.serviceCategoryId) {
       errors.serviceCategoryId = 'This field is required';
     }
     if (!updateServiceFormData.serviceName) {
-      errors.serviceName = 'This field is required';
+      errors.serviceName = 'Service name is required';
+    } else if (updateServiceFormData.serviceName.length > 30) {
+      errors.serviceName = 'Service name cannot exceed 30 characters';
     }
     if (!updateServiceFormData.serviceAmount) {
       errors.serviceAmount = 'This field is required';
@@ -994,39 +997,43 @@ const SingleService = () => {
       errors.defaultServiceCommission = 'This field is required';
     }
 
+    // Add commission validation
+    const commission = Number(updateServiceFormData.defaultServiceCommission);
+    if (isNaN(commission) || commission < 0 || commission > 100) {
+      errors.defaultServiceCommission = 'Commission must be between 0 and 100';
+    }
+
     // Check if there are any errors
     if (Object.values(errors).some(error => error !== '')) {
       setVailidationErrors(errors);
       return;
     }
+
+    // Additional check for commission
+    if (commission > 100) {
+      showToast({
+        text1: 'Commission cannot exceed 100%',
+        type: 'error',
+        visibilityTime: 3000
+      });
+      return;
+    }
+
     try {
-      // Validate required fields
-      if (!updateServiceFormData.serviceName) {
-        setVailidationErrors({
-          ...vailidationErrors,
-          serviceName: 'Service name is required',
-        });
-        return;
-      }
-
-      if (!updateServiceFormData.serviceAmount) {
-        setVailidationErrors({
-          ...vailidationErrors,
-          serviceAmount: 'Amount is required',
-        });
-        return;
-      }
-
       setIsAdding(true);
-      const response = await updateService(updateServiceFormData);
+      const response = await updateService({
+        ...updateServiceFormData,
+        serviceDescription: updateServiceFormData.serviceDescription || '', // Ensure serviceDescription is included
+        customerId: updateServiceFormData.customerId || '',
+        salonId: updateServiceFormData.salonId || '',
+        serviceId: updateServiceFormData.serviceId || '',
+      });
 
       if (response) {
-        Toast.show({
+        showToast({
           text1: 'Service updated successfully',
-          text1Style: { fontSize: 16 },
           type: 'success',
-          position: 'top',
-          visibilityTime: 3000,
+          visibilityTime: 3000
         });
         setUpdateModalVisible(false);
 
@@ -1038,15 +1045,38 @@ const SingleService = () => {
       }
     } catch (error) {
       console.error('Error updating service:', error);
-      Toast.show({
+      showToast({
         text1: 'Error Updating Service',
-        text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
-        visibilityTime: 3000,
+        visibilityTime: 3000
       });
     } finally {
       setIsAdding(false);
+    }
+  };
+
+  // Update the commission input handler
+  const handleCommissionChange = (text: string) => {
+    const numericValue = text.replace(/[^0-9]/g, '');
+    const commission = Number(numericValue);
+    
+    // Only update if the value is valid
+    if (numericValue === '' || (commission >= 0 && commission <= 100)) {
+      handleUpdateInputChange('defaultServiceCommission', numericValue);
+      
+      // Clear validation error if value is valid
+      if (numericValue === '' || (commission >= 0 && commission <= 100)) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          defaultServiceCommission: ''
+        }));
+      }
+    } else {
+      // Show error for invalid commission
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: 'Commission must be between 0 and 100'
+      }));
     }
   };
 
@@ -1708,24 +1738,43 @@ const SingleService = () => {
                 {/* Service Name */}
                 <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.8),
-                    borderWidth: 0,
-                    color: '#000',
-                  }}
+                  style={[
+                    {
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 1,
+                      borderColor: vailidationErrors.serviceName ? 'red' : '#f5f5f5',
+                    }
+                  ]}
                   placeholder="Service name *"
                   placeholderTextColor={'grey'}
                   value={updateServiceFormData.serviceName}
-                  onChangeText={text => handleInputChange('serviceName', text)}
+                  onChangeText={text => {
+                    if (text.length <= 30) {
+                      handleUpdateInputChange('serviceName', text);
+                      // Clear validation error if text is valid
+                      if (text.length <= 30) {
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          serviceName: ''
+                        }));
+                      }
+                    }
+                  }}
+                  maxLength={30}
                 />
                 {vailidationErrors.serviceName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceName}</Text>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                    {vailidationErrors.serviceName}
+                  </Text>
                 )}
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  Service name should not exceed 30 characters.
+                </Text>
                 </View>
 
                 {/* Price */}
@@ -2006,38 +2055,33 @@ const SingleService = () => {
                 {/* Service commission */}
                 <View style={{marginBottom: responsiveHeight(1)}}>
                 <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.8),
-                    borderWidth: 0,
-                  }}
+                  style={[
+                    {
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 1,
+                      borderColor: vailidationErrors.defaultServiceCommission ? 'red' : '#f5f5f5',
+                    }
+                  ]}
                   placeholder="Service commission* (%)"
                   keyboardType="numeric"
                   placeholderTextColor={'grey'}
                   value={updateServiceFormData.defaultServiceCommission}
-                  onChangeText={text => {
-                    const numericValue = text.replace(/[^0-9]/g, '');
-                    handleUpdateInputChange('defaultServiceCommission', numericValue);
-                  }}
+                  onChangeText={handleCommissionChange}
                   maxLength={3}
                 />
-                {Number(updateServiceFormData.defaultServiceCommission) > 100 && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
-                    Commission cannot exceed 100%
-                  </Text>
-                )}
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                  Service commission should be given in percentage.
-                </Text>
                 {vailidationErrors.defaultServiceCommission && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                     {vailidationErrors.defaultServiceCommission}
                   </Text>
                 )}
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  Service commission should be between 0 and 100%.
+                </Text>
                 </View>
 
               </ScrollView>
@@ -2456,7 +2500,7 @@ const SingleService = () => {
                 borderWidth: 0,
                 color: '#000',
               }}
-              placeholder="Enter category name"
+              placeholder="Enter category name*"
               placeholderTextColor={'grey'}
               value={categoryName}
               onChangeText={text => {

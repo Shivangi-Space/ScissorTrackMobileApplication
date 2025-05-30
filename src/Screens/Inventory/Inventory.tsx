@@ -146,10 +146,13 @@ const Inventory = () => {
       }
     }, [customerIds, salonId]);
 
-     // Add focus effect to refresh inventory
+     // Add focus effect to refresh inventory and reset search
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       if (customerIds && salonId) {
+        // Reset search state
+        setSearchText('');
+        // Fetch fresh data
         fetchProducts();
         fetchBrands();
         fetchProductCategories();
