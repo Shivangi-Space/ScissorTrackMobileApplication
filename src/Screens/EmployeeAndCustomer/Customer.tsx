@@ -746,13 +746,7 @@ const Customer = ({ navigation }: CustomerProps) => {
         />
       </View>
 
-      {renderDateFilter()}
-
-      {error && (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
+  
 
       {filteredCustomer.length > 0 ? (
         <ScrollView

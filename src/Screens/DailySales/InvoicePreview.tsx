@@ -1164,14 +1164,16 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           <View style={styles.tableHeader}>
             <Text style={[styles.headerCell]}>SERVICES</Text>
             <Text style={[styles.headerCelll]}>AMOUNT</Text>
-            <Text style={[styles.headerCellll]}>QTY</Text>
             <Text style={[styles.headerCelllll]}>TOTAL</Text>
           </View>
 
           {invoice.services.map((service: Service, index: number) => (
             <View key={`service-${index}`} style={styles.tableRow}>
               <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                <Text style={styles.serviceName}>{capitalizeFirstLetter(service.name)}</Text>
+                <Text style={styles.serviceName}>
+                  {capitalizeFirstLetter(service.name)}
+                  {service.count > 1 ? ` x${service.count}` : ''}
+                </Text>
                 {service.employeeCommission && service.employeeName && (
                   <Text style={styles.serviceCommission}>
                     {capitalizeFirstLetter(service.employeeName)}:   
@@ -1181,9 +1183,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               </View>
               <View style={[styles.cellContainer]}>
                 <Text style={styles.cellText}>₹ {service.amount}</Text>
-              </View>
-              <View style={[styles.cellContainerr]}>
-                <Text style={styles.cellText}>{service.count}</Text>
               </View>
               <View style={[styles.cellContainerrr]}>
                 <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
@@ -1197,13 +1196,17 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           <View style={[styles.servicesTable, styles.productsTable]}>
             <View style={styles.tableHeader}>
               <Text style={[styles.headerCell]}>PRODUCTS</Text>
-         
+              <Text style={[styles.headerCelll]}>AMOUNT</Text>
+              <Text style={[styles.headerCelllll]}>TOTAL</Text>
             </View>
 
             {invoice.products.map((product: Product, index: number) => (
               <View key={`product-${index}`} style={styles.tableRow}>
                 <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                  <Text style={styles.serviceName}>{capitalizeFirstLetter(product.name)}</Text>
+                  <Text style={styles.serviceName}>
+                    {capitalizeFirstLetter(product.name)}
+                    {product.count > 1 ? ` x${product.count}` : ''}
+                  </Text>
                   {product.employeeCommission && product.employeeName && (
                     <Text style={styles.serviceCommission}>
                       {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
@@ -1212,9 +1215,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 </View>
                 <View style={[styles.cellContainer]}>
                   <Text style={styles.cellText}>₹ {product.amount}</Text>
-                </View>
-                <View style={[styles.cellContainerr]}>
-                  <Text style={styles.cellText}>{product.count}</Text>
                 </View>
                 <View style={[styles.cellContainerrr]}>
                   <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
@@ -1332,7 +1332,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: responsiveWidth(4),
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(2),
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
   },
@@ -1379,7 +1379,7 @@ const styles = StyleSheet.create({
     color: '#6C33A3',
     fontWeight: 'bold',
     textAlign: 'left',
-    width: responsiveWidth(20),
+    width: responsiveWidth(30),
     marginVertical: responsiveHeight(2),
   },
   headerCelll: {
@@ -1389,21 +1389,12 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     width: responsiveWidth(25),
   },
-  headerCellll: {
-    fontSize: 12,
-    color: '#6C33A3',
-    fontWeight: '600',
-    textAlign: 'right',
-    width: responsiveWidth(10),
-    marginLeft: responsiveWidth(15),
-
-  },
   headerCelllll: {
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
     textAlign: 'right',
-    width: responsiveWidth(10),
+    width: responsiveWidth(20),
     marginLeft: responsiveWidth(6),
   },
   tableRow: {
@@ -1421,15 +1412,9 @@ const styles = StyleSheet.create({
     width: responsiveWidth(25),
     marginRight: responsiveWidth(6),
   },
-  cellContainerr: {
-  
-    marginRight: responsiveWidth(10),
-  },
   cellContainerrr: {
-   
+    width: responsiveWidth(20),
     marginRight: responsiveWidth(2),
-
-   
   },
   cellText: {
     fontSize: 14,
