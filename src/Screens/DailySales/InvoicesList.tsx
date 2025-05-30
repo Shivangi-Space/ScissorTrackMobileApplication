@@ -116,22 +116,8 @@ const InvoicesList = () => {
     try {
       setIsLoading(true);
 
-      // Format dates in DD/MM/YYYY format for API
-      const formatDateForAPI = (date: Date) => {
-        return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
-      };
-
-      const formattedStartDate = formatDateForAPI(startDate);
-      const formattedEndDate = formatDateForAPI(endDate);
-
-      console.log('Fetching invoices with params:', {
-        customerId,
-        salonId,
-        startDate: formattedStartDate,
-        endDate: formattedEndDate
-      });
-      
-      const response = await getAllInvoice(customerId, salonId, formattedStartDate);
+      // Always fetch all invoices without date filter
+      const response = await getAllInvoice(customerId, salonId, '');
       
       console.log('Raw API Response:', JSON.stringify(response?.data, null, 2));
       
@@ -139,11 +125,16 @@ const InvoicesList = () => {
         let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => {
           // Parse the date string to a Date object for sorting
           let invoiceDate: Date;
-          if (invoice.dateCreated) {
-            // Parse DD/MM/YYYY format
-            const [day, month, year] = invoice.dateCreated.split('/').map(Number);
-            invoiceDate = new Date(year, month - 1, day);
-          } else {
+          try {
+            if (invoice.dateCreated) {
+              // Parse DD/MM/YYYY format
+              const [day, month, year] = invoice.dateCreated.split('/').map(Number);
+              invoiceDate = new Date(year, month - 1, day);
+            } else {
+              invoiceDate = new Date();
+            }
+          } catch (error) {
+            console.error('Error parsing date:', invoice.dateCreated, error);
             invoiceDate = new Date();
           }
 
@@ -152,7 +143,7 @@ const InvoicesList = () => {
             id: invoice.invoiceId,
             clientName: invoice.clientName,
             dateCreated: invoice.dateCreated,
-            invoiceDate: invoiceDate,
+            parsedDate: invoiceDate,
             totalAmount: invoice.totalInvoiceAmount
           });
 
@@ -214,7 +205,7 @@ const InvoicesList = () => {
         setInvoices([]);
         Toast.show({
           type: 'info',
-          text1: 'No invoices found for the selected date range',
+          text1: 'No invoices found',
           position: 'bottom'
         });
       }
@@ -348,6 +339,7 @@ const InvoicesList = () => {
         if (storedCustomerId && storedSalonId) {
           setCustomerId(storedCustomerId);
           setSalonId(storedSalonId);
+          // Fetch all invoices immediately
           fetchInvoices(storedCustomerId, storedSalonId);
         }
       } catch (error) {
@@ -360,11 +352,43 @@ const InvoicesList = () => {
 
   const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch = invoice.clientName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDateRange = datesSelected ? isDateInRange(invoice.dateCreated) : true;
-    return matchesSearch && matchesDateRange;
+    
+    // If dates are selected, filter by date range
+    if (datesSelected) {
+      try {
+        // Parse the invoice date from DD/MM/YYYY format
+        const [day, month, year] = invoice.dateCreated.split('/').map(Number);
+        const invoiceDate = new Date(year, month - 1, day);
+        
+        // Set time to start of day for start date and end of day for end date
+        const start = new Date(startDate);
+        start.setHours(0, 0, 0, 0);
+        
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        
+        const isInRange = invoiceDate >= start && invoiceDate <= end;
+        
+        console.log('Date filtering:', {
+          invoiceDate: invoiceDate.toISOString(),
+          start: start.toISOString(),
+          end: end.toISOString(),
+          isInRange,
+          dateCreated: invoice.dateCreated
+        });
+        
+        return matchesSearch && isInRange;
+      } catch (error) {
+        console.error('Error filtering by date:', error);
+        return matchesSearch;
+      }
+    }
+    
+    // If no dates selected, show all invoices
+    return matchesSearch;
   });
 
-  const renderEmptyState = () => (
+ const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Image
         source={require('../../assets/Images/MaskGroup.png')}
@@ -380,6 +404,16 @@ const InvoicesList = () => {
       </Text>
     </View>
   );
+
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+    
+    const reducedText = text.length > maxLength 
+      ? `${text.substring(0, maxLength)}...` 
+      : text;
+      
+    return reducedText;
+  };
 
   const renderInvoiceItem = ({ item }: { item: Invoice }) => {
     const formattedInvoice = {
@@ -456,7 +490,10 @@ const InvoicesList = () => {
           </View>
           <View style={styles.invoiceInfo}>
             <Text style={styles.invoiceName}>
-              {item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+              <StringReduce 
+                text={item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+                maxLength={20}
+              />
             </Text>
             <Text style={styles.invoiceDate}>
               {formatInvoiceDate(item.dateCreated)}
@@ -475,9 +512,18 @@ const InvoicesList = () => {
 
   useFocusEffect(
     React.useCallback(() => {
-      // Reset search text when screen comes into focus
+      // Reset search text
       setSearchQuery('');
-    }, [])
+      // Reset date filters
+      setDatesSelected(false);
+      setStartDate(new Date());
+      setEndDate(new Date());
+      // Fetch all invoices when screen is focused
+      if (customerId && salonId) {
+        console.log('Fetching all invoices on screen focus');
+        fetchInvoices(customerId, salonId);
+      }
+    }, [customerId, salonId])
   );
 
   if (isLoading) {

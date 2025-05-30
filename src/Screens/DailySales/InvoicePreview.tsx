@@ -115,97 +115,225 @@ interface ApiResponse {
 // Helper function to format invoice data consistently
 const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
   if (mode === 'create') {
-    return {
-      id: data.id,
-      customerId: data.customerId,
-      salonId: data.salonId,
-      clientId: data.clientId,
-      date: data.date,
-      customer: {
-        name: data.customer.name,
-        phone: data.customer.phone || '',
-        email: data.customer.email || 'N/A',
-        gender: data.customer.gender
-      },
-      services: (data.services || []).map((service: any) => ({
-        id: service.serviceId || service.id,
-        name: service.serviceName || service.name,
+    console.log('Create mode - Received data:', data); // Add this log
+
+    const services = (data.services || []).map((service: any) => {
+      console.log('Processing service:', service);
+      return {
+        id: service.serviceId || service.id || '',
+        name: service.serviceName || service.name || '',
         amount: Number(service.serviceAmount || service.amount || 0),
         count: Number(service.count || service.quantity || 1),
-        employeeId: service.employeeId,
+        employeeId: service.employeeId || '',
         employeeName: service.employeeName || '',
-        employeeCommission: service.employeeCommission ? Number(service.employeeCommission) : undefined
-      })),
-      products: (data.products || []).map((product: any) => ({
-        id: product.productId || product.id,
-        name: product.productName || product.name,
+        employeeCommission: service.employeeCommission ? Number(service.employeeCommission) : undefined,
+        discountedAmount: Number(service.discountedAmount || service.serviceAmount || service.amount || 0),
+        serviceDiscount: Number(service.serviceDiscount || 0)
+      };
+    });
+
+    const products = (data.products || []).map((product: any) => {
+      console.log('Processing product:', product);
+      return {
+        id: product.productId || product.id || '',
+        name: product.productName || product.name || '',
         amount: Number(product.productAmount || product.amount || 0),
         count: Number(product.count || product.quantity || 1),
-        employeeId: product.employeeId,
+        employeeId: product.employeeId || '',
         employeeName: product.employeeName || '',
-        employeeCommission: product.employeeCommission ? Number(product.employeeCommission) : undefined
-      })),
-      total: Number(data.total || 0),
-      discount: data.discount ? {
-        type: data.discount.type || 'flat',
-        value: Number(data.discount.value || 0)
-      } : undefined,
-      paymentMode: data.paymentMode
+        employeeCommission: product.employeeCommission ? Number(product.employeeCommission) : undefined,
+        totalAmount: Number(product.totalAmount || product.productAmount || product.amount || 0),
+        purchasingAmount: Number(product.purchasingAmount || 0),
+        productDiscount: Number(product.productDiscount || 0)
+      };
+    });
+
+    // Calculate totals with proper discount handling
+    const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
+    const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
+    const subtotal = serviceSubtotal + productSubtotal;
+
+    // Calculate discount amount based on type
+    let discountAmount = 0;
+    let serviceDiscountAmount = 0;
+    let productDiscountAmount = 0;
+
+    // Log the discount data
+    console.log('Discount data:', {
+      discount: data.discount,
+      discountType: data.discountType,
+      discountValue: data.discount
+    });
+
+    if (data.discount || data.discountType) {
+      const discountType = data.discount?.type || data.discountType;
+      const discountValue = Number(data.discount?.value || data.discount || 0);
+
+      console.log('Processing discount:', { discountType, discountValue });
+
+      if (discountType === 'flat') {
+        // For flat discount, distribute proportionally between services and products
+        const serviceRatio = serviceSubtotal / subtotal;
+        const productRatio = productSubtotal / subtotal;
+        
+        serviceDiscountAmount = discountValue * serviceRatio;
+        productDiscountAmount = discountValue * productRatio;
+        discountAmount = discountValue;
+      } else if (discountType === 'percentage') {
+        // For percentage discount, calculate separately for services and products
+        serviceDiscountAmount = (serviceSubtotal * discountValue) / 100;
+        productDiscountAmount = (productSubtotal * discountValue) / 100;
+        discountAmount = serviceDiscountAmount + productDiscountAmount;
+      }
+    }
+
+    const finalTotal = subtotal - discountAmount;
+
+    console.log('Create mode - Final calculations:', {
+      subtotal,
+      serviceSubtotal,
+      productSubtotal,
+      discountType: data.discount?.type || data.discountType,
+      discountValue: data.discount?.value || data.discount,
+      serviceDiscountAmount,
+      productDiscountAmount,
+      discountAmount,
+      finalTotal
+    });
+
+    return {
+      id: data.id || '',
+      customerId: data.customerId || '',
+      salonId: data.salonId || '',
+      clientId: data.clientId || '',
+      date: data.invDate || data.date || '',
+      customer: {
+        name: data.clientName || data.customer?.name || '',
+        phone: data.clientPhoneNumber || data.customer?.phone || '',
+        email: data.clientEmail || data.customer?.email || 'N/A',
+        gender: data.customer?.gender || ''
+      },
+      services,
+      products,
+      total: finalTotal,
+      discount: {
+        type: data.discount?.type || data.discountType || 'none',
+        value: Number(data.discount?.value || data.discount || 0)
+      },
+      paymentMode: data.paymentMethod || data.paymentMode || 'Cash',
+      totalBeforeDiscount: subtotal,
+      totalDiscount: discountAmount,
+      afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
+      afterDiscountProductAmount: productSubtotal - productDiscountAmount
     };
   } else {
     // View mode - API response format
     const apiData = data.data || data;
-    return {
-      id: apiData.invoiceId,
-      customerId: apiData.clientId,
-      salonId: apiData.salonId || '',
-      clientId: apiData.clientId,
-      date: apiData.dateCreated,
-      customer: {
-        name: apiData.clientName || '',
-        phone: apiData.clientPhoneNumber || '',
-        email: apiData.clientEmail || 'N/A',
-        gender: apiData.clientGender
-      },
-      services: Array.isArray(apiData.services) ? apiData.services.map((service: any) => ({
-        id: service.serviceId,
-        name: service.serviceName,
-        amount: Number(service.serviceAmount || 0),
-        count: 1,
-        employeeId: service.employee?.[0]?.employeeId,
+    console.log('API Data:', apiData); // Log the API data
+
+    const services = Array.isArray(apiData.services) ? apiData.services.map((service: any) => {
+      console.log('Processing API service:', service); // Log each service
+      return {
+        id: service.serviceId || '',
+        name: service.serviceName || '',
+        amount: Number(service.serviceAmount || service.amount || 0),
+        count: Number(service.quantity || service.count || 1),
+        employeeId: service.employee?.[0]?.employeeId || '',
         employeeName: service.employee?.[0]?.employeeName || '',
         employeeCommission: service.employee?.[0]?.employeeCommission 
           ? Number(service.employee[0].employeeCommission.replace('%', '')) 
           : undefined,
-        discountedAmount: Number(service.discountedServiceAmount || 0),
+        discountedAmount: Number(service.discountedServiceAmount || service.serviceAmount || 0),
         serviceDiscount: Number(service.serviceDiscount || 0)
-      })) : [],
-      products: Array.isArray(apiData.products) ? apiData.products.map((product: any) => ({
-        id: product.productId,
-        name: product.productName,
-        amount: Number(product.productAmount || 0),
-        count: Number(product.quantity || 1),
-        employeeId: product.employee?.[0]?.employeeId,
+      };
+    }) : [];
+
+    const products = Array.isArray(apiData.products) ? apiData.products.map((product: any) => {
+      console.log('Processing API product:', product); // Log each product
+      return {
+        id: product.productId || '',
+        name: product.productName || '',
+        amount: Number(product.productAmount || product.amount || 0),
+        count: Number(product.quantity || product.count || 1),
+        employeeId: product.employee?.[0]?.employeeId || '',
         employeeName: product.employee?.[0]?.employeeName || '',
         employeeCommission: product.employee?.[0]?.employeeCommission 
           ? Number(product.employee[0].employeeCommission.replace('%', '')) 
           : undefined,
-        totalAmount: Number(product.totalProductAmount || 0),
+        totalAmount: Number(product.totalProductAmount || product.productAmount || 0),
         purchasingAmount: Number(product.purchasingAmount || 0),
         productDiscount: Number(product.productDiscount || 0),
-        purchaseDate: product.purchaseDate
-      })) : [],
-      total: Number(apiData.totalInvoiceAmount || 0),
+        purchaseDate: product.purchaseDate || ''
+      };
+    }) : [];
+
+    // Calculate totals for view mode with proper discount handling
+    const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
+    const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
+    const subtotal = serviceSubtotal + productSubtotal;
+
+    // Calculate discount amount based on type
+    let discountAmount = 0;
+    let serviceDiscountAmount = 0;
+    let productDiscountAmount = 0;
+
+    if (apiData.discountType) {
+      if (apiData.discountType === 'flat') {
+        // For flat discount, distribute proportionally between services and products
+        const serviceRatio = serviceSubtotal / subtotal;
+        const productRatio = productSubtotal / subtotal;
+        
+        serviceDiscountAmount = Number(apiData.discount || 0) * serviceRatio;
+        productDiscountAmount = Number(apiData.discount || 0) * productRatio;
+        discountAmount = Number(apiData.discount || 0);
+      } else if (apiData.discountType === 'percentage') {
+        // For percentage discount, calculate separately for services and products
+        serviceDiscountAmount = (serviceSubtotal * Number(apiData.discount || 0)) / 100;
+        productDiscountAmount = (productSubtotal * Number(apiData.discount || 0)) / 100;
+        discountAmount = serviceDiscountAmount + productDiscountAmount;
+      }
+    }
+
+    const finalTotal = subtotal - discountAmount;
+
+    console.log('View mode - Discount calculations:', {
+      discountType: apiData.discountType,
+      discountValue: apiData.discount,
+      subtotal,
+      serviceSubtotal,
+      productSubtotal,
+      serviceDiscountAmount,
+      productDiscountAmount,
+      discountAmount,
+      finalTotal,
+      apiTotal: apiData.totalInvoiceAmount
+    });
+
+    return {
+      id: apiData.invoiceId || '',
+      customerId: apiData.clientId || '',
+      salonId: apiData.salonId || '',
+      clientId: apiData.clientId || '',
+      date: apiData.dateCreated || apiData.invDate || '',
+      customer: {
+        name: apiData.clientName || '',
+        phone: apiData.clientPhoneNumber || '',
+        email: apiData.clientEmail || 'N/A',
+        gender: apiData.clientGender || ''
+      },
+      services,
+      products,
+      total: Number(apiData.totalInvoiceAmount || finalTotal),
       discount: apiData.discountType ? {
         type: apiData.discountType as 'none' | 'flat' | 'percentage',
         value: Number(apiData.discount || 0)
       } : undefined,
       paymentMode: (apiData.paymentMethod?.charAt(0).toUpperCase() + 
-        apiData.paymentMethod?.slice(1)) as 'Cash' | 'Online',
-      totalBeforeDiscount: Number(apiData.totalBeforeDiscount || 0),
-      totalDiscount: Number(apiData.totalDiscount || 0),
-      afterDiscountServiceAmount: Number(apiData.afterDiscountServiceAmount || 0),
-      afterDiscountProductAmount: Number(apiData.afterDiscountProductAmount || 0)
+        apiData.paymentMethod?.slice(1)) as 'Cash' | 'Online' || 'Cash',
+      totalBeforeDiscount: Number(apiData.totalBeforeDiscount || subtotal),
+      totalDiscount: Number(apiData.totalDiscount || discountAmount),
+      afterDiscountServiceAmount: Number(apiData.afterDiscountServiceAmount || (serviceSubtotal - serviceDiscountAmount)),
+      afterDiscountProductAmount: Number(apiData.afterDiscountProductAmount || (productSubtotal - productDiscountAmount))
     };
   }
 };
@@ -749,28 +877,67 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
   // Add function to calculate subtotal
   const calculateSubtotal = () => {
-    const serviceSubtotal = (invoice.services || []).reduce((sum, service) => 
+    const serviceSubtotal = (invoice.services || []).reduce((sum: number, service: Service) => 
       sum + (service.amount * service.count), 0);
-    const productSubtotal = (invoice.products || []).reduce((sum, product) => 
+    const productSubtotal = (invoice.products || []).reduce((sum: number, product: Product) => 
       sum + (product.amount * product.count), 0);
     return serviceSubtotal + productSubtotal;
   };
 
   // Update the calculateDiscountAmount function
   const calculateDiscountAmount = () => {
-    if (!invoice.discount) return 0;
-    const subtotal = calculateSubtotal();
-    if (invoice.discount.type === 'percentage') {
-      return (subtotal * invoice.discount.value) / 100;
+    console.log('Calculating discount amount for invoice:', invoice);
+    
+    if (!invoice.discount || invoice.discount.type === 'none') {
+      console.log('No discount applied');
+      return 0;
     }
-    return invoice.discount.value;
+    
+    const subtotal = calculateSubtotal();
+    const serviceSubtotal = invoice.services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+    const productSubtotal = invoice.products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+
+    console.log('Discount calculation inputs:', {
+      discountType: invoice.discount.type,
+      discountValue: invoice.discount.value,
+      subtotal,
+      serviceSubtotal,
+      productSubtotal
+    });
+
+    let discountAmount = 0;
+
+    if (invoice.discount.type === 'flat') {
+      // For flat discount, distribute proportionally between services and products
+      const serviceRatio = serviceSubtotal / subtotal;
+      const productRatio = productSubtotal / subtotal;
+      
+      const serviceDiscount = invoice.discount.value * serviceRatio;
+      const productDiscount = invoice.discount.value * productRatio;
+      
+      discountAmount = serviceDiscount + productDiscount;
+    } else if (invoice.discount.type === 'percentage') {
+      // For percentage discount, calculate the total discount amount
+      discountAmount = (subtotal * invoice.discount.value) / 100;
+    }
+
+    console.log('Calculated discount amount:', discountAmount);
+    return discountAmount;
   };
 
-  // Calculate final total
+  // Update the calculateFinalTotal function
   const calculateFinalTotal = () => {
     const subtotal = calculateSubtotal();
     const discountAmount = calculateDiscountAmount();
-    return subtotal - discountAmount;
+    const finalTotal = subtotal - discountAmount;
+
+    console.log('Final total calculation:', {
+      subtotal,
+      discountAmount,
+      finalTotal
+    });
+
+    return finalTotal;
   };
   
   // Format number in Indian currency format (with commas)
@@ -788,71 +955,99 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     try {
       setIsLoading(true);
 
-      // Calculate totals with null checks
-      const serviceSubtotal = (invoice.services || []).reduce((sum, service) => 
-        sum + (service.amount * service.count), 0);
-      const productSubtotal = (invoice.products || []).reduce((sum, product) => 
-        sum + (product.amount * product.count), 0);
-      const subtotal = serviceSubtotal + productSubtotal;
-      const discountAmount = invoice.discount?.type === 'flat' 
-        ? invoice.discount.value 
-        : invoice.discount?.type === 'percentage' 
-          ? (subtotal * invoice.discount.value) / 100 
-          : 0;
-      const finalTotal = subtotal - discountAmount;
+      // Get the invoice date from the route params or invoice data
+      const invoiceDate = route.params.invoiceDate || invoice.invoiceDate;
       
-      // Log the date values before creating invoice data
-      console.log('Date values before creating invoice:', {
-        invoiceDate: invoice.invoiceDate,
-        routeParamsDate: route.params.invoiceDate,
-        selectedDate: invoice.date,
-        rawDate: new Date(invoice.date)
+      if (!invoiceDate) {
+        throw new Error('Invoice date is required');
+      }
+
+      // Log the current invoice state
+      console.log('Current invoice state:', {
+        invoice,
+        date: invoiceDate,
+        discount: invoice.discount
       });
+
+      // Validate required fields
+      if (!invoice.customerId || !invoice.salonId || !invoice.clientId) {
+        throw new Error('Missing required fields: customerId, salonId, or clientId');
+      }
 
       // Transform the invoice data to match API requirements
       const invoiceData = {
         customerId: invoice.customerId,
         salonId: invoice.salonId,
         clientId: invoice.clientId,
-        clientName: invoice.customer.name || '-',
+        invDate: invoiceDate,
+        clientName: invoice.customer.name || '',
         clientPhoneNumber: invoice.customer.phone || '',
         clientDOB: '',
-        clientEmail: invoice.customer.email || '',
-        services: (invoice.services || []).map(service => ({
+        clientEmail: invoice.customer.email || 'N/A',
+        // Include complete service data
+        services: invoice.services.map(service => ({
           serviceId: service.id,
+          serviceName: service.name,
+          serviceAmount: service.amount,
+          count: service.count,
           employee: service.employeeId ? [{
             employeeId: service.employeeId,
             employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-          }] : []
+          }] : [],
+          // Include amount fields
+          amount: service.amount,
+          discountedAmount: service.discountedAmount || (service.amount * service.count),
+          serviceDiscount: service.serviceDiscount || 0
         })),
-        products: (invoice.products || []).map(product => ({
+        // Include complete product data
+        products: invoice.products.map(product => ({
           productId: product.id,
+          productName: product.name,
+          productAmount: product.amount,
+          count: product.count,
           employee: product.employeeId ? [{
             employeeId: product.employeeId,
             employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-          }] : []
+          }] : [],
+          // Include amount fields
+          amount: product.amount,
+          totalAmount: product.totalAmount || (product.amount * product.count),
+          purchasingAmount: product.purchasingAmount || product.amount,
+          productDiscount: product.productDiscount || 0
         })),
+        // Include discount information
         discountType: invoice.discount?.type || 'none',
         discount: Number(invoice.discount?.value || 0),
         paymentMethod: invoice.paymentMode.toLowerCase(),
-        defaultServiceAmount: subtotal.toString().padStart(5, '0'),
-        afterDiscountServiceAmount: finalTotal,
-        totalInvoiceAmount: finalTotal,
-        invoiceDate: invoice.invoiceDate || route.params.invoiceDate,
-        invoiceMetaDate: (invoice.invoiceDate || route.params.invoiceDate)?.substring(0, 7)
+        // Include total amounts
+        total: invoice.total,
+        totalBeforeDiscount: invoice.totalBeforeDiscount,
+        totalDiscount: invoice.totalDiscount,
+        afterDiscountServiceAmount: invoice.afterDiscountServiceAmount,
+        afterDiscountProductAmount: invoice.afterDiscountProductAmount
       };
 
-      // Log the final invoice data being sent to API
+      // Log the request data
       console.log('Creating invoice with data:', {
-        invoiceDate: invoiceData.invoiceDate,
-        invoiceMetaDate: invoiceData.invoiceMetaDate,
-        displayDate: invoice.date,
+        invoiceDate: invoiceData.invDate,
         routeParams: route.params,
-        requestBody: invoiceData
+        requestBody: invoiceData,
+        discountInfo: {
+          type: invoiceData.discountType,
+          value: invoiceData.discount,
+          totalDiscount: invoiceData.totalDiscount
+        }
       });
 
+      // Validate the request data
+      if (!invoiceData.services.length && !invoiceData.products.length) {
+        throw new Error('Invoice must have at least one service or product');
+      }
+
+      // Make the API call
       const response = await createInvoice(invoiceData);
       const responseData = response.data as ApiResponse;
+      
       console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
 
       if (responseData.statuscode === 200) {
@@ -861,14 +1056,20 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           text1: 'Invoice created successfully',
           position: 'bottom'
         });
-        // Reset navigation stack to Dashboard (which contains the drawer) and navigate to InvoicesList
+        
+        // Reset navigation stack to Dashboard and navigate to InvoicesList
         navigation.reset({
           index: 0,
           routes: [
             { 
               name: 'Dashboard',
               state: {
-                routes: [{ name: 'InvoicesList' }]
+                routes: [{ 
+                  name: 'InvoicesList',
+                  params: {
+                    selectedDate: invoiceDate
+                  }
+                }]
               }
             }
           ],
@@ -877,11 +1078,29 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         throw new Error(responseData.message || 'Failed to create invoice');
       }
     } catch (error: any) {
-      console.error('Error creating invoice:', error);
+      console.error('Error creating invoice:', {
+        error,
+        message: error.message,
+        response: error.response?.data,
+        request: error.request
+      });
+
+      // Show more specific error message
+      let errorMessage = 'Failed to create invoice';
+      if (error.message === 'Network Error') {
+        errorMessage = 'Network error: Please check your internet connection';
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
       Toast.show({
         type: 'error',
-        text1: error.message || 'Failed to create invoice',
-        position: 'bottom'
+        text1: 'Error creating invoice',
+        text2: errorMessage,
+        position: 'bottom',
+        visibilityTime: 4000
       });
     } finally {
       setIsLoading(false);

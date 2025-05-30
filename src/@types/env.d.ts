@@ -26,7 +26,7 @@ declare module '@env' {
     export const UPDATE_SERVICE: string;
     export const UPDATE_SERVICE_CATEGORY: string;
     export const DELETE_SERVICE_CATEGORY: string;
-    export const GET_SIGNLE_SERVICE_DATA: string;
+    export const GET_SIGNLE_SERVICE_DATA: 'https://scissor-track-apim-dev.azure-api.net/services/getSingleService';
     export const GET_ALL_CLIENT: 'https://scissor-track-apim-dev.azure-api.net/client/readClient';
     export const UPDATE_CLIENT: string;
     export const DELETE_CLIENT: string;

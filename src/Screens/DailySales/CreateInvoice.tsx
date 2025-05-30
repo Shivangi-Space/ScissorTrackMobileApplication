@@ -187,64 +187,145 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const handleCreateInvoice = () => {
     try {
-      // Format the date in DD/MM/YYYY format for API and display
+      // Format the date in DD/MM/YYYY format for API
       const formattedDate = selectedDate ? 
         `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}` : 
         new Date().toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '/');
 
-      console.log('Creating invoice with date:', {
-        selectedDate,
-        formattedDate,
-        rawDate: selectedDate?.toISOString()
+      // Also store the raw date for display purposes
+      const rawDate = selectedDate ? selectedDate.toISOString() : new Date().toISOString();
+
+      // Calculate totals with proper discount handling
+      const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+      const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+      const subtotal = serviceSubtotal + productSubtotal;
+
+      // Calculate discount amount based on type
+      let discountAmount = 0;
+      let serviceDiscountAmount = 0;
+      let productDiscountAmount = 0;
+
+      if (discount) {
+        if (discount.type === 'flat') {
+          // For flat discount, distribute proportionally between services and products
+          const serviceRatio = serviceSubtotal / subtotal;
+          const productRatio = productSubtotal / subtotal;
+          
+          serviceDiscountAmount = discount.value * serviceRatio;
+          productDiscountAmount = discount.value * productRatio;
+          discountAmount = discount.value;
+        } else if (discount.type === 'percentage') {
+          // For percentage discount, calculate separately for services and products
+          serviceDiscountAmount = (serviceSubtotal * discount.value) / 100;
+          productDiscountAmount = (productSubtotal * discount.value) / 100;
+          discountAmount = serviceDiscountAmount + productDiscountAmount;
+        }
+      }
+
+      const finalTotal = subtotal - discountAmount;
+
+      console.log('Discount calculations:', {
+        discount,
+        subtotal,
+        serviceSubtotal,
+        productSubtotal,
+        serviceDiscountAmount,
+        productDiscountAmount,
+        discountAmount,
+        finalTotal
       });
 
       const invoiceData = {
-        id: Math.random().toString(36).substring(2, 10),
-        customer: { 
-          name: customer?.name || '', 
-          phone: customer?.phone || '',
-          email: customer?.email || '',
-          gender: customer?.gender || ''
-        },
-        services: services.map(service => ({
-          serviceId: service.id,
-          serviceName: service.name,
-          serviceAmount: service.amount,
-          count: service.count,
-          employeeId: service.employeeId,
-          employeeName: service.employeeName,
-          employeeCommission: service.employeeCommission
-        })),
-        products: products.map(product => ({
-          productId: product.id,
-          productName: product.name,
-          productAmount: product.amount,
-          count: product.count,
-          employeeId: product.employeeId,
-          employeeName: product.employeeName,
-          employeeCommission: product.employeeCommission
-        })),
-        total: calculateTotal(),
-        discount: discount,
-        paymentMode: paymentMode,
-        date: formattedDate, // For display
-        invoiceDate: formattedDate, // For API - This is the key date that will be used
         customerId: customerId,
         salonId: salonId,
-        clientId: customer?.id || ''
+        clientId: customer?.id || '',
+        invDate: formattedDate,
+        displayDate: formattedDate,
+        rawDate: rawDate,
+        clientName: customer?.name || '',
+        clientPhoneNumber: customer?.phone || '',
+        clientDOB: '',
+        clientEmail: customer?.email || '',
+        // Include full service data with amounts and discounts
+        services: services.map(service => {
+          const serviceTotal = service.amount * service.count;
+          const serviceDiscount = discount?.type === 'flat' 
+            ? (serviceTotal / subtotal) * discount.value
+            : discount?.type === 'percentage'
+              ? (serviceTotal * discount.value) / 100
+              : 0;
+          
+          return {
+            serviceId: service.id,
+            serviceName: service.name,
+            serviceAmount: service.amount,
+            count: service.count,
+            employee: service.employeeId ? [{
+              employeeId: service.employeeId,
+              employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
+            }] : [],
+            amount: service.amount,
+            discountedAmount: serviceTotal - serviceDiscount,
+            serviceDiscount: serviceDiscount
+          };
+        }),
+        // Include full product data with amounts and discounts
+        products: products.map(product => {
+          const productTotal = product.amount * product.count;
+          const productDiscount = discount?.type === 'flat'
+            ? (productTotal / subtotal) * discount.value
+            : discount?.type === 'percentage'
+              ? (productTotal * discount.value) / 100
+              : 0;
+
+          return {
+            productId: product.id,
+            productName: product.name,
+            productAmount: product.amount,
+            count: product.count,
+            employee: product.employeeId ? [{
+              employeeId: product.employeeId,
+              employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
+            }] : [],
+            amount: product.amount,
+            totalAmount: productTotal,
+            purchasingAmount: product.amount,
+            productDiscount: productDiscount
+          };
+        }),
+        discountType: discount?.type || 'none',
+        discount: Number(discount?.value || 0),
+        paymentMethod: paymentMode.toLowerCase(),
+        // Include all calculated totals with proper discount handling
+        total: finalTotal,
+        totalBeforeDiscount: subtotal,
+        totalDiscount: discountAmount,
+        afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
+        afterDiscountProductAmount: productSubtotal - productDiscountAmount
       };
 
       console.log('Creating invoice with data:', {
         selectedDate,
         formattedDate,
-        invoiceData
+        rawDate,
+        invoiceData,
+        totals: {
+          serviceSubtotal,
+          productSubtotal,
+          subtotal,
+          serviceDiscountAmount,
+          productDiscountAmount,
+          discountAmount,
+          finalTotal
+        }
       });
 
       navigation.navigate('InvoicePreview', {
         invoice: invoiceData,
         mode: 'create',
         onInvoiceCreated: resetForm,
-        invoiceDate: formattedDate // Explicitly pass the invoice date
+        invoiceDate: formattedDate,
+        rawDate: rawDate
       });
     } catch (error) {
       console.error('Error creating invoice:', error);
@@ -324,7 +405,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         {/* Services Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.label}>Services</Text>
+            <Text style={styles.label}>Services*</Text>
             <TouchableOpacity onPress={handleAddService}>
               <Text style={styles.addLink}>+ Add Service</Text>
             </TouchableOpacity>
