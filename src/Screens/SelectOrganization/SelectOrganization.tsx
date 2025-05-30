@@ -220,7 +220,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       locations={[0, 1]}
       style={styles.headerGradient}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Let's Set-up Your Salon!</Text>
+        <Text style={styles.headerTitle}>Let's Set Up Your Salon!</Text>
       </View>
       </LinearGradient>
 

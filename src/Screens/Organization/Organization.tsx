@@ -1279,41 +1279,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
               ) : null}
             </View>
 
-            <View>
-              {/* <Text style={styles.inputupartext}>Road Name, Area, Colony*</Text> */}
-              <TextInput
-                placeholder="Road name, Area, Colony *"
-                placeholderTextColor={'grey'}
-                style={[
-                  styles.textInput,
-                  {
-                    borderColor: validationErrors.address ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white', 
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    width: responsiveWidth(80),
-                  },
-                ]}
-                onChangeText={text => {
-                  // Filter out any characters that don't match the pattern
-                  const filteredText = text.replace(/[^a-zA-Z0-9\s,.\-\/]/g, '');
-                  handleInputChange('address', filteredText);
-                }}
-                value={formData.address}
-              />
-              {validationErrors.address ? (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  marginLeft: 3,
-                  fontSize: responsiveFontSize(1.5),
-                }}>
-                  {validationErrors.address}
-                </Text>
-              ) : null}
-            </View>
+           
             <View>
               {/* <Text style={styles.inputupartext}>Landmark</Text> */}
               <TextInput

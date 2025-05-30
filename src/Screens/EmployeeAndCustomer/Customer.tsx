@@ -697,18 +697,6 @@ const Customer = ({ navigation }: CustomerProps) => {
                 onPress={() => navigation.navigate('SingleCustomer', { client: value })}
               >
                 <View style={styles.customerCardHeader}>
-                  {/* <View style={styles.avatarCircle}>
-                        <Image
-                          source={
-                            value?.clientGender === 'Female'
-                              ? require('../../assets/Icons/femaleAvatar.png')
-                              : value?.clientGender === 'Male'
-                                ? require('../../assets/Icons/maleAvatar.png')
-                                : require('../../assets/Icons/userAvatar.png')
-                          }
-                      style={styles.avatarImage}
-                        />
-                      </View> */}
                   <View
                     style={{
                       marginLeft: responsiveWidth(3),
@@ -1507,6 +1495,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: responsiveHeight(13),
     right: responsiveWidth(8),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: responsiveHeight(3),
+    elevation: 5,
   },
   addButtonGradient: {
     height: responsiveHeight(6),
