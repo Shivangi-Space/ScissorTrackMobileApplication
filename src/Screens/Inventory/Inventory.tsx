@@ -722,41 +722,10 @@ setBrands(formattedBrands);
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={['#2C3E50']}
-                tintColor="#2C3E50"
+                colors={['#2C3E50']} // Android
+                tintColor="#2C3E50" // iOS
               />
             }>
-<<<<<<< HEAD
-              {isLoadingProducts ? (
-                <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
-              ) : productsError ? (
-                <Text style={styles.errorText}>{productsError}</Text>
-              ) : productsList.length === 0 ? (
-                <View style={{
-                  flex: 1,
-                  height: responsiveHeight(50),
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <Text style={{
-                    fontSize: responsiveFontSize(1.8),
-                    color: '#666',
-                    textAlign: 'center'
-                  }}>No products found</Text>
-                </View>
-              ) : (
-                filteredProducts.map((product) => ( //Changed from productsList to filteredProducts
-                  <TouchableOpacity
-                    key={product.productId}
-                    onPress={() => handleProductPress(product)}
-                  >
-                    <View style={styles.productCard}>
-                      <View style={styles.productInfo}>
-                        <View>
-                          <Text style={styles.productName}>{product.productName}</Text>
-                          {/* <Text style={styles.brandName}>{product.brand}</Text> */}
-                        </View>
-=======
             {isLoadingProducts ? (
               <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
             ) : productsError ? (
@@ -791,87 +760,70 @@ setBrands(formattedBrands);
                         </Text>
                         {/* <Text style={styles.brandName}>{product.brand}</Text> */}
                       </View>
->>>>>>> 0c6f0e6644d519edfa3d2d85802722cdf17ab812
 
-                        <View style={{
-                          backgroundColor: '#F3EEFF',
-                          paddingHorizontal: responsiveWidth(3),
-                          paddingVertical: responsiveHeight(0.5),
-                          borderRadius: 16,
-                          alignSelf: 'flex-start',
-                          marginBottom: responsiveHeight(1),
-                          marginTop: responsiveHeight(0.2),
+                      <View style={{
+                        backgroundColor: '#F3EEFF',
+                        paddingHorizontal: responsiveWidth(3),
+                        paddingVertical: responsiveHeight(0.5),
+                        borderRadius: 16,
+                        alignSelf: 'flex-start',
+                        marginBottom: responsiveHeight(1),
+                        marginTop: responsiveHeight(0.2),
+                      }}>
+                        <Text style={{
+                          color: '#6643B5',
+                          fontSize: responsiveFontSize(1.4),
+                          fontWeight: '500',
                         }}>
-                          <Text style={{
-                            color: '#6643B5',
-                            fontSize: responsiveFontSize(1.4),
-                            fontWeight: '500',
-                          }}>
-                            {product.brand && typeof product.brand === 'string' 
-      ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1).toLowerCase() 
-      : product.brand}
-                          </Text>
-                        </View>
-                      </View>
-
-                      {/* <View style={styles.stockContainer}>
-                        <Text style={styles.stockLabel}>Stock Quantity: {product.stockQuantity}</Text>
-                        <View style={styles.stockBarContainer}>
-                          <View
-                            style={[
-                              styles.stockBar,
-                              { width: `${(product.stockLevel / 30) * 100}%` },
-                              product.stockLevel < 10 ? styles.lowStock : styles.goodStock
-                            ]}
-                          />
-                        </View>
-                        <Text style={styles.stockValue}>{product.stockLevel} units</Text>
-                      </View> */}
-
-                      <View style={styles.productFooter}>
-                        <Text style={styles.price}>₹ {product.price}</Text>
-                        <Text style={styles.productId}>{product.sku}</Text>
+                          {product.brand && typeof product.brand === 'string' 
+    ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1).toLowerCase() 
+    : product.brand}
+                        </Text>
                       </View>
                     </View>
-                  </TouchableOpacity>
-                ))
-              )}
-            </ScrollView>
+
+                    {/* <View style={styles.stockContainer}>
+                      <Text style={styles.stockLabel}>Stock Quantity: {product.stockQuantity}</Text>
+                      <View style={styles.stockBarContainer}>
+                        <View
+                          style={[
+                            styles.stockBar,
+                            { width: `${(product.stockLevel / 30) * 100}%` },
+                            product.stockLevel < 10 ? styles.lowStock : styles.goodStock
+                          ]}
+                        />
+                      </View>
+                      <Text style={styles.stockValue}>{product.stockLevel} units</Text>
+                    </View> */}
+
+                    <View style={styles.productFooter}>
+                      <Text style={styles.price}>₹ {product.price}</Text>
+                      <Text style={styles.productId}>{product.sku}</Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              ))
+            )}
+          </ScrollView>
           ) : isLoadingProducts ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#273186" />
-              <Text style={styles.loadingText}>Loading products...</Text>
-            </View>
+            <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#8A2BE2" />
+        <Text style={styles.loadingText}>Loading products...</Text>
+      </View>
           ) : (
-            <View style={styles.emptyWrapper}>
-              <View style={styles.emptyContent}>
-                <Image
-                  source={require('../../assets/Images/MaskGroup.png')}
-                  style={styles.emptyImage}
-                />
-                {searchText ? (
-                  <>
-                    <Text style={styles.emptyTitle}>
-                      No products found
-                    </Text>
-                    <Text style={styles.emptySubtitle}>
-                      We couldn't find any products matching "{searchText}"{'\n'}
-                      Try adjusting your search or add a new product
-                    </Text>
-                  </>
-                ) : (
-                  <>
-                    <Text style={styles.emptyTitle}>
-                      No Products added yet
-                    </Text>
-                    <Text style={styles.emptySubtitle}>
-                      Looks like you haven't added any products yet.{'\n'}
-                      Tap '+' to add a product!
-                    </Text>
-                  </>
-                )}
-              </View>
-            </View>
+            <>
+            <Image
+              source={require('../../assets/Images/MaskGroup.png')}
+              style={[styles.emptyStateImage, {
+                marginTop: responsiveHeight(10),
+              }]}
+            />
+            <Text style={styles.emptyStateTitle}>No Product added yet</Text>
+            <Text style={styles.emptyStateSubtitle}>
+              Looks like you haven't added any product yet.{'\n'}
+              Tap '+' to create Product!
+            </Text>
+          </>
           )}
         </View>
       </View>
@@ -1824,56 +1776,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
   },
-  mainContainer: {
-    flex: 1,
-    height: responsiveHeight(80),
-  },
-  emptyWrapper: {
-    flex: 1,
-    height: '100%',
-    width: '100%',
-    position: 'relative',
-  },
-  emptyContent: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: [{ translateX: -responsiveWidth(50) }, { translateY: -responsiveHeight(25) }],
-    width: responsiveWidth(100),
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: responsiveWidth(4),
-  },
-  emptyImage: {
+  emptyStateImage: {
     width: responsiveWidth(40),
     height: responsiveWidth(40),
-    marginBottom: responsiveHeight(2),
     resizeMode: 'contain',
+    marginBottom: responsiveHeight(0),
+    alignSelf: 'center',
   },
-  emptyTitle: {
-    color: '#000',
-    fontSize: responsiveFontSize(2.2),
+  emptyStateTitle: {
+    fontSize: responsiveFontSize(2.5),
     fontWeight: '600',
-    textAlign: 'center',
+    color: '#222',
     marginBottom: responsiveHeight(1),
+    textAlign: 'center',
   },
-  emptySubtitle: {
-    color: '#666',
+  emptyStateSubtitle: {
     fontSize: responsiveFontSize(1.8),
+    color: '#666',
     textAlign: 'center',
     lineHeight: responsiveHeight(2.5),
-    paddingHorizontal: responsiveWidth(4),
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: '100%',
+  noResultsText: {
+    fontSize: responsiveFontSize(2),
+    color: '#666',
+    textAlign: 'center',
   },
   loadingText: {
     marginTop: responsiveHeight(2),
     fontSize: responsiveFontSize(2),
-    color: '#273186',
+    color: '#8A2BE2',
   },
   errorMessage: {
     color: 'red',

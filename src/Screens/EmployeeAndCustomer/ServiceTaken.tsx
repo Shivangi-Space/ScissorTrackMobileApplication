@@ -186,13 +186,7 @@ const ServicesTaken = () => {
                     <Text style={styles.serviceName}>
                       {item?.serviceName.charAt(0).toUpperCase() + item?.serviceName.slice(1)}
                     </Text>
-                    <View style={styles.timeContainer}>
-                      <Image
-                        source={require('../../assets/Icons/clock.png')}
-                        style={styles.timeIcon}
-                      />
-                      <Text style={styles.timeText}>{item.avgProcessingTime}</Text>
-                    </View>
+                   
                   </View>
                 </View>
                 <View style={styles.priceContainer}>

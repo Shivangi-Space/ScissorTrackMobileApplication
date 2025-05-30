@@ -19,7 +19,7 @@ import { getAllServiceList } from '../../Store/Api';
 import { RootStackParamList, DrawerParamList, Client, Service, ServiceListItem, Certificate } from '../../navigation/types';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 
-// Add this validation function after the imports
+// Update the validation function
 const validateCustomerName = (name: string): string => {
   if (!name.trim()) {
     return 'Customer name is required';
@@ -30,8 +30,32 @@ const validateCustomerName = (name: string): string => {
   if (name.trim().length < 2) {
     return 'Customer name must be at least 2 characters';
   }
-  if (name.trim().length > 50) {
-    return 'Customer name cannot exceed 50 characters';
+  if (name.trim().length > 30) {
+    return 'Customer name must be 30 characters or less';
+  }
+  return '';
+};
+
+// Add email validation function at the top with other validation functions
+const validateEmail = (email: string): string => {
+  if (!email) return ''; // Empty email is allowed
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailRegex.test(email)) {
+    return 'Please enter a valid email address';
+  }
+  return '';
+};
+
+// Add phone validation function at the top with other validation functions
+const validatePhoneNumber = (phone: string): string => {
+  if (!phone.trim()) {
+    return 'Phone number is required';
+  }
+  // Remove any spaces or special characters
+  const cleanPhone = phone.replace(/\D/g, '');
+  // Check if it's a 10-digit number
+  if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+    return 'Please enter a valid 10-digit mobile number';
   }
   return '';
 };
@@ -123,6 +147,7 @@ const CustomerProfileScreen = () => {
   const [validationErrors, setValidationErrors] = useState({
     clientName: '',
     clientPhoneNumber: '',
+    clientEmail: '',
   });
 
   const [updateFormData, setUpdateFormData] = useState<{
@@ -275,24 +300,37 @@ const CustomerProfileScreen = () => {
   };
 
   const handleUpdate = async () => {
+    // Add name validation before proceeding
     const nameValidation = validateCustomerName(updateFormData.clientName);
+    const phoneValidation = validatePhoneNumber(updateFormData.clientPhoneNumber);
+    const emailValidation = validateEmail(updateFormData.clientEmail);
+    
     const errors = {
       clientName: nameValidation,
-      clientPhoneNumber: !updateFormData.clientPhoneNumber.trim() ? 'Phone number is required' : '',
+      clientPhoneNumber: phoneValidation,
+      clientEmail: emailValidation
     };
 
     setValidationErrors(errors);
 
-    if (errors.clientName || errors.clientPhoneNumber) {
+    if (nameValidation || phoneValidation || emailValidation) {
       return;
     }
 
     try {
       setIsUpdating(true);
 
+      // Get the list of services that were removed
       const removedServices = client.services
         .filter(clientService => 
           !updateFormData.services.some(selectedService => selectedService.serviceId === clientService.serviceId)
+        )
+        .map(service => service.serviceId);
+
+      // Get the list of services that were added
+      const addedServices = updateFormData.services
+        .filter(selectedService => 
+          !client.services.some(clientService => clientService.serviceId === selectedService.serviceId)
         )
         .map(service => service.serviceId);
 
@@ -305,16 +343,18 @@ const CustomerProfileScreen = () => {
         customerId: client.customerId,
         salonId: client.salonId,
         clientId: client.clientId,
-        clientName: updateFormData.clientName,
-        clientPhoneNumber: updateFormData.clientPhoneNumber,
+        clientName: updateFormData.clientName.trim(),
+        clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''), // Clean phone number before sending
         clientEmail: updateFormData.clientEmail,
         clientGender: updateFormData.clientGender,
         clientDOB: formattedDOB,
         serviceIdToRemove: removedServices.join(','),
-        services: updateFormData.services.map(service => service.serviceId),
+        services: addedServices, // Send only the newly added services
         clientStatus: client.clientStatus,
         status: client.status,
       };
+
+      console.log('Update Data:', updateData); // For debugging
 
       const response = await updateClient(updateData);
 
@@ -342,6 +382,37 @@ const CustomerProfileScreen = () => {
       });
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  // Update the service selection handler
+  const handleServiceSelection = (item: any) => {
+    if (item.value === "no-services") return;
+
+    const isSelected = selectedServices.some(s => s.serviceId === item.value);
+    
+    if (isSelected) {
+      // Remove service
+      const newServices = selectedServices.filter(s => s.serviceId !== item.value);
+      setSelectedServices(newServices);
+      setUpdateFormData(prev => ({
+        ...prev,
+        services: newServices
+      }));
+    } else {
+      // Add service
+      const newService = {
+        serviceId: item.value,
+        serviceName: item.label,
+        serviceAmount: item.serviceAmount,
+        avgProcessingTime: item.avgProcessingTime
+      };
+      const newServices = [...selectedServices, newService];
+      setSelectedServices(newServices);
+      setUpdateFormData(prev => ({
+        ...prev,
+        services: newServices
+      }));
     }
   };
 
@@ -504,9 +575,23 @@ const CustomerProfileScreen = () => {
              
               <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 18 }}>
                 {client.certificates && client.certificates.length > 0 ? (
-                  client.certificates.map((cert: Certificate, idx: number) => (
-                    <View key={idx} style={{ backgroundColor: '#F8F8F8', borderRadius: 10, padding: 10, flexDirection: 'row', alignItems: 'center', minWidth: 120 }}>
-                      <Image source={require('../../assets/Icons/certificate.png')} style={{ width: 24, height: 24, marginRight: 8 }} />
+                  client.certificates.map((cert: Certificate) => (
+                    <View 
+                      key={`cert-${cert.certificateId || cert.certificateName}`} 
+                      style={{ 
+                        backgroundColor: '#F8F8F8', 
+                        borderRadius: 10, 
+                        padding: 10, 
+                        flexDirection: 'row', 
+                        alignItems: 'center', 
+                        minWidth: 120,
+                        marginLeft: 8 
+                      }}
+                    >
+                      <Image 
+                        source={require('../../assets/Icons/certificate.png')} 
+                        style={{ width: 24, height: 24, marginRight: 8 }} 
+                      />
                       <Text style={{ color: '#333', fontSize: 13 }}>{cert.certificateName}</Text>
                     </View>
                   ))
@@ -596,19 +681,28 @@ const CustomerProfileScreen = () => {
                     }}
                     placeholder="Customer name *"
                     placeholderTextColor={'#888'}
-                    value={updateFormData.clientName.charAt(0).toUpperCase() + updateFormData.clientName.slice(1)}
+                    value={updateFormData.clientName}
                     onChangeText={(text) => {
                       // Only allow alphabetic characters and spaces
                       const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-                      // Capitalize first letter
-                      const capitalizedText = filteredText.charAt(0).toUpperCase() + filteredText.slice(1);
-                      setUpdateFormData({ ...updateFormData, clientName: capitalizedText });
-                      // Clear validation error if input is valid
-                      if (!validateCustomerName(capitalizedText)) {
-                        setValidationErrors({ ...validationErrors, clientName: '' });
-                      }
+                      // Capitalize first letter and limit to 30 characters
+                      const processedText = filteredText.length > 0 
+                        ? filteredText.charAt(0).toUpperCase() + filteredText.slice(1).slice(0, 29)
+                        : filteredText;
+                      
+                      setUpdateFormData(prev => ({
+                        ...prev,
+                        clientName: processedText
+                      }));
+
+                      // Validate and update error state
+                      const error = validateCustomerName(processedText);
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: error
+                      }));
                     }}
-                    maxLength={50}
+                    maxLength={30}
                   />
                   {validationErrors.clientName && (
                     <Text style={{ 
@@ -627,17 +721,37 @@ const CustomerProfileScreen = () => {
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(2),
+                      marginBottom: validationErrors.clientEmail ? responsiveHeight(1) : responsiveHeight(2),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
-                      color: '#222'
+                      color: '#222',
+                      borderColor: validationErrors.clientEmail ? 'red' : '#f5f5f5',
                     }}
                     placeholder="Email"
                     placeholderTextColor={'#888'}
                     value={updateFormData.clientEmail}
-                    onChangeText={(text) => setUpdateFormData({ ...updateFormData, clientEmail: text })}
+                    onChangeText={(text) => {
+                      setUpdateFormData(prev => ({ ...prev, clientEmail: text }));
+                      const error = validateEmail(text);
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientEmail: error
+                      }));
+                    }}
                     keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
                   />
+                  {validationErrors.clientEmail ? (
+                    <Text style={{ 
+                      color: 'red', 
+                      fontSize: responsiveFontSize(1.4), 
+                      marginBottom: responsiveHeight(2), 
+                      marginLeft: responsiveWidth(2) 
+                    }}>
+                      {validationErrors.clientEmail}
+                    </Text>
+                  ) : null}
 
                   <TextInput
                     style={{
@@ -645,21 +759,29 @@ const CustomerProfileScreen = () => {
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
+                      marginBottom: validationErrors.clientPhoneNumber ? responsiveHeight(1) : responsiveHeight(2),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
-                      color: '#222'
+                      color: '#222',
+                      borderColor: validationErrors.clientPhoneNumber ? 'red' : '#f5f5f5',
                     }}
                     placeholder="Phone number *"
                     placeholderTextColor={'#888'}
                     value={updateFormData.clientPhoneNumber}
                     onChangeText={(text) => {
-                      setUpdateFormData({ ...updateFormData, clientPhoneNumber: text });
-                      setValidationErrors({ ...validationErrors, clientPhoneNumber: '' });
+                      // Only allow numbers and limit to 10 digits
+                      const numericValue = text.replace(/\D/g, '').slice(0, 10);
+                      setUpdateFormData(prev => ({ ...prev, clientPhoneNumber: numericValue }));
+                      const error = validatePhoneNumber(numericValue);
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientPhoneNumber: error
+                      }));
                     }}
                     keyboardType="numeric"
+                    maxLength={10}
                   />
-                  {validationErrors.clientPhoneNumber && (
+                  {validationErrors.clientPhoneNumber ? (
                     <Text style={{ 
                       color: 'red', 
                       fontSize: responsiveFontSize(1.4), 
@@ -668,7 +790,7 @@ const CustomerProfileScreen = () => {
                     }}>
                       {validationErrors.clientPhoneNumber}
                     </Text>
-                  )}
+                  ) : null}
 
                   <TouchableOpacity
                     onPress={() => setOpen(true)}
@@ -714,6 +836,7 @@ const CustomerProfileScreen = () => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(2),
                         borderWidth: 0,
                       }}
                       itemTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
@@ -722,7 +845,10 @@ const CustomerProfileScreen = () => {
                         { color: selectedServices.length > 0 ? '#222' : '#888' }
                       ]}
                       selectedTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8), marginLeft: 0 }}
-                      data={serviceList.length > 0 ? serviceList : [{ label: "No services found", value: "no-services", disabled: true }]}
+                      data={serviceList.length > 0 ? serviceList.map((item, index) => ({
+                        ...item,
+                        key: `service-${item.value}-${index}` // Add unique key to each item
+                      })) : [{ label: "No services found", value: "no-services", disabled: true, key: 'no-services' }]}
                       maxHeight={200}
                       labelField="label"
                       valueField="value"
@@ -730,45 +856,20 @@ const CustomerProfileScreen = () => {
                         ? selectedServices.map(s => s.serviceName).join(', ') 
                         : "Select services"}
                       value={selectedServices.map(s => s.serviceId)}
-                      onChange={(item: any) => {
-                        if (item.value === "no-services") return;
-
-                        const isSelected = selectedServices.some(s => s.serviceId === item.value);
-                        
-                        if (isSelected) {
-                          // Remove service
-                          const newServices = selectedServices.filter(s => s.serviceId !== item.value);
-                          setSelectedServices(newServices);
-                          setUpdateFormData(prev => ({
-                            ...prev,
-                            services: newServices
-                          }));
-                        } else {
-                          // Add service
-                          const newService = {
-                            serviceId: item.value,
-                            serviceName: item.label,
-                            serviceAmount: item.serviceAmount,
-                            avgProcessingTime: item.avgProcessingTime
-                          };
-                          const newServices = [...selectedServices, newService];
-                          setSelectedServices(newServices);
-                          setUpdateFormData(prev => ({
-                            ...prev,
-                            services: newServices
-                          }));
-                        }
-                      }}
-                      renderItem={(item: any) => {
+                      onChange={handleServiceSelection}
+                      renderItem={(item: any, selected?: boolean) => {
                         const isSelected = selectedServices.some(s => s.serviceId === item.value);
                         return (
-                          <View style={{
-                            padding: 16,
-                            backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between'
-                          }}>
+                          <View 
+                            key={`dropdown-item-${item.value}`}
+                            style={{
+                              padding: 16,
+                              backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-between'
+                            }}
+                          >
                             <Text style={{
                               color: isSelected ? '#8A2BE2' : '#222',
                               fontSize: responsiveFontSize(1.8),
@@ -789,16 +890,19 @@ const CustomerProfileScreen = () => {
                         marginTop: responsiveHeight(1),
                         gap: responsiveWidth(2)
                       }}>
-                        {selectedServices.map((service, index) => (
-                          <View key={service.serviceId} style={{
-                            backgroundColor: '#F4F6F8',
-                            paddingHorizontal: responsiveWidth(3),
-                            paddingVertical: responsiveHeight(0.5),
-                            borderRadius: responsiveWidth(2),
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: responsiveWidth(1)
-                          }}>
+                        {selectedServices.map((service) => (
+                          <View 
+                            key={`selected-service-${service.serviceId}`}
+                            style={{
+                              backgroundColor: '#F4F6F8',
+                              paddingHorizontal: responsiveWidth(3),
+                              paddingVertical: responsiveHeight(0.5),
+                              borderRadius: responsiveWidth(2),
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: responsiveWidth(1)
+                            }}
+                          >
                             <Text style={{ 
                               color: '#8A2BE2', 
                               fontSize: responsiveFontSize(1.6) 
@@ -835,7 +939,10 @@ const CustomerProfileScreen = () => {
                     itemTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
                     placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
                     selectedTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
-                    data={genderData}
+                    data={genderData.map((item, index) => ({
+                      ...item,
+                      key: `gender-${item.value}-${index}` // Add unique key to each item
+                    }))}
                     maxHeight={300}
                     labelField="label"
                     valueField="value"
@@ -852,6 +959,22 @@ const CustomerProfileScreen = () => {
                     }}
                     activeColor="#F4F6F8"
                     dropdownPosition="bottom"
+                    renderItem={(item: any, selected?: boolean) => (
+                      <View 
+                        key={`gender-item-${item.value}`}
+                        style={{
+                          padding: 16,
+                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                        }}
+                      >
+                        <Text style={{
+                          color: selected ? '#8A2BE2' : '#222',
+                          fontSize: responsiveFontSize(1.8),
+                        }}>
+                          {item.label}
+                        </Text>
+                      </View>
+                    )}
                   />
                 </ScrollView>
 

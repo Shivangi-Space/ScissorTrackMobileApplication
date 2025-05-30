@@ -602,6 +602,9 @@ const ExpenseCreate = () => {
     categoryId: string;
     categoryName: string;
   }) => {
+    if (item.categoryId === 'no-categories') {
+      return; // Don't allow selection of "No categories found"
+    }
     setSelectedCategory(item);
     setCategoryName(item.categoryName);
     setExpenseData(prev => ({
@@ -1611,7 +1614,6 @@ const ExpenseCreate = () => {
                               { color: '#888' }
                             ]}
                             selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
-                            // data={categories}
                             data={categories.length > 0 
                               ? categories
                               : [{ categoryId: 'no-categories', categoryName: 'No categories found' }]

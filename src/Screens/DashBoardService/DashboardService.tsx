@@ -1576,9 +1576,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                             .map(category => ({
                               categoryId: category.serviceCategoryId,
-                              categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1)
+                              categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
+                              disabled: false
                             }))
-                          : [{ categoryId: 'no-categories', categoryName: 'No categories found' }]
+                          : [{
+                              categoryId: 'no-categories',
+                              categoryName: 'No categories found',
+                              disabled: true
+                            }]
                         }
                         maxHeight={responsiveHeight(40)}
                         labelField="categoryName"
@@ -1589,9 +1594,31 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         value={selectedCategory?.categoryId}
                         onFocus={() => setShowDropdown(true)}
                         onBlur={() => setShowDropdown(false)}
-                        onChange={handleCategorySelect}
+                        onChange={item => {
+                          if (!item.disabled) {
+                            handleCategorySelect(item);
+                          }
+                        }}
                         disable={isLoadingCategories}
                         iconStyle={{ tintColor: '#6643b5' }}
+                        renderItem={(item, selected) => (
+                          <View style={{
+                            padding: responsiveHeight(1.5),
+                            borderBottomWidth: 1,
+                            borderBottomColor: '#f0f0f0',
+                            backgroundColor: selected ? '#F4F6F8' : 'transparent',
+                            opacity: item.disabled ? 0.5 : 1
+                          }}>
+                            <Text style={{
+                              color: item.disabled ? '#888' : (selected ? '#6643b5' : '#000'),
+                              fontSize: responsiveFontSize(1.8),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              {item.categoryName}
+                            </Text>
+                          </View>
+                        )}
                       />
                       <TouchableOpacity
                         onPress={toggleAddCategory}

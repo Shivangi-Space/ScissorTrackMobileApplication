@@ -252,30 +252,26 @@ const SingleService = () => {
           // ✅ Process customers
           if (response.data.customerList && Array.isArray(response.data.customerList)) {
             console.log('Customer list from API:', response.data.customerList);
-  
-            const serviceCustomers = response.data.customerList.filter((customer: any) => {
-              const hasUsedService = customer.services &&
-                Array.isArray(customer.services) &&
-                customer.services.some((service: any) => service.serviceId === serviceId);
-              return hasUsedService;
-            });
-  
-            const formattedCustomers = serviceCustomers.map((customer: any) => ({
+          
+            // Format each customer for display or further use
+            const formattedCustomers = response.data.customerList.map((customer: any) => ({
               clientId: customer.clientId,
               clientName: customer.clientName,
               name: customer.clientName,
-              clientGender: customer.clientGender || '',
-              lastVisit: 'Today',
-              serviceCount: customer.services?.filter((s: any) => s.serviceId === serviceId).length || 1
+              clientGender: customer.clientGender || '', // fallback to empty string if not available
+              lastVisit: 'Today', // static value for now
+              serviceCount: 1, // default count
             }));
-  
-            setCustomerList(formattedCustomers);
-            setCustomers(formattedCustomers);
+          
+            setCustomerList(formattedCustomers); // update your state
+            setCustomers(formattedCustomers);    // update other state, usually for searching/filtering
           } else {
             console.log('No customer list in response or invalid format');
             setCustomerList([]);
             setCustomers([]);
           }
+          
+
         } else {
           console.warn('No data received from API');
           Toast.show({
@@ -475,31 +471,75 @@ const SingleService = () => {
       getCategory(customerId, idSalon);
 
       if (selectedTab === 'Customer') {
-        getCustomerList(customerId, idSalon);
+        getCustomerList(customerId, idSalon, serviceId);
       } else {
         getEmployeeList(customerId, idSalon);
       }
     }
   }, [customerId, idSalon]);
 
-  const getCustomerList = async (customerId: any, idSalon: any) => {
+  // const getCustomerList = async (customerId: any, idSalon: any) => {
+  //   try {
+  //     console.log('Fetching customer list for:', { customerId, idSalon });
+
+  //     setCustomerList([]);
+
+  //     const response = await getAllClientList(customerId, idSalon, '');
+  //     console.log('Customer API Response:', response);
+
+  //     if (response && response.data && response.data.length > 0) {
+  //       console.log('Customers found:', response.data.length);
+  //       setCustomerList(response.data);
+  //     } else {
+  //       console.warn('No customers found in API response');
+  //       setCustomerList([]);
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error fetching customer list:', error);
+  //     // Toast.show({
+  //     //   text1: 'Error fetching customer list',
+  //     //   text1Style: {fontSize: 14, color: 'red'},
+  //     //   type: 'error',
+  //     //   position: 'top',
+  //     //   visibilityTime: 3000,
+  //     // });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+  const getCustomerList = async (customerId: any, idSalon: any, serviceId: any) => {
     try {
-      console.log('Fetching customer list for:', { customerId, idSalon });
-
+      console.log('Fetching customer list for single service:', { customerId, idSalon, serviceId });
+  
       setCustomerList([]);
-
-      const response = await getAllClientList(customerId, idSalon, '');
-      console.log('Customer API Response:', response);
-
-      if (response && response.data && response.data.length > 0) {
-        console.log('Customers found:', response.data.length);
-        setCustomerList(response.data);
+      setCustomers([]);
+  
+      // Call the single service API directly
+      const response = await getSingleServiceData(customerId, idSalon, serviceId);
+      console.log('Single Service API Response:', response);
+  
+      if (response?.data?.customerList && Array.isArray(response.data.customerList)) {
+        console.log('Customer list from API:', response.data.customerList);
+  
+        const formattedCustomers = response.data.customerList.map((customer: any) => ({
+          clientId: customer.clientId,
+          clientName: customer.clientName,
+          name: customer.clientName,
+          clientGender: customer.clientGender || '',
+          lastVisit: 'Today', // or actual data if available
+          serviceCount: 1, // default
+        }));
+  
+        setCustomerList(formattedCustomers);
+        setCustomers(formattedCustomers);
       } else {
-        console.warn('No customers found in API response');
+        console.warn('No customer list in single service API response');
         setCustomerList([]);
+        setCustomers([]);
       }
     } catch (error: any) {
-      console.error('Error fetching customer list:', error);
+      console.error('Error fetching single service customer list:', error);
       // Toast.show({
       //   text1: 'Error fetching customer list',
       //   text1Style: {fontSize: 14, color: 'red'},
@@ -511,6 +551,7 @@ const SingleService = () => {
       setIsLoading(false);
     }
   };
+  
 
   const getEmployeeList = async (customerIds: any, idSalon: any) => {
     try {
@@ -822,7 +863,7 @@ const SingleService = () => {
     if (customerId && idSalon) {
       console.log('Initializing data with:', { customerId, idSalon });
       if (selectedTab === 'Customer') {
-        getCustomerList(customerId, idSalon);
+        getCustomerList(customerId, idSalon, serviceId);
       } else {
         getEmployeeList(customerId, idSalon);
       }
