@@ -238,7 +238,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
         {/* System */}
         {/* <Text style={styles.sectionTitle}>System</Text> */}
-        <TouchableOpacity style={styles.menuItem} disabled>
+        {/* <TouchableOpacity style={styles.menuItem} disabled>
           <Icon name="notifications-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Notifications</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
@@ -247,7 +247,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <Icon name="cloud-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Backup & Restore</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
      
 
         {/* Old Menu Items - navigation enabled, dark purple icons, black text */}

@@ -1345,46 +1345,41 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           onBlur={() => setSearchFocused(false)}
         />
       </View>
-      <ScrollView style={styles.containerr}>
-        {isLoading ? (
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#6643b5" />
-        ): Object.keys(filteredServices || {}).length === 0 ? (
-          <View style = {{
-            height: responsiveHeight(100), 
-          }}>
-            <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              top: responsiveHeight(20),
-            }}>
-            <Image
-              source={require('../../assets/Images/MaskGroup.png')}
-              style={{
-                height: responsiveHeight(20),
-                width: responsiveWidth(43),
-              }}
-            />
-            <Text
-              style={{
-                color: '#000',
-                fontSize: 15,
-                fontWeight: '500',
-              }}>
-              No Services added yet
-            </Text>
-            <Text
-              style={{
-                color: 'grey',
-                top: 4,
-                textAlign: 'center',
-              }}>
-              Looks like you haven't added any services yet.{'\n'}Tap '+' to add a service!
-            </Text>
-          </View>
-          </View>
-        ) : (
-          Object.entries(
+        </View>
+      ) : filteredServices.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Image
+            source={require('../../assets/Images/MaskGroup.png')}
+            style={styles.emptyImage}
+          />
+          {search ? (
+            <>
+              <Text style={styles.emptyTitle}>
+                No services found
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                We couldn't find any services matching "{search}"{'\n'}
+                Try adjusting your search or add a new service
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.emptyTitle}>
+                No Services added yet
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                Looks like you haven't added any services yet.{'\n'}
+                Tap '+' to add a service!
+              </Text>
+            </>
+          )}
+        </View>
+      ) : (
+        <ScrollView style={styles.containerr}>
+          {Object.entries(
             (filteredServices || []).reduce(
               (acc: Record<string, any[]>, value: any) => {
                 if (value?.serviceStatus === 'active') {
@@ -1460,9 +1455,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   </View>
                 ))}
             </View>
-          ))
-        )}
-      </ScrollView>
+          ))}
+        </ScrollView>
+      )}
       <TouchableOpacity
         onPress={toggleModal}
         style={styles.AddButtonContainer}>
@@ -1581,9 +1576,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                             .map(category => ({
                               categoryId: category.serviceCategoryId,
-                              categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1)
+                              categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
+                              disabled: false
                             }))
-                          : [{ categoryId: 'no-categories', categoryName: 'No categories found' }]
+                          : [{
+                              categoryId: 'no-categories',
+                              categoryName: 'No categories found',
+                              disabled: true
+                            }]
                         }
                         maxHeight={responsiveHeight(40)}
                         labelField="categoryName"
@@ -1594,9 +1594,31 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         value={selectedCategory?.categoryId}
                         onFocus={() => setShowDropdown(true)}
                         onBlur={() => setShowDropdown(false)}
-                        onChange={handleCategorySelect}
+                        onChange={item => {
+                          if (!item.disabled) {
+                            handleCategorySelect(item);
+                          }
+                        }}
                         disable={isLoadingCategories}
                         iconStyle={{ tintColor: '#6643b5' }}
+                        renderItem={(item, selected) => (
+                          <View style={{
+                            padding: responsiveHeight(1.5),
+                            borderBottomWidth: 1,
+                            borderBottomColor: '#f0f0f0',
+                            backgroundColor: selected ? '#F4F6F8' : 'transparent',
+                            opacity: item.disabled ? 0.5 : 1
+                          }}>
+                            <Text style={{
+                              color: item.disabled ? '#888' : (selected ? '#6643b5' : '#000'),
+                              fontSize: responsiveFontSize(1.8),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              {item.categoryName}
+                            </Text>
+                          </View>
+                        )}
                       />
                       <TouchableOpacity
                         onPress={toggleAddCategory}
@@ -3131,6 +3153,36 @@ const styles = StyleSheet.create({
   },
   dropdownItemTextSelected: {
     color: '#6643b5',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(80),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(80),
+    paddingHorizontal: responsiveWidth(4),
+  },
+  emptyImage: {
+    height: responsiveHeight(20),
+    width: responsiveWidth(43),
+    marginBottom: responsiveHeight(2),
+  },
+  emptyTitle: {
+    color: '#000',
+    fontSize: 15,
+    fontWeight: '500',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(1),
+  },
+  emptySubtitle: {
+    color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
 function setCurrentSubOptions(arg0: any) {

@@ -1067,49 +1067,25 @@ const Employee = ({ }: EmployeeProps) => {
     try {
       if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
       setLoading(true); // Start loading
+      setSearchText(''); // Reset search text when refreshing data
 
       const response = await getAllEmployeeList(customerId, idSalon);
 
       if (response?.data?.length > 0) {
-        // Sort employees by creation date (newest first)
-        // const sortedEmployees = response.data.sort(
-        //   (a: any, b: any) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime(),
-        // );
         const sortedEmployees = response.data
           .filter((employee: any) => employee.employeeStatus !== 'delete')
           .sort((a: any, b: any) => {
-            // const dateA = new Date(a.dateCreated);
-            // const dateB = new Date(b.dateCreated);
-            // return dateB.getTime() - dateA.getTime();
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
           });
 
         setAllList(sortedEmployees);
-        // setFilteredEmployees(
-        //   sortedEmployees.filter((d: any) => d.employeeStatus === 'active'),
-        // );
-        setFilteredEmployees(sortedEmployees)
+        setFilteredEmployees(sortedEmployees);
       } else {
         setAllList([]);
         setFilteredEmployees([]);
       }
-
-      if (response.data.length > 0) {
-        setAllList(response.data);
-      }
-      if (response?.data.length > 0) {
-        setFilteredEmployees(
-          response?.data?.filter(d => d.employeeStatus == 'active'),
-        );
-      }
-      setLoading(false);
     } catch (error: any) {
       console.error('Error fetching employees:', error);
-      // Toast.show({
-      //   type: 'error',
-      //   text1: 'Failed to fetch employees',
-      //   position: 'top',
-      // });
     } finally {
       setLoading(false);
     }
@@ -2584,7 +2560,19 @@ const Employee = ({ }: EmployeeProps) => {
     }
   };
 
-
+  // Add this useFocusEffect to reset search when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset search text and filtered employees
+      setSearchText('');
+      if (allList.length > 0) {
+        const activeEmployees = allList.filter(
+          (employee: any) => employee.employeeStatus !== 'delete'
+        );
+        setFilteredEmployees(activeEmployees);
+      }
+    }, [allList])
+  );
 
   return (
     <View style={styles.container}>

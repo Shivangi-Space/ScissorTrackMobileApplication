@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,120 +9,89 @@ import {
   Platform,
   ScrollView,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
-import { getAllProducts, getAllEmployeeList } from '../../Store/Api';
+import { getAllProducts, getProductCategoryList } from '../../Store/Api';
 import { AuthContext } from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { useFocusEffect } from '@react-navigation/native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddingProduct'>;
 
 interface Product {
-  id: string;
-  name: string;
-  amount: number;
-  count: number;
-  employeeId?: string;
-  employeeName?: string;
-  employeeCommission?: number;
+  productId: string;
+  productName: string;
+  brand: string;
+  price: number;
+  category: {
+    productCategoryId: string;
+    categoryName: string;
+  };
+  sku: string;
+  stockDetails: {
+    stockQuantity: number;
+    currentStock: number;
+    minimumStock: number;
+  };
+  productStatus: string;
+  dateCreated: string;
 }
 
-const MOCK_PRODUCTS = [
-  {
-    productId: '1',
-    productName: 'Shampoo',
-    currentProductAmount: 250,
-    defaultProductCommission: 10,
-    productCategoryId: '1',
-    productCategoryName: 'Hair Care',
-    productProviderEmployees: [
-      {
-        employeeId: '1',
-        employeeName: 'John Doe'
-      }
-    ],
-    customerId: '1',
-    salonId: '1'
-  },
-  {
-    productId: '2',
-    productName: 'Conditioner',
-    currentProductAmount: 300,
-    defaultProductCommission: 15,
-    productCategoryId: '1',
-    productCategoryName: 'Hair Care',
-    productProviderEmployees: [
-      {
-        employeeId: '1',
-        employeeName: 'John Doe'
-      }
-    ],
-    customerId: '1',
-    salonId: '1'
-  },
-  {
-    productId: '3',
-    productName: 'Hair Color',
-    currentProductAmount: 500,
-    defaultProductCommission: 20,
-    productCategoryId: '1',
-    productCategoryName: 'Hair Care',
-    productProviderEmployees: [
-      {
-        employeeId: '1',
-        employeeName: 'John Doe'
-      }
-    ],
-    customerId: '1',
-    salonId: '1'
-  }
-];
-
-const MOCK_EMPLOYEES = [
-  {
-    employeeId: '1',
-    employeeName: 'John Doe'
-  },
-  {
-    employeeId: '2',
-    employeeName: 'Jane Smith'
-  },
-  {
-    employeeId: '3',
-    employeeName: 'Mike Johnson'
-  }
-];
+interface FormData {
+  productId: string;
+  productName: string;
+  brand: string;
+  price: number;
+  categoryId: string;
+  categoryName: string;
+  sku: string;
+  stockQuantity: number;
+}
 
 const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
-  const [productData, setProductData] = useState<Product>({
-    id: Date.now().toString(),
-    name: '',
-    amount: 0,
-    count: 0,
-    employeeId: '',
-    employeeName: '',
-    employeeCommission: 0,
+  const [formData, setFormData] = useState<FormData>({
+    productId: '',
+    productName: '',
+    brand: '',
+    price: 0,
+    categoryId: '',
+    categoryName: '',
+    sku: '',
+    stockQuantity: 0
   });
 
-  const [products, setProducts] = useState<any[]>([]);
-  const [employees, setEmployees] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [org, setOrg]: any = useContext(AuthContext);
   const [customerId, setCustomerId] = useState<string | null>('');
   const [idSalon, setIdSalon] = useState<string | null>('');
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({
     product: '',
-    amount: '',
-    count: '',
-    employee: '',
-    commission: ''
+    brand: '',
+    price: '',
+    category: '',
+    sku: '',
+    stockQuantity: ''
   });
+
+  // Store the callback in a ref to avoid navigation warning
+  const onProductAddRef = React.useRef<((data: any) => void) | null>(null);
+
+  useEffect(() => {
+    if (route.params?.onProductAdd) {
+      onProductAddRef.current = route.params.onProductAdd;
+    }
+    return () => {
+      onProductAddRef.current = null;
+    };
+  }, [route.params?.onProductAdd]);
 
   useEffect(() => {
     if (org) {
@@ -136,7 +105,7 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
 
   useEffect(() => {
     if (customerId && idSalon) {
-      initializeMockData();
+      fetchProducts();
     }
   }, [customerId, idSalon]);
 
@@ -151,154 +120,124 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const initializeMockData = async () => {
-    try {
-      // Store mock data in AsyncStorage
-      await AsyncStorage.setItem('mockProducts', JSON.stringify(MOCK_PRODUCTS));
-      await AsyncStorage.setItem('mockEmployees', JSON.stringify(MOCK_EMPLOYEES));
-      
-      // Fetch the stored data
-      fetchProducts();
-      fetchEmployees();
-    } catch (error) {
-      console.error('Error initializing mock data:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to initialize data',
-        position: 'bottom'
-      });
-    }
-  };
-
   const fetchProducts = async () => {
+    if (!customerId || !idSalon) {
+      console.log('Missing customerId or salonId');
+      return;
+    }
+
     try {
       setIsLoading(true);
-      const storedProducts = await AsyncStorage.getItem('mockProducts');
-      if (storedProducts) {
-        const productsData = JSON.parse(storedProducts);
-        console.log('Mock products from storage:', productsData);
-        const formattedProducts = productsData.map((product: any) => ({
-          label: product.productName,
-          value: product.productId,
-          productAmount: product.currentProductAmount,
-          defaultProductCommission: product.defaultProductCommission,
-          categoryId: product.productCategoryId,
-          categoryName: product.productCategoryName,
-          productProviderEmployees: product.productProviderEmployees,
-          customerId: product.customerId,
-          salonId: product.salonId
-        }));
-        console.log('Formatted Products:', formattedProducts);
-        setProducts(formattedProducts);
+      
+      // First get product categories
+      const categoryResponse = await getProductCategoryList(customerId, idSalon);
+      
+      if (categoryResponse?.data?.length > 0) {
+        // Use the first category's ID to fetch products
+        const firstCategoryId = categoryResponse.data[0].productCategoryId;
+        const response = await getAllProducts(customerId, idSalon, firstCategoryId);
+        
+        if (response?.statuscode === 400) {
+          console.log('API Error:', response.message);
+          Toast.show({
+            type: 'error',
+            text1: 'Failed to fetch products',
+            text2: response.message || 'Please try again',
+            position: 'bottom'
+          });
+          setProducts([]);
+          return;
+        }
+
+        if (response?.data) {
+          console.log('Products fetched successfully:', response.data);
+          setProducts(response.data);
+        } else {
+          console.log('No products found');
+          setProducts([]);
+          Toast.show({
+            type: 'info',
+            text1: 'No products found',
+            position: 'bottom'
+          });
+        }
+      } else {
+        console.log('No product categories found');
+        Toast.show({
+          type: 'info',
+          text1: 'No product categories found',
+          text2: 'Please add a product category first',
+          position: 'bottom'
+        });
+        setProducts([]);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching products:', error);
       Toast.show({
         type: 'error',
         text1: 'Failed to fetch products',
+        text2: error?.message || 'Please try again',
         position: 'bottom'
       });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const fetchEmployees = async () => {
-    try {
-      setIsLoading(true);
-      const storedEmployees = await AsyncStorage.getItem('mockEmployees');
-      if (storedEmployees) {
-        const employeesData = JSON.parse(storedEmployees);
-        const formattedEmployees = employeesData.map((employee: any) => ({
-          label: employee.employeeName,
-          value: employee.employeeId
-        }));
-        console.log('Formatted Employees:', formattedEmployees);
-        setEmployees(formattedEmployees);
-      }
-    } catch (error) {
-      console.error('Error fetching employees:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to fetch employees',
-        position: 'bottom'
-      });
+      setProducts([]);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleProductSelect = (item: any) => {
-    console.log('Selected item in handleProductSelect:', item);
-    const amountValue = 
-      item.productAmount !== undefined && item.productAmount !== null
-        ? Number(item.productAmount)
-        : 0;
-    console.log('Amount value being set:', amountValue);
-
-    setProductData(prev => ({
-      ...prev,
-      name: item.label,
-      id: item.value,
-      amount: amountValue,
-      count: 1,
-      employeeCommission: item.defaultProductCommission ? parseFloat(item.defaultProductCommission) : 0,
-      categoryId: item.categoryId || '',
-      categoryName: item.categoryName || '',
-      productProviderEmployees: item.productProviderEmployees || [],
-      customerId: item.customerId || '',
-      salonId: item.salonId || '',
-      employeeId: item.productProviderEmployees && item.productProviderEmployees[0]?.employeeId ? item.productProviderEmployees[0].employeeId : '',
-      employeeName: item.productProviderEmployees && item.productProviderEmployees[0]?.employeeName ? item.productProviderEmployees[0].employeeName : '',
-    }));
-    setErrors(prev => ({ ...prev, product: '' }));
-  };
-
-  const handleEmployeeSelect = (item: any) => {
-    console.log('Selected Employee:', item);
-    setProductData({
-      ...productData,
-      employeeId: item.value,
-      employeeName: item.label
+    setFormData({
+      ...formData,
+      productId: item.productId,
+      productName: item.productName,
+      brand: item.brand,
+      price: item.price,
+      categoryId: item.category.productCategoryId,
+      categoryName: item.category.categoryName,
+      sku: item.sku,
+      stockQuantity: item.stockDetails.stockQuantity
     });
-    setErrors(prev => ({ ...prev, employee: '' }));
+    setErrors(prev => ({ ...prev, product: '' }));
   };
 
   const validateForm = () => {
     let isValid = true;
     const newErrors = {
       product: '',
-      amount: '',
-      count: '',
-      employee: '',
-      commission: ''
+      brand: '',
+      price: '',
+      category: '',
+      sku: '',
+      stockQuantity: ''
     };
 
-    if (!productData.name) {
+    if (!formData.productId) {
       newErrors.product = 'Please select a product';
       isValid = false;
     }
 
-    if (!productData.amount) {
-      newErrors.amount = 'Please enter an amount';
+    if (!formData.brand) {
+      newErrors.brand = 'Please enter brand';
       isValid = false;
     }
 
-    if (!productData.count) {
-      newErrors.count = 'Please enter a count';
+    if (!formData.price || formData.price <= 0) {
+      newErrors.price = 'Please enter valid price';
       isValid = false;
     }
 
-    if (!productData.employeeId) {
-      newErrors.employee = 'Please select an employee';
+    if (!formData.categoryId) {
+      newErrors.category = 'Please select category';
       isValid = false;
     }
 
-    if (!productData.employeeCommission) {
-      newErrors.commission = 'Please enter commission percentage';
+    if (!formData.sku) {
+      newErrors.sku = 'Please enter SKU';
       isValid = false;
-    } else if (productData.employeeCommission > 100) {
-      newErrors.commission = 'Invalid percentage';
+    }
+
+    if (!formData.stockQuantity || formData.stockQuantity < 0) {
+      newErrors.stockQuantity = 'Please enter valid stock quantity';
       isValid = false;
     }
 
@@ -311,41 +250,23 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
       return;
     }
 
-    // Find the selected product from the products array to get all details
-    const selectedProduct = products.find(p => p.value === productData.id);
-    
-    // Prepare the product data with all necessary fields
-    const productToAdd = {
-      id: productData.id,
-      name: productData.name,
-      amount: Number(productData.amount),
-      count: Number(productData.count),
-      employeeId: productData.employeeId,
-      employeeName: productData.employeeName,
-      employeeCommission: Number(productData.employeeCommission),
-      categoryId: selectedProduct?.categoryId || '',
-      categoryName: selectedProduct?.categoryName || '',
-      productProviderEmployees: selectedProduct?.productProviderEmployees || [],
-      customerId: selectedProduct?.customerId || '',
-      salonId: selectedProduct?.salonId || ''
+    console.log('Submitting product data:', formData);
+
+    // Transform the formData to match the expected type
+    const transformedData = {
+      id: formData.productId,
+      name: formData.productName,
+      amount: formData.price,
+      count: formData.stockQuantity,
+      employeeName: '', // Optional field
+      employeeCommission: 0 // Optional field
     };
-
-    console.log('Submitting product data:', productToAdd);
-
-    // Call the onProductAdd callback with the formatted product data
-    if (route.params?.onProductAdd) {
-      route.params.onProductAdd({
-        id: productToAdd.id,
-        name: productToAdd.name,
-        amount: productToAdd.amount,
-        count: productToAdd.count,
-        employeeId: productToAdd.employeeId,
-        employeeName: productToAdd.employeeName,
-        employeeCommission: productToAdd.employeeCommission
-      });
+    
+    // Call the callback if it exists
+    if (onProductAddRef.current) {
+      onProductAddRef.current(transformedData);
     }
 
-    // Navigate back
     navigation.goBack();
   };
 
@@ -381,161 +302,149 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-            <View style={styles.inputGroup}>
-              <Dropdown
-                style={[styles.dropdown, errors.product ? styles.inputError : null]}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                itemTextStyle={styles.dropdownItemText}
-                data={products}
-                maxHeight={300}
-                labelField="label"
-                valueField="value"
-                placeholder="Select product *"
-                value={productData.id}
-                onChange={handleProductSelect}
-                iconStyle={{
-                  tintColor: '#8A2BE2',
-                  marginRight: responsiveWidth(5),
-                }}
-                containerStyle={{
-                  borderRadius: 10,
-                  backgroundColor: '#FFFFFF',
-                  marginTop: 2
-                }}
-                activeColor="#F4F6F8"
-                dropdownPosition="bottom"
-                renderItem={(item, selected) => (
-                  <View style={{
-                    padding: responsiveHeight(1.5),
-                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                  }}>
-                    <Text style={{
-                      color: selected ? '#8A2BE2' : 'black',
-                      fontSize: responsiveFontSize(1.5)
-                    }}>
-                      {item.label}
-                    </Text>
-                  </View>
-                )}
-              />
-              {errors.product ? <Text style={styles.errorText}>{errors.product}</Text> : null}
-            </View>
-
-            <View style={styles.inputGroup}>
-              <TextInput
-                style={[styles.input, errors.amount ? styles.inputError : null]}
-                placeholder="Enter amount *"
-                placeholderTextColor="grey"
-                keyboardType="numeric"
-                value={productData.amount !== undefined && productData.amount !== null ? productData.amount.toString() : ''}
-                onChangeText={(text) => {
-                  setProductData({ ...productData, amount: parseFloat(text) || 0 });
-                  setErrors(prev => ({ ...prev, amount: '' }));
-                }}
-              />
-              {errors.amount ? <Text style={styles.errorText}>{errors.amount}</Text> : null}
-            </View>
-
-            <View style={styles.inputGroup}>
-              <TextInput
-                style={[styles.input, errors.count ? styles.inputError : null]}
-                placeholder="Enter count *"
-                placeholderTextColor="grey"
-                keyboardType="numeric"
-                value={productData.count === 0 ? '' : productData.count.toString()}
-                onChangeText={(text) => {
-                  setProductData({ ...productData, count: parseInt(text) || 0 });
-                  setErrors(prev => ({ ...prev, count: '' }));
-                }}
-              />
-              {errors.count ? <Text style={styles.errorText}>{errors.count}</Text> : null}
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Dropdown
-                style={[styles.dropdown, errors.employee ? styles.inputError : null]}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                itemTextStyle={styles.dropdownItemText}
-                data={employees}
-                maxHeight={300}
-                labelField="label"
-                valueField="value"
-                placeholder="Select employee *"
-                value={productData.employeeId}
-                onChange={handleEmployeeSelect}
-                iconStyle={{
-                  tintColor: '#8A2BE2',
-                  marginRight: responsiveWidth(5),
-                }}
-                containerStyle={{
-                  borderRadius: 10,
-                  backgroundColor: '#FFFFFF',
-                  marginTop: 2
-                }}
-                activeColor="#F4F6F8"
-                dropdownPosition="bottom"
-                renderItem={(item, selected) => (
-                  <View style={{
-                    padding: responsiveHeight(1.5),
-                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                  }}>
-                    <Text style={{
-                      color: selected ? '#8A2BE2' : 'black',
-                      fontSize: responsiveFontSize(1.5)
-                    }}>
-                      {item.label}
-                    </Text>
-                  </View>
-                )}
-              />
-              {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
-            </View>
-
-            <View style={styles.inputGroup}>
-              <View style={styles.commissionInput}>
-                <TextInput
-                  style={[styles.commissionInputField, errors.commission ? styles.inputError : null]}
-                  placeholder="Enter commission *"
-                  placeholderTextColor="grey"
-                  keyboardType="numeric"
-                  value={productData.employeeCommission === 0 ? '' : productData.employeeCommission?.toString()}
-                  onChangeText={(text) => {
-                    const commission = parseFloat(text) || 0;
-                    setProductData({ ...productData, employeeCommission: commission });
-                    if (commission <= 100) {
-                      setErrors(prev => ({ ...prev, commission: '' }));
-                    } else {
-                      setErrors(prev => ({ ...prev, commission: 'Invalid percentage' }));
-                    }
-                  }}
-                />
-                <Text style={styles.percentageSign}>%</Text>
+            {isLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color="#8A2BE2" />
+                <Text style={styles.loadingText}>Loading products...</Text>
               </View>
-              {errors.commission ? <Text style={styles.errorText}>{errors.commission}</Text> : null}
-            </View>
+            ) : (
+              <>
+                <View style={styles.inputGroup}>
+                  <Dropdown
+                    style={[styles.dropdown, errors.product ? styles.inputError : null]}
+                    placeholderStyle={styles.placeholderStyle}
+                    selectedTextStyle={styles.selectedTextStyle}
+                    itemTextStyle={styles.dropdownItemText}
+                    data={products.map(product => ({
+                      label: product.productName,
+                      value: product.productId,
+                      ...product
+                    }))}
+                    maxHeight={300}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Select product *"
+                    value={formData.productId}
+                    onChange={handleProductSelect}
+                    iconStyle={{
+                      tintColor: '#8A2BE2',
+                      marginRight: responsiveWidth(5),
+                    }}
+                    containerStyle={{
+                      borderRadius: 10,
+                      backgroundColor: '#FFFFFF',
+                      marginTop: 2
+                    }}
+                    activeColor="#F4F6F8"
+                    dropdownPosition="bottom"
+                    renderItem={(item, selected) => (
+                      <View style={{
+                        padding: responsiveHeight(1.5),
+                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                      }}>
+                        <Text style={{
+                          color: selected ? '#8A2BE2' : 'black',
+                          fontSize: responsiveFontSize(1.5)
+                        }}>
+                          {item.label}
+                        </Text>
+                      </View>
+                    )}
+                  />
+                  {errors.product ? <Text style={styles.errorText}>{errors.product}</Text> : null}
+                </View>
 
-            <View style={styles.buttonContainer}>
-              <TouchableOpacity
-                style={[styles.button, styles.cancelButton]}
-                onPress={() => navigation.goBack()}>
-                <Text style={styles.buttonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.button, styles.submitButtonGradient]}
-                onPress={handleSubmit}>
-                <LinearGradient
-                  colors={['#E194D3', '#273186']}
-                  start={{x: 0.65, y: 0.95}}
-                  end={{x: 0.41, y: 0.01}}
-                  locations={[0, 1]}
-                  style={styles.gradientButtonBg}
-                >
-                  <Text style={styles.buttonTextt}>Add Product</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, errors.brand ? styles.inputError : null]}
+                    placeholder="Brand *"
+                    placeholderTextColor="grey"
+                    value={formData.brand}
+                    onChangeText={(text) => {
+                      setFormData({ ...formData, brand: text });
+                      setErrors(prev => ({ ...prev, brand: '' }));
+                    }}
+                  />
+                  {errors.brand ? <Text style={styles.errorText}>{errors.brand}</Text> : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, errors.price ? styles.inputError : null]}
+                    placeholder="Price *"
+                    placeholderTextColor="grey"
+                    keyboardType="numeric"
+                    value={formData.price ? formData.price.toString() : ''}
+                    onChangeText={(text) => {
+                      setFormData({ ...formData, price: parseFloat(text) || 0 });
+                      setErrors(prev => ({ ...prev, price: '' }));
+                    }}
+                  />
+                  {errors.price ? <Text style={styles.errorText}>{errors.price}</Text> : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, errors.category ? styles.inputError : null]}
+                    placeholder="Category *"
+                    placeholderTextColor="grey"
+                    value={formData.categoryName}
+                    editable={false}
+                  />
+                  {errors.category ? <Text style={styles.errorText}>{errors.category}</Text> : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, errors.sku ? styles.inputError : null]}
+                    placeholder="SKU *"
+                    placeholderTextColor="grey"
+                    value={formData.sku}
+                    onChangeText={(text) => {
+                      setFormData({ ...formData, sku: text });
+                      setErrors(prev => ({ ...prev, sku: '' }));
+                    }}
+                  />
+                  {errors.sku ? <Text style={styles.errorText}>{errors.sku}</Text> : null}
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <TextInput
+                    style={[styles.input, errors.stockQuantity ? styles.inputError : null]}
+                    placeholder="Stock Quantity *"
+                    placeholderTextColor="grey"
+                    keyboardType="numeric"
+                    value={formData.stockQuantity ? formData.stockQuantity.toString() : ''}
+                    onChangeText={(text) => {
+                      setFormData({ ...formData, stockQuantity: parseInt(text) || 0 });
+                      setErrors(prev => ({ ...prev, stockQuantity: '' }));
+                    }}
+                  />
+                  {errors.stockQuantity ? <Text style={styles.errorText}>{errors.stockQuantity}</Text> : null}
+                </View>
+
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity
+                    style={[styles.button, styles.cancelButton]}
+                    onPress={() => navigation.goBack()}>
+                    <Text style={styles.buttonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.button, styles.submitButtonGradient]}
+                    onPress={handleSubmit}>
+                    <LinearGradient
+                      colors={['#E194D3', '#273186']}
+                      start={{x: 0.65, y: 0.95}}
+                      end={{x: 0.41, y: 0.01}}
+                      locations={[0, 1]}
+                      style={styles.gradientButtonBg}
+                    >
+                      <Text style={styles.buttonTextt}>Add Product</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -716,6 +625,17 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: 12,
     marginTop: 5,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#666',
   },
 });
 

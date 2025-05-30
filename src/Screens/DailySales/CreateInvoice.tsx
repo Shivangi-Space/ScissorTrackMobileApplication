@@ -453,7 +453,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
               </View>
               <View style={styles.servicePriceContainer}>
                 <Text style={styles.servicePrice}>₹ {product.amount}</Text>
-                <Text style={styles.serviceCommission}>{product.employeeCommission}%</Text>
+               
               </View>
               <View style={styles.serviceCommissionContainer}>
                 <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>

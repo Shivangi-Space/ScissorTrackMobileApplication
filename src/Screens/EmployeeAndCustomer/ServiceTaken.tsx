@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { Image, TouchableOpacity } from 'react-native';
+import { Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import {
   responsiveHeight,
@@ -13,6 +13,19 @@ import { Avatar } from 'react-native-elements/dist/avatar/Avatar';
 import { getSingleClient } from '../../Store/Api';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+
+interface Service {
+  id: string;
+  serviceName: string;
+  avgProcessingTime: string;
+  amount: string;
+}
+
+interface RouteParams {
+  customerId: string;
+  salonId: string;
+  clientId: string;
+}
 
 const invoices = [
   { id: '1', time: '45 min', amount: '₹ 3,000', clientName: 'John Doe' },
@@ -30,40 +43,29 @@ const ServicesTaken = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const [searchText, setSearchText] = useState('');
-  const [services, setServices] = useState([]);
-  const [filteredServices, setFilteredServices] = useState([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [filteredServices, setFilteredServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [clientData, setClientData] = useState(null);
-  const [clientId, setClientId] = useState<any>('');
+  const [clientData, setClientData] = useState<any>(null);
+  const [clientId, setClientId] = useState<string>('');
   let customerIdw: any;
   let salonIds: any;
 
   useEffect(() => {
     const fetchClientData = async () => {
       try {
-        if (route.params?.customerId && route.params?.salonId && route.params?.clientId) {
+        const params = route.params as RouteParams;
+        if (params?.customerId && params?.salonId && params?.clientId) {
           const response = await getSingleClient(
-            route.params.customerId,
-            route.params.salonId,
-            route.params.clientId
+            params.customerId,
+            params.salonId,
+            params.clientId
           );
           console.log('Single Client API Response:', response);
           setClientData(response.data);
 
-          // if (response.data?.services) {
-          //   const serviceData = response.data.services.map((service: any) => ({
-          //     id: service.serviceId || String(Math.random()),
-          //     avgProcessingTime: service.avgProcessingTime || '-- min',
-          //     amount: service.serviceAmount ? `₹ ${service.serviceAmount}` : '₹ 0',
-          //     serviceName: service.serviceName || 'Unknown Service'
-          //   }));
-          //   console.log('Formatted Service Data:', serviceData);
-          //   setServices(serviceData);
-          //   setFilteredServices(serviceData);
-          // }
           if (response.data?.services) {
-            // Create a Map to store unique services using serviceId as key
-            const uniqueServicesMap = new Map();
+            const uniqueServicesMap = new Map<string, Service>();
             
             response.data.services.forEach((service: any) => {
               if (!uniqueServicesMap.has(service.serviceId)) {
@@ -76,10 +78,7 @@ const ServicesTaken = () => {
               }
             });
           
-            // Convert Map values to array
             const serviceData = Array.from(uniqueServicesMap.values());
-            
-            // Sort services by name
             serviceData.sort((a, b) => a.serviceName.localeCompare(b.serviceName));
           
             console.log('Formatted Unique Service Data:', serviceData);
@@ -99,7 +98,7 @@ const ServicesTaken = () => {
 
   const handleSearch = (text: string) => {
     setSearchText(text);
-    const filtered = services.filter((service: any) => {
+    const filtered = services.filter((service) => {
       const serviceNameMatch = service.serviceName &&
         service.serviceName.toLowerCase().includes(text.toLowerCase());
       const amountMatch = service.amount &&
@@ -149,52 +148,55 @@ const ServicesTaken = () => {
         />
       </View>
 
-      <FlatList
-        data={filteredServices}
-        keyExtractor={item => item.id}
-        contentContainerStyle={styles.listContainer}
-        ListEmptyComponent={() => (
-          <View style={styles.emptyContainer}>
-            <Image
-              source={require('../../assets/Images/MaskGroup.png')}
-              style={styles.emptyStateImage}
-            />
-            <Text style={styles.emptyStateTitle}>No Services Found</Text>
-            <Text style={styles.emptyStateSubtitle}>
-              This customer hasn't taken any services yet
-            </Text>
-          </View>
-        )}
-        renderItem={({item}) => (
-          <View style={styles.serviceCard}>
-            <View style={styles.serviceHeader}>
-              <View style={styles.serviceInfo}>
-                <View style={styles.serviceIconContainer}>
-                  <Image
-                    source={require('../../assets/Icons/services.png')}
-                    style={styles.serviceIcon}
-                  />
-                </View>
-                <View>
-                  <Text style={styles.serviceName}>
-                    {item?.serviceName.charAt(0).toUpperCase() + item?.serviceName.slice(1)}
-                  </Text>
-                  <View style={styles.timeContainer}>
+      {isLoading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#8A2BE2" />
+          <Text style={styles.loadingText}>Loading services...</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={filteredServices}
+          keyExtractor={item => item.id}
+          contentContainerStyle={styles.listContainer}
+          ListEmptyComponent={() => (
+            <View style={styles.emptyContainer}>
+              <Image
+                source={require('../../assets/Images/MaskGroup.png')}
+                style={styles.emptyStateImage}
+              />
+              <Text style={styles.emptyStateTitle}>No Services Found</Text>
+              <Text style={styles.emptyStateSubtitle}>
+                {searchText 
+                  ? 'No services match your search'
+                  : 'This customer hasn\'t taken any services yet'}
+              </Text>
+            </View>
+          )}
+          renderItem={({item}) => (
+            <View style={styles.serviceCard}>
+              <View style={styles.serviceHeader}>
+                <View style={styles.serviceInfo}>
+                  <View style={styles.serviceIconContainer}>
                     <Image
-                      source={require('../../assets/Icons/clock.png')}
-                      style={styles.timeIcon}
+                      source={require('../../assets/Icons/services.png')}
+                      style={styles.serviceIcon}
                     />
-                    <Text style={styles.timeText}>{item.avgProcessingTime}</Text>
+                  </View>
+                  <View>
+                    <Text style={styles.serviceName}>
+                      {item?.serviceName.charAt(0).toUpperCase() + item?.serviceName.slice(1)}
+                    </Text>
+                   
                   </View>
                 </View>
-              </View>
-              <View style={styles.priceContainer}>
-                <Text style={styles.priceText}>{item.amount}</Text>
+                <View style={styles.priceContainer}>
+                  <Text style={styles.priceText}>{item.amount}</Text>
+                </View>
               </View>
             </View>
-          </View>
-        )}
-      />
+          )}
+        />
+      )}
     </View>
   );
 };
@@ -344,6 +346,17 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.6),
     color: '#666',
     textAlign: 'center',
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    color: '#8A2BE2',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+    marginTop: responsiveHeight(1),
   },
 });
 

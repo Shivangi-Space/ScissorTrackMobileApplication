@@ -74,7 +74,7 @@ const color = [
 ];
 
 interface CustomerProps {
-  navigation: NavigationProp<any>;
+  navigation: NativeStackNavigationProp<RootStackParamList>;
 }
 
 interface ClientFormData {
@@ -94,6 +94,35 @@ interface ClientFormData {
   }[];
 }
 
+const clientFormSchema = yup.object().shape({
+  clientName: yup
+    .string()
+    .matches(
+      /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+      'Only alphabet characters are allowed with space between names',
+    )
+    .max(30, 'Customer name must be 30 characters')
+    .required('This field is required'),
+  clientEmail: yup
+    .string()
+    .matches(
+      /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
+      'Invalid email format',
+    )
+    .email('Invalid email format')
+    .nullable()
+    .transform((curr, orig) => (orig === '' ? null : curr)),
+  clientPhoneNumber: yup
+    .string()
+    .matches(
+      /^[0-9]{10}$/,
+      'Contact number must be 10 digits',
+    )
+    .nullable()
+    .transform((curr, orig) => (orig === '' ? null : curr))
+    .required('This field is required'),
+  services: yup.array().of(yup.string()),
+});
 
 const Customer = ({ navigation }: CustomerProps) => {
   const [clientId, setClientId] = useState<any>('');
@@ -114,7 +143,7 @@ const Customer = ({ navigation }: CustomerProps) => {
   // const [idSalon, setIdSalon] = useState<any>();
   const [isAdding, setIsAdding] = useState(false);
   const [services, setServices] = useState([]);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState<'start' | 'end' | null>(null);
   const [date, setDate] = useState(new Date());
   const [selectedDOB, setSelectedDOB] = useState('');
   // Added
@@ -162,8 +191,8 @@ const Customer = ({ navigation }: CustomerProps) => {
   });
   const resetForm = () => {
     setClient({
-      customerId: customerId, // Ensure IDs are set when resetting
-      salonId: idSalon,
+      customerId: customerId ?? '',
+      salonId: idSalon ?? '',
       clientName: '',
       clientEmail: '',
       clientPhoneNumber: '',
@@ -173,24 +202,39 @@ const Customer = ({ navigation }: CustomerProps) => {
     });
     setSelectedServices([]);
     setSelectedServiceNames([]);
-    setValidationErrors({});
+    setValidationErrors({
+      customerId: '',
+      salonId: '',
+      clientName: '',
+      clientPhoneNumber: '',
+      clientDateofBirth: '',
+      clientEmail: '',
+      clientGender: '',
+    });
     setDate(new Date());
   };
 
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     if (customerId && idSalon) {
-  //       getList(customerId, idSalon);
-  //     }
-  //   }, [customerId, idSalon]),
-  // );
+  // Add this useFocusEffect to reset search when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset search text and filtered customers
+      setSearchText('');
+      if (allList.length > 0) {
+        setFilteredCustomer(allList);
+      }
+    }, [allList])
+  );
+
+  // Modify the existing useFocusEffect that fetches the list
   useFocusEffect(
     React.useCallback(() => {
       // Only fetch list if initial data (IDs) is loaded and available
       if (!isInitialDataLoading && customerId && idSalon) {
         getList(customerId, idSalon);
+        // Reset search text and filtered customers when data is refreshed
+        setSearchText('');
       }
-    }, [customerId, idSalon, isInitialDataLoading]), // Add isInitialDataLoading dependency
+    }, [customerId, idSalon, isInitialDataLoading])
   );
 
   const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
@@ -556,82 +600,114 @@ const Customer = ({ navigation }: CustomerProps) => {
     };
     setDeleteData(obj);
   };
-  const handleSearch = (text: any) => {
-    setSearchText(text);
-    const filteredList = allList.filter(
-      (client: any) =>
-        // client.clientName &&
-        // client.clientName.toLowerCase().includes(text.toLowerCase()),
-        (client.clientName &&
-          client.clientName.toLowerCase().includes(text.toLowerCase())) ||
-        (client.clientPhoneNumber &&
-          client.clientPhoneNumber.includes(text))
-    );
-    if (filteredCustomer.length !== null) {
-      setFilteredCustomer(filteredList);
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isFilterActive, setIsFilterActive] = useState(false);
+
+  const clearDateFilter = () => {
+    setStartDate(null);
+    setEndDate(null);
+    setIsFilterActive(false);
+    if (allList.length > 0) {
+      setFilteredCustomer(allList);
     }
   };
-  const clientFormSchema = yup.object().shape({
-    clientName: yup
-      .string()
-      .matches(
-        /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-        'Only alphabet characters are allowed with space between names',
-      )
-      .max(30, 'Customer name must be 30 characters')
-      .required('This field is required'),
-    clientEmail: yup
-      .string()
-      .matches(
-        /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
-        'Invalid email format',
-      )
-      .email('Invalid email format')
-      .nullable()
-      .transform((curr, orig) => (orig === '' ? null : curr)),
-    clientPhoneNumber: yup
-      .string()
-      .matches(
-        /^[0-9]{10}$/,
-        'Contact number must be 10 digits',
-      )
-      .nullable()
-      .transform((curr, orig) => (orig === '' ? null : curr))
-      .required('This field is required'),
 
-    services: yup.array().of(yup.string()), // Add this line
-  });
-
-  const [active, setActive] = useState([]);
-
-  const activeData = (allList: any) => {
-    const res = allList.filter((e: any) => {
-      return e.clientStatus === 'active';
-    });
-    setActive(res);
+  const handleDateSelect = (type: 'start' | 'end', date: Date) => {
+    if (type === 'start') {
+      setStartDate(date);
+      if (endDate && date > endDate) {
+        setEndDate(null);
+      }
+    } else {
+      setEndDate(date);
+    }
+    setShowDatePicker(null);
   };
-  useEffect(() => {
-    activeData(allList);
-  }, [allList]);
+
+  const isDateInRange = (dateStr: string) => {
+    if (!startDate && !endDate) return true;
+    
+    const date = new Date(dateStr);
+    const start = startDate ? new Date(startDate.setHours(0, 0, 0, 0)) : null;
+    const end = endDate ? new Date(endDate.setHours(23, 59, 59, 999)) : null;
+    
+    if (start && end) {
+      return date >= start && date <= end;
+    } else if (start) {
+      return date >= start;
+    } else if (end) {
+      return date <= end;
+    }
+    return true;
+  };
+
+  const handleSearch = (text: string) => {
+    setSearchText(text);
+    setError(null);
+    
+    try {
+      let filteredList = allList;
+      
+      // Apply date filter if active
+      if (isFilterActive && (startDate || endDate)) {
+        filteredList = filteredList.filter((client: any) => 
+          isDateInRange(client.dateCreated)
+        );
+      }
+      
+      // Apply search filter
+      if (text) {
+        filteredList = filteredList.filter(
+          (client: any) =>
+            (client.clientName &&
+              client.clientName.toLowerCase().includes(text.toLowerCase())) ||
+            (client.clientPhoneNumber &&
+              client.clientPhoneNumber.includes(text))
+        );
+      }
+      
+      setFilteredCustomer(filteredList);
+    } catch (err) {
+      setError('Error filtering customers. Please try again.');
+      console.error('Search error:', err);
+    }
+  };
+
+  const renderDateFilter = () => (
+    <View style={styles.dateFilterContainer}>
+      <TouchableOpacity
+        style={[styles.dateButton, startDate && styles.dateButtonActive]}
+        onPress={() => setShowDatePicker('start')}
+      >
+        <Text style={styles.dateButtonText}>
+          {startDate ? moment(startDate).format('DD/MM/YYYY') : 'Start Date'}
+        </Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity
+        style={[styles.dateButton, endDate && styles.dateButtonActive]}
+        onPress={() => setShowDatePicker('end')}
+      >
+        <Text style={styles.dateButtonText}>
+          {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End Date'}
+        </Text>
+      </TouchableOpacity>
+      
+      {(startDate || endDate) && (
+        <TouchableOpacity
+          style={styles.clearFilterButton}
+          onPress={clearDateFilter}
+        >
+          <MaterialIcons name="clear" size={20} color="#666" />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
 
   const handleMenuPress = () => {
     navigation.dispatch(DrawerActions.openDrawer());
-  };
-
-  const handleDateChange = (event: any, selectedDate: Date | undefined) => {
-    setOpen(false);
-    if (selectedDate) {
-      setDate(selectedDate);
-      const formattedDate = moment(selectedDate).format('YYYY-MM-DD');
-      handleInputChange('clientDateofBirth', formattedDate);
-    }
-  };
-
-  const handleUpdateDateChange = (selectedDate: Date) => {
-    setOpenUpdate(false);
-    setDate(selectedDate);
-    const formattedDate = selectedDate.toISOString().split('T')[0];
-    handleUpdateInputChange('clientDateofBirth', formattedDate);
   };
 
   return (
@@ -644,16 +720,12 @@ const Customer = ({ navigation }: CustomerProps) => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          {/* <TouchableOpacity
-                onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
-                style={styles.menuButton}
-              > */}
-              <TouchableOpacity
-            onPress={() => navigation.openDrawer()}
+          <TouchableOpacity
+            onPress={handleMenuPress}
             style={styles.menuButton}
           >
-                <MaterialIcons name="menu" size={28} color="#fff" />
-              </TouchableOpacity>
+            <MaterialIcons name="menu" size={28} color="#fff" />
+          </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Customers</Text>
           </View>
@@ -663,14 +735,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       <View style={styles.searchContainer}>
         <Image
           source={require('../../assets/Icons/search.png')}
-          style={{
-            width: 20,
-            height: 20,
-            tintColor: '#7A92A5',
-            marginRight: 10,
-            resizeMode: 'contain',
-            opacity: 0.7
-          }}
+          style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
@@ -681,12 +746,18 @@ const Customer = ({ navigation }: CustomerProps) => {
         />
       </View>
 
+      {renderDateFilter()}
+
+      {error && (
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      )}
+
       {filteredCustomer.length > 0 ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingBottom: responsiveHeight(15),
-          }}
+          contentContainerStyle={styles.scrollViewContent}
         >
           {filteredCustomer.map((value: any, index: any) => (
             value.clientStatus === 'active' && (
@@ -748,8 +819,33 @@ const Customer = ({ navigation }: CustomerProps) => {
         </View>
       ) : (
         <View style={styles.centerContainer}>
-          {searchText ? (
-            <Text style={styles.noResultsText}>No customer found</Text>
+          {searchText || isFilterActive ? (
+            <>
+              <Image
+                source={require('../../assets/Images/MaskGroup.png')}
+                style={styles.emptyStateImage}
+              />
+              <Text style={styles.emptyStateTitle}>
+                {searchText ? 'No customer found' : 'No customers in selected date range'}
+              </Text>
+              <Text style={styles.emptyStateSubtitle}>
+                {searchText 
+                  ? 'Try adjusting your search or filters'
+                  : 'Try selecting a different date range'}
+              </Text>
+              {(searchText || isFilterActive) && (
+                <TouchableOpacity
+                  style={styles.clearButton}
+                  onPress={() => {
+                    setSearchText('');
+                    clearDateFilter();
+                    setFilteredCustomer(allList);
+                  }}
+                >
+                  <Text style={styles.clearButtonText}>Clear Filters</Text>
+                </TouchableOpacity>
+              )}
+            </>
           ) : (
             <>
               <Image
@@ -764,6 +860,25 @@ const Customer = ({ navigation }: CustomerProps) => {
             </>
           )}
         </View>
+      )}
+
+      {showDatePicker && (
+        <DateTimePicker
+          value={showDatePicker === 'start' ? (startDate || new Date()) : (endDate || new Date())}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={(event, selectedDate) => {
+            if (event.type === 'set' && selectedDate) {
+              handleDateSelect(showDatePicker, selectedDate);
+              setIsFilterActive(true);
+              handleSearch(searchText); // Re-apply filters
+            } else {
+              setShowDatePicker(null);
+            }
+          }}
+          maximumDate={new Date()}
+          minimumDate={showDatePicker === 'end' && startDate ? startDate : undefined}
+        />
       )}
 
       <TouchableOpacity onPress={toggle} style={styles.addButton}>
@@ -1642,6 +1757,70 @@ const styles = StyleSheet.create({
   CategoryStatus: {
     color: 'green',
     fontSize: responsiveFontSize(1.9),
+  },
+  dateFilterContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(8),
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(2),
+  },
+  dateButton: {
+    flex: 1,
+    height: responsiveHeight(5),
+    backgroundColor: '#F5F5F8',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1),
+  },
+  dateButtonActive: {
+    backgroundColor: '#E8E7E7',
+    borderWidth: 1,
+    borderColor: '#8A2BE2',
+  },
+  dateButtonText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+  },
+  clearFilterButton: {
+    padding: responsiveWidth(2),
+    marginLeft: responsiveWidth(2),
+  },
+  errorContainer: {
+    backgroundColor: '#FFE5E5',
+    padding: responsiveHeight(1),
+    marginHorizontal: responsiveWidth(8),
+    borderRadius: 8,
+    marginTop: responsiveHeight(1),
+  },
+  errorText: {
+    color: '#D32F2F',
+    fontSize: responsiveFontSize(1.4),
+    textAlign: 'center',
+  },
+  clearButton: {
+    marginTop: responsiveHeight(2),
+    paddingVertical: responsiveHeight(1),
+    paddingHorizontal: responsiveWidth(4),
+    backgroundColor: '#F5F5F8',
+    borderRadius: 20,
+  },
+  clearButtonText: {
+    color: '#666',
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '500',
+  },
+  scrollViewContent: {
+    paddingBottom: responsiveHeight(15),
+  },
+  searchIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#7A92A5',
+    marginRight: 10,
+    resizeMode: 'contain',
+    opacity: 0.7,
   },
 });
 
