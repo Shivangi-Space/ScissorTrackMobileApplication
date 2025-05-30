@@ -359,7 +359,11 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
       if (mode === 'create') {
         // For create mode, just format the initial invoice data
         const formattedInvoice = formatInvoiceData(initialInvoice, mode);
-        console.log('Create mode - Formatted invoice:', formattedInvoice);
+        console.log('Create mode - Formatted invoice services:', formattedInvoice.services.map(service => ({
+          name: service.name,
+          employeeName: service.employeeName,
+          employeeCommission: service.employeeCommission
+        })));
         setInvoice(formattedInvoice);
         return;
       }
@@ -519,41 +523,45 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
     fetchInvoice();
   }, [mode, customerId, salonId, invoiceDate, invoiceId, initialInvoice]);
 
-  console.log('Invoice services:', invoice.services);
+  console.log('Current invoice services:', invoice.services.map(service => ({
+    name: service.name,
+    employeeName: service.employeeName,
+    employeeCommission: service.employeeCommission
+  })));
 
-const handleShare = async () => {
-  try {
-    setIsLoading(true);
+  const handleShare = async () => {
+    try {
+      setIsLoading(true);
 
-    if (!viewShotRef.current) {
-      Toast.show({
-        type: 'error',
-        text1: 'Invoice preview not ready',
-        position: 'top',
-        visibilityTime: 2000,
+      if (!viewShotRef.current) {
+        Toast.show({
+          type: 'error',
+          text1: 'Invoice preview not ready',
+          position: 'top',
+          visibilityTime: 2000,
+        });
+        return;
+      }
+
+      // Capture the invoice view as an image
+      const uri = await viewShotRef.current.capture({
+        format: 'jpg',
+        quality: 0.9,
+        width: 1080,
+        height: 1920,
+        result: 'data-uri',
       });
-      return;
-    }
 
-    // Capture the invoice view as an image
-    const uri = await viewShotRef.current.capture({
-      format: 'jpg',
-      quality: 0.9,
-      width: 1080,
-      height: 1920,
-      result: 'data-uri',
-    });
+      // Create a temporary file name
+      const fileName = `invoice_${invoice.id}_${Date.now()}.jpg`;
+      const base64Data = uri.replace('data:image/jpeg;base64,', '');
+      const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
 
-    // Create a temporary file name
-    const fileName = `invoice_${invoice.id}_${Date.now()}.jpg`;
-    const base64Data = uri.replace('data:image/jpeg;base64,', '');
-    const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+      // Write the image to a temporary file
+      await RNFS.writeFile(filePath, base64Data, 'base64');
 
-    // Write the image to a temporary file
-    await RNFS.writeFile(filePath, base64Data, 'base64');
-
-    // Format the invoice details as text
-    const formattedText = `
+      // Format the invoice details as text
+      const formattedText = `
 *Invoice Details*
 
 *Customer Information*
@@ -591,40 +599,40 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 *Thanks for visiting us!*
 `;
 
-    // Share both the image and formatted text
-    await Share.share({
-      title: `Invoice #${invoice.id}`,
-      message: formattedText,
-      url: Platform.OS === 'ios' ? uri : `file://${filePath}`,
-    });
+      // Share both the image and formatted text
+      await Share.share({
+        title: `Invoice #${invoice.id}`,
+        message: formattedText,
+        url: Platform.OS === 'ios' ? uri : `file://${filePath}`,
+      });
 
-    // Clean up the temporary file after sharing
-    setTimeout(async () => {
-      try {
-        await RNFS.unlink(filePath);
-      } catch (err) {
-        console.log('Cleanup error:', err);
-      }
-    }, 3000);
+      // Clean up the temporary file after sharing
+      setTimeout(async () => {
+        try {
+          await RNFS.unlink(filePath);
+        } catch (err) {
+          console.log('Cleanup error:', err);
+        }
+      }, 3000);
 
-    Toast.show({
-      type: 'success',
-      text1: 'Invoice shared successfully',
-      position: 'top',
-      visibilityTime: 2000,
-    });
-  } catch (error) {
-    console.error('Error sharing invoice:', error);
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to share invoice',
-      position: 'top',
-      visibilityTime: 3000,
-    });
-  } finally {
-    setIsLoading(false);
-  }
-};
+      Toast.show({
+        type: 'success',
+        text1: 'Invoice shared successfully',
+        position: 'top',
+        visibilityTime: 2000,
+      });
+    } catch (error) {
+      console.error('Error sharing invoice:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to share invoice',
+        position: 'top',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handlePrint = async () => {
     try {
@@ -958,20 +966,40 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       // Get the invoice date from the route params or invoice data
       const invoiceDate = route.params.invoiceDate || invoice.invoiceDate;
       
-      if (!invoiceDate) {
-        throw new Error('Invoice date is required');
-      }
-
-      // Log the current invoice state
-      console.log('Current invoice state:', {
-        invoice,
-        date: invoiceDate,
-        discount: invoice.discount
+      // Log all available data for debugging
+      console.log('Invoice Creation Debug:', {
+        routeParams: route.params,
+        invoiceData: {
+          customerId: invoice.customerId,
+          salonId: invoice.salonId,
+          clientId: invoice.clientId,
+          date: invoiceDate,
+          customer: invoice.customer,
+          services: invoice.services,
+          products: invoice.products
+        },
+        initialInvoice: initialInvoice
       });
 
-      // Validate required fields
-      if (!invoice.customerId || !invoice.salonId || !invoice.clientId) {
-        throw new Error('Missing required fields: customerId, salonId, or clientId');
+      // Validate required fields with detailed error messages
+      const missingFields = [];
+      if (!invoice.customerId) missingFields.push('customerId');
+      if (!invoice.salonId) missingFields.push('salonId');
+      if (!invoice.clientId) missingFields.push('clientId');
+      if (!invoiceDate) missingFields.push('invoiceDate');
+
+      if (missingFields.length > 0) {
+        console.error('Missing required fields:', {
+          missingFields,
+          invoice: {
+            customerId: invoice.customerId,
+            salonId: invoice.salonId,
+            clientId: invoice.clientId,
+            date: invoiceDate
+          },
+          routeParams: route.params
+        });
+        throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
       }
 
       // Transform the invoice data to match API requirements
@@ -994,7 +1022,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             employeeId: service.employeeId,
             employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
           }] : [],
-          // Include amount fields
           amount: service.amount,
           discountedAmount: service.discountedAmount || (service.amount * service.count),
           serviceDiscount: service.serviceDiscount || 0
@@ -1009,7 +1036,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             employeeId: product.employeeId,
             employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
           }] : [],
-          // Include amount fields
           amount: product.amount,
           totalAmount: product.totalAmount || (product.amount * product.count),
           purchasingAmount: product.purchasingAmount || product.amount,
@@ -1027,16 +1053,15 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         afterDiscountProductAmount: invoice.afterDiscountProductAmount
       };
 
-      // Log the request data
+      // Log the final request data
       console.log('Creating invoice with data:', {
         invoiceDate: invoiceData.invDate,
-        routeParams: route.params,
-        requestBody: invoiceData,
-        discountInfo: {
-          type: invoiceData.discountType,
-          value: invoiceData.discount,
-          totalDiscount: invoiceData.totalDiscount
-        }
+        customerId: invoiceData.customerId,
+        salonId: invoiceData.salonId,
+        clientId: invoiceData.clientId,
+        servicesCount: invoiceData.services.length,
+        productsCount: invoiceData.products.length,
+        total: invoiceData.total
       });
 
       // Validate the request data
@@ -1082,7 +1107,13 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         error,
         message: error.message,
         response: error.response?.data,
-        request: error.request
+        request: error.request,
+        invoiceData: {
+          customerId: invoice.customerId,
+          salonId: invoice.salonId,
+          clientId: invoice.clientId,
+          date: invoice.date
+        }
       });
 
       // Show more specific error message
@@ -1168,28 +1199,36 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             <Text style={[styles.headerCelllll]}>TOTAL</Text>
           </View>
 
-          {invoice.services.map((service: Service, index: number) => (
-            <View key={`service-${index}`} style={styles.tableRow}>
-              <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                <Text style={styles.serviceName}>{capitalizeFirstLetter(service.name)}</Text>
-                {service.employeeCommission && service.employeeName && (
-                  <Text style={styles.serviceCommission}>
-                    {capitalizeFirstLetter(service.employeeName)}:   
-                    {service.employeeCommission}%
-                  </Text>
-                )}
+          {invoice.services.map((service: Service, index: number) => {
+            console.log('Rendering service:', {
+              name: service.name,
+              employeeName: service.employeeName,
+              employeeCommission: service.employeeCommission,
+              hasEmployeeInfo: Boolean(service.employeeName && service.employeeCommission)
+            });
+            
+            return (
+              <View key={`service-${index}`} style={styles.tableRow}>
+                <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+                  <Text style={styles.serviceName}>{capitalizeFirstLetter(service.name)}</Text>
+                  {service.employeeName && service.employeeCommission && (
+                    <Text style={[styles.serviceCommission, { color: '#666', fontSize: 12, marginTop: 2 }]}>
+                      {capitalizeFirstLetter(service.employeeName)}: {service.employeeCommission}%
+                    </Text>
+                  )}
+                </View>
+                <View style={[styles.cellContainer]}>
+                  <Text style={styles.cellText}>₹ {service.amount}</Text>
+                </View>
+                <View style={[styles.cellContainerr]}>
+                  <Text style={styles.cellText}>{service.count}</Text>
+                </View>
+                <View style={[styles.cellContainerrr]}>
+                  <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
+                </View>
               </View>
-              <View style={[styles.cellContainer]}>
-                <Text style={styles.cellText}>₹ {service.amount}</Text>
-              </View>
-              <View style={[styles.cellContainerr]}>
-                <Text style={styles.cellText}>{service.count}</Text>
-              </View>
-              <View style={[styles.cellContainerrr]}>
-                <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
-              </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
 
         {/* Products Section */}
@@ -1204,8 +1243,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               <View key={`product-${index}`} style={styles.tableRow}>
                 <View style={[styles.serviceNameContainer, { flex: 2 }]}>
                   <Text style={styles.serviceName}>{capitalizeFirstLetter(product.name)}</Text>
-                  {product.employeeCommission && product.employeeName && (
-                    <Text style={styles.serviceCommission}>
+                  {product.employeeName && product.employeeCommission && (
+                    <Text style={[styles.serviceCommission, { color: '#666', fontSize: 12, marginTop: 2 }]}>
                       {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
                     </Text>
                   )}

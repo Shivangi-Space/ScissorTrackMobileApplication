@@ -703,7 +703,10 @@ export async function getAllProducts(customerId: any, salonId: any, productCateg
     const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
     const response = await axios.get(
       `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}&productCategoryId=${productCategoryId || ''}`,
-      { headers: apiHeaders }
+      { headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      } }
     );
     
     console.log('Products fetched successfully:', response.data);

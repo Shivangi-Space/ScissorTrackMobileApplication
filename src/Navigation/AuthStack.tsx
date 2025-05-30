@@ -63,6 +63,7 @@ import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
+import SingleInvoiceDetail from '../Screens/DailySales/SingleInvoiceDetail';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -107,12 +108,55 @@ export type RootStackParamList = {
       shopNumber: string;
       pincode: string;
       address: string;
-      Logo?: string | null;
+      Logo: string | null;
+      currency: string;
+      customerId: string;
+      salonType: string;
+      countryCurrency?: string;
+      salonId?: string;
     };
   };
   //the new screen is added
   SalonCategoryList: undefined;
-  ServicesScreen: undefined;
+  ServicesScreen: {
+    salonName: string;
+    salonId: string;
+    categories: Array<{
+      categoryId: string;
+      categoryName: string;
+      subServices?: Array<{
+        serviceId: string;
+        serviceName: string;
+        price: number;
+      }>;
+    }>;
+    salonData: {
+      salonId: string;
+      salonName: string;
+      phoneNumber: string;
+      email: string;
+      address: string;
+      shopNumber: string;
+      landmark: string;
+      pincode: string;
+      city: string;
+      state: string;
+      country: string;
+      currency: string;
+      Logo?: string;
+      customerId: string;
+    };
+    closedDays: number[];
+    workingHours: Record<string, {
+      from: string;
+      to: string;
+      fromPeriod: 'AM' | 'PM';
+      toPeriod: 'AM' | 'PM';
+      start: string;
+      end: string;
+    }>;
+    customerId: string;
+  };
   SingleService: {serviceName: string};
   SingleCustomer: undefined;
   Employee: undefined;
@@ -175,27 +219,112 @@ export type RootStackParamList = {
   InvoicePreview: {
     invoice: {
       id: string;
+      customerId: string;
+      salonId: string;
+      clientId: string;
+      date: string;
+      invoiceDate?: string;
       customer: {
         name: string;
         phone?: string;
         email?: string;
+        gender?: string;
       };
-      services: {
+      services: Array<{
         id: string;
         name: string;
         amount: number;
         count: number;
+        employeeId?: string;
         employeeName?: string;
         employeeCommission?: number;
-      }[];
+        discountedAmount?: number;
+        serviceDiscount?: number;
+      }>;
+      products: Array<{
+        id: string;
+        name: string;
+        amount: number;
+        count: number;
+        employeeId?: string;
+        employeeName?: string;
+        employeeCommission?: number;
+        totalAmount?: number;
+        purchasingAmount?: number;
+        productDiscount?: number;
+        purchaseDate?: string;
+      }>;
       total: number;
       discount?: {
         type: 'none' | 'flat' | 'percentage';
         value: number;
       };
       paymentMode: 'Cash' | 'Online';
-      date: string;
+      totalBeforeDiscount?: number;
+      totalDiscount?: number;
+      afterDiscountServiceAmount?: number;
+      afterDiscountProductAmount?: number;
     };
+    mode?: 'create' | 'view';
+    customerId?: string;
+    salonId?: string;
+    invoiceDate?: string;
+    invoiceId?: string;
+  };
+  SingleInvoiceDetail: {
+    invoice?: {
+      id: string;
+      customerId: string;
+      salonId: string;
+      clientId: string;
+      date: string;
+      invoiceDate?: string;
+      customer: {
+        name: string;
+        phone?: string;
+        email?: string;
+        gender?: string;
+      };
+      services: Array<{
+        id: string;
+        name: string;
+        amount: number;
+        count: number;
+        employeeId?: string;
+        employeeName?: string;
+        employeeCommission?: number;
+        discountedAmount?: number;
+        serviceDiscount?: number;
+      }>;
+      products: Array<{
+        id: string;
+        name: string;
+        amount: number;
+        count: number;
+        employeeId?: string;
+        employeeName?: string;
+        employeeCommission?: number;
+        totalAmount?: number;
+        purchasingAmount?: number;
+        productDiscount?: number;
+        purchaseDate?: string;
+      }>;
+      total: number;
+      discount?: {
+        type: 'none' | 'flat' | 'percentage';
+        value: number;
+      };
+      paymentMode: 'Cash' | 'Online';
+      totalBeforeDiscount?: number;
+      totalDiscount?: number;
+      afterDiscountServiceAmount?: number;
+      afterDiscountProductAmount?: number;
+    };
+    mode?: 'view';
+    customerId: string;
+    salonId: string;
+    invoiceId: string;
+    invoiceDate: string;
   };
 };
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -481,6 +610,11 @@ const AuthStack = () => {
             <Stack.Screen 
               name="PrivacyPolicy"
               component={PrivacyPolicyScreen}
+              options={{headerShown: false}}
+            />
+            <Stack.Screen
+              name="SingleInvoiceDetail"
+              component={SingleInvoiceDetail}
               options={{headerShown: false}}
             />
           </>

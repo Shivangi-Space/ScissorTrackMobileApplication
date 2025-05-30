@@ -1335,46 +1335,41 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           onBlur={() => setSearchFocused(false)}
         />
       </View>
-      <ScrollView style={styles.containerr}>
-        {isLoading ? (
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#6643b5" />
-        ): Object.keys(filteredServices || {}).length === 0 ? (
-          <View style = {{
-            height: responsiveHeight(100), 
-          }}>
-            <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              top: responsiveHeight(20),
-            }}>
-            <Image
-              source={require('../../assets/Images/MaskGroup.png')}
-              style={{
-                height: responsiveHeight(20),
-                width: responsiveWidth(43),
-              }}
-            />
-            <Text
-              style={{
-                color: '#000',
-                fontSize: 15,
-                fontWeight: '500',
-              }}>
-              No Services added yet
-            </Text>
-            <Text
-              style={{
-                color: 'grey',
-                top: 4,
-                textAlign: 'center',
-              }}>
-              Looks like you haven't added any services yet.{'\n'}Tap '+' to add a service!
-            </Text>
-          </View>
-          </View>
-        ) : (
-          Object.entries(
+        </View>
+      ) : filteredServices.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <Image
+            source={require('../../assets/Images/MaskGroup.png')}
+            style={styles.emptyImage}
+          />
+          {search ? (
+            <>
+              <Text style={styles.emptyTitle}>
+                No services found
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                We couldn't find any services matching "{search}"{'\n'}
+                Try adjusting your search or add a new service
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.emptyTitle}>
+                No Services added yet
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                Looks like you haven't added any services yet.{'\n'}
+                Tap '+' to add a service!
+              </Text>
+            </>
+          )}
+        </View>
+      ) : (
+        <ScrollView style={styles.containerr}>
+          {Object.entries(
             (filteredServices || []).reduce(
               (acc: Record<string, any[]>, value: any) => {
                 if (value?.serviceStatus === 'active') {
@@ -1446,9 +1441,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   </View>
                 ))}
             </View>
-          ))
-        )}
-      </ScrollView>
+          ))}
+        </ScrollView>
+      )}
       <TouchableOpacity
         onPress={toggleModal}
         style={styles.AddButtonContainer}>
@@ -3117,6 +3112,36 @@ const styles = StyleSheet.create({
   },
   dropdownItemTextSelected: {
     color: '#6643b5',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(80),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: responsiveHeight(80),
+    paddingHorizontal: responsiveWidth(4),
+  },
+  emptyImage: {
+    height: responsiveHeight(20),
+    width: responsiveWidth(43),
+    marginBottom: responsiveHeight(2),
+  },
+  emptyTitle: {
+    color: '#000',
+    fontSize: 15,
+    fontWeight: '500',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(1),
+  },
+  emptySubtitle: {
+    color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
 function setCurrentSubOptions(arg0: any) {

@@ -1436,65 +1436,44 @@ const ExpenseCreate = () => {
               }}>
 
               {isLoading ? (
-                // ✅ Show loading spinner
-                <View
-                  style={{
-                    marginBottom: 60,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    height: responsiveHeight(70),
-                  }}>
+                <View style={styles.loadingContainer}>
                   <ActivityIndicator size="large" color="#8A2BE2" />
-                  <Text
-                    style={{
-                      color: '#8A2BE2',
-                      fontSize: 15,
-                      fontWeight: '500',
-                      marginTop: 5,
-                    }}>
+                  <Text style={styles.loadingText}>
                     Loading Expenses...
                   </Text>
                 </View>
               ) : expenseList.length === 0 ? (
-                <View
-                  style={{
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    top: responsiveHeight(20),
-                  }}>
+                <View style={styles.emptyStateContainer}>
                   <Image
                     source={require('../../assets/Images/MaskGroup.png')}
-                    style={{
-                      height: responsiveHeight(20),
-                      width: responsiveWidth(43),
-                    }}
+                    style={styles.emptyStateImage}
                   />
-                  <Text
-                    style={{
-                      color: '#000',
-                      fontSize: 15,
-                      fontWeight: '500',
-                    }}>
-                    {datesSelected ? 'No expenses found for selected dates' : 'No Expenses added yet'}
+                  <Text style={styles.emptyStateTitle}>
+                    {searchText 
+                      ? 'No expense found' 
+                      : datesSelected 
+                        ? 'No expenses found for selected dates' 
+                        : 'No Expenses added yet'}
                   </Text>
-                  <Text
-                    style={{
-                      color: 'grey',
-                      top: 4,
-                      textAlign: 'center',
-                    }}>
-                    {datesSelected
-                      ? 'No expenses found between selected dates.\nTry a different date range!'
-                      : "Looks like you haven't added any expenses yet.\nTap '+' to add an expense!"}
+                  <Text style={styles.emptyStateSubtitle}>
+                    {searchText
+                      ? 'No expenses found matching your search.\nTry a different search term!'
+                      : datesSelected
+                        ? 'No expenses found between selected dates.\nTry a different date range!'
+                        : "Looks like you haven't added any expenses yet.\nTap '+' to add an expense!"}
                   </Text>
                 </View>
               ) : filteredExpenseList.length === 0 ? (
-                <View style={styles.centerContainer}>
-                  <Text style={{ color: '#000', fontSize: 15, fontWeight: '500', textAlign: 'center', alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: responsiveHeight(50)
-                   }}>
-                    No such expense found
+                <View style={styles.emptyStateContainer}>
+                  <Image
+                    source={require('../../assets/Images/MaskGroup.png')}
+                    style={styles.emptyStateImage}
+                  />
+                  <Text style={styles.emptyStateTitle}>
+                    No expense found
+                  </Text>
+                  <Text style={styles.emptyStateSubtitle}>
+                    No expenses found matching your search.\nTry a different search term!
                   </Text>
                 </View>
               ) : (
@@ -2854,6 +2833,42 @@ const styles = StyleSheet.create({
     color: '#000',
     marginRight: 10,
     fontWeight: '500',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    color: '#8A2BE2',
+    fontSize: 15,
+    fontWeight: '500',
+    marginTop: 5,
+  },
+  emptyStateContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(8),
+    marginTop: responsiveHeight(-10), // Adjust this value to move content up/down
+  },
+  emptyStateImage: {
+    height: responsiveHeight(20),
+    width: responsiveWidth(43),
+    marginBottom: responsiveHeight(2),
+  },
+  emptyStateTitle: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: responsiveHeight(1),
+    textAlign: 'center',
+  },
+  emptyStateSubtitle: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: responsiveHeight(2.5),
   },
 });
 

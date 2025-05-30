@@ -395,12 +395,18 @@ const InvoicesList = () => {
         style={styles.emptyStateImage}
       />
       <Text style={styles.emptyStateTitle}>
-        {datesSelected ? 'No invoices found for selected dates' : 'No Invoice added yet'}
+        {searchQuery 
+          ? 'No invoice found' 
+          : datesSelected 
+            ? 'No invoices found for selected dates' 
+            : 'No Invoice added yet'}
       </Text>
       <Text style={styles.emptyStateSubtitle}>
-        {datesSelected
-          ? 'No invoices found between selected dates.\nTry a different date range!'
-          : 'Looks like you have not added any Invoice yet'}
+        {searchQuery
+          ? 'No invoices found matching your search.\nTry a different search term!'
+          : datesSelected
+            ? 'No invoices found between selected dates.\nTry a different date range!'
+            : 'Looks like you have not added any Invoice yet'}
       </Text>
     </View>
   );
@@ -455,7 +461,7 @@ const InvoicesList = () => {
       <TouchableOpacity
         style={styles.invoiceCard}
         onPress={() => {
-          navigation.navigate('InvoicePreview', {
+          navigation.navigate('SingleInvoiceDetail', {
             invoice: formattedInvoice,
             mode: 'view',
             customerId: item.clientId || '',
