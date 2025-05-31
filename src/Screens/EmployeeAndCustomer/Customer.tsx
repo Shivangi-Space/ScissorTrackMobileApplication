@@ -858,7 +858,7 @@ const Customer = ({ navigation }: CustomerProps) => {
                  marginBottom: responsiveHeight(1),
               }}>No Customer added yet</Text>
               <Text style={styles.emptyStateSubtitle}>
-                Looks like you haven't added any customers yet.{'\n'}
+                Looks like you haven't added any customer yet.{'\n'}
                 Tap '+' to create customer!
               </Text>
             </>

@@ -470,16 +470,82 @@ const InvoicesList = () => {
     return (
       <TouchableOpacity
         style={styles.invoiceCard}
-        onPress={() => {
-          navigation.navigate('SingleInvoiceDetail', {
-            invoice: formattedInvoice,
-            mode: 'view',
-            customerId: item.clientId || '',
-            salonId: salonId,
-            invoiceId: item.invoiceId,
-            invoiceDate: item.dateCreated
-          });
+        onPress={async () => {
+          try {
+            // 1️⃣ Fetch the full invoice data
+            const response = await getSingleInvoice(
+              item.clientId || '', 
+              salonId, 
+              item.invoiceId, 
+              item.dateCreated
+            );
+        
+            if (response?.data) {
+              const invoice = response.data;
+        
+              // 2️⃣ Format the fetched invoice data to your `formattedInvoice` shape
+              const formattedInvoice = {
+                id: invoice.invoiceId,
+                customer: {
+                  name: invoice.clientName,
+                  phone: invoice.clientPhoneNumber || '',
+                  email: invoice.clientEmail || '',
+                  gender: item.clientGender || 'Other' // fallback to list gender
+                },
+                services: (invoice.services || []).map(service => ({
+                  id: service.serviceId,
+                  name: service.serviceName,
+                  amount: Number(service.serviceAmount),
+                  count: Number(service.count),
+                  employeeId: service.employeeId || '',
+                  employeeName: service.employeeName || '',
+                  employeeCommission: Number(service.employeeCommission) || 0
+                })),
+                products: (invoice.products || []).map(product => ({
+                  id: product.productId,
+                  name: product.productName,
+                  amount: Number(product.productAmount),
+                  count: Number(product.count),
+                  employeeId: product.employeeId || '',
+                  employeeName: product.employeeName || '',
+                  employeeCommission: Number(product.employeeCommission) || 0
+                })),
+                total: Number(invoice.totalInvoiceAmount),
+                totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+                totalDiscount: Number(invoice.totalDiscount) || 0,
+                defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+                afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+                discount: invoice.discountType && invoice.discount ? {
+                  type: invoice.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+                  value: Number(invoice.discount)
+                } : undefined,
+                paymentMode: invoice.paymentMethod 
+                  ? invoice.paymentMethod.charAt(0).toUpperCase() + invoice.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+                  : 'Cash',
+                date: invoice.dateCreated,
+                customerId: invoice.clientId || '',
+                salonId: salonId
+              };
+        
+              console.log('Navigating to InvoicePreview with fetched data:', JSON.stringify(formattedInvoice, null, 2));
+        
+              // 3️⃣ Navigate to the detail screen with the fetched invoice
+              navigation.navigate('SingleInvoiceDetail', {
+                invoice: formattedInvoice,
+                mode: 'view',
+                customerId: invoice.clientId || '',
+                salonId: salonId,
+                invoiceId: invoice.invoiceId,
+                invoiceDate: invoice.dateCreated
+              });
+            } else {
+              console.log('❌ No data in getSingleInvoice response:', response);
+            }
+          } catch (error) {
+            console.error('❌ Error fetching invoice details:', error);
+          }
         }}
+        
       >
         <View style={styles.invoiceCardHeader}>
           <View style={styles.invoiceIconCircle}>

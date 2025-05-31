@@ -64,7 +64,7 @@ import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
 import UpdateSalon from '../Screens/UpdateSalon';
-
+import SingleInvoiceDetail from '../Screens/DailySales/SingleInvoiceDetail';
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
 export type RootStackParamList = {
@@ -96,6 +96,7 @@ export type RootStackParamList = {
   NavigationDetailsAndProduct: undefined;
   NavigationDetailsAndHistory: undefined;
   ExpenseCategoriesList: undefined;
+  SingleInvoiceDetails: undefined;
   SalonProfile: {
     salonData: {
       salonName: string;
@@ -257,6 +258,11 @@ const AuthStack = () => {
               component={SalonProfile}
               options={{headerShown: false}}
             />
+            <Stack.Screen
+    name="SingleInvoiceDetail"
+    component={SingleInvoiceDetail} // or whatever component name
+    options={{ headerShown: false }} // optional
+  />
 
 <Stack.Screen
               name="InvoiceDetailsScreen"

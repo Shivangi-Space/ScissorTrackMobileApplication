@@ -233,12 +233,12 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   );
   };
 
-  const handleEdit = () => {
-    navigation.navigate('UpdateSalon', {
-      salonId: salonData.salonId,
-      customerId: salonData.customerId,
-    });
-  };
+  // const handleEdit = () => {
+  //   navigation.navigate('UpdateSalon', {
+  //     salonId: salonData.salonId,
+  //     customerId: salonData.customerId,
+  //   });
+  // };
   
 
   return (
@@ -269,8 +269,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           <View style={styles.headerActions}>
             <TouchableOpacity 
               style={styles.headerButton}
-              // onPress={() => setIsModalVisible(true)}
-              onPress={handleEdit}
+              onPress={() => setIsModalVisible(true)}
+              // onPress={handleEdit}
             >
               <Image
                 source={require('../../assets/Icons/commonEdit.png')}

@@ -27,7 +27,7 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import DocumentPickerComponent from './DocumentPicker';
-import { createOrganization, getAllSalonList } from '../../Store/Api';
+import { getSingleSalon } from '../Store/Api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import headers from '../../Store/Headers';
@@ -115,7 +115,7 @@ const salonFormSchema = yup.object().shape({
     .required('currency is required'),
 });
 
-const UpdateSalon = ({ navigation }: OrganizationProps) => {
+const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
   const [selectedCountry, setSelectedCountry] = useState<any>(null);
   const [selectedcurrency, setSelectedcurrency] = useState<any>(null);
   const [selectedState, setSelectedState] = useState<any>(null);
@@ -127,6 +127,8 @@ const UpdateSalon = ({ navigation }: OrganizationProps) => {
   const [formattedValue, setFormattedValue] = useState('');
   const phoneInput = useRef<PhoneInput>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState(true);
+  
   const processCountries = async () => {
     return new Promise(resolve => {
       setTimeout(() => {
