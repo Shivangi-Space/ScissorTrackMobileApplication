@@ -317,8 +317,16 @@ const Organization = ({ navigation }: OrganizationProps) => {
             const response = await fetch(formData.Logo);
             const blob = await response.blob();
             const reader = new FileReader();
+            // logoBase64 = await new Promise((resolve) => {
+            //   reader.onloadend = () => resolve(reader.result);
+            //   reader.readAsDataURL(blob);
+            // });
             logoBase64 = await new Promise((resolve) => {
-              reader.onloadend = () => resolve(reader.result);
+              reader.onloadend = () => {
+                // Add the prefix explicitly
+                const base64String = (reader.result as string).split(',')[1];
+                resolve(`data:image/jpg;base64,${base64String}`);
+              };
               reader.readAsDataURL(blob);
             });
           }
@@ -1527,4 +1535,3 @@ const styles = StyleSheet.create({
 function handleNavigationToWorkingHours(newSalon: any) {
   throw new Error('Function not implemented.');
 }
-

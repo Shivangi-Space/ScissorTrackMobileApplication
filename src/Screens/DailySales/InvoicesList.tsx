@@ -406,7 +406,7 @@ const InvoicesList = () => {
           ? 'No invoices found matching your search.\nTry a different search term!'
           : datesSelected
             ? 'No invoices found between selected dates.\nTry a different date range!'
-            : 'Looks like you have not added any Invoice yet'}
+            : "Looks like you have'nt added any Invoice yet"}
       </Text>
     </View>
   );
@@ -798,17 +798,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
+    marginBottom: responsiveHeight(12),
   },
   emptyStateImage: {
     height: responsiveHeight(20),
     width: responsiveWidth(43),
   },
   emptyStateTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginTop: 24,
-    marginBottom: 8,
+    color: '#000',
+                    fontSize: 15,
+                    fontWeight: '500',
+                    marginBottom: responsiveHeight(1),
   },
   emptyStateSubtitle: {
     fontSize: 14,

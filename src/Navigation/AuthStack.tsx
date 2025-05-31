@@ -63,6 +63,7 @@ import InvoicesList from '../Screens/DailySales/InvoicesList';
 import InvoiceDetailsScreen from '../Screens/InvoiceDetailsScreen';
 import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
+import UpdateSalon from '../Screens/UpdateSalon';
 
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -150,6 +151,7 @@ export type RootStackParamList = {
       total: number;
     };
   };
+  UpdateSalon: { salonId: string; customerId: string }; // if it has params
   AddCustomer: {
     onCustomerAdd?: (customer: any) => void;
   };
@@ -261,6 +263,12 @@ const AuthStack = () => {
               component={InvoiceDetailsScreen}
               options={{headerShown: false}}
             />
+            <Stack.Screen 
+  name="UpdateSalon"
+  component={UpdateSalon}
+  options={{headerShown: false}}
+/>
+
 
             <Stack.Screen
               name="GoogleSignIn"

@@ -2226,6 +2226,47 @@ const Employee = ({ }: EmployeeProps) => {
       console.log('error now:', err);
     }
   };
+  
+  const handleDeleteEmployee = async () => {
+    try {
+      setLoading(true);
+      const deleteData = {
+        customerId: customerId,
+        salonId: org?.salonId,
+        employeeId: employeeId,
+        user: {},
+        employeeStatus: 'delete',
+      };
+  
+      const response = await deleteEmployee(deleteData);
+  
+      if (response) {
+        Toast.show({
+          type: 'success',
+          text1: 'Employee deleted successfully',
+          position: 'top',
+        });
+  
+        // Close the modal
+        setIsDeleteModalVisible(false);
+        
+        // Navigate back to Employee screen while preserving navigation state
+        navigation.navigate('MainTabs', {
+          screen: 'Employee',
+          params: { refresh: true }
+        });
+      }
+    } catch (error) {
+      console.error('Error deleting employee:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to delete employee',
+        position: 'top',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const scrollViewRef = useRef(null);
 
@@ -2691,7 +2732,7 @@ const Employee = ({ }: EmployeeProps) => {
       {/* Employees list */}
       {isEmployeeFormVisible && (
         <View style={{ flex: 1, 
-          marginBottom: responsiveHeight(5)
+          marginBottom: responsiveHeight(8)
          }}>
           {isLoading && !hasFetchedOnce ? (
             <View
@@ -2716,6 +2757,7 @@ const Employee = ({ }: EmployeeProps) => {
               flex: 1,
               justifyContent: 'center',
               alignItems: 'center',
+              marginBottom: 15,
             }}>
               {searchText ? (
                 <Text style={{

@@ -1741,7 +1741,14 @@ style={[styles.input, formErrors.stock && styles.inputError]}
       colors={['#273186', '#E194D3']}
       start={{ x: 0.1, y: 0.1 }}
       end={{ x: 1, y: 0.5 }}
-      style={styles.modalHeader}
+      // style={styles.modalHeader}
+      style={{
+        paddingVertical: responsiveHeight(2),
+        borderTopLeftRadius: responsiveWidth(4),
+        borderTopRightRadius: responsiveWidth(4),
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
       <Text style={styles.modalHeaderText}>Add Category</Text>
     </LinearGradient>
@@ -1775,14 +1782,26 @@ style={[styles.input, formErrors.stock && styles.inputError]}
 
       <View style={styles.btnFlex}>
         <TouchableOpacity
-          style={styles.CancalBtn}
+          // style={styles.CancalBtn}
+          style={{
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(2),
+            borderWidth: 1,
+            borderColor: '#E8E7E7',
+            flex: 1,
+            marginRight: responsiveWidth(2),
+            height: responsiveHeight(6),
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
           // onPress={handleAddCategory}
           onPress={cancelAddCategory}
         >
-          <Text style={styles.CancalText}>Cancel</Text>
+          <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.UpdateBtn}
+          // style={styles.UpdateBtn}
+          style={{ flex: 1, height: responsiveHeight(6) }}
           onPress={handleAddCategory}
         >
           <LinearGradient
@@ -1790,9 +1809,14 @@ style={[styles.input, formErrors.stock && styles.inputError]}
             start={{ x: 0.1, y: 0.1 }}
             end={{ x: 1, y: 0.5 }}
             locations={[0, 1]}
-            style={styles.updateBtnGradient}
+            style={{
+              borderRadius: responsiveWidth(2),
+              height: responsiveHeight(6),
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
-            <Text style={styles.UpdateText}>Add</Text>
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
           </LinearGradient>
         </TouchableOpacity>
       </View>

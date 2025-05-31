@@ -840,7 +840,7 @@ setBrands(formattedBrands);
             <Text style={styles.emptyStateTitle}>No Product added yet</Text>
             <Text style={styles.emptyStateSubtitle}>
               Looks like you haven't added any product yet.{'\n'}
-              Tap '+' to create Product!
+              Tap '+' to create a product!
             </Text>
           </>
           )}
@@ -1898,14 +1898,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   emptyStateTitle: {
-    fontSize: responsiveFontSize(2.5),
+    // fontSize: responsiveFontSize(2.5),
+    fontSize: 15,
     fontWeight: '600',
     color: '#222',
     marginBottom: responsiveHeight(1),
     textAlign: 'center',
   },
   emptyStateSubtitle: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(1.9),
     color: '#666',
     textAlign: 'center',
     lineHeight: responsiveHeight(2.5),

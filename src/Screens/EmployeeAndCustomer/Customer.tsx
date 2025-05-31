@@ -812,7 +812,12 @@ const Customer = ({ navigation }: CustomerProps) => {
           <Text style={styles.loadingText}>Loading customers...</Text>
         </View>
       ) : (
-        <View style={styles.centerContainer}>
+        <View style={[styles.centerContainer, {
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginBottom: responsiveHeight(15),
+        }]}>
           {searchText || isFilterActive ? (
             <>
               <Image
@@ -846,7 +851,12 @@ const Customer = ({ navigation }: CustomerProps) => {
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={styles.emptyStateImage}
               />
-              <Text style={styles.emptyStateTitle}>No Customer added yet</Text>
+              <Text style={{
+                 color: '#000',
+                 fontSize: 15,
+                 fontWeight: '500',
+                 marginBottom: responsiveHeight(1),
+              }}>No Customer added yet</Text>
               <Text style={styles.emptyStateSubtitle}>
                 Looks like you haven't added any customers yet.{'\n'}
                 Tap '+' to create customer!
@@ -1535,7 +1545,7 @@ const styles = StyleSheet.create({
   emptyStateSubtitle: {
     color: 'grey',
     textAlign: 'center',
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.9),
   },
   addButton: {
     position: 'absolute',

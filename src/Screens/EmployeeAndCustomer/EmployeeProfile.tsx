@@ -1520,6 +1520,54 @@ const EmployeeProfileScreen = () => {
   //   }
   // };
 
+  // const handleDeleteEmployee = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const deleteData = {
+  //       customerId: customerId,
+  //       salonId: org?.salonId,
+  //       employeeId: employeeId,
+  //       user: {},
+  //       employeeStatus: 'delete',
+  //     };
+  
+  //     const response = await deleteEmployee(deleteData);
+  
+  //     if (response) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Employee deleted successfully',
+  //         position: 'top',
+  //       });
+  
+  //       // Close the modal
+  //       setIsDeleteModalVisible(false);
+        
+  //       // Navigate back to Employee screen while preserving tab navigation
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [
+  //           { 
+  //             name: 'Employee',
+  //             state: {
+  //               routes: [{ name: 'Employee' }]
+  //             }
+  //           }
+  //         ],
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Error deleting employee:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Failed to delete employee',
+  //       position: 'top',
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleDeleteEmployee = async () => {
     try {
       setLoading(true);
@@ -1543,17 +1591,10 @@ const EmployeeProfileScreen = () => {
         // Close the modal
         setIsDeleteModalVisible(false);
         
-        // Navigate back to Employee screen while preserving tab navigation
-        navigation.reset({
-          index: 0,
-          routes: [
-            { 
-              name: 'Employee',
-              state: {
-                routes: [{ name: 'Employee' }]
-              }
-            }
-          ],
+        // Navigate back to Employee screen while preserving navigation state
+        navigation.navigate('MainTabs', {
+          screen: 'Employee',
+          params: { refresh: true }
         });
       }
     } catch (error) {
