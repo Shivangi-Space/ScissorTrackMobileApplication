@@ -525,7 +525,8 @@ const ExpenseCreate = () => {
       if (formattedValue.length > 20) {
         setValidationErrors(prev => ({
           ...prev,
-          expenseAmount: 'Expense amount must be at most 20 numbers',
+          // expenseAmount: 'Expense amount must be at most 20 numbers',
+          expenseAmount: "Expense amount can’t exceed 20 digits",
         }));
       }
 
@@ -611,6 +612,7 @@ const ExpenseCreate = () => {
       ...prev,
       expenseCategoryName: item.categoryName,
     }));
+    console.log('Selected category:', item);
   };
 
   // Handle adding a new category
@@ -1025,39 +1027,15 @@ const ExpenseCreate = () => {
         return;
       }
 
-      // const createdExpenseData = {
-      //   ...expenseData,
-      //   customerId: customerId || (await AsyncStorage.getItem('customerId')),
-      //   salonId: idSalon || (await AsyncStorage.getItem('salonId')),
-      //   expenseReceipt: receiptBase64 || '',
-      //   expenseCategoryName: categoryName?.trim() || 'Miscellaneous',
-      //   expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-      // };
-
-      // Include category information in the expense data
-      // const createdExpenseData = {
-      //   ...expenseData,
-      //   customerId: storedCustomerId,
-      //   salonId: storedSalonId,
-      //   expenseReceipt: receiptBase64 || '',
-      //   expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-      //   expenseCategoryId: selectedCategory?.categoryId || '',
-      //   expenseCategoryName: selectedCategory?.categoryName || 'Miscellaneous',
-      //   categoryId: selectedCategory?.categoryId || '', // Include both formats
-      //   categoryName: selectedCategory?.categoryName || '', // Include both formats
-      //   expenseStatus: 'active', // Set the status to 'active'
-      //   paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
-      //   // Only include paymentMode if status is 'paid'
-      //   paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
-      // };
-
       const createdExpenseData = {
         ...expenseData,
         customerId: storedCustomerId,
         salonId: storedSalonId,
         expenseReceipt: receiptBase64 || '',
         expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-        categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [], // Correct structure
+        // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [], // Correct structure
+        // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [],
+        categoryIds: [selectedCategory?.categoryId],
         expenseStatus: 'active',
         paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
         paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
@@ -1385,6 +1363,7 @@ const ExpenseCreate = () => {
               <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
                 {datesSelected ? moment(endDate).format('DD/MM/YYYY') : 'End date'}
               </Text>
+              
               {/* <Image
                 source={require('../../assets/Icons/inputfieldCalendar.png')}
                 style={styles.calendarIcon}
@@ -1468,13 +1447,27 @@ const ExpenseCreate = () => {
                           ? 'No expenses found for selected dates'
                           : 'No Expense added yet'}
                     </Text>
-                    <Text style={styles.emptyStateSubtitle}>
+                    {/* <Text style={styles.emptyStateSubtitle}>
                       {searchText
                         ? 'No expenses found matching your search.\nTry a different search term!'
                         : datesSelected
                           ? 'No expenses found between selected dates.\nTry a different date range!'
                           : "Looks like you haven't added any expenses yet.\nTap '+' to add an expense!"}
-                    </Text>
+                    </Text> */}
+                    <Text
+  style={{
+    color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontSize: responsiveFontSize(1.9),
+  }}>
+  {searchText
+    ? `No expenses found matching your search.\nTry a different search term!`
+    : datesSelected
+    ? `No expenses found between selected dates.\nTry a different date range!`
+    : `Looks like you haven't added any expenses yet.\nTap '+' to add an expense!`}
+</Text>
+
                   </View>
                 ) : filteredExpenseList.length === 0 ? (
                   <View style={styles.emptyStateContainer}>
@@ -1515,7 +1508,8 @@ const ExpenseCreate = () => {
                               />
                             </Text>
                             <Text style={styles.expenseDate}>
-                              {expense.expenseCreatedDate}
+                              {/* {expense.expenseCreatedDate} */}
+                              {moment(expense.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")}
                             </Text>
                           </View>
                           <View style={styles.expenseAmountContainer}>
@@ -1593,6 +1587,7 @@ const ExpenseCreate = () => {
                         {/* Expense Category Dropdown */}
                         <View style={styles.rowContainer}>
                           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
+
                             <Dropdown
                               style={[
                                 {
@@ -1610,29 +1605,47 @@ const ExpenseCreate = () => {
                               ]}
                               itemTextStyle={{ color: '#222', fontSize: 16 }}
                               placeholderStyle={[
-                                { fontSize: 16, marginLeft: 0, },
+                                { fontSize: 16, marginLeft: 0 },
                                 { color: '#888' }
                               ]}
                               selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
                               data={categories.length > 0
-                                ? categories
-                                : [{ categoryId: 'no-categories', categoryName: 'No categories found' }]
+                                ? categories.map(category => ({
+                                  categoryId: category.categoryId,
+                                  categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
+                                  disabled: false
+                                }))
+                                : [{
+                                  categoryId: 'no-categories',
+                                  categoryName: 'No categories found',
+                                  disabled: true
+                                }]
                               }
                               maxHeight={300}
                               labelField="categoryName"
                               valueField="categoryId"
-                              // placeholder={
-                              //   isLoadingCategories
-                              //     ? 'Loading categories...'
-                              //     : 'Select category'
-                              // }
                               placeholder="Select category *"
                               search
                               searchPlaceholder='Search category'
                               value={selectedCategory?.categoryId}
                               onFocus={() => setShowDropdown(true)}
                               onBlur={() => setShowDropdown(false)}
-                              onChange={handleCategorySelect}
+                              // onChange={item => {
+                              //   if (!item.disabled) {
+                              //     handleCategorySelect(item);
+                              //   }
+                              // }}
+                              onChange={item => {
+                                if (!item.disabled) {
+                                  handleCategorySelect(item);
+                            
+                                  // ✅ Clear the validation error
+                                  setValidationErrors(prevErrors => ({
+                                    ...prevErrors,
+                                    expenseCategoryName: '',
+                                  }));
+                                }
+                              }}
                               disable={isLoadingCategories}
                               iconStyle={{
                                 tintColor: '#8A2BE2',
@@ -1648,10 +1661,11 @@ const ExpenseCreate = () => {
                               renderItem={(item, selected) => (
                                 <View style={{
                                   padding: responsiveHeight(1.5),
-                                  backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                  backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                                  opacity: item.disabled ? 0.5 : 1, // ✅ dim disabled items
                                 }}>
                                   <Text style={{
-                                    color: selected ? '#8A2BE2' : 'black',
+                                    color: item.disabled ? '#888' : (selected ? '#8A2BE2' : 'black'),
                                     fontSize: responsiveFontSize(1.5)
                                   }}>
                                     {item.categoryName}
@@ -1659,6 +1673,7 @@ const ExpenseCreate = () => {
                                 </View>
                               )}
                             />
+
 
                             {/* Add Category Button */}
                             <TouchableOpacity
@@ -1701,7 +1716,7 @@ const ExpenseCreate = () => {
                           <Text style={{
                             color: 'red',
                             marginLeft: responsiveWidth(2),
-                            // marginTop: 4,
+                            marginTop: -8,
                             marginBottom: responsiveHeight(2),
                             fontSize: 12,
                           }}>
@@ -1807,7 +1822,14 @@ const ExpenseCreate = () => {
                           color: expenseData.expenseCreatedDate ? '#222' : '#888',
                           fontSize: 16
                         }}>
-                          {expenseData.expenseCreatedDate || 'Expense created date *'}
+                          {/* {expenseData.expenseCreatedDate || 'Expense created date *'} */}
+
+                          {moment(expenseData.expenseCreatedDate, "DD/MM/YYYY").isValid()
+  ? moment(expenseData.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")
+  : 'Expense created date *'}
+
+
+                          {/* {expenseData.expenseCreatedDate || 'Expense created date *'} */}
                         </Text>
                         <Image
                           source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -2100,12 +2122,12 @@ const ExpenseCreate = () => {
         }}
       >
         <View style={{
-           backgroundColor: '#fff',
-           borderTopLeftRadius: responsiveWidth(4),
-           borderTopRightRadius: responsiveWidth(4),
-           overflow: 'hidden',
-           maxHeight: responsiveHeight(60),
-           width: '100%',
+          backgroundColor: '#fff',
+          borderTopLeftRadius: responsiveWidth(4),
+          borderTopRightRadius: responsiveWidth(4),
+          overflow: 'hidden',
+          maxHeight: responsiveHeight(60),
+          width: '100%',
         }}>
           {/* Gradient Header */}
           <LinearGradient
@@ -2121,7 +2143,7 @@ const ExpenseCreate = () => {
               // marginTop: -8,
             }}
           >
-            <Text  style={{ color: '#fff', fontSize: responsiveFontSize(2), fontWeight: '600' }}>
+            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2), fontWeight: '600' }}>
               Add Category
             </Text>
           </LinearGradient>
@@ -2159,7 +2181,7 @@ const ExpenseCreate = () => {
             )}
 
             <View style={{
-              flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2) 
+              flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2)
             }}>
               <TouchableOpacity
                 style={{
@@ -2373,7 +2395,7 @@ const styles = StyleSheet.create({
   },
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(4),
+    bottom: responsiveHeight(13),
     right: responsiveWidth(8),
     alignItems: 'flex-end',
     justifyContent: 'flex-end',

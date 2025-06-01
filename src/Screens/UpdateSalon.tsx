@@ -652,7 +652,7 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
         >
           <View style={styles.header}>
             <View style={styles.headerContent}>
-              <Text style={styles.headerTitle}>Create Salon</Text>
+              <Text style={styles.headerTitle}>Update Salon</Text>
             </View>
           </View>
         </LinearGradient>

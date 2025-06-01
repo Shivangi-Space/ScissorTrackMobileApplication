@@ -3329,76 +3329,78 @@ if(!hasErrors) {
                 </TouchableOpacity>
               </View>
 
-              {/* Certificate preview */}
-              {certificatePreview && (
-                <View
-                style={{
-                  alignItems: 'center',
-                  marginTop: 10,
-                  height: 120,
-                  width: responsiveWidth(80),
-                  justifyContent: 'center',
-                  alignContent: 'center',
-                  marginLeft: 20,
-                }}>
-                  {certificatePreview === 'pdf' ? (
-                    <View
-                    style={{
-                      width: 120,
-                      height: 120,
-                      borderRadius: 5,
-                      backgroundColor: '#f5f5f5',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                      <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-                      <Text style={{ marginTop: 5, fontSize: 12 }}>
-                        PDF Document
-                      </Text>
-                    </View>
-                  ) : (
-                    <Image
-                      source={{ uri: certificatePreview }}
-                      style={{
-                        width: 120,
-                        height: 120,
-                        borderRadius: 5,
-                      }}
-                    />
-                  )}
-                  <TouchableOpacity
-                    onPress={() => {
-                      setCertificatePreview(null);
-                      setCertificateBase64(null);
-                      setEditableData(prev => ({
-                        ...prev,
-                        employeeCertificates: prev.employeeCertificates?.filter(
-                          (_, index) => index !== prev.employeeCertificates.length - 1,
-                        ) || [],
-                      }));
-                    }}
-                    style={{
-                      position: 'absolute',
-                      top: -5,
-                      right: 75,
-                      backgroundColor: '#F8F8F8',
-                      borderRadius: 12,
-                      width: 20,
-                      height: 20,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                     <Text
-                      style={{
-                        color: '#000',
-                        fontWeight: 'bold',
-                        fontSize: 10,
-                      }}>
-                      X
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+{certificatePreview && (
+  <View
+    style={{
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 10,
+      marginBottom: 10,
+      flexDirection: 'row', // Row direction to allow horizontal centering
+      
+    }}>
+    <View
+      style={{
+        width: 120,
+        height: 120,
+        borderRadius: 5,
+        backgroundColor: '#f5f5f5',
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'relative', // <--- Add this for absolute positioning of X button!
+      }}>
+      {certificatePreview === 'pdf' ? (
+        <>
+          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+        </>
+      ) : (
+        <Image
+          source={{ uri: certificatePreview }}
+          style={{
+            width: 120,
+            height: 120,
+            borderRadius: 5,
+          }}
+        />
+      )}
+
+      {/* X button absolutely positioned within the preview */}
+      <TouchableOpacity
+        onPress={() => {
+          setCertificatePreview(null);
+          setCertificateBase64(null);
+          setEditableData(prev => ({
+            ...prev,
+            employeeCertificates: prev.employeeCertificates?.filter(
+              (_, index) => index !== prev.employeeCertificates.length - 1,
+            ) || [],
+          }));
+        }}
+        style={{
+          position: 'absolute',
+          top: -5,
+          right: -5, // <-- relative to this container now!
+          backgroundColor: '#F8F8F8',
+          borderRadius: 12,
+          width: 20,
+          height: 20,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+        <Text
+          style={{
+            color: '#000',
+            fontWeight: 'bold',
+            fontSize: 10,
+          }}>
+          X
+        </Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+)}
+
               </View>
 
               <ScrollView

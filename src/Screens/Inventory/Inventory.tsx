@@ -1243,7 +1243,7 @@ setBrands(formattedBrands);
 
 <View style={{ marginBottom: responsiveHeight(2) }}>
   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-  <Dropdown
+  {/* <Dropdown
   style={{
     backgroundColor: '#f5f5f5',
     borderRadius: responsiveWidth(3),
@@ -1273,24 +1273,103 @@ setBrands(formattedBrands);
   }}
   disable={isLoadingProductCategories || productCategories.length === 0}
   iconStyle={{ tintColor: '#6643b5' }}
+/> */}
 
-  // Conditionally render dropdown icon only if categories present
-  // renderRightIcon={() => {
-  //   if (productCategories.length === 0) {
-  //     return null; // hide icon when no categories
-  //   }
-  //   // Default dropdown arrow icon (you can customize or replace this)
-  //   return (
-  //     <View style={{ marginRight: responsiveWidth(3) }}>
-  //       <Image
-  //         source={require('path/to/dropdown-arrow-icon.png')} // Use the same icon you use in dropdown
-  //         style={{ width: responsiveWidth(4), height: responsiveHeight(2.5), tintColor: '#6643b5' }}
-  //         resizeMode="contain"
-  //       />
-  //     </View>
-  //   );
-  // }}
+<Dropdown
+  style={{
+    backgroundColor: '#f5f5f5',
+    borderRadius: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    flex: 1,
+    borderWidth: 0,
+  }}
+  itemTextStyle={{
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  placeholderStyle={{
+    color: '#888',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  selectedTextStyle={{
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  containerStyle={{
+    borderRadius: responsiveWidth(3),
+    backgroundColor: '#FFFFFF',
+    marginTop: 2,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  }}
+  data={
+    productCategories.length > 0
+      ? productCategories
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .map(category => ({
+            categoryId: category.productCategoryId,
+            categoryName: category.productCategoryName
+              ? category.productCategoryName.charAt(0).toUpperCase() + category.productCategoryName.slice(1)
+              : 'Unnamed Category',
+            disabled: false,
+          }))
+      : [
+          {
+            categoryId: 'no-categories',
+            categoryName: 'No categories found',
+            disabled: true,
+          },
+        ]
+  }
+  
+  maxHeight={responsiveHeight(40)}
+  labelField="categoryName"
+  valueField="categoryId"
+  placeholder="Select category *"
+  search
+  searchPlaceholder="Search category"
+  value={selectedProductCategory?.categoryId}
+  onFocus={() => setShowProductCategoryDropdown(true)}
+  onBlur={() => setShowProductCategoryDropdown(false)}
+  onChange={(item) => {
+    if (!item.disabled) {
+      handleProductCategorySelect(item);
+      setFormErrors({ ...formErrors, category: '' });
+    }
+  }}
+  disable={isLoadingProductCategories}
+  iconStyle={{ tintColor: '#6643b5' }}
+  renderItem={(item, selected) => (
+    <View
+      style={{
+        padding: responsiveHeight(1.5),
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f0f0',
+        backgroundColor: selected ? '#F4F6F8' : 'transparent',
+        opacity: item.disabled ? 0.5 : 1,
+      }}
+    >
+      <Text
+        style={{
+          color: item.disabled ? '#888' : selected ? '#6643b5' : '#000',
+          fontSize: responsiveFontSize(1.8),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}
+      >
+        {item.categoryName}
+      </Text>
+    </View>
+  )}
 />
+
 
     <TouchableOpacity
       onPress={toggleAddProductCategory}

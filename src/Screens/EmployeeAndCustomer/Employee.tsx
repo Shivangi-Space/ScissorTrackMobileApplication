@@ -2333,7 +2333,7 @@ const Employee = ({ }: EmployeeProps) => {
 
     employeeType: yup
       .string()
-      .oneOf(['Full-time', 'Freelance'], 'Please select a valid employee type')
+      .oneOf(['Full-time', 'Freelance'], 'This field is required')
       .required('This field is required'),
 
     employeeAddress: yup
@@ -2735,67 +2735,82 @@ const Employee = ({ }: EmployeeProps) => {
           marginBottom: responsiveHeight(8)
          }}>
           {isLoading && !hasFetchedOnce ? (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <ActivityIndicator size="large" color="#8A2BE2" />
-              <Text
-                style={{
-                  color: '#8A2BE2',
-                  fontSize: responsiveFontSize(1.8),
-                  fontWeight: '500',
-                  marginTop: 5,
-                }}>
-                Loading employees...
-              </Text>
-            </View>
-          ) : !isLoading && filteredEmployees.length === 0 ? (
-            <View style={{
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginBottom: 15,
-            }}>
-              {searchText ? (
-                <Text style={{
-                  color: '#000',
-                  fontSize: 15,
-                  fontWeight: '500',
-                }}>
-                  No employee found
-                </Text>
-              ) : (
-                <>
-                  <Image
-                    source={require('../../assets/Images/MaskGroup.png')}
-                    style={{
-                      height: responsiveHeight(20),
-                      width: responsiveWidth(43),
-                      marginBottom: responsiveHeight(2),
-                    }}
-                  />
-                  <Text style={{
-                    color: '#000',
-                    fontSize: 15,
-                    fontWeight: '500',
-                    marginBottom: responsiveHeight(1),
-                  }}>
-                    No Employee added yet
-                  </Text>
-                  <Text style={{
-                    color: 'grey',
-                    textAlign: 'center',
-                  }}>
-                    Looks like you haven't added any employee yet.
-                    {'\n'} Tap '+' to create an employee!
-                  </Text>
-                </>
-              )}
-            </View>
-          ) : (
+  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <ActivityIndicator size="large" color="#8A2BE2" />
+    <Text
+      style={{
+        color: '#8A2BE2',
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '500',
+        marginTop: 5,
+      }}>
+      Loading employees...
+    </Text>
+  </View>
+) : filteredEmployees.length === 0 ? (
+  <View
+    style={{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: responsiveHeight(7),
+    }}>
+    <Image
+      source={require('../../assets/Images/MaskGroup.png')}
+      style={{
+        height: responsiveHeight(20),
+        width: responsiveWidth(43),
+        marginBottom: responsiveHeight(2),
+      }}
+    />
+    {searchText ? (
+      <>
+        <Text
+          style={{
+            color: '#000',
+            fontSize: 15,
+            fontWeight: '500',
+            marginBottom: responsiveHeight(1),
+          }}>
+          No employees found
+        </Text>
+        <Text
+          style={{
+            color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontSize: responsiveFontSize(1.9)
+          }}>
+          We couldn't find any employees matching "{searchText}"
+          {'\n'}Try adjusting your search or add a new employee.
+        </Text>
+      </>
+    ) : (
+      <>
+        <Text
+          style={{
+            color: '#000',
+            fontSize: 15,
+            fontWeight: '500',
+            marginBottom: responsiveHeight(1),
+          }}>
+          No Employees added yet
+        </Text>
+        <Text
+          style={{
+            color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontSize: responsiveFontSize(1.9)
+          }}>
+           Looks like you haven't added any employee yet.
+           {'\n'} Tap '+' to create an employee!
+        </Text>
+      </>
+    )}
+  </View>
+) :
+           (
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
@@ -5734,7 +5749,7 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(6), // Adjust as needed for your tab bar height
+    bottom: responsiveHeight(7), // Adjust as needed for your tab bar height
     right: responsiveWidth(10), // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',

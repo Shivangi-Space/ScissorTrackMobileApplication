@@ -233,12 +233,12 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   );
   };
 
-  // const handleEdit = () => {
-  //   navigation.navigate('UpdateSalon', {
-  //     salonId: salonData.salonId,
-  //     customerId: salonData.customerId,
-  //   });
-  // };
+  const handleEdit = () => {
+    navigation.navigate('UpdateSalon', {
+      salonId: salonData.salonId,
+      customerId: salonData.customerId,
+    });
+  };
   
 
   return (
