@@ -806,50 +806,77 @@ const Customer = ({ navigation }: CustomerProps) => {
             )
           ))}
         </ScrollView>
-      ) : isLoading ? (
-        <View style={styles.centerContainer}>
+      )  : isLoading ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color="#8A2BE2" />
-          <Text style={styles.loadingText}>Loading customers...</Text>
+          <Text
+            style={{
+              color: '#8A2BE2',
+              fontSize: responsiveFontSize(1.8),
+              fontWeight: '500',
+              marginTop: 5,
+            }}>
+            Loading customers...
+          </Text>
         </View>
       ) : (
-        <View style={styles.centerContainer}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginBottom: 15,
+          }}>
+          <Image
+            source={require('../../assets/Images/MaskGroup.png')}
+            style={{
+              height: responsiveHeight(20),
+              width: responsiveWidth(43),
+              marginBottom: responsiveHeight(2),
+            }}
+          />
           {searchText || isFilterActive ? (
             <>
-              <Image
-                source={require('../../assets/Images/MaskGroup.png')}
-                style={styles.emptyStateImage}
-              />
-              <Text style={styles.emptyStateTitle}>
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: 15,
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(1),
+                }}>
                 {searchText ? 'No customer found' : 'No customers in selected date range'}
               </Text>
-              <Text style={styles.emptyStateSubtitle}>
-                {searchText 
-                  ? 'Try adjusting your search or filters'
-                  : 'Try selecting a different date range'}
+              <Text
+                style={{
+                  color: 'grey',
+                  textAlign: 'center',
+                  lineHeight: 20,
+                  fontSize: responsiveFontSize(1.9)
+                }}>
+                {searchText
+                  ? `We couldn't find any customers matching "${searchText}"\nTry adjusting your search or add a new customer.`
+                  : 'Try selecting a different date range.'}
               </Text>
-              {(searchText || isFilterActive) && (
-                <TouchableOpacity
-                  style={styles.clearButton}
-                  onPress={() => {
-                    setSearchText('');
-                    clearDateFilter();
-                    setFilteredCustomer(allList);
-                  }}
-                >
-                  <Text style={styles.clearButtonText}>Clear Filters</Text>
-                </TouchableOpacity>
-              )}
             </>
           ) : (
             <>
-              <Image
-                source={require('../../assets/Images/MaskGroup.png')}
-                style={styles.emptyStateImage}
-              />
-              <Text style={styles.emptyStateTitle}>No Customer added yet</Text>
-              <Text style={styles.emptyStateSubtitle}>
-                Looks like you haven't added any customers yet.{'\n'}
-                Tap '+' to create customer!
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: 15,
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(1),
+                }}>
+                No Customers added yet
+              </Text>
+              <Text
+                style={{
+                  color: 'grey',
+                  textAlign: 'center',
+                  lineHeight: 20,
+                  fontSize: responsiveFontSize(1.9)
+                }}>
+                Looks like you haven't added any customer yet.{'\n'}Tap '+' to create a customer!
               </Text>
             </>
           )}
@@ -1535,7 +1562,7 @@ const styles = StyleSheet.create({
   emptyStateSubtitle: {
     color: 'grey',
     textAlign: 'center',
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(1.9),
   },
   addButton: {
     position: 'absolute',

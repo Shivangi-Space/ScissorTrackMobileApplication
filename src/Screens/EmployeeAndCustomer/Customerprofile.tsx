@@ -22,7 +22,7 @@ import { DrawerNavigationProp } from '@react-navigation/drawer';
 // Update the validation function
 const validateCustomerName = (name: string): string => {
   if (!name.trim()) {
-    return 'Customer name is required';
+    return 'This field is required';
   }
   if (!/^[A-Za-z\s]*$/.test(name)) {
     return 'Customer name should only contain letters and spaces';
@@ -49,7 +49,7 @@ const validateEmail = (email: string): string => {
 // Add phone validation function at the top with other validation functions
 const validatePhoneNumber = (phone: string): string => {
   if (!phone.trim()) {
-    return 'Phone number is required';
+    return 'This field is required';
   }
   // Remove any spaces or special characters
   const cleanPhone = phone.replace(/\D/g, '');
@@ -534,7 +534,7 @@ const CustomerProfileScreen = () => {
               </View>
 
               {/* Personal Information */}
-              <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 10, color: '#222' }}>Personal Info</Text>
+              <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 10, color: '#222' }}>Personal Information</Text>
               <View style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Email</Text>
@@ -618,9 +618,9 @@ const CustomerProfileScreen = () => {
             backdropOpacity={0.3}
             style={{
               margin: 0,
-              marginHorizontal: responsiveWidth(5),
+              marginHorizontal: responsiveWidth(2),
               justifyContent: 'flex-end',
-              marginBottom: Platform.OS === 'ios' ? 0 : 20
+              // marginBottom: Platform.OS === 'ios' ? 0 : 20
             }}
             avoidKeyboard={true}
             propagateSwipe={true}

@@ -184,6 +184,29 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
   
   // Update the useEffect that handles salon data
   
+  // const fetchSalonData = async () => {
+  //   if (!customerId || !salonId) {
+  //     console.log('❌ Missing customerId or salonId');
+  //     return;
+  //   }
+  
+  //   try {
+  //     const response = await getSingleSalon(customerId, salonId);
+  //     if (response?.data) {
+  //       const salon = response.data;
+  
+  //       // Convert base64 logo (if present) to proper URI
+  //       if (salon?.Logo && !salon.Logo.startsWith('data:image')) {
+  //         salon.Logo = `data:image/png;base64,${salon.Logo}`; // or jpeg, depending on the format
+  //       }
+  
+  //       setSalonData(salon);
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ Error fetching salon data:', error);
+  //   }
+  // };
+  
   const fetchSalonData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
@@ -192,12 +215,16 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
   
     try {
       const response = await getSingleSalon(customerId, salonId);
+  
       if (response?.data) {
         const salon = response.data;
   
-        // Convert base64 logo (if present) to proper URI
-        if (salon?.Logo && !salon.Logo.startsWith('data:image')) {
-          salon.Logo = `data:image/png;base64,${salon.Logo}`; // or jpeg, depending on the format
+        // Convert the plain base64 logo to a data URI
+        if (salon?.Logo) {
+          if (!salon.Logo.startsWith('data:image')) {
+            // Assuming it’s a PNG if not already prefixed
+            salon.Logo = `data:image/png;base64,${salon.Logo}`;
+          }
         }
   
         setSalonData(salon);
@@ -1072,7 +1099,7 @@ const handleRangeSelection = async (range: string) => {
                     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
                     .join(' ')}
                 </Text>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   onPress={() => navigation.navigate('SalonProfile', {
                     // salonData: {
                     //   salonName: salonData?.salonName || org?.salonName,
@@ -1116,7 +1143,38 @@ const handleRangeSelection = async (range: string) => {
 ) : (
   <Icon name="person" size={24} color="#fff" />
 )}
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+                <TouchableOpacity
+  onPress={() =>
+    navigation.navigate('SalonProfile', {
+      salonData: {
+        salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
+        phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
+        email: salonData?.email || org?.salonEmail,
+        country: salonData?.country || org?.country,
+        state: salonData?.state || org?.state,
+        city: salonData?.city || org?.city,
+        landmark: salonData?.landmark || org?.landmark,
+        shopNumber: salonData?.shopNumber || org?.shopNumber,
+        pincode: salonData?.pincode || org?.pincode,
+        address: salonData?.address || org?.salonAddress,
+        Logo: salonData?.Logo || null, // This will have the prefixed base64 logo
+      }
+    })
+  }
+  style={styles.profileButton}
+>
+  {salonData?.Logo ? (
+    <Image
+      source={{ uri: salonData.Logo }}
+      style={{ width: 24, height: 24, borderRadius: 12 }}
+      resizeMode="cover"
+    />
+  ) : (
+    <Icon name="person" size={24} color="#fff" />
+  )}
+</TouchableOpacity>
+
               </View>
             
             </View>

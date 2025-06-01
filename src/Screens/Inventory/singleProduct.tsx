@@ -700,15 +700,15 @@ const [brandNameError, setBrandNameError] = useState('');
         price: !updateFormData.price ? 'This field is required' : '',
         stock: !updateFormData.stock ? 'This field is required' : '',
         // currentStock: !updateFormData.currentStock ? 'This field is required' : '',
-        currentStock:
-  updateFormData.currentStock === '' ||
-  updateFormData.currentStock === null ||
-  updateFormData.currentStock === undefined
-    ? 'This field is required'
-    : '',
+  //       currentStock:
+  // updateFormData.currentStock === '' ||
+  // updateFormData.currentStock === null ||
+  // updateFormData.currentStock === undefined
+  //   ? 'This field is required'
+  //   : '',
 
-        minimumStock: !updateFormData.minimumStock ? 'This field is required' : '',
-        category: !selectedProductCategory ? 'This field is required' : ''
+  //       minimumStock: !updateFormData.minimumStock ? 'This field is required' : '',
+  //       category: !selectedProductCategory ? 'This field is required' : ''
       };
 
       // Validate mandatory fields
@@ -753,8 +753,7 @@ const [brandNameError, setBrandNameError] = useState('');
       }
 
       if (!updateFormData.name || !selectedBrand || !updateFormData.price ||
-        !updateFormData.stock || !updateFormData.currentStock ||
-        !updateFormData.minimumStock || !selectedProductCategory) {
+        !updateFormData.stock || !selectedProductCategory) {
         Toast.show({
           type: 'error',
           text1: 'All fields are required',
@@ -1132,7 +1131,7 @@ const [brandNameError, setBrandNameError] = useState('');
         <View style={styles.cardRow}>
           <View style={styles.card}>
             <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Current Stock</Text>
+              <Text style={styles.cardLabel}>Stock Quantity</Text>
               <Text style={styles.cardValue}>
                 {/* {product?.stock || 0} */}
                 {/* {productDetails?.stockLevel || product?.stock || 0} */}
@@ -1397,7 +1396,7 @@ const [brandNameError, setBrandNameError] = useState('');
                 <View style={{ marginBottom: responsiveHeight(2) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                     <Dropdown
-                      style={[styles.dropdown, formErrors.brand && styles.dropdownError]}
+                      style={[styles.dropdown, formErrors.brand && styles.dropdownError,]}
                       itemTextStyle={styles.dropdownItemText}
                       placeholderStyle={{
                         color: '#000',
@@ -1591,7 +1590,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
             : 'black',
       },
     ]}
-    placeholder="Current Stock *"
+    placeholder="Current Stock"
     placeholderTextColor="grey"
     keyboardType="numeric"
     value={
@@ -1606,9 +1605,9 @@ style={[styles.input, formErrors.stock && styles.inputError]}
   {/* {formErrors.currentStock && (
     <Text style={styles.errorMessage}>{formErrors.currentStock}</Text>
   )} */}
-  {formErrors.minimumStock && (
+  {/* {formErrors.minimumStock && (
     <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )}
+  )} */}
 </View>
 
 
@@ -1626,7 +1625,7 @@ style={[styles.input, formErrors.stock && styles.inputError]}
             : 'black',
       },
     ]}
-    placeholder="Minimum Stock *"
+    placeholder="Minimum Stock "
     placeholderTextColor="grey"
     keyboardType="numeric"
     value={
@@ -1636,9 +1635,9 @@ style={[styles.input, formErrors.stock && styles.inputError]}
     }
     onChangeText={(value) => handleUpdateInputChange('minimumStock', value)}
   />
-  {formErrors.minimumStock && (
+  {/* {formErrors.minimumStock && (
     <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )}
+  )} */}
 </View>
 
 <View style={{ marginBottom: responsiveHeight(2) }}>
@@ -1742,7 +1741,14 @@ style={[styles.input, formErrors.stock && styles.inputError]}
       colors={['#273186', '#E194D3']}
       start={{ x: 0.1, y: 0.1 }}
       end={{ x: 1, y: 0.5 }}
-      style={styles.modalHeader}
+      // style={styles.modalHeader}
+      style={{
+        paddingVertical: responsiveHeight(2),
+        borderTopLeftRadius: responsiveWidth(4),
+        borderTopRightRadius: responsiveWidth(4),
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
       <Text style={styles.modalHeaderText}>Add Category</Text>
     </LinearGradient>
@@ -1776,14 +1782,26 @@ style={[styles.input, formErrors.stock && styles.inputError]}
 
       <View style={styles.btnFlex}>
         <TouchableOpacity
-          style={styles.CancalBtn}
+          // style={styles.CancalBtn}
+          style={{
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(2),
+            borderWidth: 1,
+            borderColor: '#E8E7E7',
+            flex: 1,
+            marginRight: responsiveWidth(2),
+            height: responsiveHeight(6),
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
           // onPress={handleAddCategory}
           onPress={cancelAddCategory}
         >
-          <Text style={styles.CancalText}>Cancel</Text>
+          <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.UpdateBtn}
+          // style={styles.UpdateBtn}
+          style={{ flex: 1, height: responsiveHeight(6) }}
           onPress={handleAddCategory}
         >
           <LinearGradient
@@ -1791,9 +1809,14 @@ style={[styles.input, formErrors.stock && styles.inputError]}
             start={{ x: 0.1, y: 0.1 }}
             end={{ x: 1, y: 0.5 }}
             locations={[0, 1]}
-            style={styles.updateBtnGradient}
+            style={{
+              borderRadius: responsiveWidth(2),
+              height: responsiveHeight(6),
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
-            <Text style={styles.UpdateText}>Add</Text>
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
           </LinearGradient>
         </TouchableOpacity>
       </View>

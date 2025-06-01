@@ -82,6 +82,8 @@ const InvoicesList = () => {
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const isFocused = useIsFocused();
 
+  const [userCustomerId, setUserCustomerId] = useState('');
+
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
@@ -339,8 +341,12 @@ const InvoicesList = () => {
         if (storedCustomerId && storedSalonId) {
           setCustomerId(storedCustomerId);
           setSalonId(storedSalonId);
+          setUserCustomerId(storedCustomerId); // Save it separately
+          console.log('I got customerId: ', storedCustomerId);
+          console.log('I got salonId: ', storedSalonId);
           // Fetch all invoices immediately
           fetchInvoices(storedCustomerId, storedSalonId);
+          
         }
       } catch (error) {
         console.error('Error fetching customer and salon IDs:', error);
@@ -406,7 +412,7 @@ const InvoicesList = () => {
           ? 'No invoices found matching your search.\nTry a different search term!'
           : datesSelected
             ? 'No invoices found between selected dates.\nTry a different date range!'
-            : 'Looks like you have not added any Invoice yet'}
+            : "Looks like you have'nt added any Invoice yet"}
       </Text>
     </View>
   );
@@ -420,6 +426,171 @@ const InvoicesList = () => {
       
     return reducedText;
   };
+
+  // const renderInvoiceItem = ({ item }: { item: Invoice }) => {
+  //   const formattedInvoice = {
+  //     id: item.invoiceId,
+  //     customer: {
+  //       name: item.clientName,
+  //       phone: item.clientPhoneNumber || '',
+  //       email: item.clientEmail || '',
+  //       gender: item.clientGender || 'Other'
+  //     },
+  //     services: (item.services || []).map(service => ({
+  //       id: service.serviceId,
+  //       name: service.serviceName,
+  //       amount: Number(service.serviceAmount),
+  //       count: Number(service.count),
+  //       employeeId: service.employeeId || '',
+  //       employeeName: service.employeeName || '',
+  //       employeeCommission: Number(service.employeeCommission) || 0
+  //     })),
+  //     products: (item.products || []).map(product => ({
+  //       id: product.productId,
+  //       name: product.productName,
+  //       amount: Number(product.productAmount),
+  //       count: Number(product.count),
+  //       employeeId: product.employeeId || '',
+  //       employeeName: product.employeeName || '',
+  //       employeeCommission: Number(product.employeeCommission) || 0
+  //     })),
+  //     total: Number(item.totalInvoiceAmount),
+  //     totalBeforeDiscount: Number(item.totalBeforeDiscount) || 0,
+  //     totalDiscount: Number(item.totalDiscount) || 0,
+  //     defaultServiceAmount: Number(item.defaultServiceAmount) || 0,
+  //     afterDiscountServiceAmount: Number(item.afterDiscountServiceAmount) || 0,
+  //     discount: item.discountType && item.discount ? {
+  //       type: item.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+  //       value: Number(item.discount)
+  //     } : undefined,
+  //     paymentMode: item.paymentMethod 
+  //       ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+  //       : 'Cash',
+  //     date: item.dateCreated,
+  //     customerId: item.clientId || '',
+  //     salonId: salonId
+  //   };
+
+  //   // console.log('Navigating to InvoicePreview with formatted data:', JSON.stringify(formattedInvoice, null, 2));
+
+  //   return (
+  //     <TouchableOpacity
+  //       style={styles.invoiceCard}
+  //       onPress={async () => {
+  //         try {
+  //           // 1️⃣ Fetch the full invoice data
+  //           const response = await getSingleInvoice(
+  //             item.clientId || '', 
+  //             salonId, 
+  //             item.invoiceId, 
+  //             item.dateCreated
+  //           );
+        
+  //           if (response?.data) {
+  //             const invoice = response.data;
+        
+  //             // 2️⃣ Format the fetched invoice data to your `formattedInvoice` shape
+  //             const formattedInvoice = {
+  //               id: invoice.invoiceId,
+  //               customer: {
+  //                 name: invoice.clientName,
+  //                 phone: invoice.clientPhoneNumber || '',
+  //                 email: invoice.clientEmail || '',
+  //                 gender: item.clientGender || 'Other' // fallback to list gender
+  //               },
+  //               services: (invoice.services || []).map(service => ({
+  //                 id: service.serviceId,
+  //                 name: service.serviceName,
+  //                 amount: Number(service.serviceAmount),
+  //                 count: Number(service.count),
+  //                 employeeId: service.employeeId || '',
+  //                 employeeName: service.employeeName || '',
+  //                 employeeCommission: Number(service.employeeCommission) || 0
+  //               })),
+  //               products: (invoice.products || []).map(product => ({
+  //                 id: product.productId,
+  //                 name: product.productName,
+  //                 amount: Number(product.productAmount),
+  //                 count: Number(product.count),
+  //                 employeeId: product.employeeId || '',
+  //                 employeeName: product.employeeName || '',
+  //                 employeeCommission: Number(product.employeeCommission) || 0
+  //               })),
+  //               total: Number(invoice.totalInvoiceAmount),
+  //               totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+  //               totalDiscount: Number(invoice.totalDiscount) || 0,
+  //               defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+  //               afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+  //               discount: invoice.discountType && invoice.discount ? {
+  //                 type: invoice.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+  //                 value: Number(invoice.discount)
+  //               } : undefined,
+  //               paymentMode: invoice.paymentMethod 
+  //                 ? invoice.paymentMethod.charAt(0).toUpperCase() + invoice.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+  //                 : 'Cash',
+  //               date: invoice.dateCreated,
+  //               customerId: invoice.clientId || '',
+  //               salonId: salonId
+  //             };
+        
+  //             // console.log('Navigating to InvoicePreview with fetched data:', JSON.stringify(formattedInvoice, null, 2));
+  //             console.log('customerId hey:', customerId);
+  // console.log('salonId hey:', salonId);
+  // console.log('invoiceId hey:', invoice.invoiceId);
+  // console.log('invoiceDate hey:', invoice.dateCreated);
+        
+  //             // 3️⃣ Navigate to the detail screen with the fetched invoice
+  //             navigation.navigate('SingleInvoiceDetail', {
+  //               invoice: formattedInvoice,
+  //               mode: 'view',
+  //               customerId: invoice.clientId || '',
+  //               salonId: salonId,
+  //               invoiceId: invoice.invoiceId,
+  //               invoiceDate: invoice.dateCreated
+  //             });
+  //           } else {
+  //             console.log('❌ No data in getSingleInvoice response:', response);
+  //           }
+  //         } catch (error) {
+  //           console.error('❌ Error fetching invoice details:', error);
+  //         }
+  //       }}
+        
+  //     >
+  //       <View style={styles.invoiceCardHeader}>
+  //         <View style={styles.invoiceIconCircle}>
+  //           <Image
+  //             source={
+  //               item.clientGender === 'Female'
+  //                 ? require('../../assets/Icons/femaleAvatar.png')
+  //                 : item.clientGender === 'Male'
+  //                 ? require('../../assets/Icons/maleAvatar.png')
+  //                 : require('../../assets/Icons/userAvatar.png')
+  //             }
+  //             style={styles.invoiceIcon}
+  //           />
+  //         </View>
+  //         <View style={styles.invoiceInfo}>
+  //           <Text style={styles.invoiceName}>
+  //             <StringReduce 
+  //               text={item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+  //               maxLength={20}
+  //             />
+  //           </Text>
+  //           <Text style={styles.invoiceDate}>
+  //             {formatInvoiceDate(item.dateCreated)}
+  //           </Text>
+  //         </View>
+  //         <View style={styles.invoiceAmountContainer}>
+  //           <Text style={styles.invoiceAmount}>
+  //             ₹ {formatIndianCurrency(item.totalInvoiceAmount)}
+  //           </Text>
+  //           <MaterialIcons name="chevron-right" size={24} color="#666" />
+  //         </View>
+  //       </View>
+  //     </TouchableOpacity>
+  //   );
+  // };
 
   const renderInvoiceItem = ({ item }: { item: Invoice }) => {
     const formattedInvoice = {
@@ -464,21 +635,96 @@ const InvoicesList = () => {
       customerId: item.clientId || '',
       salonId: salonId
     };
-
-    console.log('Navigating to InvoicePreview with formatted data:', JSON.stringify(formattedInvoice, null, 2));
-
+  
     return (
       <TouchableOpacity
         style={styles.invoiceCard}
-        onPress={() => {
-          navigation.navigate('SingleInvoiceDetail', {
-            invoice: formattedInvoice,
-            mode: 'view',
-            customerId: item.clientId || '',
-            salonId: salonId,
-            invoiceId: item.invoiceId,
-            invoiceDate: item.dateCreated
-          });
+        onPress={async () => {
+          try {
+            // 🔴 Fetch the stored customerId and salonId again
+          const storedCustomerId = await AsyncStorage.getItem('customerId');
+          const storedSalonId = await AsyncStorage.getItem('salonId');
+          console.log('✅ fetched in renderInvoiceItem — customerId:', storedCustomerId);
+          console.log('✅ fetched in renderInvoiceItem — salonId:', storedSalonId);
+
+            // Fetch the full invoice data
+            const response = await getSingleInvoice(
+              item.clientId || '', 
+              salonId, 
+              item.invoiceId, 
+              item.dateCreated
+            );
+  
+            if (response?.data) {
+              const invoice = response.data;
+  
+              // Format the fetched invoice data
+              const formattedInvoice = {
+                id: invoice.invoiceId || item.invoiceId,
+                customer: {
+                  name: invoice.clientName,
+                  phone: invoice.clientPhoneNumber || '',
+                  email: invoice.clientEmail || '',
+                  gender: item.clientGender || 'Other'
+                },
+                services: (invoice.services || []).map(service => ({
+                  id: service.serviceId,
+                  name: service.serviceName,
+                  amount: Number(service.serviceAmount),
+                  count: Number(service.count),
+                  employeeId: service.employeeId || '',
+                  employeeName: service.employeeName || '',
+                  employeeCommission: Number(service.employeeCommission) || 0
+                })),
+                products: (invoice.products || []).map(product => ({
+                  id: product.productId,
+                  name: product.productName,
+                  amount: Number(product.productAmount),
+                  count: Number(product.count),
+                  employeeId: product.employeeId || '',
+                  employeeName: product.employeeName || '',
+                  employeeCommission: Number(product.employeeCommission) || 0
+                })),
+                total: Number(invoice.totalInvoiceAmount),
+                totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+                totalDiscount: Number(invoice.totalDiscount) || 0,
+                defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+                afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+                discount: invoice.discountType && invoice.discount ? {
+                  type: invoice.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+                  value: Number(invoice.discount)
+                } : undefined,
+                paymentMode: invoice.paymentMethod 
+                  ? invoice.paymentMethod.charAt(0).toUpperCase() + invoice.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+                  : 'Cash',
+                date: invoice.dateCreated || item.dateCreated,
+                customerId: invoice.clientId || item.clientId || '',
+                salonId: salonId
+              };
+  
+              // Logs with actual fetched data
+               // Logs with the fetched AsyncStorage data
+      console.log('customerId hey (from AsyncStorage):', storedCustomerId);
+      console.log('salonId hey (from AsyncStorage):', storedSalonId);
+      console.log('invoiceId hey:', invoice.invoiceId || item.invoiceId);
+      console.log('invoiceDate hey:', invoice.dateCreated || item.dateCreated);
+  
+              // Navigate to detail screen
+              navigation.navigate('SingleInvoiceDetail', {
+                invoice: formattedInvoice,
+                mode: 'view',
+                customerId: storedCustomerId || '', // from AsyncStorage
+                salonId: storedSalonId || '',       // from AsyncStorage
+                invoiceId: invoice.invoiceId || item.invoiceId,
+                invoiceDate: invoice.dateCreated || item.dateCreated
+              });
+              
+            } else {
+              console.log('❌ No data in getSingleInvoice response:', response);
+            }
+          } catch (error) {
+            console.error('❌ Error fetching invoice details:', error);
+          }
         }}
       >
         <View style={styles.invoiceCardHeader}>
@@ -515,6 +761,7 @@ const InvoicesList = () => {
       </TouchableOpacity>
     );
   };
+  
 
   useFocusEffect(
     React.useCallback(() => {
@@ -798,17 +1045,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
+    marginBottom: responsiveHeight(12),
   },
   emptyStateImage: {
     height: responsiveHeight(20),
     width: responsiveWidth(43),
   },
   emptyStateTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginTop: 24,
-    marginBottom: 8,
+    color: '#000',
+                    fontSize: 15,
+                    fontWeight: '500',
+                    marginBottom: responsiveHeight(1),
   },
   emptyStateSubtitle: {
     fontSize: 14,

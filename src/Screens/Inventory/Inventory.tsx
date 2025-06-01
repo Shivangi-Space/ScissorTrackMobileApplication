@@ -537,6 +537,20 @@ setBrands(formattedBrands);
 
       setIsAdding(true);
 
+      // const productPayload = {
+      //   customerId: customerIds,
+      //   salonId: salonId,
+      //   productName: productFormData.name,
+      //   brandId: selectedBrand.brandId,
+      //   price: parseFloat(productFormData.price),
+      //   productCategoryId: selectedProductCategory.categoryId,
+      //   productStatus: 'active',
+      //   // sku: `SKU${Date.now()}`,
+      //   sku: productFormData.sku || '' ,
+      //   stockDetails: {
+      //     stockQuantity: parseInt(productFormData.stock)
+      //   }
+      // };
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -545,12 +559,12 @@ setBrands(formattedBrands);
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
         productStatus: 'active',
-        // sku: `SKU${Date.now()}`,
-        sku: productFormData.sku || '' ,
+        sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku : `SKU${Date.now()}`, // <-- changed here
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
       };
+      
 
       console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
@@ -643,7 +657,9 @@ setBrands(formattedBrands);
             <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Inventory</Text>
+            <Text style={[styles.headerTitle, {
+              marginRight: responsiveWidth(12),
+            }]}>Inventory</Text>
           </View>
         </View>
       </LinearGradient>
@@ -824,7 +840,7 @@ setBrands(formattedBrands);
             <Text style={styles.emptyStateTitle}>No Product added yet</Text>
             <Text style={styles.emptyStateSubtitle}>
               Looks like you haven't added any product yet.{'\n'}
-              Tap '+' to create Product!
+              Tap '+' to create a product!
             </Text>
           </>
           )}
@@ -881,7 +897,7 @@ setBrands(formattedBrands);
                   backgroundColor: '#fff',
                   paddingHorizontal: responsiveWidth(5),
                   paddingVertical: responsiveHeight(2),
-                  borderRadius: responsiveWidth(5),
+                  // borderRadius: responsiveWidth(5),
                   shadowColor: '#000',
                   shadowOffset: { width: 0, height: 2 },
                   shadowOpacity: 0.2,
@@ -1132,7 +1148,7 @@ setBrands(formattedBrands);
 )} */}
                 </View>
 
-                <View style={{marginBottom: responsiveHeight(2)}}>
+                {/* <View style={{marginBottom: responsiveHeight(2)}}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                   <Dropdown
                     style={{
@@ -1223,7 +1239,178 @@ setBrands(formattedBrands);
                 {formErrors.category && (
   <Text style={styles.errorMessage}>{formErrors.category}</Text>
 )}
-                </View>
+                </View> */}
+
+<View style={{ marginBottom: responsiveHeight(2) }}>
+  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+  {/* <Dropdown
+  style={{
+    backgroundColor: '#f5f5f5',
+    borderRadius: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    flex: 1,
+    borderWidth: 0,
+  }}
+  itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+  placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+  selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+  containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
+  activeColor="#F4F6F8"
+  data={productCategories.length > 0 ? productCategories : []}
+  maxHeight={responsiveHeight(40)}
+  labelField="categoryName"
+  valueField="categoryId"
+  placeholder={productCategories.length > 0 ? "Select category *" : "No category found"}
+  search={productCategories.length > 0}
+  searchPlaceholder="Search category"
+  value={selectedProductCategory?.categoryId}
+  onFocus={() => setShowProductCategoryDropdown(true)}
+  onBlur={() => setShowProductCategoryDropdown(false)}
+  onChange={(item) => {
+    handleProductCategorySelect(item);
+    setFormErrors({ ...formErrors, category: '' });
+  }}
+  disable={isLoadingProductCategories || productCategories.length === 0}
+  iconStyle={{ tintColor: '#6643b5' }}
+/> */}
+
+<Dropdown
+  style={{
+    backgroundColor: '#f5f5f5',
+    borderRadius: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    flex: 1,
+    borderWidth: 0,
+  }}
+  itemTextStyle={{
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  placeholderStyle={{
+    color: '#888',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  selectedTextStyle={{
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  containerStyle={{
+    borderRadius: responsiveWidth(3),
+    backgroundColor: '#FFFFFF',
+    marginTop: 2,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  }}
+  data={
+    productCategories.length > 0
+      ? productCategories
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .map(category => ({
+            categoryId: category.productCategoryId,
+            categoryName: category.productCategoryName
+              ? category.productCategoryName.charAt(0).toUpperCase() + category.productCategoryName.slice(1)
+              : 'Unnamed Category',
+            disabled: false,
+          }))
+      : [
+          {
+            categoryId: 'no-categories',
+            categoryName: 'No categories found',
+            disabled: true,
+          },
+        ]
+  }
+  
+  maxHeight={responsiveHeight(40)}
+  labelField="categoryName"
+  valueField="categoryId"
+  placeholder="Select category *"
+  search
+  searchPlaceholder="Search category"
+  value={selectedProductCategory?.categoryId}
+  onFocus={() => setShowProductCategoryDropdown(true)}
+  onBlur={() => setShowProductCategoryDropdown(false)}
+  onChange={(item) => {
+    if (!item.disabled) {
+      handleProductCategorySelect(item);
+      setFormErrors({ ...formErrors, category: '' });
+    }
+  }}
+  disable={isLoadingProductCategories}
+  iconStyle={{ tintColor: '#6643b5' }}
+  renderItem={(item, selected) => (
+    <View
+      style={{
+        padding: responsiveHeight(1.5),
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f0f0',
+        backgroundColor: selected ? '#F4F6F8' : 'transparent',
+        opacity: item.disabled ? 0.5 : 1,
+      }}
+    >
+      <Text
+        style={{
+          color: item.disabled ? '#888' : selected ? '#6643b5' : '#000',
+          fontSize: responsiveFontSize(1.8),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}
+      >
+        {item.categoryName}
+      </Text>
+    </View>
+  )}
+/>
+
+
+    <TouchableOpacity
+      onPress={toggleAddProductCategory}
+      style={{
+        marginLeft: responsiveWidth(3),
+        height: responsiveHeight(5),
+        width: responsiveHeight(5),
+        borderRadius: responsiveHeight(2.5),
+        overflow: 'hidden',
+        zIndex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <LinearGradient
+        colors={['#E194D3', '#273186']}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
+        locations={[0, 1]}
+        style={{
+          flex: 1,
+          width: '100%',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+      >
+        <Text style={{
+          color: '#fff',
+          fontSize: responsiveFontSize(2.5),
+          fontWeight: '400',
+          textAlign: 'center',
+          lineHeight: responsiveHeight(4),
+          height: responsiveHeight(4)
+        }}>+</Text>
+      </LinearGradient>
+    </TouchableOpacity>
+  </View>
+  {formErrors.category && (
+    <Text style={styles.errorMessage}>{formErrors.category}</Text>
+  )}
+</View>
+
 
                 {/* Add Category Modal */}
                 <Modal
@@ -1428,7 +1615,7 @@ const styles = StyleSheet.create({
   },
   headerGradient: {
     paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(3),
+    paddingBottom: responsiveHeight(1),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     marginBottom: responsiveHeight(4),
@@ -1447,8 +1634,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: '#fff',
-    fontSize: responsiveFontSize(2.2),
+    fontSize: responsiveFontSize(2.4),
     fontWeight: '700',
+    textAlign: 'center'
   },
   searchContainer: {
     height: responsiveHeight(5.5),
@@ -1507,11 +1695,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: responsiveWidth(3),
     marginBottom: responsiveHeight(2.5),
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    // elevation: 2,
+    borderWidth: 1,
+    borderColor: '#F5F5F8',
+    // shadowColor: '#000',
+    // shadowOffset: { width: 0, height: 2 },
+    // shadowOpacity: 0.1,
+    // shadowRadius: 4,
     marginHorizontal: responsiveWidth(1.5),
     // marginTop: responsiveHeight(2),
   },
@@ -1787,14 +1977,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   emptyStateTitle: {
-    fontSize: responsiveFontSize(2.5),
+    // fontSize: responsiveFontSize(2.5),
+    fontSize: 15,
     fontWeight: '600',
     color: '#222',
     marginBottom: responsiveHeight(1),
     textAlign: 'center',
   },
   emptyStateSubtitle: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(1.9),
     color: '#666',
     textAlign: 'center',
     lineHeight: responsiveHeight(2.5),

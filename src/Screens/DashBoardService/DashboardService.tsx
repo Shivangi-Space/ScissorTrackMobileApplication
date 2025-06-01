@@ -271,11 +271,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
   const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
     if (!text) return null;
-    
-    const reducedText = text.length > maxLength 
-      ? `${text.substring(0, maxLength)}...` 
+
+    const reducedText = text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
       : text;
-      
+
     return reducedText;
   };
 
@@ -1367,11 +1367,16 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             </>
           ) : (
             <>
-              <Text style={styles.emptyTitle}>
+              <Text style={{
+                color: '#000',
+                fontSize: 15,
+                fontWeight: '500',
+                marginBottom: responsiveHeight(1),
+              }}>
                 No Services added yet
               </Text>
               <Text style={styles.emptySubtitle}>
-                Looks like you haven't added any services yet.{'\n'}
+                Looks like you haven't added any service yet.{'\n'}
                 Tap '+' to add a service!
               </Text>
             </>
@@ -1410,9 +1415,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         <View style={styles.serviceHeader}>
                           <Text style={styles.serviceName}>
                             {/* {value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)} */}
-                            <StringReduce 
-                              text={value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)} 
-                              maxLength={20} 
+                            <StringReduce
+                              text={value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)}
+                              maxLength={20}
                             />
                           </Text>
 
@@ -1546,18 +1551,18 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           flex: 1,
                           borderWidth: 0,
                         }}
-                        itemTextStyle={{ 
-                          color: '#000', 
+                        itemTextStyle={{
+                          color: '#000',
                           fontSize: responsiveFontSize(1.8),
                           paddingVertical: responsiveHeight(0.5)
                         }}
-                        placeholderStyle={{ 
-                          color: '#888', 
+                        placeholderStyle={{
+                          color: '#888',
                           fontSize: responsiveFontSize(1.8),
                           paddingVertical: responsiveHeight(0.5)
                         }}
-                        selectedTextStyle={{ 
-                          color: '#000', 
+                        selectedTextStyle={{
+                          color: '#000',
                           fontSize: responsiveFontSize(1.8),
                           paddingVertical: responsiveHeight(0.5)
                         }}
@@ -1580,10 +1585,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               disabled: false
                             }))
                           : [{
-                              categoryId: 'no-categories',
-                              categoryName: 'No categories found',
-                              disabled: true
-                            }]
+                            categoryId: 'no-categories',
+                            categoryName: 'No categories found',
+                            disabled: true
+                          }]
                         }
                         maxHeight={responsiveHeight(40)}
                         labelField="categoryName"
@@ -1785,11 +1790,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       </Text>
                     )}
 
-{serviceFormData.repetitionIntervalDays?.length > 3 && (
-  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-    Not more than 3 digits can be entered
-  </Text>
-)}
+                    {serviceFormData.repetitionIntervalDays?.length > 3 && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        Not more than 3 digits can be entered
+                      </Text>
+                    )}
                   </View>
 
                   {/* Select employees */}
@@ -1803,18 +1808,18 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         marginBottom: responsiveHeight(1),
                         borderWidth: 0,
                       }}
-                      itemTextStyle={{ 
-                        color: '#000', 
+                      itemTextStyle={{
+                        color: '#000',
                         fontSize: responsiveFontSize(1.8),
                         paddingVertical: responsiveHeight(0.5)
                       }}
-                      placeholderStyle={{ 
-                        color: '#888', 
+                      placeholderStyle={{
+                        color: '#888',
                         fontSize: responsiveFontSize(1.8),
                         paddingVertical: responsiveHeight(0.5)
                       }}
-                      selectedTextStyle={{ 
-                        color: '#000', 
+                      selectedTextStyle={{
+                        color: '#000',
                         fontSize: responsiveFontSize(1.8),
                         paddingVertical: responsiveHeight(0.5)
                       }}
@@ -1831,8 +1836,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       data={employeeList
                         .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
                         .map(employee => ({
-                            label: employee.employeeName,
-                            value: employee.employeeId
+                          label: employee.employeeName,
+                          value: employee.employeeId
                         }))}
                       maxHeight={180}
                       labelField="label"
@@ -1844,7 +1849,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         if (item) {
                           const currentSelected = serviceFormData.serviceProviderEmployees || [];
                           const isAlreadySelected = currentSelected.includes(item.value);
-                          
+
                           let newSelected;
                           if (isAlreadySelected) {
                             // Remove if already selected
@@ -1853,7 +1858,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             // Add if not selected
                             newSelected = [...currentSelected, item.value];
                           }
-                          
+
                           handleInputChange('serviceProviderEmployees', newSelected);
                           // Clear validation error when employees are selected
                           setVailidationErrors(prev => ({
@@ -1863,15 +1868,15 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         }
                       }}
                       renderLeftIcon={() => (
-                        <ScrollView 
-                          horizontal 
+                        <ScrollView
+                          horizontal
                           showsHorizontalScrollIndicator={false}
-                          style={{ 
+                          style={{
                             flex: 1,
                             minWidth: responsiveWidth(60), // Set minimum width
                             maxWidth: responsiveWidth(80), // Set maximum width
                           }}
-                          contentContainerStyle={{ 
+                          contentContainerStyle={{
                             alignItems: 'center',
                             flexGrow: 1,
                             paddingRight: responsiveWidth(2)
@@ -1888,7 +1893,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                       id => id !== emp.employeeId
                                     );
                                     handleInputChange('serviceProviderEmployees', newSelected);
-                      }}
+                                  }}
                                   style={{
                                     backgroundColor: '#F4F6F8',
                                     paddingHorizontal: responsiveWidth(2),
@@ -1922,7 +1927,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               color: '#888',
                               fontSize: responsiveFontSize(1.8),
                               paddingVertical: responsiveHeight(0.5),
-                        
+
                             }}>
                               Select employees *
                             </Text>
@@ -1937,21 +1942,21 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       renderItem={(item, selected) => {
                         const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
                         return (
-                        <View style={{
-                          padding: responsiveHeight(1.5),
+                          <View style={{
+                            padding: responsiveHeight(1.5),
                             borderBottomWidth: 1,
                             borderBottomColor: '#f0f0f0',
                             backgroundColor: isSelected ? '#F4F6F8' : 'transparent',
-                        }}>
-                          <Text style={{
+                          }}>
+                            <Text style={{
                               color: isSelected ? '#6643b5' : '#000',
                               fontSize: responsiveFontSize(1.8),
                               paddingVertical: responsiveHeight(0.5),
                               paddingLeft: responsiveWidth(2),
-                          }}>
-                            {item.label}
-                          </Text>
-                        </View>
+                            }}>
+                              {item.label}
+                            </Text>
+                          </View>
                         );
                       }}
                       placeholder=""
@@ -2020,7 +2025,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   paddingHorizontal: responsiveWidth(5),
                   paddingBottom: responsiveHeight(2),
                   marginTop: 0,
-                  
+
                 }}>
                   <TouchableOpacity
                     style={{
@@ -2039,27 +2044,27 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-  style={{ flex: 1, height: responsiveHeight(6) }}
-  onPress={handleSubmit}
-  disabled={isAdding || (serviceFormData.repetitionIntervalDays?.length > 3)}
->
-  <LinearGradient
-    colors={['#273186', '#E194D3']}
-    start={{ x: 0.1, y: 0.1 }}
-    end={{ x: 1, y: 0.5 }}
-    style={{
-      borderRadius: responsiveWidth(2),
-      height: responsiveHeight(6),
-      justifyContent: 'center',
-      alignItems: 'center',
-      // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
-    }}
-  >
-    <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
-      {isAdding ? 'Adding...' : 'Add'}
-    </Text>
-  </LinearGradient>
-</TouchableOpacity>
+                    style={{ flex: 1, height: responsiveHeight(6) }}
+                    onPress={handleSubmit}
+                    disabled={isAdding || (serviceFormData.repetitionIntervalDays?.length > 3)}
+                  >
+                    <LinearGradient
+                      colors={['#273186', '#E194D3']}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={{
+                        borderRadius: responsiveWidth(2),
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
+                      }}
+                    >
+                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                        {isAdding ? 'Adding...' : 'Add'}
+                      </Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
@@ -2118,7 +2123,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 onChangeText={text => {
                   if (text.length <= 30) {
                     handleUpdateInputChange('serviceName', text);
-                }
+                  }
                 }}
                 maxLength={30}
               />
@@ -2309,14 +2314,26 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
               <Text style={styles.errorText}>{categoryNameError}</Text>
             ) : null}
 
-            <View style={styles.btnFlex}>
+            <View style={[styles.btnFlex,]}>
               <TouchableOpacity
-                style={styles.CancalBtn}
+                style={{
+                  backgroundColor: '#fff',
+                  borderRadius: responsiveWidth(2),
+                  borderWidth: 1,
+                  borderColor: '#E8E7E7',
+                  flex: 1,
+                  marginRight: responsiveWidth(2),
+                  height: responsiveHeight(6),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
                 onPress={toggleAddCategory}>
                 <Text style={styles.CancalText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.UpdateBtn}
+                style={[styles.UpdateBtn, {
+                  flex: 1, height: responsiveHeight(6)
+                }]}
                 onPress={handleAddCategory}>
                 <LinearGradient
                   colors={['#E194D3', '#273186']}
@@ -3164,7 +3181,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    height: responsiveHeight(80),
+    marginBottom: responsiveHeight(15),
     paddingHorizontal: responsiveWidth(4),
   },
   emptyImage: {
@@ -3183,6 +3200,7 @@ const styles = StyleSheet.create({
     color: 'grey',
     textAlign: 'center',
     lineHeight: 20,
+    fontSize: responsiveFontSize(1.9)
   },
 });
 function setCurrentSubOptions(arg0: any) {

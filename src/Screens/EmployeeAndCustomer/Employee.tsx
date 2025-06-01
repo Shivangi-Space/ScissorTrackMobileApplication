@@ -814,6 +814,50 @@ const Employee = ({ }: EmployeeProps) => {
     }
   };
 
+  const populateWorkingHoursFromEmployeeData = () => {
+    if (employeeData?.employeeShiftTime?.length) {
+      const updatedWorkingHours = {
+        Mon: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Tue: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Wed: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Thu: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Fri: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Sat: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+        Sun: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+      };
+  
+      employeeData.employeeShiftTime.forEach(shift => {
+        const day = shift.day;
+        if (day && updatedWorkingHours[day]) {
+          if (shift.start && shift.end) {
+            // If the data includes period together
+            const [startTime, startPeriod] = shift.start.split(' ');
+            const [endTime, endPeriod] = shift.end.split(' ');
+  
+            updatedWorkingHours[day] = {
+              start: startTime,
+              startPeriod,
+              end: endTime,
+              endPeriod,
+            };
+          } else {
+            updatedWorkingHours[day] = {
+              start: shift.startTime || '00:00',
+              startPeriod: shift.startPeriod || 'AM',
+              end: shift.endTime || '00:00',
+              endPeriod: shift.endPeriod || 'PM',
+            };
+          }
+        }
+      });
+  
+      console.log('Mapped workingHours:', updatedWorkingHours);
+      setWorkingHours(updatedWorkingHours);
+    }
+  };
+  
+  
+
   const getAllServicesList = async (customerIds: any, idSalon: any) => {
     try {
       setIsLoadingServices(true);
@@ -1903,7 +1947,7 @@ const Employee = ({ }: EmployeeProps) => {
         toogle();
 
         Toast.show({
-          text1: 'Employee Created Successfully',
+          text1: 'Employee created successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
           position: 'top',
@@ -1960,7 +2004,7 @@ const Employee = ({ }: EmployeeProps) => {
       setSelectedJoiningDate(null);
       setSelectedDate(null);
       Toast.show({
-        text1: 'Employee Created Successfully',
+        text1: 'Employee created successfully',
         text1Style: { fontSize: 16 },
         type: 'success',
         position: 'top',
@@ -2182,6 +2226,47 @@ const Employee = ({ }: EmployeeProps) => {
       console.log('error now:', err);
     }
   };
+  
+  const handleDeleteEmployee = async () => {
+    try {
+      setLoading(true);
+      const deleteData = {
+        customerId: customerId,
+        salonId: org?.salonId,
+        employeeId: employeeId,
+        user: {},
+        employeeStatus: 'delete',
+      };
+  
+      const response = await deleteEmployee(deleteData);
+  
+      if (response) {
+        Toast.show({
+          type: 'success',
+          text1: 'Employee deleted successfully',
+          position: 'top',
+        });
+  
+        // Close the modal
+        setIsDeleteModalVisible(false);
+        
+        // Navigate back to Employee screen while preserving navigation state
+        navigation.navigate('MainTabs', {
+          screen: 'Employee',
+          params: { refresh: true }
+        });
+      }
+    } catch (error) {
+      console.error('Error deleting employee:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to delete employee',
+        position: 'top',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const scrollViewRef = useRef(null);
 
@@ -2248,7 +2333,7 @@ const Employee = ({ }: EmployeeProps) => {
 
     employeeType: yup
       .string()
-      .oneOf(['Full-time', 'Freelance'], 'Please select a valid employee type')
+      .oneOf(['Full-time', 'Freelance'], 'This field is required')
       .required('This field is required'),
 
     employeeAddress: yup
@@ -2479,33 +2564,63 @@ const Employee = ({ }: EmployeeProps) => {
   };
 
   // Add this function to handle saving shift times
+  // const handleSaveShiftTimes = () => {
+  //   const hasInvalidShift = Object.entries(workingHours).some(
+  //     ([_, times]) =>
+  //       (times.start !== '00:00' && times.end === '00:00') ||
+  //       (times.start === '00:00' && times.end !== '00:00')
+  //   );
+  
+  //   if (hasInvalidShift) {
+  //     setShiftTimeError('Please complete both start and end time for each selected day.');
+  //     return false;   // validation failed
+  //   }
+  
+  //   const shiftTimes = Object.entries(workingHours)
+  //     .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
+  //     .map(([day, times]) => ({
+  //       day,
+  //       ...times,
+  //     }));
+  
+  //   setEmployeeData(prev => ({
+  //     ...prev,
+  //     employeeShiftTime: shiftTimes,
+  //   }));
+  //   setShiftTimeModalVisible(false);
+  //   setShiftTimeError('');  // clear any previous errors
+  //   return true;   // validation passed
+  // };
+  
   const handleSaveShiftTimes = () => {
-
     // Check for incomplete entries
     const hasInvalidShift = Object.entries(workingHours).some(
       ([_, times]) =>
         (times.start !== '00:00' && times.end === '00:00') ||
         (times.start === '00:00' && times.end !== '00:00')
     );
-
+  
     if (hasInvalidShift) {
       setShiftTimeError('Please complete both start and end time for each selected day.');
-      return;
+      return false; // Return false for validation error
     }
-
+  
     const shiftTimes = Object.entries(workingHours)
       .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
       .map(([day, times]) => ({
         day,
         ...times,
       }));
-
+  
     setEmployeeData(prev => ({
       ...prev,
       employeeShiftTime: shiftTimes,
     }));
+    setShiftTimeError(''); // Clear error
     setShiftTimeModalVisible(false);
+    return true; // Return true for successful save
   };
+  
 
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -2617,69 +2732,85 @@ const Employee = ({ }: EmployeeProps) => {
       {/* Employees list */}
       {isEmployeeFormVisible && (
         <View style={{ flex: 1, 
-          marginBottom: responsiveHeight(5)
+          marginBottom: responsiveHeight(8)
          }}>
           {isLoading && !hasFetchedOnce ? (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <ActivityIndicator size="large" color="#8A2BE2" />
-              <Text
-                style={{
-                  color: '#8A2BE2',
-                  fontSize: responsiveFontSize(1.8),
-                  fontWeight: '500',
-                  marginTop: 5,
-                }}>
-                Loading employees...
-              </Text>
-            </View>
-          ) : !isLoading && filteredEmployees.length === 0 ? (
-            <View style={{
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-              {searchText ? (
-                <Text style={{
-                  color: '#000',
-                  fontSize: 15,
-                  fontWeight: '500',
-                }}>
-                  No employee found
-                </Text>
-              ) : (
-                <>
-                  <Image
-                    source={require('../../assets/Images/MaskGroup.png')}
-                    style={{
-                      height: responsiveHeight(20),
-                      width: responsiveWidth(43),
-                      marginBottom: responsiveHeight(2),
-                    }}
-                  />
-                  <Text style={{
-                    color: '#000',
-                    fontSize: 15,
-                    fontWeight: '500',
-                    marginBottom: responsiveHeight(1),
-                  }}>
-                    No Employee added yet
-                  </Text>
-                  <Text style={{
-                    color: 'grey',
-                    textAlign: 'center',
-                  }}>
-                    Looks like you haven't added any employee yet.
-                    {'\n'} Tap '+' to create an employee!
-                  </Text>
-                </>
-              )}
-            </View>
-          ) : (
+  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <ActivityIndicator size="large" color="#8A2BE2" />
+    <Text
+      style={{
+        color: '#8A2BE2',
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '500',
+        marginTop: 5,
+      }}>
+      Loading employees...
+    </Text>
+  </View>
+) : filteredEmployees.length === 0 ? (
+  <View
+    style={{
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: responsiveHeight(7),
+    }}>
+    <Image
+      source={require('../../assets/Images/MaskGroup.png')}
+      style={{
+        height: responsiveHeight(20),
+        width: responsiveWidth(43),
+        marginBottom: responsiveHeight(2),
+      }}
+    />
+    {searchText ? (
+      <>
+        <Text
+          style={{
+            color: '#000',
+            fontSize: 15,
+            fontWeight: '500',
+            marginBottom: responsiveHeight(1),
+          }}>
+          No employees found
+        </Text>
+        <Text
+          style={{
+            color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontSize: responsiveFontSize(1.9)
+          }}>
+          We couldn't find any employees matching "{searchText}"
+          {'\n'}Try adjusting your search or add a new employee.
+        </Text>
+      </>
+    ) : (
+      <>
+        <Text
+          style={{
+            color: '#000',
+            fontSize: 15,
+            fontWeight: '500',
+            marginBottom: responsiveHeight(1),
+          }}>
+          No Employees added yet
+        </Text>
+        <Text
+          style={{
+            color: 'grey',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontSize: responsiveFontSize(1.9)
+          }}>
+           Looks like you haven't added any employee yet.
+           {'\n'} Tap '+' to create an employee!
+        </Text>
+      </>
+    )}
+  </View>
+) :
+           (
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
@@ -3383,7 +3514,7 @@ const Employee = ({ }: EmployeeProps) => {
                       </Modal>
                     </View> */}
               <View style={styles.rowContainer}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={styles.input}
                   onPress={() => setShiftTimeModalVisible(true)}>
                   <Text
@@ -3405,7 +3536,33 @@ const Employee = ({ }: EmployeeProps) => {
                       : ''
                     }
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+
+<TouchableOpacity
+  style={styles.input}
+  onPress={() => {
+    console.log('employeeData.employeeShiftTime:', employeeData?.employeeShiftTime);
+
+    populateWorkingHoursFromEmployeeData();
+    setShiftTimeModalVisible(true);
+  }}
+>
+  <Text
+    style={[
+      styles.inputText,
+      {
+        color: employeeData?.employeeShiftTime?.length
+          ? 'black'
+          : 'grey',
+      },
+    ]}
+  >
+    {employeeData?.employeeShiftTime?.length
+      ? 'View shift time'
+      : 'Shift time'}
+  </Text>
+</TouchableOpacity>
+
 
                 <Modal
                   visible={shiftTimeModalVisible}
@@ -3531,59 +3688,82 @@ const Employee = ({ }: EmployeeProps) => {
                         )}
                       </ScrollView>
 
-                      {shiftTimeError !== '' && (
-                        <Text
-                          style={{
-                            color: 'red',
-                            fontSize: responsiveFontSize(1.5),
-                            marginLeft: responsiveWidth(5),
-                            marginTop: -4,
-                            textAlign: 'left',
-                            marginBottom: responsiveHeight(1),
-                          }}>
-                          {shiftTimeError}
-                        </Text>
-                      )}
+{shiftTimeError !== '' && (
+  <Text
+    style={{
+      color: 'red',
+      fontSize: responsiveFontSize(1.5),
+      marginLeft: responsiveWidth(5),
+      marginBottom: responsiveHeight(1),
+      textAlign: 'left',
+    }}>
+    {shiftTimeError}
+  </Text>
+)}
 
+<View
+  style={{
+    bottom: 0,
+    left: 0,
+    right: 0,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 60,
+    paddingBottom: responsiveHeight(4),
+    height: responsiveHeight(10),
+  }}>
+  <TouchableOpacity
+   onPress={() => {
+    resetShiftTimes();
+    setShiftTimeModalVisible(false);
+  }}>
+    <View style={styles.CancelBtn}>
+      <Text style={styles.CancelText}>Cancel</Text>
+    </View>
+  </TouchableOpacity>
+  {/* <TouchableOpacity 
+  onPress={() => {
+    const isValid = handleSaveShiftTimes();
+    if (isValid) {
+      resetShiftTimes();
+    }
+  }}
+  >
 
-                      <View
-                        style={{
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          display: 'flex',
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          gap: 60,
-                          paddingBottom: responsiveHeight(4),
-                          height: responsiveHeight(10),
-                        }}>
-                        <TouchableOpacity
-                          // style={styles.cancelButton}
-                          onPress={() => {
-                            resetShiftTimes();
-                            setShiftTimeModalVisible(false)
-                          }}>
-                          <View style={styles.CancelBtn}>
-                            <Text style={styles.CancelText}>Cancel</Text>
-                          </View>
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => {
-                          handleSaveShiftTimes();
-                          resetShiftTimes();
-                        }}>
-                          <View
-                            style={[
-                              styles.CancelBtn,
-                              { backgroundColor: '#8D4BCD' },
-                            ]}>
-                            <Text style={styles.AddText2}>
-                              {' '}
-                              {isAdding ? 'Adding...' : 'Add'}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      </View>
+    <View
+      style={[
+        styles.CancelBtn,
+        { backgroundColor: '#8D4BCD' },
+      ]}>
+      <Text style={styles.AddText2}>
+        {isAdding ? 'Adding...' : 'Add'}
+      </Text>
+    </View>
+  </TouchableOpacity> */}
+  <TouchableOpacity onPress={() => {
+  console.log('Shift Times:');
+  Object.entries(workingHours).forEach(([day, times]) => {
+    console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+  });
+
+  const isValid = handleSaveShiftTimes();
+  if (isValid) {
+    resetShiftTimes();
+  }
+}}>
+  <View
+    style={[
+      styles.CancelBtn,
+      { backgroundColor: '#8D4BCD' },
+    ]}>
+    <Text style={styles.AddText2}>
+      {isAdding ? 'Adding...' : 'Add'}
+    </Text>
+  </View>
+</TouchableOpacity>
+
+</View>
                     </View>
                   </View>
                 </Modal>
@@ -5569,7 +5749,7 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(6), // Adjust as needed for your tab bar height
+    bottom: responsiveHeight(7), // Adjust as needed for your tab bar height
     right: responsiveWidth(10), // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',

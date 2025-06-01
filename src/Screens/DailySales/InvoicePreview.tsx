@@ -113,9 +113,234 @@ interface ApiResponse {
 }
 
 // Helper function to format invoice data consistently
+// const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
+//   if (mode === 'create') {
+//     console.log('Create mode - Received data:', data); // Add this log
+
+//     const services = (data.services || []).map((service: any) => {
+//       console.log('Processing service:', service);
+//       return {
+//         id: service.serviceId || service.id || '',
+//         name: service.serviceName || service.name || '',
+//         amount: Number(service.serviceAmount || service.amount || 0),
+//         count: Number(service.count || service.quantity || 1),
+//         employeeId: service.employeeId || '',
+//         employeeName: service.employeeName || '',
+//         employeeCommission: service.employeeCommission ? Number(service.employeeCommission) : undefined,
+//         discountedAmount: Number(service.discountedAmount || service.serviceAmount || service.amount || 0),
+//         serviceDiscount: Number(service.serviceDiscount || 0)
+//       };
+//     });
+
+//     const products = (data.products || []).map((product: any) => {
+//       console.log('Processing product:', product);
+//       return {
+//         id: product.productId || product.id || '',
+//         name: product.productName || product.name || '',
+//         amount: Number(product.productAmount || product.amount || 0),
+//         count: Number(product.count || product.quantity || 1),
+//         employeeId: product.employeeId || '',
+//         employeeName: product.employeeName || '',
+//         employeeCommission: product.employeeCommission ? Number(product.employeeCommission) : undefined,
+//         totalAmount: Number(product.totalAmount || product.productAmount || product.amount || 0),
+//         purchasingAmount: Number(product.purchasingAmount || 0),
+//         productDiscount: Number(product.productDiscount || 0)
+//       };
+//     });
+
+//     // Calculate totals with proper discount handling
+//     const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
+//     const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
+//     const subtotal = serviceSubtotal + productSubtotal;
+
+//     // Calculate discount amount based on type
+//     let discountAmount = 0;
+//     let serviceDiscountAmount = 0;
+//     let productDiscountAmount = 0;
+
+//     // Log the discount data
+//     console.log('Discount data:', {
+//       discount: data.discount,
+//       discountType: data.discountType,
+//       discountValue: data.discount
+//     });
+
+//     if (data.discount || data.discountType) {
+//       const discountType = data.discount?.type || data.discountType;
+//       const discountValue = Number(data.discount?.value || data.discount || 0);
+
+//       console.log('Processing discount:', { discountType, discountValue });
+
+//       if (discountType === 'flat') {
+//         // For flat discount, distribute proportionally between services and products
+//         const serviceRatio = serviceSubtotal / subtotal;
+//         const productRatio = productSubtotal / subtotal;
+        
+//         serviceDiscountAmount = discountValue * serviceRatio;
+//         productDiscountAmount = discountValue * productRatio;
+//         discountAmount = discountValue;
+//       } else if (discountType === 'percentage') {
+//         // For percentage discount, calculate separately for services and products
+//         serviceDiscountAmount = (serviceSubtotal * discountValue) / 100;
+//         productDiscountAmount = (productSubtotal * discountValue) / 100;
+//         discountAmount = serviceDiscountAmount + productDiscountAmount;
+//       }
+//     }
+
+//     const finalTotal = subtotal - discountAmount;
+
+//     console.log('Create mode - Final calculations:', {
+//       subtotal,
+//       serviceSubtotal,
+//       productSubtotal,
+//       discountType: data.discount?.type || data.discountType,
+//       discountValue: data.discount?.value || data.discount,
+//       serviceDiscountAmount,
+//       productDiscountAmount,
+//       discountAmount,
+//       finalTotal
+//     });
+
+//     return {
+//       id: data.id || '',
+//       customerId: data.customerId || '',
+//       salonId: data.salonId || '',
+//       clientId: data.clientId || '',
+//       date: data.invDate || data.date || '',
+//       customer: {
+//         name: data.clientName || data.customer?.name || '',
+//         phone: data.clientPhoneNumber || data.customer?.phone || '',
+//         email: data.clientEmail || data.customer?.email || 'N/A',
+//         gender: data.customer?.gender || ''
+//       },
+//       services,
+//       products,
+//       total: finalTotal,
+//       discount: {
+//         type: data.discount?.type || data.discountType || 'none',
+//         value: Number(data.discount?.value || data.discount || 0)
+//       },
+//       paymentMode: data.paymentMethod || data.paymentMode || 'Cash',
+//       totalBeforeDiscount: subtotal,
+//       totalDiscount: discountAmount,
+//       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
+//       afterDiscountProductAmount: productSubtotal - productDiscountAmount
+//     };
+//   } else {
+//     // View mode - API response format
+//     const apiData = data.data || data;
+//     console.log('API Data:', apiData); // Log the API data
+
+//     const services = Array.isArray(apiData.services) ? apiData.services.map((service: any) => {
+//       console.log('Processing API service:', service); // Log each service
+//       return {
+//         id: service.serviceId || '',
+//         name: service.serviceName || '',
+//         amount: Number(service.serviceAmount || service.amount || 0),
+//         count: Number(service.quantity || service.count || 1),
+//         employeeId: service.employee?.[0]?.employeeId || '',
+//         employeeName: service.employee?.[0]?.employeeName || '',
+//         employeeCommission: service.employee?.[0]?.employeeCommission 
+//           ? Number(service.employee[0].employeeCommission.replace('%', '')) 
+//           : undefined,
+//         discountedAmount: Number(service.discountedServiceAmount || service.serviceAmount || 0),
+//         serviceDiscount: Number(service.serviceDiscount || 0)
+//       };
+//     }) : [];
+
+//     const products = Array.isArray(apiData.products) ? apiData.products.map((product: any) => {
+//       console.log('Processing API product:', product); // Log each product
+//       return {
+//         id: product.productId || '',
+//         name: product.productName || '',
+//         amount: Number(product.productAmount || product.amount || 0),
+//         count: Number(product.quantity || product.count || 1),
+//         employeeId: product.employee?.[0]?.employeeId || '',
+//         employeeName: product.employee?.[0]?.employeeName || '',
+//         employeeCommission: product.employee?.[0]?.employeeCommission 
+//           ? Number(product.employee[0].employeeCommission.replace('%', '')) 
+//           : undefined,
+//         totalAmount: Number(product.totalProductAmount || product.productAmount || 0),
+//         purchasingAmount: Number(product.purchasingAmount || 0),
+//         productDiscount: Number(product.productDiscount || 0),
+//         purchaseDate: product.purchaseDate || ''
+//       };
+//     }) : [];
+
+//     // Calculate totals for view mode with proper discount handling
+//     const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
+//     const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
+//     const subtotal = serviceSubtotal + productSubtotal;
+
+//     // Calculate discount amount based on type
+//     let discountAmount = 0;
+//     let serviceDiscountAmount = 0;
+//     let productDiscountAmount = 0;
+
+//     if (apiData.discountType) {
+//       if (apiData.discountType === 'flat') {
+//         // For flat discount, distribute proportionally between services and products
+//         const serviceRatio = serviceSubtotal / subtotal;
+//         const productRatio = productSubtotal / subtotal;
+        
+//         serviceDiscountAmount = Number(apiData.discount || 0) * serviceRatio;
+//         productDiscountAmount = Number(apiData.discount || 0) * productRatio;
+//         discountAmount = Number(apiData.discount || 0);
+//       } else if (apiData.discountType === 'percentage') {
+//         // For percentage discount, calculate separately for services and products
+//         serviceDiscountAmount = (serviceSubtotal * Number(apiData.discount || 0)) / 100;
+//         productDiscountAmount = (productSubtotal * Number(apiData.discount || 0)) / 100;
+//         discountAmount = serviceDiscountAmount + productDiscountAmount;
+//       }
+//     }
+
+//     const finalTotal = subtotal - discountAmount;
+
+//     console.log('View mode - Discount calculations:', {
+//       discountType: apiData.discountType,
+//       discountValue: apiData.discount,
+//       subtotal,
+//       serviceSubtotal,
+//       productSubtotal,
+//       serviceDiscountAmount,
+//       productDiscountAmount,
+//       discountAmount,
+//       finalTotal,
+//       apiTotal: apiData.totalInvoiceAmount
+//     });
+
+//     return {
+//       id: apiData.invoiceId || '',
+//       customerId: apiData.clientId || '',
+//       salonId: apiData.salonId || '',
+//       clientId: apiData.clientId || '',
+//       date: apiData.dateCreated || apiData.invDate || '',
+//       customer: {
+//         name: apiData.clientName || '',
+//         phone: apiData.clientPhoneNumber || '',
+//         email: apiData.clientEmail || 'N/A',
+//         gender: apiData.clientGender || ''
+//       },
+//       services,
+//       products,
+//       total: Number(apiData.totalInvoiceAmount || finalTotal),
+//       discount: apiData.discountType ? {
+//         type: apiData.discountType as 'none' | 'flat' | 'percentage',
+//         value: Number(apiData.discount || 0)
+//       } : undefined,
+//       paymentMode: (apiData.paymentMethod?.charAt(0).toUpperCase() + 
+//         apiData.paymentMethod?.slice(1)) as 'Cash' | 'Online' || 'Cash',
+//       totalBeforeDiscount: Number(apiData.totalBeforeDiscount || subtotal),
+//       totalDiscount: Number(apiData.totalDiscount || discountAmount),
+//       afterDiscountServiceAmount: Number(apiData.afterDiscountServiceAmount || (serviceSubtotal - serviceDiscountAmount)),
+//       afterDiscountProductAmount: Number(apiData.afterDiscountProductAmount || (productSubtotal - productDiscountAmount))
+//     };
+//   }
+// };
+
 const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
   if (mode === 'create') {
-    console.log('Create mode - Received data:', data); // Add this log
+    console.log('Create mode - Received data:', data);
 
     const services = (data.services || []).map((service: any) => {
       console.log('Processing service:', service);
@@ -124,10 +349,12 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
         name: service.serviceName || service.name || '',
         amount: Number(service.serviceAmount || service.amount || 0),
         count: Number(service.count || service.quantity || 1),
-        employeeId: service.employeeId || '',
-        employeeName: service.employeeName || '',
-        employeeCommission: service.employeeCommission ? Number(service.employeeCommission) : undefined,
-        discountedAmount: Number(service.discountedAmount || service.serviceAmount || service.amount || 0),
+        employeeId: service.employee?.[0]?.employeeId || '',
+        employeeName: service.employee?.[0]?.employeeName || '',
+        employeeCommission: service.employee?.[0]?.employeeCommission
+          ? Number(service.employee[0].employeeCommission.replace('%', ''))
+          : undefined,
+        discountedAmount: Number(service.discountedAmount || service.amount || 0),
         serviceDiscount: Number(service.serviceDiscount || 0)
       };
     });
@@ -139,67 +366,40 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
         name: product.productName || product.name || '',
         amount: Number(product.productAmount || product.amount || 0),
         count: Number(product.count || product.quantity || 1),
-        employeeId: product.employeeId || '',
-        employeeName: product.employeeName || '',
-        employeeCommission: product.employeeCommission ? Number(product.employeeCommission) : undefined,
-        totalAmount: Number(product.totalAmount || product.productAmount || product.amount || 0),
+        employeeId: product.employee?.[0]?.employeeId || '',
+        employeeName: product.employee?.[0]?.employeeName || '',
+        employeeCommission: product.employee?.[0]?.employeeCommission
+          ? Number(product.employee[0].employeeCommission.replace('%', ''))
+          : undefined,
+        totalAmount: Number(product.totalAmount || product.productAmount || 0),
         purchasingAmount: Number(product.purchasingAmount || 0),
         productDiscount: Number(product.productDiscount || 0)
       };
     });
 
-    // Calculate totals with proper discount handling
     const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
     const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
     const subtotal = serviceSubtotal + productSubtotal;
 
-    // Calculate discount amount based on type
     let discountAmount = 0;
     let serviceDiscountAmount = 0;
     let productDiscountAmount = 0;
 
-    // Log the discount data
-    console.log('Discount data:', {
-      discount: data.discount,
-      discountType: data.discountType,
-      discountValue: data.discount
-    });
-
-    if (data.discount || data.discountType) {
-      const discountType = data.discount?.type || data.discountType;
-      const discountValue = Number(data.discount?.value || data.discount || 0);
-
-      console.log('Processing discount:', { discountType, discountValue });
-
-      if (discountType === 'flat') {
-        // For flat discount, distribute proportionally between services and products
+    if (data.discountType) {
+      if (data.discountType === 'flat') {
         const serviceRatio = serviceSubtotal / subtotal;
         const productRatio = productSubtotal / subtotal;
-        
-        serviceDiscountAmount = discountValue * serviceRatio;
-        productDiscountAmount = discountValue * productRatio;
-        discountAmount = discountValue;
-      } else if (discountType === 'percentage') {
-        // For percentage discount, calculate separately for services and products
-        serviceDiscountAmount = (serviceSubtotal * discountValue) / 100;
-        productDiscountAmount = (productSubtotal * discountValue) / 100;
+        serviceDiscountAmount = Number(data.discount || 0) * serviceRatio;
+        productDiscountAmount = Number(data.discount || 0) * productRatio;
+        discountAmount = Number(data.discount || 0);
+      } else if (data.discountType === 'percentage') {
+        serviceDiscountAmount = (serviceSubtotal * Number(data.discount || 0)) / 100;
+        productDiscountAmount = (productSubtotal * Number(data.discount || 0)) / 100;
         discountAmount = serviceDiscountAmount + productDiscountAmount;
       }
     }
 
     const finalTotal = subtotal - discountAmount;
-
-    console.log('Create mode - Final calculations:', {
-      subtotal,
-      serviceSubtotal,
-      productSubtotal,
-      discountType: data.discount?.type || data.discountType,
-      discountValue: data.discount?.value || data.discount,
-      serviceDiscountAmount,
-      productDiscountAmount,
-      discountAmount,
-      finalTotal
-    });
 
     return {
       id: data.id || '',
@@ -208,86 +408,75 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
       clientId: data.clientId || '',
       date: data.invDate || data.date || '',
       customer: {
-        name: data.clientName || data.customer?.name || '',
-        phone: data.clientPhoneNumber || data.customer?.phone || '',
-        email: data.clientEmail || data.customer?.email || 'N/A',
-        gender: data.customer?.gender || ''
+        name: data.clientName || '',
+        phone: data.clientPhoneNumber || '',
+        email: data.clientEmail || 'N/A',
+        gender: data.clientGender || ''
       },
       services,
       products,
       total: finalTotal,
       discount: {
-        type: data.discount?.type || data.discountType || 'none',
-        value: Number(data.discount?.value || data.discount || 0)
+        type: data.discountType || 'none',
+        value: Number(data.discount || 0)
       },
-      paymentMode: data.paymentMethod || data.paymentMode || 'Cash',
+      paymentMode: data.paymentMethod?.charAt(0).toUpperCase() + data.paymentMethod?.slice(1) || 'Cash',
       totalBeforeDiscount: subtotal,
       totalDiscount: discountAmount,
       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
       afterDiscountProductAmount: productSubtotal - productDiscountAmount
     };
   } else {
-    // View mode - API response format
+    // View mode (unchanged from your original)
     const apiData = data.data || data;
-    console.log('API Data:', apiData); // Log the API data
+    console.log('API Data:', apiData);
 
-    const services = Array.isArray(apiData.services) ? apiData.services.map((service: any) => {
-      console.log('Processing API service:', service); // Log each service
-      return {
-        id: service.serviceId || '',
-        name: service.serviceName || '',
-        amount: Number(service.serviceAmount || service.amount || 0),
-        count: Number(service.quantity || service.count || 1),
-        employeeId: service.employee?.[0]?.employeeId || '',
-        employeeName: service.employee?.[0]?.employeeName || '',
-        employeeCommission: service.employee?.[0]?.employeeCommission 
-          ? Number(service.employee[0].employeeCommission.replace('%', '')) 
-          : undefined,
-        discountedAmount: Number(service.discountedServiceAmount || service.serviceAmount || 0),
-        serviceDiscount: Number(service.serviceDiscount || 0)
-      };
-    }) : [];
+    const services = Array.isArray(apiData.services) ? apiData.services.map((service: any) => ({
+      id: service.serviceId || '',
+      name: service.serviceName || '',
+      amount: Number(service.serviceAmount || service.amount || 0),
+      count: Number(service.quantity || service.count || 1),
+      employeeId: service.employee?.[0]?.employeeId || '',
+      employeeName: service.employee?.[0]?.employeeName || '',
+      employeeCommission: service.employee?.[0]?.employeeCommission
+        ? Number(service.employee[0].employeeCommission.replace('%', ''))
+        : undefined,
+      discountedAmount: Number(service.discountedServiceAmount || service.serviceAmount || 0),
+      serviceDiscount: Number(service.serviceDiscount || 0)
+    })) : [];
 
-    const products = Array.isArray(apiData.products) ? apiData.products.map((product: any) => {
-      console.log('Processing API product:', product); // Log each product
-      return {
-        id: product.productId || '',
-        name: product.productName || '',
-        amount: Number(product.productAmount || product.amount || 0),
-        count: Number(product.quantity || product.count || 1),
-        employeeId: product.employee?.[0]?.employeeId || '',
-        employeeName: product.employee?.[0]?.employeeName || '',
-        employeeCommission: product.employee?.[0]?.employeeCommission 
-          ? Number(product.employee[0].employeeCommission.replace('%', '')) 
-          : undefined,
-        totalAmount: Number(product.totalProductAmount || product.productAmount || 0),
-        purchasingAmount: Number(product.purchasingAmount || 0),
-        productDiscount: Number(product.productDiscount || 0),
-        purchaseDate: product.purchaseDate || ''
-      };
-    }) : [];
+    const products = Array.isArray(apiData.products) ? apiData.products.map((product: any) => ({
+      id: product.productId || '',
+      name: product.productName || '',
+      amount: Number(product.productAmount || product.amount || 0),
+      count: Number(product.quantity || product.count || 1),
+      employeeId: product.employee?.[0]?.employeeId || '',
+      employeeName: product.employee?.[0]?.employeeName || '',
+      employeeCommission: product.employee?.[0]?.employeeCommission
+        ? Number(product.employee[0].employeeCommission.replace('%', ''))
+        : undefined,
+      totalAmount: Number(product.totalProductAmount || product.productAmount || 0),
+      purchasingAmount: Number(product.purchasingAmount || 0),
+      productDiscount: Number(product.productDiscount || 0),
+      purchaseDate: product.purchaseDate || ''
+    })) : [];
 
-    // Calculate totals for view mode with proper discount handling
     const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
     const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
     const subtotal = serviceSubtotal + productSubtotal;
 
-    // Calculate discount amount based on type
     let discountAmount = 0;
     let serviceDiscountAmount = 0;
     let productDiscountAmount = 0;
 
     if (apiData.discountType) {
       if (apiData.discountType === 'flat') {
-        // For flat discount, distribute proportionally between services and products
         const serviceRatio = serviceSubtotal / subtotal;
         const productRatio = productSubtotal / subtotal;
-        
         serviceDiscountAmount = Number(apiData.discount || 0) * serviceRatio;
         productDiscountAmount = Number(apiData.discount || 0) * productRatio;
         discountAmount = Number(apiData.discount || 0);
       } else if (apiData.discountType === 'percentage') {
-        // For percentage discount, calculate separately for services and products
         serviceDiscountAmount = (serviceSubtotal * Number(apiData.discount || 0)) / 100;
         productDiscountAmount = (productSubtotal * Number(apiData.discount || 0)) / 100;
         discountAmount = serviceDiscountAmount + productDiscountAmount;
@@ -295,19 +484,6 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
     }
 
     const finalTotal = subtotal - discountAmount;
-
-    console.log('View mode - Discount calculations:', {
-      discountType: apiData.discountType,
-      discountValue: apiData.discount,
-      subtotal,
-      serviceSubtotal,
-      productSubtotal,
-      serviceDiscountAmount,
-      productDiscountAmount,
-      discountAmount,
-      finalTotal,
-      apiTotal: apiData.totalInvoiceAmount
-    });
 
     return {
       id: apiData.invoiceId || '',
@@ -328,8 +504,7 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
         type: apiData.discountType as 'none' | 'flat' | 'percentage',
         value: Number(apiData.discount || 0)
       } : undefined,
-      paymentMode: (apiData.paymentMethod?.charAt(0).toUpperCase() + 
-        apiData.paymentMethod?.slice(1)) as 'Cash' | 'Online' || 'Cash',
+      paymentMode: (apiData.paymentMethod?.charAt(0).toUpperCase() + apiData.paymentMethod?.slice(1)) || 'Cash',
       totalBeforeDiscount: Number(apiData.totalBeforeDiscount || subtotal),
       totalDiscount: Number(apiData.totalDiscount || discountAmount),
       afterDiscountServiceAmount: Number(apiData.afterDiscountServiceAmount || (serviceSubtotal - serviceDiscountAmount)),
@@ -337,6 +512,7 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
     };
   }
 };
+
 
 const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
   const { 
@@ -655,6 +831,10 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               .table th {
                 background-color: #f8f8f8;
                 color: #6C33A3;
+                text-align: center;
+              }
+                .table td {
+                text-align: center;
               }
               .employee-info {
                 font-size: 12px;
@@ -675,7 +855,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               .section-title {
                 color: #6C33A3;
                 font-weight: bold;
-                margin: 20px 0 10px 0;
+                margin: 20px 0 20px 0;
+                text-align: center;
               }
             </style>
           </head>
@@ -692,7 +873,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               ${invoice.customer.email ? `<p>Email: ${invoice.customer.email}</p>` : ''}
             </div>
   
-            <h3 class="section-title">Services</h3>
+           
             <table class="table">
               <thead>
                 <tr>
@@ -720,7 +901,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             </table>
   
             ${invoice.products && invoice.products.length > 0 ? `
-              <h3 class="section-title">Products</h3>
+             
+              
               <table class="table">
                 <thead>
                   <tr>
@@ -984,6 +1166,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         clientPhoneNumber: invoice.customer.phone || '',
         clientDOB: '',
         clientEmail: invoice.customer.email || 'N/A',
+        // Adding this:
+        
         // Include complete service data
         services: invoice.services.map(service => ({
           serviceId: service.id,
@@ -1164,9 +1348,11 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           <View style={styles.tableHeader}>
             <Text style={[styles.headerCell]}>SERVICES</Text>
             <Text style={[styles.headerCelll]}>AMOUNT</Text>
+            
             <Text style={[styles.headerCelllll]}>TOTAL</Text>
           </View>
 
+<<<<<<< HEAD
           {invoice.services.map((service: Service, index: number) => (
             <View key={`service-${index}`} style={styles.tableRow}>
               <View style={[styles.serviceNameContainer, { flex: 1 }]}>
@@ -1204,23 +1390,64 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 <View style={[styles.serviceNameContainer, { flex: 1 }]}>
                   <Text style={styles.serviceName}>
                     {capitalizeFirstLetter(product.name)} ×{product.count}
+=======
+            {invoice.services.map((service: Service, index: number) => (
+              <View key={`service-${index}`} style={styles.tableRow}>
+                <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+                  <Text style={styles.serviceName}>
+                    {capitalizeFirstLetter(service.name)}
+                    
+>>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
                   </Text>
-                  {product.employeeCommission && product.employeeName && (
+                  {service.employeeCommission && service.employeeName && (
                     <Text style={styles.serviceCommission}>
-                      {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
+                      {capitalizeFirstLetter(service.employeeName)}:   
+                      {service.employeeCommission}%
                     </Text>
                   )}
                 </View>
                 <View style={[styles.cellContainer]}>
-                  <Text style={styles.cellText}>₹ {product.amount}</Text>
+                  <Text style={styles.cellText}>₹ {service.amount}{service.count > 1 ? ` x ${service.count}` : ''}</Text>
                 </View>
                 <View style={[styles.cellContainerrr]}>
-                  <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
+                  <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
                 </View>
               </View>
             ))}
           </View>
-        )}
+
+          {/* Products Section */}
+          {invoice.products && invoice.products.length > 0 && (
+            <View style={[styles.servicesTable, styles.productsTable]}>
+              <View style={styles.tableHeader}>
+                <Text style={[styles.headerCell]}>PRODUCTS</Text>
+                <Text style={[styles.headerCelll]}>AMOUNT</Text>
+                <Text style={[styles.headerCelllll]}>TOTAL</Text>
+              </View>
+
+              {invoice.products.map((product: Product, index: number) => (
+                <View key={`product-${index}`} style={styles.tableRow}>
+                  <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+                    <Text style={styles.serviceName}>
+                      {capitalizeFirstLetter(product.name)}
+                      {product.count > 1 ? ` x${product.count}` : ''}
+                    </Text>
+                    {product.employeeCommission && product.employeeName && (
+                      <Text style={styles.serviceCommission}>
+                        {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
+                      </Text>
+                    )}
+                  </View>
+                  <View style={[styles.cellContainer]}>
+                    <Text style={styles.cellText}>₹ {product.amount}</Text>
+                  </View>
+                  <View style={[styles.cellContainerrr]}>
+                    <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
 
         <View style={styles.summary}>
           <View style={styles.summaryRow}>
@@ -1385,7 +1612,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
+<<<<<<< HEAD
     textAlign: 'center',
+=======
+    textAlign: 'left',
+>>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
     width: responsiveWidth(25),
     
     marginLeft: responsiveWidth(10),
@@ -1395,7 +1626,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
+<<<<<<< HEAD
     textAlign: 'center',
+=======
+    textAlign: 'left',
+>>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
     width: responsiveWidth(20),
     marginLeft: responsiveWidth(10),
    
@@ -1411,10 +1646,15 @@ const styles = StyleSheet.create({
     
   },
   serviceNameContainer: {
+<<<<<<< HEAD
     justifyContent: 'center',
     textAlign: 'center',
     width: responsiveWidth(30),
  
+=======
+    // justifyContent: 'center',
+    textAlign: 'left',
+>>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
   },
   cellContainer: {
     width: responsiveWidth(25),

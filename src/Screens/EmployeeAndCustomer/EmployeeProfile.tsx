@@ -1520,6 +1520,54 @@ const EmployeeProfileScreen = () => {
   //   }
   // };
 
+  // const handleDeleteEmployee = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const deleteData = {
+  //       customerId: customerId,
+  //       salonId: org?.salonId,
+  //       employeeId: employeeId,
+  //       user: {},
+  //       employeeStatus: 'delete',
+  //     };
+  
+  //     const response = await deleteEmployee(deleteData);
+  
+  //     if (response) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Employee deleted successfully',
+  //         position: 'top',
+  //       });
+  
+  //       // Close the modal
+  //       setIsDeleteModalVisible(false);
+        
+  //       // Navigate back to Employee screen while preserving tab navigation
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [
+  //           { 
+  //             name: 'Employee',
+  //             state: {
+  //               routes: [{ name: 'Employee' }]
+  //             }
+  //           }
+  //         ],
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Error deleting employee:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Failed to delete employee',
+  //       position: 'top',
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleDeleteEmployee = async () => {
     try {
       setLoading(true);
@@ -1543,17 +1591,10 @@ const EmployeeProfileScreen = () => {
         // Close the modal
         setIsDeleteModalVisible(false);
         
-        // Navigate back to Employee screen while preserving tab navigation
-        navigation.reset({
-          index: 0,
-          routes: [
-            { 
-              name: 'Employee',
-              state: {
-                routes: [{ name: 'Employee' }]
-              }
-            }
-          ],
+        // Navigate back to Employee screen while preserving navigation state
+        navigation.navigate('MainTabs', {
+          screen: 'Employee',
+          params: { refresh: true }
         });
       }
     } catch (error) {
@@ -1611,8 +1652,10 @@ const EmployeeProfileScreen = () => {
         .targetBased === 'Yes' &&
       !targetValue
     ) {
-      Alert.alert('Error', 'Please enter target value');
-      return;
+      // Alert.alert('Error', 'Please enter target value');
+      // return;
+      newErrors.target = 'Please enter target value';
+      hasErrors = true;
     }
     console.log('Selected Service Details:', selectedServiceDetails);
 
@@ -2585,7 +2628,7 @@ if(!hasErrors) {
                     ]}>
                     {editableData?.employeeShiftTime?.length
                       ? 'View shift time'
-                      : 'Shift time *'}
+                      : 'Shift time '}
                   </Text>
                 </TouchableOpacity>
 
@@ -2937,28 +2980,41 @@ if(!hasErrors) {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
-                  // data={skills}  // This should now reflect the employee's skills
-                  data={skills.map(skill => ({
-                    label: skill.skillName,
-                    value: skill.skillId,
-                    ...skill
-                  }))}
+                  
+                  // data={skills.map(skill => ({
+                  //   label: skill.skillName,
+                  //   value: skill.skillId,
+                  //   ...skill
+                  // }))}
+                  data={
+                    skills.length === 0
+                      ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
+                      : skills
+                  }
                   maxHeight={300}
                   labelField="skillName"
                   valueField="skillId"
+                  // placeholder={
+                  //   selectedSkills.length > 0
+                  //     ? selectedSkills.map(skill => skill.skillName).join(', ')
+                  //     : isLoadingSkills
+                  //       ? "Loading skills..."
+                  //       : "Select skills"
+                  // }
                   placeholder={
-                    selectedSkills.length > 0
-                      ? selectedSkills.map(skill => skill.skillName).join(', ')
-                      : isLoadingSkills
-                        ? "Loading skills..."
+                    skills.length === 0
+                      ? "Create skill"
+                      : selectedSkills.length > 0
+                        ? selectedSkills.length > 3
+                          ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                          : selectedSkills.map(skill => skill.skillName).join(', ')
                         : "Select skills"
                   }
-                  // value={
-                  //   selectedSkills.length > 0
-                  //     ? selectedSkills.map(skill => skill.skillId)
-                  //     : []
-                  // }
-                  value={selectedSkills.map(skill => skill.skillId)}
+                  // value={selectedSkills.map(skill => skill.skillId)}
+                  value={selectedSkills
+                    .filter(skill => skill.skillId !== 'no-skill')
+                    .map(skill => skill.skillId)
+                  }
                   search
                   searchPlaceholder="Search skills..."
                   multi={true}
@@ -2999,9 +3055,14 @@ if(!hasErrors) {
                     </View>
                   )}
                   onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
+                  // iconStyle={{
+                  //   tintColor: '#8A2BE2',
+                  //   marginRight: responsiveWidth(5),
+                  // }}
                   iconStyle={{
                     tintColor: '#8A2BE2',
                     marginRight: responsiveWidth(5),
+                    display: skills.length === 0 ? 'none' : 'flex'
                   }}
                 />
                 
@@ -3268,76 +3329,78 @@ if(!hasErrors) {
                 </TouchableOpacity>
               </View>
 
-              {/* Certificate preview */}
-              {certificatePreview && (
-                <View
-                style={{
-                  alignItems: 'center',
-                  marginTop: 10,
-                  height: 120,
-                  width: responsiveWidth(80),
-                  justifyContent: 'center',
-                  alignContent: 'center',
-                  marginLeft: 20,
-                }}>
-                  {certificatePreview === 'pdf' ? (
-                    <View
-                    style={{
-                      width: 120,
-                      height: 120,
-                      borderRadius: 5,
-                      backgroundColor: '#f5f5f5',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                      <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-                      <Text style={{ marginTop: 5, fontSize: 12 }}>
-                        PDF Document
-                      </Text>
-                    </View>
-                  ) : (
-                    <Image
-                      source={{ uri: certificatePreview }}
-                      style={{
-                        width: 120,
-                        height: 120,
-                        borderRadius: 5,
-                      }}
-                    />
-                  )}
-                  <TouchableOpacity
-                    onPress={() => {
-                      setCertificatePreview(null);
-                      setCertificateBase64(null);
-                      setEditableData(prev => ({
-                        ...prev,
-                        employeeCertificates: prev.employeeCertificates?.filter(
-                          (_, index) => index !== prev.employeeCertificates.length - 1,
-                        ) || [],
-                      }));
-                    }}
-                    style={{
-                      position: 'absolute',
-                      top: -5,
-                      right: 75,
-                      backgroundColor: '#F8F8F8',
-                      borderRadius: 12,
-                      width: 20,
-                      height: 20,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                     <Text
-                      style={{
-                        color: '#000',
-                        fontWeight: 'bold',
-                        fontSize: 10,
-                      }}>
-                      X
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+{certificatePreview && (
+  <View
+    style={{
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 10,
+      marginBottom: 10,
+      flexDirection: 'row', // Row direction to allow horizontal centering
+      
+    }}>
+    <View
+      style={{
+        width: 120,
+        height: 120,
+        borderRadius: 5,
+        backgroundColor: '#f5f5f5',
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'relative', // <--- Add this for absolute positioning of X button!
+      }}>
+      {certificatePreview === 'pdf' ? (
+        <>
+          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+        </>
+      ) : (
+        <Image
+          source={{ uri: certificatePreview }}
+          style={{
+            width: 120,
+            height: 120,
+            borderRadius: 5,
+          }}
+        />
+      )}
+
+      {/* X button absolutely positioned within the preview */}
+      <TouchableOpacity
+        onPress={() => {
+          setCertificatePreview(null);
+          setCertificateBase64(null);
+          setEditableData(prev => ({
+            ...prev,
+            employeeCertificates: prev.employeeCertificates?.filter(
+              (_, index) => index !== prev.employeeCertificates.length - 1,
+            ) || [],
+          }));
+        }}
+        style={{
+          position: 'absolute',
+          top: -5,
+          right: -5, // <-- relative to this container now!
+          backgroundColor: '#F8F8F8',
+          borderRadius: 12,
+          width: 20,
+          height: 20,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+        <Text
+          style={{
+            color: '#000',
+            fontWeight: 'bold',
+            fontSize: 10,
+          }}>
+          X
+        </Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+)}
+
               </View>
 
               <ScrollView
@@ -3428,7 +3491,7 @@ if(!hasErrors) {
                     borderRadius: responsiveWidth(2),
                     backgroundColor: '#f5f5f5',
                     color: 'black',
-                    marginTop: responsiveHeight(2),
+                    marginTop: responsiveHeight(1),
                     marginLeft: responsiveHeight(2.5),
 
                     paddingLeft: 25, // Adjust spacing for text
@@ -5023,7 +5086,7 @@ const styles = StyleSheet.create<Styles>({
     fontSize: responsiveFontSize(1.6),
   },
   sectionContainer: {
-    marginBottom: 24,
+    // marginBottom: 2,
     paddingHorizontal: 16,
   },
   skillTag: {

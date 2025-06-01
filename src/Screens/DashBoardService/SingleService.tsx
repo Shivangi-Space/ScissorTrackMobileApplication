@@ -990,8 +990,11 @@ const SingleService = () => {
     if (!updateServiceFormData.repetitionIntervalDays) {
       errors.repetitionIntervalDays = 'This field is required';
     }
+    // if (!updateServiceFormData.serviceProviderEmployees?.length) {
+    //   errors.serviceProviderEmployees = 'This field is required';
+    // }
     if (!updateServiceFormData.serviceProviderEmployees?.length) {
-      errors.serviceProviderEmployees = 'This field is required';
+      errors.selectemployees = 'This field is required'; // Updated key here
     }
     if (!updateServiceFormData.defaultServiceCommission) {
       errors.defaultServiceCommission = 'This field is required';
@@ -2046,10 +2049,11 @@ const SingleService = () => {
                   </Text>
 
                   {vailidationErrors.selectemployees && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                      {vailidationErrors.selectemployees}
-                    </Text>
-                  )}
+  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), marginTop: responsiveHeight(-1) }}>
+    {vailidationErrors.selectemployees}
+  </Text>
+)}
+
                 </View>
 
                 {/* Service commission */}
@@ -2074,14 +2078,14 @@ const SingleService = () => {
                   onChangeText={handleCommissionChange}
                   maxLength={3}
                 />
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  Service commission should be between 0 and 100%.
+                </Text>
                 {vailidationErrors.defaultServiceCommission && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                     {vailidationErrors.defaultServiceCommission}
                   </Text>
                 )}
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                  Service commission should be between 0 and 100%.
-                </Text>
                 </View>
 
               </ScrollView>

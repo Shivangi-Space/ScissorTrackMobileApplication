@@ -92,6 +92,19 @@ const SingleExpenseScreen = () => {
     paymentMode: '',
     expensePaidBy: '',
   });
+  const [formData, setFormData] = useState({
+    customerId: '',
+    salonId: '',
+    expenseName: '',
+    expenseCategoryName: '',
+    expenseAmount: '',
+    expenseReceipt: '',
+    expenseDescription: '',
+    expenseCreatedDate: '',
+    paymentStatus: '',
+    paymentMode: '',
+    expensePaidBy: '',
+  });
   const [showDropdown, setShowDropdown] = useState(false);
   const [receiptBase64, setReceiptBase64] = useState<string | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
@@ -206,6 +219,7 @@ const SingleExpenseScreen = () => {
         paymentMode: expense.paymentMode,
         expensePaidBy: expense.expensePaidBy,
       });
+      console.log('setEditExpenseData', setEditExpenseData);
     }
   }, [route.params?.expenseId]);
 
@@ -220,19 +234,35 @@ const handleEditPress = async () => {
     setIsEditModalVisible(true);
 
     // Set the current expense data
-    setEditExpenseData({
-      customerId: expense.customerId,
-      salonId: expense.salonId,
-      expenseName: expense.expenseName,
-      expenseCategoryName: expense.expenseCategoryName,
-      expenseAmount: expense.expenseAmount.toString(),
-      expenseReceipt: expense.expenseReceipt,
-      expenseDescription: expense.expenseDescription || '',
-      expenseCreatedDate: expense.expenseCreatedDate,
-      paymentStatus: expense.paymentStatus,
-      paymentMode: expense.paymentMode,
-      expensePaidBy: expense.expensePaidBy,
-    });
+    // setEditExpenseData({
+    //   customerId: expense.customerId,
+    //   salonId: expense.salonId,
+    //   expenseName: expense.expenseName,
+    //   expenseCategoryName: expense.expenseCategoryName,
+    //   expenseAmount: expense.expenseAmount.toString(),
+    //   expenseReceipt: expense.expenseReceipt,
+    //   expenseDescription: expense.expenseDescription || '',
+    //   expenseCreatedDate: expense.expenseCreatedDate,
+    //   paymentStatus: expense.paymentStatus,
+    //   paymentMode: expense.paymentMode,
+    //   expensePaidBy: expense.expensePaidBy,
+    // });
+
+     
+      // Initialize form data with current expense data
+      setFormData({
+        customerId: expense.customerId,
+        salonId: expense.salonId,
+        expenseName: expense.expenseName,
+        expenseCategoryName: expense.expenseCategoryName,
+        expenseAmount: expense.expenseAmount.toString(),
+        expenseReceipt: expense.expenseReceipt,
+        expenseDescription: expense.expenseDescription || '',
+        expenseCreatedDate: expense.expenseCreatedDate,
+        paymentStatus: expense.paymentStatus,
+        paymentMode: expense.paymentMode,
+        expensePaidBy: expense.expensePaidBy,
+      });
 
     // Set the current category
     if (expense.expenseCategoryId && expense.expenseCategoryName) {
@@ -272,15 +302,23 @@ const handleUpdateExpenseAndRefresh = async () => {
       throw new Error('Missing required customer ID or salon ID');
     }
 
+    // const updateData = {
+    //   ...editExpenseData,
+    //   customerId: storedCustomerId,
+    //   salonId: storedSalonId,
+    //   expenseId: expense.expenseId,
+    //   categoryId: selectedCategory?.categoryId,
+    //   expenseCategoryName: selectedCategory?.categoryName,
+    // };
+
     const updateData = {
-      ...editExpenseData,
+      ...formData,
       customerId: storedCustomerId,
       salonId: storedSalonId,
       expenseId: expense.expenseId,
       categoryId: selectedCategory?.categoryId,
       expenseCategoryName: selectedCategory?.categoryName,
     };
-
     const response = await UpdateExpense(updateData);
 
     if (response?.status === 200) {
@@ -348,7 +386,11 @@ const handleInputChange = (field: any, value: any) => {
       .replace(/(\d{2})(\d)/, '$1/$2')
       .slice(0, 10);
 
-    setEditExpenseData((prev: any) => ({
+    // setEditExpenseData((prev: any) => ({
+    //   ...prev,
+    //   [field]: formattedDate,
+    // }));
+    setFormData(prev => ({
       ...prev,
       [field]: formattedDate,
     }));
@@ -379,7 +421,18 @@ const capitalizeFirstLetter = (text) => {
     const newErrors = {
       expenseName: '',
       expenseAmount: '',
+      expenseCategoryName: '',
     };
+
+    // if (!editExpenseData.expenseCategoryName) {
+    //   newErrors.expenseCategoryName = 'This field is required';
+    //   hasErrors = true;
+    // }
+    // ✅ Show error for category only if no selectedCategory
+  if (!selectedCategory?.categoryId) {
+    newErrors.expenseCategoryName = 'This field is required';
+    hasErrors = true;
+  }
   
     if (!editExpenseData.expenseName.trim()) {
       newErrors.expenseName = 'This field is required';
@@ -512,24 +565,27 @@ const capitalizeFirstLetter = (text) => {
   //     expenseCreatedDate: expense?.expenseCreatedDate || '',
   //     paymentStatus: expense?.paymentStatus || '',
   //     paymentMode: expense?.paymentMode || '',
-  //     expenseReceipt: expense?.expenseReceipt || '', // Reset to original receipt
+  //     expenseReceipt: expense?.expenseReceipt || '',
   //   });
+  
   //   // Reset receipt related states
   //   setReceiptPreview(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
   //   setReceiptImage(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
   //   setReceiptBase64(expense?.expenseReceipt || null);
-
-  //   // Reset category
+  
+  //   // ✅ Reset category correctly from array
+  //   const category = Array.isArray(expense?.category) ? expense.category[0] : null;
   //   setSelectedCategory({
-  //     categoryId: expense?.expenseCategoryId,
-  //     categoryName: expense?.expenseCategoryName,
+  //     categoryId: category?.categoryId || '',
+  //     categoryName: category?.expenseCategoryName || '',
   //   });
+  
   //   // Reset validation errors
   //   setErrors({});
   //   // Close modal
   //   setIsEditModalVisible(false);
   // };
-
+  
   const handleCancelEdit = () => {
     // Reset all form data to original expense data
     setEditExpenseData({
@@ -547,12 +603,22 @@ const capitalizeFirstLetter = (text) => {
     setReceiptImage(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
     setReceiptBase64(expense?.expenseReceipt || null);
   
-    // ✅ Reset category correctly from array
-    const category = Array.isArray(expense?.category) ? expense.category[0] : null;
-    setSelectedCategory({
-      categoryId: category?.categoryId || '',
-      categoryName: category?.expenseCategoryName || '',
-    });
+    // ✅ Correctly handle category: object OR array
+    let category = null;
+    if (Array.isArray(expense?.category)) {
+      category = expense.category[0];
+    } else if (expense?.category && typeof expense.category === 'object') {
+      category = expense.category;
+    }
+  
+    if (category) {
+      setSelectedCategory({
+        categoryId: category.categoryId,
+        categoryName: category.expenseCategoryName,
+      });
+    } else {
+      setSelectedCategory(null); // fallback if no category
+    }
   
     // Reset validation errors
     setErrors({});
@@ -823,25 +889,43 @@ const capitalizeFirstLetter = (text) => {
   
           // ✅ Handle category array safely
           const categoryArray = expense.category;
-          if (Array.isArray(categoryArray) && categoryArray.length > 0) {
-            const category = categoryArray[0];
-            const { categoryId, expenseCategoryName } = category;
+          // if (Array.isArray(categoryArray) && categoryArray.length > 0) {
+          //   const category = categoryArray[0];
+          //   const { categoryId, expenseCategoryName } = category;
   
-            const categoryObj = {
-              categoryId,
-              categoryName: expenseCategoryName,
-            };
+          //   const categoryObj = {
+          //     categoryId,
+          //     categoryName: expenseCategoryName,
+          //   };
   
-            setSelectedCategory(categoryObj);
-            setCategoryDetails(categoryObj);
-            setEditExpenseData(prev => ({
-              ...prev,
-              expenseCategoryName,
-              categoryId,
-            }));
-          }
+          //   setSelectedCategory(categoryObj);
+          //   setCategoryDetails(categoryObj);
+          //   setEditExpenseData(prev => ({
+          //     ...prev,
+          //     expenseCategoryName,
+          //     categoryId,
+          //   }));
+          // }
   
           // ✅ Handle receipt image if exists
+          if (expense.category && typeof expense.category === 'object') {
+  const { categoryId, expenseCategoryName } = expense.category;
+
+  const categoryObj = {
+    categoryId,
+    categoryName: expenseCategoryName,
+  };
+
+  setSelectedCategory(categoryObj);
+  setCategoryDetails(categoryObj);
+  setEditExpenseData(prev => ({
+    ...prev,
+    expenseCategoryName,
+    categoryId,
+  }));
+}
+
+          
           const expenseReceipt = expense.expenseReceipt;
           if (expenseReceipt) {
             const imageBase64 = `data:image/jpeg;base64,${expenseReceipt}`;
@@ -1252,10 +1336,21 @@ const capitalizeFirstLetter = (text) => {
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Payment Status</Text>
-              <Text style={[styles.cardValue, { color: expense?.paymentStatus === 'Paid' ? '#4CAF50' : '#1A9D0F' }]}>
-                {/* {expense?.paymentStatus || 'Pending'} */}
+              {/* <Text style={[styles.cardValue, { color: expense?.paymentStatus === 'Paid' ? '#4CAF50' : '#1A9D0F' }]}>
                 {(expense?.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase() : 'Due')}
-              </Text>
+              </Text> */}
+
+<Text
+  style={[
+    styles.cardValue,
+    { color: expense?.paymentStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336' }, // Use red if not paid
+  ]}
+>
+  {expense?.paymentStatus
+    ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase()
+    : 'Due'}
+</Text>
+
             </View>
           </View>
         </View>
@@ -1275,8 +1370,8 @@ const capitalizeFirstLetter = (text) => {
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Date</Text>
               <Text style={styles.cardValue}>
-                {/* {formatDate(expense?.expenseCreatedDate) || 'Not Set'} */}
-                {expense?.expenseCreatedDate}
+                {/* {expense?.expenseCreatedDate} */}
+                {moment(expense?.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")}
               </Text>
             </View>
           </View>
@@ -1378,13 +1473,15 @@ const capitalizeFirstLetter = (text) => {
                 keyboardShouldPersistTaps="handled"
               >
                 {/* Category Dropdown + Add Button */}
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+               <View>
+               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
                   <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(2),
                       flex: 1,
                       borderWidth: 0,
                       color: '#000',
@@ -1400,7 +1497,7 @@ const capitalizeFirstLetter = (text) => {
                     valueField="categoryId"
                     // placeholder={selectedCategory?.categoryName || 'Select category'}
                     placeholder={
-                      capitalizeFirstLetter(selectedCategory?.categoryName) || 'Select category'
+                      capitalizeFirstLetter(selectedCategory?.categoryName) || 'Select category *'
                     }
                     search
                     searchPlaceholder="Search category"
@@ -1409,6 +1506,7 @@ const capitalizeFirstLetter = (text) => {
                     onChange={handleCategorySelect}
                     iconStyle={{ tintColor: '#6643b5' }}
                   />
+                 
                   <TouchableOpacity
                     onPress={() => setShowAddCategoryModal(true)}
                     style={{
@@ -1444,6 +1542,12 @@ const capitalizeFirstLetter = (text) => {
                     </LinearGradient>
                   </TouchableOpacity>
                 </View>
+                {errors.expenseCategoryName && (
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginTop: responsiveHeight(-1.5) }}>
+                    {errors.expenseCategoryName}
+                  </Text>
+                )}
+               </View>
 
                 {/* Expense Name */}
                 <View style={{marginBottom: responsiveHeight(2)}}>
@@ -1462,7 +1566,17 @@ const capitalizeFirstLetter = (text) => {
                   // value={editExpenseData.expenseName}
                   value={capitalizeFirstLetter(editExpenseData.expenseName)}
 
-                  onChangeText={(text) => handleInputChange('expenseName', text)}
+                  // onChangeText={(text) => handleInputChange('expenseName', text)}
+                  onChangeText={(text) => {
+                    // ✅ Clear the error when user types
+                    if (errors.expenseName) {
+                      setErrors((prevErrors) => ({
+                        ...prevErrors,
+                        expenseName: '',
+                      }));
+                    }
+                    handleInputChange('expenseName', text);
+                  }}
                   maxLength={50}
                 />
                 {errors.expenseName && (
@@ -1489,13 +1603,44 @@ const capitalizeFirstLetter = (text) => {
                   keyboardType="numeric"
                   placeholderTextColor={'grey'}
                   value={editExpenseData.expenseAmount}
-                  // onChangeText={(text) => handleInputChange('expenseAmount', text)}
-                  onChangeText={text => {
+                  // onChangeText={text => {
                     
+                  //   const regex = /^\d*$/; // Only digits allowed
+                  //   if (regex.test(text) || text === '') {
+                  //     handleInputChange('expenseAmount', text);
+                  //   }
+                  // }}
+                  onChangeText={(text) => {
+                    // ✅ Clear the error when user types
+                    if (errors.expenseAmount) {
+                      setErrors((prevErrors) => ({
+                        ...prevErrors,
+                        expenseAmount: '',
+                      }));
+                    }
+                
+                    // const regex = /^\d*$/; // Only digits allowed
+                    // if (regex.test(text) || text === '') {
+                    //   handleInputChange('expenseAmount', text);
+                    // }
                     const regex = /^\d*$/; // Only digits allowed
                     if (regex.test(text) || text === '') {
+                      // ✅ Validate length
+                      if (text.length > 20) {
+                        setErrors((prevErrors) => ({
+                          ...prevErrors,
+                          expenseAmount: 'Expense amount can’t exceed 20 digits',
+                        }));
+                      } else {
+                        setErrors((prevErrors) => ({
+                          ...prevErrors,
+                          expenseAmount: '',
+                        }));
+                      }
+                
                       handleInputChange('expenseAmount', text);
                     }
+                  
                   }}
                 />
                 {errors.expenseAmount && (
@@ -1866,7 +2011,14 @@ const capitalizeFirstLetter = (text) => {
               placeholder="Enter category name *"
               placeholderTextColor={'grey'}
               value={newCategory}
-              onChangeText={setNewCategory}
+              // onChangeText={setNewCategory}
+              onChangeText={(text) => {
+                // ✅ Clear the error when user types
+                if (categoryError) {
+                  setCategoryError('');
+                }
+                setNewCategory(text);
+              }}
             />
             {categoryError && (
               <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),  }}>
