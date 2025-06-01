@@ -1169,10 +1169,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
           {invoice.services.map((service: Service, index: number) => (
             <View key={`service-${index}`} style={styles.tableRow}>
-              <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+              <View style={[styles.serviceNameContainer, { flex: 1 }]}>
                 <Text style={styles.serviceName}>
-                  {capitalizeFirstLetter(service.name)}
-                  {service.count > 1 ? ` x${service.count}` : ''}
+                  {capitalizeFirstLetter(service.name)} ×{service.count}
                 </Text>
                 {service.employeeCommission && service.employeeName && (
                   <Text style={styles.serviceCommission}>
@@ -1202,10 +1201,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
             {invoice.products.map((product: Product, index: number) => (
               <View key={`product-${index}`} style={styles.tableRow}>
-                <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+                <View style={[styles.serviceNameContainer, { flex: 1 }]}>
                   <Text style={styles.serviceName}>
-                    {capitalizeFirstLetter(product.name)}
-                    {product.count > 1 ? ` x${product.count}` : ''}
+                    {capitalizeFirstLetter(product.name)} ×{product.count}
                   </Text>
                   {product.employeeCommission && product.employeeName && (
                     <Text style={styles.serviceCommission}>
@@ -1364,7 +1362,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   servicesTable: {
-    marginHorizontal: responsiveWidth(4),
+  
   },
   tableHeader: {
     flexDirection: 'row',
@@ -1372,64 +1370,82 @@ const styles = StyleSheet.create({
   
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
-    marginLeft:responsiveWidth(4)
+
   },
   headerCell: {
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: 'bold',
-    textAlign: 'left',
+    textAlign: 'center',
     width: responsiveWidth(30),
-    marginVertical: responsiveHeight(2),
+    marginVertical: responsiveHeight(1),
+
   },
   headerCelll: {
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
-    textAlign: 'right',
+    textAlign: 'center',
     width: responsiveWidth(25),
+    
+    marginLeft: responsiveWidth(10),
+ 
   },
   headerCelllll: {
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
-    textAlign: 'right',
+    textAlign: 'center',
     width: responsiveWidth(20),
-    marginLeft: responsiveWidth(6),
+    marginLeft: responsiveWidth(10),
+   
   },
   tableRow: {
     flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
-    marginLeft: responsiveWidth(4),
+ 
+    alignItems: 'center',
+
+    
   },
   serviceNameContainer: {
     justifyContent: 'center',
+    textAlign: 'center',
+    width: responsiveWidth(30),
+ 
   },
-
   cellContainer: {
     width: responsiveWidth(25),
-    marginRight: responsiveWidth(6),
+    marginLeft: responsiveWidth(10),
+
+    textAlign: 'center',
+
   },
   cellContainerrr: {
-    width: responsiveWidth(20),
-    marginRight: responsiveWidth(2),
+    width: responsiveWidth(25),
+    marginLeft: responsiveWidth(10),
+    alignItems: 'center',
   },
   cellText: {
     fontSize: 14,
     color: '#000',
     fontWeight: '500',
+    textAlign: 'center',
+    
   },
   serviceName: {
     fontSize: 14,
     color: '#000',
     marginBottom: 2,
     fontWeight: '500',
+    textAlign: 'center',
   },
   serviceCommission: {
     fontSize: 12,
     color: '#666',
+    textAlign: 'center',
   },
   summary: {
     marginTop: responsiveHeight(1.5),

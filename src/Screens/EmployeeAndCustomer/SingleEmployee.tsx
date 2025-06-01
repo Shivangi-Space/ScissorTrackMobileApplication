@@ -245,7 +245,6 @@ const SingleEmployeeScreen = () => {
               style={styles.arrowIcon}
             />
           </TouchableOpacity>
-
           <TouchableOpacity
             style={styles.optionCard}
             onPress={() => {
@@ -296,7 +295,6 @@ const styles = StyleSheet.create({
   backIcon: {
     height: responsiveHeight(4),
     width: responsiveHeight(4),
-    
   },
   headerTitle: {
     color: '#fff',
@@ -308,7 +306,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: responsiveWidth(4),
   },
-  profileCard: {
+  profileCard:{
     backgroundColor: '#fff',
     borderRadius: 15,
     padding: responsiveWidth(4),
