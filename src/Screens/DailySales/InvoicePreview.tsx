@@ -1352,52 +1352,12 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             <Text style={[styles.headerCelllll]}>TOTAL</Text>
           </View>
 
-<<<<<<< HEAD
-          {invoice.services.map((service: Service, index: number) => (
-            <View key={`service-${index}`} style={styles.tableRow}>
-              <View style={[styles.serviceNameContainer, { flex: 1 }]}>
-                <Text style={styles.serviceName}>
-                  {capitalizeFirstLetter(service.name)} ×{service.count}
-                </Text>
-                {service.employeeCommission && service.employeeName && (
-                  <Text style={styles.serviceCommission}>
-                    {capitalizeFirstLetter(service.employeeName)}:   
-                    {service.employeeCommission}%
-                  </Text>
-                )}
-              </View>
-              <View style={[styles.cellContainer]}>
-                <Text style={styles.cellText}>₹ {service.amount}</Text>
-              </View>
-              <View style={[styles.cellContainerrr]}>
-                <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* Products Section */}
-        {invoice.products && invoice.products.length > 0 && (
-          <View style={[styles.servicesTable, styles.productsTable]}>
-            <View style={styles.tableHeader}>
-              <Text style={[styles.headerCell]}>PRODUCTS</Text>
-              <Text style={[styles.headerCelll]}>AMOUNT</Text>
-              <Text style={[styles.headerCelllll]}>TOTAL</Text>
-            </View>
-
-            {invoice.products.map((product: Product, index: number) => (
-              <View key={`product-${index}`} style={styles.tableRow}>
-                <View style={[styles.serviceNameContainer, { flex: 1 }]}>
-                  <Text style={styles.serviceName}>
-                    {capitalizeFirstLetter(product.name)} ×{product.count}
-=======
             {invoice.services.map((service: Service, index: number) => (
               <View key={`service-${index}`} style={styles.tableRow}>
                 <View style={[styles.serviceNameContainer, { flex: 2 }]}>
                   <Text style={styles.serviceName}>
                     {capitalizeFirstLetter(service.name)}
                     
->>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
                   </Text>
                   {service.employeeCommission && service.employeeName && (
                     <Text style={styles.serviceCommission}>
@@ -1612,11 +1572,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
-<<<<<<< HEAD
-    textAlign: 'center',
-=======
     textAlign: 'left',
->>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
     width: responsiveWidth(25),
     
     marginLeft: responsiveWidth(10),
@@ -1626,11 +1582,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
-<<<<<<< HEAD
-    textAlign: 'center',
-=======
     textAlign: 'left',
->>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
     width: responsiveWidth(20),
     marginLeft: responsiveWidth(10),
    
@@ -1646,15 +1598,8 @@ const styles = StyleSheet.create({
     
   },
   serviceNameContainer: {
-<<<<<<< HEAD
-    justifyContent: 'center',
-    textAlign: 'center',
-    width: responsiveWidth(30),
- 
-=======
     // justifyContent: 'center',
     textAlign: 'left',
->>>>>>> 5f6e300dc8a90841c24b351c8c7da3a26f81c19b
   },
   cellContainer: {
     width: responsiveWidth(25),
