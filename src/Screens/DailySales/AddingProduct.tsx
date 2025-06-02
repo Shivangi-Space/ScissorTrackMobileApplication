@@ -120,58 +120,107 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
+  // const fetchProducts = async () => {
+  //   if (!customerId || !idSalon) {
+  //     console.log('Missing customerId or salonId');
+  //     return;
+  //   }
+
+  //   try {
+  //     setIsLoading(true);
+      
+  //     // First get product categories
+  //     const categoryResponse = await getProductCategoryList(customerId, idSalon);
+      
+  //     if (categoryResponse?.data?.length > 0) {
+  //       // Use the first category's ID to fetch products
+  //       const firstCategoryId = categoryResponse.data[0].productCategoryId;
+  //       const response = await getAllProducts(customerId, idSalon, firstCategoryId);
+        
+  //       if (response?.statuscode === 400) {
+  //         console.log('API Error:', response.message);
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'Failed to fetch products',
+  //           text2: response.message || 'Please try again',
+  //           position: 'bottom'
+  //         });
+  //         setProducts([]);
+  //         return;
+  //       }
+
+  //       if (response?.data) {
+  //         console.log('Products fetched successfully:', response.data);
+  //         setProducts(response.data);
+  //       } else {
+  //         console.log('No products found');
+  //         setProducts([]);
+  //         Toast.show({
+  //           type: 'info',
+  //           text1: 'No products found',
+  //           position: 'bottom'
+  //         });
+  //       }
+  //     } else {
+  //       console.log('No product categories found');
+  //       Toast.show({
+  //         type: 'info',
+  //         text1: 'No product categories found',
+  //         text2: 'Please add a product category first',
+  //         position: 'bottom'
+  //       });
+  //       setProducts([]);
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error fetching products:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Failed to fetch products',
+  //       text2: error?.message || 'Please try again',
+  //       position: 'bottom'
+  //     });
+  //     setProducts([]);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
   const fetchProducts = async () => {
-    if (!customerId || !idSalon) {
+    if(!customerId || !idSalon) {
       console.log('Missing customerId or salonId');
       return;
     }
-
-    try {
+    try{
       setIsLoading(true);
-      
-      // First get product categories
-      const categoryResponse = await getProductCategoryList(customerId, idSalon);
-      
-      if (categoryResponse?.data?.length > 0) {
-        // Use the first category's ID to fetch products
-        const firstCategoryId = categoryResponse.data[0].productCategoryId;
-        const response = await getAllProducts(customerId, idSalon, firstCategoryId);
-        
-        if (response?.statuscode === 400) {
-          console.log('API Error:', response.message);
-          Toast.show({
-            type: 'error',
-            text1: 'Failed to fetch products',
-            text2: response.message || 'Please try again',
-            position: 'bottom'
-          });
-          setProducts([]);
-          return;
-        }
+      const response = await getAllProducts(customerId, idSalon, "all");
 
-        if (response?.data) {
-          console.log('Products fetched successfully:', response.data);
-          setProducts(response.data);
-        } else {
-          console.log('No products found');
-          setProducts([]);
-          Toast.show({
-            type: 'info',
-            text1: 'No products found',
-            position: 'bottom'
-          });
-        }
-      } else {
-        console.log('No product categories found');
+      console.log('Products fetched successfully:', response.data);
+
+      if (response?.statuscode === 400) {
+        console.log('API Error:', response.message);
         Toast.show({
-          type: 'info',
-          text1: 'No product categories found',
-          text2: 'Please add a product category first',
+          type: 'error',
+          text1: 'Failed to fetch products',
+          text2: response.message || 'Please try again',
           position: 'bottom'
         });
         setProducts([]);
+        return;
       }
-    } catch (error: any) {
+
+      if (response?.data) {
+        console.log('Products fetched successfully:', response.data);
+        setProducts(response.data);
+      } else {
+        console.log('No products found');
+        setProducts([]);
+        Toast.show({
+          type: 'info',
+          text1: 'No products found',
+          position: 'bottom'
+        });
+      } 
+    }catch (error: any) {
       console.error('Error fetching products:', error);
       Toast.show({
         type: 'error',
@@ -183,7 +232,7 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   const handleProductSelect = (item: any) => {
     setFormData({
@@ -212,32 +261,32 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
     };
 
     if (!formData.productId) {
-      newErrors.product = 'Please select a product';
+      newErrors.product = 'This field is required';
       isValid = false;
     }
 
     if (!formData.brand) {
-      newErrors.brand = 'Please enter brand';
+      newErrors.brand = 'This field is required';
       isValid = false;
     }
 
     if (!formData.price || formData.price <= 0) {
-      newErrors.price = 'Please enter valid price';
+      newErrors.price = 'This field is required';
       isValid = false;
     }
 
     if (!formData.categoryId) {
-      newErrors.category = 'Please select category';
+      newErrors.category = 'This field is required';
       isValid = false;
     }
 
-    if (!formData.sku) {
-      newErrors.sku = 'Please enter SKU';
-      isValid = false;
-    }
+    // if (!formData.sku) {
+    //   newErrors.sku = 'Please enter SKU';
+    //   isValid = false;
+    // }
 
     if (!formData.stockQuantity || formData.stockQuantity < 0) {
-      newErrors.stockQuantity = 'Please enter valid stock quantity';
+      newErrors.stockQuantity = 'This field is required';
       isValid = false;
     }
 
@@ -397,7 +446,7 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
                 <View style={styles.inputGroup}>
                   <TextInput
                     style={[styles.input, errors.sku ? styles.inputError : null]}
-                    placeholder="SKU *"
+                    placeholder="SKU"
                     placeholderTextColor="grey"
                     value={formData.sku}
                     onChangeText={(text) => {

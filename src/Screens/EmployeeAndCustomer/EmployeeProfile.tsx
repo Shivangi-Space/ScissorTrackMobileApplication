@@ -827,59 +827,99 @@ const EmployeeProfileScreen = () => {
   }, [employeeId, org?.customerId, org?.salonId]);
 
 
+  // useEffect(() => {
+  //   const fetchIdsAndEmployee = async () => {
+  //     try {
+  //       setLoading(true);
+
+  //       // Retrieve customerId and salonId from AsyncStorage
+  //       const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //       // const storedSalonId = await AsyncStorage.getItem('salonId');
+  //       // const storedSalonId = org?.salonId;
+  //       const storedSalonId = await AsyncStorage.getItem('salonId');
+  //       console.log('Debug values:', {
+  //         storedCustomerId,
+  //         storedSalonId,
+  //         employeeId,
+  //         routeParams: route.params,
+  //       });
+
+  //       if (!storedCustomerId || !storedSalonId || !employeeId) {
+  //         console.error('Missing required data:', {
+  //           customerId: storedCustomerId,
+  //           salonId: storedSalonId,
+  //           employeeId: employeeId,
+  //         });
+  //         return;
+  //       }
+
+  //       setCustomerId(storedCustomerId);
+  //       setSalonId(storedSalonId);
+
+  //       // Fetch employee details
+  //       const response = await getSingleEmployee(
+  //         storedCustomerId,
+  //         storedSalonId,
+  //         employeeId,
+  //       );
+  //       console.log(
+  //         'Employee Response Structure:',
+  //         JSON.stringify(response?.data, null, 2),
+  //       );
+  //       if (response?.data) {
+  //         setEmployee(response?.data); // Set the employee data only if available
+  //       } else {
+  //         console.error('Employee data is not available');
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching employee details: ', error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchIdsAndEmployee();
+  // }, [employeeId]);
+
   useEffect(() => {
     const fetchIdsAndEmployee = async () => {
       try {
         setLoading(true);
-
-        // Retrieve customerId and salonId from AsyncStorage
-        const storedCustomerId = await AsyncStorage.getItem('customerId');
-        // const storedSalonId = await AsyncStorage.getItem('salonId');
-        const storedSalonId = org?.salonId;
-        console.log('Debug values:', {
-          storedCustomerId,
-          storedSalonId,
-          employeeId,
-          routeParams: route.params,
-        });
-
-        if (!storedCustomerId || !storedSalonId || !employeeId) {
-          console.error('Missing required data:', {
-            customerId: storedCustomerId,
-            salonId: storedSalonId,
-            employeeId: employeeId,
-          });
+  
+        // ✅ Fetch salonId and customerId from storage
+        await getSalonIdFromLocalStorage();
+  
+        // ✅ employeeId is already available in the hook
+        if (!employeeId) {
+          console.warn('Missing employeeId');
           return;
         }
-
-        setCustomerId(storedCustomerId);
-        setSalonId(storedSalonId);
-
-        // Fetch employee details
-        const response = await getSingleEmployee(
-          storedCustomerId,
-          storedSalonId,
-          employeeId,
-        );
-        console.log(
-          'Employee Response Structure:',
-          JSON.stringify(response?.data, null, 2),
-        );
-        if (response?.data) {
-          setEmployee(response?.data); // Set the employee data only if available
+  
+        // ✅ Fetch employee details only if all IDs are available
+        if (customerId && salonId && employeeId) {
+          const response = await getSingleEmployee(customerId, salonId, employeeId);
+          console.log(
+            'Employee Response Structure:',
+            JSON.stringify(response?.data, null, 2)
+          );
+  
+          if (response?.data) {
+            setEmployee(response.data);
+          } else {
+            console.error('Employee data is not available');
+          }
         } else {
-          console.error('Employee data is not available');
+          console.warn('Missing customerId, salonId, or employeeId');
         }
       } catch (error) {
-        console.error('Error fetching employee details: ', error);
+        console.error('Error fetching employee details:', error);
       } finally {
         setLoading(false);
       }
     };
-
+  
     fetchIdsAndEmployee();
   }, [employeeId]);
-
   useEffect(() => {
     if (employee) {
       setEditableData({
@@ -1609,140 +1649,251 @@ const EmployeeProfileScreen = () => {
     }
   };
 
-  const handleAddService = () => {
-    if (!selectedServiceDetails) {
-      Alert.alert('Error', 'Please select a service');
-      return;
-    }
-    if (!commissionValue) {
-      Alert.alert('Error', 'Please enter commission value');
-      return;
-    }
+//   const handleAddService = () => {
+//     if (!selectedServiceDetails) {
+//       Alert.alert('Error', 'Please select a service');
+//       return;
+//     }
+//     if (!commissionValue) {
+//       Alert.alert('Error', 'Please enter commission value');
+//       return;
+//     }
 
-    console.log('Selected Service:', {
-      serviceName: selectedService?.serviceName,
-      serviceId: selectedService?.serviceId,
-      commissionValue: commissionValue
-    });
-    // Reset validation errors
-    setModalValidationErrors({});
-    let hasErrors = false;
-    const newErrors = {
-      service: '',
-      commission: '',
-      target: ''
+//     console.log('Selected Service:', {
+//       serviceName: selectedService?.serviceName,
+//       serviceId: selectedService?.serviceId,
+//       commissionValue: commissionValue
+//     });
+//     // Reset validation errors
+//     setModalValidationErrors({});
+//     let hasErrors = false;
+//     const newErrors = {
+//       service: '',
+//       commission: '',
+//       target: ''
+//     };
+
+//     // Validate service selection
+//     if (!selectedService?.serviceId) {
+//       newErrors.service = 'Please select a service';
+//       hasErrors = true;
+//     }
+
+//     // Validate commission
+//     if (!commissionValue) {
+//       newErrors.commission = 'Please enter commission percentage';
+//       hasErrors = true;
+//     }
+
+
+
+//     if (
+//       editableData.employeeSalaryDetails.salaryType.commissionSalary
+//         .targetBased === 'Yes' &&
+//       !targetValue
+//     ) {
+//       // Alert.alert('Error', 'Please enter target value');
+//       // return;
+//       newErrors.target = 'Please enter target value';
+//       hasErrors = true;
+//     }
+//     console.log('Selected Service Details:', selectedServiceDetails);
+
+// if(!hasErrors) {
+//   const newService = {
+//     serviceId: selectedServiceDetails.serviceId,
+//     serviceName: selectedServiceDetails.label,
+//     commissionValue: commissionValue,
+//     targetValue:
+//       editableData.employeeSalaryDetails.salaryType.commissionSalary
+//         .targetBased === 'Yes'
+//         ? targetValue
+//         : null,
+//     // targetValue: targetValue || '0',
+//   };
+//   console.log('New Service being added:', newService);
+
+//   setEditableData(prevData => ({
+//     ...prevData,
+//     employeeSalaryDetails: {
+//       ...prevData.employeeSalaryDetails,
+//       salaryType: {
+//         ...prevData.employeeSalaryDetails.salaryType,
+//         commissionSalary: {
+//           ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+//           services: [
+//             ...prevData.employeeSalaryDetails.salaryType.commissionSalary
+//               .services,
+//             newService,
+//           ],
+//         },
+//       },
+//     },
+//   }));
+
+//   // Clear the form
+//   setSelectedService(null);
+//   setSelectedServiceDetails(null);
+//   setCommissionValue('');
+//   setTargetValue('');
+//   setIsServiceModalVisible(false);
+//   setModalValidationErrors({service: '', commission: '', target: ''});
+// }
+
+//     // Show success message
+//     Toast.show({
+//       type: 'success',
+//       text1: 'Service added successfully',
+//       position: 'top',
+//     });
+
+//     setEditableData(
+//       (prevData: {
+//         employeeSalaryDetails: { salaryType: { commissionSalary: any } };
+//       }) => ({
+//         ...prevData,
+//         employeeSalaryDetails: {
+//           ...prevData.employeeSalaryDetails,
+//           salaryType: {
+//             ...prevData.employeeSalaryDetails.salaryType,
+//             commissionSalary: {
+//               ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+//               targetBased: '',
+//             },
+//           },
+//         },
+//       }),
+//     );
+//   };
+
+const handleAddService = () => {
+  console.log('Selected Service Details:', selectedServiceDetails);
+
+  // Reset errors
+  setModalValidationErrors({});
+  let hasErrors = false;
+  const newErrors = { service: '', commission: '', target: '' };
+
+  // Validate
+  if (!selectedServiceDetails?.serviceId) {
+    newErrors.service = 'Please select a service';
+    hasErrors = true;
+  }
+  if (!commissionValue) {
+    newErrors.commission = 'Please enter commission percentage';
+    hasErrors = true;
+  }
+  if (
+    editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
+    !targetValue
+  ) {
+    newErrors.target = 'Please enter target value';
+    hasErrors = true;
+  }
+
+  setModalValidationErrors(newErrors);
+
+  if (!hasErrors) {
+    const newService = {
+      serviceId: selectedServiceDetails.serviceId,
+      serviceName: selectedServiceDetails.label,
+      commissionValue: commissionValue,
+      targetValue:
+        editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes'
+          ? targetValue
+          : null,
     };
 
-    // Validate service selection
-    if (!selectedService?.serviceId) {
-      newErrors.service = 'Please select a service';
-      hasErrors = true;
-    }
+    console.log('New Service being added:', newService);
 
-    // Validate commission
-    if (!commissionValue) {
-      newErrors.commission = 'Please enter commission percentage';
-      hasErrors = true;
-    }
-
-
-
-    if (
-      editableData.employeeSalaryDetails.salaryType.commissionSalary
-        .targetBased === 'Yes' &&
-      !targetValue
-    ) {
-      // Alert.alert('Error', 'Please enter target value');
-      // return;
-      newErrors.target = 'Please enter target value';
-      hasErrors = true;
-    }
-    console.log('Selected Service Details:', selectedServiceDetails);
-
-if(!hasErrors) {
-  const newService = {
-    serviceId: selectedServiceDetails.serviceId,
-    serviceName: selectedServiceDetails.label,
-    commissionValue: commissionValue,
-    targetValue:
-      editableData.employeeSalaryDetails.salaryType.commissionSalary
-        .targetBased === 'Yes'
-        ? targetValue
-        : null,
-    // targetValue: targetValue || '0',
-  };
-  console.log('New Service being added:', newService);
-
-  setEditableData(prevData => ({
-    ...prevData,
-    employeeSalaryDetails: {
-      ...prevData.employeeSalaryDetails,
-      salaryType: {
-        ...prevData.employeeSalaryDetails.salaryType,
-        commissionSalary: {
-          ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-          services: [
-            ...prevData.employeeSalaryDetails.salaryType.commissionSalary
-              .services,
-            newService,
-          ],
+    setEditableData(prevData => ({
+      ...prevData,
+      employeeSalaryDetails: {
+        ...prevData.employeeSalaryDetails,
+        salaryType: {
+          ...prevData.employeeSalaryDetails.salaryType,
+          commissionSalary: {
+            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+            services: [
+              ...(prevData.employeeSalaryDetails.salaryType.commissionSalary.services || []),
+              newService,
+            ],
+          },
         },
       },
-    },
-  }));
+    }));
 
-  // Clear the form
-  setSelectedService(null);
-  setSelectedServiceDetails(null);
-  setCommissionValue('');
-  setTargetValue('');
-  setIsServiceModalVisible(false);
-  setModalValidationErrors({service: '', commission: '', target: ''});
-}
+    // Clear the form
+    setSelectedService(null);
+    setSelectedServiceDetails(null);
+    setCommissionValue('');
+    setTargetValue('');
+    setIsServiceModalVisible(false);
+    setModalValidationErrors({ service: '', commission: '', target: '' });
 
-    // Show success message
+    // Show alternative feedback (e.g., Alert)
     Toast.show({
       type: 'success',
       text1: 'Service added successfully',
       position: 'top',
-    });
+    })
+  }
+};
 
-    setEditableData(
-      (prevData: {
-        employeeSalaryDetails: { salaryType: { commissionSalary: any } };
-      }) => ({
-        ...prevData,
-        employeeSalaryDetails: {
-          ...prevData.employeeSalaryDetails,
-          salaryType: {
-            ...prevData.employeeSalaryDetails.salaryType,
-            commissionSalary: {
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-              targetBased: '',
-            },
-          },
-        },
-      }),
-    );
-  };
 
   const fetchServices = async () => {
     try {
       setIsLoadingServices(true);
-      const response = await getAllServiceList(customerId, salonId);
-      console.log('Services Response:', response);
-
-      if (response && response.data) {
-        const formattedServices = response.data.map((service: any) => ({
-          label: service.serviceName,
-          value: service._id,
-          serviceAmount: service.serviceAmount,
-          serviceName: service.serviceName // Added this to match Employee.tsx
+  
+      // ✅ Fetch customerId and salonId from local storage
+      let customerIdw, salonIds;
+      try {
+        customerIdw = await AsyncStorage.getItem('customerId');
+        salonIds = await AsyncStorage.getItem('salonId');
+        console.log('Fetched from AsyncStorage:', {
+          customerId: customerIdw,
+          salonId: salonIds,
+        });
+  
+        // ✅ Set them in state if needed elsewhere
+        setCustomerId(customerIdw);
+        setSalonId(salonIds);
+      } catch (error) {
+        console.error('Error fetching IDs from local storage:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to load IDs',
+          position: 'top',
+        });
+        return;
+      }
+  
+      // ✅ Check if both are available
+      if (!customerIdw || !salonIds) {
+        console.error('Missing customerId or salonId:', { customerIdw, salonIds });
+        setServiceList([]);
+        return;
+      }
+  
+      // ✅ Use them in API call
+      console.log('customerId:', customerIdw, 'salonId:', salonIds);
+      const response = await getAllServiceList(customerIdw, salonIds);
+      console.log('API Response:', JSON.stringify(response, null, 2));
+  
+      if (response?.data && Array.isArray(response.data)) {
+        const validServices = response.data.filter(
+          (service: any) => service.serviceId || service._id
+        );
+        const formattedServices = validServices.map((service: any) => ({
+          label: service.serviceName || 'Unnamed Service',
+          value: service.serviceId || service._id,
+          serviceAmount: service.currentServiceAmount || service.serviceAmount,
         }));
         console.log('Formatted Services:', formattedServices);
         setServiceList(formattedServices);
       } else {
-        console.log('No services found or invalid response format');
+        console.error('Invalid or empty service data:', response?.data);
         setServiceList([]);
       }
     } catch (error) {
@@ -1751,19 +1902,30 @@ if(!hasErrors) {
         type: 'error',
         text1: 'Error',
         text2: 'Failed to load services',
-        position: 'top'
+        position: 'top',
       });
       setServiceList([]);
     } finally {
       setIsLoadingServices(false);
     }
   };
-
+  
   useEffect(() => {
-    if (isServiceModalVisible && customerId && salonId) {
+    if (isServiceModalVisible) {
+      console.log('Modal opened, calling fetchServices...');
       fetchServices();
     }
-  }, [isServiceModalVisible, customerId, salonId]);
+  }, [isServiceModalVisible]);
+  
+
+  // useEffect(() => {
+  //   if (isServiceModalVisible && customerId && salonId) {
+  //     fetchServices();
+  //   }
+  // }, [isServiceModalVisible, customerId, salonId]);
+
+  
+  
 
   const getAllServicesList = async (customerIds: string, salonIds: string) => {
     try {
