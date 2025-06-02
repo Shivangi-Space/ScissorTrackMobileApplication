@@ -1337,7 +1337,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search services..."
+          placeholder="Search by service name or amount"
           value={search}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"

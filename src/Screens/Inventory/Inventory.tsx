@@ -681,7 +681,7 @@ setBrands(formattedBrands);
         />
         <TextInput
   style={styles.searchInput}
-  placeholder="Search products..."
+  placeholder="Search by products..."
   placeholderTextColor="#999"
   value={searchText}
   onChangeText={handleSearch}

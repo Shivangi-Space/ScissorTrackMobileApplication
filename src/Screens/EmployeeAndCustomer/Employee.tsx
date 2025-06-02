@@ -2722,7 +2722,7 @@ const Employee = ({ }: EmployeeProps) => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search employees..."
+          placeholder="Search by employee name"
           value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
@@ -5817,7 +5817,7 @@ const styles = StyleSheet.create({
     // shadowOffset: {width: 0, height: 2},
     // shadowOpacity: 0.25,
     // shadowRadius: 3.84,
-    elevation: 2, // For Android shadow
+    // elevation: 2, // For Android shadow
   },
   UpdateText: {
     color: 'white',

@@ -1451,7 +1451,7 @@ const EmployeeProfileScreen = () => {
 
         Toast.show({
           type: 'success',
-          text1: 'Employee Updated Successfully',
+          text1: 'Employee updated successfully',
           position: 'top',
         });
         setIsEditModalVisible(false);
@@ -3491,7 +3491,7 @@ const handleAddService = () => {
                 </TouchableOpacity>
               </View>
 
-{certificatePreview && (
+              {certificatePreview && (
   <View
     style={{
       alignItems: 'center',
@@ -3562,6 +3562,7 @@ const handleAddService = () => {
     </View>
   </View>
 )}
+
 
               </View>
 

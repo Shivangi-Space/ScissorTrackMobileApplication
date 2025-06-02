@@ -424,10 +424,11 @@ const capitalizeFirstLetter = (text) => {
       expenseCategoryName: '',
     };
 
-    // if (!editExpenseData.expenseCategoryName) {
-    //   newErrors.expenseCategoryName = 'This field is required';
-    //   hasErrors = true;
-    // }
+    console.log('🟡 handleUpdateExpense: selectedCategory:', selectedCategory);
+console.log('🟡 editExpenseData:', editExpenseData);
+console.log('🟡 errors:', newErrors);
+
+
     // ✅ Show error for category only if no selectedCategory
   if (!selectedCategory?.categoryId) {
     newErrors.expenseCategoryName = 'This field is required';
@@ -459,27 +460,6 @@ const capitalizeFirstLetter = (text) => {
         throw new Error('Missing required customer ID or salon ID');
       }
 
-      // const updateData = {
-      //   customerId: storedCustomerId,
-      //   salonId: storedSalonId,
-      //   expenseId: expense.expenseId,
-      //   expenseName: editExpenseData.expenseName,
-      //   expenseAmount: editExpenseData.expenseAmount,
-      //   expenseDescription: editExpenseData.expenseDescription,
-      //   expenseCreatedDate: editExpenseData.expenseCreatedDate,
-      //   paymentStatus: editExpenseData.paymentStatus,
-      //   paymentMode: editExpenseData.paymentMode,
-      //   expenseReceipt: receiptBase64 || expense.expenseReceipt,
-      //   categoryId: selectedCategory?.categoryId || expense.categoryId,
-      //   expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
-      // };
-
-      // const response = await UpdateExpense(updateData);
-
-      // if (response?.status === 200) {
-      //   if (receiptBase64) {
-      //     setReceiptImage(`data:image/jpeg;base64,${receiptBase64}`);
-      //   }
       const updateData = {
         ...editExpenseData,
         customerId: storedCustomerId,
@@ -543,6 +523,8 @@ const capitalizeFirstLetter = (text) => {
       } else {
         throw new Error(response?.message || 'Failed to update expense');
       }
+      console.log('🟡 handleUpdateExpense: selectedCategory:', selectedCategory);
+      console.log('🟡 editExpenseData:', editExpenseData);
     } catch (error: any) {
       console.error('Error updating expense:', error);
       Toast.show({
@@ -1039,19 +1021,23 @@ const capitalizeFirstLetter = (text) => {
 
   const handleCategorySelect = (item: Category) => {
     if (!item) return;
-    
+    console.log('🚀 handleCategorySelect: item:', item);
+  
     setSelectedCategory({
       categoryId: item.categoryId,
       categoryName: item.categoryName,
     });
-    
-    setEditExpenseData(prev => ({
+  
+    setEditExpenseData((prev) => ({
       ...prev,
       expenseCategoryName: item.categoryName,
       categoryId: item.categoryId,
-      expenseCategoryId: item.categoryId // Add this line to ensure the category ID is properly set
+      expenseCategoryId: item.categoryId,
     }));
+  
+    console.log('✅ selectedCategory set:', item.categoryId, item.categoryName);
   };
+  
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -1095,68 +1081,67 @@ const capitalizeFirstLetter = (text) => {
   // Handle adding a new category
   const handleAddCategory = async () => {
     if (newCategory.trim() === '') {
-      // Toast.show({
-      //   type: 'error',
-      //   text1: 'Category name cannot be empty',
-      //   position: 'top',
-      // });
       setCategoryError('This field is required');
-    return;
+      return;
     }
-    if(newCategory.trim().length > 25) {
+    if (newCategory.trim().length > 25) {
       setCategoryError('Expense category name must be 25 characters');
       return;
     }
-
+  
     try {
-      setCategoryError(''); // Clear error when attempting to add
+      setCategoryError('');
       setIsAdding(true);
+  
       const storedCustomerId = await AsyncStorage.getItem('customerId');
-      // const storedSalonId = await AsyncStorage.getItem('salonId');
-
       if (!storedCustomerId || !org?.salonId) {
         throw new Error('Customer ID or Salon ID is missing');
       }
-
+  
       const categoryData = {
         customerId: storedCustomerId,
         salonId: org.salonId,
         expenseCategoryName: newCategory.trim(),
-        expenseCategoryStatus: 'active'  // Changed from categoryStatus to expenseCategoryStatus
+        expenseCategoryStatus: 'active',
       };
-
+  
       const response = await createExpenseCategory(categoryData);
-
+  
       if (response?.status === 200) {
+        console.log('Created category response:', response.data);
+  
         // Refresh categories list
         const updatedCategoriesResponse = await getExpenseCategories(
           storedCustomerId,
-          org.salonId,
+          org.salonId
         );
         if (updatedCategoriesResponse?.data) {
           const formattedCategories = updatedCategoriesResponse.data.map(
             (category: any) => ({
               categoryId: category.expenseCategoryId || category.categoryId,
-              categoryName:
-                category.expenseCategoryName || category.categoryName,
-            }),
+              categoryName: category.expenseCategoryName || category.categoryName,
+            })
           );
           setCategories(formattedCategories);
+  
+          // Find the newly created category in the updated list by name
+          const newCategoryItem = formattedCategories.find(
+            (cat) => cat.categoryName.toLowerCase() === newCategory.trim().toLowerCase()
+          );
+  
+          if (newCategoryItem) {
+            handleCategorySelect(newCategoryItem);
+          } else {
+            console.warn('New category not found in fetched categories');
+          }
         }
-
+  
         Toast.show({
           type: 'success',
           text1: 'Category added successfully',
           position: 'top',
         });
-
-        // Select the newly created category
-        const newCategoryItem = {
-          categoryId: response.data.categoryId,
-          categoryName: newCategory.trim(),
-        };
-        handleCategorySelect(newCategoryItem);
-
+  
         setNewCategory('');
         setShowAddCategoryModal(false);
       }
@@ -1171,6 +1156,12 @@ const capitalizeFirstLetter = (text) => {
       setIsAdding(false);
     }
   };
+  
+
+  useEffect(() => {
+    console.log('🎯 selectedCategory changed:', selectedCategory);
+  }, [selectedCategory]);
+  
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

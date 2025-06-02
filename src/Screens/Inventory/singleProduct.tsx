@@ -1351,7 +1351,9 @@ const [brandNameError, setBrandNameError] = useState('');
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
               end={{ x: 1, y: 0.5 }}
-              style={[styles.modalHeader, ]}
+              style={[styles.modalHeader, {
+                
+              } ]}
             >
               <Text style={styles.modalTitle}>Update Product</Text>
             </LinearGradient>
@@ -2055,11 +2057,9 @@ const styles = StyleSheet.create({
 
   container2: {
     backgroundColor: '#fff',
-    borderTopLeftRadius: responsiveWidth(4),
-    borderTopRightRadius: responsiveWidth(4),
-    overflow: 'hidden',
-    maxHeight: responsiveHeight(85),
-    width: '100%',
+    borderTopLeftRadius: responsiveWidth(5),
+    borderTopRightRadius: responsiveWidth(5),
+    maxHeight: responsiveHeight(50),
   },
   modalHeader: {
     borderTopLeftRadius: responsiveWidth(5),

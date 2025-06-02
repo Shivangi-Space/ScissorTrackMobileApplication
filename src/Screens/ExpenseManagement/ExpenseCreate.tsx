@@ -583,8 +583,8 @@ const ExpenseCreate = () => {
                 (category.expenseCategoryName || category.categoryName).slice(1),
               createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
             }))
-              .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
-            console.log('Formatted categories:', formattedCategories); // Debug log
+            //   .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
+            // console.log('Formatted categories:', formattedCategories); // Debug log
             setCategories(formattedCategories);
           }
         }
@@ -737,7 +737,9 @@ const ExpenseCreate = () => {
         };
         console.log('New category object:', newCategoryObj); // Add this log
 
-        setCategories(prev => [...prev, newCategoryObj]);
+        // setCategories(prev => [...prev, newCategoryObj]);
+        setCategories(prev => [newCategoryObj, ...prev]);
+
         setSelectedCategory(newCategoryObj);
 
         // Important: Set this category as the selected category
@@ -1315,7 +1317,7 @@ const ExpenseCreate = () => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by name or category"
+          placeholder="Search by name or amount"
           value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
