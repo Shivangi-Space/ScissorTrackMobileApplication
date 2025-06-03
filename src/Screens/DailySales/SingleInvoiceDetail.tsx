@@ -21,6 +21,7 @@ import ViewShot from "react-native-view-shot";
 import * as FileSystem from 'react-native-fs';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import moment from 'moment';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'> & {
   route: {
@@ -129,13 +130,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   // };
   
   const fetchInvoiceDetails = async () => {
-    console.log('💡 Fetching invoice with:', {
-      customerId,
-      salonId,
-      invoiceId,
-      invoiceDate
-    });
-  
+    // invoiceDate is a Date object passed from props/state
     if (!customerId || !salonId || !invoiceId || !invoiceDate) {
       Toast.show({
         type: 'error',
@@ -145,31 +140,18 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
       return;
     }
   
+    setIsLoading(true);
+  
     try {
-      // Fix: ensure invoiceDate is formatted correctly
-      // Usually API expects date in "yyyy/MM/dd" or "dd/MM/yyyy" format
-      let formattedInvoiceDate = invoiceDate;
-  
-      // Example: if invoiceDate is in "dd/MM/yyyy", convert to "yyyy/MM/dd"
-      const dateParts = invoiceDate.split('/');
-      if (dateParts.length === 3 && dateParts[2].length === 4) {
-        // e.g., "03/06/2025" -> "2025/06/03"
-        formattedInvoiceDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
-      }
-  
-      console.log('💡 Final GET params:', {
+      // getSingleInvoice expects invoiceDate as a Date object (not formatted string)
+      console.log('💡 Fetching invoice with:', {
         customerId,
         salonId,
         invoiceId,
-        invoiceDate: formattedInvoiceDate,
+        invoiceDate,
       });
   
-      const response = await getSingleInvoice(
-        customerId,
-        salonId,
-        invoiceId,
-        formattedInvoiceDate
-      );
+      const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
   
       console.log('💡 Raw response:', response);
   
