@@ -21,9 +21,11 @@ import ViewShot from "react-native-view-shot";
 import * as FileSystem from 'react-native-fs';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { PermissionsAndroid } from 'react-native';
+import RNFS from 'react-native-fs';
 import moment from 'moment';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'> & {
+type Props = NativeStackScreenProps<RootStackParamList, 'InvoicesList'> & {
   route: {
     params: {
       customerId: string;
@@ -66,6 +68,7 @@ interface InvoiceData {
   totalInvoiceAmount: number;
   paymentMethod: string;
   dateCreated: string;
+  invoiceDate: string;
 }
 
 const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
@@ -130,6 +133,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   // };
   
   const fetchInvoiceDetails = async () => {
+    console.log('🗓️ invoiceDate before API call:', invoiceDate);
     // invoiceDate is a Date object passed from props/state
     if (!customerId || !salonId || !invoiceId || !invoiceDate) {
       Toast.show({
@@ -155,10 +159,20 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   
       console.log('💡 Raw response:', response);
   
+      // if (response?.data && response.statuscode === 200) {
+      //   console.log('📅 Invoice date in response.data:', response.data.invoiceDate);
+      //   console.log('✅ Invoice Details:', response.data);
+      //   setInvoiceData(response.data);
+      // } 
       if (response?.data && response.statuscode === 200) {
-        console.log('✅ Invoice Details:', response.data);
-        setInvoiceData(response.data);
-      } else {
+        const invoiceDetails = {
+          ...response.data,
+          invoiceDate: invoiceDate, // manually add the invoiceDate here
+        };
+        setInvoiceData(invoiceDetails);
+      }
+      
+      else {
         console.log('❌ No invoice data:', response.data);
         Toast.show({
           type: 'error',
@@ -199,22 +213,93 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const handleDownload = async () => {
-    if (viewShotRef.current) {
-      try {
-        const uri = await viewShotRef.current.capture();
-        const path = `${FileSystem.DocumentDirectoryPath}/invoice_${invoiceId}.jpg`;
-        await FileSystem.moveFile(uri, path);
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Invoice downloaded successfully',
-        });
-      } catch (error) {
-        console.error('Error downloading:', error);
+  // const handleDownload = async () => {
+  //   if (viewShotRef.current) {
+  //     try {
+  //       const uri = await viewShotRef.current.capture();
+  //       const path = `${FileSystem.DocumentDirectoryPath}/invoice_${invoiceId}.jpg`;
+  //       await FileSystem.moveFile(uri, path);
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Success',
+  //         text2: 'Invoice downloaded successfully',
+  //       });
+  //     } catch (error) {
+  //       console.error('Error downloading:', error);
+  //     }
+  //   }
+  // };
+
+    // Helper to request storage permission (Android API 23+)
+    async function requestStoragePermission() {
+      if (Platform.OS === 'android' && Platform.Version >= 23) {
+        try {
+          const granted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+            {
+              title: 'Storage Permission Needed',
+              message: 'App needs access to your storage to save the invoice',
+              buttonNeutral: 'Ask Me Later',
+              buttonNegative: 'Cancel',
+              buttonPositive: 'OK',
+            }
+          );
+          return granted === PermissionsAndroid.RESULTS.GRANTED;
+        } catch (err) {
+          console.warn('Permission error:', err);
+          return false;
+        }
       }
+      return true; // iOS or older Android versions don't require this permission
+    }
+  
+  const handleDownload = async () => {
+    if (!viewShotRef.current) return;
+
+    const hasPermission = await requestStoragePermission();
+    if (!hasPermission) {
+      Toast.show({
+        type: 'error',
+        text1: 'Permission denied',
+        text2: 'Cannot save invoice without storage permission.',
+      });
+      return;
+    }
+
+    try {
+      const uri = await viewShotRef.current.capture();
+
+      console.log('Captured URI:', uri);
+
+      const cleanUri = uri.startsWith('file://') ? uri.substring(7) : uri;
+
+      let destinationPath = '';
+
+      if (Platform.OS === 'android') {
+        destinationPath = `${FileSystem.ExternalStorageDirectoryPath}/Download/invoice_${invoiceId}.jpg`;
+      } else {
+        destinationPath = `${FileSystem.DocumentDirectoryPath}/invoice_${invoiceId}.jpg`;
+      }
+
+      console.log('Saving invoice at:', destinationPath);
+
+      await FileSystem.copyFile(cleanUri, destinationPath);
+
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Invoice downloaded successfully',
+      });
+    } catch (error) {
+      console.error('Error downloading invoice:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to download invoice',
+      });
     }
   };
+  
 
   if (isLoading) {
     return (
@@ -263,7 +348,12 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.customerName}>{invoiceData?.clientName}</Text>
               <Text style={styles.customerPhone}>{invoiceData?.clientPhoneNumber}</Text>
             </View>
-            <Text style={styles.invoiceDate}>{invoiceData?.dateCreated}</Text>
+            <Text style={styles.invoiceDate}>
+              {/* {invoiceData?.dateCreated} */}
+              {invoiceData?.invoiceDate
+              ? invoiceData.invoiceDate.split('/').reverse().join('/')
+            : ''}
+            </Text>
           </View>
 
           <View style={styles.servicesTable}>
