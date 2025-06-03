@@ -61,6 +61,7 @@ interface EmployeeItem {
   employeeGender?: string;
 }
 
+<<<<<<< HEAD
 // Add these type definitions at the top of the file after imports
 interface ServiceProviderEmployee {
   employeeId: string;
@@ -462,6 +463,8 @@ interface UpdateServiceFormData {
   serviceDescription: string;
 }
 
+=======
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 const SingleService = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -491,7 +494,11 @@ const SingleService = () => {
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
   const [employeeList, setEmployeeList] = useState<EmployeeItem[]>([]);
   const [serviceProviderEmployees, setServiceProviderEmployees] = useState([]);
+<<<<<<< HEAD
   const [updateServiceFormData, setUpdateServiceFormData] = useState<UpdateServiceFormData>({
+=======
+  const [updateServiceFormData, setUpdateServiceFormData] = useState({
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     customerId: '',
     salonId: '',
     serviceId: '',
@@ -500,7 +507,11 @@ const SingleService = () => {
     serviceAmount: '',
     avgProcessingTime: '',
     repetitionIntervalDays: '',
+<<<<<<< HEAD
     serviceProviderEmployees: [],
+=======
+    serviceProviderEmployees: [] as string[],
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     defaultServiceCommission: '',
     serviceDescription: '',
   });
@@ -514,6 +525,7 @@ const SingleService = () => {
     }
   }, [service]);
 
+<<<<<<< HEAD
   // Fetch complete service data when component mounts
   useEffect(() => {
     const fetchServiceData = async () => {
@@ -568,10 +580,155 @@ const SingleService = () => {
 
           // Handle customer list
           if (response.data.customerList && Array.isArray(response.data.customerList)) {
+=======
+  // Fetch service data when IDs are available
+  // useEffect(() => {
+  //   const fetchSingleServiceData = async () => {
+  //     if (!serviceId || !customerId || !idSalon) {
+  //       console.log('Waiting for required IDs:', { serviceId, customerId, salonId: idSalon });
+  //       return;
+  //     }
+
+  //     try {
+  //       setIsLoading(true);
+  //       console.log('Fetching service data with:', { serviceId, customerId, salonId: idSalon });
+
+  //       const response = await getSingleServiceData(customerId, idSalon, serviceId);
+        
+  //       if (response.data.serviceProviderEmployees) {
+  //         let activeEmployees = response.data.serviceProviderEmployees;
+        
+  //         // Check if `employeeStatus` exists for any employee
+  //         const hasEmployeeStatus = activeEmployees.some((emp: any) => 'employeeStatus' in emp);
+        
+  //         if (hasEmployeeStatus) {
+  //           activeEmployees = activeEmployees.filter(
+  //             (emp: any) => emp.employeeStatus === 'active'
+  //           );
+  //         }
+        
+  //         console.log('Employees from API:', activeEmployees);
+        
+  //         setEmployeeList(activeEmployees);
+  //         setServiceProviderEmployees(activeEmployees);
+  //       }
+        
+        
+  //       if (response && response.data) {
+  //         console.log('Service API Response:', response.data);
+  //         setCurrentServiceData(response.data);
+          
+  //         // Handle customer list - filter customers who have used this service
+  //         if (response.data.customerList && Array.isArray(response.data.customerList)) {
+  //           console.log('Customer list from API:', response.data.customerList);
+            
+  //           // Filter customers to only include those who have used this service
+  //           const serviceCustomers = response.data.customerList.filter((customer: any) => {
+  //             // Check if customer has services array and if it includes this service
+  //             const hasUsedService = customer.services && 
+  //               Array.isArray(customer.services) && 
+  //               customer.services.some((service: any) => service.serviceId === serviceId);
+              
+  //             console.log(`Customer ${customer.clientName} has used service:`, hasUsedService);
+  //             return hasUsedService;
+  //           });
+
+  //           console.log('Filtered service customers:', serviceCustomers);
+            
+  //           const formattedCustomers = serviceCustomers.map((customer: any) => ({
+  //             clientId: customer.clientId,
+  //             clientName: customer.clientName,
+  //             name: customer.clientName,
+  //             clientGender: customer.clientGender || '',
+  //             lastVisit: 'Today',
+  //             serviceCount: customer.services?.filter((s: any) => s.serviceId === serviceId).length || 1
+  //           }));
+
+  //           console.log('Setting formatted customers:', formattedCustomers);
+  //           setCustomerList(formattedCustomers);
+  //           setCustomers(formattedCustomers);
+  //         } else {
+  //           console.log('No customer list in response or invalid format');
+  //           setCustomerList([]);
+  //           setCustomers([]);
+  //         }
+
+  //         // Handle employee list separately
+  //         if (response.data.serviceProviderEmployees) {
+  //           const activeEmployees = response.data.serviceProviderEmployees.filter(
+  //             (emp: any) => emp.employeeStatus === 'active'
+  //           );
+  //           setEmployeeList(activeEmployees);
+  //           setServiceProviderEmployees(activeEmployees);
+  //         }
+  //       } else {
+  //         console.warn('No data received from API');
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'No data received',
+  //           text2: 'Please try again later',
+  //         });
+  //       }
+  //     } catch (error: any) {
+  //       console.error('Error in fetchSingleServiceData:', {
+  //         message: error.message,
+  //         response: error.response?.data,
+  //         status: error.response?.status
+  //       });
+        
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error Loading Service',
+  //         text2: error.response?.data?.message || 'Please check your connection and try again',
+  //       });
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   fetchSingleServiceData();
+  // }, [serviceId, customerId, idSalon]);
+
+  useEffect(() => {
+    const fetchSingleServiceData = async () => {
+      if (!serviceId || !customerId || !idSalon) {
+        console.log('Waiting for required IDs:', { serviceId, customerId, salonId: idSalon });
+        return;
+      }
+  
+      try {
+        setIsLoading(true);
+        console.log('Fetching service data with:', { serviceId, customerId, salonId: idSalon });
+  
+        const response = await getSingleServiceData(customerId, idSalon, serviceId);
+  
+        if (response?.data) {
+          console.log('Service API Response:', response.data);
+          setCurrentServiceData(response.data);
+  
+          // ✅ Fetch employees directly from the API response
+          if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
+            console.log('Employees from API:', response.data.serviceProviderEmployees);
+            // If there's no employeeStatus, just use them all
+            setEmployeeList(response.data.serviceProviderEmployees);
+            setServiceProviderEmployees(response.data.serviceProviderEmployees);
+          } else {
+            console.log('No serviceProviderEmployees in response.');
+            setEmployeeList([]);
+            setServiceProviderEmployees([]);
+          }
+  
+          // ✅ Process customers
+          if (response.data.customerList && Array.isArray(response.data.customerList)) {
+            console.log('Customer list from API:', response.data.customerList);
+          
+            // Format each customer for display or further use
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             const formattedCustomers = response.data.customerList.map((customer: any) => ({
               clientId: customer.clientId,
               clientName: customer.clientName,
               name: customer.clientName,
+<<<<<<< HEAD
               clientGender: customer.clientGender || '',
               lastVisit: 'Today',
               serviceCount: customer.services?.filter((s: any) => s.serviceId === service.serviceId).length || 1
@@ -582,11 +739,41 @@ const SingleService = () => {
         }
       } catch (error: any) {
         console.error('Error fetching complete service data:', {
+=======
+              clientGender: customer.clientGender || '', // fallback to empty string if not available
+              lastVisit: 'Today', // static value for now
+              serviceCount: 1, // default count
+            }));
+          
+            setCustomerList(formattedCustomers); // update your state
+            setCustomers(formattedCustomers);    // update other state, usually for searching/filtering
+          } else {
+            console.log('No customer list in response or invalid format');
+            setCustomerList([]);
+            setCustomers([]);
+          }
+          
+
+        } else {
+          console.warn('No data received from API');
+          Toast.show({
+            type: 'error',
+            text1: 'No data received',
+            text2: 'Please try again later',
+          });
+        }
+      } catch (error: any) {
+        console.error('Error in fetchSingleServiceData:', {
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           message: error.message,
           response: error.response?.data,
           status: error.response?.status
         });
+<<<<<<< HEAD
         
+=======
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         Toast.show({
           type: 'error',
           text1: 'Error Loading Service',
@@ -596,9 +783,16 @@ const SingleService = () => {
         setIsLoading(false);
       }
     };
+<<<<<<< HEAD
 
     fetchServiceData();
   }, [service]);
+=======
+  
+    fetchSingleServiceData();
+  }, [serviceId, customerId, idSalon]);
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   const toggle = () => {
     setAddModalVisible(!isAddModalVisible);
@@ -612,11 +806,14 @@ const SingleService = () => {
       return;
     }
 
+<<<<<<< HEAD
     if (categoryName.length > 25) {
       setCategoryNameError('Category name cannot exceed 25 characters');
       return;
     }
 
+=======
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     // Check if category already exists (case-insensitive)
     const exists = allCategory.some(
       (cat: { serviceCategoryName: string }) => cat.serviceCategoryName.toLowerCase() === categoryName.trim().toLowerCase()
@@ -1081,20 +1278,53 @@ const SingleService = () => {
     };
   };
 
+<<<<<<< HEAD
   // Update the validation errors state
   const [vailidationErrors, setVailidationErrors] = useState<ValidationErrors>({
+=======
+  // const [vailidationErrors, setVailidationErrors] = useState({
+  //   serviceCategoryId: '',
+  //   serviceName: '',
+  //   serviceDescription: '',
+  //   serviceTime: '',
+  //   serviceProviderEmployees: [
+  //     {
+  //       employeeId: '',
+  //     },
+  //   ],
+  //   serviceAmount: '',
+  //   avgProcessingTime: '',
+  //   repetitionIntervalDays: '',
+  //   selectemployees: '',
+  //   defaultServiceCommission: '',
+  // });
+
+  // useEffect(() => {
+  //   setUpdateServiceFormData({
+  //     ...updateServiceFormData,
+  //     // serviceAmountId: serviceAmountId,
+  //   });
+  // }, [serviceAmountId]);
+
+  const [vailidationErrors, setVailidationErrors] = useState({
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     serviceCategoryId: '',
     serviceName: '',
     serviceAmount: '',
     avgProcessingTime: '',
     serviceProviderEmployees: '',
     defaultServiceCommission: '',
+<<<<<<< HEAD
     repetitionIntervalDays: '',
     selectemployees: '',
+=======
+    repetitionIntervalDays: '', // Add this line
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   });
 
   useEffect(() => {
     if (service) {
+<<<<<<< HEAD
       try {
         // Safely handle serviceProviderEmployees with null checks
         const employeeIds = Array.isArray(service.serviceProviderEmployees) 
@@ -1141,6 +1371,25 @@ const SingleService = () => {
           serviceDescription: '',
         });
         setSelectedEmployeeIds([]);
+=======
+      setUpdateServiceFormData({
+        customerId: service.customerId || '',
+        salonId: service.salonId || '',
+        serviceId: service.serviceId || '',
+        serviceName: service.serviceName || '',
+        serviceCategoryId: service.serviceCategoryId || '',
+        serviceProviderEmployees: service.serviceProviderEmployees?.map((emp: any) => emp.employeeId) || [],
+        serviceAmount: service.currentServiceAmount?.toString() || '',
+        avgProcessingTime: service.avgProcessingTime || '',
+        repetitionIntervalDays: service.repetitionIntervalDays?.toString() || '',
+        defaultServiceCommission: service.defaultServiceCommission?.toString() || '',
+      });
+
+      // Set selected employee IDs and names
+      if (service.serviceProviderEmployees) {
+        const employeeIds = service.serviceProviderEmployees.map((emp: any) => emp.employeeId);
+        setSelectedEmployeeIds(employeeIds);
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       }
     }
   }, [service]);
@@ -1246,6 +1495,7 @@ const SingleService = () => {
 
   // Add the missing handleUpdateInputChange function
   const handleUpdateInputChange = (field: string, value: any) => {
+<<<<<<< HEAD
     console.log('Updating field:', field, 'with value:', value);
     
     setUpdateServiceFormData((prev: typeof updateServiceFormData) => {
@@ -1262,6 +1512,17 @@ const SingleService = () => {
       setVailidationErrors(prev => ({
         ...prev,
         [field]: ''
+=======
+    if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+      setUpdateServiceFormData(prev => ({
+        ...prev,
+        [field]: value.map(emp => emp.employeeId || emp)
+      }));
+    } else {
+      setUpdateServiceFormData(prev => ({
+        ...prev,
+        [field]: value
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       }));
     }
   };
@@ -1279,7 +1540,11 @@ const SingleService = () => {
   // Add the missing debouncedHandleUpdate function
   // Improve the handleUpdateService function
   const handleUpdateService = async () => {
+<<<<<<< HEAD
     const errors: ValidationErrors = {
+=======
+    const errors = {
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       serviceCategoryId: '',
       serviceName: '',
       serviceAmount: '',
@@ -1287,7 +1552,10 @@ const SingleService = () => {
       serviceProviderEmployees: '',
       defaultServiceCommission: '',
       repetitionIntervalDays: '',
+<<<<<<< HEAD
       selectemployees: '',
+=======
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     };
 
     // Validate required fields
@@ -1308,9 +1576,17 @@ const SingleService = () => {
     if (!updateServiceFormData.repetitionIntervalDays) {
       errors.repetitionIntervalDays = 'This field is required';
     }
+<<<<<<< HEAD
     if (!updateServiceFormData.serviceProviderEmployees?.length) {
       errors.serviceProviderEmployees = 'This field is required';
       errors.selectemployees = 'This field is required';
+=======
+    // if (!updateServiceFormData.serviceProviderEmployees?.length) {
+    //   errors.serviceProviderEmployees = 'This field is required';
+    // }
+    if (!updateServiceFormData.serviceProviderEmployees?.length) {
+      errors.selectemployees = 'This field is required'; // Updated key here
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     }
     if (!updateServiceFormData.defaultServiceCommission) {
       errors.defaultServiceCommission = 'This field is required';
@@ -1462,16 +1738,26 @@ const SingleService = () => {
       serviceAmount: service.currentServiceAmount?.toString(),
       avgProcessingTime: service.avgProcessingTime?.toString(),
       repetitionIntervalDays: service.repetitionIntervalDays?.toString(),
+<<<<<<< HEAD
       serviceProviderEmployees: service.serviceProviderEmployees?.filter(emp => emp?.employeeId).map(emp => emp.employeeId) || [],
+=======
+      serviceProviderEmployees: service.serviceProviderEmployees?.map((emp: any) => emp.employeeId) || [],
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       defaultServiceCommission: service.defaultServiceCommission?.toString(),
       serviceDescription: service.serviceDescription,
     });
 
+<<<<<<< HEAD
     // Set selected employee IDs with null check
     if (service.serviceProviderEmployees?.length) {
       const employeeIds = service.serviceProviderEmployees
         .filter(emp => emp?.employeeId)
         .map(emp => emp.employeeId);
+=======
+    // Set selected employee IDs
+    if (service.serviceProviderEmployees) {
+      const employeeIds = service.serviceProviderEmployees.map((emp: any) => emp.employeeId);
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       setSelectedEmployeeIds(employeeIds);
     }
 
@@ -1590,6 +1876,7 @@ const SingleService = () => {
   };
 
   const toggleUpdateModal = async (value: any) => {
+<<<<<<< HEAD
     if (!value?.serviceId) return;
     
     setServiceId(value.serviceId);
@@ -1613,6 +1900,23 @@ const SingleService = () => {
     if (employeeIds.length > 0) {
       setSelectedEmployeeIds(employeeIds);
     }
+=======
+    setServiceId(value.serviceId);
+    await singleService(value);
+    setUpdateModalVisible(true);
+    
+    // Update the form data with existing service data
+    setUpdateServiceFormData({
+      serviceCategoryId: value.serviceCategoryId,
+      serviceName: value.serviceName,
+      avgProcessingTime: value.avgProcessingTime,
+      serviceDescription: value.serviceDescription,
+      serviceProviderEmployees: value.serviceProviderEmployees || [], // Pre-fill with existing employees
+      serviceAmount: value.currentServiceAmount,
+      repetitionIntervalDays: value.repetitionIntervalDays || '',
+      defaultServiceCommission: value.defaultServiceCommission || '',
+    });
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   };
 
   // Update the FlatList refresh handler to use the same filtering
@@ -1668,6 +1972,7 @@ const SingleService = () => {
     }
   };
 
+<<<<<<< HEAD
   // Move the filterEmployees function definition to the top of the component
   const filterEmployees = (employees: ServiceProviderEmployee[] | undefined): string[] => {
     if (!employees) return [];
@@ -1676,6 +1981,8 @@ const SingleService = () => {
       .map((emp: ServiceProviderEmployee) => emp.employeeId);
   };
 
+=======
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -1782,10 +2089,15 @@ const SingleService = () => {
       </View>
 
       <FlatList
+<<<<<<< HEAD
+=======
+        // data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
         extraData={[selectedTab, customerList, serviceProviderEmployees]}
         refreshing={isLoading}
         onRefresh={handleRefresh}
+<<<<<<< HEAD
         ListEmptyComponent={() => {
           console.log('Rendering empty state:', {
             selectedTab,
@@ -1890,6 +2202,120 @@ const SingleService = () => {
             console.error('Error rendering item:', error);
             return null;
           }
+=======
+        ListEmptyComponent={
+          () => {
+            console.log('Rendering empty state:', {
+              selectedTab,
+              isLoading,
+              customersLength: customers.length,
+              employeesLength: serviceProviderEmployees.length,
+              currentServiceData: currentServiceData
+            });
+            
+            return (
+              <View style={styles.emptyContainer}>
+                {isLoading ? (
+                  <View style={styles.loaderContainer}>
+                    <ActivityIndicator size="large" color="#7D3C98" />
+                    <Text style={styles.loadingText}>
+                      Loading {selectedTab === 'Customer' ? 'customers' : 'service employees'}...
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={styles.emptyText}>
+                    {selectedTab === 'Customer' 
+                      ? 'No customers have used this service yet' 
+                      : 'No employees are assigned to this service'}
+                  </Text>
+                )}
+              </View>
+            );
+          }
+        }
+        keyExtractor={(item, index) => {
+          if (!item) return `empty-${index}`;
+          if (selectedTab === 'Customer' && (item as CustomerItem).clientId) {
+            return `${(item as CustomerItem).clientId}-${index}`;
+          }
+          if (selectedTab === 'Employees' && (item as EmployeeItem).employeeId) {
+            return `${(item as EmployeeItem).employeeId}-${index}`;
+          }
+          return `${index}`;
+        }}
+        renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
+          console.log('Rendering item:', {
+            item,
+            selectedTab,
+            isCustomer: selectedTab === 'Customer',
+            isEmployee: selectedTab === 'Employees'
+          });
+
+          if (!item) {
+            console.log('Item is null or undefined');
+            return null;
+          }
+
+          const getAvatarSource = () => {
+            const gender = selectedTab === 'Customer' 
+              ? (item as CustomerItem)?.clientGender 
+              : (item as EmployeeItem)?.employeeGender;
+            
+            if (gender?.toLowerCase() === 'male') {
+              return require('../../assets/Icons/maleAvatar.png');
+            } else if (gender?.toLowerCase() === 'female') {
+              return require('../../assets/Icons/femaleAvatar.png');
+            }
+            return require('../../assets/Icons/userAvatar.png');
+          };
+
+          const getName = () => {
+            if (selectedTab === 'Customer') {
+              const customer = item as CustomerItem;
+              const name = customer.clientName || customer.name || 'Unknown Customer';
+              console.log('Customer name:', name);
+              return name.charAt(0).toUpperCase() + name.slice(1);
+            } else {
+              const employee = item as EmployeeItem;
+              const name = employee.employeeName || 'Unknown Employee';
+              console.log('Employee name:', name);
+              return name.charAt(0).toUpperCase() + name.slice(1);
+            }
+          };
+
+          const getSubtext = () => {
+            if (selectedTab === 'Customer') {
+              const customer = item as CustomerItem;
+              return `Last visit: ${customer.lastVisit || 'Today'}`;
+            } else {
+              return 'Active';
+            }
+          };
+
+          return (
+            <TouchableOpacity 
+              style={styles.listItem}
+              onPress={() => {
+                console.log('Item pressed:', item);
+              }}
+            >
+              <View style={styles.avatarContainer}>
+                <Image
+                  source={getAvatarSource()}
+                  style={styles.avatar}
+                />
+              </View>
+              <View style={styles.listItemContent}>
+                <Text style={styles.listItemName}>
+                  {getName()}
+                </Text>
+                <Text style={styles.listItemSubtext}>
+                  {getSubtext()}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         }}
         style={styles.list}
       />
@@ -2013,6 +2439,7 @@ const SingleService = () => {
                     search
                     searchPlaceholder='Search category'
                     value={updateServiceFormData.serviceCategoryId}
+<<<<<<< HEAD
                     onChange={(item) => {
                       console.log('Selected category:', item);
                       if (item) {
@@ -2022,6 +2449,12 @@ const SingleService = () => {
                           ...prev,
                           serviceCategoryId: ''
                         }));
+=======
+                    onChange={(items: any, _?: any) => {
+                      if (items) {
+                        const selectedIds = Array.isArray(items) ? items.map((item: any) => item.value) : [items.value];
+                        handleUpdateInputChange('serviceProviderEmployees', selectedIds);
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                       }
                     }}
                     disable={isLoading}
@@ -2105,7 +2538,13 @@ const SingleService = () => {
                     {vailidationErrors.serviceName}
                   </Text>
                 )}
+<<<<<<< HEAD
           
+=======
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  Service name should not exceed 30 characters.
+                </Text>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 </View>
 
                 {/* Price */}
@@ -2242,10 +2681,17 @@ const SingleService = () => {
                       shadowRadius: 4,
                     }}
                     data={employeeList
+<<<<<<< HEAD
                       .filter(employee => employee?.employeeId && !updateServiceFormData.serviceProviderEmployees?.includes(employee.employeeId))
                       .map(employee => ({
                         label: employee?.employeeName || 'Unknown Employee',
                         value: employee?.employeeId || ''
+=======
+                      .filter(employee => !updateServiceFormData.serviceProviderEmployees?.includes(employee.employeeId))
+                      .map(employee => ({
+                        label: employee.employeeName,
+                        value: employee.employeeId
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                       }))}
                     maxHeight={180}
                     labelField="label"
@@ -2292,6 +2738,7 @@ const SingleService = () => {
                       >
                         {updateServiceFormData.serviceProviderEmployees?.length > 0 ? (
                           employeeList
+<<<<<<< HEAD
                             .filter(emp => emp?.employeeId && updateServiceFormData.serviceProviderEmployees?.includes(emp.employeeId))
                             .map((emp) => (
                               <TouchableOpacity
@@ -2303,6 +2750,17 @@ const SingleService = () => {
                                     ) || [];
                                     handleUpdateInputChange('serviceProviderEmployees', newSelected);
                                   }
+=======
+                            .filter(emp => updateServiceFormData.serviceProviderEmployees.includes(emp.employeeId))
+                            .map((emp) => (
+                              <TouchableOpacity
+                                key={emp.employeeId}
+                                onPress={() => {
+                                  const newSelected = updateServiceFormData.serviceProviderEmployees.filter(
+                                    id => id !== emp.employeeId
+                                  );
+                                  handleUpdateInputChange('serviceProviderEmployees', newSelected);
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 }}
                                 style={{
                                   backgroundColor: '#F4F6F8',
@@ -2322,7 +2780,11 @@ const SingleService = () => {
                                   marginRight: responsiveWidth(1),
                                   flexShrink: 1,
                                 }} numberOfLines={1}>
+<<<<<<< HEAD
                                   {emp?.employeeName || 'Unknown Employee'}
+=======
+                                  {emp.employeeName}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 </Text>
                                 <Text style={{
                                   color: '#6643b5',
@@ -2833,11 +3295,15 @@ const SingleService = () => {
                 fontSize: responsiveFontSize(1.8),
                 borderWidth: 0,
                 color: '#000',
+<<<<<<< HEAD
                 borderColor: categoryNameError ? 'red' : '#f5f5f5',
+=======
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
               }}
               placeholder="Enter category name*"
               placeholderTextColor={'grey'}
               value={categoryName}
+<<<<<<< HEAD
               maxLength={25}
               onChangeText={text => {
                 if (text.length <= 25) {
@@ -2854,6 +3320,16 @@ const SingleService = () => {
             <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
               Category name should not exceed 25 characters.
             </Text>
+=======
+              onChangeText={text => {
+                setCategoryName(text);
+                setCategoryNameError('');
+              }}
+            />
+            {categoryNameError ? (
+              <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(-1) }}>{categoryNameError}</Text>
+            ) : null}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2) }}>
               <TouchableOpacity
                 style={{
@@ -2930,6 +3406,380 @@ const SingleService = () => {
 
 export default SingleService;
 
+<<<<<<< HEAD
+=======
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F9FB',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
+  },
+  headerContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(4),
+  },
+  headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  headerSubtitle: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#fff',
+    opacity: 0.8,
+    marginTop: 2,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  headerButton: {
+    padding: responsiveWidth(2),
+  },
+  cardContainer: {
+    padding: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
+  },
+  cardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: responsiveHeight(2),
+  },
+  card: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  cardContent: {
+    alignItems: 'center',
+  },
+  cardLabel: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#666',
+    marginBottom: 4,
+  },
+  cardValue: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#2D2D2D',
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    marginHorizontal: responsiveWidth(4),
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: responsiveHeight(2),
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  activeTab: {
+    backgroundColor: '#E194D3',
+  },
+  tabText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    fontWeight: '500',
+  },
+  activeTabText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  list: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingTop: responsiveHeight(2),
+
+  },
+  listItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: responsiveWidth(4),
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    marginBottom: responsiveHeight(1),
+  },
+  avatarContainer: {
+    width: responsiveWidth(12),
+    height: responsiveWidth(12),
+    borderRadius: responsiveWidth(6),
+    backgroundColor: '#F4F6F8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatar: {
+    width: responsiveWidth(8),
+    height: responsiveWidth(8),
+  },
+  listItemContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(3),
+  },
+  listItemName: {
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '500',
+    color: '#2D2D2D',
+  },
+  listItemSubtext: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#666',
+    marginTop: 2,
+  },
+  chevronIcon: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    tintColor: '#ccc',
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: responsiveHeight(10),
+    height: responsiveHeight(40), 
+  },
+  loaderContainer: {
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: responsiveHeight(2),
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+  },
+  emptyText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    textAlign: 'center',
+    alignSelf: 'center',
+  },
+  errorText: {
+    color: 'red',
+    marginLeft: responsiveWidth(7),
+    fontSize: responsiveFontSize(1.3),
+    marginTop: -responsiveHeight(0.5),
+  },
+  rowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(0.5),
+    paddingHorizontal: responsiveWidth(1),
+  },
+  placeholderStyle: {
+    fontSize: responsiveFontSize(1.6),
+    color: 'grey',
+  },
+  selectedTextStyle: {
+    fontSize: responsiveFontSize(1.6),
+    color: 'black',
+  },
+  btnFlex: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: responsiveWidth(8),
+    paddingVertical: responsiveHeight(1.5),
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  CancalBtn: {
+    height: responsiveHeight(5),
+    width: responsiveWidth(35),
+    backgroundColor: '#fff',
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  CancalText: {
+    color: '#888282',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  UpdateBtn: {
+    height: responsiveHeight(5),
+    width: responsiveWidth(35),
+    borderRadius: responsiveWidth(2),
+    overflow: 'hidden',
+  },
+  UpdateText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  modalHeader: {
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderTopLeftRadius: responsiveWidth(4),
+    borderTopRightRadius: responsiveWidth(4),
+  },
+  modalHeaderText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+  },
+  updateBtnGradient: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  container2: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: responsiveWidth(4),
+    borderTopRightRadius: responsiveWidth(4),
+    overflow: 'hidden',
+    maxHeight: responsiveHeight(90),
+  },
+  AddServiceBox: {
+    backgroundColor: '#fff',
+    padding: responsiveWidth(3),
+    paddingBottom: 0,
+  },
+  input: {
+    height: responsiveHeight(5),
+    width: '100%',
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#f5f5f5',
+    paddingHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(1),
+    color: '#000',
+    fontSize: responsiveFontSize(1.6),
+  },
+  inputField: {
+    height: responsiveHeight(5),
+    flex: 1,
+    borderRadius: responsiveWidth(2),
+    backgroundColor: '#f5f5f5',
+    paddingHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(1),
+    color: '#000',
+    fontSize: responsiveFontSize(1.6),
+  },
+  helperText: {
+    color: 'rgba(0, 0, 0, 0.5)',
+    fontSize: responsiveFontSize(1.2),
+    marginTop: responsiveHeight(0.2),
+    marginBottom: responsiveHeight(0.5),
+  },
+  errorText: {
+    color: 'red',
+    fontSize: responsiveFontSize(1.3),
+    marginTop: responsiveHeight(0.5),
+  },
+  addserviceView: {
+    backgroundColor: '#fff',
+    height: responsiveHeight(8),
+    position: 'relative',
+    borderRadius: responsiveWidth(5),
+  },
+  FormHeading: {
+    color: '#8A2BE2',
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: '700',
+    marginLeft: responsiveWidth(7),
+    marginTop: responsiveHeight(3),
+    marginBottom: responsiveHeight(1),
+  },
+  AddButtonWithInputField: {
+    right: responsiveWidth(5),
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    marginTop: responsiveHeight(1),
+  },
+  AddButtonWithInputFieldCircular: {
+    height: responsiveHeight(4),
+    width: responsiveHeight(4),
+    backgroundColor: '#7A41B2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: responsiveHeight(3.5),
+  },
+  AddBtnTextWithInputField: {
+    color: 'white',
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: '400',
+    textAlign: 'center',
+  },
+  deleteModalContainer: {
+    backgroundColor: '#fff',
+    borderRadius: responsiveWidth(4),
+    padding: responsiveWidth(6),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteModalText: {
+    fontSize: responsiveFontSize(2),
+    color: '#2D2D2D',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(3),
+    fontWeight: '600',
+  },
+  deleteModalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginTop: responsiveHeight(2),
+  },
+  deleteModalButton: {
+    flex: 1,
+    height: responsiveHeight(5.5),
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1.5),
+  },
+  cancelButton: {
+    backgroundColor: '#F2F2F2',
+  },
+  yesBtn: {
+    backgroundColor: '#E194D3',
+  },
+  cancelButtonText: {
+    color: '#888282',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
+  },
+  deleteButtonText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
+  },
+  backButton: {
+    padding: responsiveWidth(2),
+  },
+});
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
 
 

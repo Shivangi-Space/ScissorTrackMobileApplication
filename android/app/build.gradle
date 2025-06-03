@@ -81,8 +81,13 @@ android {
         applicationId "com.scissortrack"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+<<<<<<< HEAD
         versionCode 8
         versionName "1.3"
+=======
+        versionCode 3
+        versionName "1.1"
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
          manifestPlaceholders = [
             appAuthRedirectScheme: "com.setupforazure"
         ]

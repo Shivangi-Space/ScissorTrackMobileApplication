@@ -424,10 +424,18 @@ const capitalizeFirstLetter = (text) => {
       expenseCategoryName: '',
     };
 
+<<<<<<< HEAD
     // if (!editExpenseData.expenseCategoryName) {
     //   newErrors.expenseCategoryName = 'This field is required';
     //   hasErrors = true;
     // }
+=======
+    console.log('🟡 handleUpdateExpense: selectedCategory:', selectedCategory);
+console.log('🟡 editExpenseData:', editExpenseData);
+console.log('🟡 errors:', newErrors);
+
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     // ✅ Show error for category only if no selectedCategory
   if (!selectedCategory?.categoryId) {
     newErrors.expenseCategoryName = 'This field is required';
@@ -459,6 +467,7 @@ const capitalizeFirstLetter = (text) => {
         throw new Error('Missing required customer ID or salon ID');
       }
 
+<<<<<<< HEAD
       // const updateData = {
       //   customerId: storedCustomerId,
       //   salonId: storedSalonId,
@@ -480,6 +489,8 @@ const capitalizeFirstLetter = (text) => {
       //   if (receiptBase64) {
       //     setReceiptImage(`data:image/jpeg;base64,${receiptBase64}`);
       //   }
+=======
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       const updateData = {
         ...editExpenseData,
         customerId: storedCustomerId,
@@ -543,6 +554,11 @@ const capitalizeFirstLetter = (text) => {
       } else {
         throw new Error(response?.message || 'Failed to update expense');
       }
+<<<<<<< HEAD
+=======
+      console.log('🟡 handleUpdateExpense: selectedCategory:', selectedCategory);
+      console.log('🟡 editExpenseData:', editExpenseData);
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     } catch (error: any) {
       console.error('Error updating expense:', error);
       Toast.show({
@@ -1039,11 +1055,17 @@ const capitalizeFirstLetter = (text) => {
 
   const handleCategorySelect = (item: Category) => {
     if (!item) return;
+<<<<<<< HEAD
     
+=======
+    console.log('🚀 handleCategorySelect: item:', item);
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     setSelectedCategory({
       categoryId: item.categoryId,
       categoryName: item.categoryName,
     });
+<<<<<<< HEAD
     
     setEditExpenseData(prev => ({
       ...prev,
@@ -1052,6 +1074,19 @@ const capitalizeFirstLetter = (text) => {
       expenseCategoryId: item.categoryId // Add this line to ensure the category ID is properly set
     }));
   };
+=======
+  
+    setEditExpenseData((prev) => ({
+      ...prev,
+      expenseCategoryName: item.categoryName,
+      categoryId: item.categoryId,
+      expenseCategoryId: item.categoryId,
+    }));
+  
+    console.log('✅ selectedCategory set:', item.categoryId, item.categoryName);
+  };
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -1095,6 +1130,7 @@ const capitalizeFirstLetter = (text) => {
   // Handle adding a new category
   const handleAddCategory = async () => {
     if (newCategory.trim() === '') {
+<<<<<<< HEAD
       // Toast.show({
       //   type: 'error',
       //   text1: 'Category name cannot be empty',
@@ -1118,10 +1154,30 @@ const capitalizeFirstLetter = (text) => {
         throw new Error('Customer ID or Salon ID is missing');
       }
 
+=======
+      setCategoryError('This field is required');
+      return;
+    }
+    if (newCategory.trim().length > 25) {
+      setCategoryError('Expense category name must be 25 characters');
+      return;
+    }
+  
+    try {
+      setCategoryError('');
+      setIsAdding(true);
+  
+      const storedCustomerId = await AsyncStorage.getItem('customerId');
+      if (!storedCustomerId || !org?.salonId) {
+        throw new Error('Customer ID or Salon ID is missing');
+      }
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       const categoryData = {
         customerId: storedCustomerId,
         salonId: org.salonId,
         expenseCategoryName: newCategory.trim(),
+<<<<<<< HEAD
         expenseCategoryStatus: 'active'  // Changed from categoryStatus to expenseCategoryStatus
       };
 
@@ -1132,11 +1188,26 @@ const capitalizeFirstLetter = (text) => {
         const updatedCategoriesResponse = await getExpenseCategories(
           storedCustomerId,
           org.salonId,
+=======
+        expenseCategoryStatus: 'active',
+      };
+  
+      const response = await createExpenseCategory(categoryData);
+  
+      if (response?.status === 200) {
+        console.log('Created category response:', response.data);
+  
+        // Refresh categories list
+        const updatedCategoriesResponse = await getExpenseCategories(
+          storedCustomerId,
+          org.salonId
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         );
         if (updatedCategoriesResponse?.data) {
           const formattedCategories = updatedCategoriesResponse.data.map(
             (category: any) => ({
               categoryId: category.expenseCategoryId || category.categoryId,
+<<<<<<< HEAD
               categoryName:
                 category.expenseCategoryName || category.categoryName,
             }),
@@ -1144,11 +1215,31 @@ const capitalizeFirstLetter = (text) => {
           setCategories(formattedCategories);
         }
 
+=======
+              categoryName: category.expenseCategoryName || category.categoryName,
+            })
+          );
+          setCategories(formattedCategories);
+  
+          // Find the newly created category in the updated list by name
+          const newCategoryItem = formattedCategories.find(
+            (cat) => cat.categoryName.toLowerCase() === newCategory.trim().toLowerCase()
+          );
+  
+          if (newCategoryItem) {
+            handleCategorySelect(newCategoryItem);
+          } else {
+            console.warn('New category not found in fetched categories');
+          }
+        }
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         Toast.show({
           type: 'success',
           text1: 'Category added successfully',
           position: 'top',
         });
+<<<<<<< HEAD
 
         // Select the newly created category
         const newCategoryItem = {
@@ -1157,6 +1248,9 @@ const capitalizeFirstLetter = (text) => {
         };
         handleCategorySelect(newCategoryItem);
 
+=======
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         setNewCategory('');
         setShowAddCategoryModal(false);
       }
@@ -1171,6 +1265,15 @@ const capitalizeFirstLetter = (text) => {
       setIsAdding(false);
     }
   };
+<<<<<<< HEAD
+=======
+  
+
+  useEffect(() => {
+    console.log('🎯 selectedCategory changed:', selectedCategory);
+  }, [selectedCategory]);
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

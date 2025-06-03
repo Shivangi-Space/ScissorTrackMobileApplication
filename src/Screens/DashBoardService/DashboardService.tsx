@@ -1337,7 +1337,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         />
         <TextInput
           style={styles.searchInput}
+<<<<<<< HEAD
           placeholder="Search services..."
+=======
+          placeholder="Search by service name or amount"
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           value={search}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
@@ -1965,7 +1969,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         ellipsizeMode: 'tail'
                       }}
                     />
+<<<<<<< HEAD
                     <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+=======
+                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                       Select the employees who will be delivering this service.
                     </Text>
 

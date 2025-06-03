@@ -447,7 +447,11 @@ const EmployeeProfileScreen = () => {
   const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
   const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
   const [date, setDate] = useState(new Date());
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   // State declarations
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
@@ -535,7 +539,11 @@ const EmployeeProfileScreen = () => {
         },
       },
     });
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     setSelectedSkills([]);
     setSelectedJoiningDate(null);
     setSelectedDOB(null);
@@ -561,9 +569,15 @@ const EmployeeProfileScreen = () => {
     setShowDatePicker(false);
     setCalendarVisible(false);
     setJoiningCalendarVisible(false);
+<<<<<<< HEAD
   
     setIsEditModalVisible(open);
   
+=======
+
+    setIsEditModalVisible(open);
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     if (open) {
       // When opening the modal, optionally reset or set editableData from employee info
       setEditableData({
@@ -580,7 +594,11 @@ const EmployeeProfileScreen = () => {
           },
         },
       });
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       setValidationErrors({
         employeeName: '',
         employeeEmail: '',
@@ -591,9 +609,15 @@ const EmployeeProfileScreen = () => {
       });
     }
   };
+<<<<<<< HEAD
   
   
   
+=======
+
+
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
@@ -714,6 +738,7 @@ const EmployeeProfileScreen = () => {
           },
         }),
         {
+<<<<<<< HEAD
           Mon: {start: '', end: '', period: 'AM'},
           Tue: {start: '', end: '', period: 'AM'},
           Wed: {start: '', end: '', period: 'AM'},
@@ -721,6 +746,15 @@ const EmployeeProfileScreen = () => {
           Fri: {start: '', end: '', period: 'AM'},
           Sat: {start: '', end: '', period: 'AM'},
           Sun: {start: '', end: '', period: 'AM'},
+=======
+          Mon: { start: '', end: '', period: 'AM' },
+          Tue: { start: '', end: '', period: 'AM' },
+          Wed: { start: '', end: '', period: 'AM' },
+          Thu: { start: '', end: '', period: 'AM' },
+          Fri: { start: '', end: '', period: 'AM' },
+          Sat: { start: '', end: '', period: 'AM' },
+          Sun: { start: '', end: '', period: 'AM' },
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         }
       );
       setWorkingHours(prev => ({
@@ -730,6 +764,7 @@ const EmployeeProfileScreen = () => {
     } else {
       // Set default working hours if no shift time data exists
       setWorkingHours({
+<<<<<<< HEAD
         Mon: {start: '', end: '', period: 'AM'},
         Tue: {start: '', end: '', period: 'AM'},
         Wed: {start: '', end: '', period: 'AM'},
@@ -737,6 +772,15 @@ const EmployeeProfileScreen = () => {
         Fri: {start: '', end: '', period: 'AM'},
         Sat: {start: '', end: '', period: 'AM'},
         Sun: {start: '', end: '', period: 'AM'},
+=======
+        Mon: { start: '', end: '', period: 'AM' },
+        Tue: { start: '', end: '', period: 'AM' },
+        Wed: { start: '', end: '', period: 'AM' },
+        Thu: { start: '', end: '', period: 'AM' },
+        Fri: { start: '', end: '', period: 'AM' },
+        Sat: { start: '', end: '', period: 'AM' },
+        Sun: { start: '', end: '', period: 'AM' },
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       });
     }
   }, [employee]);
@@ -746,6 +790,7 @@ const EmployeeProfileScreen = () => {
   let customerIdw: any;
   let salonIds: any;
 
+<<<<<<< HEAD
   useEffect(() => {
     const fetchEmployeeProfile = async () => {
       try {
@@ -825,6 +870,90 @@ const EmployeeProfileScreen = () => {
       setIsMounted(false);
     };
   }, [employeeId, org?.customerId, org?.salonId]);
+=======
+  // useEffect(() => {
+  //   const fetchEmployeeProfile = async () => {
+  //     try {
+  //       if (!employeeId || !org?.customerId || !org?.salonId) return;
+
+  //       setLoading(true);  // Start loading immediately
+
+  //       const response = await getSingleEmployee(
+  //         org.customerId,
+  //         org.salonId,
+  //         employeeId,
+  //       );
+
+  //       console.log('API Response:', response);  // Log the entire response
+  //       console.log('Salary details: ', employee?.employeeSalaryDetails);
+  //       console.log('Employee DOB: ', employee?.employeeDOB);
+  //       console.log('Employee: ', employee);
+
+  //       // Add the employee's skills to the skills array if they don't exist
+  //       if (response.data.employeeSkills && Array.isArray(response.data.employeeSkills)) {
+  //         setSkills(prevSkills => {
+  //           const existingSkillIds = new Set(prevSkills.map(skill => skill.skillId));
+  //           const newSkills = response.data.employeeSkills.filter(
+  //             skill => !existingSkillIds.has(skill.skillId)
+  //           );
+  //           return [...prevSkills, ...newSkills];
+  //         });
+  //         setSelectedSkills(response.data.employeeSkills);
+  //       }
+
+  //       // Set employee data first
+  //       if (response?.data) {
+  //         setEmployee(response.data);
+  //         // setEditableData(response);
+  //         setEditableData({
+  //           ...response.data, // Spread the fetched employee data
+  //           employeeSalaryDetails: response.data.employeeSalaryDetails || { // Ensure salary details exist
+  //             type: '',
+  //             salaryType: {
+  //               fixedSalary: { fixedSalaryValue: '' },
+  //               commissionSalary: { targetBased: 'No', services: [], commissionValue: '' },
+  //               hourlySalary: { perHourSalary: '' }
+  //             }
+  //           },
+  //           employeeSkills: response.data.employeeSkills || [] // Ensure skills array exists
+  //         });
+  //       }
+
+
+  //       // Handle certificates
+  //       if (response?.employeeCertificates?.length > 0) {
+  //         setCertificates(response.employeeCertificates);
+  //         // Process each certificate
+  //         response.employeeCertificates.forEach((certificate, index) => {
+  //           if (certificate?.certificateURL) {
+  //             if (certificate.certificateURL.includes('pdf')) {
+  //               setCertificatePreview('pdf');
+  //             } else {
+  //               setCertificatePreview(certificate.certificateURL);
+  //             }
+  //           }
+  //         });
+  //       } else {
+  //         console.warn('No certificates found for the employee.');
+  //         setCertificates([]);
+  //         setCertificatePreview(null);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching employee profile:', error);
+  //     } finally {
+  //       if (isMounted) {
+  //         setLoading(false);  // End loading once data is fetched
+  //       }
+  //     }
+  //   };
+
+  //   fetchEmployeeProfile();
+
+  //   return () => {
+  //     setIsMounted(false);
+  //   };
+  // }, [employeeId, org?.customerId, org?.salonId]);
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
 
   // useEffect(() => {
@@ -882,6 +1011,7 @@ const EmployeeProfileScreen = () => {
   // }, [employeeId]);
 
   useEffect(() => {
+<<<<<<< HEAD
     const fetchIdsAndEmployee = async () => {
       try {
         setLoading(true);
@@ -889,12 +1019,123 @@ const EmployeeProfileScreen = () => {
         // ✅ Fetch salonId and customerId from storage
         await getSalonIdFromLocalStorage();
   
+=======
+    let isMounted = true; // to avoid memory leaks
+
+    const fetchEmployeeProfile = async () => {
+      try {
+        if (!employeeId || !org?.customerId || !org?.salonId) return;
+
+        setLoading(true);
+
+         // Start timing
+      const startTime = performance.now();
+
+        const response = await getSingleEmployee(
+          org.customerId,
+          org.salonId,
+          employeeId,
+        );
+         // End timing
+      const endTime = performance.now();
+
+      // Calculate and log duration
+      const duration = (endTime - startTime).toFixed(2); // in milliseconds
+      console.log(`API call duration: ${duration} ms`);
+
+        console.log('API Response:', response);
+
+        if (response?.data) {
+          // Directly log DOB from response
+          console.log('Employee DOB (raw):', response.data.employeeDOB);
+
+          // Update employee
+          setEmployee(response.data);
+
+          // Prepare editable data
+          setEditableData({
+            ...response.data,
+            employeeSalaryDetails: response.data.employeeSalaryDetails || {
+              type: '',
+              salaryType: {
+                fixedSalary: { fixedSalaryValue: '' },
+                commissionSalary: {
+                  targetBased: 'No',
+                  services: [],
+                  commissionValue: '',
+                },
+                hourlySalary: { perHourSalary: '' },
+              },
+            },
+            employeeSkills: response.data.employeeSkills || [],
+          });
+
+          // Update skills
+          if (response.data.employeeSkills && Array.isArray(response.data.employeeSkills)) {
+            setSkills(prevSkills => {
+              const existingSkillIds = new Set(prevSkills.map(skill => skill.skillId));
+              const newSkills = response.data.employeeSkills.filter(
+                skill => !existingSkillIds.has(skill.skillId),
+              );
+              return [...prevSkills, ...newSkills];
+            });
+            setSelectedSkills(response.data.employeeSkills);
+          }
+
+          // Handle certificates
+          if (response.data.employeeCertificates?.length > 0) {
+            setCertificates(response.data.employeeCertificates);
+            response.data.employeeCertificates.forEach(certificate => {
+              if (certificate?.certificateURL) {
+                if (certificate.certificateURL.includes('pdf')) {
+                  setCertificatePreview('pdf');
+                } else {
+                  setCertificatePreview(certificate.certificateURL);
+                }
+              }
+            });
+          } else {
+            console.warn('No certificates found for the employee.');
+            setCertificates([]);
+            setCertificatePreview(null);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching employee profile:', error);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchEmployeeProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [employeeId, org?.customerId, org?.salonId]);
+
+
+  useEffect(() => {
+    const fetchIdsAndEmployee = async () => {
+      try {
+        setLoading(true);
+
+        // ✅ Fetch salonId and customerId from storage
+        await getSalonIdFromLocalStorage();
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         // ✅ employeeId is already available in the hook
         if (!employeeId) {
           console.warn('Missing employeeId');
           return;
         }
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         // ✅ Fetch employee details only if all IDs are available
         if (customerId && salonId && employeeId) {
           const response = await getSingleEmployee(customerId, salonId, employeeId);
@@ -902,7 +1143,11 @@ const EmployeeProfileScreen = () => {
             'Employee Response Structure:',
             JSON.stringify(response?.data, null, 2)
           );
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           if (response?.data) {
             setEmployee(response.data);
           } else {
@@ -917,7 +1162,11 @@ const EmployeeProfileScreen = () => {
         setLoading(false);
       }
     };
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
     fetchIdsAndEmployee();
   }, [employeeId]);
   useEffect(() => {
@@ -947,7 +1196,11 @@ const EmployeeProfileScreen = () => {
           },
         },
       });
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       // Dynamically set salary options based on employee type
       const employeeType = employee?.employeeType;
       if (employeeType === 'Full-time' || employeeType === 'Freelance') {
@@ -955,7 +1208,11 @@ const EmployeeProfileScreen = () => {
       }
     }
   }, [employee]);
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   // useEffect(() => {
   //   const fetchSkills = async () => {
@@ -1046,12 +1303,21 @@ const EmployeeProfileScreen = () => {
 
   const updateFormSchema = yup.object().shape({
     employeeName: yup.string()
+<<<<<<< HEAD
     .matches(
       /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
       'Only alphabet characters are allowed with space between names',
     )
     .max(25, 'Employee name must be 25 characters')
     .required('This field is required'),
+=======
+      .matches(
+        /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+        'Only alphabet characters are allowed with space between names',
+      )
+      .max(25, 'Employee name must be 25 characters')
+      .required('This field is required'),
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
     employeeEmail: yup
       .string()
@@ -1063,7 +1329,11 @@ const EmployeeProfileScreen = () => {
       // .email()
       .required('This field is required'),
 
+<<<<<<< HEAD
       employeeJobRole: yup
+=======
+    employeeJobRole: yup
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       .string()
       .matches(
         /^[A-Za-z\s]+$/,
@@ -1073,7 +1343,11 @@ const EmployeeProfileScreen = () => {
       .transform((curr, orig) => (orig === '' ? null : curr))
       .required('This field is required'),
 
+<<<<<<< HEAD
       employeeJoiningDate: yup
+=======
+    employeeJoiningDate: yup
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       .string()
       .matches(
         /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
@@ -1082,7 +1356,11 @@ const EmployeeProfileScreen = () => {
       .transform((curr, orig) => (orig === '' ? null : curr))
       .required('This field is required'),
 
+<<<<<<< HEAD
       employeeMobileNumber: yup
+=======
+    employeeMobileNumber: yup
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       .string()
       .matches(
         /^[0-9]{10}$/,
@@ -1091,9 +1369,15 @@ const EmployeeProfileScreen = () => {
       )
       .required('This field is required'),
 
+<<<<<<< HEAD
       employeeType: yup
       .string()
       .oneOf(['Full-time', 'Freelance'], 'Please select a valid employee type')
+=======
+    employeeType: yup
+      .string()
+      .oneOf(['Full-time', 'Freelance'], 'This field is required')
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       .required('This field is required'),
   })
 
@@ -1394,7 +1678,11 @@ const EmployeeProfileScreen = () => {
       // Step 1: Run schema validation before proceeding
       await updateFormSchema.validate(editableData, { abortEarly: false });
       setValidationErrors({});  // Clear previous errors on successful validation
+<<<<<<< HEAD
       await updateFormSchema.validate(editableData, {abortEarly: false});
+=======
+      await updateFormSchema.validate(editableData, { abortEarly: false });
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       setValidationErrors({});
 
       const storedCustomerId = await AsyncStorage.getItem('customerId');
@@ -1451,7 +1739,11 @@ const EmployeeProfileScreen = () => {
 
         Toast.show({
           type: 'success',
+<<<<<<< HEAD
           text1: 'Employee Updated Successfully',
+=======
+          text1: 'Employee updated successfully',
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           position: 'top',
         });
         setIsEditModalVisible(false);
@@ -1472,7 +1764,11 @@ const EmployeeProfileScreen = () => {
       //   position: 'top',
       // });
 
+<<<<<<< HEAD
       if(error instanceof yup.ValidationError) {
+=======
+      if (error instanceof yup.ValidationError) {
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         const errors: any = {};
         error.inner.forEach((e: any) => {
           errors[e.path.split('.').pop()] = e.message;
@@ -1570,19 +1866,32 @@ const EmployeeProfileScreen = () => {
   //       user: {},
   //       employeeStatus: 'delete',
   //     };
+<<<<<<< HEAD
   
   //     const response = await deleteEmployee(deleteData);
   
+=======
+
+  //     const response = await deleteEmployee(deleteData);
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   //     if (response) {
   //       Toast.show({
   //         type: 'success',
   //         text1: 'Employee deleted successfully',
   //         position: 'top',
   //       });
+<<<<<<< HEAD
   
   //       // Close the modal
   //       setIsDeleteModalVisible(false);
         
+=======
+
+  //       // Close the modal
+  //       setIsDeleteModalVisible(false);
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   //       // Navigate back to Employee screen while preserving tab navigation
   //       navigation.reset({
   //         index: 0,
@@ -1618,19 +1927,32 @@ const EmployeeProfileScreen = () => {
         user: {},
         employeeStatus: 'delete',
       };
+<<<<<<< HEAD
   
       const response = await deleteEmployee(deleteData);
   
+=======
+
+      const response = await deleteEmployee(deleteData);
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       if (response) {
         Toast.show({
           type: 'success',
           text1: 'Employee deleted successfully',
           position: 'top',
         });
+<<<<<<< HEAD
   
         // Close the modal
         setIsDeleteModalVisible(false);
         
+=======
+
+        // Close the modal
+        setIsDeleteModalVisible(false);
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         // Navigate back to Employee screen while preserving navigation state
         navigation.navigate('MainTabs', {
           screen: 'Employee',
@@ -1649,6 +1971,7 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+<<<<<<< HEAD
 //   const handleAddService = () => {
 //     if (!selectedServiceDetails) {
 //       Alert.alert('Error', 'Please select a service');
@@ -1839,12 +2162,208 @@ const handleAddService = () => {
     })
   }
 };
+=======
+  //   const handleAddService = () => {
+  //     if (!selectedServiceDetails) {
+  //       Alert.alert('Error', 'Please select a service');
+  //       return;
+  //     }
+  //     if (!commissionValue) {
+  //       Alert.alert('Error', 'Please enter commission value');
+  //       return;
+  //     }
+
+  //     console.log('Selected Service:', {
+  //       serviceName: selectedService?.serviceName,
+  //       serviceId: selectedService?.serviceId,
+  //       commissionValue: commissionValue
+  //     });
+  //     // Reset validation errors
+  //     setModalValidationErrors({});
+  //     let hasErrors = false;
+  //     const newErrors = {
+  //       service: '',
+  //       commission: '',
+  //       target: ''
+  //     };
+
+  //     // Validate service selection
+  //     if (!selectedService?.serviceId) {
+  //       newErrors.service = 'Please select a service';
+  //       hasErrors = true;
+  //     }
+
+  //     // Validate commission
+  //     if (!commissionValue) {
+  //       newErrors.commission = 'Please enter commission percentage';
+  //       hasErrors = true;
+  //     }
+
+
+
+  //     if (
+  //       editableData.employeeSalaryDetails.salaryType.commissionSalary
+  //         .targetBased === 'Yes' &&
+  //       !targetValue
+  //     ) {
+  //       // Alert.alert('Error', 'Please enter target value');
+  //       // return;
+  //       newErrors.target = 'Please enter target value';
+  //       hasErrors = true;
+  //     }
+  //     console.log('Selected Service Details:', selectedServiceDetails);
+
+  // if(!hasErrors) {
+  //   const newService = {
+  //     serviceId: selectedServiceDetails.serviceId,
+  //     serviceName: selectedServiceDetails.label,
+  //     commissionValue: commissionValue,
+  //     targetValue:
+  //       editableData.employeeSalaryDetails.salaryType.commissionSalary
+  //         .targetBased === 'Yes'
+  //         ? targetValue
+  //         : null,
+  //     // targetValue: targetValue || '0',
+  //   };
+  //   console.log('New Service being added:', newService);
+
+  //   setEditableData(prevData => ({
+  //     ...prevData,
+  //     employeeSalaryDetails: {
+  //       ...prevData.employeeSalaryDetails,
+  //       salaryType: {
+  //         ...prevData.employeeSalaryDetails.salaryType,
+  //         commissionSalary: {
+  //           ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+  //           services: [
+  //             ...prevData.employeeSalaryDetails.salaryType.commissionSalary
+  //               .services,
+  //             newService,
+  //           ],
+  //         },
+  //       },
+  //     },
+  //   }));
+
+  //   // Clear the form
+  //   setSelectedService(null);
+  //   setSelectedServiceDetails(null);
+  //   setCommissionValue('');
+  //   setTargetValue('');
+  //   setIsServiceModalVisible(false);
+  //   setModalValidationErrors({service: '', commission: '', target: ''});
+  // }
+
+  //     // Show success message
+  //     Toast.show({
+  //       type: 'success',
+  //       text1: 'Service added successfully',
+  //       position: 'top',
+  //     });
+
+  //     setEditableData(
+  //       (prevData: {
+  //         employeeSalaryDetails: { salaryType: { commissionSalary: any } };
+  //       }) => ({
+  //         ...prevData,
+  //         employeeSalaryDetails: {
+  //           ...prevData.employeeSalaryDetails,
+  //           salaryType: {
+  //             ...prevData.employeeSalaryDetails.salaryType,
+  //             commissionSalary: {
+  //               ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+  //               targetBased: '',
+  //             },
+  //           },
+  //         },
+  //       }),
+  //     );
+  //   };
+
+  const handleAddService = () => {
+    console.log('Selected Service Details:', selectedServiceDetails);
+
+    // Reset errors
+    setModalValidationErrors({});
+    let hasErrors = false;
+    const newErrors = { service: '', commission: '', target: '' };
+
+    // Validate
+    if (!selectedServiceDetails?.serviceId) {
+      newErrors.service = 'This field is required';
+      hasErrors = true;
+    }
+    if (!commissionValue) {
+      newErrors.commission = 'This field is required';
+      hasErrors = true;
+    }
+    if (
+      editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
+      !targetValue
+    ) {
+      newErrors.target = 'This field is required';
+      hasErrors = true;
+    }
+
+    setModalValidationErrors(newErrors);
+
+    if (!hasErrors) {
+      const newService = {
+        serviceId: selectedServiceDetails.serviceId,
+        serviceName: selectedServiceDetails.label,
+        commissionValue: commissionValue,
+        targetValue:
+          editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes'
+            ? targetValue
+            : null,
+      };
+
+      console.log('New Service being added:', newService);
+
+      setEditableData(prevData => ({
+        ...prevData,
+        employeeSalaryDetails: {
+          ...prevData.employeeSalaryDetails,
+          salaryType: {
+            ...prevData.employeeSalaryDetails.salaryType,
+            commissionSalary: {
+              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+              services: [
+                ...(prevData.employeeSalaryDetails.salaryType.commissionSalary.services || []),
+                newService,
+              ],
+            },
+          },
+        },
+      }));
+
+      // Clear the form
+      setSelectedService(null);
+      setSelectedServiceDetails(null);
+      setCommissionValue('');
+      setTargetValue('');
+      setIsServiceModalVisible(false);
+      setModalValidationErrors({ service: '', commission: '', target: '' });
+
+      // Show alternative feedback (e.g., Alert)
+      Toast.show({
+        type: 'success',
+        text1: 'Service added successfully',
+        position: 'top',
+      })
+    }
+  };
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
 
   const fetchServices = async () => {
     try {
       setIsLoadingServices(true);
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       // ✅ Fetch customerId and salonId from local storage
       let customerIdw, salonIds;
       try {
@@ -1854,7 +2373,11 @@ const handleAddService = () => {
           customerId: customerIdw,
           salonId: salonIds,
         });
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         // ✅ Set them in state if needed elsewhere
         setCustomerId(customerIdw);
         setSalonId(salonIds);
@@ -1868,19 +2391,31 @@ const handleAddService = () => {
         });
         return;
       }
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       // ✅ Check if both are available
       if (!customerIdw || !salonIds) {
         console.error('Missing customerId or salonId:', { customerIdw, salonIds });
         setServiceList([]);
         return;
       }
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       // ✅ Use them in API call
       console.log('customerId:', customerIdw, 'salonId:', salonIds);
       const response = await getAllServiceList(customerIdw, salonIds);
       console.log('API Response:', JSON.stringify(response, null, 2));
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       if (response?.data && Array.isArray(response.data)) {
         const validServices = response.data.filter(
           (service: any) => service.serviceId || service._id
@@ -1909,14 +2444,22 @@ const handleAddService = () => {
       setIsLoadingServices(false);
     }
   };
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   useEffect(() => {
     if (isServiceModalVisible) {
       console.log('Modal opened, calling fetchServices...');
       fetchServices();
     }
   }, [isServiceModalVisible]);
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   // useEffect(() => {
   //   if (isServiceModalVisible && customerId && salonId) {
@@ -1924,8 +2467,13 @@ const handleAddService = () => {
   //   }
   // }, [isServiceModalVisible, customerId, salonId]);
 
+<<<<<<< HEAD
   
   
+=======
+
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   const getAllServicesList = async (customerIds: string, salonIds: string) => {
     try {
@@ -1975,6 +2523,7 @@ const handleAddService = () => {
     }
   };
 
+<<<<<<< HEAD
    // Handle document (PDF) upload
    const handleCertificateUpload = async () => {
     try {
@@ -1982,10 +2531,74 @@ const handleAddService = () => {
         presentationStyle: 'fullScreen',
         allowMultiSelection: false,  // Changed to false to match profile update needs
         type: DocumentPicker.types.allFiles  // Changed to use correct type
+=======
+  // Handle document (PDF) upload
+  // const handleCertificateUpload = async () => {
+  //   try {
+  //     const result = await DocumentPicker.pick({
+  //       presentationStyle: 'fullScreen',
+  //       allowMultiSelection: false,  // Changed to false to match profile update needs
+  //       type: DocumentPicker.types.allFiles  // Changed to use correct type
+  //     });
+
+  //     if (result[0]) {
+  //       const file = result[0];
+
+  //       if (file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf')) {
+  //         const filePath = file.uri;
+  //         const base64Data = await RNFS.readFile(filePath, 'base64');
+  //         const pdfUrl = `data:application/pdf;base64,${base64Data}`;
+
+  //         setEditableData(prev => ({
+  //           ...prev,
+  //           employeeCertificates: [
+  //             ...(prev.employeeCertificates || []),
+  //             {
+  //               certificateName: file.name,
+  //               certificateURL: pdfUrl,
+  //               fileType: 'pdf'
+  //             },
+  //           ],
+  //         }));
+
+  //         Toast.show({
+  //           type: 'success',
+  //           text1: 'Certificate uploaded successfully',
+  //           position: 'top',
+  //         });
+  //       } else {
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'Please select a PDF file',
+  //           position: 'top',
+  //         });
+  //       }
+  //     }
+  //   } catch (error) {
+  //     if (!DocumentPicker.isCancel(error)) {
+  //       console.error('Error uploading certificate:', error);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error uploading certificate',
+  //         text2: 'Please try again',
+  //         position: 'top',
+  //       });
+  //     }
+  //   }
+  // };
+
+  const handleCertificateUpload = async () => {
+    try {
+      const result = await DocumentPicker.pick({
+        presentationStyle: 'fullScreen',
+        allowMultiSelection: false,
+        type: [DocumentPicker.types.pdf],  // only allow PDF files
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       });
   
       if (result[0]) {
         const file = result[0];
+<<<<<<< HEAD
         
         if (file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf')) {
           const filePath = file.uri;
@@ -2016,6 +2629,31 @@ const handleAddService = () => {
             position: 'top',
           });
         }
+=======
+        const filePath = file.uri;
+  
+        // Read file as base64
+        const base64Data = await RNFS.readFile(filePath, 'base64');
+        const pdfUrl = `data:application/pdf;base64,${base64Data}`;
+  
+        setEditableData(prev => ({
+          ...prev,
+          employeeCertificates: [
+            ...(prev.employeeCertificates || []),
+            {
+              certificateName: file.name,
+              certificateURL: pdfUrl,
+              fileType: 'pdf',
+            },
+          ],
+        }));
+  
+        Toast.show({
+          type: 'success',
+          text1: 'Certificate uploaded successfully',
+          position: 'top',
+        });
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       }
     } catch (error) {
       if (!DocumentPicker.isCancel(error)) {
@@ -2029,6 +2667,10 @@ const handleAddService = () => {
       }
     }
   };
+<<<<<<< HEAD
+=======
+  
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   // Handle image selection for certificate
   const handleImagePicker = () => {
@@ -2089,6 +2731,7 @@ const handleAddService = () => {
   // };
 
   const handleCertificatePress = async (certificate: any) => {
+<<<<<<< HEAD
   try {
     Toast.show({
       type: 'success',
@@ -2121,11 +2764,46 @@ const handleAddService = () => {
       // Handle image certificates
       await RNPrint.print({
         html: `
+=======
+    try {
+      Toast.show({
+        type: 'success',
+        text1: 'Opening certificate...',
+        position: 'top',
+      });
+
+      if (certificate.certificateURL?.includes('pdf')) {
+        // Extract base64 data
+        const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
+
+        // Create a temporary file path
+        const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
+
+        // Write the PDF to temporary file
+        await RNFS.writeFile(tempFilePath, base64Data, 'base64');
+
+        // Open the PDF file using FileViewer
+        await FileViewer.open(tempFilePath, {
+          showOpenWithDialog: true,
+          displayName: certificate.certificateName,
+          onDismiss: () => {
+            // Clean up the temporary file after viewing
+            RNFS.unlink(tempFilePath)
+              .then(() => console.log('Temp file cleaned up'))
+              .catch(err => console.error('Error cleaning up temp file:', err));
+          }
+        });
+      } else {
+        // Handle image certificates
+        await RNPrint.print({
+          html: `
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           <div style="text-align: center; padding: 20px;">
             <h2>${certificate.certificateName}</h2>
             <img src="${certificate.certificateURL}" style="width: 100%; max-width: 500px;" />
           </div>
         `,
+<<<<<<< HEAD
       });
     }
   } catch (error) {
@@ -2138,6 +2816,20 @@ const handleAddService = () => {
     });
   }
 };
+=======
+        });
+      }
+    } catch (error) {
+      console.error('Error opening certificate:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to open certificate',
+        text2: 'Please try again',
+        position: 'top',
+      });
+    }
+  };
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
   // function setIsServiceModalVisible(arg0: boolean) {
   //   throw new Error('Function not implemented.');
@@ -2235,19 +2927,133 @@ const handleAddService = () => {
               {/* <Text style={styles.detailValue}>{editableData?.employeeDOB || 'N/A'}</Text> */}
 
               <Text style={styles.detailValue}>
+<<<<<<< HEAD
   {editableData?.employeeDOB
     ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
     : 'N/A'}
 </Text>
+=======
+                {editableData?.employeeDOB
+                  ? moment(editableData.employeeDOB, 'DD/MM/YYYY').format('DD/MM/YYYY')
+                  : 'N/A'}
+              </Text>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Joining Date</Text>
               <Text style={styles.detailValue}>{editableData?.employeeJoiningDate || 'N/A'}</Text>
             </View>
+<<<<<<< HEAD
           </View>
 
           {/* Skills Section */}
           <View style={styles.sectionContainer}>
+=======
+
+            {/* Salary type */}
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>
+                Salary type
+              </Text>
+              <Text
+                style={{
+                  fontSize: responsiveFontSize(1.8),
+                  color: '#333',
+                  flex: 2,
+                  textAlign: 'right',
+                }}>
+                {employee?.employeeSalaryDetails?.type}
+              </Text>
+            </View>
+
+            {/* If salary type is fixed */}
+            {employee?.employeeSalaryDetails?.type === 'Fixed' && (
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>
+                  Fixed salary
+                </Text>
+                <Text
+                  style={{
+                    fontSize: responsiveFontSize(1.8),
+                    color: '#333',
+                    flex: 2,
+                    textAlign: 'right',
+                  }}>
+                  ₹{' '}
+                  {employee?.employeeSalaryDetails?.salaryType?.fixedSalary
+                    ?.fixedSalaryValue || ''}
+                </Text>
+              </View>
+            )}
+
+            {/* If salary type = commission */}
+            {employee?.employeeSalaryDetails?.type === 'Commission' && (
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>
+                  Commission
+                </Text>
+                <Text
+                  style={{
+                    fontSize: responsiveFontSize(1.8),
+                    color: '#333',
+                    flex: 2,
+                    textAlign: 'right',
+                  }}>
+                  {employee?.employeeSalaryDetails?.salaryType?.commissionSalary
+                    ?.commissionValue || ''}
+                  %
+                </Text>
+              </View>
+            )}
+
+            {/* If salary type = Fixed + commission */}
+            {employee?.employeeSalaryDetails?.type === 'Fixed + Commission' && (
+              <>
+                <View style={[styles.detailRow,]}>
+                  <Text style={styles.detailLabel}>
+                    Fixed salary
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: responsiveFontSize(1.8),
+                      color: '#333',
+                      flex: 2,
+                      textAlign: 'right',
+                    }}>
+                    ₹{' '}
+                    {employee?.employeeSalaryDetails?.salaryType?.fixedSalary
+                      ?.fixedSalaryValue || ''}
+                  </Text>
+                </View>
+              </>
+            )}
+
+            {/* If salary type = hourly */}
+            {employee?.employeeSalaryDetails?.type === 'Hourly' && (
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>
+                  Hourly Rate:
+                </Text>
+                <Text
+                  style={{
+                    fontSize: responsiveFontSize(1.8),
+                    color: '#333',
+                    flex: 2,
+                    textAlign: 'right',
+                  }}>
+                  ₹{' '}
+                  {employee?.employeeSalaryDetails?.salaryType?.hourlySalary
+                    ?.perHourSalary || ''}
+                  /hr
+                </Text>
+              </View>
+            )}
+
+          </View>
+
+          {/* Skills Section */}
+          {/* <View style={styles.sectionContainer}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             <Text style={styles.sectionTitle}>Skills</Text>
             <View style={styles.skillsList}>
               {editableData?.employeeSkills?.map((skill, index) => (
@@ -2256,10 +3062,37 @@ const handleAddService = () => {
                 </View>
               )) || <Text style={styles.noDataText}>No skills added</Text>}
             </View>
+<<<<<<< HEAD
           </View>
 
           {/* Certificates Section */}
           <View style={styles.certificatesContainer}>
+=======
+          </View> */}
+
+          <View style={[styles.sectionContainer]}>
+            <Text style={[styles.sectionTitle,]}>Skills</Text>
+            <View style={styles.skillsList}>
+              {editableData?.employeeSkills?.length > 0 ? (
+                editableData.employeeSkills.map((skill, index) => (
+                  <View key={index} style={styles.skillChip}>
+                    <Text style={styles.skillText}>{skill.skillName}</Text>
+                  </View>
+                ))
+              ) : (
+                <Text style={[styles.noDataText, {
+                  marginTop: responsiveHeight(-4),
+                }]}>No skills available</Text>
+              )}
+            </View>
+          </View>
+
+
+          {/* Certificates Section */}
+          <View style={[styles.certificatesContainer, {
+            marginTop: responsiveHeight(-2),
+          }]}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             <Text style={styles.sectionTitle}>Certificates</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {editableData?.employeeCertificates?.map((cert, index) => (
@@ -2364,6 +3197,7 @@ const handleAddService = () => {
                     handleInputChange('employeeName', text)
                   }
                 />
+<<<<<<< HEAD
                  {validationErrors.employeeName ? (
                 <Text
                   style={{
@@ -2375,6 +3209,19 @@ const handleAddService = () => {
                   {validationErrors.employeeName}
                 </Text>
               ) : null}
+=======
+                {validationErrors.employeeName ? (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeName}
+                  </Text>
+                ) : null}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
               </View>
 
               {/* Mobile Number */}
@@ -2390,6 +3237,7 @@ const handleAddService = () => {
                   keyboardType="numeric"
                 />
                 {validationErrors.employeeMobileNumber ? (
+<<<<<<< HEAD
                 <Text
                   style={{
                     color: 'red',
@@ -2400,6 +3248,18 @@ const handleAddService = () => {
                   {validationErrors.employeeMobileNumber}
                 </Text>
               ) : null}
+=======
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeMobileNumber}
+                  </Text>
+                ) : null}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
               </View>
 
               {/* Email */}
@@ -2415,6 +3275,7 @@ const handleAddService = () => {
                   keyboardType="email-address"
                 />
                 {validationErrors.employeeEmail ? (
+<<<<<<< HEAD
                 <Text
                   style={{
                     color: 'red',
@@ -2425,6 +3286,18 @@ const handleAddService = () => {
                   {validationErrors.employeeEmail}
                 </Text>
               ) : null}
+=======
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeEmail}
+                  </Text>
+                ) : null}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
               </View>
 
               {/*  Date of birth */}
@@ -2457,11 +3330,19 @@ const handleAddService = () => {
                       fontSize: responsiveFontSize(1.7),
                       marginLeft: 6,
                     }}>
+<<<<<<< HEAD
                     
                     {/* {editableData.employeeDOB || 'Date of birth'} */}
                     {editableData.employeeDOB
     ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
     : 'Date of birth'}
+=======
+
+                    {/* {editableData.employeeDOB || 'Date of birth'} */}
+                    {editableData.employeeDOB
+                      ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                      : 'Date of birth'}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                   </Text>
                   <Image
                     source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -2475,26 +3356,67 @@ const handleAddService = () => {
                 </TouchableOpacity>
 
                 {showDatePicker && (
+<<<<<<< HEAD
                   <DateTimePicker
                     value={
                       editableData.employeeDOB
                         ? moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate()
+=======
+                  // <DateTimePicker
+                  //   value={
+                  //     editableData.employeeDOB
+                  //       ? moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate()
+                  //       : new Date()
+                  //   }
+                  //   mode="date"
+                  //   display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  //   onChange={(event, selectedDate) => {
+                  //     setShowDatePicker(false);
+                  //     if (selectedDate) {
+                  //       setDate(selectedDate);
+                  //       const formattedDate = selectedDate.toISOString().split('T')[0];
+                  //       const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
+                  //       setSelectedDOB(displayFormat);
+                  //       handleInputChange('employeeDOB', formattedDate);
+                  //     }
+                  //   }}
+                  //   maximumDate={new Date()}
+                  // />
+                  <DateTimePicker
+                    value={
+                      editableData.employeeDOB
+                        ? moment(editableData.employeeDOB, 'YYYY-MM-DD').toDate()
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                         : new Date()
                     }
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                     onChange={(event, selectedDate) => {
+<<<<<<< HEAD
                       setShowDatePicker(false);
                       if (selectedDate) {
+=======
+                      if (event.type === 'set' && selectedDate) {
+                        // User picked a date
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                         setDate(selectedDate);
                         const formattedDate = selectedDate.toISOString().split('T')[0];
                         const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
                         setSelectedDOB(displayFormat);
                         handleInputChange('employeeDOB', formattedDate);
                       }
+<<<<<<< HEAD
                     }}
                     maximumDate={new Date()}
                   />
+=======
+                      // For both set/cancel, hide the date picker
+                      setShowDatePicker(false);
+                    }}
+                    maximumDate={new Date()}
+                  />
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 )}
               </View>
 
@@ -2583,6 +3505,7 @@ const handleAddService = () => {
                   }
                 />
                 {validationErrors.employeeJobRole ? (
+<<<<<<< HEAD
                 <Text
                   style={{
                     color: 'red',
@@ -2593,6 +3516,18 @@ const handleAddService = () => {
                   {validationErrors.employeeJobRole}
                 </Text>
               ) : null}
+=======
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeJobRole}
+                  </Text>
+                ) : null}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
               </View>
 
               {/* Joining Date */}
@@ -2667,6 +3602,7 @@ const handleAddService = () => {
                   )}
               </View> */}
 
+<<<<<<< HEAD
 <View>
   <TouchableOpacity
     onPress={() => setShowJoiningDatePicker(true)}
@@ -2743,6 +3679,84 @@ const handleAddService = () => {
     />
   )}
 </View>
+=======
+              <View>
+                <TouchableOpacity
+                  onPress={() => setShowJoiningDatePicker(true)}
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5',
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
+                    paddingHorizontal: 15,
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    shadowRadius: 0,
+                    shadowOffset: { width: 0, height: 0 },
+                    justifyContent: 'space-between',
+                  }}>
+                  <Text
+                    style={{
+                      color: editableData.employeeJoiningDate ? 'black' : 'grey',
+                      fontSize: responsiveFontSize(1.7),
+                      marginLeft: 6,
+                    }}>
+                    {editableData.employeeJoiningDate || 'Date of joining *'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
+                    }}
+                  />
+                </TouchableOpacity>
+
+                {validationErrors.employeeJoiningDate ? (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeJoiningDate}
+                  </Text>
+                ) : null}
+
+                {showJoiningDatePicker && (
+                  <DateTimePicker
+                    value={
+                      editableData.employeeJoiningDate
+                        ? moment(editableData.employeeJoiningDate, 'DD/MM/YYYY').toDate()
+                        : new Date()
+                    }
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      setShowJoiningDatePicker(false);
+                      if (selectedDate) {
+                        const formattedDate = moment(selectedDate).format('DD/MM/YYYY');
+                        setEditableData(prev => ({
+                          ...prev,
+                          employeeJoiningDate: formattedDate,
+                        }));
+                      }
+                    }}
+                    maximumDate={new Date()}
+                  />
+                )}
+              </View>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
 
               {/* Shift Time */}
@@ -2809,6 +3823,7 @@ const handleAddService = () => {
                     marginBottom: -40,
                   }}>
                     <View style={{
+<<<<<<< HEAD
                        backgroundColor: 'white',
                        borderRadius: 10,
                        width: '90%',
@@ -2821,6 +3836,20 @@ const handleAddService = () => {
                          display: 'flex',
                          flexDirection: 'row',
                          justifyContent: 'space-between',
+=======
+                      backgroundColor: 'white',
+                      borderRadius: 10,
+                      width: '90%',
+                      maxHeight: '80%',
+                    }}>
+                      <View style={{
+                        padding: 15,
+                        // borderBottomWidth: 1,
+                        // borderBottomColor: '#eee',
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                       }}>
                         <Text style={{
                           fontSize: 16,
@@ -2854,8 +3883,13 @@ const handleAddService = () => {
                         {Object.entries(workingHours).map(([day, hours]) => (
                           <View key={day} style={{
                             flexDirection: 'row',
+<<<<<<< HEAD
     alignItems: 'center',
     marginBottom: 15,
+=======
+                            alignItems: 'center',
+                            marginBottom: 15,
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                           }}>
                             <Text style={{
                               width: 40,
@@ -2871,6 +3905,7 @@ const handleAddService = () => {
                               <TouchableOpacity
                                 style={{
                                   borderWidth: 1,
+<<<<<<< HEAD
     borderColor: '#ddd',
     borderRadius: 5,
     padding: 5,
@@ -2879,14 +3914,29 @@ const handleAddService = () => {
     textAlign: 'center',
     justifyContent: 'center',
     fontSize: 12,
+=======
+                                  borderColor: '#ddd',
+                                  borderRadius: 5,
+                                  padding: 5,
+                                  width: 50,
+                                  height: 30,
+                                  textAlign: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: 12,
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 }}
                                 onPress={() => {
                                   setActiveTimeField({ day, field: 'start' });
                                   setTimePickerVisible(true);
                                 }}>
                                 <Text style={{
+<<<<<<< HEAD
                                       color: 'grey',
                                     }}>
+=======
+                                  color: 'grey',
+                                }}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                   {hours.start ||
                                     // employee?.employeeShiftTime?.find(
                                     //   shift => shift.day === day,
@@ -2902,12 +3952,21 @@ const handleAddService = () => {
                               <TouchableOpacity
                                 style={{
                                   backgroundColor: '#f0f0f0',
+<<<<<<< HEAD
     padding: 5,
     borderRadius: 5,
     width: 30,
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
+=======
+                                  padding: 5,
+                                  borderRadius: 5,
+                                  width: 30,
+                                  height: 30,
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 }}
                                 onPress={() => {
                                   setWorkingHours(prev => ({
@@ -2941,6 +4000,7 @@ const handleAddService = () => {
                               <TouchableOpacity
                                 style={{
                                   borderWidth: 1,
+<<<<<<< HEAD
     borderColor: '#ddd',
     borderRadius: 5,
     padding: 5,
@@ -2949,6 +4009,16 @@ const handleAddService = () => {
     textAlign: 'center',
     justifyContent: 'center',
     fontSize: 12,
+=======
+                                  borderColor: '#ddd',
+                                  borderRadius: 5,
+                                  padding: 5,
+                                  width: 50,
+                                  height: 30,
+                                  textAlign: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: 12,
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 }}
                                 onPress={() => {
                                   setActiveTimeField({ day, field: 'end' });
@@ -2962,8 +4032,13 @@ const handleAddService = () => {
                                       '00:00'}
                                   </Text> */}
                                 <Text style={{
+<<<<<<< HEAD
                                       color: 'grey',
                                     }}>
+=======
+                                  color: 'grey',
+                                }}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                   {hours.end ||
                                     (Array.isArray(employee?.employeeShiftTime) &&
                                       employee.employeeShiftTime.find(shift => shift.day === day)?.end) ||
@@ -2975,12 +4050,21 @@ const handleAddService = () => {
                               <TouchableOpacity
                                 style={{
                                   backgroundColor: '#f0f0f0',
+<<<<<<< HEAD
     padding: 5,
     borderRadius: 5,
     width: 30,
     height: 30,
     alignItems: 'center',
     justifyContent: 'center',
+=======
+                                  padding: 5,
+                                  borderRadius: 5,
+                                  width: 30,
+                                  height: 30,
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 }}
                                 onPress={() => {
                                   setWorkingHours(prev => ({
@@ -3026,6 +4110,7 @@ const handleAddService = () => {
                         <TouchableOpacity
                           onPress={() => setShiftTimeModalVisible(false)}>
                           <View style={{
+<<<<<<< HEAD
                 backgroundColor: '#fff',
                 borderRadius: 10,
                 borderWidth: 1.5,
@@ -3038,12 +4123,27 @@ const handleAddService = () => {
                 marginRight: 6,
                 paddingHorizontal: responsiveWidth(5),
               }}>
+=======
+                            backgroundColor: '#fff',
+                            borderRadius: 10,
+                            borderWidth: 1.5,
+                            borderColor: '#E8E7E7',
+                            flex: 1,
+                            height: 48,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            marginHorizontal: responsiveWidth(2),
+                            marginRight: 6,
+                            paddingHorizontal: responsiveWidth(5),
+                          }}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: 14 }}>Cancel</Text>
                           </View>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={{
                             height: responsiveHeight(6),
+<<<<<<< HEAD
     width: responsiveWidth(30),
     backgroundColor: '#ffffff',
     marginTop: responsiveHeight(1),
@@ -3080,6 +4180,44 @@ const handleAddService = () => {
                             justifyContent: 'center',
                             alignItems: 'center',
                           }}>Add</Text>
+=======
+                            width: responsiveWidth(30),
+                            backgroundColor: '#ffffff',
+                            marginTop: responsiveHeight(1),
+                            borderRadius: responsiveWidth(3),
+                            // borderWidth: 2,
+                            justifyContent: 'center',
+                            // borderColor: 'rgba(141, 75, 205, 1)',
+                            borderColor: '#E8E7E7',
+                            // shadowColor: '#000',
+                            // shadowOffset: {width: 0, height: 2},
+                            // shadowOpacity: 0.25,
+                            // shadowRadius: 3.84,
+                            elevation: 2, // For Android shadow
+                          }}
+                          onPress={handleSaveShiftTimes}>
+
+                          <LinearGradient
+                            colors={['#273186', '#E194D3']}
+                            start={{ x: 0.1, y: 0.1 }}
+                            end={{ x: 1, y: 0.5 }}
+                            style={{
+                              borderRadius: 10,
+                              height: 48,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <Text style={{
+                              color: 'white',
+                              textAlign: 'center',
+                              fontWeight: '800',
+                              fontSize: responsiveFontSize(2),
+                              // marginTop: responsiveHeight(1.5),
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}>Add</Text>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                           </LinearGradient>
                         </TouchableOpacity>
                       </View>
@@ -3142,7 +4280,11 @@ const handleAddService = () => {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
+<<<<<<< HEAD
                   
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                   // data={skills.map(skill => ({
                   //   label: skill.skillName,
                   //   value: skill.skillId,
@@ -3184,6 +4326,7 @@ const handleAddService = () => {
                   renderItem={item => (
                     <View style={{
                       height: responsiveHeight(5),
+<<<<<<< HEAD
     width: responsiveWidth(80), // Width for dropdown
     borderWidth: 0,
     borderColor: '#e5e5e5', // Light gray border
@@ -3196,6 +4339,22 @@ const handleAddService = () => {
                         {fontSize: responsiveFontSize(1.8),
                           color: 'grey',
                           fontFamily: 'Roboto-Regular',},
+=======
+                      width: responsiveWidth(80), // Width for dropdown
+                      borderWidth: 0,
+                      borderColor: '#e5e5e5', // Light gray border
+                      borderRadius: responsiveWidth(2), // Rounded corners
+                      backgroundColor: '#f9f9f9', // Subtle gray background
+                      justifyContent: 'center', // Align placeholder/selected text in center
+                      // marginBottom: 10,
+                    }}>
+                      <Text style={[
+                        {
+                          fontSize: responsiveFontSize(1.8),
+                          color: 'grey',
+                          fontFamily: 'Roboto-Regular',
+                        },
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                         { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#8A2BE2' : 'black' }
                       ]}> {item.skillName}</Text>
                     </View>
@@ -3227,7 +4386,11 @@ const handleAddService = () => {
                     display: skills.length === 0 ? 'none' : 'flex'
                   }}
                 />
+<<<<<<< HEAD
                 
+=======
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
 
                 {/* Add Skill Button */}
@@ -3265,6 +4428,7 @@ const handleAddService = () => {
 
                 {/* Add Skill Modal */}
                 <Modal
+<<<<<<< HEAD
   visible={showAddSkillModal}
   hideModalContentWhileAnimating={true}
   animationInTiming={300}
@@ -3394,6 +4558,140 @@ const handleAddService = () => {
     </View>
   </View>
 </Modal>
+=======
+                  visible={showAddSkillModal}
+                  hideModalContentWhileAnimating={true}
+                  animationInTiming={300}
+                  animationOutTiming={300}
+                  style={{
+                    justifyContent: 'center', alignItems: 'center', margin: 0,
+                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                    borderRadius: 20,
+                  }}
+                >
+                  {/* ✅ Black background with opacity 0.5 */}
+                  <View style={{
+                    // flex: 1,
+                    borderRadius: 20, width: '85%',
+                  }}>
+                    <View style={{
+                      backgroundColor: '#fff',
+                      borderTopLeftRadius: responsiveWidth(8),
+                      borderTopRightRadius: responsiveWidth(8),
+                      borderBottomLeftRadius: responsiveWidth(8),
+                      borderBottomRightRadius: responsiveWidth(8),
+                      overflow: 'hidden',
+                      maxHeight: responsiveHeight(60),
+                      width: '100%',
+                    }}>
+                      <View>
+                        <LinearGradient
+                          colors={['#273186', '#E194D3']}
+                          start={{ x: 0.1, y: 0.1 }}
+                          end={{ x: 1, y: 0.5 }}
+                          style={{
+                            borderTopLeftRadius: 20,
+                            borderTopRightRadius: 20,
+                            paddingVertical: 22,
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Text style={{
+                            color: '#fff',
+                            fontSize: 20,
+                            fontWeight: '700',
+                          }}>Add Skill</Text>
+                        </LinearGradient>
+
+                        <View style={{
+                          backgroundColor: '#fff',
+                          borderBottomLeftRadius: 20,
+                          borderBottomRightRadius: 20,
+                          paddingTop: 20,
+                          paddingBottom: 10,
+                          paddingHorizontal: 20,
+                          alignItems: 'center',
+                        }}>
+                          <TextInput
+                            style={{
+                              height: 48,
+                              width: '100%',
+                              borderRadius: 10,
+                              backgroundColor: '#f5f5f5',
+                              color: 'black',
+                              paddingLeft: 16,
+                              fontSize: 16,
+                              marginBottom: 18,
+                            }}
+                            placeholder="Enter skill name"
+                            placeholderTextColor={'grey'}
+                            value={newSkill}
+                            onChangeText={setNewSkill}
+                          />
+                        </View>
+
+                        <View style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          width: '100%',
+                          marginTop: 5,
+                          marginBottom: responsiveHeight(5),
+                          marginHorizontal: responsiveWidth(4),
+                        }}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setNewSkill('');
+                              setShowAddSkillModal(false);
+                            }}
+                            style={{
+                              backgroundColor: '#fff',
+                              borderRadius: 10,
+                              borderWidth: 1.5,
+                              borderColor: '#E8E7E7',
+                              flex: 1,
+                              height: 44,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              marginRight: 8,
+                            }}>
+                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={handleAddManualSkill}
+                            style={{
+                              flex: 1,
+                              height: 44,
+                              borderRadius: 10,
+                              // overflow: 'hidden',
+                              marginRight: responsiveWidth(12),
+
+                            }}
+                            disabled={!newSkill.trim() || isAdding}>
+
+                            <LinearGradient
+                              colors={['#273186', '#E194D3']}
+                              start={{ x: 0.1, y: 0.1 }}
+                              end={{ x: 1, y: 0.5 }}
+                              style={{
+                                borderRadius: 10,
+                                height: 44,
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
+                                width: responsiveWidth(35),
+                              }}
+                            >
+                              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                                {isAdding ? 'Adding...' : 'Add'}
+                              </Text>
+                            </LinearGradient>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                </Modal>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
 
                 {/* Display Selected Skills */}
@@ -3438,6 +4736,7 @@ const handleAddService = () => {
 
               <View>
                 {/* Certificate upload section */}
+<<<<<<< HEAD
               <View style={{
                 display: 'flex',
                 flexDirection: 'row',
@@ -3576,17 +4875,182 @@ const handleAddService = () => {
                   <TouchableOpacity
                     key={index}
                     onPress={() => handleCertificatePress(cert)}
+=======
+                <View style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 35,
+                }}>
+                  <TouchableOpacity onPress={handleCertificateUpload}>
+                    <View style={{
+                      height: responsiveHeight(5),
+                      width: responsiveWidth(80),
+                      borderWidth: 0,
+                      borderColor: '#e5e5e5',
+                      borderRadius: responsiveWidth(2),
+                      backgroundColor: '#f5f5f5',
+                      color: 'black',
+                      marginTop: responsiveHeight(2),
+                      marginLeft: responsiveHeight(2.5),
+
+                      paddingLeft: 25, // Adjust spacing for text
+                      fontSize: responsiveFontSize(1.8),
+                      elevation: 0, // Remove shadow on Android
+                      shadowOpacity: 0, // No shadow opacity on iOS
+                      shadowRadius: 0, // No shadow radius on iOS
+                      shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+                      flexDirection: 'row',
+                    }}>
+                      <Ionicons
+                        // name="file-upload" 
+                        name="cloud-upload-outline"
+                        size={20}
+                        color="grey"
+                        style={{ marginRight: 10, marginTop: 10, }}
+                      />
+                      {/* <Text style={[{
+                        fontSize: responsiveFontSize(1.8),
+                        color: '#999999', // Subtle gray placeholder text
+                        fontFamily: 'Roboto-Regular',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: responsiveHeight(1.5),
+
+                      }, { color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey' }]}>
+                        {editableData?.employeeCertificates?.length > 0
+                          ? editableData.employeeCertificates[editableData.employeeCertificates.length - 1].certificateName
+                          : 'Upload Certificate'}
+                      </Text> */}
+
+                      <Text
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        style={[{
+                          fontSize: responsiveFontSize(1.8),
+                          color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey',
+                          fontFamily: 'Roboto-Regular',
+                          marginTop: responsiveHeight(1.5),
+                          flexShrink: 1, // This is important to prevent wrapping!
+                        }]}
+                      >
+                        {editableData?.employeeCertificates?.length > 0
+                          ? editableData.employeeCertificates.map(cert => cert.certificateName).join(', ')
+                          : 'Upload Certificate'}
+                      </Text>
+
+                    </View>
+                  </TouchableOpacity>
+                </View>
+{/* 
+                {certificatePreview && (
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginTop: 10,
+                      marginBottom: 10,
+                      flexDirection: 'row', // Row direction to allow horizontal centering
+
+                    }}>
+                    <View
+                      style={{
+                        width: 120,
+                        height: 120,
+                        borderRadius: 5,
+                        backgroundColor: '#f5f5f5',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        position: 'relative', // <--- Add this for absolute positioning of X button!
+                      }}>
+                      {certificatePreview === 'pdf' ? (
+                        <>
+                          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+                          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+                        </>
+                      ) : (
+                        <Image
+                          source={{ uri: certificatePreview }}
+                          style={{
+                            width: 120,
+                            height: 120,
+                            borderRadius: 5,
+                          }}
+                        />
+                      )}
+                      <TouchableOpacity
+                        onPress={() => {
+                          setCertificatePreview(null);
+                          setCertificateBase64(null);
+                          setEditableData(prev => ({
+                            ...prev,
+                            employeeCertificates: prev.employeeCertificates?.filter(
+                              (_, index) => index !== prev.employeeCertificates.length - 1,
+                            ) || [],
+                          }));
+                        }}
+                        style={{
+                          position: 'absolute',
+                          top: -5,
+                          right: -5, // <-- relative to this container now!
+                          backgroundColor: '#F8F8F8',
+                          borderRadius: 12,
+                          width: 20,
+                          height: 20,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            color: '#000',
+                            fontWeight: 'bold',
+                            fontSize: 10,
+                          }}>
+                          X
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )} */}
+
+
+              </View>
+
+              {/* This is the Uploaded pdf used in Update Employee */}
+
+              {/* <ScrollView
+                horizontal
+                contentContainerStyle={{
+                  flexGrow: 1, // Makes content container fill the ScrollView width
+                  justifyContent: 'center', // Center horizontally
+                  alignItems: 'center', // Center vertically if needed
+                  paddingHorizontal: 20,
+                  paddingVertical: 20,
+                }}
+                showsHorizontalScrollIndicator={false}
+              >
+                {editableData?.employeeCertificates?.map((cert, index) => (
+                  <View
+                    key={index}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                     style={{
                       marginRight: 15,
                       alignItems: 'center',
                       width: 120,
+<<<<<<< HEAD
                     }}>
+=======
+                      position: 'relative', // To position the X button
+                    }}
+                  >
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                     <Text
                       style={{
                         marginBottom: 5,
                         fontSize: 12,
                         textAlign: 'center',
                       }}
+<<<<<<< HEAD
                       numberOfLines={1}>
                       {cert.certificateName}
                     </Text>
@@ -3598,6 +5062,23 @@ const handleAddService = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
                     }}>
+=======
+                      numberOfLines={1}
+                    >
+                      {cert.certificateName}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => handleCertificatePress(cert)}
+                      style={{
+                        width: 120,
+                        height: 120,
+                        borderRadius: 5,
+                        backgroundColor: '#f5f5f5',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                       {cert.certificateURL?.includes('pdf') ? (
                         <>
                           <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
@@ -3613,17 +5094,30 @@ const handleAddService = () => {
                           }}
                         />
                       )}
+<<<<<<< HEAD
                     </View>
                     <TouchableOpacity
                       onPress={() => {
                         setEditableData(prev => ({
                           ...prev,
                           employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index)
+=======
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setEditableData((prev) => ({
+                          ...prev,
+                          employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index),
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                         }));
                       }}
                       style={{
                         position: 'absolute',
+<<<<<<< HEAD
                         top: -5,
+=======
+                        top: 10,
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                         right: -5,
                         backgroundColor: '#F8F8F8',
                         borderRadius: 12,
@@ -3631,6 +5125,7 @@ const handleAddService = () => {
                         height: 20,
                         justifyContent: 'center',
                         alignItems: 'center',
+<<<<<<< HEAD
                       }}>
                       <Text style={{
                         color: '#000',
@@ -3641,6 +5136,106 @@ const handleAddService = () => {
                   </TouchableOpacity>
                 ))}
               </ScrollView>
+=======
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: '#000',
+                          fontWeight: 'bold',
+                          fontSize: 10,
+                        }}
+                      >
+                        X
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </ScrollView> */}
+
+<ScrollView
+  horizontal
+  contentContainerStyle={{
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+  }}
+  showsHorizontalScrollIndicator={false}
+>
+  {editableData?.employeeCertificates?.map((cert, index) => (
+    <View
+      key={index}
+      style={{
+        marginRight: 15,
+        alignItems: 'center',
+        width: 120,
+        position: 'relative',
+      }}
+    >
+      <Text
+        style={{
+          marginBottom: 5,
+          fontSize: 12,
+          textAlign: 'center',
+        }}
+        numberOfLines={1}
+      >
+        {cert.certificateName}
+      </Text>
+
+      {/* Always show PDF icon since only PDFs are uploaded */}
+      <TouchableOpacity
+        onPress={() => handleCertificatePress(cert)}
+        style={{
+          width: 120,
+          height: 120,
+          borderRadius: 5,
+          backgroundColor: '#f5f5f5',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+        <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => {
+          setEditableData(prev => ({
+            ...prev,
+            employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index),
+          }));
+        }}
+        style={{
+          position: 'absolute',
+          top: 10,
+          right: -5,
+          backgroundColor: '#F8F8F8',
+          borderRadius: 12,
+          width: 20,
+          height: 20,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            color: '#000',
+            fontWeight: 'bold',
+            fontSize: 10,
+          }}
+        >
+          X
+        </Text>
+      </TouchableOpacity>
+    </View>
+  ))}
+</ScrollView>
+
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
               {/* Employee type Section */}
               <View>
@@ -3718,6 +5313,7 @@ const handleAddService = () => {
                   )}
                 />
                 {validationErrors.employeeType ? (
+<<<<<<< HEAD
                 <Text
                   style={{
                     color: 'red',
@@ -3728,6 +5324,18 @@ const handleAddService = () => {
                   {validationErrors.employeeType}
                 </Text>
               ) : null}
+=======
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeType}
+                  </Text>
+                ) : null}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
               </View>
 
               {/* Salary Type Section */}
@@ -3745,6 +5353,10 @@ const handleAddService = () => {
                   justifyContent: 'center', // Align placeholder/selected text in center
                   marginLeft: responsiveWidth(5),
                   marginTop: responsiveHeight(2),
+<<<<<<< HEAD
+=======
+                  zIndex: 9999, // Add this
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 }}
                 itemTextStyle={{
                   fontSize: responsiveFontSize(1.8),
@@ -3802,10 +5414,18 @@ const handleAddService = () => {
                   // shadowOpacity: 0.1,
                   // shadowRadius: 4,
                   // elevation: 3,
+<<<<<<< HEAD
                   marginTop: 2
                 }}
                 activeColor="#F4F6F8"
                 dropdownPosition="bottom"
+=======
+                  marginTop: 2,
+                  zIndex: 9999, // Add this
+                }}
+                activeColor="#F4F6F8"
+                dropdownPosition="top"
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 renderItem={(item, selected) => (
                   <View style={{
                     padding: responsiveHeight(1.5),
@@ -4123,6 +5743,7 @@ const handleAddService = () => {
                                   setModalValidationErrors({ service: '', commission: '', target: '' });
                                 }}
                                 style={{ justifyContent: 'center', alignItems: 'center', margin: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)', }}
+<<<<<<< HEAD
                                 >
                                 {/* <View style={{
                                   flex: 1,
@@ -4137,6 +5758,17 @@ const handleAddService = () => {
                                     width: '90%',
                                   }}>
                                     <LinearGradient
+=======
+                              >
+
+                                <View style={{
+                                  backgroundColor: 'white',
+                                  // padding: 20,
+                                  borderRadius: 20,
+                                  width: '90%',
+                                }}>
+                                  <LinearGradient
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                     colors={['#273186', '#E194D3']}
                                     start={{ x: 0.1, y: 0.1 }}
                                     end={{ x: 1, y: 0.5 }}
@@ -4154,9 +5786,15 @@ const handleAddService = () => {
                                     }}>Add Service Details</Text>
                                   </LinearGradient>
 
+<<<<<<< HEAD
                                     <View style={{
                                       padding: 20,
                                     }}>
+=======
+                                  <View style={{
+                                    padding: 20,
+                                  }}>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                     <TouchableOpacity
                                       style={[
                                         {
@@ -4195,8 +5833,14 @@ const handleAddService = () => {
                                       <Text style={{
                                         color: 'red',
                                         fontSize: 10,
+<<<<<<< HEAD
                                         marginLeft: 10,
                                         marginBottom: 15,
+=======
+                                        marginBottom: 10,
+                                        marginLeft: 5,
+                                        alignSelf: 'flex-start',
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                       }}>{modalValidationErrors.service}</Text>
                                     )}
 
@@ -4299,19 +5943,33 @@ const handleAddService = () => {
                                       onChangeText={setCommissionValue}
                                       placeholderTextColor="grey"
                                     />
+<<<<<<< HEAD
                                      {modalValidationErrors?.commission && (
                                       <Text style={{
                                         color: 'red',
                                         fontSize: 10,
                                         marginLeft: 10,
                                         marginBottom: 15,
+=======
+                                    {modalValidationErrors?.commission && (
+                                      <Text style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: 5,
+                                        marginBottom: 15,
+                                        marginTop: responsiveHeight(-0.5),
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                         alignSelf: 'flex-start',
                                       }}>
                                         {modalValidationErrors.commission}
                                       </Text>
                                     )}
 
+<<<<<<< HEAD
                                     {editableData.employeeSalaryDetails
+=======
+                                    {/* {editableData.employeeSalaryDetails
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                       .salaryType.commissionSalary
                                       .targetBased === 'Yes' && (
                                         <TextInput
@@ -4331,7 +5989,61 @@ const handleAddService = () => {
                                           placeholderTextColor="grey"
                                         />
                                       )}
+<<<<<<< HEAD
                                       
+=======
+                                       {modalValidationErrors.target && (
+                                      <Text style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: 5,
+                                        marginBottom: 15,
+                                        marginTop: responsiveHeight(-0.5),
+                                        alignSelf: 'flex-start',
+                                      }}>
+                                        {modalValidationErrors.target}
+                                      </Text>
+                                    )} */}
+
+                                    {editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && (
+                                      <>
+                                        <TextInput
+                                          style={{
+                                            borderWidth: 1,
+                                            borderColor: modalValidationErrors?.target ? 'red' : '#ddd', // Use 'target' error, not 'commission'
+                                            borderRadius: 10,
+                                            padding: 10,
+                                            marginBottom: 10,
+                                            width: '100%',
+                                            backgroundColor: '#f5f5f5',
+                                          }}
+                                          placeholder="Enter Target Value"
+                                          keyboardType="numeric"
+                                          value={targetValue}
+                                          onChangeText={(value) => {
+                                            setTargetValue(value);
+                                            setModalValidationErrors(prev => ({ ...prev, target: '' })); // Clear target error on change
+                                          }}
+                                          placeholderTextColor="grey"
+                                        />
+
+                                        {modalValidationErrors.target && (
+                                          <Text style={{
+                                            color: 'red',
+                                            fontSize: 10,
+                                            marginLeft: 5,
+                                            marginBottom: 15,
+                                            marginTop: responsiveHeight(-0.5),
+                                            alignSelf: 'flex-start',
+                                          }}>
+                                            {modalValidationErrors.target}
+                                          </Text>
+                                        )}
+                                      </>
+                                    )}
+
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
                                       <TouchableOpacity
@@ -4346,17 +6058,59 @@ const handleAddService = () => {
                                           alignItems: 'center',
                                           marginRight: 8,
                                         }}
+<<<<<<< HEAD
                                         onPress={() => {
                                           setIsServiceModalVisible(false);
                                           setSelectedService(null);
                                           setCommissionValue('');
                                           setTargetValue('');
                                           // Reset the targetBased selection
+=======
+                                        // onPress={() => {
+                                        //   setIsServiceModalVisible(false);
+                                        //   setSelectedService(null);
+                                        //   setCommissionValue('');
+                                        //   setTargetValue('');
+                                        //   // Reset the targetBased selection
+                                        //   setEditableData(prevData => ({
+                                        //     ...prevData,
+                                        //     employeeSalaryDetails: {
+                                        //       ...prevData.employeeSalaryDetails,
+                                        //       salaryType: {
+                                        //         ...prevData
+                                        //           .employeeSalaryDetails
+                                        //           .salaryType,
+                                        //         commissionSalary: {
+                                        //           ...prevData
+                                        //             .employeeSalaryDetails
+                                        //             .salaryType
+                                        //             .commissionSalary,
+                                        //           targetBased: '',
+                                        //         },
+                                        //       },
+                                        //     },
+                                        //   }));
+                                        // }}
+                                        onPress={() => {
+                                          // Close the modal
+                                          setIsServiceModalVisible(false);
+
+                                          // Reset data fields
+                                          setSelectedService(null);
+                                          setCommissionValue('');
+                                          setTargetValue('');
+
+                                          // Clear any validation errors
+                                          setModalValidationErrors({}); // <- Clear all errors!
+
+                                          // Reset targetBased selection
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                           setEditableData(prevData => ({
                                             ...prevData,
                                             employeeSalaryDetails: {
                                               ...prevData.employeeSalaryDetails,
                                               salaryType: {
+<<<<<<< HEAD
                                                 ...prevData
                                                   .employeeSalaryDetails
                                                   .salaryType,
@@ -4365,12 +6119,23 @@ const handleAddService = () => {
                                                     .employeeSalaryDetails
                                                     .salaryType
                                                     .commissionSalary,
+=======
+                                                ...prevData.employeeSalaryDetails.salaryType,
+                                                commissionSalary: {
+                                                  ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                                   targetBased: '',
                                                 },
                                               },
                                             },
                                           }));
+<<<<<<< HEAD
                                         }}>
+=======
+                                        }}
+
+                                      >
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                         <Text style={{ color: 'grey' }}>
                                           Cancel
                                         </Text>
@@ -4401,8 +6166,13 @@ const handleAddService = () => {
                                         </LinearGradient>
                                       </TouchableOpacity>
                                     </View>
+<<<<<<< HEAD
                                     </View>
                                   </View>
+=======
+                                  </View>
+                                </View>
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                 {/* </View> */}
                               </Modal>
                             </View>
@@ -4677,6 +6447,7 @@ const handleAddService = () => {
           </View>
         </KeyboardAvoidingView>
         <View style={{
+<<<<<<< HEAD
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -4710,12 +6481,71 @@ const handleAddService = () => {
             >
             <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
           </TouchableOpacity>
+=======
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          marginTop: responsiveHeight(-8),
+          marginBottom: responsiveHeight(5),
+          padding: 8,
+          gap: 10,
+        }}>
+          {/* <TouchableOpacity
+            // onPress={() => {
+            //   // resetUpdateForm();
+            //   toggleUpdateForm();
+            //   setIsEditModalVisible(false);
+            // }}
+            onPress={() => toggleUpdateForm(false)}
+
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: responsiveWidth(2),
+              borderWidth: 1,
+              borderColor: '#E8E7E7',
+              marginVertical: responsiveWidth(2),
+              marginHorizontal: responsiveWidth(2),
+              height: responsiveHeight(6),
+              paddingHorizontal: responsiveWidth(5),
+              justifyContent: 'center',
+              alignItems: 'center',
+              width: responsiveWidth(40),
+            }}
+          // onPress={() => setIsEditModalVisible(false)}
+          >
+            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+          </TouchableOpacity> */}
+          <TouchableOpacity
+  onPress={() => {
+    toggleUpdateForm(false);  // closes modal
+    setEditableData(employee); // resets editableData back to original employee data
+  }}
+  style={{
+    backgroundColor: '#fff',
+    borderRadius: responsiveWidth(2),
+    borderWidth: 1,
+    borderColor: '#E8E7E7',
+    marginVertical: responsiveWidth(2),
+    marginHorizontal: responsiveWidth(2),
+    height: responsiveHeight(6),
+    paddingHorizontal: responsiveWidth(5),
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: responsiveWidth(40),
+  }}
+>
+  <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+</TouchableOpacity>
+
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           <TouchableOpacity
             onPress={handleUpdate}
             style={{
               // borderRadius: responsiveWidth(2),
               //         borderWidth: 1,
               //         borderColor: '#E8E7E7',
+<<<<<<< HEAD
                      
                       height: responsiveHeight(6),
                       // paddingHorizontal: responsiveWidth(5),
@@ -4726,6 +6556,19 @@ const handleAddService = () => {
           >
             <View
               style={{ height: 48, borderRadius: 10, 
+=======
+
+              height: responsiveHeight(6),
+              // paddingHorizontal: responsiveWidth(5),
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: responsiveWidth(32)
+            }}
+          >
+            <View
+              style={{
+                height: 48, borderRadius: 10,
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 // borderWidth: 1,marginHorizontal: responsiveWidth(2), width: responsiveWidth(5),
                 marginRight: responsiveWidth(2),
                 width: responsiveWidth(35),
@@ -4740,7 +6583,11 @@ const handleAddService = () => {
                   height: 48,
                   justifyContent: 'center',
                   alignItems: 'center',
+<<<<<<< HEAD
                  width: responsiveWidth(35),
+=======
+                  width: responsiveWidth(35),
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 }}
               >
                 <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
@@ -4804,12 +6651,21 @@ const handleAddService = () => {
               <TouchableOpacity
                 style={[{
                   flex: 1,
+<<<<<<< HEAD
     height: responsiveHeight(5.5),
     borderRadius: responsiveWidth(2),
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: responsiveWidth(1.5),
                 }, {backgroundColor: '#F2F2F2',}]}
+=======
+                  height: responsiveHeight(5.5),
+                  borderRadius: responsiveWidth(2),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: responsiveWidth(1.5),
+                }, { backgroundColor: '#F2F2F2', }]}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 onPress={() => setIsDeleteModalVisible(false)}>
                 <Text style={{
                   color: '#888282',
@@ -4820,12 +6676,21 @@ const handleAddService = () => {
               <TouchableOpacity
                 style={[{
                   flex: 1,
+<<<<<<< HEAD
     height: responsiveHeight(5.5),
     borderRadius: responsiveWidth(2),
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: responsiveWidth(1.5),
                 }, {backgroundColor: '#E194D3',}]}
+=======
+                  height: responsiveHeight(5.5),
+                  borderRadius: responsiveWidth(2),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: responsiveWidth(1.5),
+                }, { backgroundColor: '#E194D3', }]}
+>>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                 onPress={handleDeleteEmployee}>
                 <Text style={[styles.buttonText, { color: 'white' }]}>
                   Yes
