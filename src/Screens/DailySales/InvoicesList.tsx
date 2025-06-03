@@ -27,6 +27,7 @@ import InvoiceDetailsScreen from '../InvoiceDetailsScreen';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useIsFocused, useNavigation, DrawerActions, useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
 
 interface Invoice {
   invoiceId: string;
@@ -393,44 +394,91 @@ const InvoicesList = () => {
   };
   
 
-  const formatInvoiceDate = (dateStr: string | Date) => {
-    if (!dateStr) return 'No Date';
+  // const formatInvoiceDate = (dateStr: string | Date) => {
+  //   if (!dateStr) return '';
     
+  //   try {
+  //     let date: Date;
+      
+  //     if (dateStr instanceof Date) {
+  //       date = dateStr;
+  //     } else if (typeof dateStr === 'string') {
+  //       if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+  //         return dateStr;
+  //       }
+  //       if (dateStr.includes('/')) {
+  //         const [day, month, year] = dateStr.split('/');
+  //         date = new Date(`${year}-${month}-${day}`);
+  //       } else if (dateStr.includes('-')) {
+  //         date = new Date(dateStr);
+  //       } else {
+  //         return dateStr;
+  //       }
+  //     } else {
+  //       return String(dateStr);
+  //     }
+      
+  //     if (isNaN(date.getTime())) {
+  //       return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
+  //     }
+      
+  //     const day = String(date.getDate()).padStart(2, '0');
+  //     const month = String(date.getMonth() + 1).padStart(2, '0');
+  //     const year = date.getFullYear();
+      
+  //     return `${day}/${month}/${year}`;
+  //   } catch (error) {
+  //     console.error('Error formatting date:', dateStr, error);
+  //     return dateStr.toString();
+  //   }
+  // };
+
+  const formatInvoiceDate = (dateStr: string | Date) => {
+    if (!dateStr) return '';
+  
     try {
       let date: Date;
-      
+  
       if (dateStr instanceof Date) {
         date = dateStr;
       } else if (typeof dateStr === 'string') {
+        // If already in DD/MM/YYYY format, just return it
         if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
           return dateStr;
         }
+  
+        // Parse DD/MM/YYYY format
         if (dateStr.includes('/')) {
-          const [day, month, year] = dateStr.split('/');
-          date = new Date(`${year}-${month}-${day}`);
-        } else if (dateStr.includes('-')) {
-          date = new Date(dateStr);
+          const parts = dateStr.split('/');
+          if (parts.length === 3) {
+            const [day, month, year] = parts;
+            date = new Date(`${year}-${month}-${day}T00:00:00`);
+          } else {
+            return dateStr;
+          }
         } else {
-          return dateStr;
+          // Assume ISO or similar format
+          date = new Date(dateStr);
         }
       } else {
         return String(dateStr);
       }
-      
+  
       if (isNaN(date.getTime())) {
         return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
       }
-      
+  
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
-      
+  
       return `${day}/${month}/${year}`;
     } catch (error) {
-      console.error('Error formatting date:', dateStr, error);
+      console.error('❌ Error formatting invoiceDate:', dateStr, error);
       return dateStr.toString();
     }
   };
+  
 
   const handleDateChange = (event: any, selectedDate?: Date, isStart = true) => {
     if (event.type === 'dismissed') {
@@ -1088,7 +1136,9 @@ const InvoicesList = () => {
               />
             </Text>
             <Text style={styles.invoiceDate}>
-              {formatInvoiceDate(item.invoiceDate)} {/* ✅ show user-selected invoiceDate */}
+              {/* {formatInvoiceDate(item.invoiceDate)} ✅ show user-selected invoiceDate */}
+              {item?.invoiceDate
+              ? item.invoiceDate.split('/').reverse().join('/') : ''}
             </Text>
           </View>
           <View style={styles.invoiceAmountContainer}>
