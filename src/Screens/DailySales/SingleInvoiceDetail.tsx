@@ -83,6 +83,51 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     fetchInvoiceDetails();
   }, []);
 
+  // const fetchInvoiceDetails = async () => {
+  //   console.log('💡 Fetching invoice with:', {
+  //     customerId,
+  //     salonId,
+  //     invoiceId,
+  //     invoiceDate
+  //   });
+  
+  //   if (!customerId || !salonId || !invoiceId || !invoiceDate) {
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Invalid invoice details',
+  //     });
+  //     return;
+  //   }
+  
+  //   try {
+  //     const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
+  
+  //     console.log('💡 Raw response:', response);
+  
+  //     if (response?.data && response.statuscode === 200) {
+  //       console.log('✅ Invoice Details:', response.data);
+  //       setInvoiceData(response.data);
+  //     } else {
+  //       console.log('❌ No invoice data:', response.data);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error',
+  //         text2: response.message || 'No invoice data received',
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ API call error:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to fetch invoice details',
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  
   const fetchInvoiceDetails = async () => {
     console.log('💡 Fetching invoice with:', {
       customerId,
@@ -101,7 +146,30 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     }
   
     try {
-      const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
+      // Fix: ensure invoiceDate is formatted correctly
+      // Usually API expects date in "yyyy/MM/dd" or "dd/MM/yyyy" format
+      let formattedInvoiceDate = invoiceDate;
+  
+      // Example: if invoiceDate is in "dd/MM/yyyy", convert to "yyyy/MM/dd"
+      const dateParts = invoiceDate.split('/');
+      if (dateParts.length === 3 && dateParts[2].length === 4) {
+        // e.g., "03/06/2025" -> "2025/06/03"
+        formattedInvoiceDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+      }
+  
+      console.log('💡 Final GET params:', {
+        customerId,
+        salonId,
+        invoiceId,
+        invoiceDate: formattedInvoiceDate,
+      });
+  
+      const response = await getSingleInvoice(
+        customerId,
+        salonId,
+        invoiceId,
+        formattedInvoiceDate
+      );
   
       console.log('💡 Raw response:', response);
   

@@ -809,49 +809,33 @@ const Employee = ({ }: EmployeeProps) => {
       setIsLoadingServices(false);
     }
   };
-
+  
   const populateWorkingHoursFromEmployeeData = () => {
-    if (employeeData?.employeeShiftTime?.length) {
-      const updatedWorkingHours = {
-        Mon: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
-        Tue: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
-        Wed: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
-        Thu: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
-        Fri: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
-        Sat: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
-        Sun: { start: '00:00', startPeriod: 'AM', end: '00:00', endPeriod: 'PM' },
+    if (employeeData && employeeData.employeeShiftTime) {
+      const newWorkingHours = {
+        Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
       };
   
       employeeData.employeeShiftTime.forEach(shift => {
-        const day = shift.day;
-        if (day && updatedWorkingHours[day]) {
-          if (shift.start && shift.end) {
-            // If the data includes period together
-            const [startTime, startPeriod] = shift.start.split(' ');
-            const [endTime, endPeriod] = shift.end.split(' ');
-  
-            updatedWorkingHours[day] = {
-              start: startTime,
-              startPeriod,
-              end: endTime,
-              endPeriod,
-            };
-          } else {
-            updatedWorkingHours[day] = {
-              start: shift.startTime || '00:00',
-              startPeriod: shift.startPeriod || 'AM',
-              end: shift.endTime || '00:00',
-              endPeriod: shift.endPeriod || 'PM',
-            };
-          }
+        if (shift.day && newWorkingHours.hasOwnProperty(shift.day)) {
+          newWorkingHours[shift.day] = {
+            start: shift.start || '00:00',
+            end: shift.end || '00:00',
+            startPeriod: shift.startPeriod || 'AM',
+            endPeriod: shift.endPeriod || 'PM',
+          };
         }
       });
   
-      console.log('Mapped workingHours:', updatedWorkingHours);
-      setWorkingHours(updatedWorkingHours);
+      setWorkingHours(newWorkingHours);
     }
   };
-  
   
 
   const getAllServicesList = async (customerIds: any, idSalon: any) => {
@@ -2566,35 +2550,6 @@ const Employee = ({ }: EmployeeProps) => {
     setTimePickerVisible(false);
   };
 
-  // Add this function to handle saving shift times
-  // const handleSaveShiftTimes = () => {
-  //   const hasInvalidShift = Object.entries(workingHours).some(
-  //     ([_, times]) =>
-  //       (times.start !== '00:00' && times.end === '00:00') ||
-  //       (times.start === '00:00' && times.end !== '00:00')
-  //   );
-  
-  //   if (hasInvalidShift) {
-  //     setShiftTimeError('Please complete both start and end time for each selected day.');
-  //     return false;   // validation failed
-  //   }
-  
-  //   const shiftTimes = Object.entries(workingHours)
-  //     .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
-  //     .map(([day, times]) => ({
-  //       day,
-  //       ...times,
-  //     }));
-  
-  //   setEmployeeData(prev => ({
-  //     ...prev,
-  //     employeeShiftTime: shiftTimes,
-  //   }));
-  //   setShiftTimeModalVisible(false);
-  //   setShiftTimeError('');  // clear any previous errors
-  //   return true;   // validation passed
-  // };
-  
   const handleSaveShiftTimes = () => {
     // Check for incomplete entries
     const hasInvalidShift = Object.entries(workingHours).some(
@@ -2806,8 +2761,8 @@ const Employee = ({ }: EmployeeProps) => {
     lineHeight: 20,
     fontSize: responsiveFontSize(1.9)
           }}>
-           Looks like you haven't added any employee yet.
-           {'\n'} Tap '+' to create an employee!
+           Looks like you haven't added any employees yet.
+           {'\n'} Tap '+' to create a new employee!
         </Text>
       </>
     )}
@@ -3132,25 +3087,27 @@ const Employee = ({ }: EmployeeProps) => {
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'} // Different display for iOS/Android
                     // onChange={(event, selectedDate) => {
-                    //   setShowDatePicker(false);
-                    //   if (selectedDate) {
-                    //     setDate(selectedDate);
-                    //     const formattedDate = selectedDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-                    //     setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY')); // Format for display
+                    //   if (event.type === 'set') { // 👈 Only do something if user confirms!
+                    //     setDate(selectedDate!);
+                    //     const formattedDate = selectedDate!.toISOString().split('T')[0];
+                    //     setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY'));
                     //     handleInputChange('employeeDOB', formattedDate);
+                    //   } else {
+                    //     // Cancelled: do nothing, just close the picker
                     //   }
+                    //   setShowDatePicker(false);
                     // }}
                     onChange={(event, selectedDate) => {
-                      if (event.type === 'set') { // 👈 Only do something if user confirms!
-                        setDate(selectedDate!);
-                        const formattedDate = selectedDate!.toISOString().split('T')[0];
+                      setShowDatePicker(false); // 👈 CLOSE PICKER IMMEDIATELY FIRST!
+                    
+                      if (event.type === 'set' && selectedDate) {
+                        setDate(selectedDate);
+                        const formattedDate = selectedDate.toISOString().split('T')[0];
                         setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY'));
                         handleInputChange('employeeDOB', formattedDate);
-                      } else {
-                        // Cancelled: do nothing, just close the picker
                       }
-                      setShowDatePicker(false);
                     }}
+                    
                     maximumDate={new Date()} // Prevents selecting future dates
                   />
                 )}
@@ -3386,160 +3343,7 @@ const Employee = ({ }: EmployeeProps) => {
 
               {/* Shift Time */}
 
-              {/* <View style={styles.rowContainer}>
-                      <TouchableOpacity
-                        style={styles.input}
-                        onPress={() => setShiftTimeModalVisible(true)}>
-                        <Text style={styles.inputText}>
-                          {employeeData.employeeShifTime || 'Shift time *'}
-                          Shift time *
-                        </Text>
-                      </TouchableOpacity>
-
-                      <Modal
-                        visible={shiftTimeModalVisible}
-                        transparent={true}
-                        animationType="slide"
-                        onRequestClose={() => setModalVisible(false)}>
-                        <View style={styles.shiftModalContainer}>
-                          <View style={styles.shiftModalContent}>
-                            <View style={styles.shiftModalHeader}>
-                              <Text style={styles.shiftModalTitle}>
-                                Add Shift Time
-                              </Text>
-                            </View>
-
-                            <ScrollView style={styles.timePickerContainer}>
-                              {Object.entries(workingHours).map(
-                                ([day, hours]) => (
-                                  <View key={day} style={styles.dayRow}>
-                                    <Text style={styles.dayText}>{day}</Text>
-
-                                    <View style={styles.timeInputContainer}>
-                                      <TouchableOpacity
-                                        style={styles.timeInput}
-                                        onPress={() =>
-                                          showTimePicker(day, 'start')
-                                        }>
-                                        <Text
-                                          style={{
-                                            color: '#000',
-                                            textAlign: 'center',
-                                          }}>
-                                          {hours.start || '00:00'}
-                                        </Text>
-                                      </TouchableOpacity>
-
-                                      <TouchableOpacity
-                                        style={styles.periodButton}>
-                                        <Text style={styles.periodText}>
-                                          {hours.startPeriod}
-                                        </Text>
-                                      </TouchableOpacity>
-
-                                      <Text style={styles.toText}>to</Text>
-
-                                      <TouchableOpacity
-                                        style={styles.timeInput}
-                                        onPress={() =>
-                                          showTimePicker(day, 'end')
-                                        }>
-                                        <Text
-                                          style={{
-                                            color: '#000',
-                                            textAlign: 'center',
-                                          }}>
-                                          {hours.end || '00:00'}
-                                        </Text>
-                                      </TouchableOpacity>
-
-                                      <TouchableOpacity
-                                        style={styles.periodButton}
-                                        onPress={() => {
-                                          setWorkingHours(prev => ({
-                                            ...prev,
-                                            [day]: {
-                                              ...prev[day],
-                                              endPeriod:
-                                                prev[day].endPeriod === 'AM'
-                                                  ? 'PM'
-                                                  : 'AM',
-                                            },
-                                          }));
-                                        }}>
-                                        <Text style={styles.periodText}>
-                                          {hours.endPeriod}
-                                        </Text>
-                                      </TouchableOpacity>
-                                    </View>
-                                  </View>
-                                ),
-                              )}
-                            </ScrollView>
-
-                            <View style={styles.modalFooter}>
-                              <TouchableOpacity
-                                style={{
-                                  marginRight: 10,
-                                  height: responsiveHeight(5),
-                                  width: responsiveWidth(20),
-                                  backgroundColor: '#ffffff',
-                                  borderRadius: 10,
-                                  borderWidth: 1,
-                                  borderColor: '#E8E7E7',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                                onPress={() => setShiftTimeModalVisible(false)}>
-                                <Text style={styles.cancelButtonText}>
-                                  Cancel
-                                </Text>
-                              </TouchableOpacity>
-                              <TouchableOpacity
-                                style={styles.shiftAddButton}
-                                onPress={() => {
-                                  setShiftTimeModalVisible(false);
-                                }}>
-                                <Text style={styles.shiftAddButtonText}>
-                                  Add
-                                </Text>
-                              </TouchableOpacity>
-                            </View>
-                          </View>
-                        </View>
-                        <DateTimePickerModal
-                          isVisible={isTimePickerVisible}
-                          mode="time"
-                          onConfirm={handleTimeConfirm}
-                          onCancel={hideTimePicker}
-                          is24Hour={false}
-                        />
-                      </Modal>
-                    </View> */}
               <View style={styles.rowContainer}>
-                {/* <TouchableOpacity
-                  style={styles.input}
-                  onPress={() => setShiftTimeModalVisible(true)}>
-                  <Text
-                    style={[
-                      styles.inputText,
-                      {
-                        color: employeeData?.employeeShiftTime?.length
-                          ? 'black'
-                          : 'grey',
-                      },
-                    ]}>
-                    {employeeData?.employeeShiftTime?.length
-                      ? 'View shift time'
-                      : 'Shift time'
-                    }
-                    {employeeData?.employeeShiftTime?.start &&
-                      employeeData?.employeeShiftTime?.end
-                      ? `${employeeData.employeeShiftTime.start} - ${employeeData.employeeShiftTime.end}`
-                      : ''
-                    }
-                  </Text>
-                </TouchableOpacity> */}
 
 <TouchableOpacity
   style={styles.input}
@@ -3712,7 +3516,8 @@ const Employee = ({ }: EmployeeProps) => {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 60,
+    alignItems: 'center',
+    gap: 50,
     paddingBottom: responsiveHeight(4),
     height: responsiveHeight(10),
   }}>
@@ -3721,29 +3526,23 @@ const Employee = ({ }: EmployeeProps) => {
     resetShiftTimes();
     setShiftTimeModalVisible(false);
   }}>
-    <View style={styles.CancelBtn}>
+    <View style={{
+      height: responsiveHeight(6),
+      width: responsiveWidth(30),
+      backgroundColor: '#ffffff',
+      marginTop: responsiveHeight(1),
+      borderRadius: responsiveWidth(3),
+      // borderWidth: 2,
+      justifyContent: 'center',
+      // borderColor: 'rgba(141, 75, 205, 1)',
+      borderColor: '#E8E7E7',
+      borderWidth: 1.5,
+      
+    }}>
       <Text style={styles.CancelText}>Cancel</Text>
     </View>
   </TouchableOpacity>
-  {/* <TouchableOpacity 
-  onPress={() => {
-    const isValid = handleSaveShiftTimes();
-    if (isValid) {
-      resetShiftTimes();
-    }
-  }}
-  >
 
-    <View
-      style={[
-        styles.CancelBtn,
-        { backgroundColor: '#8D4BCD' },
-      ]}>
-      <Text style={styles.AddText2}>
-        {isAdding ? 'Adding...' : 'Add'}
-      </Text>
-    </View>
-  </TouchableOpacity> */}
   <TouchableOpacity onPress={() => {
   console.log('Shift Times:');
   Object.entries(workingHours).forEach(([day, times]) => {
@@ -3756,13 +3555,37 @@ const Employee = ({ }: EmployeeProps) => {
   }
 }}>
   <View
-    style={[
-      styles.CancelBtn,
-      { backgroundColor: '#8D4BCD' },
-    ]}>
-    <Text style={styles.AddText2}>
+    style={{ 
+        // backgroundColor: '#8D4BCD'
+        height: responsiveHeight(4),
+    width: responsiveWidth(30),
+    backgroundColor: '#ffffff',
+    marginTop: responsiveHeight(1),
+    borderRadius: responsiveWidth(3),
+    // borderWidth: 2,
+    justifyContent: 'center',
+    // borderColor: 'rgba(141, 75, 205, 1)',
+    borderColor: '#E8E7E7',
+       }}>
+    {/* <Text style={styles.AddText2}>
       {isAdding ? 'Adding...' : 'Add'}
-    </Text>
+    </Text> */}
+    <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderRadius: 10,
+                height: 48,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={styles.AddText2}>
+                {' '}
+                {isAdding ? 'Adding...' : 'Add'}
+              </Text>
+            </LinearGradient>
   </View>
 </TouchableOpacity>
 
@@ -4101,7 +3924,7 @@ const Employee = ({ }: EmployeeProps) => {
               </View>
 
               {/* Certificate Upload Section */}
-              <View style={styles.rowContainer}>
+              {/* <View style={styles.rowContainer}>
                 <TouchableOpacity
                   onPress={handleCertificateUpload}>
                   <View style={[styles.input, {
@@ -4115,9 +3938,6 @@ const Employee = ({ }: EmployeeProps) => {
                       color="grey"
                       style={{ marginRight: 10, marginTop: 10, }}
                     />
-                    {/* <Text style={styles.inputText}>
-                            Upload certificate
-                          </Text> */}
                     <Text style={[styles.inputText, { color: certificatePreview ? 'black' : 'grey', marginBottom: 8, }]}>
                       {employeeData?.employeeCertificates?.length > 0
                         ? employeeData.employeeCertificates[employeeData.employeeCertificates.length - 1].certificateName
@@ -4126,92 +3946,127 @@ const Employee = ({ }: EmployeeProps) => {
 
                   </View>
                 </TouchableOpacity>
-                {/* <TouchableOpacity
-                        onPress={handleCertificateUpload}
-                        style={styles.AddButtonWithInputField}>
-                        <View style={styles.AddButtonWithInputFieldCircular}>
-                          <Text style={styles.AddBtnTextWithInputField}>+</Text>
-                        </View>
-                      </TouchableOpacity> */}
-              </View>
+                
+              </View> */}
+
+<View style={styles.rowContainer}>
+  <TouchableOpacity onPress={handleCertificateUpload}>
+    <View style={[styles.input, {
+      flexDirection: 'row',
+      alignItems: 'center', // vertically center icon and text
+    }]}>
+      <Ionicons
+        name="cloud-upload-outline"
+        size={20}
+        color="grey"
+        style={{ marginRight: 10, marginTop: 10 }}
+      />
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={[
+          styles.inputText,
+          {
+            color: employeeData?.employeeCertificates?.length > 0 ? 'black' : 'grey',
+            marginBottom: 8,
+            flexShrink: 1, // Prevent wrapping to next line
+          }
+        ]}
+      >
+        {employeeData?.employeeCertificates?.length > 0
+          ? employeeData.employeeCertificates.map(cert => cert.certificateName).join(', ')
+          : 'Upload certificate'}
+      </Text>
+    </View>
+  </TouchableOpacity>
+</View>
+
 
               {/* Certificate Preview */}
-              {certificatePreview && (
-                <View
-                  style={{
-                    alignItems: 'center',
-                    marginTop: 10,
-                    height: 120,
-                    width: responsiveWidth(80),
-                    justifyContent: 'center',
-                    alignContent: 'center',
-                    marginLeft: 20,
-                  }}>
-                  {certificatePreview === 'pdf' ? (
-                    <View
-                      style={{
-                        width: 120,
-                        height: 120,
-                        borderRadius: 5,
-                        backgroundColor: '#f5f5f5',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <MaterialIcons
-                        name="picture-as-pdf"
-                        size={50}
-                        color="#8A2BE2"
-                      />
-                      <Text style={{ marginTop: 5, fontSize: 12 }}>
-                        PDF Document
-                      </Text>
-                    </View>
-                  ) : (
-                    <Image
-                      source={{ uri: certificatePreview }}
-                      style={{
-                        width: 120,
-                        height: 120,
-                        borderRadius: 5,
-                      }}
-                    />
-                  )}
-                  <TouchableOpacity
-                    onPress={() => {
-                      setCertificatePreview(null);
-                      setCertificateBase64(null);
-                      setEmployeeData(prev => ({
-                        ...prev,
-                        employeeCertificates:
-                          prev.employeeCertificates?.filter(
-                            (_, index) =>
-                              index !==
-                              prev.employeeCertificates.length - 1,
-                          ) || [],
-                      }));
-                    }}
-                    style={{
-                      position: 'absolute',
-                      top: -5,
-                      right: 75,
-                      backgroundColor: '#F8F8F8',
-                      borderRadius: 12,
-                      width: 20,
-                      height: 20,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                    <Text
-                      style={{
-                        color: '#000',
-                        fontWeight: 'bold',
-                        fontSize: 10,
-                      }}>
-                      X
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+              {employeeData?.employeeCertificates?.length > 0 && (
+  <ScrollView
+    horizontal
+    contentContainerStyle={{
+      flexGrow: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingVertical: 5,
+    }}
+    showsHorizontalScrollIndicator={false}
+    style={{ marginTop: 10 }}
+  >
+    {employeeData.employeeCertificates.map((cert, index) => (
+      <View
+        key={index}
+        style={{
+          marginRight: 15,
+          alignItems: 'center',
+          width: 120,
+          position: 'relative',
+        }}
+      >
+        <Text
+          style={{
+            marginBottom: 5,
+            fontSize: 12,
+            textAlign: 'center',
+          }}
+          numberOfLines={1}
+        >
+          {cert.certificateName}
+        </Text>
+
+        {/* Always show PDF icon since only PDFs are uploaded */}
+        <TouchableOpacity
+          onPress={() => handleCertificatePress(cert)}
+          style={{
+            width: 120,
+            height: 120,
+            borderRadius: 5,
+            backgroundColor: '#f5f5f5',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => {
+            setEmployeeData(prev => ({
+              ...prev,
+              employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index),
+            }));
+          }}
+          style={{
+            position: 'absolute',
+            top: 10,
+            right: -5,
+            backgroundColor: '#F8F8F8',
+            borderRadius: 12,
+            width: 20,
+            height: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Text
+            style={{
+              color: '#000',
+              fontWeight: 'bold',
+              fontSize: 10,
+            }}
+          >
+            X
+          </Text>
+        </TouchableOpacity>
+      </View>
+    ))}
+  </ScrollView>
+)}
+
 
               {/* Employee type Section */}
               <View>

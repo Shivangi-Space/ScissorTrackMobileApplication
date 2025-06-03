@@ -1467,7 +1467,7 @@ const ExpenseCreate = () => {
     ? `No expenses found matching your search.\nTry a different search term!`
     : datesSelected
     ? `No expenses found between selected dates.\nTry a different date range!`
-    : `Looks like you haven't added any expenses yet.\nTap '+' to add an expense!`}
+    : `Looks like you haven't added any expenses yet.\nTap '+' to add a new expense!`}
 </Text>
 
                   </View>

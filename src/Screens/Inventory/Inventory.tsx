@@ -890,8 +890,8 @@ const Inventory = () => {
               />
               <Text style={styles.emptyStateTitle}>No Product added yet</Text>
               <Text style={styles.emptyStateSubtitle}>
-                Looks like you haven't added any product yet.{'\n'}
-                Tap '+' to create a product!
+                Looks like you haven't added any products yet.{'\n'}
+                Tap '+' to create a new product!
               </Text>
             </>
           )}

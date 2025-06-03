@@ -557,17 +557,53 @@ const EmployeeProfileScreen = () => {
     });
   };
 
+  // const toggleUpdateForm = (open: boolean) => {
+  //   setShowDatePicker(false);
+  //   setCalendarVisible(false);
+  //   setJoiningCalendarVisible(false);
+
+  //   setIsEditModalVisible(open);
+
+  //   if (open) {
+  //     // When opening the modal, optionally reset or set editableData from employee info
+  //     setEditableData({
+  //       ...employee, // set with current employee data you want to edit
+  //       employeeSalaryDetails: {
+  //         type: '',
+  //         salaryType: {
+  //           fixedSalary: { fixedSalaryValue: 0 },
+  //           commissionSalary: {
+  //             targetBased: 'No',
+  //             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+  //           },
+  //           hourlySalary: { perHourSalary: 0 },
+  //         },
+  //       },
+  //     });
+
+  //     setValidationErrors({
+  //       employeeName: '',
+  //       employeeEmail: '',
+  //       employeeMobileNumber: '',
+  //       employeeJobRole: '',
+  //       employeeJoiningDate: '',
+  //       employeeType: '',
+  //     });
+  //   }
+  // };
+
+
   const toggleUpdateForm = (open: boolean) => {
     setShowDatePicker(false);
     setCalendarVisible(false);
     setJoiningCalendarVisible(false);
-
+  
     setIsEditModalVisible(open);
-
+  
     if (open) {
-      // When opening the modal, optionally reset or set editableData from employee info
+      // When opening the modal, set editable data and clear validation errors
       setEditableData({
-        ...employee, // set with current employee data you want to edit
+        ...employee,
         employeeSalaryDetails: {
           type: '',
           salaryType: {
@@ -580,7 +616,17 @@ const EmployeeProfileScreen = () => {
           },
         },
       });
-
+  
+      setValidationErrors({
+        employeeName: '',
+        employeeEmail: '',
+        employeeMobileNumber: '',
+        employeeJobRole: '',
+        employeeJoiningDate: '',
+        employeeType: '',
+      });
+    } else {
+      // When closing the modal, also clear validation errors
       setValidationErrors({
         employeeName: '',
         employeeEmail: '',
@@ -591,9 +637,7 @@ const EmployeeProfileScreen = () => {
       });
     }
   };
-
-
-
+  
 
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
@@ -632,15 +676,24 @@ const EmployeeProfileScreen = () => {
     day: string;
     field: string;
   } | null>(null);
+  // const [workingHours, setWorkingHours] = useState({
+  //   Mon: { start: '', end: '', period: 'AM' },
+  //   Tue: { start: '', end: '', period: 'AM' },
+  //   Wed: { start: '', end: '', period: 'AM' },
+  //   Thu: { start: '', end: '', period: 'AM' },
+  //   Fri: { start: '', end: '', period: 'AM' },
+  //   Sat: { start: '', end: '', period: 'AM' },
+  //   Sun: { start: '', end: '', period: 'AM' },
+  // });
   const [workingHours, setWorkingHours] = useState({
-    Mon: { start: '', end: '', period: 'AM' },
-    Tue: { start: '', end: '', period: 'AM' },
-    Wed: { start: '', end: '', period: 'AM' },
-    Thu: { start: '', end: '', period: 'AM' },
-    Fri: { start: '', end: '', period: 'AM' },
-    Sat: { start: '', end: '', period: 'AM' },
-    Sun: { start: '', end: '', period: 'AM' },
-  });
+  Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+});
   const [salaryTypeData, setSalaryTypeData] = useState<
     { label: string; value: string }[]
   >([]);
@@ -743,6 +796,22 @@ const EmployeeProfileScreen = () => {
 
   const [isMounted, setIsMounted] = useState(true);
   const [idSalon, setIdSalon] = useState<any>();
+  const [shiftTimeError, setShiftTimeError] = useState('');
+
+  const resetShiftTimes = () => {
+    setWorkingHours({
+      Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+      Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+    });
+    setShiftTimeError('');
+  };
+  
+  
   let customerIdw: any;
   let salonIds: any;
 
@@ -1404,13 +1473,28 @@ const EmployeeProfileScreen = () => {
     setCalendarVisible(!calendarVisible);
   };
 
+  // const handleInputChange = (key: string, value: any) => {
+  //   setEditableData(prev => ({
+  //     ...prev,
+  //     [key]: value,
+  //   }));
+  // };
+
   const handleInputChange = (key: string, value: any) => {
     setEditableData(prev => ({
       ...prev,
       [key]: value,
     }));
+  
+    // Clear the respective error when the user starts typing
+    if (validationErrors[key]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [key]: null, // Or '' if your default is empty string
+      }));
+    }
   };
-
+  
 
   // const handleDateChange = (date: Date, type: 'dob' | 'joining') => {
   //   const formattedDate = moment(date).format('DD/MM/YYYY');
@@ -1470,23 +1554,111 @@ const EmployeeProfileScreen = () => {
     setTimePickerVisible(false);
   };
 
+  // const handleSaveShiftTimes = () => {
+  //   // Check for incomplete entries
+  //   const hasInvalidShift = Object.entries(workingHours).some(
+  //     ([_, times]) =>
+  //       (times.start !== '00:00' && times.end === '00:00') ||
+  //       (times.start === '00:00' && times.end !== '00:00')
+  //   );
+  
+  //   if (hasInvalidShift) {
+  //     setShiftTimeError('Please complete both start and end time for each selected day.');
+  //     return false; // Return false for validation error
+  //   }
+  
+  //   const shiftTimes = Object.entries(workingHours)
+  //     .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
+  //     .map(([day, times]) => ({
+  //       day,
+  //       startTime: times.start,
+  //       endTime: times.end,
+  //       period: times.period,
+  //     }));
+  
+  //   setEditableData(prev => ({
+  //     ...prev,
+  //     employeeShiftTime: shiftTimes,
+  //   }));
+  
+  //   setShiftTimeError(''); // Clear error
+  //   setShiftTimeModalVisible(false);
+  //   return true; // Return true for successful save
+  // };
+  
   const handleSaveShiftTimes = () => {
-    const formattedShiftTimes = Object.entries(workingHours).map(
-      ([day, hours]) => ({
+    // Check if there is at least one valid shift time
+    const hasValidShift = Object.values(workingHours).some(times => {
+      const isStartFilled = times.start !== '' && times.start !== '00:00';
+      const isEndFilled = times.end !== '' && times.end !== '00:00';
+      return isStartFilled && isEndFilled;
+    });
+  
+    // If there are no valid shift times, show error and return false
+    if (!hasValidShift) {
+      setShiftTimeError('Please select both start and end times for at least one day.');
+      return false;
+    }
+  
+    // Check for partial (invalid) entries
+    const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
+      const isStartEmpty = times.start === '' || times.start === '00:00';
+      const isEndEmpty = times.end === '' || times.end === '00:00';
+      return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
+    });
+  
+    if (hasInvalidShift) {
+      setShiftTimeError('Please complete both start and end time for each selected day.');
+      return false;
+    }
+  
+    // Valid shift times, build the list
+    const shiftTimes = Object.entries(workingHours)
+      .filter(([_, times]) => {
+        const isStartFilled = times.start !== '' && times.start !== '00:00';
+        const isEndFilled = times.end !== '' && times.end !== '00:00';
+        return isStartFilled && isEndFilled;
+      })
+      .map(([day, times]) => ({
         day,
-        startTime: hours.start,
-        endTime: hours.end,
-        period: hours.period,
-      }),
-    );
-
+        startTime: times.start,
+        endTime: times.end,
+        period: times.period,
+      }));
+  
+    // Save to editable data
     setEditableData(prev => ({
       ...prev,
-      employeeShiftTime: formattedShiftTimes,
+      employeeShiftTime: shiftTimes,
     }));
-
+  
+    // Clear error and close modal
+    setShiftTimeError('');
     setShiftTimeModalVisible(false);
+    return true;
   };
+
+  const handleTimeSelect = (day, field, time) => {
+    setWorkingHours(prev => ({
+      ...prev,
+      [day]: {
+        ...prev[day],
+        [field]: time,
+      },
+    }));
+  
+    // Check if there are any valid shift times now, and clear error
+    const hasValidShift = Object.values(workingHours).some(times => {
+      const isStartFilled = times.start !== '' && times.start !== '00:00';
+      const isEndFilled = times.end !== '' && times.end !== '00:00';
+      return isStartFilled && isEndFilled;
+    });
+    if (hasValidShift) {
+      setShiftTimeError('');
+    }
+  };
+  
+  
 
   const handleUpdate = async () => {
     try {
@@ -2345,7 +2517,13 @@ const EmployeeProfileScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.profileCard}>
+        {loading ? (
+          <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+            <ActivityIndicator size="large" color="#273186" />
+            <Text>Loading employee details...</Text>
+          </View>
+        ) : (
+          <View style={styles.profileCard}>
           {/* Profile Info */}
           <View style={styles.profileInfo}>
             <View style={styles.avatarContainer}>
@@ -2360,8 +2538,8 @@ const EmployeeProfileScreen = () => {
                 style={styles.profileImage}
               />
             </View>
-            <Text style={styles.employeeName}>{capitalizeFirstLetter(editableData?.employeeName || 'N/A')}</Text>
-            <Text style={styles.employeeRole}>{capitalizeFirstLetter(editableData?.employeeJobRole || 'N/A')}</Text>
+            <Text style={styles.employeeName}>{capitalizeFirstLetter(editableData?.employeeName || '-')}</Text>
+            <Text style={styles.employeeRole}>{capitalizeFirstLetter(editableData?.employeeJobRole || '-')}</Text>
           </View>
 
           {/* Employee Details */}
@@ -2369,29 +2547,29 @@ const EmployeeProfileScreen = () => {
             <Text style={styles.sectionTitle}>Personal Information</Text>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Email</Text>
-              <Text style={styles.detailValue}>{editableData?.employeeEmail || 'N/A'}</Text>
+              <Text style={styles.detailValue}>{editableData?.employeeEmail || '-'}</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Phone</Text>
-              <Text style={styles.detailValue}>{editableData?.employeeMobileNumber || 'N/A'}</Text>
+              <Text style={styles.detailValue}>{editableData?.employeeMobileNumber || '-'}</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Address</Text>
-              <Text style={styles.detailValue}>{editableData?.employeeAddress || 'N/A'}</Text>
+              <Text style={styles.detailValue}>{editableData?.employeeAddress || '-'}</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Date of Birth</Text>
-              {/* <Text style={styles.detailValue}>{editableData?.employeeDOB || 'N/A'}</Text> */}
+              {/* <Text style={styles.detailValue}>{editableData?.employeeDOB || ' '}</Text> */}
 
               <Text style={styles.detailValue}>
                 {editableData?.employeeDOB
                   ? moment(editableData.employeeDOB, 'DD/MM/YYYY').format('DD/MM/YYYY')
-                  : 'N/A'}
+                  : '-'}
               </Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Joining Date</Text>
-              <Text style={styles.detailValue}>{editableData?.employeeJoiningDate || 'N/A'}</Text>
+              <Text style={styles.detailValue}>{editableData?.employeeJoiningDate || '-'}</Text>
             </View>
 
             {/* Salary type */}
@@ -2570,6 +2748,7 @@ const EmployeeProfileScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
+        )}
       </ScrollView>
 
       {/* Edit Modal */}
@@ -2629,9 +2808,10 @@ const EmployeeProfileScreen = () => {
                   placeholder="Employee name *"
                   placeholderTextColor={'grey'}
                   value={editableData.employeeName}
-                  onChangeText={text =>
-                    handleInputChange('employeeName', text)
-                  }
+                  // onChangeText={text =>
+                  //   handleInputChange('employeeName', text)
+                  // }
+                  onChangeText={text => handleInputChange('employeeName', text)}
                 />
                 {validationErrors.employeeName ? (
                   <Text
@@ -2773,6 +2953,7 @@ const EmployeeProfileScreen = () => {
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                     onChange={(event, selectedDate) => {
+                      setShowDatePicker(false);
                       if (event.type === 'set' && selectedDate) {
                         // User picked a date
                         setDate(selectedDate);
@@ -3121,23 +3302,7 @@ const EmployeeProfileScreen = () => {
                         }}>
                           Add Shift Time
                         </Text>
-                        <TouchableOpacity
-                          onPress={() => setShiftTimeModalVisible(false)}
-                          style={{
-                            height: responsiveHeight(3),
-                            width: responsiveWidth(6),
-                            backgroundColor: '#F4F6F8',
-                            borderRadius: 20,
-                            alignItems: 'center',
-                            justifyContent: 'center', // Added this to center vertically
-                            display: 'flex', // Added to ensure proper flexbox behavior
-                          }}>
-                          <Text style={{
-                            color: 'black',
-                            fontWeight: '800',
-                            fontSize: responsiveFontSize(1.3),
-                          }}>✕</Text>
-                        </TouchableOpacity>
+                      
                       </View>
 
                       <ScrollView style={{
@@ -3302,6 +3467,20 @@ const EmployeeProfileScreen = () => {
                         ))}
                       </ScrollView>
 
+                      {shiftTimeError !== '' && (
+  <Text
+    style={{
+      color: 'red',
+      fontSize: responsiveFontSize(1.5),
+      marginHorizontal: responsiveWidth(5),
+      marginTop: responsiveHeight(-1),
+      marginBottom: responsiveHeight(2),
+      textAlign: 'left',
+    }}>
+    {shiftTimeError}
+  </Text>
+)}
+
                       <View
                         style={{
                           bottom: 0,
@@ -3316,7 +3495,13 @@ const EmployeeProfileScreen = () => {
                           height: responsiveHeight(10),
                         }}>
                         <TouchableOpacity
-                          onPress={() => setShiftTimeModalVisible(false)}>
+                          // onPress={() => 
+                          // setShiftTimeModalVisible(false)}
+                          onPress={() => {
+                            resetShiftTimes();
+                            setShiftTimeModalVisible(false);
+                          }}
+                          >
                           <View style={{
                             backgroundColor: '#fff',
                             borderRadius: 10,
@@ -3333,7 +3518,7 @@ const EmployeeProfileScreen = () => {
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: 14 }}>Cancel</Text>
                           </View>
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                           style={{
                             height: responsiveHeight(6),
                             width: responsiveWidth(30),
@@ -3350,7 +3535,19 @@ const EmployeeProfileScreen = () => {
                             // shadowRadius: 3.84,
                             elevation: 2, // For Android shadow
                           }}
-                          onPress={handleSaveShiftTimes}>
+                          // onPress={handleSaveShiftTimes}
+                          onPress={() => {
+                            console.log('Shift Times:');
+                            Object.entries(workingHours).forEach(([day, times]) => {
+                              console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+                            });
+                        
+                            const isValid = handleSaveShiftTimes();
+                            if (isValid) {
+                              resetShiftTimes();
+                            }
+                          }}
+                          >
 
                           <LinearGradient
                             colors={['#273186', '#E194D3']}
@@ -3373,7 +3570,57 @@ const EmployeeProfileScreen = () => {
                               alignItems: 'center',
                             }}>Add</Text>
                           </LinearGradient>
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
+                       <TouchableOpacity
+  style={{
+    height: responsiveHeight(6),
+    width: responsiveWidth(30),
+    backgroundColor: '#ffffff',
+    marginTop: responsiveHeight(1),
+    borderRadius: responsiveWidth(3),
+    justifyContent: 'center',
+    borderColor: '#E8E7E7',
+    elevation: 2,
+  }}
+  onPress={() => {
+    console.log('Shift Times:');
+    Object.entries(workingHours).forEach(([day, times]) => {
+      console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+    });
+
+    const isValid = handleSaveShiftTimes();
+    if (isValid) {
+      resetShiftTimes();
+    }
+  }}
+>
+  <LinearGradient
+    colors={['#273186', '#E194D3']}
+    start={{ x: 0.1, y: 0.1 }}
+    end={{ x: 1, y: 0.5 }}
+    style={{
+      borderRadius: 10,
+      height: 48,
+      justifyContent: 'center',
+      alignItems: 'center',
+    }}
+  >
+    <Text
+      style={{
+        color: 'white',
+        textAlign: 'center',
+        fontWeight: '800',
+        fontSize: responsiveFontSize(2),
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      Add
+    </Text>
+  </LinearGradient>
+</TouchableOpacity>
+
+
                       </View>
                     </View>
                   </View>
@@ -3733,7 +3980,9 @@ const EmployeeProfileScreen = () => {
               </View>
 
 
-              <View>
+              <View style={{
+                                  // backgroundColor: 'red',
+              }}>
                 {/* Certificate upload section */}
                 <View style={{
                   display: 'flex',
@@ -3768,19 +4017,6 @@ const EmployeeProfileScreen = () => {
                         color="grey"
                         style={{ marginRight: 10, marginTop: 10, }}
                       />
-                      {/* <Text style={[{
-                        fontSize: responsiveFontSize(1.8),
-                        color: '#999999', // Subtle gray placeholder text
-                        fontFamily: 'Roboto-Regular',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginTop: responsiveHeight(1.5),
-
-                      }, { color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey' }]}>
-                        {editableData?.employeeCertificates?.length > 0
-                          ? editableData.employeeCertificates[editableData.employeeCertificates.length - 1].certificateName
-                          : 'Upload Certificate'}
-                      </Text> */}
 
                       <Text
                         numberOfLines={1}
@@ -3801,172 +4037,9 @@ const EmployeeProfileScreen = () => {
                     </View>
                   </TouchableOpacity>
                 </View>
-{/* 
-                {certificatePreview && (
-                  <View
-                    style={{
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginTop: 10,
-                      marginBottom: 10,
-                      flexDirection: 'row', // Row direction to allow horizontal centering
-
-                    }}>
-                    <View
-                      style={{
-                        width: 120,
-                        height: 120,
-                        borderRadius: 5,
-                        backgroundColor: '#f5f5f5',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        position: 'relative', // <--- Add this for absolute positioning of X button!
-                      }}>
-                      {certificatePreview === 'pdf' ? (
-                        <>
-                          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-                          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
-                        </>
-                      ) : (
-                        <Image
-                          source={{ uri: certificatePreview }}
-                          style={{
-                            width: 120,
-                            height: 120,
-                            borderRadius: 5,
-                          }}
-                        />
-                      )}
-                      <TouchableOpacity
-                        onPress={() => {
-                          setCertificatePreview(null);
-                          setCertificateBase64(null);
-                          setEditableData(prev => ({
-                            ...prev,
-                            employeeCertificates: prev.employeeCertificates?.filter(
-                              (_, index) => index !== prev.employeeCertificates.length - 1,
-                            ) || [],
-                          }));
-                        }}
-                        style={{
-                          position: 'absolute',
-                          top: -5,
-                          right: -5, // <-- relative to this container now!
-                          backgroundColor: '#F8F8F8',
-                          borderRadius: 12,
-                          width: 20,
-                          height: 20,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Text
-                          style={{
-                            color: '#000',
-                            fontWeight: 'bold',
-                            fontSize: 10,
-                          }}>
-                          X
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )} */}
-
-
               </View>
 
               {/* This is the Uploaded pdf used in Update Employee */}
-
-              {/* <ScrollView
-                horizontal
-                contentContainerStyle={{
-                  flexGrow: 1, // Makes content container fill the ScrollView width
-                  justifyContent: 'center', // Center horizontally
-                  alignItems: 'center', // Center vertically if needed
-                  paddingHorizontal: 20,
-                  paddingVertical: 20,
-                }}
-                showsHorizontalScrollIndicator={false}
-              >
-                {editableData?.employeeCertificates?.map((cert, index) => (
-                  <View
-                    key={index}
-                    style={{
-                      marginRight: 15,
-                      alignItems: 'center',
-                      width: 120,
-                      position: 'relative', // To position the X button
-                    }}
-                  >
-                    <Text
-                      style={{
-                        marginBottom: 5,
-                        fontSize: 12,
-                        textAlign: 'center',
-                      }}
-                      numberOfLines={1}
-                    >
-                      {cert.certificateName}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => handleCertificatePress(cert)}
-                      style={{
-                        width: 120,
-                        height: 120,
-                        borderRadius: 5,
-                        backgroundColor: '#f5f5f5',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      {cert.certificateURL?.includes('pdf') ? (
-                        <>
-                          <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
-                          <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
-                        </>
-                      ) : (
-                        <Image
-                          source={{ uri: cert.certificateURL }}
-                          style={{
-                            width: 120,
-                            height: 120,
-                            borderRadius: 5,
-                          }}
-                        />
-                      )}
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setEditableData((prev) => ({
-                          ...prev,
-                          employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index),
-                        }));
-                      }}
-                      style={{
-                        position: 'absolute',
-                        top: 10,
-                        right: -5,
-                        backgroundColor: '#F8F8F8',
-                        borderRadius: 12,
-                        width: 20,
-                        height: 20,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: '#000',
-                          fontWeight: 'bold',
-                          fontSize: 10,
-                        }}
-                      >
-                        X
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </ScrollView> */}
 
 <ScrollView
   horizontal
@@ -3975,7 +4048,8 @@ const EmployeeProfileScreen = () => {
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingVertical: 5,
+    // backgroundColor: 'yellow',
   }}
   showsHorizontalScrollIndicator={false}
 >
@@ -4764,7 +4838,7 @@ const EmployeeProfileScreen = () => {
                                             width: '100%',
                                             backgroundColor: '#f5f5f5',
                                           }}
-                                          placeholder="Enter Target Value"
+                                          placeholder="Enter target value"
                                           keyboardType="numeric"
                                           value={targetValue}
                                           onChangeText={(value) => {

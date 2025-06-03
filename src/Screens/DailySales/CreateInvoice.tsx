@@ -188,12 +188,25 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const handleCreateInvoice = () => {
     try {
       // Format the date in DD/MM/YYYY format for API
-      const formattedDate = selectedDate ? 
-        `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}` : 
-        new Date().toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '/');
+      // const formattedDate = selectedDate ? 
+      //   `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}` : 
+      //   new Date().toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '/');
 
-      // Also store the raw date for display purposes
-      const rawDate = selectedDate ? selectedDate.toISOString() : new Date().toISOString();
+      // // Also store the raw date for display purposes
+      // const rawDate = selectedDate ? selectedDate.toISOString() : new Date().toISOString();
+
+      if (!selectedDate) {
+        Toast.show({
+          type: 'error',
+          text1: 'Invoice date is required',
+          text2: 'Please select a date before generating the invoice.',
+          position: 'bottom'
+        });
+        return;
+      }
+  
+      const formattedDate = `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}`;
+      const rawDate = selectedDate.toISOString();
 
       // Calculate totals with proper discount handling
       const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
