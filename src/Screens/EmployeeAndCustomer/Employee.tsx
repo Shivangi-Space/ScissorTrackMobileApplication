@@ -332,7 +332,7 @@ const Employee = ({ }: EmployeeProps) => {
   const handleCertificateUpload = async () => {
     try {
       const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf, DocumentPicker.types.images],
+        type: [DocumentPicker.types.pdf],
         allowMultiSelection: false,
       });
 
@@ -340,12 +340,8 @@ const Employee = ({ }: EmployeeProps) => {
         const file = result[0];
         const base64Data = await RNFS.readFile(file.uri, 'base64');
 
-        // Set preview based on file type
-        if (file.type === 'application/pdf') {
-          setCertificatePreview('pdf');
-        } else {
-          setCertificatePreview(`data:${file.type};base64,${base64Data}`);
-        }
+         // Set preview explicitly for PDF
+      setCertificatePreview('pdf');
 
         // Store certificate data
         const certificateData = {
@@ -731,19 +727,19 @@ const Employee = ({ }: EmployeeProps) => {
 
     // Validate service selection
     if (!selectedService?.serviceId) {
-      newErrors.service = 'Please select a service';
+      newErrors.service = 'This field is required';
       hasErrors = true;
     }
 
     // Validate commission
     if (!commissionValue) {
-      newErrors.commission = 'Please enter commission percentage';
+      newErrors.commission = 'This field is required';
       hasErrors = true;
     }
 
     // Validate target if targetBased is 'Yes'
     if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
-      newErrors.target = 'Please enter target value';
+      newErrors.target = 'This field is required';
       hasErrors = true;
     }
 
@@ -1868,7 +1864,9 @@ const Employee = ({ }: EmployeeProps) => {
             commissionSalary: {
               targetBased: 'No',
               services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+              commissionValue:employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
             },
+            // commissionValue:,
             hourlySalary: { perHourSalary: 0 },
           };
         } else if (
@@ -1915,9 +1913,14 @@ const Employee = ({ }: EmployeeProps) => {
           // Commission Salary: Only Commission Percentage Field
           employeeData.employeeSalaryDetails.salaryType = {
             fixedSalary: { fixedSalaryValue: 0 },
+            // commissionSalary: {
+            //   targetBased: 'No',
+            //   services: [{ serviceId: '', commissionValue: 0 }],
+            // },
             commissionSalary: {
               targetBased: 'No',
-              services: [{ serviceId: '', commissionValue: 0 }],
+              services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+              commissionValue:employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
             },
             hourlySalary: { perHourSalary: 0 },
           };
@@ -4371,38 +4374,6 @@ const Employee = ({ }: EmployeeProps) => {
                       </View>
                     )}
 
-                  {/* {employeeData.employeeSalaryDetails.type ===
-                          'Commission' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter commission percentage"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={String(
-                                employeeData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.commissionValue || '',
-                              )}
-                              onChangeText={value =>
-                                setEmployeeData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      commissionSalary: {
-                                        ...prevData.employeeSalaryDetails
-                                          .salaryType.commissionSalary,
-                                        commissionValue: value,
-                                      },
-                                    },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )} */}
                   {employeeData.employeeSalaryDetails.type === 'Commission' && (
                     <View style={styles.inputContainer}>
                       <TextInput
@@ -4417,6 +4388,7 @@ const Employee = ({ }: EmployeeProps) => {
                         onChangeText={value => {
                           const numValue = Number(value);
                           if (!isNaN(numValue) && numValue <= 100) {
+                            console.log(value,"hsagyuqwd")
                             setEmployeeData(prevData => ({
                               ...prevData,
                               employeeSalaryDetails: {
@@ -4567,27 +4539,6 @@ const Employee = ({ }: EmployeeProps) => {
                                 </View>
                                 <Text style={styles.radioText}>No</Text>
                               </TouchableOpacity>
-
-                              {/* Display added services */}
-                              {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
-                                  (service, index) => (
-                                    <View
-                                      key={index}
-                                      style={styles.serviceItem}>
-                                      {service.serviceName ? (
-                                        <Text style={styles.serviceText}>
-                                          Service: {service.serviceName}
-                                        </Text>
-                                      ) : null}
-
-                                      {service.targetValue ? (
-                                        <Text style={styles.serviceText}>
-                                          Target: {service.targetValue}
-                                        </Text>
-                                      ) : null}
-                                    </View>
-                                  ),
-                                )} */}
 
                               {/* Service Modal */}
                               <Modal
@@ -4821,7 +4772,7 @@ const Employee = ({ }: EmployeeProps) => {
                                           width: '100%',
                                           backgroundColor: '#f5f5f5',
                                         }}
-                                        placeholder="Enter target value"
+                                        placeholder="Enter target value *"
                                         keyboardType="numeric"
                                         value={targetValue}
                                         onChangeText={(value) => {
@@ -5096,7 +5047,7 @@ const Employee = ({ }: EmployeeProps) => {
                         placeholder="Enter commission percentage *"
                         keyboardType="numeric"
                         placeholderTextColor="grey"
-                        value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}
+                        value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || ''}
                         onChangeText={value => {
                           const numValue = Number(value);
                           if (!isNaN(numValue) && numValue <= 100) {

@@ -316,14 +316,20 @@ const Inventory = () => {
       console.log('Product Categories Response:', response);
 
       if (response?.data && response.data.length > 0) {
+        console.log('✅ API returned categories:', response.data);
         const activeCategories = response.data
           .filter(category => category.productCategoryStatus === 'active') // only active
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // newest first
+          // .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // newest first
           .map(category => ({
             ...category,
-            productCategoryName: category.productCategoryName.charAt(0).toUpperCase() +
-              category.productCategoryName.slice(1).toLowerCase(),
+            // productCategoryName: category.productCategoryName.charAt(0).toUpperCase() +
+            //   category.productCategoryName.slice(1).toLowerCase(),
+            categoryId: category.productCategoryId, // 👈 map it here!
+    categoryName: category.productCategoryName.charAt(0).toUpperCase() +
+      category.productCategoryName.slice(1).toLowerCase(),
           }));
+
+          console.log('✅ Active product categories:', activeCategories);
 
         if (activeCategories.length === 0) {
           console.warn('⚠️ No active product categories found.');
@@ -542,6 +548,12 @@ const Inventory = () => {
       });
     }
   };
+
+  const capitalizeFirstLetter = (str) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+  
 
   const handleProductCategorySelect = (item) => {
     console.log('Selected category:', item); // Add logging
@@ -1364,7 +1376,8 @@ const Inventory = () => {
                       productCategories.length > 0
                         ? productCategories.map(category => ({
                           categoryId: category.productCategoryId,
-                          categoryName: category.productCategoryName,
+                          // categoryName: category.productCategoryName,
+                          categoryName: capitalizeFirstLetter(category.productCategoryName),
                           disabled: false,
                         }))
                         : [{
