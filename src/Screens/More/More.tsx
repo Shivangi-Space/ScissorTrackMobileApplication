@@ -1,0 +1,567 @@
+import React, {useState, useContext, useEffect} from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  ScrollView,
+  Platform,
+  ActivityIndicator,
+  ImageErrorEventData,
+  NativeSyntheticEvent,
+  Animated,
+} from 'react-native';
+import {
+  responsiveHeight,
+  responsiveWidth,
+  responsiveFontSize,
+} from 'react-native-responsive-dimensions';
+import Icon from 'react-native-vector-icons/Ionicons';
+import FAQ from '../Faq/Faq';
+import PrivacyPolicyScreen from '../PrivacyPolicy/PrivacyPolicy';
+import DailySales from '../DailySales/DailySales';
+import {NavigationProp} from '@react-navigation/native';
+import Modal from 'react-native-modal';
+import InvoicesList from '../DailySales/InvoicesList';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthContext } from '../Context/authContext';
+import LinearGradient from 'react-native-linear-gradient';
+
+const More = ({navigation}: {navigation: NavigationProp<any>}) => {
+  const [searchText, setSearchText] = useState('');
+  const [allList, setAllList] = useState([]);
+  const [filteredCustomer, setFilteredCustomer] = useState([]);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLogoutModalVisible, setIsLogoutModalVisible] = useState(false);
+  const [salonData, setSalonData] = useState<any>(null);
+  const context = useContext(AuthContext) as any[];
+  const org = context[2] || {};
+  const [imageLoading, setImageLoading] = useState(true);
+  const [imageError, setImageError] = useState(false);
+  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const fetchSalonData = async () => {
+      if (org && org.salonName) {
+        setSalonData({
+          salonName: org.salonName,
+          email: org.salonEmail,
+          logo: org.Logo || org.logo || org.salonLogo || null,
+        });
+      } else {
+        const salonId = await AsyncStorage.getItem('salonId');
+        if (salonId) {
+          const storedSalonData = await AsyncStorage.getItem(`salon_${salonId}`);
+          if (storedSalonData) {
+            const parsed = JSON.parse(storedSalonData);
+            setSalonData({
+              salonName: parsed.salonName,
+              email: parsed.email,
+              logo: parsed.Logo || parsed.logo || parsed.salonLogo || null,
+            });
+          }
+        }
+      }
+    };
+    fetchSalonData();
+  }, [org]);
+
+  const handleSearch = (text: any) => {
+    setSearchText(text);
+    const filteredList = allList.filter(
+      (client: any) =>
+        client.clientName &&
+        client.clientName.toLowerCase().includes(text.toLowerCase()),
+    );
+    if (filteredCustomer.length !== null) {
+      setFilteredCustomer(filteredList);
+    }
+  };
+
+  const handleLogout = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleViewProfile = () => {
+    // Get data from both salonData and org context
+    const profileData = {
+      salonName: salonData?.salonName || org?.salonName || '',
+      phoneNumber: org?.salonPhoneNumber || salonData?.phoneNumber || '',
+      email: salonData?.email || org?.salonEmail || '',
+      country: org?.country || salonData?.country || '',
+      state: org?.state || salonData?.state || '',
+      city: org?.city || salonData?.city || '',
+      landmark: org?.landmark || salonData?.landmark || '',
+      shopNumber: org?.shopNumber || salonData?.shopNumber || '',
+      pincode: org?.pincode || salonData?.pincode || '',
+      address: org?.salonAddress || salonData?.address || '',
+      Logo: salonData?.logo || org?.Logo || null,
+      currency: org?.currency || salonData?.currency || 'INR',
+      customerId: org?.customerId || salonData?.customerId || '',
+      salonType: org?.salonType || salonData?.salonType || '',
+      salonId: org?.salonId || salonData?.salonId || ''
+    };
+
+    console.log('More.tsx - Navigating to SalonProfile with data:', profileData);
+    
+    navigation.navigate('SalonProfile', {
+      salonData: profileData
+    });
+  };
+
+  const handleImageError = (error: NativeSyntheticEvent<ImageErrorEventData>) => {
+    console.log('Image loading error:', error.nativeEvent.error);
+    setImageError(true);
+    setImageLoading(false);
+  };
+
+  const handleImageLoad = () => {
+    setImageLoading(false);
+    setImageError(false);
+  };
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.95,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <View style={styles.container}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Profile Section - dynamic */}
+        <View style={styles.profileSection}>
+          <Animated.View 
+            style={[
+              styles.profileImageContainer,
+              { transform: [{ scale: scaleAnim }] }
+            ]}
+          >
+            {salonData?.logo && !imageError ? (
+              <>
+          <Image
+                  source={{ uri: salonData.logo }}
+            style={styles.profileImage}
+                  onLoad={handleImageLoad}
+                  onError={handleImageError}
+          />
+                {imageLoading && (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="small" color="#6C33A3" />
+                  </View>
+                )}
+              </>
+            ) : (
+              <View style={[styles.initialContainer, imageError && styles.errorContainer]}>
+                <Text style={styles.initialText}>
+                  {salonData?.salonName
+                    ? salonData.salonName
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((word: string) => word.charAt(0).toUpperCase())
+                        .join('')
+                    : 'SN'}
+                </Text>
+              </View>
+            )}
+          </Animated.View>
+          <View style={styles.profileInfoContainer}>
+          <Text style={styles.profileName}>
+            {salonData?.salonName 
+                ? salonData.salonName.split(' ')
+                    .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ')
+              : 'Salon Name'}
+          </Text>
+    
+          </View>
+    
+        
+        </View>
+
+        {/* Menu Items with enhanced styling */}
+    
+
+        
+    
+
+        {/* Divider */}
+        <View style={styles.divider} >
+        {/* Business Settings */}
+        {/* <Text style={styles.sectionTitle}>Business Settings</Text>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="storefront-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Salon Details</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="time-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Business Hours</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="card-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Payment Methods</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity> */}
+
+        {/* Reports */}
+        {/* <Text style={styles.sectionTitle}>Reports</Text>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="bar-chart-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Sales Reports</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="cash-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Commission Reports</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="cube-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Inventory Reports</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity> */}
+
+        {/* System */}
+        {/* <Text style={styles.sectionTitle}>System</Text> */}
+        {/* <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="notifications-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Notifications</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} disabled>
+          <Icon name="cloud-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Backup & Restore</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity> */}
+     
+
+        {/* Old Menu Items - navigation enabled, dark purple icons, black text */}
+        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Support')}>
+          <Icon name="help-circle-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Help & Support</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('FAQ')}>
+          <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>FAQ</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('PrivacyPolicy')}>
+          <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
+          <Icon name="chevron-forward" size={18} color="#6643B5" />
+        </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.menuItem, styles.menuItemActive]} 
+            onPress={() => navigation.navigate('PrivacyPolicy')}
+          >
+            <View style={styles.menuItemContent}>
+              <Icon name="shield-checkmark-outline" size={22} color="#273186" style={styles.icon} />
+              <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
+            </View>
+            <Icon name="chevron-forward" size={18} color="#273186" />
+          </TouchableOpacity>
+        </View>
+    
+      {/* Bottom area for logout and version */}
+      <View style={styles.bottomArea}>
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+          <Text style={styles.logoutText}>Log Out</Text>
+        </TouchableOpacity>
+        <Text style={styles.versionText}>Version 1.0.0</Text>
+      </View>
+      </ScrollView>
+      {/* Logout Confirmation Modal */}
+      <Modal
+        isVisible={showLogoutModal}
+        backdropOpacity={0.5}
+        animationIn="fadeIn"
+        animationOut="fadeOut"
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        animationInTiming={300}
+        animationOutTiming={300}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalText}>
+              Are you sure you want to log out?
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setShowLogoutModal(false)}>
+                <Text style={styles.buttonText}>No</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.deleteButton]}
+                onPress={() => {
+                  setShowLogoutModal(false);
+                  navigation.navigate('SelectOrganization');
+                }}>
+                <Text style={[styles.buttonText, {color: 'white'}]}>Yes</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 0,
+  },
+  scrollContent: {
+    paddingBottom: responsiveHeight(20),
+  },
+  profileSection: {
+    alignItems: 'center',
+    marginTop: responsiveHeight(4),
+    backgroundColor: '#fff',
+    paddingHorizontal: responsiveWidth(4),
+  },
+  profileInfoContainer: {
+    alignItems: 'center',
+    marginBottom: responsiveHeight(3),
+  },
+  profileImageContainer: {
+    width: responsiveWidth(25),
+    height: responsiveWidth(25),
+    borderRadius: responsiveWidth(12.5),
+    overflow: 'hidden',
+    marginBottom: responsiveHeight(2),
+    backgroundColor: '#F4F6F8',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+  },
+  profileImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  loadingContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  initialContainer: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#6C33A3',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    backgroundColor: '#FFE5E5',
+  },
+  initialText: {
+    fontSize: responsiveFontSize(4),
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  profileName: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: '600',
+    color: '#1A1A1A',
+
+    textAlign: 'center',
+  },
+  profileEmail: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    marginBottom: responsiveHeight(2),
+    textAlign: 'center',
+  },
+  editProfileBtn: {
+    borderRadius: 25,
+    overflow: 'hidden',
+   
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  editProfileGradient: {
+    paddingHorizontal: responsiveWidth(8),
+    paddingVertical: responsiveHeight(1.5),
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonIcon: {
+    marginRight: responsiveWidth(2),
+  },
+  editProfileText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+  },
+  divider:{
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    marginHorizontal: responsiveWidth(6),
+  },
+  sectionTitle: {
+    color: '#b0aebf',
+    fontSize: 13,
+    marginTop: 18,
+    marginBottom: 5,
+    fontWeight: 'bold',
+    marginLeft: 24,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: responsiveHeight(1.8),
+    paddingHorizontal: responsiveWidth(4),
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  menuItemActive: {
+    backgroundColor: '#fff',
+  },
+  menuItemContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  icon: {
+    marginRight: responsiveWidth(4),
+  },
+  menuTextEnabled: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#273186',
+    marginRight: responsiveWidth(6),
+  },
+  logoutBtn: {
+    // backgroundColor: '#F44336',
+    backgroundColor: '#E194D3',
+    borderRadius: 100,
+    marginTop: responsiveHeight(3),
+    marginBottom: responsiveHeight(1),
+    paddingVertical: 12,
+    alignItems: 'center',
+    marginHorizontal: 12,
+    width: '95%',
+    alignSelf: 'center',
+  },
+  logoutText: {
+    color: '#fff',
+    fontWeight: '500',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  versionText: {
+    textAlign: 'center',
+    color: '#b0aebf',
+    fontSize: 13,
+    marginBottom: 10,
+    marginTop: 2,
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: 'white',
+    padding: responsiveWidth(5),
+    borderRadius: 10,
+    width: responsiveWidth(80),
+  },
+  modalText: {
+    fontSize: responsiveFontSize(1.8),
+    color: '#666',
+    marginBottom: responsiveHeight(3),
+    textAlign: 'center',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: responsiveHeight(1),
+  },
+  modalButton: {
+    paddingVertical: responsiveHeight(1),
+    paddingHorizontal: responsiveWidth(8),
+    borderRadius: 5,
+    minWidth: responsiveWidth(25),
+  },
+  cancelButton: {
+    backgroundColor: '#f0f0f0',
+  },
+  deleteButton: {
+    backgroundColor: '#8D4BCD',
+  },
+  buttonText: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+    textAlign: 'center',
+    color: 'grey',
+  },
+  menuCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    elevation: 2,
+    marginHorizontal: responsiveWidth(5),
+    marginTop: responsiveHeight(2),
+    paddingVertical: responsiveHeight(1),
+    paddingHorizontal: responsiveWidth(2),
+  },
+  menuText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  bottomArea: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: responsiveHeight(10),
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    paddingBottom: 16,
+    paddingTop: 8,
+  },
+  menuSection: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+});
+
+export default More;
