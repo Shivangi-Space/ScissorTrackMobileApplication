@@ -1318,7 +1318,7 @@ const handleRangeSelection = async (range: string) => {
 
 
         {/* Performance Section with fixed animation */}
-        <Animated.View
+        {/* <Animated.View
           style={[
             {
               transform: [{ translateX: performanceTransX }],
@@ -1354,7 +1354,8 @@ const handleRangeSelection = async (range: string) => {
               <View style={[styles.performanceBar, { width: '93%', backgroundColor: '#7D6BFF' }]} />
             </View>
           </View>
-        </Animated.View>
+        </Animated.View> */}
+
         {/* Recent Invoices Section with fixed animation */}
         <Animated.View
           style={[
@@ -1369,7 +1370,10 @@ const handleRangeSelection = async (range: string) => {
           <View style={styles.recentInvoicesCard}>
             <View style={styles.headerRowww}>
               <Text style={styles.performanceTitle}>Recent Invoices</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('InvoicesList')}>
+              <TouchableOpacity 
+              // onPress={() => navigation.navigate('InvoicesList')}
+              onPress={() => navigation.navigate('InvoicesList')}
+                >
                 <Text style={styles.viewAllText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -2316,6 +2320,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     overflow: 'hidden',
+    marginTop: responsiveHeight(1),
   },
   headerRowww: {
     flexDirection: 'row',

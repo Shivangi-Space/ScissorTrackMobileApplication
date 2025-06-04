@@ -3606,7 +3606,12 @@ const Employee = ({ }: EmployeeProps) => {
               </View>
 
               {/* Add Skill */}
-              <View style={styles.rowContainer}>
+              <View style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 32, //Adjust spacing between elements if needed
+              }}>
 
   <Dropdown
     style={[styles.inputField, {
@@ -3752,8 +3757,8 @@ const Employee = ({ }: EmployeeProps) => {
               end={{ x: 0.41, y: 0.01 }}
               locations={[0, 1]}
               style={{
-                height: responsiveHeight(4),
-    width: responsiveHeight(4),
+                height: responsiveHeight(5),
+    width: responsiveHeight(5),
     borderRadius: responsiveHeight(3),
     justifyContent: 'center',
     alignItems: 'center',
