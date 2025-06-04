@@ -19,6 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
+import { useFocusEffect } from '@react-navigation/native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -185,177 +186,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setPaymentMode('Cash');
   };
 
-  // const handleCreateInvoice = () => {
-  //   try {
-  //     // Format the date in DD/MM/YYYY format for API
-  //     // const formattedDate = selectedDate ? 
-  //     //   `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}` : 
-  //     //   new Date().toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '/');
-
-  //     // // Also store the raw date for display purposes
-  //     // const rawDate = selectedDate ? selectedDate.toISOString() : new Date().toISOString();
-
-  //     if (!selectedDate) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Invoice date is required',
-  //         text2: 'Please select a date before generating the invoice.',
-  //         position: 'bottom'
-  //       });
-  //       return;
-  //     }
-  
-  //     const formattedDate = `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}`;
-  //     const rawDate = selectedDate.toISOString();
-
-  //     // Calculate totals with proper discount handling
-  //     const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
-  //     const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
-  //     const subtotal = serviceSubtotal + productSubtotal;
-
-  //     // Calculate discount amount based on type
-  //     let discountAmount = 0;
-  //     let serviceDiscountAmount = 0;
-  //     let productDiscountAmount = 0;
-
-  //     if (discount) {
-  //       if (discount.type === 'flat') {
-  //         // For flat discount, distribute proportionally between services and products
-  //         const serviceRatio = serviceSubtotal / subtotal;
-  //         const productRatio = productSubtotal / subtotal;
-          
-  //         serviceDiscountAmount = discount.value * serviceRatio;
-  //         productDiscountAmount = discount.value * productRatio;
-  //         discountAmount = discount.value;
-  //       } else if (discount.type === 'percentage') {
-  //         // For percentage discount, calculate separately for services and products
-  //         serviceDiscountAmount = (serviceSubtotal * discount.value) / 100;
-  //         productDiscountAmount = (productSubtotal * discount.value) / 100;
-  //         discountAmount = serviceDiscountAmount + productDiscountAmount;
-  //       }
-  //     }
-
-  //     const finalTotal = subtotal - discountAmount;
-
-  //     console.log('Discount calculations:', {
-  //       discount,
-  //       subtotal,
-  //       serviceSubtotal,
-  //       productSubtotal,
-  //       serviceDiscountAmount,
-  //       productDiscountAmount,
-  //       discountAmount,
-  //       finalTotal
-  //     });
-
-  //     const invoiceData = {
-  //       customerId: customerId,
-  //       salonId: salonId,
-  //       clientId: customer?.id || '',
-  //       invDate: formattedDate,
-  //       displayDate: formattedDate,
-  //       rawDate: rawDate,
-  //       clientName: customer?.name || '',
-  //       clientPhoneNumber: customer?.phone || '',
-  //       clientDOB: '',
-  //       clientEmail: customer?.email || '',
-  //       // Include full service data with amounts and discounts
-  //       services: services.map(service => {
-  //         const serviceTotal = service.amount * service.count;
-  //         const serviceDiscount = discount?.type === 'flat' 
-  //           ? (serviceTotal / subtotal) * discount.value
-  //           : discount?.type === 'percentage'
-  //             ? (serviceTotal * discount.value) / 100
-  //             : 0;
-          
-  //         return {
-  //           serviceId: service.id,
-  //           serviceName: service.name,
-  //           serviceAmount: service.amount,
-  //           count: service.count,
-  //           employee: service.employeeId ? [{
-  //             employeeId: service.employeeId,
-  //             employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-  //           }] : [],
-  //           amount: service.amount,
-  //           discountedAmount: serviceTotal - serviceDiscount,
-  //           serviceDiscount: serviceDiscount
-  //         };
-  //       }),
-  //       // Include full product data with amounts and discounts
-  //       products: products.map(product => {
-  //         const productTotal = product.amount * product.count;
-  //         const productDiscount = discount?.type === 'flat'
-  //           ? (productTotal / subtotal) * discount.value
-  //           : discount?.type === 'percentage'
-  //             ? (productTotal * discount.value) / 100
-  //             : 0;
-
-  //         return {
-  //           productId: product.id,
-  //           productName: product.name,
-  //           productAmount: product.amount,
-  //           count: product.count,
-  //           employee: product.employeeId ? [{
-  //             employeeId: product.employeeId,
-  //             employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-  //           }] : [],
-  //           amount: product.amount,
-  //           totalAmount: productTotal,
-  //           purchasingAmount: product.amount,
-  //           productDiscount: productDiscount
-  //         };
-  //       }),
-  //       discountType: discount?.type || 'none',
-  //       discount: Number(discount?.value || 0),
-  //       paymentMethod: paymentMode.toLowerCase(),
-  //       // Include all calculated totals with proper discount handling
-  //       total: finalTotal,
-  //       totalBeforeDiscount: subtotal,
-  //       totalDiscount: discountAmount,
-  //       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
-  //       afterDiscountProductAmount: productSubtotal - productDiscountAmount
-  //     };
-
-  //     console.log('Creating invoice with data:', {
-  //       selectedDate,
-  //       formattedDate,
-  //       rawDate,
-  //       invoiceData,
-  //       totals: {
-  //         serviceSubtotal,
-  //         productSubtotal,
-  //         subtotal,
-  //         serviceDiscountAmount,
-  //         productDiscountAmount,
-  //         discountAmount,
-  //         finalTotal
-  //       }
-  //     });
-  //     console.log('Date selected for invoice', selectedDate);
-
-  //     navigation.navigate('InvoicePreview', {
-  //       invoice: invoiceData,
-  //       mode: 'create',
-  //       onInvoiceCreated: resetForm,
-  //       // invoiceDate: formattedDate,
-  //       invoiceDate: selectedDate,
-  //       rawDate: rawDate
-  //     });
-  //     console.log('Sending this Date as it is going to invoice Preview [invoiceData]: ', invoiceData);
-  //     console.log('Sending this Date as it is going to invoice Preview [selectedDate]: ', selectedDate);
-  //     console.log('Sending this Date as it is going to invoice Preview [rawDate]: ', rawDate);
-  //   } catch (error) {
-  //     console.error('Error creating invoice:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error creating invoice',
-  //       text2: error instanceof Error ? error.message : 'Unknown error occurred',
-  //       position: 'bottom'
-  //     });
-  //   }
-  // };
-
   const handleCreateInvoice = () => {
     try {
       if (!selectedDate) {
@@ -488,6 +318,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
   
+  // Add useFocusEffect to reset form when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset form when screen comes into focus
+      resetForm();
+      
+      // Optional: Cleanup function when screen loses focus
+      return () => {
+        // Any cleanup if needed
+      };
+    }, []) // Empty dependency array means this runs every time screen comes into focus
+  );
 
   return (
     <SafeAreaView style={styles.container}>

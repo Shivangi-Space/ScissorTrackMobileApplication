@@ -237,7 +237,7 @@ const SingleExpenseScreen = () => {
         parseInt(day) // day
       );
       setSelectedDate(parsedDate);
-      
+
       setEditExpenseData({
         customerId: expense.customerId,
         salonId: expense.salonId,
@@ -259,27 +259,27 @@ const SingleExpenseScreen = () => {
   // };
 
   // Update the handleEditPress function
-const handleEditPress = async () => {
-  try {
-    // Set the edit modal visible
-    setIsEditModalVisible(true);
+  const handleEditPress = async () => {
+    try {
+      // Set the edit modal visible
+      setIsEditModalVisible(true);
 
-    // Set the current expense data
-    // setEditExpenseData({
-    //   customerId: expense.customerId,
-    //   salonId: expense.salonId,
-    //   expenseName: expense.expenseName,
-    //   expenseCategoryName: expense.expenseCategoryName,
-    //   expenseAmount: expense.expenseAmount.toString(),
-    //   expenseReceipt: expense.expenseReceipt,
-    //   expenseDescription: expense.expenseDescription || '',
-    //   expenseCreatedDate: expense.expenseCreatedDate,
-    //   paymentStatus: expense.paymentStatus,
-    //   paymentMode: expense.paymentMode,
-    //   expensePaidBy: expense.expensePaidBy,
-    // });
+      // Set the current expense data
+      // setEditExpenseData({
+      //   customerId: expense.customerId,
+      //   salonId: expense.salonId,
+      //   expenseName: expense.expenseName,
+      //   expenseCategoryName: expense.expenseCategoryName,
+      //   expenseAmount: expense.expenseAmount.toString(),
+      //   expenseReceipt: expense.expenseReceipt,
+      //   expenseDescription: expense.expenseDescription || '',
+      //   expenseCreatedDate: expense.expenseCreatedDate,
+      //   paymentStatus: expense.paymentStatus,
+      //   paymentMode: expense.paymentMode,
+      //   expensePaidBy: expense.expensePaidBy,
+      // });
 
-     
+
       // Initialize form data with current expense data
       setFormData({
         customerId: expense.customerId,
@@ -295,146 +295,146 @@ const handleEditPress = async () => {
         expensePaidBy: expense.expensePaidBy,
       });
 
-    // Set the current category
-    if (expense.expenseCategoryId && expense.expenseCategoryName) {
-      setSelectedCategory({
-        categoryId: expense.expenseCategoryId,
-        categoryName: expense.expenseCategoryName,
-      });
-      setCategoryDetails({
-        categoryId: expense.expenseCategoryId,
-        categoryName: expense.expenseCategoryName,
-      });
-    }
-
-    // Set receipt preview if exists
-    if (expense.expenseReceipt) {
-      setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
-      setReceiptBase64(expense.expenseReceipt);
-    }
-  } catch (error) {
-    console.error('Error in handleEditPress:', error);
-    // Toast.show({
-    //   type: 'error',
-    //   text1: 'Error loading expense details',
-    //   position: 'top',
-    // });
-  }
-};
-
-const handleUpdateExpenseAndRefresh = async () => {
-  try {
-    setIsUpdating(true);
-
-    const storedCustomerId = await AsyncStorage.getItem('customerId');
-    const storedSalonId = await getSalonId();
-
-    if (!storedCustomerId || !storedSalonId) {
-      throw new Error('Missing required customer ID or salon ID');
-    }
-
-    // const updateData = {
-    //   ...editExpenseData,
-    //   customerId: storedCustomerId,
-    //   salonId: storedSalonId,
-    //   expenseId: expense.expenseId,
-    //   categoryId: selectedCategory?.categoryId,
-    //   expenseCategoryName: selectedCategory?.categoryName,
-    // };
-
-    const updateData = {
-      ...formData,
-      customerId: storedCustomerId,
-      salonId: storedSalonId,
-      expenseId: expense.expenseId,
-      categoryId: selectedCategory?.categoryId,
-      expenseCategoryName: selectedCategory?.categoryName,
-    };
-    const response = await UpdateExpense(updateData);
-
-    if (response?.status === 200) {
-      // Update local category details
-      setCategoryDetails({
-        categoryId: selectedCategory?.categoryId,
-        categoryName: selectedCategory?.categoryName,
-      });
-
-      // Refresh the expense details
-      const refreshedExpense = await getSingleExpense(
-        storedCustomerId,
-        storedSalonId,
-        expense.expenseId,
-        expense.expenseCreatedDate
-      );
-
-      if (refreshedExpense?.data) {
-        setExpenseDetails(refreshedExpense.data);
+      // Set the current category
+      if (expense.expenseCategoryId && expense.expenseCategoryName) {
+        setSelectedCategory({
+          categoryId: expense.expenseCategoryId,
+          categoryName: expense.expenseCategoryName,
+        });
+        setCategoryDetails({
+          categoryId: expense.expenseCategoryId,
+          categoryName: expense.expenseCategoryName,
+        });
       }
 
-      setIsEditModalVisible(false);
-      Toast.show({
-        type: 'success',
-        text1: 'Expense updated successfully',
-        position: 'top',
-      });
+      // Set receipt preview if exists
+      if (expense.expenseReceipt) {
+        setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
+        setReceiptBase64(expense.expenseReceipt);
+      }
+    } catch (error) {
+      console.error('Error in handleEditPress:', error);
+      // Toast.show({
+      //   type: 'error',
+      //   text1: 'Error loading expense details',
+      //   position: 'top',
+      // });
     }
-  } catch (error) {
-    console.error('Error updating expense:', error);
-    // Toast.show({
-    //   type: 'error',
-    //   text1: 'Failed to update expense',
-    //   position: 'top',
-    // });
-  } finally {
-    setIsUpdating(false);
-  }
-};
+  };
 
-const handleInputChange = (field: keyof ExpenseData, value: string) => {
-  // Handle special cases for different fields
-  if (field === 'expenseAmount') {
-    // Only allow numbers and decimal point
-    const numericValue = value.replace(/[^0-9.]/g, '');
-    // Prevent multiple decimal points
-    const parts = numericValue.split('.');
-    const formattedValue =
-      parts.length > 2
-        ? parts[0] + '.' + parts.slice(1).join('')
-        : numericValue;
+  const handleUpdateExpenseAndRefresh = async () => {
+    try {
+      setIsUpdating(true);
 
+      const storedCustomerId = await AsyncStorage.getItem('customerId');
+      const storedSalonId = await getSalonId();
+
+      if (!storedCustomerId || !storedSalonId) {
+        throw new Error('Missing required customer ID or salon ID');
+      }
+
+      // const updateData = {
+      //   ...editExpenseData,
+      //   customerId: storedCustomerId,
+      //   salonId: storedSalonId,
+      //   expenseId: expense.expenseId,
+      //   categoryId: selectedCategory?.categoryId,
+      //   expenseCategoryName: selectedCategory?.categoryName,
+      // };
+
+      const updateData = {
+        ...formData,
+        customerId: storedCustomerId,
+        salonId: storedSalonId,
+        expenseId: expense.expenseId,
+        categoryId: selectedCategory?.categoryId,
+        expenseCategoryName: selectedCategory?.categoryName,
+      };
+      const response = await UpdateExpense(updateData);
+
+      if (response?.status === 200) {
+        // Update local category details
+        setCategoryDetails({
+          categoryId: selectedCategory?.categoryId,
+          categoryName: selectedCategory?.categoryName,
+        });
+
+        // Refresh the expense details
+        const refreshedExpense = await getSingleExpense(
+          storedCustomerId,
+          storedSalonId,
+          expense.expenseId,
+          expense.expenseCreatedDate
+        );
+
+        if (refreshedExpense?.data) {
+          setExpenseDetails(refreshedExpense.data);
+        }
+
+        setIsEditModalVisible(false);
+        Toast.show({
+          type: 'success',
+          text1: 'Expense updated successfully',
+          position: 'top',
+        });
+      }
+    } catch (error) {
+      console.error('Error updating expense:', error);
+      // Toast.show({
+      //   type: 'error',
+      //   text1: 'Failed to update expense',
+      //   position: 'top',
+      // });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleInputChange = (field: keyof ExpenseData, value: string) => {
+    // Handle special cases for different fields
+    if (field === 'expenseAmount') {
+      // Only allow numbers and decimal point
+      const numericValue = value.replace(/[^0-9.]/g, '');
+      // Prevent multiple decimal points
+      const parts = numericValue.split('.');
+      const formattedValue =
+        parts.length > 2
+          ? parts[0] + '.' + parts.slice(1).join('')
+          : numericValue;
+
+      setEditExpenseData(prev => ({
+        ...prev,
+        [field]: formattedValue,
+      }));
+      return;
+    }
+
+    if (field === 'expenseCreatedDate') {
+      // Format date as DD/MM/YYYY
+      const formattedDate = value
+        .replace(/\D/g, '')
+        .replace(/(\d{2})(\d)/, '$1/$2')
+        .replace(/(\d{2})(\d)/, '$1/$2')
+        .slice(0, 10);
+
+      setEditExpenseData(prev => ({
+        ...prev,
+        [field]: formattedDate,
+      }));
+      return;
+    }
+
+    // For all other fields, update directly
     setEditExpenseData(prev => ({
       ...prev,
-      [field]: formattedValue,
+      [field]: value,
     }));
-    return;
-  }
+  };
 
-  if (field === 'expenseCreatedDate') {
-    // Format date as DD/MM/YYYY
-    const formattedDate = value
-      .replace(/\D/g, '')
-      .replace(/(\d{2})(\d)/, '$1/$2')
-      .replace(/(\d{2})(\d)/, '$1/$2')
-      .slice(0, 10);
-
-    setEditExpenseData(prev => ({
-      ...prev,
-      [field]: formattedDate,
-    }));
-    return;
-  }
-
-  // For all other fields, update directly
-  setEditExpenseData(prev => ({
-    ...prev,
-    [field]: value,
-  }));
-};
-
-const capitalizeFirstLetter = (text: string) => {
-  if (!text) return '';
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
+  const capitalizeFirstLetter = (text: string) => {
+    if (!text) return '';
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
 
 
   const handleUpdateExpense = async () => {
@@ -535,28 +535,28 @@ const capitalizeFirstLetter = (text: string) => {
   //     paymentMode: expense?.paymentMode || '',
   //     expenseReceipt: expense?.expenseReceipt || '',
   //   });
-  
+
   //   // Reset receipt related states
   //   setReceiptPreview(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
   //   setReceiptImage(expense?.expenseReceipt ? `data:image/jpeg;base64,${expense.expenseReceipt}` : null);
   //   setReceiptBase64(expense?.expenseReceipt || null);
-  
+
   //   // ✅ Reset category correctly from array
   //   const category = Array.isArray(expense?.category) ? expense.category[0] : null;
   //   setSelectedCategory({
   //     categoryId: category?.categoryId || '',
   //     categoryName: category?.expenseCategoryName || '',
   //   });
-  
+
   //   // Reset validation errors
   //   setErrors({});
   //   // Close modal
   //   setIsEditModalVisible(false);
   // };
-  
+
   const handleCancelEdit = () => {
     if (!expense) return;
-    
+
     setEditExpenseData({
       customerId: expense.customerId,
       salonId: expense.salonId,
@@ -593,10 +593,10 @@ const capitalizeFirstLetter = (text: string) => {
       expenseAmount: '',
       expenseCreatedDate: '',
     });
-    
+
     setIsEditModalVisible(false);
   };
-  
+
 
   const handleDeleteExpense = async () => {
     try {
@@ -656,7 +656,7 @@ const capitalizeFirstLetter = (text: string) => {
       setIsDeleting(false);
     }
   };
-  
+
 
   const downloadReceipt = async () => {
     if (!receiptImage) {
@@ -830,45 +830,45 @@ const capitalizeFirstLetter = (text: string) => {
     const fetchExpenseDetails = async () => {
       try {
         setLoading(true);
-  
+
         if (!expenseId || !expenseCreatedDate) {
           console.error('Error: Expense ID or Date is missing.');
           return;
         }
-  
+
         const storedCustomerId = await AsyncStorage.getItem('customerId');
         const currentSalonId = org?.salonId;
-  
+
         if (!storedCustomerId || !currentSalonId || !expenseId) {
           console.error('Customer ID or Salon ID is missing');
           return;
         }
-  
+
         setcustomerId(storedCustomerId);
         setSalonId(currentSalonId);
-  
+
         const response = await getSingleExpense(
           storedCustomerId,
           currentSalonId,
           expenseId,
           expenseCreatedDate
         );
-  
+
         if (response?.data?.expense) {
           const expense = response.data.expense;
           setExpenseDetails(expense);
-  
+
           // ✅ Handle category array safely
           const categoryArray = expense.category;
           // if (Array.isArray(categoryArray) && categoryArray.length > 0) {
           //   const category = categoryArray[0];
           //   const { categoryId, expenseCategoryName } = category;
-  
+
           //   const categoryObj = {
           //     categoryId,
           //     categoryName: expenseCategoryName,
           //   };
-  
+
           //   setSelectedCategory(categoryObj);
           //   setCategoryDetails(categoryObj);
           //   setEditExpenseData(prev => ({
@@ -877,26 +877,26 @@ const capitalizeFirstLetter = (text: string) => {
           //     categoryId,
           //   }));
           // }
-  
+
           // ✅ Handle receipt image if exists
           if (expense.category && typeof expense.category === 'object') {
-  const { categoryId, expenseCategoryName } = expense.category;
+            const { categoryId, expenseCategoryName } = expense.category;
 
-  const categoryObj = {
-    categoryId,
-    categoryName: expenseCategoryName,
-  };
+            const categoryObj = {
+              categoryId,
+              categoryName: expenseCategoryName,
+            };
 
-  setSelectedCategory(categoryObj);
-  setCategoryDetails(categoryObj);
-  setEditExpenseData(prev => ({
-    ...prev,
-    expenseCategoryName,
-    categoryId,
-  }));
-}
+            setSelectedCategory(categoryObj);
+            setCategoryDetails(categoryObj);
+            setEditExpenseData(prev => ({
+              ...prev,
+              expenseCategoryName,
+              categoryId,
+            }));
+          }
 
-          
+
           const expenseReceipt = expense.expenseReceipt;
           if (expenseReceipt) {
             const imageBase64 = `data:image/jpeg;base64,${expenseReceipt}`;
@@ -912,10 +912,10 @@ const capitalizeFirstLetter = (text: string) => {
         setLoading(false);
       }
     };
-  
+
     fetchExpenseDetails();
   }, [expenseId, org?.salonId, expenseCreatedDate]);
-  
+
 
   if (!expenseId) {
     return (
@@ -1000,7 +1000,7 @@ const capitalizeFirstLetter = (text: string) => {
   //     expenseCategoryName: item.categoryName,
   //     categoryId: item.categoryId,
   //   }));
-  
+
   //    // Store selected category temporarily for the form
   // setSelectedCategory({
   //   categoryId: item.categoryId,
@@ -1044,11 +1044,11 @@ const capitalizeFirstLetter = (text: string) => {
               categoryId: category.expenseCategoryId || category.categoryId,
               categoryName:
                 (category.expenseCategoryName || category.categoryName)
-                  .charAt(0).toUpperCase() + 
-                  (category.expenseCategoryName || category.categoryName).slice(1),
-                  createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
+                  .charAt(0).toUpperCase() +
+                (category.expenseCategoryName || category.categoryName).slice(1),
+              createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
             }))
-            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
+              .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
             console.log('Formatted categories:', formattedCategories); // Debug log
             setCategories(formattedCategories);
           }
@@ -1073,28 +1073,28 @@ const capitalizeFirstLetter = (text: string) => {
       setCategoryError('Expense category name must be 25 characters');
       return;
     }
-  
+
     try {
       setCategoryError('');
       setIsAdding(true);
-  
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       if (!storedCustomerId || !org?.salonId) {
         throw new Error('Customer ID or Salon ID is missing');
       }
-  
+
       const categoryData = {
         customerId: storedCustomerId,
         salonId: org.salonId,
         expenseCategoryName: newCategory.trim(),
         expenseCategoryStatus: 'active',
       };
-  
+
       const response = await createExpenseCategory(categoryData);
-  
+
       if (response?.status === 200) {
         console.log('Created category response:', response.data);
-  
+
         // Refresh categories list
         const updatedCategoriesResponse = await getExpenseCategories(
           storedCustomerId,
@@ -1108,19 +1108,19 @@ const capitalizeFirstLetter = (text: string) => {
             })
           );
           setCategories(formattedCategories);
-  
+
           // Find the newly created category in the updated list by name
           const newCategoryItem = formattedCategories.find(
             (cat) => cat.categoryName.toLowerCase() === newCategory.trim().toLowerCase()
           );
-  
+
           if (newCategoryItem) {
             handleCategorySelect(newCategoryItem);
           } else {
             console.warn('New category not found in fetched categories');
           }
         }
-  
+
         Toast.show({
           type: 'success',
           text1: 'Category added successfully',
@@ -1144,7 +1144,7 @@ const capitalizeFirstLetter = (text: string) => {
   useEffect(() => {
     console.log('🎯 selectedCategory changed:', selectedCategory);
   }, [selectedCategory]);
-  
+
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -1230,8 +1230,8 @@ const capitalizeFirstLetter = (text: string) => {
     <View style={styles.container}>
       <LinearGradient
         colors={['#E194D3', '#273186']}
-        start={{x: 0.65, y: 0.95}}
-        end={{x: 0.41, y: 0.01}}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
         locations={[0, 1]}
         style={styles.headerGradient}
       >
@@ -1297,16 +1297,16 @@ const capitalizeFirstLetter = (text: string) => {
                 {(expense?.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase() : 'Due')}
               </Text> */}
 
-<Text
-  style={[
-    styles.cardValue,
-    { color: expense?.paymentStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336' }, // Use red if not paid
-  ]}
->
-  {expense?.paymentStatus
-    ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase()
-    : 'Due'}
-</Text>
+              <Text
+                style={[
+                  styles.cardValue,
+                  { color: expense?.paymentStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336' }, // Use red if not paid
+                ]}
+              >
+                {expense?.paymentStatus
+                  ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase()
+                  : 'Due'}
+              </Text>
 
             </View>
           </View>
@@ -1317,10 +1317,10 @@ const capitalizeFirstLetter = (text: string) => {
               <Text style={styles.cardLabel}>Payment Mode</Text>
               <Text style={styles.cardValue}>
                 {/* {expense?.paymentMode || '-'} */}
-                {expense?.paymentMode 
-                  ? expense.paymentMode.charAt(0).toUpperCase() + expense.paymentMode.slice(1).toLowerCase() 
+                {expense?.paymentMode
+                  ? expense.paymentMode.charAt(0).toUpperCase() + expense.paymentMode.slice(1).toLowerCase()
                   : '-'}
-                </Text>
+              </Text>
             </View>
           </View>
           <View style={styles.card}>
@@ -1387,9 +1387,9 @@ const capitalizeFirstLetter = (text: string) => {
         }}
       >
         <KeyboardAvoidingView behavior="padding"
-            keyboardVerticalOffset={0}
-            style={{ maxHeight: '90%' }}>
-          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', maxHeight: '100%'  }}>
+          keyboardVerticalOffset={0}
+          style={{ maxHeight: '90%' }}>
+          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', maxHeight: '100%' }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
@@ -1428,183 +1428,183 @@ const capitalizeFirstLetter = (text: string) => {
                 }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-              >
+                >
                 {/* Category Dropdown + Add Button */}
-               <View>
-               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
-                  <Dropdown
+                <View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(2),
+                        flex: 1,
+                        borderWidth: 0,
+                        color: '#000',
+                      }}
+                      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
+                      activeColor="#F4F6F8"
+                      data={categories}
+                      maxHeight={responsiveHeight(40)}
+                      labelField="categoryName"
+                      valueField="categoryId"
+                      // placeholder={selectedCategory?.categoryName || 'Select category'}
+                      placeholder={
+                        capitalizeFirstLetter(selectedCategory?.categoryName) || 'Select category *'
+                      }
+                      search
+                      searchPlaceholder="Search category"
+                      // value={editExpenseData.expenseCategoryName}
+                      value={capitalizeFirstLetter(editExpenseData.expenseCategoryName)}
+                      onChange={handleCategorySelect}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                    />
+
+                    <TouchableOpacity
+                      onPress={() => setShowAddCategoryModal(true)}
+                      style={{
+                        marginLeft: responsiveWidth(3),
+                        height: responsiveHeight(5),
+                        width: responsiveHeight(5),
+                        borderRadius: responsiveHeight(2.5),
+                        overflow: 'hidden',
+                        zIndex: 1,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <LinearGradient
+                        colors={['#E194D3', '#273186']}
+                        start={{ x: 0.65, y: 0.95 }}
+                        end={{ x: 0.41, y: 0.01 }}
+                        locations={[0, 1]}
+                        style={{
+                          flex: 1,
+                          width: '100%',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <Text style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: '400',
+                          textAlign: 'center',
+                          lineHeight: responsiveHeight(4),
+                          height: responsiveHeight(4)
+                        }}>+</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </View>
+                  {errors.expenseCategoryName && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginTop: responsiveHeight(-1.5) }}>
+                      {errors.expenseCategoryName}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Expense Name */}
+                <View style={{ marginBottom: responsiveHeight(2) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(2),
-                      flex: 1,
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
-                      color: '#000',
                     }}
-                    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-                    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
-                    activeColor="#F4F6F8"
-                    data={categories}
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    // placeholder={selectedCategory?.categoryName || 'Select category'}
-                    placeholder={
-                      capitalizeFirstLetter(selectedCategory?.categoryName) || 'Select category *'
-                    }
-                    search
-                    searchPlaceholder="Search category"
-                    // value={editExpenseData.expenseCategoryName}
-                    value={capitalizeFirstLetter(editExpenseData.expenseCategoryName)}
-                    onChange={handleCategorySelect}
-                    iconStyle={{ tintColor: '#6643b5' }}
+                    placeholder="Expense name *"
+                    placeholderTextColor={'grey'}
+                    // value={editExpenseData.expenseName}
+                    value={capitalizeFirstLetter(editExpenseData.expenseName)}
+
+                    // onChangeText={(text) => handleInputChange('expenseName', text)}
+                    onChangeText={(text) => {
+                      // ✅ Clear the error when user types
+                      if (errors.expenseName) {
+                        setErrors((prevErrors) => ({
+                          ...prevErrors,
+                          expenseName: '',
+                        }));
+                      }
+                      handleInputChange('expenseName', text);
+                    }}
+                    maxLength={50}
                   />
-                 
-                  <TouchableOpacity
-                    onPress={() => setShowAddCategoryModal(true)}
-                    style={{
-                      marginLeft: responsiveWidth(3),
-                      height: responsiveHeight(5),
-                      width: responsiveHeight(5),
-                      borderRadius: responsiveHeight(2.5),
-                      overflow: 'hidden',
-                      zIndex: 1,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <LinearGradient
-                      colors={['#E194D3', '#273186']}
-                      start={{x: 0.65, y: 0.95}}
-                      end={{x: 0.41, y: 0.01}}
-                      locations={[0, 1]}
-                      style={{ 
-                        flex: 1,
-                        width: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <Text style={{ 
-                        color: '#fff', 
-                        fontSize: responsiveFontSize(2.5), 
-                        fontWeight: '400',
-                        textAlign: 'center',
-                        lineHeight: responsiveHeight(4),
-                        height: responsiveHeight(4)
-                      }}>+</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-                {errors.expenseCategoryName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginTop: responsiveHeight(-1.5) }}>
-                    {errors.expenseCategoryName}
-                  </Text>
-                )}
-               </View>
-
-                {/* Expense Name */}
-                <View style={{marginBottom: responsiveHeight(2)}}>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.8),
-                    borderWidth: 0,
-                  }}
-                  placeholder="Expense name *"
-                  placeholderTextColor={'grey'}
-                  // value={editExpenseData.expenseName}
-                  value={capitalizeFirstLetter(editExpenseData.expenseName)}
-
-                  // onChangeText={(text) => handleInputChange('expenseName', text)}
-                  onChangeText={(text) => {
-                    // ✅ Clear the error when user types
-                    if (errors.expenseName) {
-                      setErrors((prevErrors) => ({
-                        ...prevErrors,
-                        expenseName: '',
-                      }));
-                    }
-                    handleInputChange('expenseName', text);
-                  }}
-                  maxLength={50}
-                />
-                {errors.expenseName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), }}>
-                    {errors.expenseName}
-                  </Text>
-                )}
+                  {errors.expenseName && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), }}>
+                      {errors.expenseName}
+                    </Text>
+                  )}
 
                 </View>
 
                 {/* Amount */}
-                <View style={{marginBottom: responsiveHeight(2)}}>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.8),
-                    borderWidth: 0,
-                  }}
-                  placeholder="Expense amount *"
-                  keyboardType="numeric"
-                  placeholderTextColor={'grey'}
-                  value={editExpenseData.expenseAmount}
-                  // onChangeText={text => {
-                    
-                  //   const regex = /^\d*$/; // Only digits allowed
-                  //   if (regex.test(text) || text === '') {
-                  //     handleInputChange('expenseAmount', text);
-                  //   }
-                  // }}
-                  onChangeText={(text) => {
-                    // ✅ Clear the error when user types
-                    if (errors.expenseAmount) {
-                      setErrors((prevErrors) => ({
-                        ...prevErrors,
-                        expenseAmount: '',
-                      }));
-                    }
-                
-                    // const regex = /^\d*$/; // Only digits allowed
-                    // if (regex.test(text) || text === '') {
-                    //   handleInputChange('expenseAmount', text);
-                    // }
-                    const regex = /^\d*$/; // Only digits allowed
-                    if (regex.test(text) || text === '') {
-                      // ✅ Validate length
-                      if (text.length > 20) {
-                        setErrors((prevErrors) => ({
-                          ...prevErrors,
-                          expenseAmount: "Expense amount can't exceed 20 digits",
-                        }));
-                      } else {
+                <View style={{ marginBottom: responsiveHeight(2) }}>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                    }}
+                    placeholder="Expense amount *"
+                    keyboardType="numeric"
+                    placeholderTextColor={'grey'}
+                    value={editExpenseData.expenseAmount}
+                    // onChangeText={text => {
+
+                    //   const regex = /^\d*$/; // Only digits allowed
+                    //   if (regex.test(text) || text === '') {
+                    //     handleInputChange('expenseAmount', text);
+                    //   }
+                    // }}
+                    onChangeText={(text) => {
+                      // ✅ Clear the error when user types
+                      if (errors.expenseAmount) {
                         setErrors((prevErrors) => ({
                           ...prevErrors,
                           expenseAmount: '',
                         }));
                       }
-                
-                      handleInputChange('expenseAmount', text);
-                    }
-                  
-                  }}
-                />
-                {errors.expenseAmount && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), }}>
-                    {errors.expenseAmount}
-                  </Text>
-                )}
+
+                      // const regex = /^\d*$/; // Only digits allowed
+                      // if (regex.test(text) || text === '') {
+                      //   handleInputChange('expenseAmount', text);
+                      // }
+                      const regex = /^\d*$/; // Only digits allowed
+                      if (regex.test(text) || text === '') {
+                        // ✅ Validate length
+                        if (text.length > 20) {
+                          setErrors((prevErrors) => ({
+                            ...prevErrors,
+                            expenseAmount: "Expense amount can't exceed 20 digits",
+                          }));
+                        } else {
+                          setErrors((prevErrors) => ({
+                            ...prevErrors,
+                            expenseAmount: '',
+                          }));
+                        }
+
+                        handleInputChange('expenseAmount', text);
+                      }
+
+                    }}
+                  />
+                  {errors.expenseAmount && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), }}>
+                      {errors.expenseAmount}
+                    </Text>
+                  )}
                 </View>
 
                 {/* Date */}
@@ -1709,36 +1709,36 @@ const capitalizeFirstLetter = (text: string) => {
                 {/* Payment Mode */}
                 {editExpenseData.paymentStatus?.toLowerCase() === 'paid' && (
                   <View>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(2),
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    placeholderStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    // data={[
-                    //   { label: 'Cash', value: 'Cash' },
-                    //   { label: 'Card', value: 'Card' },
-                    //   { label: 'UPI', value: 'UPI' },
-                    //   { label: 'Bank Transfer', value: 'Bank Transfer' },
-                    // ]}
-                    data={PaymentModeData}
-                    maxHeight={responsiveHeight(30)}
-                    labelField="label"
-                    valueField="value"
-                    // placeholder="Payment mode *"
-                    placeholder={editExpenseData.paymentMode ?
-                      editExpenseData.paymentMode.charAt(0).toUpperCase() +
-                      editExpenseData.paymentMode.slice(1) :
-                      "Payment mode"}
-                    value={editExpenseData.paymentMode}
-                    onChange={(item) => handleInputChange('paymentMode', item.value)}
-                  />
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(2),
+                        borderWidth: 0,
+                      }}
+                      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      placeholderStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      // data={[
+                      //   { label: 'Cash', value: 'Cash' },
+                      //   { label: 'Card', value: 'Card' },
+                      //   { label: 'UPI', value: 'UPI' },
+                      //   { label: 'Bank Transfer', value: 'Bank Transfer' },
+                      // ]}
+                      data={PaymentModeData}
+                      maxHeight={responsiveHeight(30)}
+                      labelField="label"
+                      valueField="value"
+                      // placeholder="Payment mode *"
+                      placeholder={editExpenseData.paymentMode ?
+                        editExpenseData.paymentMode.charAt(0).toUpperCase() +
+                        editExpenseData.paymentMode.slice(1) :
+                        "Payment mode"}
+                      value={editExpenseData.paymentMode}
+                      onChange={(item) => handleInputChange('paymentMode', item.value)}
+                    />
                   </View>
                 )}
 
@@ -1776,13 +1776,13 @@ const capitalizeFirstLetter = (text: string) => {
                   }}
                   onPress={handleImageUpload}
                 >
-                    <Ionicons
-                      // name="file-upload" 
-                      name="cloud-upload-outline"
-                      size={20}
-                      color="grey"
-                      style={{ marginRight: 10, marginTop: 0, }}
-                    />
+                  <Ionicons
+                    // name="file-upload" 
+                    name="cloud-upload-outline"
+                    size={20}
+                    color="grey"
+                    style={{ marginRight: 10, marginTop: 0, }}
+                  />
                   {/* <MaterialIcons name="upload-file" size={20} color="#6643b5" /> */}
                   <Text style={{
                     marginLeft: responsiveWidth(2),
@@ -1834,13 +1834,13 @@ const capitalizeFirstLetter = (text: string) => {
                         }));
                       }}
                     >
-                      <MaterialIcons name="close" size={20} color="#fff" />
+                      <MaterialIcons name="close" size={20} color="#fff"/>
                     </TouchableOpacity>
                   </View>
                 )}
               </ScrollView>
-                          {/* Buttons Row */}
-                          <View style={{
+              {/* Buttons Row */}
+              <View style={{
                 flexDirection: 'row',
                 backgroundColor: '#fff',
                 justifyContent: 'space-between',
@@ -1953,8 +1953,8 @@ const capitalizeFirstLetter = (text: string) => {
         }}>
           <LinearGradient
             colors={['#E194D3', '#273186']}
-            start={{x: 0.65, y: 0.95}}
-            end={{x: 0.41, y: 0.01}}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
             locations={[0, 1]}
             style={{
               paddingVertical: responsiveHeight(2),
@@ -1991,7 +1991,7 @@ const capitalizeFirstLetter = (text: string) => {
               }}
             />
             {categoryError && (
-              <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),  }}>
+              <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                 {categoryError}
               </Text>
             )}
@@ -2008,8 +2008,9 @@ const capitalizeFirstLetter = (text: string) => {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}
-                onPress={() =>{ 
-                  resetCategoryModal(); setShowAddCategoryModal(false)}}
+                onPress={() => {
+                  resetCategoryModal(); setShowAddCategoryModal(false)
+                }}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
               </TouchableOpacity>

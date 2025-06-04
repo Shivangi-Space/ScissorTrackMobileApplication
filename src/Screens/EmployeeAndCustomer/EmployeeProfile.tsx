@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useState, useMemo, useRef } from 'react';
 import {
   View,
@@ -448,7 +447,7 @@ const EmployeeProfileScreen = () => {
   const [certificateBase64, setCertificateBase64] = useState<string | null>(null);
   const [certificatePreview, setCertificatePreview] = useState<string | null>(null);
   const [date, setDate] = useState(new Date());
-  
+
 
   // State declarations
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
@@ -536,7 +535,7 @@ const EmployeeProfileScreen = () => {
         },
       },
     });
-  
+
     setSelectedSkills([]);
     setSelectedJoiningDate(null);
     setSelectedDOB(null);
@@ -694,11 +693,7 @@ const EmployeeProfileScreen = () => {
   Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
   Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
   Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-<<<<<<< HEAD
-  });
-=======
 });
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
   const [salaryTypeData, setSalaryTypeData] = useState<
     { label: string; value: string }[]
   >([]);
@@ -1069,7 +1064,7 @@ const EmployeeProfileScreen = () => {
           console.warn('Missing employeeId');
           return;
         }
-  
+
         // ✅ Fetch employee details only if all IDs are available
         if (customerId && salonId && employeeId) {
           const response = await getSingleEmployee(customerId, salonId, employeeId);
@@ -1077,7 +1072,7 @@ const EmployeeProfileScreen = () => {
             'Employee Response Structure:',
             JSON.stringify(response?.data, null, 2)
           );
-  
+
           if (response?.data) {
             setEmployee(response.data);
           } else {
@@ -1092,7 +1087,7 @@ const EmployeeProfileScreen = () => {
         setLoading(false);
       }
     };
-  
+
     fetchIdsAndEmployee();
   }, [employeeId]);
   useEffect(() => {
@@ -1122,7 +1117,7 @@ const EmployeeProfileScreen = () => {
           },
         },
       });
-  
+
       // Dynamically set salary options based on employee type
       const employeeType = employee?.employeeType;
       if (employeeType === 'Full-time' || employeeType === 'Freelance') {
@@ -1130,7 +1125,7 @@ const EmployeeProfileScreen = () => {
       }
     }
   }, [employee]);
-  
+
 
   // useEffect(() => {
   //   const fetchSkills = async () => {
@@ -1221,12 +1216,12 @@ const EmployeeProfileScreen = () => {
 
   const updateFormSchema = yup.object().shape({
     employeeName: yup.string()
-    .matches(
-      /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-      'Only alphabet characters are allowed with space between names',
-    )
-    .max(25, 'Employee name must be 25 characters')
-    .required('This field is required'),
+      .matches(
+        /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+        'Only alphabet characters are allowed with space between names',
+      )
+      .max(25, 'Employee name must be 25 characters')
+      .required('This field is required'),
 
     employeeEmail: yup
       .string()
@@ -1238,7 +1233,7 @@ const EmployeeProfileScreen = () => {
       // .email()
       .required('This field is required'),
 
-      employeeJobRole: yup
+    employeeJobRole: yup
       .string()
       .matches(
         /^[A-Za-z\s]+$/,
@@ -1248,7 +1243,7 @@ const EmployeeProfileScreen = () => {
       .transform((curr, orig) => (orig === '' ? null : curr))
       .required('This field is required'),
 
-      employeeJoiningDate: yup
+    employeeJoiningDate: yup
       .string()
       .matches(
         /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
@@ -1257,7 +1252,7 @@ const EmployeeProfileScreen = () => {
       .transform((curr, orig) => (orig === '' ? null : curr))
       .required('This field is required'),
 
-      employeeMobileNumber: yup
+    employeeMobileNumber: yup
       .string()
       .matches(
         /^[0-9]{10}$/,
@@ -1590,11 +1585,7 @@ const EmployeeProfileScreen = () => {
   //   setShiftTimeModalVisible(false);
   //   return true; // Return true for successful save
   // };
-<<<<<<< HEAD
-
-=======
   
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
   const handleSaveShiftTimes = () => {
     // Check if there is at least one valid shift time
     const hasValidShift = Object.values(workingHours).some(times => {
@@ -1640,19 +1631,13 @@ const EmployeeProfileScreen = () => {
       ...prev,
       employeeShiftTime: shiftTimes,
     }));
-<<<<<<< HEAD
-
-=======
   
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
     // Clear error and close modal
     setShiftTimeError('');
     setShiftTimeModalVisible(false);
     return true;
   };
 
-<<<<<<< HEAD
-=======
   const populateWorkingHoursFromEditableData = () => {
     if (editableData?.employeeShiftTime && Array.isArray(editableData.employeeShiftTime)) {
       const updatedWorkingHours = { ...workingHours };
@@ -1676,7 +1661,6 @@ const EmployeeProfileScreen = () => {
   };
   
 
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
   const handleTimeSelect = (day, field, time) => {
     setWorkingHours(prev => ({
       ...prev,
@@ -1882,19 +1866,19 @@ const EmployeeProfileScreen = () => {
   //       user: {},
   //       employeeStatus: 'delete',
   //     };
-  
+
   //     const response = await deleteEmployee(deleteData);
-  
+
   //     if (response) {
   //       Toast.show({
   //         type: 'success',
   //         text1: 'Employee deleted successfully',
   //         position: 'top',
   //       });
-  
+
   //       // Close the modal
   //       setIsDeleteModalVisible(false);
-        
+
   //       // Navigate back to Employee screen while preserving tab navigation
   //       navigation.reset({
   //         index: 0,
@@ -1930,19 +1914,19 @@ const EmployeeProfileScreen = () => {
         user: {},
         employeeStatus: 'delete',
       };
-  
+
       const response = await deleteEmployee(deleteData);
-  
+
       if (response) {
         Toast.show({
           type: 'success',
           text1: 'Employee deleted successfully',
           position: 'top',
         });
-  
+
         // Close the modal
         setIsDeleteModalVisible(false);
-        
+
         // Navigate back to Employee screen while preserving navigation state
         navigation.navigate('MainTabs', {
           screen: 'Employee',
@@ -2114,7 +2098,7 @@ const EmployeeProfileScreen = () => {
   const fetchServices = async () => {
     try {
       setIsLoadingServices(true);
-  
+
       // ✅ Fetch customerId and salonId from local storage
       let customerIdw, salonIds;
       try {
@@ -2124,7 +2108,7 @@ const EmployeeProfileScreen = () => {
           customerId: customerIdw,
           salonId: salonIds,
         });
-  
+
         // ✅ Set them in state if needed elsewhere
         setCustomerId(customerIdw);
         setSalonId(salonIds);
@@ -2138,19 +2122,19 @@ const EmployeeProfileScreen = () => {
         });
         return;
       }
-  
+
       // ✅ Check if both are available
       if (!customerIdw || !salonIds) {
         console.error('Missing customerId or salonId:', { customerIdw, salonIds });
         setServiceList([]);
         return;
       }
-  
+
       // ✅ Use them in API call
       console.log('customerId:', customerIdw, 'salonId:', salonIds);
       const response = await getAllServiceList(customerIdw, salonIds);
       console.log('API Response:', JSON.stringify(response, null, 2));
-  
+
       if (response?.data && Array.isArray(response.data)) {
         const validServices = response.data.filter(
           (service: any) => service.serviceId || service._id
@@ -2179,14 +2163,14 @@ const EmployeeProfileScreen = () => {
       setIsLoadingServices(false);
     }
   };
-  
+
   useEffect(() => {
     if (isServiceModalVisible) {
       console.log('Modal opened, calling fetchServices...');
       fetchServices();
     }
   }, [isServiceModalVisible]);
-  
+
 
   // useEffect(() => {
   //   if (isServiceModalVisible && customerId && salonId) {
@@ -2194,8 +2178,8 @@ const EmployeeProfileScreen = () => {
   //   }
   // }, [isServiceModalVisible, customerId, salonId]);
 
-  
-  
+
+
 
   const getAllServicesList = async (customerIds: string, salonIds: string) => {
     try {
@@ -2407,55 +2391,55 @@ const EmployeeProfileScreen = () => {
   // };
 
   const handleCertificatePress = async (certificate: any) => {
-  try {
-    Toast.show({
-      type: 'success',
-      text1: 'Opening certificate...',
-      position: 'top',
-    });
-
-    if (certificate.certificateURL?.includes('pdf')) {
-      // Extract base64 data
-      const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
-      
-      // Create a temporary file path
-      const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
-      
-      // Write the PDF to temporary file
-      await RNFS.writeFile(tempFilePath, base64Data, 'base64');
-
-      // Open the PDF file using FileViewer
-      await FileViewer.open(tempFilePath, {
-        showOpenWithDialog: true,
-        displayName: certificate.certificateName,
-        onDismiss: () => {
-          // Clean up the temporary file after viewing
-          RNFS.unlink(tempFilePath)
-            .then(() => console.log('Temp file cleaned up'))
-            .catch(err => console.error('Error cleaning up temp file:', err));
-        }
+    try {
+      Toast.show({
+        type: 'success',
+        text1: 'Opening certificate...',
+        position: 'top',
       });
-    } else {
-      // Handle image certificates
-      await RNPrint.print({
-        html: `
+
+      if (certificate.certificateURL?.includes('pdf')) {
+        // Extract base64 data
+        const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
+
+        // Create a temporary file path
+        const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
+
+        // Write the PDF to temporary file
+        await RNFS.writeFile(tempFilePath, base64Data, 'base64');
+
+        // Open the PDF file using FileViewer
+        await FileViewer.open(tempFilePath, {
+          showOpenWithDialog: true,
+          displayName: certificate.certificateName,
+          onDismiss: () => {
+            // Clean up the temporary file after viewing
+            RNFS.unlink(tempFilePath)
+              .then(() => console.log('Temp file cleaned up'))
+              .catch(err => console.error('Error cleaning up temp file:', err));
+          }
+        });
+      } else {
+        // Handle image certificates
+        await RNPrint.print({
+          html: `
           <div style="text-align: center; padding: 20px;">
             <h2>${certificate.certificateName}</h2>
             <img src="${certificate.certificateURL}" style="width: 100%; max-width: 500px;" />
           </div>
         `,
+        });
+      }
+    } catch (error) {
+      console.error('Error opening certificate:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to open certificate',
+        text2: 'Please try again',
+        position: 'top',
       });
     }
-  } catch (error) {
-    console.error('Error opening certificate:', error);
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to open certificate',
-      text2: 'Please try again',
-      position: 'top',
-    });
-  }
-};
+  };
 
   // function setIsServiceModalVisible(arg0: boolean) {
   //   throw new Error('Function not implemented.');
@@ -2520,11 +2504,7 @@ const EmployeeProfileScreen = () => {
             <Text>Loading employee details...</Text>
           </View>
         ) : (
-<<<<<<< HEAD
-        <View style={styles.profileCard}>
-=======
           <View style={styles.profileCard}>
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
           {/* Profile Info */}
           <View style={styles.profileInfo}>
             <View style={styles.avatarContainer}>
@@ -2571,11 +2551,7 @@ const EmployeeProfileScreen = () => {
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Joining Date</Text>
               <Text style={styles.detailValue}>{editableData?.employeeJoiningDate || '-'}</Text>
-<<<<<<< HEAD
-          </View>
-=======
             </View>
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
 
             {/* Salary type */}
             <View style={styles.detailRow}>
@@ -2818,17 +2794,17 @@ const EmployeeProfileScreen = () => {
                   // }
                   onChangeText={text => handleInputChange('employeeName', text)}
                 />
-                 {validationErrors.employeeName ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(6),
-                    marginTop: 4,
-                  }}>
-                  {validationErrors.employeeName}
-                </Text>
-              ) : null}
+                {validationErrors.employeeName ? (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeName}
+                  </Text>
+                ) : null}
               </View>
 
               {/* Mobile Number */}
@@ -2844,16 +2820,16 @@ const EmployeeProfileScreen = () => {
                   keyboardType="numeric"
                 />
                 {validationErrors.employeeMobileNumber ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(6),
-                    marginTop: 4,
-                  }}>
-                  {validationErrors.employeeMobileNumber}
-                </Text>
-              ) : null}
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeMobileNumber}
+                  </Text>
+                ) : null}
               </View>
 
               {/* Email */}
@@ -2869,16 +2845,16 @@ const EmployeeProfileScreen = () => {
                   keyboardType="email-address"
                 />
                 {validationErrors.employeeEmail ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(6),
-                    marginTop: 4,
-                  }}>
-                  {validationErrors.employeeEmail}
-                </Text>
-              ) : null}
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeEmail}
+                  </Text>
+                ) : null}
               </View>
 
               {/*  Date of birth */}
@@ -2911,11 +2887,11 @@ const EmployeeProfileScreen = () => {
                       fontSize: responsiveFontSize(1.7),
                       marginLeft: 6,
                     }}>
-                    
+
                     {/* {editableData.employeeDOB || 'Date of birth'} */}
                     {editableData.employeeDOB
-    ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
-    : 'Date of birth'}
+                      ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                      : 'Date of birth'}
                   </Text>
                   <Image
                     source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -3061,16 +3037,16 @@ const EmployeeProfileScreen = () => {
                   }
                 />
                 {validationErrors.employeeJobRole ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(6),
-                    marginTop: 4,
-                  }}>
-                  {validationErrors.employeeJobRole}
-                </Text>
-              ) : null}
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeJobRole}
+                  </Text>
+                ) : null}
               </View>
 
               {/* Joining Date */}
@@ -3145,82 +3121,82 @@ const EmployeeProfileScreen = () => {
                   )}
               </View> */}
 
-<View>
-  <TouchableOpacity
-    onPress={() => setShowJoiningDatePicker(true)}
-    style={{
-      height: responsiveHeight(5),
-      width: responsiveWidth(80),
-      flexDirection: 'row',
-      alignItems: 'center',
-      borderWidth: 0,
-      borderColor: '#e5e5e5',
-      borderRadius: responsiveWidth(2),
-      backgroundColor: '#f5f5f5',
-      marginTop: responsiveHeight(2),
-      marginLeft: responsiveHeight(2.5),
-      paddingHorizontal: 15,
-      fontSize: responsiveFontSize(1.8),
-      elevation: 0,
-      shadowOpacity: 0,
-      shadowRadius: 0,
-      shadowOffset: { width: 0, height: 0 },
-      justifyContent: 'space-between',
-    }}>
-    <Text
-      style={{
-        color: editableData.employeeJoiningDate ? 'black' : 'grey',
-        fontSize: responsiveFontSize(1.7),
-        marginLeft: 6,
-      }}>
-      {editableData.employeeJoiningDate || 'Date of joining *'}
-    </Text>
-    <Image
-      source={require('../../assets/Icons/inputfieldCalendar.png')}
-      style={{
-        width: 15,
-        height: 15,
-        marginRight: responsiveWidth(1),
-        alignSelf: 'center',
-      }}
-    />
-  </TouchableOpacity>
-
-  {validationErrors.employeeJoiningDate ? (
-                <Text
+              <View>
+                <TouchableOpacity
+                  onPress={() => setShowJoiningDatePicker(true)}
                   style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(6),
-                    marginTop: 4,
+                    height: responsiveHeight(5),
+                    width: responsiveWidth(80),
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    borderWidth: 0,
+                    borderColor: '#e5e5e5',
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: '#f5f5f5',
+                    marginTop: responsiveHeight(2),
+                    marginLeft: responsiveHeight(2.5),
+                    paddingHorizontal: 15,
+                    fontSize: responsiveFontSize(1.8),
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    shadowRadius: 0,
+                    shadowOffset: { width: 0, height: 0 },
+                    justifyContent: 'space-between',
                   }}>
-                  {validationErrors.employeeJoiningDate}
-                </Text>
-              ) : null}
+                  <Text
+                    style={{
+                      color: editableData.employeeJoiningDate ? 'black' : 'grey',
+                      fontSize: responsiveFontSize(1.7),
+                      marginLeft: 6,
+                    }}>
+                    {editableData.employeeJoiningDate || 'Date of joining *'}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
+                    }}
+                  />
+                </TouchableOpacity>
 
-  {showJoiningDatePicker && (
-    <DateTimePicker
-      value={
-        editableData.employeeJoiningDate
-          ? moment(editableData.employeeJoiningDate, 'DD/MM/YYYY').toDate()
-          : new Date()
-      }
-      mode="date"
-      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-      onChange={(event, selectedDate) => {
-        setShowJoiningDatePicker(false);
-        if (selectedDate) {
-          const formattedDate = moment(selectedDate).format('DD/MM/YYYY');
-          setEditableData(prev => ({
-            ...prev,
-            employeeJoiningDate: formattedDate,
-          }));
-        }
-      }}
-      maximumDate={new Date()}
-    />
-  )}
-</View>
+                {validationErrors.employeeJoiningDate ? (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeJoiningDate}
+                  </Text>
+                ) : null}
+
+                {showJoiningDatePicker && (
+                  <DateTimePicker
+                    value={
+                      editableData.employeeJoiningDate
+                        ? moment(editableData.employeeJoiningDate, 'DD/MM/YYYY').toDate()
+                        : new Date()
+                    }
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      setShowJoiningDatePicker(false);
+                      if (selectedDate) {
+                        const formattedDate = moment(selectedDate).format('DD/MM/YYYY');
+                        setEditableData(prev => ({
+                          ...prev,
+                          employeeJoiningDate: formattedDate,
+                        }));
+                      }
+                    }}
+                    maximumDate={new Date()}
+                  />
+                )}
+              </View>
 
 
               {/* Shift Time */}
@@ -3522,360 +3498,6 @@ const EmployeeProfileScreen = () => {
                     justifyContent: 'center',
                     alignItems: 'center',
                   }}>
-<<<<<<< HEAD
-                    <View style={{
-                       backgroundColor: 'white',
-                       borderRadius: 10,
-                       width: '90%',
-                       maxHeight: '80%',
-                    }}>
-                      <View style={{
-                         padding: 15,
-                         // borderBottomWidth: 1,
-                         // borderBottomColor: '#eee',
-                         display: 'flex',
-                         flexDirection: 'row',
-                         justifyContent: 'space-between',
-                      }}>
-                        <Text style={{
-                          fontSize: 16,
-                          fontWeight: '600',
-                          color: '#000',
-                        }}>
-                          Add Shift Time
-                        </Text>
-                      
-                      </View>
-
-                      <ScrollView style={{
-                        padding: 15,
-                      }}>
-                        {Object.entries(workingHours).map(([day, hours]) => (
-                          <View key={day} style={{
-                            flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-                          }}>
-                            <Text style={{
-                              width: 40,
-                              fontSize: 12,
-                              color: '#000',
-                            }}>{day}</Text>
-                            <View style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}>
-                              <TouchableOpacity
-                                style={{
-                                  borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 5,
-    padding: 5,
-    width: 50,
-    height: 30,
-    textAlign: 'center',
-    justifyContent: 'center',
-    fontSize: 12,
-                                }}
-                                onPress={() => {
-                                  setActiveTimeField({ day, field: 'start' });
-                                  setTimePickerVisible(true);
-                                }}>
-                                <Text style={{
-                                      color: 'grey',
-                                    }}>
-                                  {hours.start ||
-                                    // employee?.employeeShiftTime?.find(
-                                    //   shift => shift.day === day,
-                                    // )?.start
-                                    employee?.employeeShiftTime &&
-                                    Array.isArray(employee.employeeShiftTime) &&
-                                    employee.employeeShiftTime.find(shift => shift.day === day)?.start
-                                    ||
-                                    '00:00'}
-                                </Text>
-                              </TouchableOpacity>
-
-                              <TouchableOpacity
-                                style={{
-                                  backgroundColor: '#f0f0f0',
-    padding: 5,
-    borderRadius: 5,
-    width: 30,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-                                }}
-                                onPress={() => {
-                                  setWorkingHours(prev => ({
-                                    ...prev,
-                                    [day]: {
-                                      ...prev[day],
-                                      period:
-                                        prev[day].period === 'AM'
-                                          ? 'PM'
-                                          : 'AM',
-                                    },
-                                  }));
-                                }}>
-                                <Text style={{
-                                  color: '#000',
-                                  fontSize: 10,
-                                }}>
-                                  {hours.period ||
-                                    employee?.employeeShiftTime?.find(
-                                      shift => shift.day === day,
-                                    )?.startPeriod ||
-                                    'AM'}
-                                </Text>
-                              </TouchableOpacity>
-
-                              <Text style={{
-                                marginHorizontal: 10,
-                                color: '#000',
-                              }}>to</Text>
-
-                              <TouchableOpacity
-                                style={{
-                                  borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 5,
-    padding: 5,
-    width: 50,
-    height: 30,
-    textAlign: 'center',
-    justifyContent: 'center',
-    fontSize: 12,
-                                }}
-                                onPress={() => {
-                                  setActiveTimeField({ day, field: 'end' });
-                                  setTimePickerVisible(true);
-                                }}>
-                                {/* <Text style={styles.timeText}>
-                                    {hours.end ||
-                                      employee?.employeeShiftTime?.find(
-                                        shift => shift.day === day,
-                                      )?.end ||
-                                      '00:00'}
-                                  </Text> */}
-                                <Text style={{
-                                      color: 'grey',
-                                    }}>
-                                  {hours.end ||
-                                    (Array.isArray(employee?.employeeShiftTime) &&
-                                      employee.employeeShiftTime.find(shift => shift.day === day)?.end) ||
-                                    '00:00'}
-                                </Text>
-
-                              </TouchableOpacity>
-
-                              <TouchableOpacity
-                                style={{
-                                  backgroundColor: '#f0f0f0',
-    padding: 5,
-    borderRadius: 5,
-    width: 30,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-                                }}
-                                onPress={() => {
-                                  setWorkingHours(prev => ({
-                                    ...prev,
-                                    [day]: {
-                                      ...prev[day],
-                                      period:
-                                        prev[day].period === 'AM'
-                                          ? 'PM'
-                                          : 'AM',
-                                    },
-                                  }));
-                                }}>
-                                <Text style={{
-                                  color: '#000',
-                                  fontSize: 10,
-                                }}>
-                                  {hours.period ||
-                                    employee?.employeeShiftTime?.find(
-                                      shift => shift.day === day,
-                                    )?.endPeriod ||
-                                    'AM'}
-                                </Text>
-                              </TouchableOpacity>
-                            </View>
-                          </View>
-                        ))}
-                      </ScrollView>
-
-                      {shiftTimeError !== '' && (
-  <Text
-    style={{
-      color: 'red',
-      fontSize: responsiveFontSize(1.5),
-      marginHorizontal: responsiveWidth(5),
-      marginTop: responsiveHeight(-1),
-      marginBottom: responsiveHeight(2),
-      textAlign: 'left',
-    }}>
-    {shiftTimeError}
-  </Text>
-)}
-
-                      <View
-                        style={{
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          display: 'flex',
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          paddingHorizontal: responsiveWidth(4),
-                          // gap: 60,
-                          paddingBottom: responsiveHeight(4),
-                          height: responsiveHeight(10),
-                        }}>
-                        <TouchableOpacity
-                          // onPress={() => 
-                          // setShiftTimeModalVisible(false)}
-                          onPress={() => {
-                            resetShiftTimes();
-                            setShiftTimeModalVisible(false);
-                          }}
-                          >
-                          <View style={{
-                backgroundColor: '#fff',
-                borderRadius: 10,
-                borderWidth: 1.5,
-                borderColor: '#E8E7E7',
-                flex: 1,
-                height: 48,
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginHorizontal: responsiveWidth(2),
-                marginRight: 6,
-                paddingHorizontal: responsiveWidth(5),
-              }}>
-                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 14 }}>Cancel</Text>
-                          </View>
-                        </TouchableOpacity>
-                        {/* <TouchableOpacity
-                          style={{
-                            height: responsiveHeight(6),
-    width: responsiveWidth(30),
-    backgroundColor: '#ffffff',
-    marginTop: responsiveHeight(1),
-    borderRadius: responsiveWidth(3),
-    // borderWidth: 2,
-    justifyContent: 'center',
-    // borderColor: 'rgba(141, 75, 205, 1)',
-    borderColor: '#E8E7E7',
-    // shadowColor: '#000',
-    // shadowOffset: {width: 0, height: 2},
-    // shadowOpacity: 0.25,
-    // shadowRadius: 3.84,
-    elevation: 2, // For Android shadow
-                          }}
-                          // onPress={handleSaveShiftTimes}
-                          onPress={() => {
-                            console.log('Shift Times:');
-                            Object.entries(workingHours).forEach(([day, times]) => {
-                              console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
-                            });
-                        
-                            const isValid = handleSaveShiftTimes();
-                            if (isValid) {
-                              resetShiftTimes();
-                            }
-                          }}
-                          >
-
-<LinearGradient
-                  colors={['#273186', '#E194D3']}
-                  start={{ x: 0.1, y: 0.1 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={{
-                    borderRadius: 10,
-                    height: 48,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                >
-                          <Text style={{
-                            color: 'white',
-                            textAlign: 'center',
-                            fontWeight: '800',
-                            fontSize: responsiveFontSize(2),
-                            // marginTop: responsiveHeight(1.5),
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>Add</Text>
-                          </LinearGradient>
-                        </TouchableOpacity> */}
-                       <TouchableOpacity
-  style={{
-    height: responsiveHeight(6),
-                            width: responsiveWidth(30),
-                            backgroundColor: '#ffffff',
-                            marginTop: responsiveHeight(1),
-                            borderRadius: responsiveWidth(3),
-                            justifyContent: 'center',
-                            borderColor: '#E8E7E7',
-    elevation: 2,
-  }}
-  onPress={() => {
-    console.log('Shift Times:');
-    Object.entries(workingHours).forEach(([day, times]) => {
-      console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
-    });
-
-    const isValid = handleSaveShiftTimes();
-    if (isValid) {
-      resetShiftTimes();
-    }
-  }}
->
-                          <LinearGradient
-                            colors={['#273186', '#E194D3']}
-                            start={{ x: 0.1, y: 0.1 }}
-                            end={{ x: 1, y: 0.5 }}
-                            style={{
-                              borderRadius: 10,
-                              height: 48,
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}
-                          >
-    <Text
-      style={{
-                              color: 'white',
-                              textAlign: 'center',
-                              fontWeight: '800',
-                              fontSize: responsiveFontSize(2),
-                              justifyContent: 'center',
-                              alignItems: 'center',
-      }}
-    >
-      Add
-    </Text>
-                          </LinearGradient>
-                        </TouchableOpacity>
-
-
-                      </View>
-                    </View>
-                  </View>
-                </Modal>
-
-                <DateTimePickerModal
-                  isVisible={isTimePickerVisible}
-                  mode="time"
-                  onConfirm={handleTimeChange}
-                  onCancel={() => setTimePickerVisible(false)}
-                />
-              </View>
-=======
                   <Text
                     style={{
                       color: 'white',
@@ -3901,7 +3523,6 @@ const EmployeeProfileScreen = () => {
         onCancel={() => setTimePickerVisible(false)}
       />
     </View>
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
 
               {/* Skill */}
               {/* Add Skill Section */}
@@ -3950,7 +3571,7 @@ const EmployeeProfileScreen = () => {
                     fontFamily: 'Roboto-Regular',
                     fontWeight: '500'
                   }}
-                  
+
                   // data={skills.map(skill => ({
                   //   label: skill.skillName,
                   //   value: skill.skillId,
@@ -4037,7 +3658,7 @@ const EmployeeProfileScreen = () => {
                     display: skills.length === 0 ? 'none' : 'flex'
                   }}
                 />
-                
+
 
 
                 {/* Add Skill Button */}
@@ -4470,16 +4091,16 @@ const EmployeeProfileScreen = () => {
                   )}
                 />
                 {validationErrors.employeeType ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(6),
-                    marginTop: 4,
-                  }}>
-                  {validationErrors.employeeType}
-                </Text>
-              ) : null}
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(6),
+                      marginTop: 4,
+                    }}>
+                    {validationErrors.employeeType}
+                  </Text>
+                ) : null}
               </View>
 
               {/* Salary Type Section */}
@@ -4903,9 +4524,9 @@ const EmployeeProfileScreen = () => {
                                     }}>Add Service Details</Text>
                                   </LinearGradient>
 
-                                    <View style={{
-                                      padding: 20,
-                                    }}>
+                                  <View style={{
+                                    padding: 20,
+                                  }}>
                                     <TouchableOpacity
                                       style={[
                                         {
@@ -5119,11 +4740,7 @@ const EmployeeProfileScreen = () => {
                                             width: '100%',
                                             backgroundColor: '#f5f5f5',
                                           }}
-<<<<<<< HEAD
-                                          placeholder="Enter target value"
-=======
                                           placeholder="Enter target value *"
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
                                           keyboardType="numeric"
                                           value={targetValue}
                                           onChangeText={(value) => {
@@ -5247,8 +4864,8 @@ const EmployeeProfileScreen = () => {
                                         </LinearGradient>
                                       </TouchableOpacity>
                                     </View>
-                                    </View>
                                   </View>
+                                </View>
                                 {/* </View> */}
                               </Modal>
                             </View>
@@ -5610,7 +5227,7 @@ const EmployeeProfileScreen = () => {
                   height: 48,
                   justifyContent: 'center',
                   alignItems: 'center',
-                 width: responsiveWidth(35),
+                  width: responsiveWidth(35),
                 }}
               >
                 <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>

@@ -741,20 +741,6 @@ setBrands(formattedBrands);
       </View>
           ) : (
             <>
-<<<<<<< HEAD
-            <Image
-              source={require('../../assets/Images/MaskGroup.png')}
-              style={[styles.emptyStateImage, {
-                marginTop: responsiveHeight(10),
-              }]}
-            />
-            <Text style={styles.emptyStateTitle}>No Product added yet</Text>
-            <Text style={styles.emptyStateSubtitle}>
-              Looks like you haven't added any product yet.{'\n'}
-              Tap '+' to create a product!
-            </Text>
-          </>
-=======
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={[styles.emptyStateImage, {
@@ -767,7 +753,6 @@ setBrands(formattedBrands);
                 Tap '+' to create a new product!
               </Text>
             </>
->>>>>>> 588dc72dacb93a4aac60ffd6cd16287ce638f927
           )}
         </View>
       </View>
