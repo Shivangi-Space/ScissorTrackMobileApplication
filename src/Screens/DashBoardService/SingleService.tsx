@@ -2021,9 +2021,7 @@ const SingleService = () => {
                     {vailidationErrors.serviceName}
                   </Text>
                 )}
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                  Service name should not exceed 30 characters.
-                </Text>
+           
                 </View>
 
                 {/* Price */}
@@ -2768,7 +2766,7 @@ const SingleService = () => {
               </Text>
             ) : null}
             <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-              Category name should not exceed 25 characters.
+              {categoryName?.length || 0}/25 characters
             </Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2) }}>
               <TouchableOpacity

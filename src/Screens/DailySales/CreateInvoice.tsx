@@ -19,7 +19,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
-import { useFocusEffect } from '@react-navigation/native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -67,6 +66,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [customerId, setCustomerId] = useState<string>('');
   const [salonId, setSalonId] = useState<string>('');
   const [org, setOrg]: any = useContext(AuthContext);
+
+  useEffect(() => {
+    resetForm();
+  }, []);
 
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -318,18 +321,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
   
-  // Add useFocusEffect to reset form when screen comes into focus
-  useFocusEffect(
-    React.useCallback(() => {
-      // Reset form when screen comes into focus
-      resetForm();
-      
-      // Optional: Cleanup function when screen loses focus
-      return () => {
-        // Any cleanup if needed
-      };
-    }, []) // Empty dependency array means this runs every time screen comes into focus
-  );
 
   return (
     <SafeAreaView style={styles.container}>

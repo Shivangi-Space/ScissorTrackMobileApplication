@@ -342,7 +342,7 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
             <View style={styles.inputGroup}>
               <TextInput
                 style={[styles.input, errors.count ? styles.inputError : null]}
-                placeholder="Enter count *"
+                placeholder="Enter service count *"
                 placeholderTextColor="grey"
                 keyboardType="numeric"
                 value={serviceData.count === 0 ? '' : serviceData.count.toString()}

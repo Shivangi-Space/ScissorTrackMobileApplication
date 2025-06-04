@@ -2306,13 +2306,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
               value={categoryName}
               placeholderTextColor={'grey'}
               onChangeText={text => {
-                setCategoryName(text);
-                setCategoryNameError('');
+                if (text.length <= 25) {
+                  setCategoryName(text);
+                  setCategoryNameError('');
+                }
               }}
+              maxLength={25}
             />
             {categoryNameError ? (
               <Text style={styles.errorText}>{categoryNameError}</Text>
             ) : null}
+            <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+              {categoryName?.length || 0}/25 characters
+            </Text>
 
             <View style={[styles.btnFlex,]}>
               <TouchableOpacity
