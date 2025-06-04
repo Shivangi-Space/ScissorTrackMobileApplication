@@ -488,7 +488,7 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
                       locations={[0, 1]}
                       style={styles.gradientButtonBg}
                     >
-                      <Text style={styles.buttonTextt}>Add Product</Text>
+                      <Text style={styles.buttonTextt}>Add</Text>
                     </LinearGradient>
                   </TouchableOpacity>
                 </View>
@@ -642,8 +642,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   submitButtonGradient: {
-    marginLeft: 8, // small gap between buttons
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginLeft: 0,
     padding: 0,
+    flex:1,
   },
   gradientButtonBg: {
     flex: 1,

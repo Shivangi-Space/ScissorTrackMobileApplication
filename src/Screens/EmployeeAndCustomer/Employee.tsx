@@ -732,19 +732,19 @@ const Employee = ({ }: EmployeeProps) => {
 
     // Validate service selection
     if (!selectedService?.serviceId) {
-      newErrors.service = 'Please select a service';
+      newErrors.service = 'This field is required';
       hasErrors = true;
     }
 
     // Validate commission
     if (!commissionValue) {
-      newErrors.commission = 'Please enter commission percentage';
+      newErrors.commission = 'This field is required';
       hasErrors = true;
     }
 
     // Validate target if targetBased is 'Yes'
     if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
-      newErrors.target = 'Please enter target value';
+      newErrors.target = 'This field is required';
       hasErrors = true;
     }
 

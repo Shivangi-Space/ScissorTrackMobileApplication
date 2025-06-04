@@ -1965,7 +1965,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         ellipsizeMode: 'tail'
                       }}
                     />
-                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                       Select the employees who will be delivering this service.
                     </Text>
 

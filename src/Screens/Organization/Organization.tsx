@@ -806,6 +806,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);
                     setFormattedValue(numberOnly);
                   }}
+                  // According to updates
+                  onChangeCountry={country => {
+                    //Find corresponding country object in countries array
+                    const selectedCountry = countries.find(item => item.value === country.cca2);
+                    if (selectedCountry) {
+                      setSelectedCountry(selectedCountry);
+                    }
+                  }}
                   containerStyle={{
                     borderColor: validationErrors.phoneNumber
                       ? 'red'

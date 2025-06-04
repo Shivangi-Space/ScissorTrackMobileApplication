@@ -16,7 +16,7 @@ import { getAllClientList, createClient, getAllServiceList } from '../../Store/A
 import { AuthContext } from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
-import { responsiveFontSize, responsiveHeight } from 'react-native-responsive-dimensions';
+import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -210,11 +210,11 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     
     // Validate required fields
     if (!client.clientName) {
-      errors.clientName = 'Name is required';
+      errors.clientName = 'This field is required';
     }
     
     if (!client.clientPhoneNumber) {
-      errors.clientPhoneNumber = 'Phone number is required';
+      errors.clientPhoneNumber = 'This field is required';
     } else if (!/^\d{10}$/.test(client.clientPhoneNumber.replace(/\D/g, ''))) {
       errors.clientPhoneNumber = 'Phone number must be 10 digits';
     }
@@ -278,7 +278,7 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
     
     // Validate customer selection
     if (!selectedCustomer) {
-      errors.selectedCustomer = 'Please select the customer';
+      errors.selectedCustomer = 'This field is required';
       setValidationErrors(errors);
       return;
     }
@@ -866,26 +866,35 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: 24,
   },
   cancelButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    marginRight: 12,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
+    flex: 1,
+    height: 48,
     borderRadius: 8,
+    overflow: 'hidden',
+    marginHorizontal: 0,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    marginRight: 8, // small gap between buttons
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cancelButtonText: {
     fontSize: 16,
     color: '#666',
+    alignItems: 'center',
+    textAlign: 'center',
   },
   submitButton: {
     borderRadius: 8,
     overflow: 'hidden',
     marginLeft: 0,
     padding: 0,
+    flex:1,
   },
   submitButtonGradient: {
     paddingVertical: 12,
