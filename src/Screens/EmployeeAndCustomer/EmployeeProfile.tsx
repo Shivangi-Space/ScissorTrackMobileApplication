@@ -3193,7 +3193,7 @@ const EmployeeProfileScreen = () => {
                         }));
                       }
                     }}
-                    maximumDate={new Date()}
+                    // maximumDate={new Date()}
                   />
                 )}
               </View>
@@ -4102,7 +4102,10 @@ const EmployeeProfileScreen = () => {
 
               {/* Salary Type Section */}
 
-              <Dropdown
+              <View style={{
+                marginBottom: 10,
+              }}>
+                <Dropdown
                 key={salaryTypeData.length}
                 style={{
                   height: responsiveHeight(5),
@@ -5128,6 +5131,7 @@ const EmployeeProfileScreen = () => {
                     )}
                 </>
               )}
+              </View>
 
 
               {/* Add other fields similarly */}
