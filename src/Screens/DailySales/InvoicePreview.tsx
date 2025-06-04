@@ -23,6 +23,7 @@ import * as FileSystem from 'react-native-fs';
 import RNFS from 'react-native-fs';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import moment from 'moment';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'> & {
   route: {
@@ -115,6 +116,8 @@ interface ApiResponse {
 const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
   if (mode === 'create') {
     console.log('Create mode - Received data:', data);
+    console.log('Raw date fields:', data.invoiceDate, data.invDate, data.date);
+    
 
     const services = (data.services || []).map((service: any) => {
       console.log('Processing service:', service);
@@ -180,7 +183,7 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
       customerId: data.customerId || '',
       salonId: data.salonId || '',
       clientId: data.clientId || '',
-      date: data.invDate || data.date || '',
+      date: data.invoiceDate || data.invDate || data.date || '',
       customer: {
         name: data.clientName || '',
         phone: data.clientPhoneNumber || '',
@@ -264,7 +267,8 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
       customerId: apiData.clientId || '',
       salonId: apiData.salonId || '',
       clientId: apiData.clientId || '',
-      date: apiData.dateCreated || apiData.invDate || '',
+      date: apiData.invoiceDate || apiData.invDate || '',
+      // date: apiData.invDate || '',
       customer: {
         name: apiData.clientName || '',
         phone: apiData.clientPhoneNumber || '',
@@ -303,6 +307,171 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
   console.log('InvoicePreview received invoice:', initialInvoice);
 
+  // useEffect(() => {
+  //   const fetchInvoice = async () => {
+  //     if (mode === 'create') {
+  //       // For create mode, just format the initial invoice data
+  //       const formattedInvoice = formatInvoiceData(initialInvoice, mode);
+  //       console.log('Create mode - Formatted invoice:', formattedInvoice);
+  //       setInvoice(formattedInvoice);
+  //       return;
+  //     }
+
+  //     if (mode === 'view') {
+  //       try {
+  //         setIsLoading(true);
+          
+  //         // Format date if needed
+  //         const formatDate = (dateString: string) => {
+  //           if (!dateString) return '';
+  //           const parts = dateString.split('/');
+  //           // If already in DD/MM/YYYY format, return as is
+  //           if (parts[0].length === 2) return dateString;
+  //           // Convert from YYYY/MM/DD to DD/MM/YYYY
+  //           return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  //         };
+
+  //         // Log the initial route params
+  //         console.log('=== Initial Route Params ===');
+  //         console.log('Mode:', mode);
+  //         console.log('Route Params:', {
+  //           customerId,
+  //           salonId,
+  //           invoiceId,
+  //           invoiceDate,
+  //           initialInvoice
+  //         });
+
+  //         // Use initialInvoice data if route params are not provided
+  //         const fetchParams = {
+  //           customerId: customerId || initialInvoice?.customerId,
+  //           salonId: salonId || initialInvoice?.salonId,
+  //           invoiceId: invoiceId || initialInvoice?.id,
+  //           invoiceDate: formatDate(invoiceDate || initialInvoice?.date),
+  //         };
+
+  //         // Log the final parameters being used
+  //         console.log('=== Fetch Parameters ===');
+  //         console.log('Final Parameters:', fetchParams);
+  //         console.log('Initial Invoice:', initialInvoice);
+
+  //         // Validate required parameters
+  //         if (!fetchParams.customerId || !fetchParams.salonId || !fetchParams.invoiceId || !fetchParams.invoiceDate) {
+  //           console.error('Missing required parameters:', {
+  //             customerId: fetchParams.customerId,
+  //             salonId: fetchParams.salonId,
+  //             invoiceId: fetchParams.invoiceId,
+  //             invoiceDate: fetchParams.invoiceDate,
+  //             fromRoute: { customerId, salonId, invoiceId, invoiceDate },
+  //             fromInitial: {
+  //               customerId: initialInvoice?.customerId,
+  //               salonId: initialInvoice?.salonId,
+  //               id: initialInvoice?.id,
+  //               date: initialInvoice?.date
+  //             }
+  //           });
+  //           // Instead of throwing error, use initial invoice data
+  //           console.log('Using initial invoice data due to missing parameters');
+  //           const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
+  //           setInvoice(formattedInvoice);
+  //           return;
+  //         }
+
+  //         // Log before API call
+  //         console.log('=== Calling getSingleInvoice ===');
+  //         console.log('Parameters:', fetchParams);
+
+  //         // Fetch invoice from API
+  //         const response = await getSingleInvoice(
+  //           fetchParams.customerId,
+  //           fetchParams.salonId,
+  //           fetchParams.invoiceId,
+  //           fetchParams.invoiceDate,
+  //           'view'
+  //         );
+
+  //         // Log API response
+  //         console.log('=== API Response ===');
+  //         console.log('Status:', response?.statuscode);
+  //         console.log('Message:', response?.message);
+  //         console.log('Has Data:', !!response?.data);
+  //         console.log('Data Type:', typeof response?.data);
+  //         console.log('Raw Response:', JSON.stringify(response, null, 2));
+
+  //         if (response?.statuscode === 200 && response?.data) {
+  //           // Handle both array and object response formats
+  //           const invoiceData = Array.isArray(response.data) ? response.data[0] : response.data;
+            
+  //           if (invoiceData) {
+  //             // Format and set invoice data
+  //             const formattedInvoice = formatInvoiceData(invoiceData, mode);
+  //             console.log('=== Formatted Invoice ===');
+  //             console.log('Formatted Data:', {
+  //               id: formattedInvoice.id,
+  //               customerId: formattedInvoice.customerId,
+  //               salonId: formattedInvoice.salonId,
+  //               date: formattedInvoice.date,
+  //               servicesCount: formattedInvoice.services.length,
+  //               productsCount: formattedInvoice.products.length,
+  //               total: formattedInvoice.total
+  //             });
+              
+  //             setInvoice(formattedInvoice);
+  //           } else {
+  //             console.log('No invoice data in response, using initial invoice data');
+  //             const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
+  //             setInvoice(formattedInvoice);
+  //           }
+  //         } else {
+  //           console.log('API returned error or no data, using initial invoice data');
+  //           // Use initial invoice data as fallback
+  //           const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
+  //           setInvoice(formattedInvoice);
+            
+  //           if (response?.statuscode !== 200) {
+  //             Toast.show({
+  //               type: 'error',
+  //               text1: 'Failed to load invoice details',
+  //               text2: response?.message || 'No data found',
+  //               position: 'top',
+  //               visibilityTime: 3000,
+  //             });
+  //           }
+  //         }
+  //       } catch (error: any) {
+  //         console.error('=== Error Fetching Invoice ===');
+  //         console.error('Error:', {
+  //           message: error?.message,
+  //           response: error?.response?.data,
+  //           params: {
+  //             customerId,
+  //             salonId,
+  //             invoiceId,
+  //             invoiceDate
+  //           }
+  //         });
+
+  //         // Use initial invoice data as fallback
+  //         console.log('Using initial invoice data due to error');
+  //         const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
+  //         setInvoice(formattedInvoice);
+          
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'Failed to load invoice details',
+  //           text2: error?.response?.data?.message || error?.message,
+  //           position: 'top',
+  //           visibilityTime: 3000,
+  //         });
+  //       } finally {
+  //         setIsLoading(false);
+  //       }
+  //     }
+  //   };
+
+  //   fetchInvoice();
+  // }, [mode, customerId, salonId, invoiceDate, invoiceId, initialInvoice]);
+
   useEffect(() => {
     const fetchInvoice = async () => {
       if (mode === 'create') {
@@ -312,72 +481,67 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         setInvoice(formattedInvoice);
         return;
       }
-
+  
       if (mode === 'view') {
         try {
           setIsLoading(true);
-          
-          // Format date if needed
-          const formatDate = (dateString: string) => {
-            if (!dateString) return '';
-            const parts = dateString.split('/');
-            // If already in DD/MM/YYYY format, return as is
-            if (parts[0].length === 2) return dateString;
-            // Convert from YYYY/MM/DD to DD/MM/YYYY
-            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  
+          // Helper to format invoiceDate if needed (expecting ISO or Date string)
+          const formatDate = (dateInput: string | Date) => {
+            if (!dateInput) return '';
+            const dateObj = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+            // Format as 'DD/MM/YYYY'
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const yyyy = dateObj.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
           };
-
-          // Log the initial route params
+  
+          // Log initial route params and invoice dates
           console.log('=== Initial Route Params ===');
           console.log('Mode:', mode);
-          console.log('Route Params:', {
-            customerId,
-            salonId,
-            invoiceId,
-            invoiceDate,
-            initialInvoice
-          });
-
-          // Use initialInvoice data if route params are not provided
+          console.log('customerId:', customerId);
+          console.log('salonId:', salonId);
+          console.log('invoiceId:', invoiceId);
+          console.log('invoiceDate (raw):', invoiceDate);
+          console.log('initialInvoice.dateCreated:', initialInvoice?.dateCreated);
+          console.log('initialInvoice.invoiceDate:', initialInvoice?.invoiceDate);
+  
+          // Determine the invoiceDate and dateCreated to use for fetching
+          // Prefer route param invoiceDate or fallback to initialInvoice.invoiceDate
+          const invDateToUse = invoiceDate || initialInvoice?.invoiceDate;
+          const dateCreatedToUse = initialInvoice?.dateCreated || null;
+  
+          // Format invoiceDate for API call (string in DD/MM/YYYY format)
+          const formattedInvoiceDate = formatDate(invDateToUse);
+  
+          // Prepare fetch parameters
           const fetchParams = {
             customerId: customerId || initialInvoice?.customerId,
             salonId: salonId || initialInvoice?.salonId,
             invoiceId: invoiceId || initialInvoice?.id,
-            invoiceDate: formatDate(invoiceDate || initialInvoice?.date),
+            invoiceDate: formattedInvoiceDate,
+            dateCreated: dateCreatedToUse,  // optional, log only, not sent to API here
           };
-
-          // Log the final parameters being used
+  
+          // Log the final parameters and dates used for fetch
           console.log('=== Fetch Parameters ===');
-          console.log('Final Parameters:', fetchParams);
-          console.log('Initial Invoice:', initialInvoice);
-
+          console.log('CustomerId:', fetchParams.customerId);
+          console.log('SalonId:', fetchParams.salonId);
+          console.log('InvoiceId:', fetchParams.invoiceId);
+          console.log('InvoiceDate (formatted DD/MM/YYYY):', fetchParams.invoiceDate);
+          console.log('DateCreated (from invoice data):', fetchParams.dateCreated);
+  
           // Validate required parameters
           if (!fetchParams.customerId || !fetchParams.salonId || !fetchParams.invoiceId || !fetchParams.invoiceDate) {
-            console.error('Missing required parameters:', {
-              customerId: fetchParams.customerId,
-              salonId: fetchParams.salonId,
-              invoiceId: fetchParams.invoiceId,
-              invoiceDate: fetchParams.invoiceDate,
-              fromRoute: { customerId, salonId, invoiceId, invoiceDate },
-              fromInitial: {
-                customerId: initialInvoice?.customerId,
-                salonId: initialInvoice?.salonId,
-                id: initialInvoice?.id,
-                date: initialInvoice?.date
-              }
-            });
-            // Instead of throwing error, use initial invoice data
-            console.log('Using initial invoice data due to missing parameters');
+            console.error('Missing required parameters for fetching invoice:', fetchParams);
+            console.log('Using initial invoice data due to missing params');
             const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
             setInvoice(formattedInvoice);
             return;
           }
-
-          // Log before API call
-          console.log('=== Calling getSingleInvoice ===');
-          console.log('Parameters:', fetchParams);
-
-          // Fetch invoice from API
+  
+          // Call API with correct params
           const response = await getSingleInvoice(
             fetchParams.customerId,
             fetchParams.salonId,
@@ -385,45 +549,33 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             fetchParams.invoiceDate,
             'view'
           );
-
-          // Log API response
+  
+          // Log API response details
           console.log('=== API Response ===');
           console.log('Status:', response?.statuscode);
           console.log('Message:', response?.message);
           console.log('Has Data:', !!response?.data);
-          console.log('Data Type:', typeof response?.data);
-          console.log('Raw Response:', JSON.stringify(response, null, 2));
-
+  
           if (response?.statuscode === 200 && response?.data) {
-            // Handle both array and object response formats
             const invoiceData = Array.isArray(response.data) ? response.data[0] : response.data;
-            
             if (invoiceData) {
-              // Format and set invoice data
+              // Log fetched invoice dates from response
+              console.log('Fetched Invoice invoiceDate:', invoiceData.invoiceDate);
+              console.log('Fetched Invoice dateCreated:', invoiceData.dateCreated);
+  
+              // Format and set invoice
               const formattedInvoice = formatInvoiceData(invoiceData, mode);
-              console.log('=== Formatted Invoice ===');
-              console.log('Formatted Data:', {
-                id: formattedInvoice.id,
-                customerId: formattedInvoice.customerId,
-                salonId: formattedInvoice.salonId,
-                date: formattedInvoice.date,
-                servicesCount: formattedInvoice.services.length,
-                productsCount: formattedInvoice.products.length,
-                total: formattedInvoice.total
-              });
-              
               setInvoice(formattedInvoice);
             } else {
-              console.log('No invoice data in response, using initial invoice data');
+              console.log('No invoice data returned, fallback to initial invoice');
               const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
               setInvoice(formattedInvoice);
             }
           } else {
-            console.log('API returned error or no data, using initial invoice data');
-            // Use initial invoice data as fallback
+            console.log('API returned error or no data, fallback to initial invoice');
             const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
             setInvoice(formattedInvoice);
-            
+  
             if (response?.statuscode !== 200) {
               Toast.show({
                 type: 'error',
@@ -435,23 +587,11 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             }
           }
         } catch (error: any) {
-          console.error('=== Error Fetching Invoice ===');
-          console.error('Error:', {
-            message: error?.message,
-            response: error?.response?.data,
-            params: {
-              customerId,
-              salonId,
-              invoiceId,
-              invoiceDate
-            }
-          });
-
-          // Use initial invoice data as fallback
+          console.error('Error fetching invoice:', error);
           console.log('Using initial invoice data due to error');
           const formattedInvoice = formatInvoiceData(initialInvoice, 'create');
           setInvoice(formattedInvoice);
-          
+  
           Toast.show({
             type: 'error',
             text1: 'Failed to load invoice details',
@@ -464,9 +604,11 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         }
       }
     };
-
+  
     fetchInvoice();
   }, [mode, customerId, salonId, invoiceDate, invoiceId, initialInvoice]);
+  
+  
 
   console.log('Invoice services:', invoice.services);
 
@@ -954,122 +1096,251 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
+  // const handleCreateInvoice = async () => {
+  //   try {
+  //     setIsLoading(true);
+  
+  //     // Get the invoice date and format it to "DD/MM/YYYY"
+  //     const rawDate = route.params.invoiceDate || invoice.invoiceDate;
+  //     if (!rawDate) throw new Error('Invoice date is required');
+  
+  //     const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
+  
+  //     console.log('Invoice date:', invoiceDate);
+  //     console.log('Current invoice state:', {
+  //       invoice,
+  //       date: invoiceDate,
+  //       discount: invoice.discount
+  //     });
+  
+  //     // Validate required fields
+  //     if (!invoice.customerId || !invoice.salonId) {
+  //       throw new Error('Missing required fields');
+  //     }
+  
+  //     // Build request payload
+  //     const invoiceData = {
+  //       customerId: invoice.customerId,
+  //       salonId: invoice.salonId,
+  //       clientId: invoice.clientId || '',
+  //       invDate: invoiceDate,
+  //       clientName: invoice.customer.name || '',
+  //       clientPhoneNumber: invoice.customer.phone || '',
+  //       clientDOB: '',
+  //       clientEmail: invoice.customer.email || '',
+  
+  //       services: invoice.services.map(service => ({
+  //         serviceId: service.id,
+  //         employee: service.employeeId
+  //           ? [{
+  //               employeeId: service.employeeId,
+  //               employeeCommission: service.employeeCommission
+  //                 ? `${service.employeeCommission}%`
+  //                 : '0%'
+  //             }]
+  //           : []
+  //       })),
+  
+  //       products: invoice.products.map(product => ({
+  //         productId: product.id,
+  //         quantityUsed: product.count || 1,
+  //         employee: product.employeeId
+  //           ? [{
+  //               employeeId: product.employeeId,
+  //               employeeCommission: product.employeeCommission
+  //                 ? `${product.employeeCommission}%`
+  //                 : '0%'
+  //             }]
+  //           : []
+  //       })),
+  
+  //       discountType: invoice.discount?.type || 'none',
+  //       discount: Number(invoice.discount?.value || 0),
+  //       paymentMethod: invoice.paymentMode.toLowerCase()
+  //     };
+  
+  //     // Log final request payload
+  //     console.log('Creating invoice with data:', {
+  //       invoiceDate,
+  //       routeParams: route.params,
+  //       requestBody: invoiceData,
+  //       discountInfo: {
+  //         type: invoiceData.discountType,
+  //         value: invoiceData.discount
+  //       }
+  //     });
+  
+  //     // Ensure at least one service or product exists
+  //     if (!invoiceData.services.length && !invoiceData.products.length) {
+  //       throw new Error('Invoice must have at least one service or product');
+  //     }
+  
+  //     // Send API request
+  //     const response = await createInvoice(invoiceData);
+  //     const responseData = response.data as ApiResponse;
+  
+  //     console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
+  
+  //     if (responseData.statuscode === 200) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Invoice created successfully',
+  //         position: 'bottom'
+  //       });
+  
+  //       // Navigate to Invoice list
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [
+  //           {
+  //             name: 'Dashboard',
+  //             state: {
+  //               routes: [{
+  //                 name: 'InvoicesList',
+  //                 params: {
+  //                   selectedDate: invoiceDate
+  //                 }
+  //               }]
+  //             }
+  //           }
+  //         ]
+  //       });
+  //     } else {
+  //       throw new Error(responseData.message || 'Failed to create invoice');
+  //     }
+  
+  //   } catch (error: any) {
+  //     console.error('Error creating invoice:', {
+  //       error,
+  //       message: error.message,
+  //       response: error.response?.data,
+  //       request: error.request
+  //     });
+  
+  //     let errorMessage = 'Failed to create invoice';
+  //     if (error.message === 'Network Error') {
+  //       errorMessage = 'Network error: Please check your internet connection';
+  //     } else if (error.response?.data?.message) {
+  //       errorMessage = error.response.data.message;
+  //     } else if (error.message) {
+  //       errorMessage = error.message;
+  //     }
+  
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error creating invoice',
+  //       text2: errorMessage,
+  //       position: 'bottom',
+  //       visibilityTime: 4000
+  //     });
+  
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
   const handleCreateInvoice = async () => {
     try {
       setIsLoading(true);
-
-      // Get the invoice date from the route params or invoice data
-      const invoiceDate = route.params.invoiceDate || invoice.invoiceDate;
-      
-      if (!invoiceDate) {
-        throw new Error('Invoice date is required');
-      }
-
-      // Log the current invoice state
+  
+      // Get the invoiceDate from route or invoice object (Date or ISO string)
+      const rawDate = route.params.invoiceDate || invoice.invoiceDate;
+      if (!rawDate) throw new Error('Invoice date is required');
+  
+      // Format invoiceDate as DD/MM/YYYY
+      const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
+  
+      console.log('Invoice date:', invoiceDate);
       console.log('Current invoice state:', {
         invoice,
         date: invoiceDate,
         discount: invoice.discount
       });
-
+  
       // Validate required fields
       if (!invoice.customerId || !invoice.salonId) {
-        throw new Error('Missing required fields');
+        throw new Error('Missing required fields: customerId or salonId');
       }
-
-      // Transform the invoice data to match API requirements
+  
+      // Build services array in required format
+      const servicesPayload = invoice.services.map(service => ({
+        serviceId: service.id,
+        employee: service.employeeId
+          ? service.employeeId.map((empId: string, idx: number) => ({
+              employeeId: empId,
+              employeeCommission: service.employeeCommission && service.employeeCommission[idx]
+                ? `${service.employeeCommission[idx]}%`
+                : '0%'
+            }))
+          : []
+      }));
+  
+      // Build products array in required format
+      const productsPayload = invoice.products.map(product => ({
+        productId: product.id,
+        quantityUsed: product.count || 1,
+        employee: product.employeeId
+          ? product.employeeId.map((empId: string, idx: number) => ({
+              employeeId: empId,
+              employeeCommission: product.employeeCommission && product.employeeCommission[idx]
+                ? `${product.employeeCommission[idx]}%`
+                : '0%'
+            }))
+          : []
+      }));
+  
       const invoiceData = {
         customerId: invoice.customerId,
         salonId: invoice.salonId,
-        clientId: invoice.clientId,
+        clientId: invoice.clientId || '',
         invDate: invoiceDate,
-        clientName: invoice.customer.name || '',
-        clientPhoneNumber: invoice.customer.phone || '',
+        clientName: invoice.customer?.name || '',
+        clientPhoneNumber: invoice.customer?.phone || '',
         clientDOB: '',
-        clientEmail: invoice.customer.email || 'N/A',
-        // Adding this:
-        
-        // Include complete service data
-        services: invoice.services.map(service => ({
-          serviceId: service.id,
-          serviceName: service.name,
-          serviceAmount: service.amount,
-          count: service.count,
-          employee: service.employeeId ? [{
-            employeeId: service.employeeId,
-            employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-          }] : [],
-          // Include amount fields
-          amount: service.amount,
-          discountedAmount: service.discountedAmount || (service.amount * service.count),
-          serviceDiscount: service.serviceDiscount || 0
-        })),
-        // Include complete product data
-        products: invoice.products.map(product => ({
-          productId: product.id,
-          productName: product.name,
-          productAmount: product.amount,
-          count: product.count,
-          employee: product.employeeId ? [{
-            employeeId: product.employeeId,
-            employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-          }] : [],
-          // Include amount fields
-          amount: product.amount,
-          totalAmount: product.totalAmount || (product.amount * product.count),
-          purchasingAmount: product.purchasingAmount || product.amount,
-          productDiscount: product.productDiscount || 0
-        })),
-        // Include discount information
+        clientEmail: invoice.customer?.email || '',
+        services: servicesPayload,
+        products: productsPayload,
         discountType: invoice.discount?.type || 'none',
         discount: Number(invoice.discount?.value || 0),
-        paymentMethod: invoice.paymentMode.toLowerCase(),
-        // Include total amounts
-        total: invoice.total,
-        totalBeforeDiscount: invoice.totalBeforeDiscount,
-        totalDiscount: invoice.totalDiscount,
-        afterDiscountServiceAmount: invoice.afterDiscountServiceAmount,
-        afterDiscountProductAmount: invoice.afterDiscountProductAmount
+        paymentMethod: (invoice.paymentMode || '').toLowerCase()
       };
-
-      // Log the request data
+  
       console.log('Creating invoice with data:', {
-        invoiceDate: invoiceData.invDate,
+        invoiceDate,
         routeParams: route.params,
         requestBody: invoiceData,
         discountInfo: {
           type: invoiceData.discountType,
-          value: invoiceData.discount,
-          totalDiscount: invoiceData.totalDiscount
+          value: invoiceData.discount
         }
       });
-
-      // Validate the request data
+  
+      // Ensure at least one service or product
       if (!invoiceData.services.length && !invoiceData.products.length) {
         throw new Error('Invoice must have at least one service or product');
       }
-
-      // Make the API call
+  
+      // API call
       const response = await createInvoice(invoiceData);
-      const responseData = response.data as ApiResponse;
-      
+      const responseData = response.data;
+  
       console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
-
+  
       if (responseData.statuscode === 200) {
         Toast.show({
           type: 'success',
           text1: 'Invoice created successfully',
           position: 'bottom'
         });
-        
-        // Reset navigation stack to Dashboard and navigate to InvoicesList
+  
+        // Navigate to invoices list with selected date
         navigation.reset({
           index: 0,
           routes: [
-            { 
+            {
               name: 'Dashboard',
               state: {
-                routes: [{ 
+                routes: [{
                   name: 'InvoicesList',
                   params: {
                     selectedDate: invoiceDate
@@ -1077,11 +1348,12 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 }]
               }
             }
-          ],
+          ]
         });
       } else {
         throw new Error(responseData.message || 'Failed to create invoice');
       }
+  
     } catch (error: any) {
       console.error('Error creating invoice:', {
         error,
@@ -1089,8 +1361,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         response: error.response?.data,
         request: error.request
       });
-
-      // Show more specific error message
+  
       let errorMessage = 'Failed to create invoice';
       if (error.message === 'Network Error') {
         errorMessage = 'Network error: Please check your internet connection';
@@ -1099,7 +1370,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       } else if (error.message) {
         errorMessage = error.message;
       }
-
+  
       Toast.show({
         type: 'error',
         text1: 'Error creating invoice',
@@ -1111,6 +1382,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       setIsLoading(false);
     }
   };
+  
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1162,7 +1434,11 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             <Text style={styles.customerName}>{invoice.customer.name || '-'}</Text>
             <Text style={styles.customerPhone}>{invoice.customer.phone}</Text>
           </View>
-          <Text style={styles.invoiceDate}>{invoice.date}</Text>
+          {/* <Text style={styles.invoiceDate}>{invoice.date}</Text> */}
+          <Text style={styles.invoiceDate}>
+  {invoice.date ? new Date(invoice.date).toLocaleDateString() : 'N/A'}
+</Text>
+
         </View>
 
         <View style={styles.servicesTable}>

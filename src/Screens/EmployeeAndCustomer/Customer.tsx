@@ -876,7 +876,7 @@ const Customer = ({ navigation }: CustomerProps) => {
                   lineHeight: 20,
                   fontSize: responsiveFontSize(1.9)
                 }}>
-                Looks like you haven't added any customer yet.{'\n'}Tap '+' to create a customer!
+                Looks like you haven't added any customers yet.{'\n'}Tap '+' to create a new customer!
               </Text>
             </>
           )}

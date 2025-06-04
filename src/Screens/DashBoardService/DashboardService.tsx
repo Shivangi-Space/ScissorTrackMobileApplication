@@ -1376,8 +1376,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 No Services added yet
               </Text>
               <Text style={styles.emptySubtitle}>
-                Looks like you haven't added any service yet.{'\n'}
-                Tap '+' to add a service!
+                Looks like you haven't added any services yet.{'\n'}
+                Tap '+' to add a new service!
               </Text>
             </>
           )}

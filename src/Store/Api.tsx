@@ -1224,72 +1224,72 @@ export async function createInvoice(invoiceData: any) {
   }
 }
 
-// export async function getSingleInvoice(
-//   customerId: any,
-//   // salonId: any,
-//   idSalon: any,
-//   invoiceId: any,
-//   invoiceDate: any,
-// ) {
-//   try {
-//     const GET_SINGLE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
-//     const response = await axios.get(
-//       `${GET_SINGLE_INVOICE_URL}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}&invoiceId=${invoiceId}`,
-//       { headers: {
-//         'Content-Type': 'application/json',
-//         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-//       } }
-//     );
-
-//     console.log('Single invoice fetched successfully:', response.data);
-//     return response.data;
-//   } catch (error: any) {
-//     console.error('Error fetching single invoice:', error?.response?.data || error.message);
-//     throw error;
-//   }
-// }
-
 export async function getSingleInvoice(
-  customerId: string,
-  salonId: string,
-  invoiceId: string,
-  invoiceDate: string,
+  customerId: any,
+  // salonId: any,
+  idSalon: any,
+  invoiceId: any,
+  invoiceDate: any,
 ) {
   try {
-    // ✅ Convert invoiceDate from DD/MM/YYYY to YYYY/MM/DD
-    const [day, month, year] = invoiceDate.split('/');
-    const formattedDate = `${year}/${month}/${day}`;
-
-    console.log('💡 Final GET params:', {
-      customerId,
-      salonId,
-      invoiceId,
-      invoiceDate: formattedDate
-    });
-
-    const GET_SINGLE_INVOICE_URL =
-      'https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
-
-    const response = await axios.get(GET_SINGLE_INVOICE_URL, {
-      params: {
-        customerId,
-        salonId,
-        invoiceId,
-        invoiceDate: formattedDate
-      },
-      headers: {
+    const GET_SINGLE_INVOICE_URL ='https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
+    const response = await axios.get(
+      `${GET_SINGLE_INVOICE_URL}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}&invoiceId=${invoiceId}`,
+      { headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
+      } }
+    );
 
-    console.log('✅ Single invoice fetched successfully:', response.data);
+    console.log('Single invoice fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
-    console.error('❌ Error fetching single invoice:', error?.response?.data || error.message);
+    console.error('Error fetching single invoice:', error?.response?.data || error.message);
     throw error;
   }
 }
+
+// export async function getSingleInvoice(
+//   customerId: string,
+//   salonId: string,
+//   invoiceId: string,
+//   invoiceDate: string,
+// ) {
+//   try {
+//     // ✅ Convert invoiceDate from DD/MM/YYYY to YYYY/MM/DD
+//     const [day, month, year] = invoiceDate.split('/');
+//     const formattedDate = `${year}/${month}/${day}`;
+
+//     console.log('💡 Final GET params:', {
+//       customerId,
+//       salonId,
+//       invoiceId,
+//       invoiceDate: formattedDate
+//     });
+
+//     const GET_SINGLE_INVOICE_URL =
+//       'https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
+
+//     const response = await axios.get(GET_SINGLE_INVOICE_URL, {
+//       params: {
+//         customerId,
+//         salonId,
+//         invoiceId,
+//         invoiceDate: formattedDate
+//       },
+//       headers: {
+//         'Content-Type': 'application/json',
+//         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+//       }
+//     });
+
+//     console.log('✅ Single invoice fetched successfully:', response.data);
+//     return response.data;
+//   } catch (error: any) {
+//     console.error('❌ Error fetching single invoice:', error?.response?.data || error.message);
+//     throw error;
+//   }
+// }
 
 
 export async function getAllInvoice(

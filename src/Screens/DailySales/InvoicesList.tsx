@@ -27,6 +27,7 @@ import InvoiceDetailsScreen from '../InvoiceDetailsScreen';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useIsFocused, useNavigation, DrawerActions, useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
 
 interface Invoice {
   invoiceId: string;
@@ -114,101 +115,268 @@ const InvoicesList = () => {
     return num.toLocaleString('en-IN');
   };
 
+  // const fetchInvoices = async (customerId: string, salonId: string) => {
+  //   try {
+  //     setIsLoading(true);
+
+  //     // Always fetch all invoices without date filter
+  //     const response = await getAllInvoice(customerId, salonId, '');
+      
+  //     console.log('Raw API Response:', JSON.stringify(response?.data, null, 2));
+      
+  //     if (response && response.data) {
+  //       let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => {
+  //         // Parse the date string to a Date object for sorting
+  //         let invoiceDate: Date;
+  //         try {
+  //           if (invoice.dateCreated) {
+  //             // Parse DD/MM/YYYY format
+  //             const [day, month, year] = invoice.dateCreated.split('/').map(Number);
+  //             invoiceDate = new Date(year, month - 1, day);
+  //           } else {
+  //             invoiceDate = new Date();
+  //           }
+  //         } catch (error) {
+  //           console.error('Error parsing date:', invoice.dateCreated, error);
+  //           invoiceDate = new Date();
+  //         }
+
+  //         // Log each invoice's raw data
+  //         console.log('Processing invoice:', {
+  //           id: invoice.invoiceId,
+  //           clientName: invoice.clientName,
+  //           dateCreated: invoice.dateCreated,
+  //           parsedDate: invoiceDate,
+  //           totalAmount: invoice.totalInvoiceAmount
+  //         });
+
+  //         // Format invoice data with all fields from API
+  //         return {
+  //           invoiceId: invoice.invoiceId || '',
+  //           clientName: invoice.clientName || '-',
+  //           dateCreated: invoice.dateCreated || new Date().toLocaleDateString(),
+  //           invoiceDate: invoiceDate,
+  //           totalInvoiceAmount: Number(invoice.totalInvoiceAmount) || 0,
+  //           totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+  //           totalDiscount: Number(invoice.totalDiscount) || 0,
+  //           defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+  //           defaultProductAmount: Number(invoice.defaultProductAmount) || 0,
+  //           afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+  //           afterDiscountProductAmount: Number(invoice.afterDiscountProductAmount) || 0,
+  //           clientId: invoice.clientId || '',
+  //           clientPhoneNumber: invoice.clientPhoneNumber || '',
+  //           clientEmail: invoice.clientEmail || '',
+  //           clientGender: invoice.clientGender || 'Other',
+  //           discountType: invoice.discountType || 'none',
+  //           discount: Number(invoice.discount) || 0,
+  //           paymentMethod: invoice.paymentMethod || 'Cash',
+  //           services: Array.isArray(invoice.services) ? invoice.services.map((service: any) => ({
+  //             serviceId: service.serviceId || '',
+  //             serviceName: service.serviceName || '',
+  //             serviceAmount: Number(service.serviceAmount) || 0,
+  //             count: Number(service.quantity) || 1,
+  //             employeeId: service.employee?.[0]?.employeeId || '',
+  //             employeeName: service.employee?.[0]?.employeeName || '',
+  //             employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0
+  //           })) : [],
+  //           products: Array.isArray(invoice.products) ? invoice.products.map((product: any) => ({
+  //             productId: product.productId || '',
+  //             productName: product.productName || '',
+  //             productAmount: Number(product.productAmount) || 0,
+  //             count: Number(product.quantity) || 1,
+  //             employeeId: product.employee?.[0]?.employeeId || '',
+  //             employeeName: product.employee?.[0]?.employeeName || '',
+  //             employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0
+  //           })) : []
+  //         };
+  //       }) : [];
+
+  //       // Sort by invoiceDate in descending order (newest first)
+  //       formattedInvoices.sort((a: Invoice, b: Invoice) => {
+  //         return b.invoiceDate.getTime() - a.invoiceDate.getTime();
+  //       });
+
+  //       console.log('Formatted Invoices:', JSON.stringify(formattedInvoices.map((inv: Invoice) => ({
+  //         id: inv.invoiceId,
+  //         clientName: inv.clientName,
+  //         dateCreated: inv.dateCreated,
+  //         totalAmount: inv.totalInvoiceAmount
+  //       })), null, 2));
+
+  //       setInvoices(formattedInvoices);
+  //     } else {
+  //       setInvoices([]);
+  //       Toast.show({
+  //         type: 'info',
+  //         text1: 'No invoices found',
+  //         position: 'bottom'
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching invoices:', error);
+  //     Toast.show({
+  //       text1: 'Failed to fetch invoices',
+  //       type: 'error',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //     setInvoices([]);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  
   const fetchInvoices = async (customerId: string, salonId: string) => {
     try {
       setIsLoading(true);
-
+  
       // Always fetch all invoices without date filter
       const response = await getAllInvoice(customerId, salonId, '');
-      
+  
       console.log('Raw API Response:', JSON.stringify(response?.data, null, 2));
-      
+  
       if (response && response.data) {
-        let formattedInvoices = Array.isArray(response.data) ? response.data.map((invoice: any) => {
-          // Parse the date string to a Date object for sorting
-          let invoiceDate: Date;
-          try {
-            if (invoice.dateCreated) {
-              // Parse DD/MM/YYYY format
-              const [day, month, year] = invoice.dateCreated.split('/').map(Number);
-              invoiceDate = new Date(year, month - 1, day);
-            } else {
-              invoiceDate = new Date();
-            }
-          } catch (error) {
-            console.error('Error parsing date:', invoice.dateCreated, error);
-            invoiceDate = new Date();
-          }
+        // let formattedInvoices = Array.isArray(response.data)
+        //   ? response.data.map((invoice: any) => {
+        //       // Log each invoice's raw data including invoiceDate
+        //       console.log('Processing invoice:', {
+        //         id: invoice.invoiceId,
+        //         clientName: invoice.clientName,
+        //         dateCreated: invoice.dateCreated,
+        //         invoiceDate: invoice.invoiceDate,
+        //         totalAmount: invoice.totalInvoiceAmount,
+        //       });
+  
+        //       // Format invoice data with all fields from API
+        //       return {
+        //         invoiceId: invoice.invoiceId || '',
+        //         clientName: invoice.clientName || '-',
+        //         dateCreated: invoice.dateCreated || '',
+        //         invoiceDate: invoice.invoiceDate || '',
+        //         totalInvoiceAmount: Number(invoice.totalInvoiceAmount) || 0,
+        //         totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+        //         totalDiscount: Number(invoice.totalDiscount) || 0,
+        //         defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+        //         defaultProductAmount: Number(invoice.defaultProductAmount) || 0,
+        //         afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+        //         afterDiscountProductAmount: Number(invoice.afterDiscountProductAmount) || 0,
+        //         clientId: invoice.clientId || '',
+        //         clientPhoneNumber: invoice.clientPhoneNumber || '',
+        //         clientEmail: invoice.clientEmail || '',
+        //         clientGender: invoice.clientGender || 'Other',
+        //         discountType: invoice.discountType || 'none',
+        //         discount: Number(invoice.discount) || 0,
+        //         paymentMethod: invoice.paymentMethod || 'Cash',
+        //         services: Array.isArray(invoice.services)
+        //           ? invoice.services.map((service: any) => ({
+        //               serviceId: service.serviceId || '',
+        //               serviceName: service.serviceName || '',
+        //               serviceAmount: Number(service.serviceAmount) || 0,
+        //               count: Number(service.quantity) || 1,
+        //               employeeId: service.employee?.[0]?.employeeId || '',
+        //               employeeName: service.employee?.[0]?.employeeName || '',
+        //               employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0,
+        //             }))
+        //           : [],
+        //         products: Array.isArray(invoice.products)
+        //           ? invoice.products.map((product: any) => ({
+        //               productId: product.productId || '',
+        //               productName: product.productName || '',
+        //               productAmount: Number(product.productAmount) || 0,
+        //               count: Number(product.quantity) || 1,
+        //               employeeId: product.employee?.[0]?.employeeId || '',
+        //               employeeName: product.employee?.[0]?.employeeName || '',
+        //               employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0,
+        //             }))
+        //           : [],
+        //       };
+        //     })
+        //   : [];
+        let formattedInvoices = Array.isArray(response.data)
+  ? response.data.map((invoice: any) => {
+      // Use invoice.invoiceDate (e.g., "2025/06/30") and convert it to a proper string or Date object
+      const parsedInvoiceDate = invoice.invoiceDate || '';
 
-          // Log each invoice's raw data
-          console.log('Processing invoice:', {
-            id: invoice.invoiceId,
-            clientName: invoice.clientName,
-            dateCreated: invoice.dateCreated,
-            parsedDate: invoiceDate,
-            totalAmount: invoice.totalInvoiceAmount
-          });
+      // Now log the processed invoice with correctly set parsed invoiceDate
+      console.log('Processing invoice:', {
+        id: invoice.invoiceId,
+        clientName: invoice.clientName,
+        dateCreated: invoice.dateCreated,
+        invoiceDate: parsedInvoiceDate, // this now matches what will go in formattedInvoices
+        totalAmount: invoice.totalInvoiceAmount,
+      });
 
-          // Format invoice data with all fields from API
-          return {
-            invoiceId: invoice.invoiceId || '',
-            clientName: invoice.clientName || '-',
-            dateCreated: invoice.dateCreated || new Date().toLocaleDateString(),
-            invoiceDate: invoiceDate,
-            totalInvoiceAmount: Number(invoice.totalInvoiceAmount) || 0,
-            totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
-            totalDiscount: Number(invoice.totalDiscount) || 0,
-            defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
-            defaultProductAmount: Number(invoice.defaultProductAmount) || 0,
-            afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
-            afterDiscountProductAmount: Number(invoice.afterDiscountProductAmount) || 0,
-            clientId: invoice.clientId || '',
-            clientPhoneNumber: invoice.clientPhoneNumber || '',
-            clientEmail: invoice.clientEmail || '',
-            clientGender: invoice.clientGender || 'Other',
-            discountType: invoice.discountType || 'none',
-            discount: Number(invoice.discount) || 0,
-            paymentMethod: invoice.paymentMethod || 'Cash',
-            services: Array.isArray(invoice.services) ? invoice.services.map((service: any) => ({
+      return {
+        invoiceId: invoice.invoiceId || '',
+        clientName: invoice.clientName || '-',
+        dateCreated: invoice.dateCreated || '',
+        invoiceDate: parsedInvoiceDate,
+        totalInvoiceAmount: Number(invoice.totalInvoiceAmount) || 0,
+        totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+        totalDiscount: Number(invoice.totalDiscount) || 0,
+        defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+        defaultProductAmount: Number(invoice.defaultProductAmount) || 0,
+        afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+        afterDiscountProductAmount: Number(invoice.afterDiscountProductAmount) || 0,
+        clientId: invoice.clientId || '',
+        clientPhoneNumber: invoice.clientPhoneNumber || '',
+        clientEmail: invoice.clientEmail || '',
+        clientGender: invoice.clientGender || 'Other',
+        discountType: invoice.discountType || 'none',
+        discount: Number(invoice.discount) || 0,
+        paymentMethod: invoice.paymentMethod || 'Cash',
+        services: Array.isArray(invoice.services)
+          ? invoice.services.map((service: any) => ({
               serviceId: service.serviceId || '',
               serviceName: service.serviceName || '',
               serviceAmount: Number(service.serviceAmount) || 0,
               count: Number(service.quantity) || 1,
               employeeId: service.employee?.[0]?.employeeId || '',
               employeeName: service.employee?.[0]?.employeeName || '',
-              employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0
-            })) : [],
-            products: Array.isArray(invoice.products) ? invoice.products.map((product: any) => ({
+              employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0,
+            }))
+          : [],
+        products: Array.isArray(invoice.products)
+          ? invoice.products.map((product: any) => ({
               productId: product.productId || '',
               productName: product.productName || '',
               productAmount: Number(product.productAmount) || 0,
               count: Number(product.quantity) || 1,
               employeeId: product.employee?.[0]?.employeeId || '',
               employeeName: product.employee?.[0]?.employeeName || '',
-              employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0
-            })) : []
-          };
-        }) : [];
+              employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0,
+            }))
+          : [],
+      };
+    })
+  : [];
 
-        // Sort by invoiceDate in descending order (newest first)
-        formattedInvoices.sort((a: Invoice, b: Invoice) => {
-          return b.invoiceDate.getTime() - a.invoiceDate.getTime();
-        });
-
-        console.log('Formatted Invoices:', JSON.stringify(formattedInvoices.map((inv: Invoice) => ({
-          id: inv.invoiceId,
-          clientName: inv.clientName,
-          dateCreated: inv.dateCreated,
-          totalAmount: inv.totalInvoiceAmount
-        })), null, 2));
-
+  
+        // Optional: If you still want to sort by raw string date
+        // formattedInvoices.sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate));
+  
+        console.log(
+          'Formatted Invoices:',
+          JSON.stringify(
+            formattedInvoices.map((inv: any) => ({
+              id: inv.invoiceId,
+              clientName: inv.clientName,
+              dateCreated: inv.dateCreated,
+              invoiceDate: inv.invoiceDate,
+              totalAmount: inv.totalInvoiceAmount,
+            })),
+            null,
+            2
+          )
+        );
+  
         setInvoices(formattedInvoices);
       } else {
         setInvoices([]);
         Toast.show({
           type: 'info',
           text1: 'No invoices found',
-          position: 'bottom'
+          position: 'bottom',
         });
       }
     } catch (error) {
@@ -226,44 +394,91 @@ const InvoicesList = () => {
   };
   
 
-  const formatInvoiceDate = (dateStr: string | Date) => {
-    if (!dateStr) return 'No Date';
+  // const formatInvoiceDate = (dateStr: string | Date) => {
+  //   if (!dateStr) return '';
     
+  //   try {
+  //     let date: Date;
+      
+  //     if (dateStr instanceof Date) {
+  //       date = dateStr;
+  //     } else if (typeof dateStr === 'string') {
+  //       if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+  //         return dateStr;
+  //       }
+  //       if (dateStr.includes('/')) {
+  //         const [day, month, year] = dateStr.split('/');
+  //         date = new Date(`${year}-${month}-${day}`);
+  //       } else if (dateStr.includes('-')) {
+  //         date = new Date(dateStr);
+  //       } else {
+  //         return dateStr;
+  //       }
+  //     } else {
+  //       return String(dateStr);
+  //     }
+      
+  //     if (isNaN(date.getTime())) {
+  //       return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
+  //     }
+      
+  //     const day = String(date.getDate()).padStart(2, '0');
+  //     const month = String(date.getMonth() + 1).padStart(2, '0');
+  //     const year = date.getFullYear();
+      
+  //     return `${day}/${month}/${year}`;
+  //   } catch (error) {
+  //     console.error('Error formatting date:', dateStr, error);
+  //     return dateStr.toString();
+  //   }
+  // };
+
+  const formatInvoiceDate = (dateStr: string | Date) => {
+    if (!dateStr) return '';
+  
     try {
       let date: Date;
-      
+  
       if (dateStr instanceof Date) {
         date = dateStr;
       } else if (typeof dateStr === 'string') {
+        // If already in DD/MM/YYYY format, just return it
         if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
           return dateStr;
         }
+  
+        // Parse DD/MM/YYYY format
         if (dateStr.includes('/')) {
-          const [day, month, year] = dateStr.split('/');
-          date = new Date(`${year}-${month}-${day}`);
-        } else if (dateStr.includes('-')) {
-          date = new Date(dateStr);
+          const parts = dateStr.split('/');
+          if (parts.length === 3) {
+            const [day, month, year] = parts;
+            date = new Date(`${year}-${month}-${day}T00:00:00`);
+          } else {
+            return dateStr;
+          }
         } else {
-          return dateStr;
+          // Assume ISO or similar format
+          date = new Date(dateStr);
         }
       } else {
         return String(dateStr);
       }
-      
+  
       if (isNaN(date.getTime())) {
         return typeof dateStr === 'string' ? dateStr : 'Invalid Date';
       }
-      
+  
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
-      
+  
       return `${day}/${month}/${year}`;
     } catch (error) {
-      console.error('Error formatting date:', dateStr, error);
+      console.error('❌ Error formatting invoiceDate:', dateStr, error);
       return dateStr.toString();
     }
   };
+  
 
   const handleDateChange = (event: any, selectedDate?: Date, isStart = true) => {
     if (event.type === 'dismissed') {
@@ -592,6 +807,177 @@ const InvoicesList = () => {
   //   );
   // };
 
+  // const renderInvoiceItem = ({ item }: { item: Invoice }) => {
+  //   const formattedInvoice = {
+  //     id: item.invoiceId,
+  //     customer: {
+  //       name: item.clientName,
+  //       phone: item.clientPhoneNumber || '',
+  //       email: item.clientEmail || '',
+  //       gender: item.clientGender || 'Other'
+  //     },
+  //     services: (item.services || []).map(service => ({
+  //       id: service.serviceId,
+  //       name: service.serviceName,
+  //       amount: Number(service.serviceAmount),
+  //       count: Number(service.count),
+  //       employeeId: service.employeeId || '',
+  //       employeeName: service.employeeName || '',
+  //       employeeCommission: Number(service.employeeCommission) || 0
+  //     })),
+  //     products: (item.products || []).map(product => ({
+  //       id: product.productId,
+  //       name: product.productName,
+  //       amount: Number(product.productAmount),
+  //       count: Number(product.count),
+  //       employeeId: product.employeeId || '',
+  //       employeeName: product.employeeName || '',
+  //       employeeCommission: Number(product.employeeCommission) || 0
+  //     })),
+  //     total: Number(item.totalInvoiceAmount),
+  //     totalBeforeDiscount: Number(item.totalBeforeDiscount) || 0,
+  //     totalDiscount: Number(item.totalDiscount) || 0,
+  //     defaultServiceAmount: Number(item.defaultServiceAmount) || 0,
+  //     afterDiscountServiceAmount: Number(item.afterDiscountServiceAmount) || 0,
+  //     discount: item.discountType && item.discount ? {
+  //       type: item.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+  //       value: Number(item.discount)
+  //     } : undefined,
+  //     paymentMode: item.paymentMethod 
+  //       ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+  //       : 'Cash',
+  //     date: item.dateCreated,
+  //     customerId: item.clientId || '',
+  //     salonId: salonId
+  //   };
+  
+  //   return (
+  //     <TouchableOpacity
+  //       style={styles.invoiceCard}
+  //       onPress={async () => {
+  //         try {
+  //           // 🔴 Fetch the stored customerId and salonId again
+  //         const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //         const storedSalonId = await AsyncStorage.getItem('salonId');
+  //         console.log('✅ fetched in renderInvoiceItem — customerId:', storedCustomerId);
+  //         console.log('✅ fetched in renderInvoiceItem — salonId:', storedSalonId);
+
+  //           // Fetch the full invoice data
+  //           const response = await getSingleInvoice(
+  //             item.clientId || '', 
+  //             salonId, 
+  //             item.invoiceId, 
+  //             item.dateCreated
+  //           );
+  //           console.log('✅ fetched in renderInvoiceItem — invoice:', response.data);
+  
+  //           if (response?.data) {
+  //             const invoice = response.data;
+  
+  //             // Format the fetched invoice data
+  //             const formattedInvoice = {
+  //               id: invoice.invoiceId || item.invoiceId,
+  //               customer: {
+  //                 name: invoice.clientName,
+  //                 phone: invoice.clientPhoneNumber || '',
+  //                 email: invoice.clientEmail || '',
+  //                 gender: item.clientGender || 'Other'
+  //               },
+  //               services: (invoice.services || []).map(service => ({
+  //                 id: service.serviceId,
+  //                 name: service.serviceName,
+  //                 amount: Number(service.serviceAmount),
+  //                 count: Number(service.count),
+  //                 employeeId: service.employeeId || '',
+  //                 employeeName: service.employeeName || '',
+  //                 employeeCommission: Number(service.employeeCommission) || 0
+  //               })),
+  //               products: (invoice.products || []).map(product => ({
+  //                 id: product.productId,
+  //                 name: product.productName,
+  //                 amount: Number(product.productAmount),
+  //                 count: Number(product.count),
+  //                 employeeId: product.employeeId || '',
+  //                 employeeName: product.employeeName || '',
+  //                 employeeCommission: Number(product.employeeCommission) || 0
+  //               })),
+  //               total: Number(invoice.totalInvoiceAmount),
+  //               totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
+  //               totalDiscount: Number(invoice.totalDiscount) || 0,
+  //               defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
+  //               afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
+  //               discount: invoice.discountType && invoice.discount ? {
+  //                 type: invoice.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+  //                 value: Number(invoice.discount)
+  //               } : undefined,
+  //               paymentMode: invoice.paymentMethod 
+  //                 ? invoice.paymentMethod.charAt(0).toUpperCase() + invoice.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+  //                 : 'Cash',
+  //               date: invoice.dateCreated || item.dateCreated,
+  //               customerId: invoice.clientId || item.clientId || '',
+  //               salonId: salonId
+  //             };
+  
+  //             // Logs with actual fetched data
+  //              // Logs with the fetched AsyncStorage data
+  //     console.log('customerId hey (from AsyncStorage):', storedCustomerId);
+  //     console.log('salonId hey (from AsyncStorage):', storedSalonId);
+  //     console.log('invoiceId hey:', invoice.invoiceId || item.invoiceId);
+  //     console.log('invoiceDate hey:', invoice.dateCreated || item.dateCreated);
+  
+  //             // Navigate to detail screen
+  //             navigation.navigate('SingleInvoiceDetail', {
+  //               invoice: formattedInvoice,
+  //               mode: 'view',
+  //               customerId: storedCustomerId || '', // from AsyncStorage
+  //               salonId: storedSalonId || '',       // from AsyncStorage
+  //               invoiceId: invoice.invoiceId || item.invoiceId,
+  //               invoiceDate: invoice.dateCreated || item.dateCreated
+  //             });
+              
+  //           } else {
+  //             console.log('❌ No data in getSingleInvoice response:', response);
+  //           }
+  //         } catch (error) {
+  //           console.error('❌ Error fetching invoice details:', error);
+  //         }
+  //       }}
+  //     >
+  //       <View style={styles.invoiceCardHeader}>
+  //         <View style={styles.invoiceIconCircle}>
+  //           <Image
+  //             source={
+  //               item.clientGender === 'Female'
+  //                 ? require('../../assets/Icons/femaleAvatar.png')
+  //                 : item.clientGender === 'Male'
+  //                 ? require('../../assets/Icons/maleAvatar.png')
+  //                 : require('../../assets/Icons/userAvatar.png')
+  //             }
+  //             style={styles.invoiceIcon}
+  //           />
+  //         </View>
+  //         <View style={styles.invoiceInfo}>
+  //           <Text style={styles.invoiceName}>
+  //             <StringReduce 
+  //               text={item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+  //               maxLength={20}
+  //             />
+  //           </Text>
+  //           <Text style={styles.invoiceDate}>
+  //             {formatInvoiceDate(item.dateCreated)}
+  //           </Text>
+  //         </View>
+  //         <View style={styles.invoiceAmountContainer}>
+  //           <Text style={styles.invoiceAmount}>
+  //             ₹ {formatIndianCurrency(item.totalInvoiceAmount)}
+  //           </Text>
+  //           <MaterialIcons name="chevron-right" size={24} color="#666" />
+  //         </View>
+  //       </View>
+  //     </TouchableOpacity>
+  //   );
+  // };
+  
   const renderInvoiceItem = ({ item }: { item: Invoice }) => {
     const formattedInvoice = {
       id: item.invoiceId,
@@ -599,7 +985,7 @@ const InvoicesList = () => {
         name: item.clientName,
         phone: item.clientPhoneNumber || '',
         email: item.clientEmail || '',
-        gender: item.clientGender || 'Other'
+        gender: item.clientGender || 'Other',
       },
       services: (item.services || []).map(service => ({
         id: service.serviceId,
@@ -608,7 +994,7 @@ const InvoicesList = () => {
         count: Number(service.count),
         employeeId: service.employeeId || '',
         employeeName: service.employeeName || '',
-        employeeCommission: Number(service.employeeCommission) || 0
+        employeeCommission: Number(service.employeeCommission) || 0,
       })),
       products: (item.products || []).map(product => ({
         id: product.productId,
@@ -617,23 +1003,27 @@ const InvoicesList = () => {
         count: Number(product.count),
         employeeId: product.employeeId || '',
         employeeName: product.employeeName || '',
-        employeeCommission: Number(product.employeeCommission) || 0
+        employeeCommission: Number(product.employeeCommission) || 0,
       })),
       total: Number(item.totalInvoiceAmount),
       totalBeforeDiscount: Number(item.totalBeforeDiscount) || 0,
       totalDiscount: Number(item.totalDiscount) || 0,
       defaultServiceAmount: Number(item.defaultServiceAmount) || 0,
       afterDiscountServiceAmount: Number(item.afterDiscountServiceAmount) || 0,
-      discount: item.discountType && item.discount ? {
-        type: item.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
-        value: Number(item.discount)
-      } : undefined,
-      paymentMode: item.paymentMethod 
-        ? item.paymentMethod.charAt(0).toUpperCase() + item.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+      discount:
+        item.discountType && item.discount
+          ? {
+              type: item.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+              value: Number(item.discount),
+            }
+          : undefined,
+      paymentMode: item.paymentMethod
+        ? (item.paymentMethod.charAt(0).toUpperCase() +
+            item.paymentMethod.slice(1).toLowerCase()) as 'Cash' | 'Online'
         : 'Cash',
-      date: item.dateCreated,
+      date: item.invoiceDate, // ✅ use invoiceDate here
       customerId: item.clientId || '',
-      salonId: salonId
+      salonId: salonId,
     };
   
     return (
@@ -641,31 +1031,29 @@ const InvoicesList = () => {
         style={styles.invoiceCard}
         onPress={async () => {
           try {
-            // 🔴 Fetch the stored customerId and salonId again
-          const storedCustomerId = await AsyncStorage.getItem('customerId');
-          const storedSalonId = await AsyncStorage.getItem('salonId');
-          console.log('✅ fetched in renderInvoiceItem — customerId:', storedCustomerId);
-          console.log('✅ fetched in renderInvoiceItem — salonId:', storedSalonId);
-
-            // Fetch the full invoice data
+            const storedCustomerId = await AsyncStorage.getItem('customerId');
+            const storedSalonId = await AsyncStorage.getItem('salonId');
+            console.log('✅ fetched in renderInvoiceItem — customerId:', storedCustomerId);
+            console.log('✅ fetched in renderInvoiceItem — salonId:', storedSalonId);
+  
             const response = await getSingleInvoice(
-              item.clientId || '', 
-              salonId, 
-              item.invoiceId, 
-              item.dateCreated
+              item.clientId || '',
+              salonId,
+              item.invoiceId,
+              item.invoiceDate // ✅ correct invoiceDate used
             );
+            console.log('✅ fetched in renderInvoiceItem — invoice:', response.data);
   
             if (response?.data) {
               const invoice = response.data;
   
-              // Format the fetched invoice data
               const formattedInvoice = {
                 id: invoice.invoiceId || item.invoiceId,
                 customer: {
                   name: invoice.clientName,
                   phone: invoice.clientPhoneNumber || '',
                   email: invoice.clientEmail || '',
-                  gender: item.clientGender || 'Other'
+                  gender: item.clientGender || 'Other',
                 },
                 services: (invoice.services || []).map(service => ({
                   id: service.serviceId,
@@ -674,7 +1062,7 @@ const InvoicesList = () => {
                   count: Number(service.count),
                   employeeId: service.employeeId || '',
                   employeeName: service.employeeName || '',
-                  employeeCommission: Number(service.employeeCommission) || 0
+                  employeeCommission: Number(service.employeeCommission) || 0,
                 })),
                 products: (invoice.products || []).map(product => ({
                   id: product.productId,
@@ -683,42 +1071,42 @@ const InvoicesList = () => {
                   count: Number(product.count),
                   employeeId: product.employeeId || '',
                   employeeName: product.employeeName || '',
-                  employeeCommission: Number(product.employeeCommission) || 0
+                  employeeCommission: Number(product.employeeCommission) || 0,
                 })),
                 total: Number(invoice.totalInvoiceAmount),
                 totalBeforeDiscount: Number(invoice.totalBeforeDiscount) || 0,
                 totalDiscount: Number(invoice.totalDiscount) || 0,
                 defaultServiceAmount: Number(invoice.defaultServiceAmount) || 0,
                 afterDiscountServiceAmount: Number(invoice.afterDiscountServiceAmount) || 0,
-                discount: invoice.discountType && invoice.discount ? {
-                  type: invoice.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
-                  value: Number(invoice.discount)
-                } : undefined,
-                paymentMode: invoice.paymentMethod 
-                  ? invoice.paymentMethod.charAt(0).toUpperCase() + invoice.paymentMethod.slice(1).toLowerCase() as 'Cash' | 'Online'
+                discount:
+                  invoice.discountType && invoice.discount
+                    ? {
+                        type: invoice.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+                        value: Number(invoice.discount),
+                      }
+                    : undefined,
+                paymentMode: invoice.paymentMethod
+                  ? (invoice.paymentMethod.charAt(0).toUpperCase() +
+                      invoice.paymentMethod.slice(1).toLowerCase()) as 'Cash' | 'Online'
                   : 'Cash',
-                date: invoice.dateCreated || item.dateCreated,
+                date: invoice.invoiceDate || item.invoiceDate, // ✅ ensure invoiceDate is used in UI
                 customerId: invoice.clientId || item.clientId || '',
-                salonId: salonId
+                salonId: salonId,
               };
   
-              // Logs with actual fetched data
-               // Logs with the fetched AsyncStorage data
-      console.log('customerId hey (from AsyncStorage):', storedCustomerId);
-      console.log('salonId hey (from AsyncStorage):', storedSalonId);
-      console.log('invoiceId hey:', invoice.invoiceId || item.invoiceId);
-      console.log('invoiceDate hey:', invoice.dateCreated || item.dateCreated);
+              console.log('customerId hey (from AsyncStorage):', storedCustomerId);
+              console.log('salonId hey (from AsyncStorage):', storedSalonId);
+              console.log('invoiceId hey:', invoice.invoiceId || item.invoiceId);
+              console.log('invoiceDate hey:', invoice.invoiceDate || item.invoiceDate);
   
-              // Navigate to detail screen
               navigation.navigate('SingleInvoiceDetail', {
                 invoice: formattedInvoice,
                 mode: 'view',
-                customerId: storedCustomerId || '', // from AsyncStorage
-                salonId: storedSalonId || '',       // from AsyncStorage
+                customerId: storedCustomerId || '',
+                salonId: storedSalonId || '',
                 invoiceId: invoice.invoiceId || item.invoiceId,
-                invoiceDate: invoice.dateCreated || item.dateCreated
+                invoiceDate: invoice.invoiceDate || item.invoiceDate, // ✅ correct invoiceDate passed
               });
-              
             } else {
               console.log('❌ No data in getSingleInvoice response:', response);
             }
@@ -742,13 +1130,15 @@ const InvoicesList = () => {
           </View>
           <View style={styles.invoiceInfo}>
             <Text style={styles.invoiceName}>
-              <StringReduce 
+              <StringReduce
                 text={item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
                 maxLength={20}
               />
             </Text>
             <Text style={styles.invoiceDate}>
-              {formatInvoiceDate(item.dateCreated)}
+              {/* {formatInvoiceDate(item.invoiceDate)} ✅ show user-selected invoiceDate */}
+              {item?.invoiceDate
+              ? item.invoiceDate.split('/').reverse().join('/') : ''}
             </Text>
           </View>
           <View style={styles.invoiceAmountContainer}>
@@ -761,6 +1151,7 @@ const InvoicesList = () => {
       </TouchableOpacity>
     );
   };
+  
   
 
   useFocusEffect(
