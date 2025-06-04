@@ -750,7 +750,7 @@ setBrands(formattedBrands);
               <Text style={styles.emptyStateTitle}>No Product added yet</Text>
               <Text style={styles.emptyStateSubtitle}>
                 Looks like you haven't added any products yet.{'\n'}
-                Tap '+' to create a new product!
+                Tap '+' to add a new product!
               </Text>
             </>
           )}

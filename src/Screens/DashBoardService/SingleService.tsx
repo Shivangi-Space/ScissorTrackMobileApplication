@@ -2765,9 +2765,15 @@ const SingleService = () => {
                 {categoryNameError}
               </Text>
             ) : null}
+<<<<<<< HEAD
             <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
               {categoryName?.length || 0}/25 characters
             </Text>
+=======
+            {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+              Category name should not exceed 25 characters.
+            </Text> */}
+>>>>>>> 028e8937e3d1f034d332b7e9b02182be812c6d06
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2) }}>
               <TouchableOpacity
                 style={{

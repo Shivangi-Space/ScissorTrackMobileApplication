@@ -3193,7 +3193,7 @@ const EmployeeProfileScreen = () => {
                         }));
                       }
                     }}
-                    maximumDate={new Date()}
+                    // maximumDate={new Date()}
                   />
                 )}
               </View>
@@ -3530,7 +3530,7 @@ const EmployeeProfileScreen = () => {
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 35, //Adjust spacing between elements if needed
+                gap: 32, //Adjust spacing between elements if needed
               }}>
                 <Dropdown
                   style={{
@@ -3572,15 +3572,25 @@ const EmployeeProfileScreen = () => {
                     fontWeight: '500'
                   }}
 
-                  // data={skills.map(skill => ({
-                  //   label: skill.skillName,
-                  //   value: skill.skillId,
-                  //   ...skill
-                  // }))}
+                  // data={
+                  //   skills.length === 0
+                  //     ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
+                  //     : skills
+                  // }
                   data={
-                    skills.length === 0
-                      ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
-                      : skills
+                    skills.length > 0
+                      ? skills
+                      .sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                      .map(skill => ({
+                       skillId: skill.skillId,
+                       skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                       disabled: false
+                      }))
+                      : [{
+                        skillId: 'no-skill',
+                          skillName: 'No skills found',
+                          disabled: false
+                        }]
                   }
                   maxHeight={300}
                   labelField="skillName"
@@ -3594,7 +3604,7 @@ const EmployeeProfileScreen = () => {
                   // }
                   placeholder={
                     skills.length === 0
-                      ? "Create skill"
+                      ? "Select skills"
                       : selectedSkills.length > 0
                         ? selectedSkills.length > 3
                           ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
@@ -3655,7 +3665,8 @@ const EmployeeProfileScreen = () => {
                   iconStyle={{
                     tintColor: '#8A2BE2',
                     marginRight: responsiveWidth(5),
-                    display: skills.length === 0 ? 'none' : 'flex'
+                    // display: skills.length === 0 ? 'none' : 'flex'
+                    display: 'flex'
                   }}
                 />
 
@@ -3677,8 +3688,8 @@ const EmployeeProfileScreen = () => {
                     end={{ x: 0.41, y: 0.01 }}
                     locations={[0, 1]}
                     style={{
-                      height: responsiveHeight(4),
-                      width: responsiveHeight(4),
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
                       borderRadius: responsiveHeight(3),
                       justifyContent: 'center',
                       alignItems: 'center',
@@ -3700,26 +3711,23 @@ const EmployeeProfileScreen = () => {
                   hideModalContentWhileAnimating={true}
                   animationInTiming={300}
                   animationOutTiming={300}
+                  animationIn="slideInUp"
+        animationOut="slideOutDown"
                   style={{
-                    justifyContent: 'center', alignItems: 'center', margin: 0,
+                    justifyContent: 'flex-end',  margin: 0,
                     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                    borderRadius: 20,
+                    // borderRadius: 20,
                   }}
                 >
                   {/* ✅ Black background with opacity 0.5 */}
-                  <View style={{
-                    // flex: 1,
-                    borderRadius: 20, width: '85%',
-                  }}>
+                
                     <View style={{
                       backgroundColor: '#fff',
-                      borderTopLeftRadius: responsiveWidth(8),
-                      borderTopRightRadius: responsiveWidth(8),
-                      borderBottomLeftRadius: responsiveWidth(8),
-                      borderBottomRightRadius: responsiveWidth(8),
-                      overflow: 'hidden',
-                      maxHeight: responsiveHeight(60),
-                      width: '100%',
+    borderTopLeftRadius: responsiveWidth(4),
+    borderTopRightRadius: responsiveWidth(4),
+    overflow: 'hidden',
+    maxHeight: responsiveHeight(60),
+    width: '100%',
                     }}>
                       <View>
                         <LinearGradient
@@ -3727,10 +3735,11 @@ const EmployeeProfileScreen = () => {
                           start={{ x: 0.1, y: 0.1 }}
                           end={{ x: 1, y: 0.5 }}
                           style={{
-                            borderTopLeftRadius: 20,
-                            borderTopRightRadius: 20,
-                            paddingVertical: 22,
-                            alignItems: 'center',
+                            paddingVertical: responsiveHeight(2),
+        borderTopLeftRadius: responsiveWidth(4),
+        borderTopRightRadius: responsiveWidth(4),
+        alignItems: 'center',
+        justifyContent: 'center',
                           }}
                         >
                           <Text style={{
@@ -3768,12 +3777,9 @@ const EmployeeProfileScreen = () => {
                         </View>
 
                         <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          width: '100%',
-                          marginTop: 5,
-                          marginBottom: responsiveHeight(5),
-                          marginHorizontal: responsiveWidth(4),
+                          flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10,
+                          paddingHorizontal: 15,
+                         
                         }}>
                           <TouchableOpacity
                             onPress={() => {
@@ -3795,14 +3801,7 @@ const EmployeeProfileScreen = () => {
                           </TouchableOpacity>
                           <TouchableOpacity
                             onPress={handleAddManualSkill}
-                            style={{
-                              flex: 1,
-                              height: 44,
-                              borderRadius: 10,
-                              // overflow: 'hidden',
-                              marginRight: responsiveWidth(12),
-
-                            }}
+                            style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
                             disabled={!newSkill.trim() || isAdding}>
 
                             <LinearGradient
@@ -3815,7 +3814,6 @@ const EmployeeProfileScreen = () => {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
-                                width: responsiveWidth(35),
                               }}
                             >
                               <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
@@ -3825,7 +3823,7 @@ const EmployeeProfileScreen = () => {
                           </TouchableOpacity>
                         </View>
                       </View>
-                    </View>
+                    
                   </View>
                 </Modal>
 
@@ -4105,7 +4103,10 @@ const EmployeeProfileScreen = () => {
 
               {/* Salary Type Section */}
 
-              <Dropdown
+              <View style={{
+                marginBottom: 10,
+              }}>
+                <Dropdown
                 key={salaryTypeData.length}
                 style={{
                   height: responsiveHeight(5),
@@ -5131,6 +5132,7 @@ const EmployeeProfileScreen = () => {
                     )}
                 </>
               )}
+              </View>
 
 
               {/* Add other fields similarly */}
