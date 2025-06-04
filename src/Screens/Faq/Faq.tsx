@@ -27,12 +27,7 @@ const faqData: FAQItem[] = [
   {
     id: "1",
     question: "What is scissor track?",
-    answer:
-<<<<<<< HEAD
-      " Salonist is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
-=======
-      " Scissor track is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
+    answer: " Scissor track is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
   },
   {
     id: "2",
@@ -44,11 +39,7 @@ const faqData: FAQItem[] = [
     id: "3",
     question: "What features does scissor track offers?",
     answer:
-<<<<<<< HEAD
-      "Scissor track provides essential features including:   Employee and customer management ,Billing and invoicing, Inventory tracking, Service management, Expense management",
-=======
       "Scissor track provides essential features including:   Employee and customer management ,Billing and invoicing, Inventory tracking, Service management, and Expense management",
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   },
   {
     id: "4",

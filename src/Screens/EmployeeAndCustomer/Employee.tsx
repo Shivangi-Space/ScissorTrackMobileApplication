@@ -332,29 +332,20 @@ const Employee = ({ }: EmployeeProps) => {
   const handleCertificateUpload = async () => {
     try {
       const result = await DocumentPicker.pick({
-<<<<<<< HEAD
         type: [DocumentPicker.types.pdf, DocumentPicker.types.images],
-=======
-        type: [DocumentPicker.types.pdf],
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
-        allowMultiSelection: false,
+        copyTo: 'cachesDirectory',
       });
 
       if (result && result[0]) {
         const file = result[0];
         const base64Data = await RNFS.readFile(file.uri, 'base64');
 
-<<<<<<< HEAD
         // Set preview based on file type
         if (file.type === 'application/pdf') {
           setCertificatePreview('pdf');
         } else {
           setCertificatePreview(`data:${file.type};base64,${base64Data}`);
         }
-=======
-         // Set preview explicitly for PDF
-      setCertificatePreview('pdf');
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
 
         // Store certificate data
         const certificateData = {
@@ -740,31 +731,19 @@ const Employee = ({ }: EmployeeProps) => {
 
     // Validate service selection
     if (!selectedService?.serviceId) {
-<<<<<<< HEAD
       newErrors.service = 'Please select a service';
-=======
-      newErrors.service = 'This field is required';
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       hasErrors = true;
     }
 
     // Validate commission
     if (!commissionValue) {
-<<<<<<< HEAD
       newErrors.commission = 'Please enter commission percentage';
-=======
-      newErrors.commission = 'This field is required';
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       hasErrors = true;
     }
 
     // Validate target if targetBased is 'Yes'
     if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
-<<<<<<< HEAD
       newErrors.target = 'Please enter target value';
-=======
-      newErrors.target = 'This field is required';
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
       hasErrors = true;
     }
 
@@ -1889,13 +1868,7 @@ const Employee = ({ }: EmployeeProps) => {
             commissionSalary: {
               targetBased: 'No',
               services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-<<<<<<< HEAD
             },
-=======
-              commissionValue:employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
-            },
-            // commissionValue:,
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             hourlySalary: { perHourSalary: 0 },
           };
         } else if (
@@ -1942,20 +1915,10 @@ const Employee = ({ }: EmployeeProps) => {
           // Commission Salary: Only Commission Percentage Field
           employeeData.employeeSalaryDetails.salaryType = {
             fixedSalary: { fixedSalaryValue: 0 },
-<<<<<<< HEAD
-            commissionSalary: {
-              targetBased: 'No',
-              services: [{ serviceId: '', commissionValue: 0 }],
-=======
-            // commissionSalary: {
-            //   targetBased: 'No',
-            //   services: [{ serviceId: '', commissionValue: 0 }],
-            // },
             commissionSalary: {
               targetBased: 'No',
               services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
               commissionValue:employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
             },
             hourlySalary: { perHourSalary: 0 },
           };
@@ -2760,11 +2723,7 @@ const Employee = ({ }: EmployeeProps) => {
         />
         <TextInput
           style={styles.searchInput}
-<<<<<<< HEAD
           placeholder="Search employees..."
-=======
-          placeholder="Search by employee name"
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
           value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
@@ -4413,41 +4372,6 @@ const Employee = ({ }: EmployeeProps) => {
                       </View>
                     )}
 
-<<<<<<< HEAD
-                  {/* {employeeData.employeeSalaryDetails.type ===
-                          'Commission' && (
-                          <View style={styles.inputContainer}>
-                            <TextInput
-                              style={styles.input}
-                              placeholder="Enter commission percentage"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              value={String(
-                                employeeData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.commissionValue || '',
-                              )}
-                              onChangeText={value =>
-                                setEmployeeData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      commissionSalary: {
-                                        ...prevData.employeeSalaryDetails
-                                          .salaryType.commissionSalary,
-                                        commissionValue: value,
-                                      },
-                                    },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )} */}
-=======
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                   {employeeData.employeeSalaryDetails.type === 'Commission' && (
                     <View style={styles.inputContainer}>
                       <TextInput
@@ -4462,10 +4386,6 @@ const Employee = ({ }: EmployeeProps) => {
                         onChangeText={value => {
                           const numValue = Number(value);
                           if (!isNaN(numValue) && numValue <= 100) {
-<<<<<<< HEAD
-=======
-                            console.log(value,"hsagyuqwd")
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                             setEmployeeData(prevData => ({
                               ...prevData,
                               employeeSalaryDetails: {
@@ -4617,7 +4537,6 @@ const Employee = ({ }: EmployeeProps) => {
                                 <Text style={styles.radioText}>No</Text>
                               </TouchableOpacity>
 
-<<<<<<< HEAD
                               {/* Display added services */}
                               {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
                                   (service, index) => (
@@ -4639,8 +4558,6 @@ const Employee = ({ }: EmployeeProps) => {
                                   ),
                                 )} */}
 
-=======
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                               {/* Service Modal */}
                               <Modal
                                 isVisible={isServiceModalVisible}
@@ -4873,11 +4790,7 @@ const Employee = ({ }: EmployeeProps) => {
                                           width: '100%',
                                           backgroundColor: '#f5f5f5',
                                         }}
-<<<<<<< HEAD
                                         placeholder="Enter target value"
-=======
-                                        placeholder="Enter target value *"
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                                         keyboardType="numeric"
                                         value={targetValue}
                                         onChangeText={(value) => {
@@ -5152,11 +5065,7 @@ const Employee = ({ }: EmployeeProps) => {
                         placeholder="Enter commission percentage *"
                         keyboardType="numeric"
                         placeholderTextColor="grey"
-<<<<<<< HEAD
-                        value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}
-=======
                         value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || ''}
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
                         onChangeText={value => {
                           const numValue = Number(value);
                           if (!isNaN(numValue) && numValue <= 100) {
@@ -5877,11 +5786,7 @@ const styles = StyleSheet.create({
     // shadowOffset: {width: 0, height: 2},
     // shadowOpacity: 0.25,
     // shadowRadius: 3.84,
-<<<<<<< HEAD
     elevation: 2, // For Android shadow
-=======
-    // elevation: 2, // For Android shadow
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   },
   UpdateText: {
     color: 'white',

@@ -37,15 +37,12 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
     console.log('Logout pressed');
   };
 
-<<<<<<< HEAD
-=======
-  const capitalizeFirstLetter = (str) => {
+  const capitalizeFirstLetter = (str: string) => {
     if (!str) return '';
-    return str.charAt(0).toUpperCase() + str.slice(1);
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
   
 
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <View style={styles.drawerHeaderNew}>
@@ -58,16 +55,11 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
             </Text>
           </View>
         )}
-<<<<<<< HEAD
-        <Text style={styles.salonName}>{org?.salonName.charAt(0)
-          .toUpperCase() + org.salonName.slice(1) || 'No  salon Added'}</Text>
-=======
         <Text style={styles.salonName}>
           {/* {org?.salonName.charAt(0)
           .toUpperCase() + org.salonName.slice(0) || 'Kaya Salon'} */}
           {capitalizeFirstLetter(org?.salonName)}
           </Text>
->>>>>>> 14c7aa5cf29729ee683b932195276378a3f5adc0
         {/* <Text style={styles.statusText}>Loading...</Text> */}
       </View>
       <View style={styles.divider} />
