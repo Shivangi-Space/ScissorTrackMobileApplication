@@ -1395,7 +1395,8 @@ const handleRangeSelection = async (range: string) => {
                           {invoice.clientName || 'Customer'}
                         </Text>
                         <Text style={styles.invoiceDate}>
-                          {formatInvoiceDate(invoice.dateCreated)}
+                          {/* {formatInvoiceDate(invoice.dateCreated)} */}
+                          {invoice?.invoiceDate? invoice?.invoiceDate.split('/').reverse().join('/'): ''}
                         </Text>
                       </View>
                       <View style={styles.invoiceAmountSection}>
