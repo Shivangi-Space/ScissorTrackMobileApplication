@@ -27,8 +27,7 @@ const faqData: FAQItem[] = [
   {
     id: "1",
     question: "What is scissor track?",
-    answer:
-      " Scissor track is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
+    answer: " Scissor track is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
   },
   {
     id: "2",

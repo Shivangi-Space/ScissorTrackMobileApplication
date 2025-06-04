@@ -526,7 +526,7 @@ const ExpenseCreate = () => {
         setValidationErrors(prev => ({
           ...prev,
           // expenseAmount: 'Expense amount must be at most 20 numbers',
-          expenseAmount: "Expense amount can’t exceed 20 digits",
+          expenseAmount: "Expense amount can't exceed 20 digits",
         }));
       }
 
@@ -583,8 +583,8 @@ const ExpenseCreate = () => {
                 (category.expenseCategoryName || category.categoryName).slice(1),
               createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
             }))
-            //   .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
-            // console.log('Formatted categories:', formattedCategories); // Debug log
+            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
+            console.log('Formatted categories:', formattedCategories); // Debug log
             setCategories(formattedCategories);
           }
         }
@@ -616,82 +616,6 @@ const ExpenseCreate = () => {
   };
 
   // Handle adding a new category
-  // const handleAddCategory = async () => {
-  //   if (newCategory.trim() === '') {
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Category name cannot be empty',
-  //       position: 'top',
-  //     });
-  //     return;
-  //   }
-
-  //   try {
-  //     setIsAdding(true);
-  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
-
-  //     if (!storedCustomerId || !org?.salonId) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Missing required data',
-  //         text2: 'Please ensure you are properly logged in',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-
-  //     const categoryData = {
-  //       customerId: storedCustomerId,
-  //       salonId: org.salonId, // Use salonId from context
-  //       categoryName: newCategory.trim(),
-  //       categoryStatus: 'active',
-  //     };
-
-  //     console.log('Creating category with data:', categoryData);
-
-  //     const response = await createExpenseCategory(categoryData);
-
-  //     if (response?.data) {
-  //       // Add the new category to the local state
-  //       const newCategoryObj = {
-  //         categoryId: response.data.categoryId,
-  //         categoryName: newCategory.trim(),
-  //       };
-
-  //       setCategories(prev => [...prev, newCategoryObj]);
-  //       setNewCategory('');
-  //       setShowAddCategoryModal(false);
-
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Category added successfully',
-  //         position: 'top',
-  //       });
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Category creation error:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Failed to create category',
-  //       text2: error?.message || 'Please try again',
-  //       position: 'top',
-  //     });
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
-  const resetCategoryModal = () => {
-    setNewCategory('');
-    setCategoryError('');
-  };
-
-  const categoryFieldSchema = yup.object({
-    expenseCategoryName: yup
-      .string()
-      .max(25, 'Expense category name must be 25 characters')
-      .required('This field is required'),
-  });
   const handleAddCategory = async () => {
     if (newCategory.trim() === '') {
       setCategoryError('This field is required');
@@ -699,6 +623,12 @@ const ExpenseCreate = () => {
     }
 
     try {
+      // Validate category name length
+      if (newCategory.trim().length > 25) {
+        setCategoryError('Expense category name must be 25 characters');
+        return;
+      }
+
       await categoryFieldSchema.validate({ expenseCategoryName: newCategory.trim() });
 
       setCategoryError(''); // Clear error when attempting to add
@@ -706,12 +636,6 @@ const ExpenseCreate = () => {
       const storedCustomerId = await AsyncStorage.getItem('customerId');
 
       if (!storedCustomerId || !org?.salonId) {
-        // Toast.show({
-        //   type: 'error',
-        //   text1: 'Missing required data',
-        //   text2: 'Please ensure you are properly logged in',
-        //   position: 'top',
-        // });
         return;
       }
 
@@ -719,15 +643,14 @@ const ExpenseCreate = () => {
       const categoryData = {
         customerId: storedCustomerId,
         salonId: org.salonId,
-        expenseCategoryName: newCategory.trim(), // Changed from categoryName to expenseCategoryName
-        expenseCategoryStatus: 'active'  // Changed from categoryStatus to expenseCategoryStatus
+        expenseCategoryName: newCategory.trim(),
+        expenseCategoryStatus: 'active'
       };
 
       console.log('Creating category with data:', categoryData);
 
       const response = await createExpenseCategory(categoryData);
-      console.log('Category creation response:', response?.data); // Add this log
-
+      console.log('Category creation response:', response?.data);
 
       if (response?.data) {
         // Add the new category to the local state
@@ -735,11 +658,9 @@ const ExpenseCreate = () => {
           categoryId: response.data.data.categoryId,
           categoryName: newCategory.trim()
         };
-        console.log('New category object:', newCategoryObj); // Add this log
+        console.log('New category object:', newCategoryObj);
 
-        // setCategories(prev => [...prev, newCategoryObj]);
         setCategories(prev => [newCategoryObj, ...prev]);
-
         setSelectedCategory(newCategoryObj);
 
         // Important: Set this category as the selected category
@@ -767,16 +688,27 @@ const ExpenseCreate = () => {
       }
     } catch (error: any) {
       console.error('Category creation error:', error);
-      // Toast.show({
-      // //   type: 'error',
-      // //   text1: 'Failed to create category',
-      // //   text2: error?.response?.data?.message || 'Please try again',
-      // //   position: 'top',
-      // // });
+      if (error instanceof yup.ValidationError) {
+        setCategoryError(error.message);
+      } else {
+        setCategoryError('Failed to create category');
+      }
     } finally {
       setIsAdding(false);
     }
   };
+
+  const resetCategoryModal = () => {
+    setNewCategory('');
+    setCategoryError('');
+  };
+
+  const categoryFieldSchema = yup.object({
+    expenseCategoryName: yup
+      .string()
+      .max(25, 'Expense category name must be 25 characters')
+      .required('This field is required'),
+  });
 
   useFocusEffect(
     React.useCallback(() => {
@@ -996,14 +928,6 @@ const ExpenseCreate = () => {
 
   const handleSubmit = async () => {
     try {
-      // if (!selectedCategory) {
-      //   setValidationErrors(prev => ({
-      //     ...prev,
-      //     expenseCategoryName: 'This field is required'
-      //   }));
-      //   return; // Stop the submission
-      // }
-
       setIsAdding(true);
       setValidationErrors({}); // Reset errors before validation
       const errors: any = {};
@@ -1011,7 +935,6 @@ const ExpenseCreate = () => {
       if (!selectedCategory?.categoryId) {
         errors.expenseCategoryName = 'Please select a category';
       }
-
 
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = org?.salonId;
@@ -1291,6 +1214,17 @@ const ExpenseCreate = () => {
     }, [allList])
   );
 
+  useEffect(() => {
+    // Set initial date when component mounts
+    const today = new Date();
+    setSelectedDate(today);
+    const formattedDate = moment(today).format('DD/MM/YYYY');
+    setExpenseData(prev => ({
+      ...prev,
+      expenseCreatedDate: formattedDate
+    }));
+  }, []);
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -1317,7 +1251,7 @@ const ExpenseCreate = () => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by name or amount"
+          placeholder="Search by name or category"
           value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
@@ -2293,37 +2227,27 @@ const ExpenseCreate = () => {
       {/* Keep the DateTimePicker for native date selection */}
       {showDatePicker && (
         <DateTimePicker
-          value={expenseData.expenseCreatedDate ?
-            new Date(
-              parseInt(expenseData.expenseCreatedDate.split('/')[2]),
-              parseInt(expenseData.expenseCreatedDate.split('/')[1]) - 1,
-              parseInt(expenseData.expenseCreatedDate.split('/')[0])
-            ) :
-            new Date()
-          }
+          value={selectedDate || new Date()}
           mode="date"
           display="default"
-          // onChange={(event, selectedDate) => {
-          //   setShowDatePicker(false);
-          //   if (selectedDate) {
-          //     const formattedDate = `${selectedDate.getDate()}/${selectedDate.getMonth() + 1}/${selectedDate.getFullYear()}`;
-          //     setExpenseData(prev => ({
-          //       ...prev,
-          //       expenseCreatedDate: formattedDate
-          //     }));
-          //   }
-          // }}
-          onChange={(event, selectedDate) => {
-            if (event.type === 'set' && selectedDate) {
-              const formattedDate = `${selectedDate.getDate()}/${selectedDate.getMonth() + 1}/${selectedDate.getFullYear()}`;
+          onChange={(event, date) => {
+            setShowDatePicker(false);
+            if (date) {
+              setSelectedDate(date);
+              const formattedDate = moment(date).format('DD/MM/YYYY');
               setExpenseData(prev => ({
                 ...prev,
                 expenseCreatedDate: formattedDate
               }));
+              // Clear date error if it exists
+              if (validationErrors.expenseCreatedDate) {
+                setValidationErrors(prev => ({
+                  ...prev,
+                  expenseCreatedDate: ''
+                }));
+              }
             }
-            setShowDatePicker(false); // Only close after checking event type
           }}
-
         />
       )}
     </View>

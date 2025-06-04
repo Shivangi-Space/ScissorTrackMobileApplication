@@ -113,232 +113,6 @@ interface ApiResponse {
   statuscode: number;
 }
 
-// Helper function to format invoice data consistently
-// const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
-//   if (mode === 'create') {
-//     console.log('Create mode - Received data:', data); // Add this log
-
-//     const services = (data.services || []).map((service: any) => {
-//       console.log('Processing service:', service);
-//       return {
-//         id: service.serviceId || service.id || '',
-//         name: service.serviceName || service.name || '',
-//         amount: Number(service.serviceAmount || service.amount || 0),
-//         count: Number(service.count || service.quantity || 1),
-//         employeeId: service.employeeId || '',
-//         employeeName: service.employeeName || '',
-//         employeeCommission: service.employeeCommission ? Number(service.employeeCommission) : undefined,
-//         discountedAmount: Number(service.discountedAmount || service.serviceAmount || service.amount || 0),
-//         serviceDiscount: Number(service.serviceDiscount || 0)
-//       };
-//     });
-
-//     const products = (data.products || []).map((product: any) => {
-//       console.log('Processing product:', product);
-//       return {
-//         id: product.productId || product.id || '',
-//         name: product.productName || product.name || '',
-//         amount: Number(product.productAmount || product.amount || 0),
-//         count: Number(product.count || product.quantity || 1),
-//         employeeId: product.employeeId || '',
-//         employeeName: product.employeeName || '',
-//         employeeCommission: product.employeeCommission ? Number(product.employeeCommission) : undefined,
-//         totalAmount: Number(product.totalAmount || product.productAmount || product.amount || 0),
-//         purchasingAmount: Number(product.purchasingAmount || 0),
-//         productDiscount: Number(product.productDiscount || 0)
-//       };
-//     });
-
-//     // Calculate totals with proper discount handling
-//     const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
-//     const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
-//     const subtotal = serviceSubtotal + productSubtotal;
-
-//     // Calculate discount amount based on type
-//     let discountAmount = 0;
-//     let serviceDiscountAmount = 0;
-//     let productDiscountAmount = 0;
-
-//     // Log the discount data
-//     console.log('Discount data:', {
-//       discount: data.discount,
-//       discountType: data.discountType,
-//       discountValue: data.discount
-//     });
-
-//     if (data.discount || data.discountType) {
-//       const discountType = data.discount?.type || data.discountType;
-//       const discountValue = Number(data.discount?.value || data.discount || 0);
-
-//       console.log('Processing discount:', { discountType, discountValue });
-
-//       if (discountType === 'flat') {
-//         // For flat discount, distribute proportionally between services and products
-//         const serviceRatio = serviceSubtotal / subtotal;
-//         const productRatio = productSubtotal / subtotal;
-        
-//         serviceDiscountAmount = discountValue * serviceRatio;
-//         productDiscountAmount = discountValue * productRatio;
-//         discountAmount = discountValue;
-//       } else if (discountType === 'percentage') {
-//         // For percentage discount, calculate separately for services and products
-//         serviceDiscountAmount = (serviceSubtotal * discountValue) / 100;
-//         productDiscountAmount = (productSubtotal * discountValue) / 100;
-//         discountAmount = serviceDiscountAmount + productDiscountAmount;
-//       }
-//     }
-
-//     const finalTotal = subtotal - discountAmount;
-
-//     console.log('Create mode - Final calculations:', {
-//       subtotal,
-//       serviceSubtotal,
-//       productSubtotal,
-//       discountType: data.discount?.type || data.discountType,
-//       discountValue: data.discount?.value || data.discount,
-//       serviceDiscountAmount,
-//       productDiscountAmount,
-//       discountAmount,
-//       finalTotal
-//     });
-
-//     return {
-//       id: data.id || '',
-//       customerId: data.customerId || '',
-//       salonId: data.salonId || '',
-//       clientId: data.clientId || '',
-//       date: data.invDate || data.date || '',
-//       customer: {
-//         name: data.clientName || data.customer?.name || '',
-//         phone: data.clientPhoneNumber || data.customer?.phone || '',
-//         email: data.clientEmail || data.customer?.email || 'N/A',
-//         gender: data.customer?.gender || ''
-//       },
-//       services,
-//       products,
-//       total: finalTotal,
-//       discount: {
-//         type: data.discount?.type || data.discountType || 'none',
-//         value: Number(data.discount?.value || data.discount || 0)
-//       },
-//       paymentMode: data.paymentMethod || data.paymentMode || 'Cash',
-//       totalBeforeDiscount: subtotal,
-//       totalDiscount: discountAmount,
-//       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
-//       afterDiscountProductAmount: productSubtotal - productDiscountAmount
-//     };
-//   } else {
-//     // View mode - API response format
-//     const apiData = data.data || data;
-//     console.log('API Data:', apiData); // Log the API data
-
-//     const services = Array.isArray(apiData.services) ? apiData.services.map((service: any) => {
-//       console.log('Processing API service:', service); // Log each service
-//       return {
-//         id: service.serviceId || '',
-//         name: service.serviceName || '',
-//         amount: Number(service.serviceAmount || service.amount || 0),
-//         count: Number(service.quantity || service.count || 1),
-//         employeeId: service.employee?.[0]?.employeeId || '',
-//         employeeName: service.employee?.[0]?.employeeName || '',
-//         employeeCommission: service.employee?.[0]?.employeeCommission 
-//           ? Number(service.employee[0].employeeCommission.replace('%', '')) 
-//           : undefined,
-//         discountedAmount: Number(service.discountedServiceAmount || service.serviceAmount || 0),
-//         serviceDiscount: Number(service.serviceDiscount || 0)
-//       };
-//     }) : [];
-
-//     const products = Array.isArray(apiData.products) ? apiData.products.map((product: any) => {
-//       console.log('Processing API product:', product); // Log each product
-//       return {
-//         id: product.productId || '',
-//         name: product.productName || '',
-//         amount: Number(product.productAmount || product.amount || 0),
-//         count: Number(product.quantity || product.count || 1),
-//         employeeId: product.employee?.[0]?.employeeId || '',
-//         employeeName: product.employee?.[0]?.employeeName || '',
-//         employeeCommission: product.employee?.[0]?.employeeCommission 
-//           ? Number(product.employee[0].employeeCommission.replace('%', '')) 
-//           : undefined,
-//         totalAmount: Number(product.totalProductAmount || product.productAmount || 0),
-//         purchasingAmount: Number(product.purchasingAmount || 0),
-//         productDiscount: Number(product.productDiscount || 0),
-//         purchaseDate: product.purchaseDate || ''
-//       };
-//     }) : [];
-
-//     // Calculate totals for view mode with proper discount handling
-//     const serviceSubtotal = services.reduce((sum: number, service: Service) => sum + (service.amount * service.count), 0);
-//     const productSubtotal = products.reduce((sum: number, product: Product) => sum + (product.amount * product.count), 0);
-//     const subtotal = serviceSubtotal + productSubtotal;
-
-//     // Calculate discount amount based on type
-//     let discountAmount = 0;
-//     let serviceDiscountAmount = 0;
-//     let productDiscountAmount = 0;
-
-//     if (apiData.discountType) {
-//       if (apiData.discountType === 'flat') {
-//         // For flat discount, distribute proportionally between services and products
-//         const serviceRatio = serviceSubtotal / subtotal;
-//         const productRatio = productSubtotal / subtotal;
-        
-//         serviceDiscountAmount = Number(apiData.discount || 0) * serviceRatio;
-//         productDiscountAmount = Number(apiData.discount || 0) * productRatio;
-//         discountAmount = Number(apiData.discount || 0);
-//       } else if (apiData.discountType === 'percentage') {
-//         // For percentage discount, calculate separately for services and products
-//         serviceDiscountAmount = (serviceSubtotal * Number(apiData.discount || 0)) / 100;
-//         productDiscountAmount = (productSubtotal * Number(apiData.discount || 0)) / 100;
-//         discountAmount = serviceDiscountAmount + productDiscountAmount;
-//       }
-//     }
-
-//     const finalTotal = subtotal - discountAmount;
-
-//     console.log('View mode - Discount calculations:', {
-//       discountType: apiData.discountType,
-//       discountValue: apiData.discount,
-//       subtotal,
-//       serviceSubtotal,
-//       productSubtotal,
-//       serviceDiscountAmount,
-//       productDiscountAmount,
-//       discountAmount,
-//       finalTotal,
-//       apiTotal: apiData.totalInvoiceAmount
-//     });
-
-//     return {
-//       id: apiData.invoiceId || '',
-//       customerId: apiData.clientId || '',
-//       salonId: apiData.salonId || '',
-//       clientId: apiData.clientId || '',
-//       date: apiData.dateCreated || apiData.invDate || '',
-//       customer: {
-//         name: apiData.clientName || '',
-//         phone: apiData.clientPhoneNumber || '',
-//         email: apiData.clientEmail || 'N/A',
-//         gender: apiData.clientGender || ''
-//       },
-//       services,
-//       products,
-//       total: Number(apiData.totalInvoiceAmount || finalTotal),
-//       discount: apiData.discountType ? {
-//         type: apiData.discountType as 'none' | 'flat' | 'percentage',
-//         value: Number(apiData.discount || 0)
-//       } : undefined,
-//       paymentMode: (apiData.paymentMethod?.charAt(0).toUpperCase() + 
-//         apiData.paymentMethod?.slice(1)) as 'Cash' | 'Online' || 'Cash',
-//       totalBeforeDiscount: Number(apiData.totalBeforeDiscount || subtotal),
-//       totalDiscount: Number(apiData.totalDiscount || discountAmount),
-//       afterDiscountServiceAmount: Number(apiData.afterDiscountServiceAmount || (serviceSubtotal - serviceDiscountAmount)),
-//       afterDiscountProductAmount: Number(apiData.afterDiscountProductAmount || (productSubtotal - productDiscountAmount))
-//     };
-//   }
-// };
-
 const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
   if (mode === 'create') {
     console.log('Create mode - Received data:', data);
@@ -516,7 +290,6 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
     };
   }
 };
-
 
 const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
   const { 
@@ -946,15 +719,21 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
   const handlePrint = async () => {
     try {
-      // Generate HTML content for printing
       const htmlContent = `
         <!DOCTYPE html>
         <html>
           <head>
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <style>
-              body { font-family: Arial, sans-serif; padding: 20px; }
-              .header { text-align: center; margin-bottom: 20px; }
+              body { 
+                font-family: Arial, sans-serif; 
+                padding: 20px;
+                margin: 0;
+              }
+              .header { 
+                text-align: center; 
+                margin-bottom: 20px; 
+              }
               .customer-info { 
                 margin: 20px 0;
                 padding: 10px;
@@ -964,40 +743,69 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 width: 100%;
                 border-collapse: collapse;
                 margin: 20px 0;
+                table-layout: fixed;
               }
               .table th, .table td {
                 border: 1px solid #ddd;
                 padding: 8px;
-                text-align: left;
+                text-align: center;
+                word-wrap: break-word;
               }
               .table th {
                 background-color: #f8f8f8;
                 color: #6C33A3;
-                text-align: center;
+                font-weight: bold;
               }
-                .table td {
-                text-align: center;
+              .table td {
+                vertical-align: middle;
+              }
+              .service-name {
+                width: 40%;
+              }
+              .service-amount {
+                width: 20%;
+              }
+              .service-quantity {
+                width: 15%;
+              }
+              .service-total {
+                width: 25%;
               }
               .employee-info {
                 font-size: 12px;
                 color: #666;
                 margin-top: 4px;
+                font-style: italic;
               }
               .summary {
                 margin-top: 20px;
                 border-top: 1px solid #eee;
                 padding-top: 10px;
               }
+              .summary-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+              }
+              .summary-label {
+                font-weight: bold;
+                color: #666;
+              }
+              .summary-value {
+                text-align: right;
+              }
               .grand-total {
                 font-size: 18px;
                 font-weight: bold;
                 color: #6C33A3;
                 margin-top: 10px;
+                border-top: 2px solid #eee;
+                padding-top: 10px;
               }
               .section-title {
                 color: #6C33A3;
                 font-weight: bold;
-                margin: 20px 0 20px 0;
+                margin: 20px 0;
                 text-align: center;
               }
             </style>
@@ -1015,57 +823,58 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
               ${invoice.customer.email ? `<p>Email: ${invoice.customer.email}</p>` : ''}
             </div>
   
-           
+            <h3 class="section-title">Services</h3>
             <table class="table">
               <thead>
                 <tr>
-                  <th>Service</th>
-                  <th>Amount</th>
-                  <th>Qty</th>
-                  <th>Total</th>
+                  <th class="service-name">Service</th>
+                  <th class="service-amount">Amount</th>
+                  <th class="service-quantity">Qty</th>
+                  <th class="service-total">Total</th>
                 </tr>
               </thead>
               <tbody>
                 ${invoice.services.map(service => `
                   <tr>
-                    <td>
+                    <td class="service-name">
                       ${capitalizeFirstLetter(service.name)}
+                      ${service.count > 1 ? ` ×${service.count}` : ''}
                       ${service.employeeName ? 
                         `<div class="employee-info">${capitalizeFirstLetter(service.employeeName)} (${service.employeeCommission}%)</div>` 
                         : ''}
                     </td>
-                    <td>₹ ${formatIndianCurrency(service.amount)}</td>
-                    <td>${service.count}</td>
-                    <td>₹ ${formatIndianCurrency(service.amount * service.count)}</td>
+                    <td class="service-amount">₹ ${formatIndianCurrency(service.amount)}</td>
+                    <td class="service-quantity">${service.count}</td>
+                    <td class="service-total">₹ ${formatIndianCurrency(service.amount * service.count)}</td>
                   </tr>
                 `).join('')}
               </tbody>
             </table>
   
             ${invoice.products && invoice.products.length > 0 ? `
-             
-              
+              <h3 class="section-title">Products</h3>
               <table class="table">
                 <thead>
                   <tr>
-                    <th>Product</th>
-                    <th>Amount</th>
-                    <th>Qty</th>
-                    <th>Total</th>
+                    <th class="service-name">Product</th>
+                    <th class="service-amount">Amount</th>
+                    <th class="service-quantity">Qty</th>
+                    <th class="service-total">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${invoice.products.map(product => `
                     <tr>
-                      <td>
+                      <td class="service-name">
                         ${capitalizeFirstLetter(product.name)}
+                        ${product.count > 1 ? ` ×${product.count}` : ''}
                         ${product.employeeName ? 
                           `<div class="employee-info">${capitalizeFirstLetter(product.employeeName)} (${product.employeeCommission}%)</div>` 
                           : ''}
                       </td>
-                      <td>₹ ${formatIndianCurrency(product.amount)}</td>
-                      <td>${product.count}</td>
-                      <td>₹ ${formatIndianCurrency(product.amount * product.count)}</td>
+                      <td class="service-amount">₹ ${formatIndianCurrency(product.amount)}</td>
+                      <td class="service-quantity">${product.count}</td>
+                      <td class="service-total">₹ ${formatIndianCurrency(product.amount * product.count)}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -1073,14 +882,26 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
             ` : ''}
   
             <div class="summary">
-              <p>Subtotal: ₹ ${formatIndianCurrency(calculateSubtotal())}</p>
-              ${invoice.discount ? 
-                `<p>Discount ${invoice.discount.type === 'percentage' 
-                  ? `(${invoice.discount.value}%)` 
-                  : '(flat)'}: ₹ ${formatIndianCurrency(calculateDiscountAmount())}</p>` 
-                : ''}
-              <p>Payment mode: ${capitalizeFirstLetter(invoice.paymentMode)}</p>
-              <p class="grand-total">Grand Total: ₹ ${formatIndianCurrency(calculateFinalTotal())}</p>
+              <div class="summary-row">
+                <span class="summary-label">Subtotal:</span>
+                <span class="summary-value">₹ ${formatIndianCurrency(calculateSubtotal())}</span>
+              </div>
+              ${invoice.discount ? `
+                <div class="summary-row">
+                  <span class="summary-label">Discount ${invoice.discount.type === 'percentage' 
+                    ? `(${invoice.discount.value}%)` 
+                    : '(flat)'}:</span>
+                  <span class="summary-value">₹ ${formatIndianCurrency(calculateDiscountAmount())}</span>
+                </div>
+              ` : ''}
+              <div class="summary-row">
+                <span class="summary-label">Payment mode:</span>
+                <span class="summary-value">${capitalizeFirstLetter(invoice.paymentMode)}</span>
+              </div>
+              <div class="summary-row grand-total">
+                <span class="summary-label">Grand Total:</span>
+                <span class="summary-value">₹ ${formatIndianCurrency(calculateFinalTotal())}</span>
+              </div>
             </div>
           </body>
         </html>
@@ -1633,7 +1454,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 <View style={[styles.serviceNameContainer, { flex: 2 }]}>
                   <Text style={styles.serviceName}>
                     {capitalizeFirstLetter(service.name)}
-                    
+                    {service.count > 1 ? ` ×${service.count}` : ''}
                   </Text>
                   {service.employeeCommission && service.employeeName && (
                     <Text style={styles.serviceCommission}>
@@ -1643,7 +1464,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                   )}
                 </View>
                 <View style={[styles.cellContainer]}>
-                  <Text style={styles.cellText}>₹ {service.amount}{service.count > 1 ? ` x ${service.count}` : ''}</Text>
+                  <Text style={styles.cellText}>₹ {service.amount}</Text>
                 </View>
                 <View style={[styles.cellContainerrr]}>
                   <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
@@ -1666,7 +1487,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                   <View style={[styles.serviceNameContainer, { flex: 2 }]}>
                     <Text style={styles.serviceName}>
                       {capitalizeFirstLetter(product.name)}
-                      {product.count > 1 ? ` x${product.count}` : ''}
+                      {product.count > 1 ? ` ×${product.count}` : ''}
                     </Text>
                     {product.employeeCommission && product.employeeName && (
                       <Text style={styles.serviceCommission}>
@@ -1840,27 +1661,30 @@ const styles = StyleSheet.create({
     color: '#6C33A3',
     fontWeight: 'bold',
     textAlign: 'center',
-    width: responsiveWidth(30),
+    width: responsiveWidth(40),
     marginVertical: responsiveHeight(1),
-
+ 
+ 
   },
   headerCelll: {
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
-    textAlign: 'left',
-    width: responsiveWidth(25),
+    textAlign: 'center',
+    width: responsiveWidth(30),
+  
     
-    marginLeft: responsiveWidth(10),
+  
  
   },
   headerCelllll: {
     fontSize: 12,
     color: '#6C33A3',
     fontWeight: '600',
-    textAlign: 'left',
-    width: responsiveWidth(20),
-    marginLeft: responsiveWidth(10),
+    textAlign: 'center',
+    width: responsiveWidth(30),
+    
+
    
   },
   tableRow: {
@@ -1878,22 +1702,27 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   cellContainer: {
-    width: responsiveWidth(25),
-    marginLeft: responsiveWidth(10),
+    width: responsiveWidth(30),
+
 
     textAlign: 'center',
 
+
   },
   cellContainerrr: {
-    width: responsiveWidth(25),
-    marginLeft: responsiveWidth(10),
+    width: responsiveWidth(30),
+
     alignItems: 'center',
+
+
   },
   cellText: {
     fontSize: 14,
     color: '#000',
     fontWeight: '500',
     textAlign: 'center',
+    width: responsiveWidth(25),
+    marginLeft: responsiveWidth(2),
     
   },
   serviceName: {
@@ -1902,6 +1731,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     fontWeight: '500',
     textAlign: 'center',
+    width: responsiveWidth(40),
+
   },
   serviceCommission: {
     fontSize: 12,
@@ -1928,16 +1759,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     fontWeight: '500',
+    marginRight: responsiveWidth(4),
   },
   summaryValue: {
     fontSize: 14,
     color: '#000',
   fontWeight: '500',
+  marginRight: responsiveWidth(4),
   },
   summaryValueee: {
     fontSize: 14,
     color: '#000',
    fontWeight: '500',
+   marginRight: responsiveWidth(4),
 
   },
   grandTotal: {
@@ -1945,6 +1779,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     borderTopWidth: 1,
     borderTopColor: '#F0F0F0',
+    marginRight: responsiveWidth(4),
    
   },
   grandTotalLabel: {
