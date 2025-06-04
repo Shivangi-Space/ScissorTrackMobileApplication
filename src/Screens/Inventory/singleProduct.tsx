@@ -1503,13 +1503,23 @@ const [brandNameError, setBrandNameError] = useState('');
 
       <View style={styles.btnFlex}>
         <TouchableOpacity
-          style={styles.CancalBtn}
+          style={{
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(2),
+            borderWidth: 1,
+            borderColor: '#E8E7E7',
+            flex: 1,
+            marginRight: responsiveWidth(2),
+            height: responsiveHeight(6),
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
           onPress={toggleAddBrand}
         >
-          <Text style={styles.CancalText}>Cancel</Text>
+          <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.UpdateBtn}
+          style={{ flex: 1, height: responsiveHeight(6) }}
           onPress={handleAddBrand}
         >
           <LinearGradient
@@ -1517,7 +1527,12 @@ const [brandNameError, setBrandNameError] = useState('');
             start={{ x: 0.1, y: 0.1 }}
             end={{ x: 1, y: 0.5 }}
             locations={[0, 1]}
-            style={styles.updateBtnGradient}
+            style={{
+              borderRadius: responsiveWidth(2),
+              height: responsiveHeight(6),
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
             <Text style={styles.UpdateText}>Add</Text>
           </LinearGradient>

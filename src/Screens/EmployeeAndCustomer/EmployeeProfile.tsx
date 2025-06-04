@@ -3778,7 +3778,8 @@ const EmployeeProfileScreen = () => {
 
                         <View style={{
                           flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10,
-                          marginVertical: 10
+                          paddingHorizontal: 15,
+                         
                         }}>
                           <TouchableOpacity
                             onPress={() => {
