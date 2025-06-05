@@ -2361,7 +2361,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   menuButton: {
-    padding: 8,
+
     borderRadius: 8,
   },
 
