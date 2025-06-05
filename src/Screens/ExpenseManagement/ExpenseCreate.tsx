@@ -9,6 +9,7 @@ import {
   GestureResponderEvent,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { ScrollView, TextInput } from 'react-native-gesture-handler';
 import {
@@ -195,12 +196,12 @@ const ExpenseCreate = () => {
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
 
   const clearStartDate = () => {
-    setStartDate(new Date());
+    setStartDate(null);  // Set to null instead of new Date()
     setDatesSelected(false);
   };
 
   const clearEndDate = () => {
-    setEndDate(new Date());
+    setEndDate(null);  // Set to null instead of new Date()
     setDatesSelected(false);
   };
 
@@ -219,8 +220,8 @@ const ExpenseCreate = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   // Date filter stages
-  const [startDate, setStartDate] = useState(new Date());
-  const [endDate, setEndDate] = useState(new Date());
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [datesSelected, setDatesSelected] = useState(false);
@@ -317,34 +318,31 @@ const ExpenseCreate = () => {
   }, [customerIds, salonId]);
 
   const isDateInRange = (dateStr: string) => {
-    if (!dateStr || !datesSelected) return true;
+    // Return true (show all) if either:
+    // 1. No date string provided
+    // 2. Both dates are not selected
+    if (!dateStr || !startDate || !endDate) return false;
 
     try {
       // Parse DD/MM/YYYY format
       const [day, month, year] = dateStr.split('/').map(num => parseInt(num));
       const expenseDate = new Date(year, month - 1, day);
+      expenseDate.setHours(0, 0, 0, 0);
 
-      // Get start and end dates without time
+      // Only check range if both dates are selected
       const start = new Date(startDate);
       start.setHours(0, 0, 0, 0);
-
       const end = new Date(endDate);
       end.setHours(23, 59, 59, 999);
 
       return expenseDate >= start && expenseDate <= end;
     } catch (error) {
       console.error('Error parsing date:', dateStr, error);
-      return true;
+      return false; // Return false on error to be safe
     }
   };
 
-  // const filteredExpenseList = expenseList.filter((expense: any) => {
-
-  //   const matchesSearch = expense.expenseName.toLowerCase().includes(searchText.toLowerCase());
-  //   const matchesDateRange = isDateInRange(expense.expenseCreatedDate);
-  //   return matchesSearch && matchesDateRange;
-  // });
-
+  // Update the filteredExpenseList to handle the date filter
   const filteredExpenseList = expenseList.filter((expense: any) => {
     const searchLowerCase = searchText.toLowerCase();
     const expenseAmountStr = expense.expenseAmount.toString();
@@ -352,7 +350,10 @@ const ExpenseCreate = () => {
       expense.expenseName?.toLowerCase().includes(searchLowerCase) ||
       expenseAmountStr.includes(searchLowerCase) ||
       expense.expenseCategoryName?.toLowerCase().includes(searchLowerCase);
-    const matchesDateRange = isDateInRange(expense.expenseCreatedDate);
+    
+    // Only apply date filter if both dates are selected
+    const matchesDateRange = startDate && endDate ? isDateInRange(expense.expenseCreatedDate) : true;
+    
     return matchesSearch && matchesDateRange;
   });
 
@@ -1225,6 +1226,10 @@ const ExpenseCreate = () => {
     }));
   }, []);
 
+  // Add this constant at the top of the component
+  const today = new Date();
+  today.setHours(23, 59, 59, 999); // Set to end of current day
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -1251,7 +1256,7 @@ const ExpenseCreate = () => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by name or category"
+          placeholder="Search by name or amount"
           value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
@@ -1267,15 +1272,11 @@ const ExpenseCreate = () => {
               style={styles.dateInput}
               onPress={() => setShowStartPicker(true)}
             >
-              <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-                {datesSelected ? moment(startDate).format('DD/MM/YYYY') : 'Start date'}
+              <Text style={[styles.dateInputLabel, !startDate && styles.placeholderText]}>
+                {startDate ? moment(startDate).format('DD/MM/YYYY') : 'Start date'}
               </Text>
-              {/* <Image
-                source={require('../../assets/Icons/inputfieldCalendar.png')}
-                style={styles.calendarIcon}
-              /> */}
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {startDate && datesSelected && (
+                {startDate && (
                   <TouchableOpacity
                     onPress={(e) => {
                       e.stopPropagation();
@@ -1296,16 +1297,11 @@ const ExpenseCreate = () => {
               style={styles.dateInput}
               onPress={() => setShowEndPicker(true)}
             >
-              <Text style={[styles.dateInputLabel, !datesSelected && styles.placeholderText]}>
-                {datesSelected ? moment(endDate).format('DD/MM/YYYY') : 'End date'}
+              <Text style={[styles.dateInputLabel, !endDate && styles.placeholderText]}>
+                {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End date'}
               </Text>
-              
-              {/* <Image
-                source={require('../../assets/Icons/inputfieldCalendar.png')}
-                style={styles.calendarIcon}
-              /> */}
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {endDate && datesSelected && (
+                {endDate && (
                   <TouchableOpacity
                     onPress={(e) => {
                       e.stopPropagation();
@@ -1326,28 +1322,45 @@ const ExpenseCreate = () => {
 
           {showStartPicker && (
             <DateTimePicker
-              value={startDate}
+              value={startDate || new Date()}
               mode="date"
               display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              maximumDate={today}  // Add maximum date restriction
               onChange={(event, selectedDate) => {
                 setShowStartPicker(false);
-                if (selectedDate) {
+                if (event.type === 'set' && selectedDate) {
                   setStartDate(selectedDate);
-                  setDatesSelected(true);
+                  // Only set datesSelected if both dates are selected
+                  if (endDate) {
+                    setDatesSelected(true);
+                  }
                 }
               }}
             />
           )}
           {showEndPicker && (
             <DateTimePicker
-              value={endDate}
+              value={endDate || new Date()}
               mode="date"
               display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              maximumDate={today}  // Add maximum date restriction
               onChange={(event, selectedDate) => {
                 setShowEndPicker(false);
-                if (selectedDate) {
+                if (event.type === 'set' && selectedDate) {
+                  // Ensure end date is not before start date
+                  if (startDate && selectedDate < startDate) {
+                    Toast.show({
+                      type: 'error',
+                      text1: 'End date cannot be before start date',
+                      position: 'bottom'
+                    });
+                    return;
+                  }
                   setEndDate(selectedDate);
-                  setDatesSelected(true);
+                  // Only set datesSelected if both dates are selected
+                  if (startDate) {
+                    setDatesSelected(true);
+                  }
                 }
               }}
             />
@@ -2187,6 +2200,15 @@ const ExpenseCreate = () => {
         }}>
           <Calendar
             onDayPress={(day) => {
+              const selectedDate = new Date(day.year, day.month - 1, day.day);
+              if (selectedDate > today) {
+                Toast.show({
+                  type: 'error',
+                  text1: 'Cannot select future dates',
+                  position: 'bottom'
+                });
+                return;
+              }
               const formattedDate = `${day.day}/${day.month}/${day.year}`;
               setExpenseData(prev => ({
                 ...prev,
@@ -2199,6 +2221,7 @@ const ExpenseCreate = () => {
                 `${expenseData.expenseCreatedDate.split('/')[2]}-${expenseData.expenseCreatedDate.split('/')[1]}-${expenseData.expenseCreatedDate.split('/')[0]}` :
                 '']: { selected: true }
             }}
+            maxDate={today.toISOString().split('T')[0]}  // Add maximum date restriction
             theme={{
               backgroundColor: '#ffffff',
               calendarBackground: '#ffffff',
@@ -2230,9 +2253,10 @@ const ExpenseCreate = () => {
           value={selectedDate || new Date()}
           mode="date"
           display="default"
+          maximumDate={today}  // Add maximum date restriction
           onChange={(event, date) => {
             setShowDatePicker(false);
-            if (date) {
+            if (event.type === 'set' && date) {
               setSelectedDate(date);
               const formattedDate = moment(date).format('DD/MM/YYYY');
               setExpenseData(prev => ({

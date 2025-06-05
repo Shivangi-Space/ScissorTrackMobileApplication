@@ -1568,7 +1568,7 @@ export async function getSingleExpense(
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    console.log('Single expense fetched successfully:', response.data);
+    // console.log('Single expense fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     if (error.response) {

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -195,21 +194,295 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
 
   const handleShare = async () => {
     try {
-      await Share.share({
-        message: `Invoice details for ${invoiceData?.clientName}`,
+      if (!viewShotRef.current) {
+        Toast.show({
+          type: 'error',
+          text1: 'Invoice preview not ready',
+          position: 'top',
+          visibilityTime: 2000,
+        });
+        return;
+      }
+
+      // Direct capture and share
+      const uri = await viewShotRef.current.capture({
+        format: 'jpg',
+        quality: 0.9,
+        width: 1080,
+        height: 1920,
+        result: 'data-uri',
       });
+
+      const fileName = `invoice_${invoiceData?.invoiceId}_${Date.now()}.jpg`;
+      const base64Data = uri.replace('data:image/jpeg;base64,', '');
+      const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+
+      await RNFS.writeFile(filePath, base64Data, 'base64');
+
+      const formattedText = `
+*Invoice Details*
+
+*Customer Information*
+Name: ${capitalizeFirstLetter(invoiceData?.clientName)}
+Phone: ${invoiceData?.clientPhoneNumber || '-'}
+Email: ${invoiceData?.clientEmail || '-'}
+Date: ${invoiceData?.invoiceDate}
+
+*Services*
+${invoiceData?.services.map(service => `
+Name: ${capitalizeFirstLetter(service.serviceName)}
+Amount: ₹${service.serviceAmount.toLocaleString('en-IN')}
+Total: ₹${service.discountedServiceAmount.toLocaleString('en-IN')}
+${service.employee?.[0]?.employeeName ? `Employee: ${capitalizeFirstLetter(service.employee[0].employeeName)} (${service.employee[0].employeeCommission}%)` : ''}
+`).join('\n')}
+
+${invoiceData?.products && invoiceData.products.length > 0 ? `
+*Products*
+${invoiceData.products.map(product => `
+Name: ${capitalizeFirstLetter(product.productName)}
+Amount: ₹${product.productAmount.toLocaleString('en-IN')}
+Total: ₹${product.totalProductAmount.toLocaleString('en-IN')}
+${product.employee?.[0]?.employeeName ? `Employee: ${capitalizeFirstLetter(product.employee[0].employeeName)} (${product.employee[0].employeeCommission}%)` : ''}
+`).join('\n')}
+` : ''}
+
+*Summary*
+Subtotal: ₹${invoiceData?.totalBeforeDiscount?.toLocaleString('en-IN')}
+${invoiceData?.discountType ? `Discount (${invoiceData.discountType === 'percentage' ? `${invoiceData.discount}%` : 'flat'}): ₹${invoiceData.totalDiscount?.toLocaleString('en-IN')}` : ''}
+Payment Mode: ${capitalizeFirstLetter(invoiceData?.paymentMethod)}
+Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
+
+*Thanks for visiting us!*
+`;
+
+      await Share.share({
+        title: `Invoice #${invoiceData?.invoiceId}`,
+        message: formattedText,
+        url: Platform.OS === 'ios' ? uri : `file://${filePath}`,
+      });
+
+      // Clean up after sharing
+      setTimeout(async () => {
+        try {
+          await RNFS.unlink(filePath);
+        } catch (err) {
+          console.log('Cleanup error:', err);
+        }
+      }, 3000);
+
     } catch (error) {
-      console.error('Error sharing:', error);
+      console.error('Error sharing invoice:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to share invoice',
+        position: 'top',
+        visibilityTime: 2000,
+      });
     }
   };
 
   const handlePrint = async () => {
     try {
+      // Format the date using moment to show only date in DD/MM/YYYY format
+      const formattedDate = moment(invoiceData?.invoiceDate).format('DD/MM/YYYY');
+
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+              body { 
+                font-family: Arial, sans-serif; 
+                padding: 20px;
+                margin: 0;
+              }
+              .header { 
+                text-align: center; 
+                margin-bottom: 20px; 
+              }
+              .customer-info { 
+                margin: 20px 0;
+                padding: 10px;
+                border-bottom: 1px solid #eee;
+              }
+              .table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+                table-layout: fixed;
+              }
+              .table th, .table td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: center;
+                word-wrap: break-word;
+              }
+              .table th {
+                background-color: #f8f8f8;
+                color: #6C33A3;
+                font-weight: bold;
+              }
+              .table td {
+                vertical-align: middle;
+              }
+              .service-name {
+                width: 40%;
+              }
+              .service-amount {
+                width: 20%;
+              }
+              .service-quantity {
+                width: 15%;
+              }
+              .service-total {
+                width: 25%;
+              }
+              .employee-info {
+                font-size: 12px;
+                color: #666;
+                margin-top: 4px;
+                font-style: italic;
+              }
+              .summary {
+                margin-top: 20px;
+                border-top: 1px solid #eee;
+                padding-top: 10px;
+              }
+              .summary-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+              }
+              .summary-label {
+                font-weight: bold;
+                color: #666;
+              }
+              .summary-value {
+                text-align: right;
+              }
+              .grand-total {
+                font-size: 18px;
+                font-weight: bold;
+                color: #6C33A3;
+                margin-top: 10px;
+                border-top: 2px solid #eee;
+                padding-top: 10px;
+              }
+              .section-title {
+                color: #6C33A3;
+                font-weight: bold;
+                margin: 20px 0;
+                text-align: center;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h2>Invoice</h2>
+              <p>Date: ${formattedDate}</p>
+            </div>
+
+            <div class="customer-info">
+              <h3>Customer Details</h3>
+              <p>Name: ${invoiceData?.clientName || '-'}</p>
+              ${invoiceData?.clientPhoneNumber ? `<p>Phone: ${invoiceData.clientPhoneNumber}</p>` : ''}
+              ${invoiceData?.clientEmail ? `<p>Email: ${invoiceData.clientEmail}</p>` : ''}
+            </div>
+
+            <h3 class="section-title">Services</h3>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="service-name">Service</th>
+                  <th class="service-amount">Amount</th>
+                  <th class="service-total">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${invoiceData?.services.map(service => `
+                  <tr>
+                    <td class="service-name">
+                      ${service.serviceName}
+                      ${service.employee?.[0]?.employeeName ? 
+                        `<div class="employee-info">${service.employee[0].employeeName} (${service.employee[0].employeeCommission}%)</div>` 
+                        : ''}
+                    </td>
+                    <td class="service-amount">₹ ${service.serviceAmount.toLocaleString('en-IN')}</td>
+                    <td class="service-total">₹ ${service.discountedServiceAmount.toLocaleString('en-IN')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            ${invoiceData?.products && invoiceData.products.length > 0 ? `
+              <h3 class="section-title">Products</h3>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th class="service-name">Product</th>
+                    <th class="service-amount">Amount</th>
+                    <th class="service-total">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${invoiceData.products.map(product => `
+                    <tr>
+                      <td class="service-name">
+                        ${product.productName}
+                        ${product.employee?.[0]?.employeeName ? 
+                          `<div class="employee-info">${product.employee[0].employeeName} (${product.employee[0].employeeCommission}%)</div>` 
+                          : ''}
+                      </td>
+                      <td class="service-amount">₹ ${product.productAmount.toLocaleString('en-IN')}</td>
+                      <td class="service-total">₹ ${product.totalProductAmount.toLocaleString('en-IN')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            ` : ''}
+
+            <div class="summary">
+              <div class="summary-row">
+                <span class="summary-label">Subtotal:</span>
+                <span class="summary-value">₹ ${invoiceData?.totalBeforeDiscount?.toLocaleString('en-IN')}</span>
+              </div>
+              ${invoiceData?.discountType ? `
+                <div class="summary-row">
+                  <span class="summary-label">Discount ${invoiceData.discountType === 'percentage' 
+                    ? `(${invoiceData.discount}%)` 
+                    : '(flat)'}:</span>
+                  <span class="summary-value">₹ ${invoiceData.totalDiscount?.toLocaleString('en-IN')}</span>
+                </div>
+              ` : ''}
+              <div class="summary-row">
+                <span class="summary-label">Payment mode:</span>
+                <span class="summary-value">${invoiceData?.paymentMethod}</span>
+              </div>
+              <div class="summary-row grand-total">
+                <span class="summary-label">Grand Total:</span>
+                <span class="summary-value">₹ ${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+          </body>
+        </html>
+      `;
+
+      // Print the HTML content
       await RNPrint.print({
-        html: '<h1>Invoice</h1>'
+        html: htmlContent,
+        printerURL: undefined, // iOS only
+        jobName: `Invoice-${invoiceData?.invoiceId}`,
       });
+
     } catch (error) {
       console.error('Error printing:', error);
+      Toast.show({
+        text1: 'Failed to print invoice',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 3000,
+      });
     }
   };
 
@@ -254,48 +527,47 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     }
   
   const handleDownload = async () => {
-    if (!viewShotRef.current) return;
-
-    const hasPermission = await requestStoragePermission();
-    if (!hasPermission) {
-      Toast.show({
-        type: 'error',
-        text1: 'Permission denied',
-        text2: 'Cannot save invoice without storage permission.',
-      });
-      return;
-    }
-
     try {
-      const uri = await viewShotRef.current.capture();
-
-      console.log('Captured URI:', uri);
-
-      const cleanUri = uri.startsWith('file://') ? uri.substring(7) : uri;
-
-      let destinationPath = '';
-
-      if (Platform.OS === 'android') {
-        destinationPath = `${FileSystem.ExternalStorageDirectoryPath}/Download/invoice_${invoiceId}.jpg`;
-      } else {
-        destinationPath = `${FileSystem.DocumentDirectoryPath}/invoice_${invoiceId}.jpg`;
+      if (!viewShotRef.current) {
+        Toast.show({
+          type: 'error',
+          text1: 'Invoice preview not ready',
+          position: 'top',
+          visibilityTime: 2000,
+        });
+        return;
       }
-
-      console.log('Saving invoice at:', destinationPath);
-
-      await FileSystem.copyFile(cleanUri, destinationPath);
-
-      Toast.show({
-        type: 'success',
-        text1: 'Success',
-        text2: 'Invoice downloaded successfully',
-      });
+      
+      // Direct capture and save
+      const uri = await viewShotRef.current.capture();
+      
+      if (Platform.OS === 'android') {
+        const fileName = `Invoice-${invoiceData?.invoiceId}-${Date.now()}.jpg`;
+        const downloadPath = `${FileSystem.DownloadDirectoryPath}/${fileName}`;
+        
+        await FileSystem.copyFile(uri, downloadPath);
+        
+        Toast.show({
+          text1: 'Invoice downloaded successfully',
+          text2: `Saved to Downloads folder as ${fileName}`,
+          type: 'success',
+          position: 'top',
+          visibilityTime: 2000,
+        });
+      } else {
+        // For iOS, use share sheet
+        await Share.share({
+          url: uri,
+          title: `Invoice #${invoiceData?.invoiceId}`,
+        });
+      }
     } catch (error) {
       console.error('Error downloading invoice:', error);
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Failed to download invoice',
+        text1: 'Failed to download invoice',
+        position: 'top',
+        visibilityTime: 2000,
       });
     }
   };

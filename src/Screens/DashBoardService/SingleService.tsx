@@ -579,6 +579,8 @@ const SingleService = () => {
     serviceDescription: '',
   });
   const [deleteData, setDeleteData] = useState<any>({});
+  // Add state for employee commission values
+  const [employeeCommissionValues, setEmployeeCommissionValues] = useState<{ [key: string]: string }>({});
 
   // Initialize serviceId from route params
   useEffect(() => {
@@ -588,89 +590,101 @@ const SingleService = () => {
     }
   }, [service]);
 
-  // Fetch complete service data when component mounts
-  useEffect(() => {
-    const fetchServiceData = async () => {
-      if (!service?.serviceId || !service?.customerId || !service?.salonId) {
-        console.log('Waiting for required IDs:', { 
-          serviceId: service?.serviceId, 
-          customerId: service?.customerId, 
-          salonId: service?.salonId 
+  // Move fetchServiceData outside useEffect
+  const fetchServiceData = async () => {
+    if (!service?.serviceId || !service?.customerId || !service?.salonId) {
+      console.log('Waiting for required IDs:', { 
+        serviceId: service?.serviceId, 
+        customerId: service?.customerId, 
+        salonId: service?.salonId 
+      });
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      console.log('Fetching complete service data with:', { 
+        serviceId: service.serviceId, 
+        customerId: service.customerId, 
+        salonId: service.salonId 
+      });
+
+      const response = await getSingleServiceData(
+        service.customerId,
+        service.salonId,
+        service.serviceId
+      );
+
+      if (response?.data) {
+        console.log('Complete service data received:', response.data);
+        setCurrentServiceData(response.data);
+
+        // Update form data with complete service data
+        setUpdateServiceFormData({
+          customerId: response.data.customerId || '',
+          salonId: response.data.salonId || '',
+          serviceId: response.data.serviceId || '',
+          serviceName: response.data.serviceName || '',
+          serviceCategoryId: response.data.serviceCategoryId || '',
+          serviceProviderEmployees: response.data.serviceProviderEmployees?.map((emp: any) => emp.employeeId) || [],
+          serviceAmount: response.data.currentServiceAmount?.toString() || '',
+          avgProcessingTime: response.data.avgProcessingTime || '',
+          repetitionIntervalDays: response.data.repetitionIntervalDays?.toString() || '',
+          defaultServiceCommission: response.data.defaultServiceCommission?.toString() || '',
+          serviceDescription: response.data.serviceDescription || '',
         });
-        return;
-      }
 
-      try {
-        setIsLoading(true);
-        console.log('Fetching complete service data with:', { 
-          serviceId: service.serviceId, 
-          customerId: service.customerId, 
-          salonId: service.salonId 
-        });
-
-        const response = await getSingleServiceData(
-          service.customerId,
-          service.salonId,
-          service.serviceId
-        );
-
-        if (response?.data) {
-          console.log('Complete service data received:', response.data);
-          setCurrentServiceData(response.data);
-
-          // Update form data with complete service data
-          setUpdateServiceFormData({
-            customerId: response.data.customerId || '',
-            salonId: response.data.salonId || '',
-            serviceId: response.data.serviceId || '',
-            serviceName: response.data.serviceName || '',
-            serviceCategoryId: response.data.serviceCategoryId || '',
-            serviceProviderEmployees: response.data.serviceProviderEmployees?.map((emp: any) => emp.employeeId) || [],
-            serviceAmount: response.data.currentServiceAmount?.toString() || '',
-            avgProcessingTime: response.data.avgProcessingTime || '',
-            repetitionIntervalDays: response.data.repetitionIntervalDays?.toString() || '',
-            defaultServiceCommission: response.data.defaultServiceCommission?.toString() || '',
-            serviceDescription: response.data.serviceDescription || '',
+        // Set selected employee IDs and commission values
+        if (response.data.serviceProviderEmployees) {
+          const employeeIds = response.data.serviceProviderEmployees
+            .filter((emp: any) => emp?.employeeId)
+            .map((emp: any) => emp.employeeId);
+          
+          setSelectedEmployeeIds(employeeIds);
+          
+          // Initialize commission values
+          const commissionValues: { [key: string]: string } = {};
+          response.data.serviceProviderEmployees.forEach((emp: any) => {
+            if (emp?.employeeId && emp?.employeeCommission) {
+              commissionValues[emp.employeeId] = emp.employeeCommission.replace('%', '');
+            }
           });
-
-          // Set selected employee IDs
-          if (response.data.serviceProviderEmployees) {
-            const employeeIds = response.data.serviceProviderEmployees.map((emp: any) => emp.employeeId);
-            setSelectedEmployeeIds(employeeIds);
-            setServiceProviderEmployees(response.data.serviceProviderEmployees);
-          }
-
-          // Handle customer list
-          if (response.data.customerList && Array.isArray(response.data.customerList)) {
-            const formattedCustomers = response.data.customerList.map((customer: any) => ({
-              clientId: customer.clientId,
-              clientName: customer.clientName,
-              name: customer.clientName,
-              clientGender: customer.clientGender || '',
-              lastVisit: 'Today',
-              serviceCount: customer.services?.filter((s: any) => s.serviceId === service.serviceId).length || 1
-            }));
-            setCustomerList(formattedCustomers);
-            setCustomers(formattedCustomers);
-          }
+          setEmployeeCommissionValues(commissionValues);
         }
-      } catch (error: any) {
-        console.error('Error fetching complete service data:', {
-          message: error.message,
-          response: error.response?.data,
-          status: error.response?.status
-        });
-        
-        Toast.show({
-          type: 'error',
-          text1: 'Error Loading Service',
-          text2: error.response?.data?.message || 'Please check your connection and try again',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
 
+        // Handle customer list
+        if (response.data.customerList && Array.isArray(response.data.customerList)) {
+          const formattedCustomers = response.data.customerList.map((customer: any) => ({
+            clientId: customer.clientId,
+            clientName: customer.clientName,
+            name: customer.clientName,
+            clientGender: customer.clientGender || '',
+            lastVisit: 'Today',
+            serviceCount: customer.services?.filter((s: any) => s.serviceId === service.serviceId).length || 1
+          }));
+          setCustomerList(formattedCustomers);
+          setCustomers(formattedCustomers);
+        }
+      }
+    } catch (error: any) {
+      console.error('Error fetching complete service data:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
+      
+      Toast.show({
+        type: 'error',
+        text1: 'Error Loading Service',
+        text2: error.response?.data?.message || 'Please check your connection and try again',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Update useEffect to use the component-level fetchServiceData
+  useEffect(() => {
     fetchServiceData();
   }, [service]);
 
@@ -1238,98 +1252,69 @@ const SingleService = () => {
   // Add the missing debouncedHandleUpdate function
   // Improve the handleUpdateService function
   const handleUpdateService = async () => {
-    const errors = {
-      serviceCategoryId: '',
-      serviceName: '',
-      serviceAmount: '',
-      avgProcessingTime: '',
-      serviceProviderEmployees: '',
-      defaultServiceCommission: '',
-      repetitionIntervalDays: '',
-      selectemployees: '',
-    };
-
-    // Validate required fields
-    if (!updateServiceFormData.serviceCategoryId) {
-      errors.serviceCategoryId = 'This field is required';
-    }
-    if (!updateServiceFormData.serviceName) {
-      errors.serviceName = 'Service name is required';
-    } else if (updateServiceFormData.serviceName.length > 30) {
-      errors.serviceName = 'Service name cannot exceed 30 characters';
-    }
-    if (!updateServiceFormData.serviceAmount) {
-      errors.serviceAmount = 'This field is required';
-    }
-    if (!updateServiceFormData.avgProcessingTime) {
-      errors.avgProcessingTime = 'This field is required';
-    }
-    if (!updateServiceFormData.repetitionIntervalDays) {
-      errors.repetitionIntervalDays = 'This field is required';
-    }
-    if (!updateServiceFormData.serviceProviderEmployees?.length) {
-      errors.serviceProviderEmployees = 'This field is required';
-      errors.selectemployees = 'This field is required';
-    }
-    if (!updateServiceFormData.defaultServiceCommission) {
-      errors.defaultServiceCommission = 'This field is required';
-    }
-
-    // Add commission validation
-    const commission = Number(updateServiceFormData.defaultServiceCommission);
-    if (isNaN(commission) || commission < 0 || commission > 100) {
-      errors.defaultServiceCommission = 'Commission must be between 0 and 100';
-    }
-
-    // Check if there are any errors
-    if (Object.values(errors).some(error => error !== '')) {
-      setVailidationErrors(errors);
-      return;
-    }
-
-    // Additional check for commission
-    if (commission > 100) {
-      showToast({
-        text1: 'Commission cannot exceed 100%',
-        type: 'error',
-        visibilityTime: 3000
-      });
-      return;
-    }
-
     try {
-      setIsAdding(true);
-      const response = await updateService({
-        ...updateServiceFormData,
-        serviceDescription: updateServiceFormData.serviceDescription || '', // Ensure serviceDescription is included
-        customerId: updateServiceFormData.customerId || '',
-        salonId: updateServiceFormData.salonId || '',
-        serviceId: updateServiceFormData.serviceId || '',
-      });
-
-      if (response) {
-        showToast({
-          text1: 'Service updated successfully',
-          type: 'success',
-          visibilityTime: 3000
+      // Validate required fields
+      if (!updateServiceFormData.serviceName || !updateServiceFormData.serviceAmount || !updateServiceFormData.serviceCategoryId) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Please fill all required fields',
+          position: 'top',
         });
-        setUpdateModalVisible(false);
-
-        // Call onUpdate callback before navigating back
-        if (params?.onUpdate) {
-          params.onUpdate();
-        }
-        navigation.goBack();
+        return;
       }
-    } catch (error) {
-      console.error('Error updating service:', error);
-      showToast({
-        text1: 'Error Updating Service',
-        type: 'error',
-        visibilityTime: 3000
+
+      // Format employee commission data
+      const employeeCommission: { [key: string]: string } = {};
+      selectedEmployeeIds.forEach((employeeId, index) => {
+        const commission = employeeCommissionValues[employeeId] || '0';
+        employeeCommission[`employee${index + 1}`] = `${commission}%`;
       });
-    } finally {
-      setIsAdding(false);
+
+      // Prepare request body
+      const requestBody = {
+        customerId: updateServiceFormData.customerId,
+        salonId: updateServiceFormData.salonId,
+        serviceId: updateServiceFormData.serviceId,
+        serviceName: updateServiceFormData.serviceName,
+        serviceCategoryId: updateServiceFormData.serviceCategoryId,
+        selectStaff: selectedEmployeeIds,
+        serviceAmount: Number(updateServiceFormData.serviceAmount),
+        serviceAmountId: currentServiceData?.serviceAmountId || '',
+        avgProcessingTime: updateServiceFormData.avgProcessingTime,
+        repetitionInterval: Number(updateServiceFormData.repetitionIntervalDays) || 1,
+        employeeCommission: employeeCommission
+      };
+
+      console.log('Update Service Request Body:', requestBody);
+
+      const response = await updateService(requestBody);
+
+      if (response?.data?.statuscode === 200) {
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Service updated successfully',
+          position: 'top',
+        });
+        
+        setUpdateModalVisible(false);
+        if (route.params?.onUpdate) {
+          route.params.onUpdate();
+        }
+        // Refresh service data after successful update
+        await fetchServiceData();
+      } else {
+        throw new Error(response?.data?.message || 'Failed to update service');
+      }
+    } catch (error: any) {
+      console.error('Error updating service:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error?.message || 'Failed to update service',
+        position: 'top',
+      });
     }
   };
 
@@ -1590,6 +1575,55 @@ const SingleService = () => {
           setIsLoading(false);
         });
     }
+  };
+
+  // Update the handleEmployeeSelection function
+  const handleEmployeeSelection = (employeeId: string) => {
+    console.log('Handling employee selection for:', employeeId);
+    console.log('Current selected employees:', selectedEmployeeIds);
+    
+    setSelectedEmployeeIds(prev => {
+      const isSelected = prev.includes(employeeId);
+      console.log('Is employee currently selected:', isSelected);
+      
+      if (isSelected) {
+        // Remove employee and their commission value
+        console.log('Removing employee:', employeeId);
+        setEmployeeCommissionValues(prev => {
+          const newValues = { ...prev };
+          delete newValues[employeeId];
+          console.log('Updated commission values after removal:', newValues);
+          return newValues;
+        });
+        
+        // Update form data to remove employee
+        setUpdateServiceFormData(prev => ({
+          ...prev,
+          serviceProviderEmployees: prev.serviceProviderEmployees.filter(id => id !== employeeId)
+        }));
+        
+        return prev.filter(id => id !== employeeId);
+      } else {
+        // Add employee with default commission value
+        console.log('Adding employee:', employeeId);
+        setEmployeeCommissionValues(prev => {
+          const newValues = {
+            ...prev,
+            [employeeId]: '0'
+          };
+          console.log('Updated commission values after addition:', newValues);
+          return newValues;
+        });
+        
+        // Update form data to add employee
+        setUpdateServiceFormData(prev => ({
+          ...prev,
+          serviceProviderEmployees: [...prev.serviceProviderEmployees, employeeId]
+        }));
+        
+        return [...prev, employeeId];
+      }
+    });
   };
 
   return (

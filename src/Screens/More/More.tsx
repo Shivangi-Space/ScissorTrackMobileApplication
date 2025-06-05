@@ -80,8 +80,18 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
     }
   };
 
-  const handleLogout = () => {
-    setShowLogoutModal(true);
+  const handleLogout = async () => {
+    try {
+      // Clear all stored data
+      await AsyncStorage.multiRemove(['userInfo', 'customerId', 'salonId']);
+      // Reset navigation stack and navigate to GoogleAuth
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'GoogleSignIn' }],
+      });
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
   };
 
   const handleViewProfile = () => {
@@ -134,6 +144,20 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       toValue: 1,
       useNativeDriver: true,
     }).start();
+  };
+
+  const handleSwitchSalon = async () => {
+    try {
+      // Clear only salon related data
+      await AsyncStorage.removeItem('salonId');
+      // Reset navigation stack and navigate to SelectOrganization
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'SelectOrganization' }],
+      });
+    } catch (error) {
+      console.error('Error switching salon:', error);
+    }
   };
 
   return (
@@ -266,24 +290,26 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.menuItem, styles.menuItemActive]} 
-            onPress={() => navigation.navigate('PrivacyPolicy')}
-          >
-            <View style={styles.menuItemContent}>
-              <Icon name="shield-checkmark-outline" size={22} color="#273186" style={styles.icon} />
-              <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
-            </View>
-            <Icon name="chevron-forward" size={18} color="#273186" />
-          </TouchableOpacity>
+        
         </View>
     
-      {/* Bottom area for logout and version */}
+      {/* Bottom area for switch salon, logout and version */}
       <View style={styles.bottomArea}>
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-          <Text style={styles.logoutText}>Log Out</Text>
-        </TouchableOpacity>
-        <Text style={styles.versionText}>Version 1.0.0</Text>
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity 
+            style={[styles.switchSalonBtn]} 
+            onPress={handleSwitchSalon}
+          >
+            <Text style={styles.switchSalonText}>Switch Salon</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.logoutBtn]} 
+            onPress={() => setShowLogoutModal(true)}
+          >
+            <Text style={styles.logoutText}>Log Out</Text>
+          </TouchableOpacity>
+        </View>
+        {/* <Text style={styles.versionText}>Version 1.0.0</Text> */}
       </View>
       </ScrollView>
       {/* Logout Confirmation Modal */}
@@ -312,7 +338,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
                 style={[styles.modalButton, styles.deleteButton]}
                 onPress={() => {
                   setShowLogoutModal(false);
-                  navigation.navigate('SelectOrganization');
+                  handleLogout();
                 }}>
                 <Text style={[styles.buttonText, {color: 'white'}]}>Yes</Text>
               </TouchableOpacity>
@@ -462,22 +488,24 @@ const styles = StyleSheet.create({
     marginRight: responsiveWidth(6),
   },
   logoutBtn: {
-    // backgroundColor: '#F44336',
-    backgroundColor: '#E194D3',
+    backgroundColor: 'red',
     borderRadius: 100,
-    marginTop: responsiveHeight(3),
-    marginBottom: responsiveHeight(1),
-    paddingVertical: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     alignItems: 'center',
-    marginHorizontal: 12,
-    width: '95%',
-    alignSelf: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    marginLeft: 8,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
   },
   logoutText: {
     color: '#fff',
     fontWeight: '500',
-    fontSize: 16,
-    textAlign: 'center',
+    fontSize: 14,
   },
   versionText: {
     textAlign: 'center',
@@ -542,14 +570,14 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   bottomArea: {
-    position: 'absolute',
+   
     left: 0,
     right: 0,
-    bottom: responsiveHeight(10),
+
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
-    paddingBottom: 16,
-    paddingTop: 8,
+
+   marginTop: responsiveHeight(4),
   },
   menuSection: {
     backgroundColor: '#fff',
@@ -561,6 +589,33 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '95%',
+    paddingHorizontal: 12,
+    marginBottom: responsiveHeight(1),
+  },
+  switchSalonBtn: {
+    backgroundColor: '#8D4BCD',
+    borderRadius: 100,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    marginRight: 8,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
+  switchSalonText: {
+    color: '#fff',
+    fontWeight: '500',
+    fontSize: 14,
   },
 });
 

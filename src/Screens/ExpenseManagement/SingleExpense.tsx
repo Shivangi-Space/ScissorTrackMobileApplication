@@ -439,6 +439,58 @@ const SingleExpenseScreen = () => {
 
   const handleUpdateExpense = async () => {
     try {
+      // Validate required fields
+      const validationErrors: ErrorState = {
+        expenseCategoryName: '',
+        expenseName: '',
+        expenseAmount: '',
+        expenseCreatedDate: '',
+      };
+
+      let hasErrors = false;
+
+      // Validate expense name
+      if (!editExpenseData.expenseName?.trim()) {
+        validationErrors.expenseName = 'Expense name is required';
+        hasErrors = true;
+      } else if (editExpenseData.expenseName.trim().length > 50) {
+        validationErrors.expenseName = 'Expense name cannot exceed 50 characters';
+        hasErrors = true;
+      }
+
+      // Validate expense amount
+      if (!editExpenseData.expenseAmount?.trim()) {
+        validationErrors.expenseAmount = 'Expense amount is required';
+        hasErrors = true;
+      } else if (isNaN(Number(editExpenseData.expenseAmount))) {
+        validationErrors.expenseAmount = 'Please enter a valid amount';
+        hasErrors = true;
+      } else if (Number(editExpenseData.expenseAmount) <= 0) {
+        validationErrors.expenseAmount = 'Amount must be greater than 0';
+        hasErrors = true;
+      } else if (editExpenseData.expenseAmount.length > 20) {
+        validationErrors.expenseAmount = 'Amount cannot exceed 20 digits';
+        hasErrors = true;
+      }
+
+      // Validate date format
+      if (!moment(editExpenseData.expenseCreatedDate, "DD/MM/YYYY", true).isValid()) {
+        validationErrors.expenseCreatedDate = 'Invalid date format';
+        hasErrors = true;
+      }
+
+      // Validate category
+      if (!selectedCategory?.categoryId) {
+        validationErrors.expenseCategoryName = 'Please select a category';
+        hasErrors = true;
+      }
+
+      // If there are validation errors, update the errors state and return
+      if (hasErrors) {
+        setErrors(validationErrors);
+        return;
+      }
+
       setIsUpdating(true);
 
       const storedCustomerId = await AsyncStorage.getItem('customerId');
@@ -446,15 +498,6 @@ const SingleExpenseScreen = () => {
 
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
-      }
-
-      // Validate date format
-      if (!moment(editExpenseData.expenseCreatedDate, "DD/MM/YYYY", true).isValid()) {
-        setErrors(prev => ({
-          ...prev,
-          expenseCreatedDate: 'Invalid date format'
-        }));
-        return;
       }
 
       const updateData = {
