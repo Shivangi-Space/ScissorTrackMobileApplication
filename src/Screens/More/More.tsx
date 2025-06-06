@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     marginRight: responsiveWidth(6),
   },
   logoutBtn: {
-    backgroundColor: 'red',
+    backgroundColor: '#ff4d4f',
     borderRadius: 100,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
   logoutText: {
-    color: '#fff',
+    color: 'white',
     fontWeight: '500',
     fontSize: 14,
   },

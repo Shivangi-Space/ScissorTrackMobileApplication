@@ -231,17 +231,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     serviceAmount: '',
   });
 
-  const [serviceFormData, setServiceFormData] = useState<any>({
-    customerId: customerIds,
-    salonId: idSalon,
-    serviceName: 'wax',
+  const [serviceFormData, setServiceFormData] = useState({
+    customerId: '',
+    salonId: '',
+    serviceId: '',
     serviceCategoryId: '',
-    serviceProviderEmployees: [], // Changed from selectStaff to serviceProviderEmployees
-    serviceAmount: 400,
-    avgProcessingTime: '10mint', // Ensure this format is acceptable to API
-    repetitionCount: 0,
-    repetitionIntervalDays: 5,
-    defaultServiceCommission: '20%', // Ensure this is valid
+    serviceCategoryName: '',
+    serviceName: '',
+    serviceDescription: '',
+    serviceAmount: '',
+    avgProcessingTime: '',
+    repetitionIntervalDays: '',
+    serviceProviderEmployees: [] as string[], // Changed to string array
+    defaultServiceCommission: '',
   });
 
   const [vailidationErrors, setVailidationErrors] = useState({
@@ -412,13 +414,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
     try {
       const response = await getAllEmployeeList(customerIds, idSalon);
-      console.log('getAllEmployeeList API Response:', response);
+   
 
       if (response?.statuscode === 200) {
         const employeeLists = response.data.filter(
           (d: any) => d.employeeStatus === 'active',
         );
-        console.log('Filtered Employee List:', employeeLists);
+     
         setEmployeeList(employeeLists);
       } else {
         setEmployeeList([]);
@@ -437,7 +439,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
   // ✅ Debugging Log
   useEffect(() => {
-    console.log('Updated Employee List:', employeeList);
+ 
   }, [employeeList]);
 
   // Improved error handling in API calls
@@ -790,7 +792,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     console.log('handleSubmit called');
     try {
       setIsAdding(true);
-      // Clear previous validation errors
       setVailidationErrors({});
 
       const error: any = {};
@@ -863,24 +864,25 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
       console.log('Validation passed, calling API...');
 
-      const formattedData = {
-        customerId: serviceFormData.customerId,
-        salonId: serviceFormData.salonId,
+      const serviceData = {
+        customerId: customerIds,
+        salonId: idSalon,
         serviceName: serviceFormData.serviceName,
         serviceCategoryId: serviceFormData.serviceCategoryId,
-        serviceProviderEmployees: Array.isArray(serviceFormData.serviceProviderEmployees)
-          ? serviceFormData.serviceProviderEmployees.map((emp: any) => emp)
-          : [],
-        serviceAmount: Number(serviceFormData.serviceAmount),
+        serviceProviderEmployees: serviceFormData.serviceProviderEmployees,
+        serviceAmount: serviceFormData.serviceAmount,
         avgProcessingTime: serviceFormData.avgProcessingTime,
-        repetitionCount: Number(serviceFormData.repetitionCount || 0),
-        repetitionIntervalDays: Number(serviceFormData.repetitionIntervalDays),
-        defaultServiceCommission: serviceFormData.defaultServiceCommission,
+        repetitionInterval: Number(serviceFormData.repetitionIntervalDays) || 1,
+        employeeCommission: serviceFormData.serviceProviderEmployees.reduce((acc: any, employeeId: string, index: number) => {
+          acc[`employee${index + 1}`] = '0%';
+          return acc;
+        }, {}),
+        serviceDescription: serviceFormData.serviceDescription
       };
 
-      console.log('Final API Payload:', JSON.stringify(formattedData, null, 2));
+      console.log('Final API Payload:', JSON.stringify(serviceData, null, 2));
 
-      const response = await createService(formattedData);
+      const response = await createService(serviceData);
       toggleModal();
       resetAddServiceForm();
 
@@ -904,16 +906,18 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
         // ✅ Clear form
         setServiceFormData({
-          customerId: customerIds,
-          salonId: idSalon,
-          serviceName: '',
+          customerId: '',
+          salonId: '',
+          serviceId: '',
           serviceCategoryId: '',
+          serviceCategoryName: '',
+          serviceName: '',
+          serviceDescription: '',
+          serviceAmount: '',
+          avgProcessingTime: '',
+          repetitionIntervalDays: '',
           serviceProviderEmployees: [],
-          serviceAmount: 0,
-          avgProcessingTime: '10mint',
-          repetitionCount: 0,
-          repetitionIntervalDays: 5,
-          defaultServiceCommission: '20%',
+          defaultServiceCommission: '',
         });
 
         resetAddServiceForm();
@@ -1047,53 +1051,29 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }, [serviceFormData]);
 
   const resetAddServiceForm = () => {
-    // Reset main form data
     setServiceFormData({
-      customerId: customerIds,
-      salonId: idSalon,
-      serviceName: '',
-      serviceCategoryId: '',
-      serviceProviderEmployees: [],
-      serviceAmount: '',
-      avgProcessingTime: '',
-      repetitionCount: 0,
-      repetitionIntervalDays: '',
-      defaultServiceCommission: '',
-    });
-
-    // Reset all selections and search states
-    setSelectedCategory(null);
-    setSelectedEmployees([]);
-    setSelectedEmployeeNames('');
-    setSearchQuery('');
-    setCategoryName('');
-    setServiceName('');
-    setServiceAmount('');
-    setavgProcessingTime('');
-    setSelectedCategoryName('');
-
-    // Reset all validation errors
-    setVailidationErrors({
+      customerId: '',
+      salonId: '',
+      serviceId: '',
       serviceCategoryId: '',
       serviceCategoryName: '',
       serviceName: '',
       serviceDescription: '',
-      serviceTime: '',
-      serviceProviderEmployees: '',
       serviceAmount: '',
       avgProcessingTime: '',
       repetitionIntervalDays: '',
-      selectemployees: '',
+      serviceProviderEmployees: [],
       defaultServiceCommission: '',
     });
-
-    // Reset modal states
-    setShowDropdown(false);
-    setCategoryModalVisible(false);
-    setemployeeModalVisible(false);
-
-    // Reset any error states
-    setCategoryNameError('');
+    setVailidationErrors({
+      serviceCategoryId: '',
+      serviceName: '',
+      serviceAmount: '',
+      avgProcessingTime: '',
+      serviceProviderEmployees: '',
+      defaultServiceCommission: '',
+      repetitionIntervalDays: '',
+    });
   };
 
 

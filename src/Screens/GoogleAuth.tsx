@@ -178,11 +178,11 @@ const GoogleSignInComponent = ({navigation}: any) => {
         });
       } else {
         console.warn('⚠️ No Customer ID found, check API response:', response);
-        Alert.alert('Error', 'Failed to create customer. Please try again.');
+
       }
     } catch (error: any) {
-      console.error('❌ Sign-in error:', error);
-      Alert.alert('Error', 'Failed to sign in. Please try again.');
+     
+    
     } finally {
       setIsLoading(false);
     }

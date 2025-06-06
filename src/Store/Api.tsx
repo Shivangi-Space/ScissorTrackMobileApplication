@@ -816,7 +816,24 @@ export async function deleteService(serviceData: any) {
 }
 export async function updateService(updateServiceData: any) {
   try { 
-    const UPDATE_SERVICE ='https://scissor-track-apim-dev.azure-api.net/services/updateService'
+    const UPDATE_SERVICE = 'https://scissor-track-apim-dev.azure-api.net/services/updateService';
+    
+    // Log the request payload for debugging
+    console.log('📤 Update Service Request Payload:', {
+      customerId: updateServiceData.customerId,
+      salonId: updateServiceData.salonId,
+      serviceId: updateServiceData.serviceId,
+      serviceName: updateServiceData.serviceName,
+      serviceCategoryId: updateServiceData.serviceCategoryId,
+      serviceProviderEmployees: updateServiceData.serviceProviderEmployees,
+      serviceAmount: updateServiceData.serviceAmount,
+      serviceProviderEmployeesToRemove: updateServiceData.serviceProviderEmployeesToRemove,
+      serviceAmountId: updateServiceData.serviceAmountId,
+      avgProcessingTime: updateServiceData.avgProcessingTime,
+      repetitionInterval: updateServiceData.repetitionInterval,
+      employeeCommission: updateServiceData.employeeCommission
+    });
+
     const response = await axios.post(UPDATE_SERVICE, updateServiceData, {
       headers: {
         'Content-Type': 'application/json',
@@ -824,9 +841,33 @@ export async function updateService(updateServiceData: any) {
       }
     });
 
-    return response;
+    // Log the response for debugging
+    console.log('✅ Update Service Response:', {
+      status: response.status,
+      data: response.data
+    });
+
+    if (response.status === 200 || response.data?.statuscode === 200) {
+      return {
+        success: true,
+        data: response.data,
+        status: response.status
+      };
+    } else {
+      throw new Error(response.data?.message || 'Failed to update service');
+    }
   } catch (error: any) {
-    console.log('error', error);
+    console.error('❌ Update Service Error:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+    
+    return {
+      success: false,
+      error: error.response?.data || error.message,
+      status: error.response?.status || 500
+    };
   }
 }
 export async function updateServiceCategory(formData: any) {

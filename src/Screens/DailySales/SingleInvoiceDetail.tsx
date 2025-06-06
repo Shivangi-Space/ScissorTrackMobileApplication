@@ -9,6 +9,7 @@ import {
   Share,
   Image,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
@@ -576,7 +577,37 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <Text>Loading...</Text>
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{x: 0.65, y: 0.95}}
+          end={{x: 0.41, y: 0.01}}
+          locations={[0, 1]}
+          style={styles.headerGradient}
+        >
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+              <Image
+                source={require('../../assets/Icons/arrowleft.png')}
+                style={{
+                  height: responsiveHeight(4.2),
+                  width: responsiveWidth(9),
+                }}
+              />
+            </TouchableOpacity>
+            <View style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: responsiveWidth(12),
+            }}>
+              <Text style={styles.headerTitle}>Invoice Details</Text>
+            </View>
+          </View>
+        </LinearGradient>
+        <View style={styles.loadingContent}>
+          <ActivityIndicator size="large" color="#6C33A3" />
+          <Text style={styles.loadingText}>Loading Invoice Details...</Text>
+        </View>
       </View>
     );
   }
@@ -865,8 +896,19 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
+    backgroundColor: '#F5F5F5'
+  },
+  loadingContent: {
+    flex: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
+    backgroundColor: '#F5F5F5'
+  },
+  loadingText: {
+    marginTop: responsiveHeight(2),
+    fontSize: responsiveFontSize(1.8),
+    color: '#6C33A3',
+    fontWeight: '500'
   }
 });
 

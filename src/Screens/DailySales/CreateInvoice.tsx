@@ -19,6 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
+import moment from 'moment';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -201,8 +202,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         return;
       }
   
-      const invoiceDate = selectedDate; // date selected by user
-      const dateCreated = new Date();   // current timestamp for invoice creation
+      const invoiceDate = moment(selectedDate).format('DD/MM/YYYY'); // Format date as DD/MM/YYYY
+      const dateCreated = moment().format('DD/MM/YYYY');   // Format current date as DD/MM/YYYY
   
       // Calculate totals with proper discount handling
       const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
@@ -351,7 +352,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             {selectedDate ? (
               <View style={styles.selectedDateContainer}>
                 <Text style={styles.dateText}>
-                  {selectedDate.toLocaleDateString()}
+                  {moment(selectedDate).format('DD/MM/YYYY')}
                 </Text>
                 <MaterialIcons name="calendar-today" size={20} color="#6C33A3" />
               </View>

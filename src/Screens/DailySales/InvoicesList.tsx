@@ -109,16 +109,10 @@ const InvoicesList = () => {
 
   useEffect(() => {
     if (isFocused && customerId && salonId) {
-      if (startDate && endDate) {
-        setDatesSelected(true);
-        fetchInvoices(customerId, salonId);
-      } else {
-        setDatesSelected(false);
-        // If either date is missing, fetch all invoices
-        fetchInvoices(customerId, salonId);
-      }
+      // Only fetch invoices when the screen is focused or customer/salon IDs change
+      fetchInvoices(customerId, salonId);
     }
-  }, [isFocused, customerId, salonId, startDate, endDate]);
+  }, [isFocused, customerId, salonId]); // Remove startDate and endDate from dependencies
 
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
@@ -378,43 +372,35 @@ const InvoicesList = () => {
     fetchCustomerAndSalonId();
   }, []);
 
-  const filteredInvoices = invoices.filter(invoice => {
-    const matchesSearch = invoice.clientName.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    // Only apply date filtering if both dates are selected
-    if (startDate && endDate) {
-      try {
-        // Parse the invoice date from DD/MM/YYYY format
-        const [day, month, year] = invoice.dateCreated.split('/').map(Number);
-        const invoiceDate = new Date(year, month - 1, day);
-        
-        // Set time to start of day for start date and end of day for end date
-        const start = new Date(startDate);
-        start.setHours(0, 0, 0, 0);
-        
-        const end = new Date(endDate);
-        end.setHours(23, 59, 59, 999);
-        
-        const isInRange = invoiceDate >= start && invoiceDate <= end;
-        
-        console.log('Date filtering:', {
-          invoiceDate: invoiceDate.toISOString(),
-          start: start.toISOString(),
-          end: end.toISOString(),
-          isInRange,
-          dateCreated: invoice.dateCreated
-        });
-        
-        return matchesSearch && isInRange;
-      } catch (error) {
-        console.error('Error filtering by date:', error);
-        return matchesSearch;
+  const filteredInvoices = React.useMemo(() => {
+    return invoices.filter(invoice => {
+      const matchesSearch = invoice.clientName.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      // Only apply date filtering if both dates are selected
+      if (startDate && endDate) {
+        try {
+          // Parse the invoice date from DD/MM/YYYY format
+          const [day, month, year] = invoice.dateCreated.split('/').map(Number);
+          const invoiceDate = new Date(year, month - 1, day);
+          
+          // Set time to start of day for start date and end of day for end date
+          const start = new Date(startDate);
+          start.setHours(0, 0, 0, 0);
+          
+          const end = new Date(endDate);
+          end.setHours(23, 59, 59, 999);
+          
+          return matchesSearch && invoiceDate >= start && invoiceDate <= end;
+        } catch (error) {
+          console.error('Error filtering by date:', error);
+          return matchesSearch;
+        }
       }
-    }
-    
-    // If either date is not selected, only filter by search
-    return matchesSearch;
-  });
+      
+      // If either date is not selected, only filter by search
+      return matchesSearch;
+    });
+  }, [invoices, searchQuery, startDate, endDate]); // Memoize the filtered results
 
  const renderEmptyState = () => (
     <View style={styles.emptyState}>
@@ -766,7 +752,7 @@ const InvoicesList = () => {
         />
       )}
 
-      {isLoading ? (
+      {isLoading && !filteredInvoices.length ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#8A2BE2" />
           <Text style={styles.loadingText}>Loading Invoices...</Text>

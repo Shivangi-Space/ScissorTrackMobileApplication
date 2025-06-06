@@ -1418,7 +1418,8 @@ const SingleExpenseScreen = () => {
               shadowOpacity: 0.08,
               shadowRadius: 8,
               elevation: 5,
-              height: responsiveHeight(80)
+              height: responsiveHeight(80),
+           
             }}>
               <ScrollView
                 contentContainerStyle={{
@@ -1431,7 +1432,7 @@ const SingleExpenseScreen = () => {
                 >
                 {/* Category Dropdown + Add Button */}
                 <View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                  <View style={{ flexDirection: 'row',  }}>
                     <Dropdown
                       style={{
                         backgroundColor: '#f5f5f5',
@@ -1473,8 +1474,8 @@ const SingleExpenseScreen = () => {
                         borderRadius: responsiveHeight(2.5),
                         overflow: 'hidden',
                         zIndex: 1,
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                        marginTop:responsiveHeight(0.5)
+                     
                       }}>
                       <LinearGradient
                         colors={['#E194D3', '#273186']}
@@ -1748,7 +1749,7 @@ const SingleExpenseScreen = () => {
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
-                    height: 40,
+                    height: responsiveHeight(6),
                     marginBottom: responsiveHeight(2),
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
@@ -1846,9 +1847,9 @@ const SingleExpenseScreen = () => {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 paddingHorizontal: responsiveWidth(5),
-                paddingBottom: responsiveHeight(2),
+                paddingBottom: responsiveHeight(4),
                 marginTop: responsiveHeight(-19),
-              }}>
+                 }}>
                 <TouchableOpacity
                   style={{
                     backgroundColor: '#fff',
