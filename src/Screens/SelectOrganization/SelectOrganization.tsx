@@ -287,7 +287,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
                   </View>
                   <View style={styles.salonStatusRow}>
                     <View style={styles.activeBadge}>
-                      <Text style={styles.activeBadgeText}>active</Text>
+                      <Text style={styles.activeBadgeText}>Active</Text>
                     </View>
                   </View>
                 </View>

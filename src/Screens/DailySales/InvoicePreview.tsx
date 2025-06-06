@@ -1224,9 +1224,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         Toast.show({
           type: 'success',
           text1: 'Invoice created successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
+          position: 'bottom'
         });
   
         // Navigate to invoices list with selected date

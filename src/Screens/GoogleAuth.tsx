@@ -221,19 +221,19 @@ const GoogleSignInComponent = ({navigation}: any) => {
       <View style={styles.cardsContainer}>
         <View style={styles.featureCard}>
           <Image source={require('../assets/Icons/uil_calender.png')} style={styles.cardIcon} />
-          <Text style={styles.cardText}>Smart Appointment Booking</Text>
-        </View>
-        <View style={styles.featureCard}>
-          <Image source={require('../assets/Icons/people.png')} style={styles.cardIcon} />
           <Text style={styles.cardText}>Client Management</Text>
         </View>
         <View style={styles.featureCard}>
+          <Image source={require('../assets/Icons/people.png')} style={styles.cardIcon} />
+          <Text style={styles.cardText}>Invoice & Payment Management</Text>
+        </View>
+        <View style={styles.featureCard}>
           <Image source={require('../assets/Icons/DataNotFound2.png')} style={styles.cardIcon} />
-          <Text style={styles.cardText}>Commission Tracking</Text>
+          <Text style={styles.cardText}>Inventory Management</Text>
         </View>
         <View style={styles.featureCard}>
           <Image source={require('../assets/Icons/product.png')} style={styles.cardIcon} />
-          <Text style={styles.cardText}>Inventory Control</Text>
+          <Text style={styles.cardText}>Expense & Profit Tracking</Text>
         </View>
       </View>
     </View>
