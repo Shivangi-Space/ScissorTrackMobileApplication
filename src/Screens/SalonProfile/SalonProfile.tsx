@@ -163,6 +163,9 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           type: 'error',
           text1: 'Validation Error',
           text2: 'Please check your input',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -195,6 +198,9 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           type: 'success',
           text1: 'Success',
           text2: 'Salon details updated successfully',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setIsModalVisible(false);
         // Update the main profile view with formatted data
@@ -207,6 +213,9 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
         type: 'error',
         text1: 'Error',
         text2: error.message || 'Failed to update salon details',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsUpdating(false);

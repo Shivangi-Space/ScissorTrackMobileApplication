@@ -124,7 +124,9 @@ const AddServices: React.FC<Props> = ({ status, setStatus, onServiceSelect }) =>
       Toast.show({
         type: 'error',
         text1: 'Failed to fetch employees',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);

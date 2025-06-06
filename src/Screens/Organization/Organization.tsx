@@ -286,9 +286,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
       if (!formData.customerId) {
         Toast.show({
-          type: 'error',
           text1: 'Error',
-          text2: 'Customer ID is missing'
+          text2: 'Customer ID is missing',
+          type: 'error',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return false;
       }
@@ -373,7 +376,10 @@ const Organization = ({ navigation }: OrganizationProps) => {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.message || 'Failed to validate salon data'
+        text2: error.message || 'Failed to validate salon data',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsAdding(false);
@@ -438,7 +444,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
           });
         }, 1000);
 
-        Toast.show({ text1: 'OTP sent successfully', type: 'success' });
+        Toast.show({ text1: 'OTP sent successfully', type: 'success',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
+        });
         sendOtpSnackBar();
       } else {
         throw new Error('OTP send failed');

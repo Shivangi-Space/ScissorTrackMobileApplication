@@ -187,8 +187,9 @@ const Organization = ({navigation}: OrganizationProps) => {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -225,8 +226,9 @@ const Organization = ({navigation}: OrganizationProps) => {
           text1Style: {fontSize: responsiveWidth(4.4), color: 'red'},
           text2Style: {fontSize: responsiveWidth(3.2), color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
         });
         setOtpButtonDisabled(true);
         setTimeout(() => {
@@ -283,8 +285,9 @@ const Organization = ({navigation}: OrganizationProps) => {
         text1Style: {fontSize: responsiveWidth(4.4), color: 'green'},
         text2Style: {fontSize: responsiveWidth(3.5), color: 'green'},
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       setIsSubmitButtonDisabled(false);
 
@@ -294,8 +297,9 @@ const Organization = ({navigation}: OrganizationProps) => {
         text1: 'Verification Failed , Please try again !!',
         text1Style: {fontSize: responsiveWidth(4), color: 'red'},
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       setTimeout(() => {
         setOtpButtonDisabled(false);

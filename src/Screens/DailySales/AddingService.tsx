@@ -116,7 +116,9 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
       Toast.show({
         type: 'error',
         text1: 'Failed to fetch services',
-        position: 'bottom'
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
@@ -140,7 +142,9 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
       Toast.show({
         type: 'error',
         text1: 'Failed to fetch employees',
-        position: 'bottom'
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);

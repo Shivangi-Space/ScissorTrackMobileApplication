@@ -156,7 +156,10 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Failed to fetch services'
+          text2: 'Failed to fetch services',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     };
@@ -248,8 +251,9 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
         Toast.show({
           text1: 'Customer created successfully',
           type: 'success',
-          position: 'top',
-          visibilityTime: 3000,
+           position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true, 
         });
       }
     } catch (error) {
@@ -257,8 +261,9 @@ const AddCustomer: React.FC<Props> = ({ navigation, route }) => {
       Toast.show({
         text1: 'Error creating customer',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsAdding(false);

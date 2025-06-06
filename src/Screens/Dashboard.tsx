@@ -845,7 +845,9 @@ useFocusEffect(
         Toast.show({
           text1: 'Invoice not found',
           type: 'error',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -877,7 +879,9 @@ useFocusEffect(
       Toast.show({
         text1: 'Error loading invoice details',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };

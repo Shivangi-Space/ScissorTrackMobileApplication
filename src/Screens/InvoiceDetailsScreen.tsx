@@ -327,8 +327,9 @@ console.log('============================\n');
         Toast.show({
           type: 'error',
           text1: 'Invoice preview not ready',
-          position: 'top',
-          visibilityTime: 2000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -396,16 +397,18 @@ Payment Mode: ${invoiceData.paymentMethod}
       Toast.show({
         type: 'success',
         text1: 'Invoice shared successfully',
-        position: 'top',
-        visibilityTime: 2000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       console.error('Error sharing invoice:', error);
       Toast.show({
         type: 'error',
         text1: 'Failed to share invoice',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
@@ -516,8 +519,9 @@ Payment Mode: ${invoiceData.paymentMethod}
       Toast.show({
         text1: 'Failed to print invoice',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -530,8 +534,9 @@ Payment Mode: ${invoiceData.paymentMethod}
         Toast.show({
           type: 'error',
           text1: 'Invoice preview not ready',
-          position: 'top',
-          visibilityTime: 2000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -556,8 +561,9 @@ Payment Mode: ${invoiceData.paymentMethod}
           text1: 'Invoice downloaded successfully',
           text2: `Saved to Downloads folder as ${fileName}`,
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         // For iOS, use share sheet
@@ -571,8 +577,9 @@ Payment Mode: ${invoiceData.paymentMethod}
       Toast.show({
         text1: 'Failed to download invoice',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);

@@ -668,7 +668,9 @@ const Employee = ({ }: EmployeeProps) => {
             type: 'error',
             text1: 'Error loading services',
             text2: 'No valid services found.',
-            position: 'top',
+            position: 'bottom',
+            visibilityTime: 3000,
+            autoHide: true,
           });
         }
 
@@ -682,7 +684,9 @@ const Employee = ({ }: EmployeeProps) => {
       Toast.show({
         type: 'error',
         text1: 'Failed to load services',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoadingServices(false);
@@ -972,7 +976,9 @@ const Employee = ({ }: EmployeeProps) => {
     Toast.show({
       type: 'success',
       text1: 'Skill added and selected successfully',
-      position: 'top'
+      position: 'bottom',
+      visibilityTime: 3000,
+      autoHide: true,
     });
   };
 
@@ -1034,7 +1040,9 @@ const Employee = ({ }: EmployeeProps) => {
       Toast.show({
         type: 'error',
         text1: 'Please add at least one certificate',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       return;
     }
@@ -1049,7 +1057,9 @@ const Employee = ({ }: EmployeeProps) => {
         Toast.show({
           type: 'success',
           text1: 'Employee created successfully!',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
 
         // Trigger list refresh after successful creation
@@ -1068,7 +1078,9 @@ const Employee = ({ }: EmployeeProps) => {
         type: 'error',
         text1: 'Error while creating employee',
         text2: error.message,
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -1936,8 +1948,9 @@ const Employee = ({ }: EmployeeProps) => {
           text1: 'Employee created successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
-          position: 'top',
-          visibilityTime: 1000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
       else if (response?.data?.statusCode === 204) {
@@ -1945,8 +1958,9 @@ const Employee = ({ }: EmployeeProps) => {
           text1: 'Employee already exists',
           text2: 'Please use a different email address',
           type: 'error',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -1993,8 +2007,9 @@ const Employee = ({ }: EmployeeProps) => {
         text1: 'Employee created successfully',
         text1Style: { fontSize: 16 },
         type: 'success',
-        position: 'top',
-        visibilityTime: 1000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       refreshInBackground();
     } catch (error) {
@@ -2025,8 +2040,9 @@ const Employee = ({ }: EmployeeProps) => {
           text1: 'Failed to create employee',
           text2: 'Please try again',
           type: 'error',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
       }
     } finally {
@@ -2144,9 +2160,10 @@ const Employee = ({ }: EmployeeProps) => {
       Toast.show({
         text1: 'Employee Updated Successfully ',
         text1Style: { fontSize: 16 },
-        type: 'info',
-        position: 'top',
-        visibilityTime: 5000,
+          type: 'info',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -2161,8 +2178,9 @@ const Employee = ({ }: EmployeeProps) => {
           text1Style: { fontSize: 18, color: 'red' },
           text2Style: { fontSize: 11, color: 'red' },
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -2188,8 +2206,9 @@ const Employee = ({ }: EmployeeProps) => {
         text1: 'Employee deleted successfully ',
         text1Style: { fontSize: 16 },
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) { }
   };
@@ -2230,7 +2249,9 @@ const Employee = ({ }: EmployeeProps) => {
         Toast.show({
           type: 'success',
           text1: 'Employee deleted successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
   
         // Close the modal
@@ -2247,7 +2268,9 @@ const Employee = ({ }: EmployeeProps) => {
       Toast.show({
         type: 'error',
         text1: 'Failed to delete employee',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setLoading(false);

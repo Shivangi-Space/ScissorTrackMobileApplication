@@ -335,8 +335,9 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
           text1: 'Service with the same name already exists...',
           text1Style: {fontSize: 14, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -385,8 +386,9 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
         text1: 'Service Created Successfully',
         text1Style: {fontSize: 16},
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error: any) {
       console.error('Service creation error:', error);
@@ -401,8 +403,9 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
           text1: 'Error Creating Service',
           text2: error.message || 'Something went wrong!',
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     } finally {
@@ -460,8 +463,9 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
           text1: 'Service updated successfully',
           text1Style: {fontSize: 16},
           type: 'info',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setUpdateModalVisible(false);
         setVailidationErrors({
@@ -592,8 +596,9 @@ const DashboardServices = ({navigation}: AddServiceProps) => {
         text1Style: {fontSize: responsiveFontSize(2), color: 'red'},
         text2Style: {fontSize: responsiveFontSize(1.5), color: 'red'},
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, RouteProp } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { Appbar, Card, Title, Divider } from 'react-native-paper';
 import Modal from 'react-native-modal';
@@ -37,6 +38,7 @@ import * as yup from 'yup';
 import { Dropdown } from 'react-native-element-dropdown';
 import LinearGradient from 'react-native-linear-gradient';
 import { showToast } from '../../utils/toast';
+import { useFocusEffect } from '@react-navigation/native';
 
 // Add type for route params at the top of the file after imports
 type SingleServiceRouteParams = {
@@ -67,6 +69,7 @@ interface ServiceProviderEmployee {
   employeeName?: string;
   employeeStatus?: string;
   employeeGender?: string;
+  employeeCommission?: string; // Add this field
 }
 
 interface ValidationErrors {
@@ -75,8 +78,8 @@ interface ValidationErrors {
   serviceAmount: string;
   avgProcessingTime: string;
   serviceProviderEmployees: string;
-  defaultServiceCommission: string;
-  repetitionIntervalDays: string;
+  employeeCommission: string; // Changed from defaultServiceCommission
+  repetitionInterval: string; // Changed from repetitionIntervalDays
   selectemployees: string;
 }
 
@@ -456,9 +459,9 @@ interface UpdateServiceFormData {
   serviceName: string;
   serviceAmount: string;
   avgProcessingTime: string;
-  repetitionInterval: string; // Changed from repetitionIntervalDays to match API
-  serviceProviderEmployees: string[]; // Array of employee IDs
-  employeeCommission: { [key: string]: string }; // Object with commission values
+  repetitionInterval: string;
+  serviceProviderEmployees: string[]; // Changed to string array
+  employeeCommission: { [key: string]: string };
   serviceDescription: string;
 }
 
@@ -479,6 +482,9 @@ const singleService = async (service: any) => {
       type: 'error',
       text1: 'Error Loading Service',
       text2: 'Please try again later',
+      position: 'bottom',
+      visibilityTime: 3000,
+      autoHide: true,
     });
   }
 };
@@ -511,8 +517,9 @@ const toggleUpdateModal = async (value: any) => {
   
   // Get employee IDs from serviceProviderEmployees
   const employeeIds = (value.serviceProviderEmployees || [])
-    .filter((emp: any) => emp?.employeeId)
-    .map((emp: any) => emp.employeeId);
+    .filter((emp: ServiceProviderEmployee) => emp.employeeId)
+    .map((emp: ServiceProviderEmployee) => emp.employeeId)
+    .filter(Boolean);
   
   // Set selected employee IDs state
   setSelectedEmployeeIds(employeeIds);
@@ -526,36 +533,27 @@ const toggleUpdateModal = async (value: any) => {
     serviceName: value.serviceName || '',
     serviceAmount: value.serviceAmount?.toString() || '',
     avgProcessingTime: value.avgProcessingTime || '',
-    repetitionInterval: value.repetitionInterval?.toString() || '1',
+    repetitionInterval: value.repetitionInterval?.toString() || '',
     serviceProviderEmployees: employeeIds,
     employeeCommission: {},
     serviceDescription: value.serviceDescription || ''
   });
 
-  // Set initial commission values
-  const initialCommissionValues = (value.serviceProviderEmployees || [])
-    .reduce((acc: any, emp: any) => {
-      if (emp.employeeId) {
-        acc[emp.employeeId] = emp.commission || '0%';
-      }
-      return acc;
-    }, {});
-  setEmployeeCommissionValues(initialCommissionValues);
-
-  // Log the states for debugging
-  console.log('Update Modal - Selected Employee IDs:', employeeIds);
-  console.log('Update Modal - Form Data:', {
-    ...value,
-    serviceProviderEmployees: employeeIds
+  // Initialize commission values
+  const initialCommissionValues: { [key: string]: string } = {};
+  (value.serviceProviderEmployees || []).forEach((emp: ServiceProviderEmployee) => {
+    if (emp.employeeId && emp.employeeCommission) {
+      // Remove % sign if present and store as string
+      initialCommissionValues[emp.employeeId] = emp.employeeCommission.replace('%', '');
+    }
   });
-  console.log('Update Modal - Commission Values:', initialCommissionValues);
+  setEmployeeCommissionValues(initialCommissionValues);
 };
 
 const SingleService = () => {
   const navigation = useNavigation();
-  const route = useRoute();
-  const params = route.params as SingleServiceRouteParams;
-  const { service } = params || {};
+  const route = useRoute<RouteProp<{ params: SingleServiceRouteParams }, 'params'>>();
+  const { service } = route.params;
   const serviceName = service?.serviceName || 'Service Details';
   const category = service?.serviceCategoryName || 'Uncategorized';
 
@@ -569,7 +567,7 @@ const SingleService = () => {
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [customerIds, setCustomerIds] = useState<string | null>('');
-  const [serviceId, setServiceId] = useState<string>(service?.serviceId || '');
+  const [serviceId, setServiceId] = useState<string>('');
   const [priceDecimalError, setPriceDecimalError] = useState<string>('');
   const [idSalon, setIdSalon] = useState<string>(service?.salonId || '');
   const [currentServiceData, setCurrentServiceData] = useState<any>(null);
@@ -591,11 +589,21 @@ const SingleService = () => {
     repetitionInterval: '',
     serviceProviderEmployees: [],
     employeeCommission: {},
-    serviceDescription: '',
+    serviceDescription: ''
   });
   const [deleteData, setDeleteData] = useState<any>({});
   // Add state for employee commission values
   const [employeeCommissionValues, setEmployeeCommissionValues] = useState<{ [key: string]: string }>({});
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({
+    serviceCategoryId: '',
+    serviceName: '',
+    serviceAmount: '',
+    avgProcessingTime: '',
+    serviceProviderEmployees: '',
+    employeeCommission: '',
+    repetitionInterval: '',
+    selectemployees: ''
+  });
 
   // Initialize serviceId from route params
   useEffect(() => {
@@ -688,6 +696,9 @@ const SingleService = () => {
         type: 'error',
         text1: 'Error Loading Service',
         text2: error.response?.data?.message || 'Please check your connection and try again',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
@@ -737,8 +748,9 @@ const SingleService = () => {
         text1: 'Category added successfully',
         text1Style: { fontSize: 16 },
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
 
       // Refresh the category list
@@ -752,8 +764,9 @@ const SingleService = () => {
         text1: 'Failed to add category',
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -766,7 +779,7 @@ const SingleService = () => {
       }));
 
       // Clear validation error if a category is selected
-      setVailidationErrors(prev => ({
+      setValidationErrors(prev => ({
         ...prev,
         serviceCategoryId: '',
         // serviceCategoryName: '' // Remove if not in state
@@ -792,7 +805,9 @@ const SingleService = () => {
         Toast.show({
           text1: 'Failed to fetch employees',
           type: 'error',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     };
@@ -860,8 +875,9 @@ const SingleService = () => {
         text1: 'Error fetching categories',
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -1079,8 +1095,8 @@ const SingleService = () => {
     serviceAmount: '',
     avgProcessingTime: '',
     serviceProviderEmployees: '',
-    defaultServiceCommission: '',
-    repetitionIntervalDays: '',
+    employeeCommission: '',
+    repetitionInterval: '',
     selectemployees: '',
   });
 
@@ -1194,14 +1210,15 @@ const SingleService = () => {
         text1: 'Service deleted successfully',
         text1Style: { fontSize: 16 },
         type: 'success',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
       setDeleteModalVisible(false);
 
       // Call onDelete callback before navigating back
-      if (params?.onDelete) {
-        params.onDelete();
+      if (route.params?.onDelete) {
+        route.params.onDelete();
       }
       navigation.goBack();
     } catch (err) {
@@ -1210,8 +1227,9 @@ const SingleService = () => {
         text1: 'Error Deleting Service',
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
@@ -1236,16 +1254,30 @@ const SingleService = () => {
   };
 
   // Add the missing handleUpdateInputChange function
-  const handleUpdateInputChange = (field: string, value: any) => {
-    if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
-      setUpdateServiceFormData(prev => ({
+  const handleUpdateInputChange = (field: keyof UpdateServiceFormData | keyof ValidationErrors, value: any) => {
+    if (field in updateServiceFormData) {
+      if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+        const employeeIds = value.map(emp => 
+          typeof emp === 'string' ? emp : (emp as ServiceProviderEmployee).employeeId || ''
+        ).filter(Boolean);
+        
+        setUpdateServiceFormData(prev => ({
+          ...prev,
+          [field]: employeeIds
+        }));
+      } else {
+        setUpdateServiceFormData(prev => ({
+          ...prev,
+          [field]: value
+        }));
+      }
+    }
+    
+    // Clear validation error for this field
+    if (field in validationErrors) {
+      setValidationErrors(prev => ({
         ...prev,
-        [field]: value.map(emp => emp.employeeId || emp)
-      }));
-    } else {
-      setUpdateServiceFormData(prev => ({
-        ...prev,
-        [field]: value
+        [field]: ''
       }));
     }
   };
@@ -1265,66 +1297,107 @@ const SingleService = () => {
   const handleUpdateService = async () => {
     try {
       // Validate required fields
-      const errors: Partial<ValidationErrors> = {};
-      if (!updateServiceFormData.serviceName) errors.serviceName = 'Service name is required';
-      if (!updateServiceFormData.serviceAmount) errors.serviceAmount = 'Service amount is required';
-      if (!updateServiceFormData.avgProcessingTime) errors.avgProcessingTime = 'Processing time is required';
-      if (!updateServiceFormData.serviceProviderEmployees?.length) errors.serviceProviderEmployees = 'At least one employee must be selected';
+      const errors: ValidationErrors = {
+        serviceCategoryId: !updateServiceFormData.serviceCategoryId ? 'Service category is required' : '',
+        serviceName: !updateServiceFormData.serviceName ? 'Service name is required' : '',
+        serviceAmount: !updateServiceFormData.serviceAmount ? 'Service amount is required' : '',
+        avgProcessingTime: !updateServiceFormData.avgProcessingTime ? 'Processing time is required' : '',
+        serviceProviderEmployees: updateServiceFormData.serviceProviderEmployees.length === 0 ? 'At least one employee is required' : '',
+        employeeCommission: '',
+        repetitionInterval: !updateServiceFormData.repetitionInterval ? 'Repetition interval is required' : '',
+        selectemployees: ''
+      };
 
-      if (Object.keys(errors).length > 0) {
-        setValidationErrors(errors as ValidationErrors);
+      // Check if there are any validation errors
+      if (Object.values(errors).some(error => error !== '')) {
+        setValidationErrors(errors);
         return;
       }
 
-      // Get current service data to compare
-      const currentEmployees = currentServiceData?.serviceProviderEmployees || [];
-      const currentEmployeeIds = currentEmployees.map((emp: any) => emp.employeeId);
-      const selectedEmployeeIds = updateServiceFormData.serviceProviderEmployees;
+      // Compare current service data with updated form data to identify changes
+      const hasChanges = 
+        currentServiceData?.serviceCategoryId !== updateServiceFormData.serviceCategoryId ||
+        currentServiceData?.serviceName !== updateServiceFormData.serviceName ||
+        currentServiceData?.serviceAmount?.toString() !== updateServiceFormData.serviceAmount ||
+        currentServiceData?.avgProcessingTime !== updateServiceFormData.avgProcessingTime ||
+        currentServiceData?.repetitionInterval?.toString() !== updateServiceFormData.repetitionInterval ||
+        JSON.stringify(currentServiceData?.serviceProviderEmployees?.map((e: ServiceProviderEmployee) => e.employeeId)) !== 
+        JSON.stringify(updateServiceFormData.serviceProviderEmployees);
 
-      // Calculate employees to add and remove
-      const employeesToAdd = selectedEmployeeIds.filter(id => !currentEmployeeIds.includes(id));
-      const employeesToRemove = currentEmployeeIds.filter(id => !selectedEmployeeIds.includes(id));
+      if (!hasChanges) {
+        Alert.alert('No Changes', 'No changes detected to update.');
+        setUpdateModalVisible(false);
+        return;
+      }
 
-      // Format employee commission
-      const employeeCommission = selectedEmployeeIds.reduce((acc: any, employeeId: string, index: number) => {
-        const commission = employeeCommissionValues[employeeId] || '0%';
-        acc[`employee${index + 1}`] = commission;
+      // Format employee commission data
+      const formattedEmployeeCommission = updateServiceFormData.serviceProviderEmployees.reduce((acc: any, employeeId: string) => {
+        const commission = employeeCommissionValues[employeeId] || '0';
+        acc[employeeId] = commission;
         return acc;
       }, {});
 
-      const updateData = {
-        customerId: updateServiceFormData.customerId,
-        salonId: updateServiceFormData.salonId,
-        serviceId: updateServiceFormData.serviceId,
-        serviceName: updateServiceFormData.serviceName,
-        serviceCategoryId: updateServiceFormData.serviceCategoryId,
-        serviceProviderEmployees: employeesToAdd,
-        serviceProviderEmployeesToRemove: employeesToRemove,
-        serviceAmount: updateServiceFormData.serviceAmount,
-        avgProcessingTime: updateServiceFormData.avgProcessingTime,
-        repetitionInterval: Number(updateServiceFormData.repetitionInterval) || 1,
-        employeeCommission,
-        serviceDescription: updateServiceFormData.serviceDescription
+      // Prepare update payload
+      const updatePayload = {
+        ...updateServiceFormData,
+        employeeCommission: formattedEmployeeCommission
       };
 
-      console.log('Update Service Request:', updateData);
-      const response = await updateService(updateData);
-      
-      if (response.success) {
+      // Show loading state
+      setIsLoading(true);
+
+      // Call update API
+      const response = await updateService(updatePayload);
+
+      if (response?.status === 200) {
+        // Close modal
         setUpdateModalVisible(false);
+        
+        // Reset form data and states
+        setUpdateServiceFormData({
+          customerId: '',
+          salonId: '',
+          serviceId: '',
+          serviceCategoryId: '',
+          serviceName: '',
+          serviceAmount: '',
+          avgProcessingTime: '',
+          repetitionInterval: '',
+          serviceProviderEmployees: [],
+          employeeCommission: {},
+          serviceDescription: ''
+        });
+        setSelectedEmployeeIds([]);
+        setEmployeeCommissionValues({});
+        setValidationErrors({
+          serviceCategoryId: '',
+          serviceName: '',
+          serviceAmount: '',
+          avgProcessingTime: '',
+          serviceProviderEmployees: '',
+          employeeCommission: '',
+          repetitionInterval: '',
+          selectemployees: ''
+        });
+
+        // Refresh service data
+        await fetchServiceData();
+
+        // Notify parent component if callback exists
         if (route.params?.onUpdate) {
           route.params.onUpdate();
         }
-        await fetchServiceData();
+
+        // Show success message
+        Alert.alert('Success', 'Service updated successfully');
       } else {
-        throw new Error(response.error?.message || 'Failed to update service');
+        Alert.alert('Error', 'Failed to update service. Please try again.');
       }
-    } catch (error: any) {
-      console.error('Update Service Error:', error);
-      setValidationErrors({
-        ...validationErrors,
-        general: error.message || 'Failed to update service'
-      });
+    } catch (error) {
+      console.error('Error updating service:', error);
+      Alert.alert('Error', 'An error occurred while updating the service');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -1335,20 +1408,20 @@ const SingleService = () => {
     
     // Only update if the value is valid
     if (numericValue === '' || (commission >= 0 && commission <= 100)) {
-      handleUpdateInputChange('defaultServiceCommission', numericValue);
+      handleUpdateInputChange('employeeCommission', numericValue);
       
       // Clear validation error if value is valid
       if (numericValue === '' || (commission >= 0 && commission <= 100)) {
         setVailidationErrors(prev => ({
           ...prev,
-          defaultServiceCommission: ''
+          employeeCommission: ''
         }));
       }
     } else {
       // Show error for invalid commission
       setVailidationErrors(prev => ({
         ...prev,
-        defaultServiceCommission: 'Commission must be between 0 and 100'
+        employeeCommission: 'Commission must be between 0 and 100'
       }));
     }
   };
@@ -1359,8 +1432,9 @@ const SingleService = () => {
       Toast.show({
         text1: 'Error: Service data is missing',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
       return;
     }
@@ -1481,8 +1555,9 @@ const SingleService = () => {
           text1: 'Service added successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         setIsModalVisible(false);
         navigation.goBack();
@@ -1493,8 +1568,9 @@ const SingleService = () => {
         text1: 'Error Adding Service',
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsAdding(false);
@@ -1509,8 +1585,9 @@ const SingleService = () => {
     
     // Get employee IDs from serviceProviderEmployees
     const employeeIds = (value.serviceProviderEmployees || [])
-      .filter((emp: any) => emp?.employeeId)
-      .map((emp: any) => emp.employeeId);
+      .filter((emp: ServiceProviderEmployee) => emp.employeeId)
+      .map((emp: ServiceProviderEmployee) => emp.employeeId)
+      .filter(Boolean);
     
     // Set selected employee IDs state
     setSelectedEmployeeIds(employeeIds);
@@ -1524,29 +1601,21 @@ const SingleService = () => {
       serviceName: value.serviceName || '',
       serviceAmount: value.serviceAmount?.toString() || '',
       avgProcessingTime: value.avgProcessingTime || '',
-      repetitionInterval: value.repetitionInterval?.toString() || '1',
+      repetitionInterval: value.repetitionInterval?.toString() || '',
       serviceProviderEmployees: employeeIds,
       employeeCommission: {},
       serviceDescription: value.serviceDescription || ''
     });
 
-    // Set initial commission values
-    const initialCommissionValues = (value.serviceProviderEmployees || [])
-      .reduce((acc: any, emp: any) => {
-        if (emp.employeeId) {
-          acc[emp.employeeId] = emp.commission || '0%';
-        }
-        return acc;
-      }, {});
-    setEmployeeCommissionValues(initialCommissionValues);
-
-    // Log the states for debugging
-    console.log('Update Modal - Selected Employee IDs:', employeeIds);
-    console.log('Update Modal - Form Data:', {
-      ...value,
-      serviceProviderEmployees: employeeIds
+    // Initialize commission values
+    const initialCommissionValues: { [key: string]: string } = {};
+    (value.serviceProviderEmployees || []).forEach((emp: ServiceProviderEmployee) => {
+      if (emp.employeeId && emp.employeeCommission) {
+        // Remove % sign if present and store as string
+        initialCommissionValues[emp.employeeId] = emp.employeeCommission.replace('%', '');
+      }
     });
-    console.log('Update Modal - Commission Values:', initialCommissionValues);
+    setEmployeeCommissionValues(initialCommissionValues);
   };
 
   // Update the FlatList refresh handler to use the same filtering
@@ -1593,7 +1662,9 @@ const SingleService = () => {
           Toast.show({
             text1: 'Error refreshing data',
             type: 'error',
-            position: 'top',
+            position: 'bottom',
+            visibilityTime: 3000,
+            autoHide: true,
           });
         })
         .finally(() => {
@@ -1646,6 +1717,15 @@ const SingleService = () => {
       selectemployees: ''
     }));
   };
+
+  // Add useFocusEffect to refresh data when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      if (service?.serviceId) {
+        fetchServiceData();
+      }
+    }, [service?.serviceId])
+  );
 
   return (
     <View style={styles.container}>
@@ -2163,9 +2243,9 @@ const SingleService = () => {
                       Repetition interval is calculated in days.
                     </Text>
 
-                {vailidationErrors.repetitionIntervalDays && (
+                {vailidationErrors.repetitionInterval && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                    {vailidationErrors.repetitionIntervalDays}
+                    {vailidationErrors.repetitionInterval}
                   </Text>
                 )}
 
@@ -2367,22 +2447,22 @@ const SingleService = () => {
                       marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 1,
-                      borderColor: vailidationErrors.defaultServiceCommission ? 'red' : '#f5f5f5',
+                      borderColor: vailidationErrors.employeeCommission ? 'red' : '#f5f5f5',
                     }
                   ]}
                   placeholder="Service commission* (%)"
                   keyboardType="numeric"
                   placeholderTextColor={'grey'}
-                  value={updateServiceFormData.defaultServiceCommission}
+                  value={updateServiceFormData.employeeCommission}
                   onChangeText={handleCommissionChange}
                   maxLength={3}
                 />
                 <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                   Service commission should be between 0 and 100%.
                 </Text>
-                {vailidationErrors.defaultServiceCommission && (
+                {vailidationErrors.employeeCommission && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                    {vailidationErrors.defaultServiceCommission}
+                    {vailidationErrors.employeeCommission}
                   </Text>
                 )}
                 </View>
@@ -2862,8 +2942,9 @@ const SingleService = () => {
                     Toast.show({
                       text1: 'Category added successfully',
                       type: 'success',
-                      position: 'top',
+                      position: 'bottom',
                       visibilityTime: 3000,
+                      autoHide: true,
                     });
                     setCategoryName('');
                     setCategoryNameError('');

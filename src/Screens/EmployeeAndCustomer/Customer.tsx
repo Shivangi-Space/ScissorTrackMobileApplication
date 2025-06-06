@@ -343,7 +343,10 @@ const Customer = ({ navigation }: CustomerProps) => {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Failed to fetch services'
+          text2: 'Failed to fetch services',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     };
@@ -460,8 +463,9 @@ const Customer = ({ navigation }: CustomerProps) => {
           text1: 'Customer created successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         resetForm(); // Reset form after successful submission
         setAddModalVisible(false);
@@ -513,8 +517,9 @@ const Customer = ({ navigation }: CustomerProps) => {
         text1: 'Customer Updated Succesfully ',
         text1Style: { fontSize: 16 },
         type: 'info',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -557,8 +562,9 @@ const Customer = ({ navigation }: CustomerProps) => {
         text1: 'Customer deleted succesfully ',
         text1Style: { fontSize: 16 },
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       console.log(error);

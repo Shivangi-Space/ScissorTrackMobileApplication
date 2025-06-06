@@ -135,8 +135,9 @@ export default function DashboardCategory() {
           text1: 'Category with the same name already exists...',
           text1Style: {fontSize: 14, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -163,8 +164,9 @@ export default function DashboardCategory() {
         text1: 'Category Created Successfully',
         text1Style: {fontSize: 16},
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -179,8 +181,9 @@ export default function DashboardCategory() {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -208,8 +211,9 @@ export default function DashboardCategory() {
         text1: 'Category Updated Successfully',
         text1Style: {fontSize: 16},
         type: 'info',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {

@@ -305,7 +305,9 @@ setBrands(formattedBrands);
       Toast.show({
         text1: 'Failed to fetch brands',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoadingBrands(false);
@@ -365,8 +367,9 @@ setBrands(formattedBrands);
       Toast.show({
         text1: 'Category added successfully',
         type: 'success',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
       resetProductCategoryForm();
       setIsAddProductCategoryModalVisible(false);
@@ -375,8 +378,9 @@ setBrands(formattedBrands);
       Toast.show({
         text1: 'Failed to add category',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -404,8 +408,9 @@ setBrands(formattedBrands);
           text1: 'Brand added successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         resetBrandForm();
         setBrandName('');
@@ -420,8 +425,9 @@ setBrands(formattedBrands);
         text1: errorMessage,
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -485,8 +491,9 @@ setBrands(formattedBrands);
         Toast.show({
           text1: 'Product added successfully',
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         resetProductForm();
         setFormErrors({
@@ -506,8 +513,9 @@ setBrands(formattedBrands);
       Toast.show({
         text1: error?.response?.data?.message || error.message || 'Failed to add product',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsAdding(false);
@@ -1269,8 +1277,9 @@ setBrands(formattedBrands);
                                 Toast.show({
                                   text1: 'Category created successfully',
                                   type: 'success',
-                                  position: 'top',
+                                  position: 'bottom',
                                   visibilityTime: 3000,
+                                  autoHide: true,
                                 });
                                 fetchProductCategories(); // Refresh the categories list
                                 setProductCategoryName('');
@@ -1283,8 +1292,9 @@ setBrands(formattedBrands);
                               Toast.show({
                                 text1: 'Failed to create category',
                                 type: 'error',
-                                position: 'top',
+                                position: 'bottom',
                                 visibilityTime: 3000,
+                                autoHide: true,
                               });
                             }
                           }}

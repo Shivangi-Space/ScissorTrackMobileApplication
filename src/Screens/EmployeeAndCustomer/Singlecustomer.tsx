@@ -89,13 +89,14 @@ const SingleCustomerScreen = () => {
       }
     } catch (error) {
       console.error('Error refreshing data:', error);
-      // Toast.show({
-      //   text1: 'Error fetching customer data',
-      //   text1Style: {fontSize: 16},
-      //   type: 'error',
-      //   position: 'top',
-      //   visibilityTime: 5000,
-      // });
+      Toast.show({
+        text1: 'Error fetching customer data',
+        text1Style: {fontSize: 16},
+        type: 'error',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
+      });
     } finally {
       setIsLoading(false);
     }

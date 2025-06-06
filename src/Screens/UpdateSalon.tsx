@@ -290,7 +290,10 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Customer ID is missing'
+          text2: 'Customer ID is missing',
+          visibilityTime: 3000,
+          autoHide: true,
+          position: 'bottom',
         });
         return false;
       }
@@ -367,7 +370,10 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.message || 'Failed to validate salon data'
+        text2: error.message || 'Failed to validate salon data',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsAdding(false);
@@ -432,7 +438,11 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
           });
         }, 1000);
 
-        Toast.show({ text1: 'OTP sent successfully', type: 'success' });
+        Toast.show({ text1: 'OTP sent successfully', type: 'success',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+         });
         sendOtpSnackBar();
       } else {
         throw new Error('OTP send failed');
@@ -480,6 +490,9 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
         text1: 'Verification successful',
         text2: 'Your phone number is verified!',
         type: 'success',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       setIsOtpVerified(true);
       setIsOtpInputDisabled(true);

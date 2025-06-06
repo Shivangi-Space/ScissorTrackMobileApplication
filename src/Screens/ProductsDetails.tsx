@@ -453,8 +453,9 @@ const ProductsDetails = ({navigation}: AddVendorProps) => {
         text1: 'Product Created Successfully ',
         text1Style: {fontSize: 16},
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -469,8 +470,9 @@ const ProductsDetails = ({navigation}: AddVendorProps) => {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -517,8 +519,9 @@ const ProductsDetails = ({navigation}: AddVendorProps) => {
         text1: 'Product updated successfully',
         text1Style: {fontSize: 16},
         type: 'info',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -533,8 +536,9 @@ const ProductsDetails = ({navigation}: AddVendorProps) => {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -555,8 +559,9 @@ const ProductsDetails = ({navigation}: AddVendorProps) => {
         text1: 'Product Deleted Successfully ',
         text1Style: {fontSize: 16},
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
       });
     } catch (error) {
       console.log(error);

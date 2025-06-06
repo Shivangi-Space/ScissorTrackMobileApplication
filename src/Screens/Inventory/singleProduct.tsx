@@ -185,8 +185,9 @@ const [brandNameError, setBrandNameError] = useState('');
             !payload.inventoryId ? 'inventoryId' : '',
             !payload.productId ? 'productId' : ''
           ].filter(Boolean).join(', ')}`,
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         setIsLoading(false);
         return;
@@ -199,8 +200,9 @@ const [brandNameError, setBrandNameError] = useState('');
       Toast.show({
         text1: 'Product deleted successfully',
         type: 'success',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
 
       if (params.onDelete) {
@@ -214,8 +216,9 @@ const [brandNameError, setBrandNameError] = useState('');
       Toast.show({
         text1: 'Failed to delete product',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
@@ -295,8 +298,9 @@ const [brandNameError, setBrandNameError] = useState('');
           text1: 'Brand added successfully',
           text1Style: { fontSize: 16 },
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         toggleAddBrand();
         setBrandName('');
@@ -315,8 +319,9 @@ const [brandNameError, setBrandNameError] = useState('');
         text1: errorMessage,
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -494,8 +499,9 @@ const [brandNameError, setBrandNameError] = useState('');
         Toast.show({
           text1: 'Failed to fetch product details',
           type: 'error',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
       } finally {
         setIsLoadingProduct(false);
@@ -533,8 +539,9 @@ const [brandNameError, setBrandNameError] = useState('');
         Toast.show({
           text1: 'Category added successfully',
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
         setProductCategoryName('');
         setIsAddProductCategoryModalVisible(false);
@@ -546,8 +553,9 @@ const [brandNameError, setBrandNameError] = useState('');
       Toast.show({
         text1: error?.response?.data?.message || 'Failed to add category',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -688,7 +696,9 @@ const [brandNameError, setBrandNameError] = useState('');
         Toast.show({
           type: 'error',
           text1: 'Customer ID and Salon ID are required',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -757,7 +767,9 @@ const [brandNameError, setBrandNameError] = useState('');
         Toast.show({
           type: 'error',
           text1: 'All fields are required',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -798,7 +810,9 @@ const [brandNameError, setBrandNameError] = useState('');
             !payload.productId ? 'productId' : '',
             !payload.inventoryId ? 'inventoryId' : ''
           ].filter(Boolean).join(', ')}`,
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -820,7 +834,9 @@ const [brandNameError, setBrandNameError] = useState('');
         Toast.show({
           type: 'success',
           text1: 'Product updated successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setUpdateModalVisible(false);
         if (params.onUpdate) {
@@ -833,7 +849,9 @@ const [brandNameError, setBrandNameError] = useState('');
       Toast.show({
         type: 'error',
         text1: error?.response?.data?.message || 'Failed to update product',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };

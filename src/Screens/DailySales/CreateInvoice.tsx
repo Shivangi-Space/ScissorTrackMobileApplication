@@ -19,7 +19,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
-import moment from 'moment';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -190,6 +189,138 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setPaymentMode('Cash');
   };
 
+  // const handleCreateInvoice = () => {
+  //   try {
+  //     if (!selectedDate) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Invoice date is required',
+  //         text2: 'Please select a date before generating the invoice.',
+  //         position: 'bottom'
+  //       });
+  //       return;
+  //     }
+  
+  //     const invoiceDate = selectedDate; // date selected by user
+  //     const dateCreated = new Date();   // current timestamp for invoice creation
+  
+  //     // Calculate totals with proper discount handling
+  //     const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+  //     const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+  //     const subtotal = serviceSubtotal + productSubtotal;
+  
+  //     // Calculate discount amounts
+  //     let discountAmount = 0;
+  //     let serviceDiscountAmount = 0;
+  //     let productDiscountAmount = 0;
+  
+  //     if (discount) {
+  //       if (discount.type === 'flat') {
+  //         const serviceRatio = serviceSubtotal / subtotal;
+  //         const productRatio = productSubtotal / subtotal;
+  
+  //         serviceDiscountAmount = discount.value * serviceRatio;
+  //         productDiscountAmount = discount.value * productRatio;
+  //         discountAmount = discount.value;
+  //       } else if (discount.type === 'percentage') {
+  //         serviceDiscountAmount = (serviceSubtotal * discount.value) / 100;
+  //         productDiscountAmount = (productSubtotal * discount.value) / 100;
+  //         discountAmount = serviceDiscountAmount + productDiscountAmount;
+  //       }
+  //     }
+  
+  //     const finalTotal = subtotal - discountAmount;
+  
+  //     // Prepare invoice data object
+  //     const invoiceData = {
+  //       customerId,
+  //       salonId,
+  //       clientId: customer?.id || '',
+  //       invoiceDate,  // <-- user selected date as Date object
+  //       dateCreated,  // <-- actual creation timestamp as Date object
+  //       clientName: customer?.name || '',
+  //       clientPhoneNumber: customer?.phone || '',
+  //       clientDOB: '',
+  //       clientEmail: customer?.email || '',
+  //       services: services.map(service => {
+  //         const serviceTotal = service.amount * service.count;
+  //         const serviceDiscount = discount?.type === 'flat'
+  //           ? (serviceTotal / subtotal) * discount.value
+  //           : discount?.type === 'percentage'
+  //             ? (serviceTotal * discount.value) / 100
+  //             : 0;
+  
+  //         return {
+  //           serviceId: service.id,
+  //           serviceName: service.name,
+  //           serviceAmount: service.amount,
+  //           count: service.count,
+  //           employee: service.employeeId ? [{
+  //             employeeId: service.employeeId,
+  //             employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
+  //           }] : [],
+  //           amount: service.amount,
+  //           discountedAmount: serviceTotal - serviceDiscount,
+  //           serviceDiscount
+  //         };
+  //       }),
+  //       products: products.map(product => {
+  //         const productTotal = product.amount * product.count;
+  //         const productDiscount = discount?.type === 'flat'
+  //           ? (productTotal / subtotal) * discount.value
+  //           : discount?.type === 'percentage'
+  //             ? (productTotal * discount.value) / 100
+  //             : 0;
+  
+  //         return {
+  //           productId: product.id,
+  //           productName: product.name,
+  //           productAmount: product.amount,
+  //           count: product.count,
+  //           employee: product.employeeId ? [{
+  //             employeeId: product.employeeId,
+  //             employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
+  //           }] : [],
+  //           amount: product.amount,
+  //           totalAmount: productTotal,
+  //           purchasingAmount: product.amount,
+  //           productDiscount
+  //         };
+  //       }),
+  //       discountType: discount?.type || 'none',
+  //       discount: Number(discount?.value || 0),
+  //       paymentMethod: paymentMode.toLowerCase(),
+  //       total: finalTotal,
+  //       totalBeforeDiscount: subtotal,
+  //       totalDiscount: discountAmount,
+  //       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
+  //       afterDiscountProductAmount: productSubtotal - productDiscountAmount
+  //     };
+  
+  //     // Logging invoiceDate and dateCreated
+  //     console.log('Invoice Date (user selected):', invoiceDate);
+  //     console.log('Date Created (timestamp):', dateCreated);
+  //     console.log('Invoice Data:', invoiceData);
+  
+  //     navigation.navigate('InvoicePreview', {
+  //       invoice: invoiceData,
+  //       mode: 'create',
+  //       onInvoiceCreated: resetForm,
+  //       invoiceDate,   // sending Date object
+  //       dateCreated    // sending Date object
+  //     });
+  
+  //   } catch (error) {
+  //     console.error('Error creating invoice:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error creating invoice',
+  //       text2: error instanceof Error ? error.message : 'Unknown error occurred',
+  //       position: 'bottom'
+  //     });
+  //   }
+  // };
+  
   const handleCreateInvoice = () => {
     try {
       if (!selectedDate) {
@@ -202,15 +333,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         return;
       }
   
-      const invoiceDate = moment(selectedDate).format('DD/MM/YYYY'); // Format date as DD/MM/YYYY
-      const dateCreated = moment().format('DD/MM/YYYY');   // Format current date as DD/MM/YYYY
+      const invoiceDate = selectedDate; // date selected by user
+      const dateCreated = new Date();   // current timestamp for invoice creation
   
-      // Calculate totals with proper discount handling
+      // Log raw input arrays to debug employee data structure
+      console.log('Raw services array:', services);
+      console.log('Raw products array:', products);
+  
+      // Calculate totals
       const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
       const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
       const subtotal = serviceSubtotal + productSubtotal;
   
-      // Calculate discount amounts
+      // Calculate discounts
       let discountAmount = 0;
       let serviceDiscountAmount = 0;
       let productDiscountAmount = 0;
@@ -232,62 +367,83 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   
       const finalTotal = subtotal - discountAmount;
   
-      // Prepare invoice data object
+      // Helper: extract employee info directly from service/product item
+      function extractEmployeesFromItem(item) {
+        // If employeeName exists, create an array with one employee object
+        if (item.employeeName) {
+          return [{
+            employeeId: item.employeeName,  // using name as ID since no ID provided
+            employeeName: item.employeeName,
+            employeeCommission: item.employeeCommission ? `${item.employeeCommission}%` : '0%'
+          }];
+        }
+        return [];
+      }
+  
+      // Prepare services payload
+      const servicesPayload = services.map(service => {
+        const serviceTotal = service.amount * service.count;
+        const serviceDiscount = discount?.type === 'flat'
+          ? (serviceTotal / subtotal) * discount.value
+          : discount?.type === 'percentage'
+            ? (serviceTotal * discount.value) / 100
+            : 0;
+  
+        return {
+          serviceId: service.id,
+          serviceName: service.name,
+          serviceAmount: service.amount,
+          count: service.count,
+          employee: extractEmployeesFromItem(service),
+          amount: service.amount,
+          discountedAmount: serviceTotal - serviceDiscount,
+          serviceDiscount
+        };
+      });
+  
+      // Prepare products payload
+      const productsPayload = products.map(product => {
+        const productTotal = product.amount * product.count;
+        const productDiscount = discount?.type === 'flat'
+          ? (productTotal / subtotal) * discount.value
+          : discount?.type === 'percentage'
+            ? (productTotal * discount.value) / 100
+            : 0;
+  
+        return {
+          productId: product.id,
+          productName: product.name,
+          productAmount: product.amount,
+          count: product.count,
+          employee: extractEmployeesFromItem(product),
+          amount: product.amount,
+          totalAmount: productTotal,
+          purchasingAmount: product.amount,
+          productDiscount
+        };
+      });
+  
+      // Log extracted employee IDs and names
+      const serviceEmployees = servicesPayload.flatMap(s => s.employee.map(emp => emp.employeeId));
+      const productEmployees = productsPayload.flatMap(p => p.employee.map(emp => emp.employeeId));
+      const allEmployees = [...new Set([...serviceEmployees, ...productEmployees])];
+  
+      console.log('Employees in services:', serviceEmployees);
+      console.log('Employees in products:', productEmployees);
+      console.log('All unique employees:', allEmployees);
+  
       const invoiceData = {
         customerId,
         salonId,
         clientId: customer?.id || '',
-        invoiceDate,  // <-- user selected date as Date object
-        dateCreated,  // <-- actual creation timestamp as Date object
+        invoiceDate,
+        dateCreated,
         clientName: customer?.name || '',
         clientPhoneNumber: customer?.phone || '',
         clientDOB: '',
         clientEmail: customer?.email || '',
-        services: services.map(service => {
-          const serviceTotal = service.amount * service.count;
-          const serviceDiscount = discount?.type === 'flat'
-            ? (serviceTotal / subtotal) * discount.value
-            : discount?.type === 'percentage'
-              ? (serviceTotal * discount.value) / 100
-              : 0;
-  
-          return {
-            serviceId: service.id,
-            serviceName: service.name,
-            serviceAmount: service.amount,
-            count: service.count,
-            employee: service.employeeId ? [{
-              employeeId: service.employeeId,
-              employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-            }] : [],
-            amount: service.amount,
-            discountedAmount: serviceTotal - serviceDiscount,
-            serviceDiscount
-          };
-        }),
-        products: products.map(product => {
-          const productTotal = product.amount * product.count;
-          const productDiscount = discount?.type === 'flat'
-            ? (productTotal / subtotal) * discount.value
-            : discount?.type === 'percentage'
-              ? (productTotal * discount.value) / 100
-              : 0;
-  
-          return {
-            productId: product.id,
-            productName: product.name,
-            productAmount: product.amount,
-            count: product.count,
-            employee: product.employeeId ? [{
-              employeeId: product.employeeId,
-              employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-            }] : [],
-            amount: product.amount,
-            totalAmount: productTotal,
-            purchasingAmount: product.amount,
-            productDiscount
-          };
-        }),
+        services: servicesPayload,
+        products: productsPayload,
         discountType: discount?.type || 'none',
         discount: Number(discount?.value || 0),
         paymentMethod: paymentMode.toLowerCase(),
@@ -298,7 +454,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         afterDiscountProductAmount: productSubtotal - productDiscountAmount
       };
   
-      // Logging invoiceDate and dateCreated
       console.log('Invoice Date (user selected):', invoiceDate);
       console.log('Date Created (timestamp):', dateCreated);
       console.log('Invoice Data:', invoiceData);
@@ -307,8 +462,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         invoice: invoiceData,
         mode: 'create',
         onInvoiceCreated: resetForm,
-        invoiceDate,   // sending Date object
-        dateCreated    // sending Date object
+        invoiceDate,
+        dateCreated
       });
   
     } catch (error) {
@@ -322,7 +477,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
   
-
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -334,7 +488,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+            {/* <MaterialIcons name="arrow-back" size={28} color="#fff" /> */}
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={{
+                height: responsiveHeight(4),
+                width: responsiveHeight(4),
+
+              }}
+            />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Create Invoice</Text>
@@ -352,7 +514,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             {selectedDate ? (
               <View style={styles.selectedDateContainer}>
                 <Text style={styles.dateText}>
-                  {moment(selectedDate).format('DD/MM/YYYY')}
+                  {selectedDate.toLocaleDateString()}
                 </Text>
                 <MaterialIcons name="calendar-today" size={20} color="#6C33A3" />
               </View>

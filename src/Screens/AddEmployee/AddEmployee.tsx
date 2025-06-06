@@ -393,8 +393,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
         text1Style: {fontSize: responsiveFontSize(2), color: 'red'},
         text2Style: {fontSize: responsiveFontSize(1.5), color: 'red'},
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -430,8 +431,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
           text1: 'Employee with the same email already exists...',
           text1Style: {fontSize: 13, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
         });
         return;
       }
@@ -487,8 +489,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
         text1: 'Employee created successfully',
         text1Style: {fontSize: 16},
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -503,8 +506,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -561,8 +565,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
         text1: 'Employee Updated Succesfully ',
         text1Style: {fontSize: 16},
         type: 'info',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -577,8 +582,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -604,8 +610,9 @@ export default function AddEmployee({}: AddEmployeeProps) {
         text1: 'Employee Deleted succesfully ',
         text1Style: {fontSize: 16},
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {}
   };

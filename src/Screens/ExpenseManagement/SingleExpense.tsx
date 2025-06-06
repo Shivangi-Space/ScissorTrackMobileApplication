@@ -375,7 +375,9 @@ const SingleExpenseScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Expense updated successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     } catch (error) {
@@ -500,7 +502,9 @@ const SingleExpenseScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Expense updated successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
 
         // Refresh the expense list if callback exists
@@ -516,7 +520,9 @@ const SingleExpenseScreen = () => {
       Toast.show({
         type: 'error',
         text1: error?.response?.data?.message || 'Failed to update expense',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsUpdating(false);
@@ -610,7 +616,9 @@ const SingleExpenseScreen = () => {
         Toast.show({
           type: 'error',
           text1: 'Required information is missing',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -635,7 +643,9 @@ const SingleExpenseScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Expense deleted successfully',
-          position: 'top',
+          position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
         });
 
         if (route.params?.refreshExpenseList) {
@@ -650,7 +660,9 @@ const SingleExpenseScreen = () => {
       Toast.show({
         type: 'error',
         text1: error.message || 'Failed to delete expense',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsDeleting(false);
@@ -1124,7 +1136,9 @@ const SingleExpenseScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Category added successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setNewCategory('');
         setShowAddCategoryModal(false);
@@ -1134,7 +1148,9 @@ const SingleExpenseScreen = () => {
       Toast.show({
         type: 'error',
         text1: error.response?.data?.message || 'Failed to add category',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsAdding(false);

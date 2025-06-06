@@ -275,8 +275,9 @@ const ServicesProductsDetails = ({navigation}:AddVendorProps) => {
         text1: 'Vendor Created Successfully ',
         text1Style: {fontSize: 16},
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -291,8 +292,9 @@ const ServicesProductsDetails = ({navigation}:AddVendorProps) => {
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -332,8 +334,9 @@ const debouncedHandleSubmit = debounce(handleSubmit,1000)
         text1: 'Vendor Updated Successfully ',
         text1Style: {fontSize: 16},
         type: 'info',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -348,8 +351,9 @@ const debouncedHandleSubmit = debounce(handleSubmit,1000)
           text1Style: {fontSize: 18, color: 'red'},
           text2Style: {fontSize: 11, color: 'red'},
           type: 'error',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         console.error('validation error:', error);
@@ -369,8 +373,9 @@ const debouncedHandleSubmit = debounce(handleSubmit,1000)
         text1: 'Vendor Deleted Successfully ',
         text1Style: {fontSize: 16},
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } catch (error) {
       console.log(error);

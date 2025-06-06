@@ -209,6 +209,8 @@ const InvoicesList = () => {
           type: 'info',
           text1: 'No invoices found',
           position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     } catch (error) {
@@ -216,8 +218,9 @@ const InvoicesList = () => {
       Toast.show({
         text1: 'Failed to fetch invoices',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
       setInvoices([]);
     } finally {
@@ -282,7 +285,9 @@ const InvoicesList = () => {
         Toast.show({
           type: 'error',
           text1: 'Cannot select future dates',
-          position: 'bottom'
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -298,7 +303,9 @@ const InvoicesList = () => {
           Toast.show({
             type: 'error',
             text1: 'End date cannot be before start date',
-            position: 'bottom'
+            position: 'bottom',
+            visibilityTime: 3000,
+            autoHide: true,
           });
           return;
         }

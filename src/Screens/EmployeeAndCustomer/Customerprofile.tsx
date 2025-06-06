@@ -211,7 +211,9 @@ const CustomerProfileScreen = () => {
         text1: 'Error fetching customer data',
         type: 'error',
         text1Style: { fontSize: 16 },
-        visibilityTime: 5000
+        position: 'bottom',
+        visibilityTime: 3000,
+      
       });
     } finally {
       setIsLoading(false);
@@ -266,7 +268,8 @@ const CustomerProfileScreen = () => {
         text1: 'Customer deleted successfully',
         type: 'success',
         text1Style: { fontSize: 16 },
-        visibilityTime: 5000
+        position: 'bottom',
+        visibilityTime: 3000,
       });
 
       // Navigate back to Dashboard which has the drawer
@@ -288,7 +291,8 @@ const CustomerProfileScreen = () => {
         text1: 'Failed to delete customer',
         type: 'error',
         text1Style: { fontSize: 16 },
-        visibilityTime: 5000
+        position: 'bottom',
+        visibilityTime: 3000,
       });
     } finally {
       setIsLoading(false);
@@ -362,7 +366,9 @@ const CustomerProfileScreen = () => {
           text1: 'Customer updated successfully',
           type: 'success',
           text1Style: { fontSize: 16 },
-          visibilityTime: 5000
+          position: 'bottom',
+        visibilityTime: 3000,
+      
         });
       } else {
         throw new Error(response?.data?.message || 'Update failed');
@@ -373,7 +379,9 @@ const CustomerProfileScreen = () => {
         text1: 'Error updating customer',
         type: 'error',
         text1Style: { fontSize: 16 },
-        visibilityTime: 5000
+        position: 'bottom',
+        visibilityTime: 3000,
+      
       });
     } finally {
       setIsUpdating(false);
@@ -701,7 +709,9 @@ const CustomerProfileScreen = () => {
                           showToast({
                             text1: 'Only letters and spaces allowed',
                             type: 'info',
-                            visibilityTime: 2000
+                            position: 'bottom',
+                            visibilityTime: 3000,
+                           
                           });
                         }
 

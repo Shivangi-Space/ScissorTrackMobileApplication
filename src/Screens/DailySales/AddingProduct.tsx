@@ -202,7 +202,9 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
           type: 'error',
           text1: 'Failed to fetch products',
           text2: response.message || 'Please try again',
-          position: 'bottom'
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setProducts([]);
         return;
@@ -217,7 +219,9 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
         Toast.show({
           type: 'info',
           text1: 'No products found',
-          position: 'bottom'
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       } 
     }catch (error: any) {
@@ -226,7 +230,9 @@ const AddingProduct: React.FC<Props> = ({ navigation, route }) => {
         type: 'error',
         text1: 'Failed to fetch products',
         text2: error?.message || 'Please try again',
-        position: 'bottom'
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       setProducts([]);
     } finally {

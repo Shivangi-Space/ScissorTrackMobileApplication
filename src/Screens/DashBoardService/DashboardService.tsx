@@ -897,8 +897,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         Toast.show({
           text1: 'Service created successfully',
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
 
         // ✅ Refresh service list immediately
@@ -998,8 +999,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           text1: 'Service updated successfully',
           text1Style: { fontSize: 16 },
           type: 'info',
-          position: 'top',
-          visibilityTime: 5000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setUpdateModalVisible(false);
         setVailidationErrors({
@@ -1199,8 +1201,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         text1: 'Category added successfully',
         text1Style: { fontSize: 16 },
         type: 'success',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
 
     } catch (error) {
@@ -1208,8 +1211,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         text1: 'Failed to add category',
         text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
-        position: 'top',
-        visibilityTime: 5000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };

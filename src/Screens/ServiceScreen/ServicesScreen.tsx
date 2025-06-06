@@ -225,6 +225,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         type: 'error',
         text1: 'Error',
         text2: 'Please select at least one service category',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       return;
     }
@@ -326,6 +329,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         type: 'success',
         text1: 'Success',
         text2: 'Salon created successfully',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
   
       navigation.reset({
@@ -343,6 +349,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         type: 'error',
         text1: 'Error',
         text2: error.response?.data?.message || error.message || 'Failed to create salon',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setLoading(false);

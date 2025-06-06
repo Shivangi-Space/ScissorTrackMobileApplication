@@ -416,8 +416,9 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                 type: 'error',
                 text1: 'Failed to load invoice details',
                 text2: response?.message || 'No data found',
-                position: 'top',
+                position: 'bottom',
                 visibilityTime: 3000,
+                autoHide: true,
               });
             }
           }
@@ -431,8 +432,9 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             type: 'error',
             text1: 'Failed to load invoice details',
             text2: error?.response?.data?.message || error?.message,
-            position: 'top',
+            position: 'bottom',
             visibilityTime: 3000,
+            autoHide: true,
           });
         } finally {
           setIsLoading(false);
@@ -455,8 +457,9 @@ const handleShare = async () => {
       Toast.show({
         type: 'error',
         text1: 'Invoice preview not ready',
-        position: 'top',
-        visibilityTime: 2000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       return;
     }
@@ -536,16 +539,18 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     Toast.show({
       type: 'success',
       text1: 'Invoice shared successfully',
-      position: 'top',
-      visibilityTime: 2000,
+      position: 'bottom',
+      visibilityTime: 3000,
+      autoHide: true,
     });
   } catch (error) {
     console.error('Error sharing invoice:', error);
     Toast.show({
       type: 'error',
       text1: 'Failed to share invoice',
-      position: 'top',
+      position: 'bottom',
       visibilityTime: 3000,
+      autoHide: true,
     });
   } finally {
     setIsLoading(false);
@@ -757,8 +762,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       Toast.show({
         text1: 'Failed to print invoice',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -781,8 +787,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           text1: 'Invoice downloaded successfully',
           text2: `Saved to Downloads folder as ${fileName}`,
           type: 'success',
-          position: 'top',
+          position: 'bottom',
           visibilityTime: 3000,
+          autoHide: true,
         });
       } else {
         // For iOS, use share sheet
@@ -934,6 +941,150 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
+  // const handleCreateInvoice = async () => {
+  //   try {
+  //     setIsLoading(true);
+  
+  //     // Get the invoiceDate from route or invoice object (Date or ISO string)
+  //     const rawDate = route.params.invoiceDate || invoice.invoiceDate;
+  //     if (!rawDate) throw new Error('Invoice date is required');
+  
+  //     // Format invoiceDate as DD/MM/YYYY
+  //     const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
+  
+  //     console.log('Invoice date:', invoiceDate);
+  //     console.log('Current invoice state:', {
+  //       invoice,
+  //       date: invoiceDate,
+  //       discount: invoice.discount
+  //     });
+  
+  //     // Validate required fields
+  //     if (!invoice.customerId || !invoice.salonId) {
+  //       throw new Error('Missing required fields: customerId or salonId');
+  //     }
+  
+  //     // Build services array in required format
+  //     const servicesPayload = invoice.services.map(service => ({
+  //       serviceId: service.id,
+  //       employee: service.employeeId
+  //         ? service.employeeId.map((empId: string, idx: number) => ({
+  //             employeeId: empId,
+  //             employeeCommission: service.employeeCommission && service.employeeCommission[idx]
+  //               ? `${service.employeeCommission[idx]}%`
+  //               : '0%'
+  //           }))
+  //         : []
+  //     }));
+  
+  //     // Build products array in required format
+  //     const productsPayload = invoice.products.map(product => ({
+  //       productId: product.id,
+  //       quantityUsed: product.count || 1,
+  //       employee: product.employeeId
+  //         ? product.employeeId.map((empId: string, idx: number) => ({
+  //             employeeId: empId,
+  //             employeeCommission: product.employeeCommission && product.employeeCommission[idx]
+  //               ? `${product.employeeCommission[idx]}%`
+  //               : '0%'
+  //           }))
+  //         : []
+  //     }));
+  
+  //     const invoiceData = {
+  //       customerId: invoice.customerId,
+  //       salonId: invoice.salonId,
+  //       clientId: invoice.clientId || '',
+  //       invDate: invoiceDate,
+  //       clientName: invoice.customer?.name || '',
+  //       clientPhoneNumber: invoice.customer?.phone || '',
+  //       clientDOB: '',
+  //       clientEmail: invoice.customer?.email || '',
+  //       services: servicesPayload,
+  //       products: productsPayload,
+  //       discountType: invoice.discount?.type || 'none',
+  //       discount: Number(invoice.discount?.value || 0),
+  //       paymentMethod: (invoice.paymentMode || '').toLowerCase()
+  //     };
+  
+  //     console.log('Creating invoice with data:', {
+  //       invoiceDate,
+  //       routeParams: route.params,
+  //       requestBody: invoiceData,
+  //       discountInfo: {
+  //         type: invoiceData.discountType,
+  //         value: invoiceData.discount
+  //       }
+  //     });
+  
+  //     // Ensure at least one service or product
+  //     if (!invoiceData.services.length && !invoiceData.products.length) {
+  //       throw new Error('Invoice must have at least one service or product');
+  //     }
+  
+  //     // API call
+  //     const response = await createInvoice(invoiceData);
+  //     const responseData = response.data;
+  
+  //     console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
+  
+  //     if (responseData.statuscode === 200) {
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Invoice created successfully',
+  //         position: 'bottom'
+  //       });
+  
+  //       // Navigate to invoices list with selected date
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [
+  //           {
+  //             name: 'Dashboard',
+  //             state: {
+  //               routes: [{
+  //                 name: 'InvoicesList',
+  //                 params: {
+  //                   selectedDate: invoiceDate
+  //                 }
+  //               }]
+  //             }
+  //           }
+  //         ]
+  //       });
+  //     } else {
+  //       throw new Error(responseData.message || 'Failed to create invoice');
+  //     }
+  
+  //   } catch (error: any) {
+  //     console.error('Error creating invoice:', {
+  //       error,
+  //       message: error.message,
+  //       response: error.response?.data,
+  //       request: error.request
+  //     });
+  
+  //     let errorMessage = 'Failed to create invoice';
+  //     if (error.message === 'Network Error') {
+  //       errorMessage = 'Network error: Please check your internet connection';
+  //     } else if (error.response?.data?.message) {
+  //       errorMessage = error.response.data.message;
+  //     } else if (error.message) {
+  //       errorMessage = error.message;
+  //     }
+  
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error creating invoice',
+  //       text2: errorMessage,
+  //       position: 'bottom',
+  //       visibilityTime: 4000
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  
   const handleCreateInvoice = async () => {
     try {
       setIsLoading(true);
@@ -952,37 +1103,67 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         discount: invoice.discount
       });
   
-      // Validate required fields
-      if (!invoice.customerId || !invoice.salonId) {
-        throw new Error('Missing required fields: customerId or salonId');
-      }
+      // Log customer info
+      console.log('Customer Info:', {
+        id: invoice.customerId,
+        details: invoice.customer
+      });
+  
+      // Log raw services and products for inspection
+      console.log('Raw invoice.services:', JSON.stringify(invoice.services, null, 2));
+      console.log('Raw invoice.products:', JSON.stringify(invoice.products, null, 2));
   
       // Build services array in required format
-      const servicesPayload = invoice.services.map(service => ({
-        serviceId: service.id,
-        employee: service.employeeId
-          ? service.employeeId.map((empId: string, idx: number) => ({
-              employeeId: empId,
-              employeeCommission: service.employeeCommission && service.employeeCommission[idx]
-                ? `${service.employeeCommission[idx]}%`
-                : '0%'
-            }))
-          : []
-      }));
+      const servicesPayload = invoice.services.map(service => {
+        const employeeIds = Array.isArray(service.employeeId)
+          ? service.employeeId
+          : service.employeeId
+            ? [service.employeeId]
+            : [];
+        const employeeCommissions = service.employeeCommission || [];
+  
+        return {
+          serviceId: service.id,
+          employee: employeeIds.map((empId: string, idx: number) => ({
+            employeeId: empId,
+            employeeCommission: employeeCommissions[idx]
+              ? `${employeeCommissions[idx]}%`
+              : '0%'
+          }))
+        };
+      });
   
       // Build products array in required format
-      const productsPayload = invoice.products.map(product => ({
-        productId: product.id,
-        quantityUsed: product.count || 1,
-        employee: product.employeeId
-          ? product.employeeId.map((empId: string, idx: number) => ({
-              employeeId: empId,
-              employeeCommission: product.employeeCommission && product.employeeCommission[idx]
-                ? `${product.employeeCommission[idx]}%`
-                : '0%'
-            }))
-          : []
-      }));
+      const productsPayload = invoice.products.map(product => {
+        const employeeIds = Array.isArray(product.employeeId)
+          ? product.employeeId
+          : product.employeeId
+            ? [product.employeeId]
+            : [];
+        const employeeCommissions = product.employeeCommission || [];
+  
+        return {
+          productId: product.id,
+          quantityUsed: product.count || 1,
+          employee: employeeIds.map((empId: string, idx: number) => ({
+            employeeId: empId,
+            employeeCommission: employeeCommissions[idx]
+              ? `${employeeCommissions[idx]}%`
+              : '0%'
+          }))
+        };
+      });
+  
+      // Collect all unique employee IDs
+      const employeeIdsFromServices = servicesPayload.flatMap(service =>
+        service.employee.map(emp => emp.employeeId)
+      );
+      const employeeIdsFromProducts = productsPayload.flatMap(product =>
+        product.employee.map(emp => emp.employeeId)
+      );
+      const allEmployeeIds = [...new Set([...employeeIdsFromServices, ...employeeIdsFromProducts])];
+  
+      console.log('Employee IDs involved in invoice:', allEmployeeIds);
   
       const invoiceData = {
         customerId: invoice.customerId,
@@ -1007,7 +1188,9 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         discountInfo: {
           type: invoiceData.discountType,
           value: invoiceData.discount
-        }
+        },
+        customerDetails: invoice.customer,
+        involvedEmployees: allEmployeeIds
       });
   
       // Ensure at least one service or product
@@ -1019,13 +1202,31 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       const response = await createInvoice(invoiceData);
       const responseData = response.data;
   
+      // Log response data normally
       console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
+  
+      // Log employees inside response services and products, if any
+      if (responseData?.services) {
+        const respServiceEmployees = responseData.services.flatMap((srv: any) =>
+          (srv.employee || []).map((emp: any) => emp.employeeId)
+        );
+        console.log('Employees in response services:', respServiceEmployees);
+      }
+  
+      if (responseData?.products) {
+        const respProductEmployees = responseData.products.flatMap((prd: any) =>
+          (prd.employee || []).map((emp: any) => emp.employeeId)
+        );
+        console.log('Employees in response products:', respProductEmployees);
+      }
   
       if (responseData.statuscode === 200) {
         Toast.show({
           type: 'success',
           text1: 'Invoice created successfully',
-          position: 'bottom'
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
   
         // Navigate to invoices list with selected date
@@ -1071,14 +1272,14 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         text1: 'Error creating invoice',
         text2: errorMessage,
         position: 'bottom',
-        visibilityTime: 4000
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
     }
   };
   
-
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -1090,7 +1291,15 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+            {/* <MaterialIcons name="arrow-back" size={28} color="#fff" /> */}
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={{
+                height: responsiveHeight(4),
+                width: responsiveHeight(4),
+
+              }}
+            />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Invoice Preview</Text>

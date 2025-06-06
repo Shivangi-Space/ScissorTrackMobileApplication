@@ -216,7 +216,9 @@ const handleError = (error: unknown) => {
     type: 'error',
     text1: 'Error',
     text2: errorMessage,
-    position: 'top',
+    position: 'bottom',
+    visibilityTime: 3000,
+    autoHide: true,
   });
 };
 
@@ -729,7 +731,9 @@ const EmployeeProfileScreen = () => {
       Toast.show({
         type: 'error',
         text1: 'Failed to load skills',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoadingSkills(false);
@@ -1748,7 +1752,9 @@ const EmployeeProfileScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Employee updated successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         setIsEditModalVisible(false);
 
@@ -1921,7 +1927,9 @@ const EmployeeProfileScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Employee deleted successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
 
         // Close the modal
@@ -1938,7 +1946,9 @@ const EmployeeProfileScreen = () => {
       Toast.show({
         type: 'error',
         text1: 'Failed to delete employee',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setLoading(false);
@@ -2118,7 +2128,9 @@ const EmployeeProfileScreen = () => {
           type: 'error',
           text1: 'Error',
           text2: 'Failed to load IDs',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -2156,7 +2168,9 @@ const EmployeeProfileScreen = () => {
         type: 'error',
         text1: 'Error',
         text2: 'Failed to load services',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       setServiceList([]);
     } finally {
@@ -2315,7 +2329,9 @@ const EmployeeProfileScreen = () => {
         Toast.show({
           type: 'success',
           text1: 'Certificate uploaded successfully',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     } catch (error) {
@@ -2325,7 +2341,9 @@ const EmployeeProfileScreen = () => {
           type: 'error',
           text1: 'Error uploading certificate',
           text2: 'Please try again',
-          position: 'top',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     }
@@ -2395,7 +2413,9 @@ const EmployeeProfileScreen = () => {
       Toast.show({
         type: 'success',
         text1: 'Opening certificate...',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
 
       if (certificate.certificateURL?.includes('pdf')) {
@@ -2436,7 +2456,9 @@ const EmployeeProfileScreen = () => {
         type: 'error',
         text1: 'Failed to open certificate',
         text2: 'Please try again',
-        position: 'top',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };

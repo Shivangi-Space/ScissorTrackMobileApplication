@@ -140,6 +140,9 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         type: 'error',
         text1: 'Error',
         text2: 'Invalid invoice details',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
       return;
     }
@@ -178,6 +181,9 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
           type: 'error',
           text1: 'Error',
           text2: response.message || 'No invoice data received',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
       }
     } catch (error) {
@@ -186,6 +192,9 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         type: 'error',
         text1: 'Error',
         text2: 'Failed to fetch invoice details',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     } finally {
       setIsLoading(false);
@@ -199,8 +208,9 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         Toast.show({
           type: 'error',
           text1: 'Invoice preview not ready',
-          position: 'top',
-          visibilityTime: 2000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -276,8 +286,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
       Toast.show({
         type: 'error',
         text1: 'Failed to share invoice',
-        position: 'top',
-        visibilityTime: 2000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -481,8 +492,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
       Toast.show({
         text1: 'Failed to print invoice',
         type: 'error',
-        position: 'top',
+        position: 'bottom',
         visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
@@ -533,8 +545,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
         Toast.show({
           type: 'error',
           text1: 'Invoice preview not ready',
-          position: 'top',
-          visibilityTime: 2000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
         });
         return;
       }
@@ -552,8 +565,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
           text1: 'Invoice downloaded successfully',
           text2: `Saved to Downloads folder as ${fileName}`,
           type: 'success',
-          position: 'top',
-          visibilityTime: 2000,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true, 
         });
       } else {
         // For iOS, use share sheet
@@ -567,8 +581,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
       Toast.show({
         type: 'error',
         text1: 'Failed to download invoice',
-        position: 'top',
-        visibilityTime: 2000,
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
       });
     }
   };
