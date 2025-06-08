@@ -147,10 +147,10 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       ]);
 
       setTodayData({
-        expense: expenseRes?.data?.data || 0,
-        serviceIncome: serviceRes?.data?.serviceIncome || 0,
-        earnings: earningRes?.data?.data || 0,
-        netProfit: profitRes?.data?.data || 0
+        expense: Number(profitRes?.data?.totalExpense ?? 0),
+        serviceIncome: Number(serviceRes?.data?.serviceIncome ?? 0),
+        earnings: Number(earningRes?.data?.data ?? earningRes?.data?.totalIncome ?? 0),
+        netProfit: Number(profitRes?.data?.data ?? profitRes?.data?.netProfit ?? 0)
       });
 
     } catch (error) {
@@ -261,7 +261,6 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     setIsLoading(true);
     try {
       // console.log('📊 Fetching card data:', { customerId, salonId });
-
       const [expenseRes, serviceRes, earningRes, profitRes] = await Promise.all([
         getTotalExpense(customerId, salonId, 'current_week'),
         getTotalService(customerId, salonId, 'current_week'),
@@ -269,27 +268,31 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         getNetProfit(customerId, salonId, 'current_week')
       ]);
 
-      console.log('📥 Response Data:', {
+      console.log('📥 Card Data API Responses:', {
         expense: expenseRes?.data,
         service: serviceRes?.data,
         earning: earningRes?.data,
         profit: profitRes?.data
       });
 
-      setCardData({
-        expense: expenseRes?.data?.data || 0,
-        serviceIncome: serviceRes?.data?.serviceIncome || 0,
-        earnings: earningRes?.data?.data || 0,
-        netProfit: profitRes?.data?.data || 0
-      });
-
+      console.log('profitRes:', profitRes);
+      console.log('profitRes.data:', profitRes?.data);
+      console.log('profitRes.data.totalExpense:', profitRes?.data?.totalExpense);
+      const newCardData = {
+        // Always use totalExpense from profitRes (getNetProfit API) for correct range expense
+        expense: String(profitRes?.data?.totalExpense ?? 0),
+        serviceIncome: String(serviceRes?.data?.serviceIncome ?? 0),
+        earnings: String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0),
+        netProfit: String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0)
+      };
+      setCardData(newCardData);
     } catch (error) {
       console.error('❌ Error fetching card data:', error);
       setCardData({
-        expense: 0,
-        earnings: 0,
-        serviceIncome: 0,
-        netProfit: 0
+        expense: '0',
+        earnings: '0',
+        serviceIncome: '0',
+        netProfit: '0'
       });
     } finally {
       setIsLoading(false);
@@ -471,29 +474,25 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     switch (selectedRange) {
       case 'Today':
         return `${year}/${month}/${day}`;
-
       case '1 Week':
         return 'current_week';
-
       case '1 Month':
         return `${year}/${month}`;
-
       case 'Custom':
         if (customStartDate && customEndDate) {
-          // Remove slashes and format as YYYYMMDD
-          const start = customStartDate.split('/').join('');
-          const end = customEndDate.split('/').join('');
-          return `${start},${end}`;
+          // Format: YYYY/MM/DD,YYYY/MM/DD for custom date range
+          const [startDay, startMonth, startYear] = customStartDate.split('/');
+          const [endDay, endMonth, endYear] = customEndDate.split('/');
+          return `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
         }
         // Fallback to today if no custom dates
         return `${year}/${month}/${day}`;
-
       default:
         return `${year}/${month}/${day}`;
     }
   };
 
-  
+  // Helper for API date formatting
   const getFormattedDateForAPI = (date: Date, format: 'today' | 'week' | 'month' | 'custom') => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -507,7 +506,9 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       case 'month':
         return `${year}/${month}`; // YYYY/MM
       case 'custom':
-        return `${year}${month}${day}`; // YYYYMMDD
+        // This function should not be used for custom range (CSV) directly
+        // Use getFormattedDateRange for custom range
+        return `${year}/${month}/${day}`;
     }
   };
 
@@ -516,14 +517,11 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       console.log('❌ Missing customerId or salonId');
       return;
     }
-
     setIsLoading(true);
     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
-
     try {
       let invoiceDate = '';
       let expenseRes, serviceRes, earningRes, profitRes, invoiceRes;
-
       if (range === 'Today') {
         const today = new Date();
         invoiceDate = getFormattedDateForAPI(today, 'today');
@@ -533,14 +531,11 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         const today = new Date();
         invoiceDate = getFormattedDateForAPI(today, 'month');
       } else if (range === 'Custom' && customStartDate && customEndDate) {
-        // Convert DD/MM/YYYY to YYYY/MM/DD for API
         const [startDay, startMonth, startYear] = customStartDate.split('/');
         const [endDay, endMonth, endYear] = customEndDate.split('/');
         invoiceDate = `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
       }
-
-      console.log('📅 Fetching data with date:', invoiceDate);
-
+      console.log('📅 Fetching dashboard data with date:', invoiceDate);
       [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
         getTotalExpense(customerId, salonId, invoiceDate),
         getTotalService(customerId, salonId, invoiceDate),
@@ -548,27 +543,29 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         getNetProfit(customerId, salonId, invoiceDate),
         getAllInvoice(customerId, salonId, invoiceDate)
       ]);
-
-      // Log API responses for debugging
-      console.log('📊 API Responses:', {
+      console.log('📊 Dashboard API Responses:', {
         expense: expenseRes?.data,
         service: serviceRes?.data,
         earning: earningRes?.data,
         profit: profitRes?.data
       });
-
+      let expenseValue = '0';
+      // For Today, use the correct nested field
+      if (range === 'Today') {
+        expenseValue = String(profitRes?.data?.totalExpense ?? 0);
+      } else {
+        // For other ranges, fallback to previous logic
+        expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
+      }
       const newCardData = {
-        expense: expenseRes?.data?.totalExpense?.toString() || '0',
-        serviceIncome: serviceRes?.data?.serviceIncome?.toString() || '0',
-        earnings: earningRes?.data?.totalIncome?.toString() || '0',
-        netProfit: profitRes?.data?.netProfit?.toString() || '0'
+        expense: expenseValue,
+        serviceIncome: String(serviceRes?.data?.serviceIncome ?? 0),
+        earnings: String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0),
+        netProfit: String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0)
       };
-
-      console.log('💳 Setting card data:', newCardData);
       setCardData(newCardData);
       setAllInvoice(invoiceRes?.data || []);
       setFilteredInvoiceData(invoiceRes?.data || []);
-
     } catch (error) {
       console.error('❌ Error fetching dashboard data:', error);
       setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
@@ -630,8 +627,8 @@ useFocusEffect(
         setShowEndDatePicker(false);
       }
       
-      // Fetch dashboard data with new date range
-      fetchDashboardData();
+      // Fetch dashboard data with new date range (format will be handled in fetchDashboardData)
+      fetchDashboardData(selectedRange);
     } else {
       setShowStartDatePicker(false);
       setShowEndDatePicker(false);

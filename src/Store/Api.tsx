@@ -1348,7 +1348,7 @@ export async function getAllInvoice(
       } }
     );
 
-    console.log('Invoices fetched successfully:', response.data);
+    // console.log('Invoices fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching invoices:', error?.response?.data || error.message);
