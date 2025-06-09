@@ -552,10 +552,12 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       let expenseValue = '0';
       // For Today, use the correct nested field
       if (range === 'Today') {
-        expenseValue = String(profitRes?.data?.totalExpense ?? 0);
+        const val = profitRes?.data?.totalExpense;
+        expenseValue = val === undefined || val === null ? '0' : String(val);
       } else {
         // For other ranges, fallback to previous logic
-        expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
+        const val = expenseRes?.data?.totalExpense ?? expenseRes?.data?.data;
+        expenseValue = val === undefined || val === null ? '0' : String(val);
       }
       const newCardData = {
         expense: expenseValue,

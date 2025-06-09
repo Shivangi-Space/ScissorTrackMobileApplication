@@ -1787,11 +1787,11 @@ export const getSingleExpenseCategory = async (
   }
 };
 
-export async function getTotalService(customerId: string, salonId: string, invoiceDate: string) {
+export async function getTotalService(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
   try {
     const GET_TOTAL_SERVICE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getDailyServiceBalance';
     const response = await axios.get(GET_TOTAL_SERVICE_URL, {
-      params: { customerId, salonId, invoiceDate },
+      params: { customerId, salonId, invoiceDate, expDate },
       headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
@@ -1806,11 +1806,11 @@ export async function getTotalService(customerId: string, salonId: string, invoi
   }
 }
 
-export async function getNetProfit(customerId: string, salonId: string, invoiceDate: string) {
+export async function getNetProfit(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
   try {
     const GET_NET_PROFIT_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getNetProfit';
     const response = await axios.get(GET_NET_PROFIT_URL, {
-      params: { customerId, salonId, invoiceDate },
+      params: { customerId, salonId, invoiceDate, expDate },
       headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
@@ -1844,11 +1844,11 @@ export async function getTotalEarning(customerId: string, salonId: string, invoi
   }
 }
 
-export async function getTotalExpense(customerId: string, salonId: string, invoiceDate: string) {
+export async function getTotalExpense(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
   try {
     const GET_TOTAL_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalExpense';
     const response = await axios.get(GET_TOTAL_EXPENSE_URL, {
-      params: { customerId, salonId, invoiceDate },
+      params: { customerId, salonId, invoiceDate, expDate },
       headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
