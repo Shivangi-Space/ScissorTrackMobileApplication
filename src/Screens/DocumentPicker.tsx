@@ -108,7 +108,7 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
     height: 100,
         }}>
           <Text style={{
-             fontSize: 24,
+             fontSize: 20,
              color: '#aaa',
           }}>+</Text>
           <Text style={{
