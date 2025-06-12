@@ -1584,7 +1584,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{
                     paddingHorizontal: responsiveWidth(5), // Restore modal padding
-                    paddingBottom: responsiveHeight(10),
+                    paddingBottom: responsiveHeight(5),
                     flexGrow: 1,
                   }}
                   showsVerticalScrollIndicator={false}
@@ -1592,8 +1592,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   {/* Category Dropdown + Add Button */}
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                      color: '#000'
                     }}>Service category *</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
                       <Dropdown
@@ -1722,8 +1726,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   {/* Service Name */}
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                      color: '#000'
                     }}>Service name *</Text>
                     <TextInput
                       style={{
@@ -1755,8 +1763,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   {/* Service amount */}
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
-                      marginBottom: responsiveHeight(1),
-                      color: '#000'
+                     color: '#666',
+                     fontSize: responsiveFontSize(1.6),
+                     fontWeight: '500',
+                     marginLeft: responsiveWidth(2),
+                     marginTop: responsiveHeight(1),
+                     marginBottom: responsiveHeight(1),
                     }}>Service amount *</Text>
                     <TextInput
                       style={{
@@ -1806,8 +1818,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   {/* Service processing time */}
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                      color: '#000'
                     }}>Service duration</Text>
                     {/* <TextInput
                       style={{
@@ -1855,7 +1871,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     </TouchableOpacity>
 
                     <Modal visible={showTimeModal} transparent animationType="slide">
-                      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, }}>
                         <View style={{ backgroundColor: '#fff', padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
 
                           {/* Close Button at top-right */}
@@ -1901,15 +1917,27 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               handleInputChange('avgProcessingTime', totalMinutes.toString());
                               setShowTimeModal(false);
                             }}
-                            style={{
-                              marginTop: 20,
-                              backgroundColor: '#273186',
-                              padding: 12,
-                              borderRadius: 8,
-                              alignItems: 'center',
-                            }}
+                            // style={{
+                            //   marginTop: 20,
+                            //   backgroundColor: '#273186',
+                            //   padding: 12,
+                            //   borderRadius: 8,
+                            //   alignItems: 'center',
+                            // }}
                           >
+                            <LinearGradient
+                              colors={['#273186', '#E194D3']}
+                              start={{ x: 0.1, y: 0.1 }}
+                              end={{ x: 1, y: 0.5 }}
+                              style={{
+                                borderRadius: responsiveWidth(2),
+                                height: responsiveHeight(6),
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
+                            }}>
                             <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
+                            </LinearGradient>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -2252,8 +2280,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                      color: '#000'
                     }}>Select employees</Text>
                     {employeeList.length === 0 ? (
                       <View
@@ -2532,8 +2564,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
+                     color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                      color: '#000'
                     }}>Select commission</Text>
                     <View
                       style={{

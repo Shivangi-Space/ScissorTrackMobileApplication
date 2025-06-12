@@ -376,11 +376,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
     }
 
     try {
-<<<<<<< HEAD
-      setIsOtpRequestInProgress(true); // Set flag before starting request
-=======
       setIsOtpRequestInProgress(true);
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
       setIsSendingOtp(true);
 
       const payload = {
@@ -454,16 +450,10 @@ const Organization = ({ navigation }: OrganizationProps) => {
       setOtpButtonDisabled(false);
       setIsOtpSent(false);
       setName('OTP');
-<<<<<<< HEAD
-    } finally {
-      setIsSendingOtp(false);
-      setIsOtpRequestInProgress(false); // Reset flag after request completes
-=======
       setResendTimer(null); // Reset timer on error
     } finally {
       setIsSendingOtp(false);
       setIsOtpRequestInProgress(false);
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
     }
   };
   useEffect(() => {
@@ -905,11 +895,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 </View>
                 <TouchableOpacity
                   onPress={() => {
-<<<<<<< HEAD
-                    if (!isOtpRequestInProgress) { // Only allow press if no request is in progress
-=======
                     if (!isOtpRequestInProgress) {
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                       console.log('Button Pressed');
                       Keyboard.dismiss();
                       sendOTP();
@@ -920,12 +906,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     !value || 
                     value.length !== 10 || 
                     validationErrors.phoneNumberInvalidLength !== '' ||
-<<<<<<< HEAD
-                    isOtpRequestInProgress // Disable button while request is in progress
-=======
                     isOtpRequestInProgress ||
                     (resendTimer !== null && resendTimer > 0)
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                   }
                 >
                   <Text
@@ -939,9 +921,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       borderRadius: 10,
                       fontSize: responsiveFontSize(1.8),
                       textAlign: 'center',
-<<<<<<< HEAD
-                      opacity: (otpButtonDisabled || !value || value.length !== 10 || isOtpRequestInProgress) ? 0.5 : 1,
-=======
                       opacity: (
                         otpButtonDisabled || 
                         !value || 
@@ -949,7 +928,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         isOtpRequestInProgress ||
                         (resendTimer !== null && resendTimer > 0)
                       ) ? 0.5 : 1,
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                     }}>
                     {isSendingOtp ? 'Sending...' : 
                       (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
@@ -1118,17 +1096,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   {
                     borderColor: validationErrors.state ? 'red' : '#EEEBEB',
                     backgroundColor: '#f5f5f5',
-<<<<<<< HEAD
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                  
-                  },
-                ]}
-                itemTextStyle={{ color: 'black' }}
-                placeholderStyle={{ color: 'grey', fontSize: 14,borderRadius:responsiveWidth(3), }}
-                selectedTextStyle={{ color:'black',borderRadius:responsiveWidth(3),fontSize:responsiveFontSize(2)}}
-=======
                   },
                 ]}
                 containerStyle={styles.dropdownContainer}
@@ -1139,7 +1106,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 }}
                 placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(2) }}
                 selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(2) }}
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                 data={states}
                 search
                 searchPlaceholder="Search state..."
@@ -1196,17 +1162,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   {
                     borderColor: validationErrors.city ? 'red' : '#EEEBEB',
                     backgroundColor: '#f5f5f5',
-<<<<<<< HEAD
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-              
-                  },
-                ]}
-                itemTextStyle={{ color: 'black' }}
-                placeholderStyle={{ color: 'grey', fontSize: 14,borderRadius:responsiveWidth(3), }}
-                selectedTextStyle={{ color:'black',borderRadius:responsiveWidth(3),fontSize:responsiveFontSize(2)}}
-=======
                   },
                 ]}
                 containerStyle={styles.dropdownContainer}
@@ -1217,7 +1172,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 }}
                 placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(2) }}
                 selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(2) }}
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                 data={cities}
                 search
                 searchPlaceholder="Search city..."
@@ -1490,20 +1444,11 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(0.5),
     paddingLeft: responsiveWidth(4),
     backgroundColor: '#f5f5f5',
-<<<<<<< HEAD
-    // Removed shadow-related properties
-    elevation: 0, // Remove shadow effect on Android
-    shadowOpacity: 0, // No shadow opacity
-    shadowRadius: 0, // No shadow radius
-    shadowOffset: { width: 0, height: 0 }, // No shadow offset
-    fontSize: responsiveFontSize(2),
-=======
     elevation: 0,
     shadowOpacity: 0,
     shadowRadius: 0,
     shadowOffset: { width: 0, height: 0 },
     fontSize: responsiveFontSize(2)
->>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
   },
 
   button: {

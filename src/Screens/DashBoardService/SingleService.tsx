@@ -2536,15 +2536,27 @@ const SingleService = () => {
                             setShowUpdateTimeModal(false);
                             setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                           }}
-                          style={{
-                            marginTop: 20,
-                            backgroundColor: '#273186',
-                            padding: 12,
-                            borderRadius: 8,
-                            alignItems: 'center',
-                          }}
+                          // style={{
+                          //   marginTop: 20,
+                          //   backgroundColor: '#273186',
+                          //   padding: 12,
+                          //   borderRadius: 8,
+                          //   alignItems: 'center',
+                          // }}
                         >
-                          <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
+                          <LinearGradient
+                              colors={['#273186', '#E194D3']}
+                              start={{ x: 0.1, y: 0.1 }}
+                              end={{ x: 1, y: 0.5 }}
+                              style={{
+                                borderRadius: responsiveWidth(2),
+                                height: responsiveHeight(6),
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
+                            }}>
+                            <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
+                            </LinearGradient>
                         </TouchableOpacity>
 
                       </View>
