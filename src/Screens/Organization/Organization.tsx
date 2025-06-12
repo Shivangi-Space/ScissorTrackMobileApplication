@@ -1379,7 +1379,7 @@ export default Organization;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#ffffff',
   },
   headerGradient: {
     paddingTop: responsiveHeight(2.5),
