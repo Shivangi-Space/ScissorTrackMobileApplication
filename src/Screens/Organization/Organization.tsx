@@ -186,7 +186,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
   // Timer
   const timerRef = useRef<NodeJS.Timeout | null>(null); // Track timer instance
-
   const [isAdding, setIsAdding] = useState(false);
   // State updates for UI changes
   const [isOtpVerified, setIsOtpVerified] = useState(false);
@@ -377,7 +376,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
     }
 
     try {
+<<<<<<< HEAD
       setIsOtpRequestInProgress(true); // Set flag before starting request
+=======
+      setIsOtpRequestInProgress(true);
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
       setIsSendingOtp(true);
 
       const payload = {
@@ -451,9 +454,16 @@ const Organization = ({ navigation }: OrganizationProps) => {
       setOtpButtonDisabled(false);
       setIsOtpSent(false);
       setName('OTP');
+<<<<<<< HEAD
     } finally {
       setIsSendingOtp(false);
       setIsOtpRequestInProgress(false); // Reset flag after request completes
+=======
+      setResendTimer(null); // Reset timer on error
+    } finally {
+      setIsSendingOtp(false);
+      setIsOtpRequestInProgress(false);
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
     }
   };
   useEffect(() => {
@@ -895,7 +905,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 </View>
                 <TouchableOpacity
                   onPress={() => {
+<<<<<<< HEAD
                     if (!isOtpRequestInProgress) { // Only allow press if no request is in progress
+=======
+                    if (!isOtpRequestInProgress) {
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                       console.log('Button Pressed');
                       Keyboard.dismiss();
                       sendOTP();
@@ -906,7 +920,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     !value || 
                     value.length !== 10 || 
                     validationErrors.phoneNumberInvalidLength !== '' ||
+<<<<<<< HEAD
                     isOtpRequestInProgress // Disable button while request is in progress
+=======
+                    isOtpRequestInProgress ||
+                    (resendTimer !== null && resendTimer > 0)
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                   }
                 >
                   <Text
@@ -920,9 +939,21 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       borderRadius: 10,
                       fontSize: responsiveFontSize(1.8),
                       textAlign: 'center',
+<<<<<<< HEAD
                       opacity: (otpButtonDisabled || !value || value.length !== 10 || isOtpRequestInProgress) ? 0.5 : 1,
+=======
+                      opacity: (
+                        otpButtonDisabled || 
+                        !value || 
+                        value.length !== 10 || 
+                        isOtpRequestInProgress ||
+                        (resendTimer !== null && resendTimer > 0)
+                      ) ? 0.5 : 1,
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                     }}>
-                    {isSendingOtp ? 'Sending...' : (otpButtonDisabled ? 'Sent' : name || 'OTP')}
+                    {isSendingOtp ? 'Sending...' : 
+                      (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
+                      name || 'OTP'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1086,8 +1117,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.state ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white', 
                     backgroundColor: '#f5f5f5',
+<<<<<<< HEAD
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
@@ -1097,28 +1128,61 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 itemTextStyle={{ color: 'black' }}
                 placeholderStyle={{ color: 'grey', fontSize: 14,borderRadius:responsiveWidth(3), }}
                 selectedTextStyle={{ color:'black',borderRadius:responsiveWidth(3),fontSize:responsiveFontSize(2)}}
+=======
+                  },
+                ]}
+                containerStyle={styles.dropdownContainer}
+                itemTextStyle={{ 
+                  color: 'black', 
+                  fontSize: responsiveFontSize(2),
+                  paddingVertical: responsiveHeight(1)
+                }}
+                placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(2) }}
+                selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(2) }}
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                 data={states}
                 search
-                inputSearchStyle={{ color:'black',borderRadius:responsiveWidth(3),}}
-                maxHeight={200}
+                searchPlaceholder="Search state..."
+                inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                maxHeight={250}
                 labelField="label"
                 valueField="value"
-                placeholder="Enter your state"
-                searchPlaceholder="Search..."
+                placeholder="Select your state"
                 value={selectedState}
                 onChange={item => {
                   setSelectedState(item);
-
                   handleInputChange('state', item.label);
+                }}
+                activeColor="#E194D3"
+                showsVerticalScrollIndicator={false}
+                dropdownPosition="bottom"
+                itemContainerStyle={{ 
+                  borderRadius: responsiveWidth(2),
+                  marginHorizontal: responsiveWidth(1),
+                  marginVertical: responsiveHeight(0.2),
+                  overflow: 'hidden'
+                }}
+                renderItem={(item, selected) => (
+                  <View style={{
+                    paddingVertical: responsiveHeight(1),
+                    paddingHorizontal: responsiveWidth(3),
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: selected ? '#E194D3' : 'transparent'
+                  }}>
+                    <Text style={{
+                      color: 'black',
+                      fontSize: responsiveFontSize(2)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+                iconStyle={{
+                  marginRight: responsiveWidth(2)
                 }}
               />
               {validationErrors.state ? (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  // marginLeft: responsiveWidth(-50),
-                  fontSize: responsiveFontSize(1.5),
-                }}>
+                <Text style={styles.errorText}>
                   {validationErrors.state}
                 </Text>
               ) : null}
@@ -1131,8 +1195,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.city ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white',
                     backgroundColor: '#f5f5f5',
+<<<<<<< HEAD
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
@@ -1142,29 +1206,61 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 itemTextStyle={{ color: 'black' }}
                 placeholderStyle={{ color: 'grey', fontSize: 14,borderRadius:responsiveWidth(3), }}
                 selectedTextStyle={{ color:'black',borderRadius:responsiveWidth(3),fontSize:responsiveFontSize(2)}}
+=======
+                  },
+                ]}
+                containerStyle={styles.dropdownContainer}
+                itemTextStyle={{ 
+                  color: 'black', 
+                  fontSize: responsiveFontSize(2),
+                  paddingVertical: responsiveHeight(1)
+                }}
+                placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(2) }}
+                selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(2) }}
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
                 data={cities}
                 search
-                inputSearchStyle={{ color:'black',borderRadius:responsiveWidth(3),}}
-                maxHeight={200}
+                searchPlaceholder="Search city..."
+                inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                maxHeight={250}
                 labelField="label"
                 valueField="value"
-                placeholder="Enter your city"
-                searchPlaceholder="Search..."
+                placeholder="Select your city"
                 value={selectedCity}
                 dropdownPosition="bottom"
                 onChange={item => {
                   setSelectedCity(item);
                   handleInputChange('city', item.label);
                 }}
+                activeColor="#E194D3"
+                showsVerticalScrollIndicator={false}
+                itemContainerStyle={{ 
+                  borderRadius: responsiveWidth(2),
+                  marginHorizontal: responsiveWidth(1),
+                  marginVertical: responsiveHeight(0.2),
+                  overflow: 'hidden'
+                }}
+                renderItem={(item, selected) => (
+                  <View style={{
+                    paddingVertical: responsiveHeight(1),
+                    paddingHorizontal: responsiveWidth(3),
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: selected ? '#E194D3' : 'transparent'
+                  }}>
+                    <Text style={{
+                      color: 'black',
+                      fontSize: responsiveFontSize(2)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+                iconStyle={{
+                  marginRight: responsiveWidth(2)
+                }}
               />
               {validationErrors.city ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    marginTop: 5,
-                    // marginLeft: responsiveWidth(-50),
-                    fontSize: responsiveFontSize(1.5),
-                  }}>
+                <Text style={styles.errorText}>
                   {validationErrors.city}
                 </Text>
               ) : null}
@@ -1342,8 +1438,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: responsiveHeight(1),
-    marginBottom: responsiveHeight(0.5),
+
   },
   headerTitle: {
     fontSize: responsiveFontSize(2.4),
@@ -1390,18 +1485,25 @@ const styles = StyleSheet.create({
     width: responsiveWidth(90),
     alignSelf: 'center',
     borderWidth: 1,
-    // borderColor: 'grey',
     borderRadius: responsiveWidth(3),
     color: 'black',
     marginTop: responsiveHeight(0.5),
     paddingLeft: responsiveWidth(4),
     backgroundColor: '#f5f5f5',
+<<<<<<< HEAD
     // Removed shadow-related properties
     elevation: 0, // Remove shadow effect on Android
     shadowOpacity: 0, // No shadow opacity
     shadowRadius: 0, // No shadow radius
     shadowOffset: { width: 0, height: 0 }, // No shadow offset
     fontSize: responsiveFontSize(2),
+=======
+    elevation: 0,
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
+    fontSize: responsiveFontSize(2)
+>>>>>>> 33525d5f0083951c648621ec9df2011dce25b0dc
   },
 
   button: {
@@ -1456,6 +1558,27 @@ const styles = StyleSheet.create({
     backgroundColor: '#ccc',
   },
 
+  dropdownContainer: {
+    borderRadius: responsiveWidth(3),
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#EEEBEB',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  
+  errorText: {
+    color: 'red',
+    marginTop: responsiveHeight(0.5),
+    marginLeft: responsiveWidth(2),
+    fontSize: responsiveFontSize(1.5),
+  },
 });
 function handleNavigationToWorkingHours(newSalon: any) {
   throw new Error('Function not implemented.');

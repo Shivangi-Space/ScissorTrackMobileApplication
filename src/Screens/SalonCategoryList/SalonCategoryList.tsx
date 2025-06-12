@@ -113,68 +113,80 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
   };
   return (
     <View style={styles.container}>
-      {loading ? (
-        <ActivityIndicator size="large" color="#6C33A3" style={{ marginTop: responsiveHeight(40), }} />
-      ) : (
-        <>
-          <LinearGradient colors={['#E194D3', '#273186']}
-      start={{x: 0.65, y: 0.95}}
-      end={{x: 0.41, y: 0.01}}
-      locations={[0, 1]}
-      style={styles.headerGradient}>
+      <View>
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{ x: 0.65, y: 0.95 }}
+          end={{ x: 0.41, y: 0.01 }}
+          locations={[0, 1]}
+          style={styles.headerGradient}
+        >
           <View style={styles.header}>
             <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={styles.backButton}>
+              onPress={() => navigation.goBack()}>
               <Image
-                source={require('../../assets/Icons/backIcon.png')}
-                style={{ width: 28, height: 28 }}
+                source={require('../../assets/Icons/arrowleft.png')}
+                style={{
+                  height: responsiveHeight(4),
+                  width: responsiveWidth(8),
+                }}
               />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Choose Salon Type</Text>
           </View>
-          </LinearGradient>
-          
-          <View style={{marginHorizontal: responsiveWidth(5), 
-          marginTop: responsiveHeight(2),
-      }}>
-          <FlatList
-            data={salons}
-            keyExtractor={(item) => item.id}
-            numColumns={3}
-            contentContainerStyle={styles.grid}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[styles.salonItem, selectedSalon?.id === item.id && styles.selectedSalon]}
-                onPress={() => handleSalonPress(item)}
-              >
-                <View style={styles.radioButtonOuter}>
-                  {selectedSalon?.id === item.id && <View style={styles.radioButtonInner} />}
-                </View>
-                <Image source={{ uri: item.icon }} style={styles.salonIcon} />
-                <Text style={styles.salonText}>{item.name}</Text>
-              </TouchableOpacity>
-            )}
-          />
-          </View>
+        </LinearGradient>
+      </View>
 
+      <View style={styles.contentContainer}>
+        {loading ? (
+          <View style={styles.loaderContainer}>
+            <ActivityIndicator size="large" color="#6C33A3" />
+            <Text style={styles.loadingText}>Loading salon types...</Text>
+          </View>
+        ) : (
+          <View style={styles.listContainer}>
+            <FlatList
+              data={salons}
+              keyExtractor={(item) => item.id}
+              numColumns={3}
+              contentContainerStyle={styles.grid}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[styles.salonItem, selectedSalon?.id === item.id && styles.selectedSalon]}
+                  onPress={() => handleSalonPress(item)}
+                >
+                  <View style={styles.radioButtonOuter}>
+                    {selectedSalon?.id === item.id && <View style={styles.radioButtonInner} />}
+                  </View>
+                  <Image source={{ uri: item.icon }} style={styles.salonIcon} />
+                  <Text style={styles.salonText}>{item.name}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        )}
+
+        <View style={styles.buttonContainer}>
           <TouchableOpacity
-            style={[styles.UpdateBtn, !selectedSalon && styles.disabledButton]}
+            style={[
+              styles.UpdateBtn,
+              !selectedSalon && styles.disabledButton,
+            ]}
             onPress={handleContinue}
             disabled={!selectedSalon}
           >
-            {/* <Text style={styles.UpdateText}>Continue</Text> */}
             <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{x: 0.65, y: 0.95}}
-          end={{x: 0.41, y: 0.01}}
-          locations={[0, 1]}
-          style={[styles.UpdateText, { position: 'absolute', width: '100%', height: '100%', borderRadius: responsiveWidth(3) }]}
-        />
-        <Text style={styles.UpdateText}>Continue</Text>
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={[styles.UpdateBtn, { position: 'absolute', width: '100%', height: '100%' }]}
+            />
+            <Text style={styles.UpdateText}>
+              {selectedSalon ? 'Continue' : 'Continue'}
+            </Text>
           </TouchableOpacity>
-        </>
-      )}
+        </View>
+      </View>
     </View>
   );
 };
@@ -184,31 +196,47 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#ffffff",
   },
+  contentContainer: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+
+    
+  
+  },
+  listContainer: {
+    flex: 1,
+    marginTop: responsiveHeight(2),
+
+    
+
+    marginHorizontal: responsiveWidth(5),
+  },
+  buttonContainer: {
+    paddingHorizontal: responsiveWidth(5),
+    paddingBottom: responsiveHeight(2),
+    alignItems: 'flex-end',
+    backgroundColor: '#fff',
+  },
+  headerGradient: {
+    paddingTop: responsiveHeight(2.5),
+    paddingBottom: responsiveHeight(2.5),
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    alignItems: 'center',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(1),
-  },
-  headerGradient: {
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(3),
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-  },
-  headerContent: {
-    flex: 1,
-    marginLeft: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(6),
   },
   headerTitle: {
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
-  },
-  backButton: {
-    paddingVertical: responsiveHeight(1),
-    paddingHorizontal: responsiveWidth(2),
-    marginRight: responsiveWidth(4)
+    flex: 1,
+    textAlign: 'center',
+    marginRight: responsiveWidth(8), // To offset the back button width
   },
   title: {
     fontSize: 20,
@@ -219,6 +247,10 @@ const styles = StyleSheet.create({
   },
   grid: {
     justifyContent: "center",
+
+
+   
+   
   },
   salonItem: {
     backgroundColor: "#fff",
@@ -226,8 +258,10 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     borderRadius: 10,
     padding: responsiveWidth(2),
-    margin: 6,
-    width: (width - 64) / 3,
+    marginRight: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+  
+    width: responsiveWidth(28.5),
     alignItems: "center",
   },
   selectedSalon: {
@@ -263,20 +297,14 @@ const styles = StyleSheet.create({
   UpdateBtn: {
     height: responsiveHeight(6),
     width: responsiveWidth(40),
-    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
-    alignSelf: 'flex-end',
     backgroundColor: 'rgba(141, 75, 205, 1)',
     borderRadius: responsiveWidth(3),
-    marginVertical: responsiveHeight(3),
-    marginTop: responsiveHeight(13),
-    marginRight: responsiveWidth(5), // Optional: add some right margin
     color: 'white',
-    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}), // Apply cursor style only for web
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
-
   UpdateText: {
     color: 'white',
     alignSelf: 'center',
@@ -286,10 +314,16 @@ const styles = StyleSheet.create({
   disabledButton: {
     opacity: 0.5,
   },
-  continueButtonText: {
-    color: "#fff",
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: responsiveHeight(2),
     fontSize: responsiveFontSize(2),
-    fontWeight: "bold",
+    color: '#6C33A3',
+    fontWeight: '500',
   },
 });
 

@@ -148,8 +148,33 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
   const handleSwitchSalon = async () => {
     try {
-      // Clear only salon related data
-      await AsyncStorage.removeItem('salonId');
+      // Clear all salon related data from AsyncStorage
+      const keysToRemove = [
+        'salonId',
+        'salonData',
+        'workingHours',
+        'closedDays',
+        'servicesData',
+        'salonCategories'
+      ];
+      
+      // Get all keys from AsyncStorage
+      const allKeys = await AsyncStorage.getAllKeys();
+      
+      // Filter keys that start with 'salon_' to remove all salon-specific data
+      const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
+      
+      // Combine all keys to remove
+      const keysToRemoveAll = [...keysToRemove, ...salonKeys];
+      
+      // Remove all the keys
+      await AsyncStorage.multiRemove(keysToRemoveAll);
+      
+      // Clear salon data from context
+      if (context && context[2]) {
+        context[2] = {}; // Reset salon data in context
+      }
+
       // Reset navigation stack and navigate to SelectOrganization
       navigation.reset({
         index: 0,

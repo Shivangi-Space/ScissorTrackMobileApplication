@@ -91,8 +91,24 @@ export type RootStackParamList = {
   AddInvoiceForm: undefined;
   AddDashboardCategoryAndService: undefined;
   InvoiceDetialsServiceAndProduct: undefined;
-  workinghours: undefined;
-  InnerSalonCreateOrgnization: undefined;
+  workinghours: {
+    salonData: {
+      salonId: string;
+      salonName: string;
+      phoneNumber: string;
+      email: string;
+      address: string;
+      shopNumber: string;
+      landmark: string;
+      pincode: string;
+      city: string;
+      state: string;
+      country: string;
+      currency: string;
+      Logo?: string;
+      customerId: string;
+    }
+  };
   NavigationDetailsAndProduct: undefined;
   NavigationDetailsAndHistory: undefined;
   ExpenseCategoriesList: undefined;
@@ -295,6 +311,23 @@ const AuthStack = () => {
               name="workinghours"
               component={WorkingHours}
               options={{headerShown: false}}
+              initialParams={{
+                salonData: {
+                  salonId: '',
+                  salonName: '',
+                  phoneNumber: '',
+                  email: '',
+                  address: '',
+                  shopNumber: '',
+                  landmark: '',
+                  pincode: '',
+                  city: '',
+                  state: '',
+                  country: '',
+                  currency: '',
+                  customerId: ''
+                }
+              }}
             />
             {/* the SalonCategoryList screen right after CreateOrgnization Added*/}
             <Stack.Screen

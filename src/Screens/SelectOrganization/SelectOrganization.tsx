@@ -44,6 +44,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   const [customerIds, setCustomerIds] = useState('');
   const [salonData, setSalonData] = useState<any>(null);
   const [isExitModalVisible, setIsExitModalVisible] = useState(false);
+  const [isAnimationReady, setIsAnimationReady] = useState(false);
   
   // Initialize animations ref to keep it stable across renders
   const slideAnimations = useRef<Animated.Value[]>([]);
@@ -86,7 +87,6 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
 
   const getAllSalonListFunc = async (customerId: string) => {
     try {
-      setIsLoading(true);
       console.log('🔄 Fetching salons for customerId:', customerId);
 
       const response = await getAllSalonList(customerId);
@@ -174,37 +174,55 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
 
   // Update animations when data changes
   useEffect(() => {
-    if (allSalonList.length === 0) return;
+    if (allSalonList.length === 0 || isLoading) {
+      setIsAnimationReady(false);
+      return;
+    }
 
-    // Reset animations array with new values for current data length
-    slideAnimations.current = Array(allSalonList.length)
-      .fill(0)
-      .map(() => new Animated.Value(0));
-      
-    // Start animations
-    const animations = allSalonList.map((_: any, index: number) => {
-      const startValue = index % 2 === 0 ? -responsiveWidth(100) : responsiveWidth(100);
-      slideAnimations.current[index].setValue(startValue);
-      
-      return Animated.timing(slideAnimations.current[index], {
-        toValue: 0,
-        duration: 1000,
-        useNativeDriver: true,
-        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+    // Add a small delay before starting animations
+    const timer = setTimeout(() => {
+      // Reset animations array with new values for current data length
+      slideAnimations.current = Array(allSalonList.length)
+        .fill(0)
+        .map(() => new Animated.Value(0));
+        
+      // Start animations with slightly longer duration
+      const animations = allSalonList.map((_: any, index: number) => {
+        const startValue = index % 2 === 0 ? -responsiveWidth(100) : responsiveWidth(100);
+        slideAnimations.current[index].setValue(startValue);
+        
+        return Animated.timing(slideAnimations.current[index], {
+          toValue: 0,
+          duration: 1200,
+          useNativeDriver: true,
+          easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+          delay: index * 100,
+        });
       });
-    });
 
-    const animationGroup = Animated.parallel(animations);
-    animationGroup.start();
+      const animationGroup = Animated.parallel(animations);
+      
+      // Set animation ready before starting the animation
+      setIsAnimationReady(true);
+      
+      animationGroup.start(() => {
+        // Optional: You can add any cleanup or post-animation logic here
+      });
 
-    // Cleanup function
+      // Cleanup function
+      return () => {
+        animationGroup.stop();
+        slideAnimations.current.forEach(animation => {
+          animation.setValue(0);
+        });
+      };
+    }, 300);
+
     return () => {
-      animationGroup.stop();
-      slideAnimations.current.forEach(animation => {
-        animation.setValue(0);
-      });
+      clearTimeout(timer);
+      setIsAnimationReady(false);
     };
-  }, [allSalonList]);
+  }, [allSalonList, isLoading]);
 
   const handleExitApp = () => {
     setIsExitModalVisible(false);
@@ -224,8 +242,10 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       </View>
       </LinearGradient>
 
-      {isLoading && allSalonList.length === 0 ? (
-        <ActivityIndicator size="large" color="green" style={{ flex: 1, justifyContent: 'center' }} />
+      {isLoading ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#6C33A3" />
+        </View>
       ) : allSalonList.length === 0 ? (
         // Empty State View
         <View style={styles.emptyContainer}>
@@ -242,11 +262,16 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
             Tap 'Create Salon' to get started!
           </Text>
         </View>
+      ) : !isAnimationReady ? (
+        // Show loader while animation is being prepared
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#6C33A3" />
+        </View>
       ) : (
         // Modified Salon List View with animations
         <FlatList
           data={memoizedSalonList}
-          contentContainerStyle={{ justifyContent: 'center', alignItems: 'center' }}
+          contentContainerStyle={{ justifyContent: 'center', alignItems: 'center', }}
           keyExtractor={(item, index) => index.toString()}
           renderItem={({ item, index }) => (
             <Animated.View
@@ -265,10 +290,10 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
               >
                 <View style={styles.salonCard}>
                 <Text style={styles.salonCardTitle}>
-    {item.salonName?.split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ')}
-  </Text>
+                  {item.salonName?.split(' ')
+                    .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                    .join(' ')}
+                </Text>
                   <View style={styles.salonDetailRow}>
                     <Image source={require('../../assets/Icons/location.png')} style={styles.salonDetailIcon} />
                     <Text style={styles.salonDetailText}>{item.salonAddress}</Text>
@@ -302,6 +327,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       <View style={{
          alignItems: 'center',
          paddingVertical: responsiveHeight(5),
+     
       }}>
       <TouchableOpacity
         style={styles.fixedButton}
@@ -447,13 +473,14 @@ const styles = StyleSheet.create({
   fixedButton: {
     position: 'absolute',
     bottom: responsiveHeight(2),
-    left: responsiveWidth(10),
-    right: responsiveWidth(10),
+
     paddingVertical: responsiveHeight(1.5),
     borderRadius: 10,
     backgroundColor: '#6C33A3',
     alignItems: 'center',
     justifyContent: 'center',
+    width: responsiveWidth(90),
+    alignSelf: 'center',
   },
   addMoreText: {
     color: 'white',
@@ -527,7 +554,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: responsiveHeight(2.5),
     marginVertical: responsiveHeight(1.2),
-    width: responsiveWidth(92),
+    width: responsiveWidth(90),
     alignSelf: 'center',
     // shadowColor: '#000',
     // shadowOffset: { width: 0, height: 2 },
@@ -578,5 +605,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: responsiveFontSize(1.5),
     textTransform: 'lowercase',
+  },
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'white',
   },
 });
