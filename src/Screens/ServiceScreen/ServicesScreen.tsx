@@ -68,7 +68,8 @@ type ServicesScreenProps = {
         state: string;
         country: string;
         currency: string;
-        Logo?: string;
+        // Logo?: string;
+        salonLogo: string; // 🔁 changed from "Logo" to "salonLogo"
         customerId: string;
       };
       closedDays: number[];
@@ -115,110 +116,6 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
     });
   };
 
-  // const handleContinue = async () => {
-  //   if (selectedMainServices.length === 0) {
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Please select at least one service category',
-  //     });
-  //     return;
-  //   }
-
-  //   setLoading(true);
-  //   try {
-  //     // First create the organization
-  //     const response = await createOrganization(salonData);
-  //     console.log('📥 Organization API Response:', response);
-
-  //     let salonId;
-
-  //     // Handle different response cases
-  //     if (response?.statusCode === 204) {
-  //       // Salon already exists, get the salon ID from the data
-  //       const existingSalonResponse = await getAllSalonList(customerId);
-  //       console.log('📥 Existing Salon Response:', existingSalonResponse);
-
-  //       if (existingSalonResponse?.data?.data) {
-  //         const existingSalon = existingSalonResponse.data.data.find(
-  //           (salon: any) => salon.salonName.toLowerCase() === salonData.salonName.toLowerCase()
-  //         );
-  //         if (existingSalon) {
-  //           salonId = existingSalon.salonId;
-  //           console.log('✅ Found existing salon:', existingSalon);
-  //         }
-  //       }
-  //     } else if (response?.success && response.data) {
-  //       salonId = response.data.salonId || response.data?.data?.salonId;
-  //       console.log('✅ Created new salon with ID:', salonId);
-  //     }
-
-  //     if (!salonId) {
-  //       // throw new Error('Could not find salon ID');
-  //     }
-
-  //     // Store salon data
-  //     await AsyncStorage.setItem('salonId', salonId.toString());
-  //     await AsyncStorage.setItem(`salon_${salonId}`, JSON.stringify({ ...salonData, salonId }));
-
-  //     // Prepare data for navigation
-  //     const navigationData = {
-  //       selectedMainServices,
-  //       salonId,
-  //       customerId: salonData.customerId,
-  //       salonName: salonData.salonName,
-  //       salonData: {
-  //         salonId,
-  //         salonName: salonData.salonName,
-  //         phoneNumber: salonData.phoneNumber,
-  //         email: salonData.email,
-  //         address: salonData.address,
-  //         shopNumber: salonData.shopNumber,
-  //         landmark: salonData.landmark,
-  //         pincode: salonData.pincode,
-  //         city: salonData.city,
-  //         state: salonData.state,
-  //         country: salonData.country,
-  //         currency: salonData.currency,
-  //         Logo: salonData.Logo,
-  //         customerId: salonData.customerId,
-  //       },
-  //       categories,
-  //       savedSelections,
-  //       closedDays: [],
-  //       workingHours: {},
-  //     };
-
-  //     console.log('🚀 Navigating to Dashboard with data:', navigationData);
-
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Success',
-  //       text2: 'Salon created successfully',
-  //     });
-
-  //     // Navigate to Dashboard with all data
-  //     navigation.reset({
-  //       index: 0,
-  //       routes: [{ name: 'Dashboard', params: navigationData }],
-  //     });
-  //   } catch (error: any) {
-  //     console.error('❌ Error:', {
-  //       message: error.message,
-  //       response: error.response?.data,
-  //       status: error.response?.status
-  //     });
-
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: error.response?.data?.message || error.message || 'Failed to create salon',
-  //     });
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const handleContinue = async () => {
     if (selectedMainServices.length === 0) {
       Toast.show({
@@ -234,6 +131,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   
     setLoading(true);
     try {
+      console.log("🖼️ Logo before sending:", salonData.salonLogo);
       // Prepare final payload
       const payload = {
         customerId: salonData.customerId,
@@ -248,7 +146,8 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         city: salonData.city,
         state: salonData.state,
         country: salonData.country,
-        Logo: salonData.Logo || "", // ensure it is a string
+        // Logo: salonData.Logo || "", // ensure it is a string
+        salonLogo: salonData.salonLogo || '', // 🔁 changed from "Logo" to "salonLogo"
         serviceCategories: selectedMainServices.map((item: any) => ({
           categoryId: item.categoryId,
           categoryName: item.categoryName,
@@ -333,6 +232,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         visibilityTime: 3000,
         autoHide: true,
       });
+      
   
       navigation.reset({
         index: 0,
@@ -367,86 +267,88 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-      colors={['#E194D3', '#273186']}
-      start={{x: 0.65, y: 0.95}}
-      end={{x: 0.41, y: 0.01}}
-      locations={[0, 1]}
-      style={styles.headerGradient}
-      >
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/backIcon.png')}
-            style={{ width: 28, height: 28 }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Select Category</Text>
-      </View>
-      </LinearGradient>
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#6C33A3" />
-        </View>
-      ) : (
-        <View  style={{marginHorizontal: responsiveWidth(5), 
-          marginTop: responsiveHeight(2),
-          // paddingHorizontal: responsiveWidth(5)
-          }}>
-          <FlatList
-          data={serviceCategories}
-          keyExtractor={item => item.categoryId.toString()}
-          renderItem={({ item }) => (
-            <View style={styles.serviceContainer}>
-              <TouchableOpacity
-                style={styles.mainServiceItem}
-                onPress={() => handleMainServiceSelect(item.categoryId)}>
-                <View style={styles.rowLeft}>
-                  <View style={styles.circularCheckbox}>
-                    {selectedMainServices.includes(item.categoryId) && (
-                      <View style={styles.circularCheckboxSelected} />
-                    )}
-                  </View>
-                  <View>
-                    <Text style={styles.mainServiceText}>
-                      {item.categoryName}
-                    </Text>
-                    {savedSelections[item.categoryId]?.subServices?.length > 0 && (
-                      <Text style={styles.selectedServicesText}>
-                        {`${savedSelections[item.categoryId]?.subServices.length || 0
-                          } services selected`}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-              </TouchableOpacity>
-            </View>
-          )}
-        />
-        </View>
-      )}
-
       <View>
-        <TouchableOpacity
-          style={[
-            styles.UpdateBtn,
-            loading && styles.disabledButton,
-          ]}
-          onPress={handleContinue}
-          disabled={loading}>
-          <LinearGradient
-            colors={['#E194D3', '#273186']}
-            start={{ x: 0.65, y: 0.95 }}
-            end={{ x: 0.41, y: 0.01 }}
-            locations={[0, 1]}
-            style={[styles.UpdateText, { position: 'absolute', width: '100%', height: '100%', borderRadius: responsiveWidth(3) }]}
-          />
-          <Text style={styles.UpdateText}>
-            {loading ? 'Creating Salon' : 'Continue'}
-          </Text>
-        </TouchableOpacity>
+        <LinearGradient
+          colors={['#E194D3', '#273186']}
+          start={{ x: 0.65, y: 0.95 }}
+          end={{ x: 0.41, y: 0.01 }}
+          locations={[0, 1]}
+          style={styles.headerGradient}
+        >
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}>
+              <Image
+                source={require('../../assets/Icons/arrowleft.png')}
+                style={{
+                  height: responsiveHeight(4),
+                  width: responsiveWidth(8),
+                }}
+              />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Select Category</Text>
+          </View>
+        </LinearGradient>
+      </View>
+
+      <View style={styles.contentContainer}>
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#6C33A3" />
+          </View>
+        ) : (
+          <View style={styles.listContainer}>
+            <FlatList
+              data={serviceCategories}
+              keyExtractor={item => item.categoryId.toString()}
+              renderItem={({ item }) => (
+                <View style={styles.serviceContainer}>
+                  <TouchableOpacity
+                    style={styles.mainServiceItem}
+                    onPress={() => handleMainServiceSelect(item.categoryId)}>
+                    <View style={styles.rowLeft}>
+                      <View style={styles.circularCheckbox}>
+                        {selectedMainServices.includes(item.categoryId) && (
+                          <View style={styles.circularCheckboxSelected} />
+                        )}
+                      </View>
+                      <View>
+                        <Text style={styles.mainServiceText}>
+                          {item.categoryName}
+                        </Text>
+                        {savedSelections[item.categoryId]?.subServices?.length > 0 && (
+                          <Text style={styles.selectedServicesText}>
+                            {`${savedSelections[item.categoryId]?.subServices.length || 0} services selected`}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              )}
+            />
+          </View>
+        )}
+
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity
+            style={[
+              styles.UpdateBtn,
+              (loading || selectedMainServices.length === 0) && styles.disabledButton,
+            ]}
+            onPress={handleContinue}
+            disabled={loading || selectedMainServices.length === 0}>
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={[styles.UpdateBtn, { position: 'absolute', width: '100%', height: '100%' }]}
+            />
+            <Text style={styles.UpdateText}>
+              {loading ? 'Creating Salon' : 'Continue'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -477,30 +379,43 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#ffffff',
-    paddingBottom: 16,
-    // Add hardware acceleration
-    backfaceVisibility: 'hidden',
+  },
+  contentContainer: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  listContainer: {
+    flex: 1,
+    marginHorizontal: responsiveWidth(5),
+    marginTop: responsiveHeight(2),
+ 
+  },
+  buttonContainer: {
+    paddingHorizontal: responsiveWidth(5),
+    paddingBottom: responsiveHeight(2),
+    alignItems: 'flex-end',
+    backgroundColor: '#fff',
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(3),
+    paddingTop: responsiveHeight(2.5),
+    paddingBottom: responsiveHeight(2.5),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(1),
-  },
-  headerContent: {
-    flex: 1,
-    marginLeft: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(6),
   },
   headerTitle: {
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
+    flex: 1,
+    textAlign: 'center',
+    marginRight: responsiveWidth(8), // To offset the back button width
   },
   backButton: {
     paddingVertical: 10,
@@ -520,9 +435,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   serviceContainer: {
-    marginBottom: 8,
+    marginBottom: responsiveHeight(1.5),
     backgroundColor: '#ffffff',
-    padding: 8,
+    marginVertical: responsiveHeight(2),
     borderRadius: 8,
     backfaceVisibility: 'hidden',
   },
@@ -552,7 +467,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#7E57C2',
   },
   mainServiceText: {
-    fontSize: 18,
+    fontSize: responsiveFontSize(2.2),
     color: 'black',
   },
   modalContainer: {
@@ -605,20 +520,14 @@ const styles = StyleSheet.create({
   UpdateBtn: {
     height: responsiveHeight(6),
     width: responsiveWidth(40),
-    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
-    alignSelf: 'flex-end',
     backgroundColor: 'rgba(141, 75, 205, 1)',
     borderRadius: responsiveWidth(3),
-    marginVertical: responsiveHeight(3),
-    marginTop: responsiveHeight(30),
-    marginRight: responsiveWidth(7), // Optional: add some right margin
     color: 'white',
-    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}), // Apply cursor style only for web
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
-
   UpdateText: {
     color: 'white',
     alignSelf: 'center',

@@ -21,6 +21,7 @@ import { RouteProp } from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import LinearGradient from 'react-native-linear-gradient';
 
+
 interface OrganizationProps {
   navigation: NativeStackNavigationProp<RootStackParamList, 'workinghours'>;
   route: RouteProp<RootStackParamList, 'workinghours'>;
@@ -37,10 +38,13 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   const [selectedTime, setSelectedTime] = useState('');
   const [canContinue, setCanContinue] = useState(false);
   const [setAllSame, setSetAllSame] = useState(false);
-const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: string} | null>(null);
+  const [syncPeriods, setSyncPeriods] = useState<{ fromPeriod: string; toPeriod: string } | null>(null);
 
 
   const [isSubmitButtonDisabled, setIsSubmitButtonDisabled] = useState(true);
+  const [isAutoFillEnabled, setIsAutoFillEnabled] = useState(false);
+
+
   console.log(salonData, 'salonDatax');
   interface WorkingHour {
     from: string;
@@ -63,8 +67,8 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
       return acc;
     }, {}),
   );
-   // Log salon data only once when component mounts
-   useEffect(() => {
+  // Log salon data only once when component mounts
+  useEffect(() => {
     console.log('Initial Salon Data:', salonData);
   }, []); // Empty dependency array ensures this runs only once
 
@@ -87,32 +91,81 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
   //   setIsTimePickerVisible(false);
   // };
 
+
   // 12 hour clocl
   const handleTimeConfirm = (time: Date) => {
-    // const formattedTime = time.toLocaleTimeString([], {
-    //   hour: 'numeric',
-    //   minute: '2-digit',
-    //   hour12: true
-    // })
-    // .split(' ')[0]; // Only take the time part, removing AM/PM
     const hours = time.getHours();
     const minutes = time.getMinutes();
     const period = hours >= 12 ? 'PM' : 'AM';
     const formattedHours = hours % 12 || 12;
     const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 
+    // Update both time and period based on the selected time
     setWorkingHours(prev => ({
       ...prev,
       [activeTimeField.day]: {
         ...prev[activeTimeField.day],
-        [activeTimeField.field]: formattedTime
+        [activeTimeField.field]: formattedTime,
+        // Update the corresponding period field based on which time field is being set
+        [`${activeTimeField.field}Period`]: period
       }
     }));
 
     setIsTimePickerVisible(false);
   };
 
+
+  useEffect(() => {
+    // Check if any day has both start and end times set
+    const hasValidWorkingHours = Object.values(workingHours).some(hours => {
+      const hasFrom = hours.from && hours.from.trim() !== '';
+      const hasTo = hours.to && hours.to.trim() !== '';
+      return hasFrom && hasTo;
+    });
+  
+    // Also, ensure salonLogo is present
+    if (salonData?.salonLogo && hasValidWorkingHours) {
+      setIsSubmitButtonDisabled(false);
+    } else {
+      setIsSubmitButtonDisabled(true);
+    }
+  }, [workingHours, salonData?.salonLogo]);
+  
   // const handleSubmit = () => {
+  //   if (!salonData?.salonLogo) {
+  //     console.warn('⚠️ Cannot proceed: salonLogo is missing');
+  //     // You can even alert the user or prevent navigation here
+  //     return;
+  //   }
+  //   // Process working hours data
+  //   const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
+  //     day: day,
+  //     openTime: `${hours.from} ${hours.fromPeriod}`,
+  //     closeTime: `${hours.to} ${hours.toPeriod}`,
+  //     isClosed: closedDays.includes(weekDays.indexOf(day))
+  //   }));
+
+  //   // Prepare salon data with working hours and conditionally closedDays
+  //   const salonDataWithHours = {
+  //     ...salonData,
+  //     workingHours: processedWorkingHours,
+  //     ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
+  //   };
+
+  //   console.log('Final Salon Data:', salonDataWithHours);
+
+  //   // Navigate to next screen with complete data
+  //   navigation.navigate('SalonCategoryList', {
+  //     salonData: salonDataWithHours,
+  //   });
+  // };
+
+  // const handleSubmit = () => {
+  //   if (!salonData?.salonLogo) {
+  //     console.warn('⚠️ Cannot proceed: salonLogo is missing');
+  //     return;
+  //   }
+  
   //   // Process working hours data
   //   const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
   //     day: day,
@@ -121,11 +174,11 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
   //     isClosed: closedDays.includes(weekDays.indexOf(day))
   //   }));
   
-  //   // Prepare salon data with working hours
+  //   // Prepare salon data with working hours and conditionally closedDays
   //   const salonDataWithHours = {
   //     ...salonData,
   //     workingHours: processedWorkingHours,
-  //     closedDays: closedDays
+  //     ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
   //   };
   
   //   console.log('Final Salon Data:', salonDataWithHours);
@@ -137,12 +190,14 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
   // };
 
   const handleSubmit = () => {
+    // Removed the salonLogo check, so continue even if salonLogo is missing
+  
     // Process working hours data
     const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
       day: day,
       openTime: `${hours.from} ${hours.fromPeriod}`,
       closeTime: `${hours.to} ${hours.toPeriod}`,
-      isClosed: closedDays.includes(weekDays.indexOf(day))
+      isClosed: closedDays.includes(weekDays.indexOf(day)),
     }));
   
     // Prepare salon data with working hours and conditionally closedDays
@@ -176,15 +231,43 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
     }));
   };
 
-  const togglePeriod = (day: string, field: keyof WorkingHour) => {
-    setWorkingHours(prev => ({
-      ...prev,
-      [day]: {
-        ...prev[day],
-        [field]: prev[day][field] === 'AM' ? 'PM' : 'AM',
-      },
-    }));
+  const autoFillWorkingHours = () => {
+    // Example: 9:00 AM to 5:00 PM for all days
+    const defaultFrom = '09:00';
+    const defaultTo = '05:00';
+    const defaultFromPeriod = 'AM';
+    const defaultToPeriod = 'PM';
+
+    const updatedHours = { ...workingHours };
+
+    weekDays.forEach(day => {
+      updatedHours[day] = {
+        from: defaultFrom,
+        to: defaultTo,
+        fromPeriod: defaultFromPeriod,
+        toPeriod: defaultToPeriod,
+        start: '', // update these if needed!
+        end: '',
+      };
+    });
+
+    setWorkingHours(updatedHours);
   };
+  const clearWorkingHours = () => {
+    const clearedHours = { ...workingHours };
+    weekDays.forEach(day => {
+      clearedHours[day] = {
+        from: '',
+        to: '',
+        fromPeriod: 'AM',
+        toPeriod: 'PM',
+        start: '',
+        end: '',
+      };
+    });
+    setWorkingHours(clearedHours);
+  };
+
 
   // useEffect(() => {
   //   const isWorkingDayFilled = weekDays.some(
@@ -197,170 +280,236 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
   // }, [closedDays, workingHours]);
 
   useEffect(() => {
-    const hasClosedDays = closedDays.length > 0;
     const hasOneWorkingDayFilled = weekDays.some(
       (day, index) =>
-        !closedDays.includes(index) &&
+        !closedDays.includes(index) &&               // day is not closed
         workingHours[day].from.trim() !== '' &&
         workingHours[day].to.trim() !== ''
     );
 
-    setIsSubmitButtonDisabled(!(hasClosedDays && hasOneWorkingDayFilled));
+    setIsSubmitButtonDisabled(!hasOneWorkingDayFilled);
   }, [closedDays, workingHours]);
+
 
   return (
     <View style={styles.container}>
-
-<LinearGradient
-      colors={['#E194D3', '#273186']}
-      start={{x: 0.65, y: 0.95}}
-      end={{x: 0.41, y: 0.01}}
-      locations={[0, 1]}
-      style={styles.headerGradient}
-    >
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}>
-          <Image
-            source={require('../../assets/Icons/arrowleft.png')}
-            style={{
-              height: responsiveHeight(4.2),
-              width: responsiveWidth(9),
-            }}
-          />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Working Hours</Text>
-      </View>
-    </LinearGradient>
-
-
-      <View style={{marginHorizontal: responsiveWidth(5), 
-      // paddingHorizontal: responsiveWidth(5)
-      }}>
-      <View contentContainerStyle={styles.scrollContainer}>
-        <Text style={styles.subtitle}>Select your closed days</Text>
-
-        {/* New */}
-        <View style={styles.daysContainer}>
-          {days.map((day, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[
-                styles.dayCircle,
-                closedDays.includes(index) && styles.selectedDay,
-              ]}
-              onPress={() => toggleClosedDay(index)}>
-              {/* <Text
-                style={[
-                  styles.dayText,
-                  closedDays.includes(index) && styles.selectedDayText,
-                ]}>
-                {day}
-              </Text> */}
-
-{closedDays.includes(index) ? (
+      <View>
         <LinearGradient
           colors={['#E194D3', '#273186']}
-          start={{x: 0.65, y: 0.95}}
-          end={{x: 0.41, y: 0.01}}
+          start={{ x: 0.65, y: 0.95 }}
+          end={{ x: 0.41, y: 0.01 }}
           locations={[0, 1]}
-          style={[styles.dayCircle, { position: 'absolute', width: '100%', height: '100%' }]}
-        />
-      ) : null}
-      <Text
-        style={[
-          styles.dayText,
-          closedDays.includes(index) && styles.selectedDayText,
-        ]}>
-        {day}
-      </Text>
-              
+          style={styles.headerGradient}
+        >
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}>
+              <Image
+                source={require('../../assets/Icons/arrowleft.png')}
+                style={{
+                  height: responsiveHeight(4),
+                  width: responsiveWidth(8),
+                }}
+              />
             </TouchableOpacity>
-          ))}
+            <Text style={styles.headerTitle}>Salon Timings</Text>
+          </View>
+        </LinearGradient>
+      </View>
+
+      <View style={styles.contentContainer}>
+        <View style={styles.listContainer}>
+          <Text style={styles.subtitle}>Select salon closed days</Text>
+
+          <View style={styles.daysContainer}>
+            {days.map((day, index) => (
+              <TouchableOpacity
+                key={index}
+                style={[
+                  styles.dayCircle,
+                  closedDays.includes(index) && styles.selectedDay,
+                ]}
+                onPress={() => toggleClosedDay(index)}>
+
+                {closedDays.includes(index) ? (
+                  <View
+                    style={[styles.dayCircle, { backgroundColor: '#F0F0F0', position: 'absolute', width: '100%', height: '100%' }]}
+                  />
+                ) : (
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={[styles.dayCircle, { position: 'absolute', width: '100%', height: '100%' }]}
+                  />
+                )}
+                <Text
+                  style={[
+                    styles.dayText,
+                    closedDays.includes(index) ? styles.disabledDayText : styles.selectedDayText,
+                  ]}>
+                  {day}
+                </Text>
+
+
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: responsiveHeight(2),
+          }}>
+            <Text style={styles.subtitle}>Salon opening and closing hours</Text>
+
+            <TouchableOpacity
+              onPress={() => {
+                const newValue = !isAutoFillEnabled;
+                setIsAutoFillEnabled(newValue);
+
+                if (newValue) {
+                  autoFillWorkingHours();
+                } else {
+                  clearWorkingHours();
+                }
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              {isAutoFillEnabled ? (
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
+                  locations={[0, 1]}
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 4,
+                    marginRight: 8,
+                  }}
+                />
+              ) : (
+                <View
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderWidth: 1,
+                    borderColor: '#000000',
+                    borderRadius: 4,
+                    backgroundColor: 'white',
+                    marginRight: 8,
+                  }}
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+
+
+
+          {weekDays.map((day, index) => {
+            const isClosedDay = closedDays.includes(index);
+            return (
+              <View key={index} style={styles.timeRow}>
+                <Text style={[styles.dayLabel, isClosedDay && styles.disabledText]}>{day}</Text>
+                <View style={[
+                  styles.timeInputContainer,
+                  isClosedDay && styles.disabledContainer
+                ]}>
+                  <TouchableOpacity
+                    disabled={isClosedDay}
+                    style={[
+                      styles.timeInput,
+                      { justifyContent: 'center' },
+                      isClosedDay && styles.disabledInput
+                    ]}
+                    onPress={() => {
+                      setActiveTimeField({ day, field: 'from' });
+                      setIsTimePickerVisible(true);
+                    }}>
+                    <Text style={{
+                      color: isClosedDay ? '#999' : 'black',
+                      textAlign: 'center'
+                    }}>
+                      {workingHours[day].from || '00:00'}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    disabled={true}
+                    style={[
+                      styles.periodButton,
+                      isClosedDay && styles.disabledInput
+                    ]}>
+                    <Text style={[
+                      styles.periodText,
+                      isClosedDay && styles.disabledText
+                    ]}>
+                      {workingHours[day].fromPeriod}
+                    </Text>
+                  </TouchableOpacity>
+                  <Text style={[styles.toText, isClosedDay && styles.disabledText]}>to</Text>
+                  <TouchableOpacity
+                    disabled={isClosedDay}
+                    style={[
+                      styles.timeInput,
+                      { justifyContent: 'center' },
+                      isClosedDay && styles.disabledInput
+                    ]}
+                    onPress={() => {
+                      setActiveTimeField({ day, field: 'to' });
+                      setIsTimePickerVisible(true);
+                    }}>
+                    <Text style={{
+                      color: isClosedDay ? '#999' : 'black',
+                      textAlign: 'center'
+                    }}>
+                      {workingHours[day].to || '00:00'}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    disabled={true}
+                    style={[
+                      styles.periodButton,
+                      isClosedDay && styles.disabledInput
+                    ]}>
+                    <Text style={[
+                      styles.periodText,
+                      isClosedDay && styles.disabledText
+                    ]}>
+                      {workingHours[day].toPeriod}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })}
         </View>
 
-        <Text style={styles.subtitle}>Select your working hours</Text>
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity
+            style={[
+              styles.UpdateBtn,
+              isSubmitButtonDisabled && styles.disabledButton,
+            ]}
+            disabled={isSubmitButtonDisabled}
+            onPress={handleSubmit}
+          >
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={[styles.UpdateBtn, { position: 'absolute', width: '100%', height: '100%' }]}
+            />
+            <Text style={styles.UpdateText}>Continue</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
 
-{weekDays.map((day, index) => {
-  const isClosedDay = closedDays.includes(index);
-  return (
-    <View key={index} style={styles.timeRow}>
-      <Text style={[styles.dayLabel, isClosedDay && styles.disabledText]}>{day}</Text>
-      <View style={[
-        styles.timeInputContainer,
-        isClosedDay && styles.disabledContainer
-      ]}>
-        <TouchableOpacity
-          disabled={isClosedDay}
-          style={[
-            styles.timeInput,
-            { justifyContent: 'center' },
-            isClosedDay && styles.disabledInput
-          ]}
-          onPress={() => {
-            setActiveTimeField({ day, field: 'from' });
-            setIsTimePickerVisible(true);
-          }}>
-          <Text style={{ 
-            color: isClosedDay ? '#999' : 'black',
-            textAlign: 'center' 
-          }}>
-            {workingHours[day].from || '00:00'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          disabled={isClosedDay}
-          style={[
-            styles.periodButton,
-            isClosedDay && styles.disabledInput
-          ]}
-          onPress={() => togglePeriod(day, 'fromPeriod')}>
-          <Text style={[
-            styles.periodText,
-            isClosedDay && styles.disabledText
-          ]}>
-            {workingHours[day].fromPeriod}
-          </Text>
-        </TouchableOpacity>
-        <Text style={[styles.toText, isClosedDay && styles.disabledText]}>to</Text>
-        <TouchableOpacity
-          disabled={isClosedDay}
-          style={[
-            styles.timeInput,
-            { justifyContent: 'center' },
-            isClosedDay && styles.disabledInput
-          ]}
-          onPress={() => {
-            setActiveTimeField({ day, field: 'to' });
-            setIsTimePickerVisible(true);
-          }}>
-          <Text style={{ 
-            color: isClosedDay ? '#999' : 'black',
-            textAlign: 'center' 
-          }}>
-            {workingHours[day].to || '00:00'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          disabled={isClosedDay}
-          style={[
-            styles.periodButton,
-            isClosedDay && styles.disabledInput
-          ]}
-          onPress={() => togglePeriod(day, 'toPeriod')}>
-          <Text style={[
-            styles.periodText,
-            isClosedDay && styles.disabledText
-          ]}>
-            {workingHours[day].toPeriod}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-})}
-      </View>
       <DateTimePickerModal
         isVisible={isTimePickerVisible}
         mode="time"
@@ -368,36 +517,6 @@ const [syncPeriods, setSyncPeriods] = useState<{fromPeriod: string; toPeriod: st
         onCancel={() => setIsTimePickerVisible(false)}
         is24Hour={false}
       />
-      </View>
-
-      {/* <TouchableOpacity
-        style={[
-          styles.continueButton,
-          isSubmitButtonDisabled && styles.disabledButton,
-        ]}
-        disabled={isSubmitButtonDisabled}
-        onPress={handleSubmit}
-        >
-        <Text style={styles.continueText}>Continue</Text>
-      </TouchableOpacity> */}
-
-<TouchableOpacity
-        style={[
-          styles.UpdateBtn,
-          isSubmitButtonDisabled && styles.disabledButton,
-        ]}
-        disabled={isSubmitButtonDisabled}
-        onPress={handleSubmit}
-      >
-        <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{x: 0.65, y: 0.95}}
-          end={{x: 0.41, y: 0.01}}
-          locations={[0, 1]}
-          style={[styles.UpdateText, { position: 'absolute', width: '100%', height: '100%', borderRadius: responsiveWidth(3) }]}
-        />
-        <Text style={styles.UpdateText}>Continue</Text>
-      </TouchableOpacity>
     </View>
   );
 };
@@ -408,25 +527,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(3),
+    paddingTop: responsiveHeight(2.5),
+    paddingBottom: responsiveHeight(2.5),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
+    alignItems: 'center',
+    
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(1),
-  },
-  headerContent: {
-    flex: 1,
-    marginLeft: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(6),
   },
   headerTitle: {
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
+    flex: 1,
+    textAlign: 'center',
+    marginRight: responsiveWidth(8), // To offset the back button width
   },
   title: {
     fontSize: responsiveFontSize(2.5),
@@ -514,42 +633,33 @@ const styles = StyleSheet.create({
     marginHorizontal: responsiveWidth(2),
     color: 'black',
   },
-  // continueButton: {
-  //   height: responsiveHeight(6),
-  //   width: responsiveWidth(40),
-  //   backgroundColor: 'rgba(141, 75, 205, 1)',
-  //   padding: responsiveWidth(3),
-  //   borderRadius: responsiveWidth(3),
-  //   marginVertical: responsiveHeight(10),
-  //   marginRight: responsiveWidth(5),
-  //   alignSelf: 'flex-end',
-  //   alignItems: 'center',
-  //   justifyContent: 'center',
-  //   overflow: 'hidden', // Add this to keep gradient within borders
-  // },
-  // continueText: {
-  //   color: '#fff',
-  //   fontSize: responsiveFontSize(2),
-  //   zIndex: 1,
-  // },
-  
+  contentContainer: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  listContainer: {
+    flex: 1,
+    marginHorizontal: responsiveWidth(5),
+    marginTop: responsiveHeight(2),
+  },
+  buttonContainer: {
+    paddingHorizontal: responsiveWidth(5),
+    paddingBottom: responsiveHeight(2),
+    alignItems: 'flex-end',
+    backgroundColor: '#fff',
+  },
   UpdateBtn: {
     height: responsiveHeight(6),
     width: responsiveWidth(40),
-    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     textAlign: 'center',
-    alignSelf: 'flex-end',
     backgroundColor: 'rgba(141, 75, 205, 1)',
     borderRadius: responsiveWidth(3),
-    marginVertical: responsiveHeight(3),
-    marginTop: responsiveHeight(13),
-    marginRight: responsiveWidth(5), // Optional: add some right margin
     color: 'white',
-    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}), // Apply cursor style only for web
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
   },
-
   UpdateText: {
     color: 'white',
     alignSelf: 'center',
@@ -559,7 +669,6 @@ const styles = StyleSheet.create({
   disabledButton: {
     opacity: 0.5,
   },
-
   disabledText: {
     color: '#999',
   },

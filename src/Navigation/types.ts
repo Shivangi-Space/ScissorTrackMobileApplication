@@ -61,7 +61,7 @@ export type RootStackParamList = {
   CreateOrgnization: undefined;
   workinghours: {
     salonData: {
-      salonId: string;
+      salonId?: string;
       salonName: string;
       phoneNumber: string;
       email: string;
