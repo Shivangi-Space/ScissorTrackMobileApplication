@@ -190,7 +190,7 @@ const CustomerProfileScreen = () => {
             year: 'numeric'
           });
         };
-  
+
         const updatedClient = {
           ...response.data,
           clientEmail: response.data.clientEmail || '-',
@@ -213,7 +213,7 @@ const CustomerProfileScreen = () => {
         text1Style: { fontSize: 16 },
         position: 'bottom',
         visibilityTime: 3000,
-      
+
       });
     } finally {
       setIsLoading(false);
@@ -305,7 +305,7 @@ const CustomerProfileScreen = () => {
     const nameValidation = validateCustomerName(updateFormData.clientName);
     const phoneValidation = validatePhoneNumber(updateFormData.clientPhoneNumber);
     const emailValidation = validateEmail(updateFormData.clientEmail);
-    
+
     const errors = {
       clientName: nameValidation,
       clientPhoneNumber: phoneValidation,
@@ -323,14 +323,14 @@ const CustomerProfileScreen = () => {
 
       // Get the list of services that were removed
       const removedServices = client.services
-        .filter(clientService => 
+        .filter(clientService =>
           !updateFormData.services.some(selectedService => selectedService.serviceId === clientService.serviceId)
         )
         .map(service => service.serviceId);
 
       // Get the list of services that were added
       const addedServices = updateFormData.services
-        .filter(selectedService => 
+        .filter(selectedService =>
           !client.services.some(clientService => clientService.serviceId === selectedService.serviceId)
         )
         .map(service => service.serviceId);
@@ -367,8 +367,8 @@ const CustomerProfileScreen = () => {
           type: 'success',
           text1Style: { fontSize: 16 },
           position: 'bottom',
-        visibilityTime: 3000,
-      
+          visibilityTime: 3000,
+
         });
       } else {
         throw new Error(response?.data?.message || 'Update failed');
@@ -381,7 +381,7 @@ const CustomerProfileScreen = () => {
         text1Style: { fontSize: 16 },
         position: 'bottom',
         visibilityTime: 3000,
-      
+
       });
     } finally {
       setIsUpdating(false);
@@ -393,7 +393,7 @@ const CustomerProfileScreen = () => {
     if (item.value === "no-services") return;
 
     const isSelected = selectedServices.some(s => s.serviceId === item.value);
-    
+
     if (isSelected) {
       // Remove service
       const newServices = selectedServices.filter(s => s.serviceId !== item.value);
@@ -433,7 +433,7 @@ const CustomerProfileScreen = () => {
     const initialServices = client.services || [];
     const uniqueServices = Array.from(new Map(initialServices.map(s => [s.serviceId, s])).values());
     setSelectedServices(uniqueServices);
-    
+
     setUpdateFormData({
       clientName: client.clientName === '-' ? '' : client.clientName,
       clientEmail: client.clientEmail === '-' ? '' : client.clientEmail,
@@ -485,18 +485,17 @@ const CustomerProfileScreen = () => {
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18 }}>
               <TouchableOpacity onPress={() => navigation.goBack()} style={{
-                backgroundColor: '#fff',
-                borderRadius: 999,
-                width: 38,
-                height: 38,
-                justifyContent: 'center',
-                alignItems: 'center',
-                shadowColor: '#000',
-                shadowOpacity: 0.08,
-                shadowRadius: 4,
-                elevation: 2,
+                padding: responsiveWidth(2),
               }}>
-                <Image source={require('../../assets/Icons/arrowleft.png')} style={{ width: 22, height: 22,  }} />
+                <Image
+                  source={require('../../assets/Icons/arrowleft.png')}
+                  // style={{
+                  //   height: responsiveHeight(4.2),
+                  //   width: responsiveWidth(9),
+
+                  // }}
+                  style={{ width: 28, height: 28 }}
+                />
               </TouchableOpacity>
               <Text style={{ color: '#fff', fontWeight: '700', fontSize: 21, marginLeft: 18 }}>Customer Profile</Text>
             </View>
@@ -523,22 +522,26 @@ const CustomerProfileScreen = () => {
                 <View style={{ width: 90, height: 90, borderRadius: 45, backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
                   {/* <Image source={require('../../assets/Icons/user.png')} style={{ width: 70, height: 70, resizeMode: 'contain' }} /> */}
                   <Image
-      source={
-        client.clientGender === 'Male'
-          ? require('../../assets/Icons/maleAvatar.png')
-          : client.clientGender === 'Female'
-          ? require('../../assets/Icons/femaleAvatar.png')
-          : require('../../assets/Icons/userAvatar.png')
-      }
-      style={{ width: 70, height: 70, resizeMode: 'contain' }}
-    />
+                    source={
+                      client.clientGender === 'Male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : client.clientGender === 'Female'
+                          ? require('../../assets/Icons/femaleAvatar.png')
+                          : require('../../assets/Icons/userAvatar.png')
+                    }
+                    style={{ width: 70, height: 70, resizeMode: 'contain' }}
+                  />
                 </View>
 
                 <Text style={{ fontSize: 20, fontWeight: '700', color: '#222', marginBottom: 2 }}>
-                  {client.clientName.charAt(0).toUpperCase() + client.clientName.slice(1) || 'N/A'}
+                  {/* {client.clientName.charAt(0).toUpperCase() + client.clientName.slice(1) || 'N/A'} */}
+                  {client.clientName}
                 </Text>
-                <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>{client.clientStatus.charAt(0)
-                                          .toUpperCase() + client.clientStatus.slice(1) || '-'}</Text>
+                <Text style={{ fontSize: 15, color: '#888', marginBottom: 8 }}>
+                  {/* {client.clientStatus.charAt(0)
+                  .toUpperCase() + client.clientStatus.slice(1) || '-'} */}
+                  {client.clientStatus}
+                </Text>
               </View>
 
               {/* Personal Information */}
@@ -571,29 +574,29 @@ const CustomerProfileScreen = () => {
               </View>
 
               {/* Skills */}
-             
+
               <View style={{ minHeight: 20, marginBottom: 12 }} />
 
               {/* Certificates */}
-             
+
               <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 18 }}>
                 {client.certificates && client.certificates.length > 0 ? (
                   client.certificates.map((cert: Certificate) => (
-                    <View 
-                      key={`cert-${cert.certificateId || cert.certificateName}`} 
-                      style={{ 
-                        backgroundColor: '#F8F8F8', 
-                        borderRadius: 10, 
-                        padding: 10, 
-                        flexDirection: 'row', 
-                        alignItems: 'center', 
+                    <View
+                      key={`cert-${cert.certificateId || cert.certificateName}`}
+                      style={{
+                        backgroundColor: '#F8F8F8',
+                        borderRadius: 10,
+                        padding: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
                         minWidth: 120,
-                        marginLeft: 8 
+                        marginLeft: 8
                       }}
                     >
-                      <Image 
-                        source={require('../../assets/Icons/certificate.png')} 
-                        style={{ width: 24, height: 24, marginRight: 8 }} 
+                      <Image
+                        source={require('../../assets/Icons/certificate.png')}
+                        style={{ width: 24, height: 24, marginRight: 8 }}
                       />
                       <Text style={{ color: '#333', fontSize: 13 }}>{cert.certificateName}</Text>
                     </View>
@@ -614,7 +617,7 @@ const CustomerProfileScreen = () => {
           </ScrollView>
 
           {/* Update Modal */}
-          <Modal 
+          <Modal
             isVisible={updateModalVisible}
             animationIn="slideInUp"
             animationOut="slideOutDown"
@@ -638,7 +641,7 @@ const CustomerProfileScreen = () => {
               style={{ flex: 1, justifyContent: 'flex-end' }}
               keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             >
-              <View style={{ 
+              <View style={{
                 maxHeight: '80%',
                 backgroundColor: 'transparent',
                 borderTopLeftRadius: responsiveWidth(5),
@@ -703,7 +706,7 @@ const CustomerProfileScreen = () => {
                       onChangeText={(text) => {
                         // Remove any non-alphabetic characters immediately
                         const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-                        
+
                         // If the filtered text is different from input, show feedback
                         if (filteredText !== text) {
                           showToast({
@@ -711,15 +714,15 @@ const CustomerProfileScreen = () => {
                             type: 'info',
                             position: 'bottom',
                             visibilityTime: 3000,
-                           
+
                           });
                         }
 
                         // Process the text: capitalize first letter and limit length
-                        const processedText = filteredText.length > 0 
+                        const processedText = filteredText.length > 0
                           ? filteredText.charAt(0).toUpperCase() + filteredText.slice(1).slice(0, 29)
                           : filteredText;
-                        
+
                         // Update form data
                         setUpdateFormData(prev => ({
                           ...prev,
@@ -736,11 +739,11 @@ const CustomerProfileScreen = () => {
                       maxLength={30}
                     />
                     {validationErrors.clientName && (
-                      <Text style={{ 
-                        color: 'red', 
-                        fontSize: responsiveFontSize(1.4), 
-                        marginBottom: responsiveHeight(2), 
-                        marginLeft: responsiveWidth(2) 
+                      <Text style={{
+                        color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginBottom: responsiveHeight(2),
+                        marginLeft: responsiveWidth(2)
                       }}>
                         {validationErrors.clientName}
                       </Text>
@@ -774,11 +777,11 @@ const CustomerProfileScreen = () => {
                       autoCorrect={false}
                     />
                     {validationErrors.clientEmail ? (
-                      <Text style={{ 
-                        color: 'red', 
-                        fontSize: responsiveFontSize(1.4), 
-                        marginBottom: responsiveHeight(2), 
-                        marginLeft: responsiveWidth(2) 
+                      <Text style={{
+                        color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginBottom: responsiveHeight(2),
+                        marginLeft: responsiveWidth(2)
                       }}>
                         {validationErrors.clientEmail}
                       </Text>
@@ -813,11 +816,11 @@ const CustomerProfileScreen = () => {
                       maxLength={10}
                     />
                     {validationErrors.clientPhoneNumber ? (
-                      <Text style={{ 
-                        color: 'red', 
-                        fontSize: responsiveFontSize(1.4), 
-                        marginBottom: responsiveHeight(2), 
-                        marginLeft: responsiveWidth(2) 
+                      <Text style={{
+                        color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginBottom: responsiveHeight(2),
+                        marginLeft: responsiveWidth(2)
                       }}>
                         {validationErrors.clientPhoneNumber}
                       </Text>
@@ -835,11 +838,11 @@ const CustomerProfileScreen = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between'
                       }}>
-                      <Text style={{ 
+                      <Text style={{
                         color: updateFormData.clientDOB ? '#222' : '#888',
                         fontSize: responsiveFontSize(1.8)
                       }}>
-                        {updateFormData.clientDOB instanceof Date 
+                        {updateFormData.clientDOB instanceof Date
                           ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
                           : 'Date of birth'}
                       </Text>
@@ -860,7 +863,7 @@ const CustomerProfileScreen = () => {
                     )}
 
                     <View style={{ marginBottom: responsiveHeight(2) }}>
-                     
+
                       <Dropdown
                         style={{
                           backgroundColor: '#f5f5f5',
@@ -883,15 +886,15 @@ const CustomerProfileScreen = () => {
                         maxHeight={200}
                         labelField="label"
                         valueField="value"
-                        placeholder={selectedServices.length > 0 
-                          ? selectedServices.map(s => s.serviceName).join(', ') 
+                        placeholder={selectedServices.length > 0
+                          ? selectedServices.map(s => s.serviceName).join(', ')
                           : "Select services"}
                         value={selectedServices.map(s => s.serviceId)}
                         onChange={handleServiceSelection}
                         renderItem={(item: any, selected?: boolean) => {
                           const isSelected = selectedServices.some(s => s.serviceId === item.value);
                           return (
-                            <View 
+                            <View
                               key={`dropdown-item-${item.value}`}
                               style={{
                                 padding: 16,
@@ -915,14 +918,14 @@ const CustomerProfileScreen = () => {
                         }}
                       />
                       {selectedServices.length > 0 && (
-                        <View style={{ 
-                          flexDirection: 'row', 
-                          flexWrap: 'wrap', 
+                        <View style={{
+                          flexDirection: 'row',
+                          flexWrap: 'wrap',
                           marginTop: responsiveHeight(1),
                           gap: responsiveWidth(2)
                         }}>
                           {selectedServices.map((service) => (
-                            <View 
+                            <View
                               key={`selected-service-${service.serviceId}`}
                               style={{
                                 backgroundColor: '#F4F6F8',
@@ -934,9 +937,9 @@ const CustomerProfileScreen = () => {
                                 gap: responsiveWidth(1)
                               }}
                             >
-                              <Text style={{ 
-                                color: '#8A2BE2', 
-                                fontSize: responsiveFontSize(1.6) 
+                              <Text style={{
+                                color: '#8A2BE2',
+                                fontSize: responsiveFontSize(1.6)
                               }}>
                                 {service.serviceName}
                               </Text>
@@ -991,7 +994,7 @@ const CustomerProfileScreen = () => {
                       activeColor="#F4F6F8"
                       dropdownPosition="bottom"
                       renderItem={(item: any, selected?: boolean) => (
-                        <View 
+                        <View
                           key={`gender-item-${item.value}`}
                           style={{
                             padding: 16,
@@ -1063,40 +1066,40 @@ const CustomerProfileScreen = () => {
 
           {/* Delete Confirmation Modal */}
           <Modal
-        isVisible={deleteModalVisible}
-        useNativeDriver={true}
-        hideModalContentWhileAnimating={true}
-        onBackdropPress={() => setDeleteModalVisible(false)}
-      >
-        <View style={styles.deleteModalContainer}>
-          <Text style={styles.deleteModalText}>
-            Are you sure you want to delete this customer?
-          </Text>
-          <View style={styles.deleteModalButtons}>
-            <TouchableOpacity
-              style={[styles.deleteModalButton, styles.cancelButton]}
-              onPress={() => setDeleteModalVisible(false)}
-            >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.deleteModalButton, styles.yesBtn]}
-              onPress={() => {
-                setDeleteModalVisible(false);
-                setIsLoading(true);
-                handleDelete();
-              }}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <ActivityIndicator size="small" color="white" />
-              ) : (
-                <Text style={styles.deleteButtonText}>Delete</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+            isVisible={deleteModalVisible}
+            useNativeDriver={true}
+            hideModalContentWhileAnimating={true}
+            onBackdropPress={() => setDeleteModalVisible(false)}
+          >
+            <View style={styles.deleteModalContainer}>
+              <Text style={styles.deleteModalText}>
+                Are you sure you want to delete this customer?
+              </Text>
+              <View style={styles.deleteModalButtons}>
+                <TouchableOpacity
+                  style={[styles.deleteModalButton, styles.cancelButton]}
+                  onPress={() => setDeleteModalVisible(false)}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.deleteModalButton, styles.yesBtn]}
+                  onPress={() => {
+                    setDeleteModalVisible(false);
+                    setIsLoading(true);
+                    handleDelete();
+                  }}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="white" />
+                  ) : (
+                    <Text style={styles.deleteButtonText}>Delete</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
         </>
       )}
     </View>
