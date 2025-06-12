@@ -1328,19 +1328,33 @@ const SingleService = () => {
   };
 
   // Add the missing handleUpdateInputChange function
+  // const handleUpdateInputChange = (field: string, value: any) => {
+  //   if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+  //     setUpdateServiceFormData(prev => ({
+  //       ...prev,
+  //       [field]: value.map(emp => emp.employeeId || emp)
+  //     }));
+  //   } else {
+  //     setUpdateServiceFormData(prev => ({
+  //       ...prev,
+  //       [field]: value
+  //     }));
+  //   }
+  // };
   const handleUpdateInputChange = (field: string, value: any) => {
     if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
       setUpdateServiceFormData(prev => ({
         ...prev,
-        [field]: value.map(emp => emp.employeeId || emp)
+        [field]: value.map(emp => emp.employeeId || emp),
       }));
     } else {
       setUpdateServiceFormData(prev => ({
         ...prev,
-        [field]: value
+        [field]: value,
       }));
     }
   };
+  
 
   const handlePriceInput = (text: string, isUpdate: boolean = false) => {
     if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
@@ -1470,11 +1484,15 @@ const SingleService = () => {
         serviceProviderEmployeesToRemove: employeesToRemove,
         serviceAmount: updateServiceFormData.serviceAmount,
         avgProcessingTime: updateServiceFormData.avgProcessingTime,
-        repetitionInterval: Number(updateServiceFormData.repetitionInterval),
+        // repetitionInterval: Number(updateServiceFormData.repetitionInterval),
         employeeCommission,
         serviceDescription: updateServiceFormData.serviceDescription,
         defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
       };
+      // ✅ Conditionally add repetitionInterval
+if (repeatService === 'yes') {
+  updateData.repetitionInterval = Number(updateServiceFormData.repetitionIntervalDays || '0');
+}
 
       console.log('Update Service Request:', updateData);
       const response = await updateService(updateData);
@@ -2571,133 +2589,90 @@ const SingleService = () => {
 
 
                 {/* Repetition interval */}
-                {/* <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.8),
-                    borderWidth: 0,
-                    color: '#000',
-                    borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
-                  }}
-                  placeholder="Repetition interval"
-                  keyboardType="numeric"
-                  placeholderTextColor={'grey'}
-                  value={updateServiceFormData.repetitionInterval}
-                  onChangeText={text => {
-                    const numericValue = text.replace(/[^0-9]/g, '');
-                    handleUpdateInputChange('repetitionInterval', numericValue);
-                    setVailidationErrors(prev => ({
-                      ...prev,
-                      repetitionIntervalDays: ''
-                    }));
-                  }}
-                />
-                 <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                      Repetition interval is calculated in days.
-                    </Text>
-
-{updateServiceFormData.repetitionInterval?.length > 3 && (
-  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-    Not more than 3 digits can be entered
+                <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
+    Repeat this service?
   </Text>
+  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+    <TouchableOpacity
+      onPress={() => setRepeatService('yes')}
+      style={{
+        marginRight: responsiveWidth(5),
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}
+    >
+      <View style={{
+        height: 12, width: 12, borderRadius: 12,
+        borderWidth: 1, borderColor: '#7E57C2',
+        alignItems: 'center', justifyContent: 'center',
+        marginRight: 5,
+      }}>
+        {repeatService === 'yes' && (
+          <View style={{
+            height: 8, width: 8, borderRadius: 6,
+            backgroundColor: '#7E57C2',
+          }} />
+        )}
+      </View>
+      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
+    </TouchableOpacity>
+
+    <TouchableOpacity
+      onPress={() => {
+        setRepeatService('no');
+        handleUpdateInputChange('repetitionIntervalDays', '');
+      }}
+      style={{ flexDirection: 'row', alignItems: 'center' }}
+    >
+      <View style={{
+        height: 12, width: 12, borderRadius: 12,
+        borderWidth: 1, borderColor: '#7E57C2',
+        alignItems: 'center', justifyContent: 'center',
+        marginRight: 5,
+      }}>
+        {repeatService === 'no' && (
+          <View style={{
+            height: 8, width: 8, borderRadius: 6,
+            backgroundColor: '#7E57C2',
+          }} />
+        )}
+      </View>
+      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
+    </TouchableOpacity>
+  </View>
+</View>
+
+{/* Repetition Interval Input */}
+{repeatService === 'yes' && (
+  <View>
+    <TextInput
+      style={[styles.input, {
+        borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
+        backgroundColor: '#f5f5f5',
+      }]}
+      placeholder="Repetition interval"
+      keyboardType="numeric"
+      placeholderTextColor={'grey'}
+      // value={updateServiceFormData.repetitionIntervalDays || ''}
+      value={updateServiceFormData.repetitionIntervalDays}
+
+      onChangeText={text => {
+        const numericValue = text.replace(/[^0-9]/g, '');
+        handleUpdateInputChange('repetitionIntervalDays', numericValue);
+      }}
+    />
+    <Text style={{
+      color: '#888',
+      fontSize: responsiveFontSize(1.4),
+      marginBottom: responsiveHeight(1),
+      marginLeft: responsiveWidth(2),
+    }}>
+      Repetition interval is calculated in days.
+    </Text>
+  </View>
 )}
-                </View> */}
 
-                <View style={{ marginBottom: responsiveHeight(1), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-                  {/* Repeat this service? */}
-                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
-                    Repeat this service?
-                  </Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
-                    <TouchableOpacity
-                      onPress={() => setRepeatService('yes')}
-                      style={{
-                        marginRight: responsiveWidth(5),
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <View
-                        style={{
-                          height: 12,
-                          width: 12,
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          borderColor: '#7E57C2',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: 5,
-                        }}
-                      >
-                        {repeatService === 'yes' && <View style={{
-                          height: 8,
-                          width: 8,
-                          borderRadius: 6,
-                          backgroundColor: '#7E57C2',
-                        }} />}
-                      </View>
-                      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      onPress={() => {
-                        setRepeatService('no');
-                        handleUpdateInputChange('repetitionIntervalDays', '');
-                      }}
-                      style={{ flexDirection: 'row', alignItems: 'center' }}
-                    >
-                      <View
-                        style={{
-                          height: 12,
-                          width: 12,
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          borderColor: '#7E57C2',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: 5,
-                        }}
-                      >
-                        {repeatService === 'no' && <View style={{
-                          height: 8,
-                          width: 8,
-                          borderRadius: 6,
-                          backgroundColor: '#7E57C2',
-                        }} />}
-                      </View>
-                      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                {/* Conditionally render repetition input */}
-                {repeatService === 'yes' && (
-                  <View>
-                    <TextInput
-                      style={[styles.input,
-                      {
-                        borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
-                        backgroundColor: '#f5f5f5',
-                      }]}
-                      placeholder="Repetition interval"
-                      keyboardType="numeric"
-                      placeholderTextColor={'grey'}
-                      value={serviceFormData.repetitionIntervalDays}
-                      onChangeText={text => {
-                        const numericValue = text.replace(/[^0-9]/g, '');
-                        handleUpdateInputChange('repetitionIntervalDays', numericValue);
-                      }}
-                    />
-                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                      Repetition interval is calculated in days.
-                    </Text>
-                  </View>
-                )}
 
                 {/* Select employees dropdown */}
                 <View style={{ marginBottom: responsiveHeight(1) }}>
