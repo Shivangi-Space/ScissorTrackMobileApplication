@@ -82,8 +82,42 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
   const handleLogout = async () => {
     try {
-      // Clear all stored data
-      await AsyncStorage.multiRemove(['userInfo', 'customerId', 'salonId']);
+      // Get all keys from AsyncStorage
+      const allKeys = await AsyncStorage.getAllKeys();
+      
+      // Filter keys that start with 'salon_' to remove all salon-specific data
+      const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
+      
+      // Combine all keys to remove
+      const keysToRemove = [
+        'userInfo',
+        'customerId',
+        'salonId',
+        'salonData',
+        'workingHours',
+        'closedDays',
+        'servicesData',
+        'salonCategories',
+        'appointments',
+        'clients',
+        'staff',
+        'inventory',
+        'settings',
+        'notifications',
+        'reports',
+        'analytics',
+        'cache',
+        ...salonKeys
+      ];
+      
+      // Remove all the keys
+      await AsyncStorage.multiRemove(keysToRemove);
+      
+      // Clear salon data from context
+      if (context && context[2]) {
+        context[2] = {}; // Reset salon data in context
+      }
+
       // Reset navigation stack and navigate to GoogleAuth
       navigation.reset({
         index: 0,
@@ -148,16 +182,6 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
   const handleSwitchSalon = async () => {
     try {
-      // Clear all salon related data from AsyncStorage
-      const keysToRemove = [
-        'salonId',
-        'salonData',
-        'workingHours',
-        'closedDays',
-        'servicesData',
-        'salonCategories'
-      ];
-      
       // Get all keys from AsyncStorage
       const allKeys = await AsyncStorage.getAllKeys();
       
@@ -165,10 +189,27 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
       
       // Combine all keys to remove
-      const keysToRemoveAll = [...keysToRemove, ...salonKeys];
+      const keysToRemove = [
+        'salonId',
+        'salonData',
+        'workingHours',
+        'closedDays',
+        'servicesData',
+        'salonCategories',
+        'appointments',
+        'clients',
+        'staff',
+        'inventory',
+        'settings',
+        'notifications',
+        'reports',
+        'analytics',
+        'cache',
+        ...salonKeys
+      ];
       
       // Remove all the keys
-      await AsyncStorage.multiRemove(keysToRemoveAll);
+      await AsyncStorage.multiRemove(keysToRemove);
       
       // Clear salon data from context
       if (context && context[2]) {

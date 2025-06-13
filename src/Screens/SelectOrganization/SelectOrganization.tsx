@@ -581,7 +581,6 @@ const styles = StyleSheet.create({
     marginRight: 10,
     resizeMode: 'contain',
     tintColor: '#6C33A3',
-  
   },
   salonDetailText: {
     color: '#555',

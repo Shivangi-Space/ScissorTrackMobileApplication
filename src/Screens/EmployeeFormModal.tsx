@@ -1835,18 +1835,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // 2. Refresh background data if needed
                 await refreshInBackground();
 
-                // 3. Close the modal (inline or navigated screen)
-                if (openedFromAddService) {
-                    navigation.goBack(); // 👈 closes inline Add Employee modal when opened from Add Service
-                } else {
-                    toogle(); // 👈 closes the full-screen Employee form modal otherwise
-                }
-                onSubmit(response.data); // sends new employee to parent
-                toogle();       // closes modal
+                // 3. Call onSubmit with the new employee data
+                onSubmit(response.data);
 
+                // 4. Close the modal using the provided setVisible prop
+                setVisible(false);
+                onClose();
 
-
-                // 4. Only now show the success toast
+                // 5. Show success toast
                 Toast.show({
                     text1: 'Employee created successfully',
                     text1Style: { fontSize: 16 },
@@ -1856,7 +1852,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     autoHide: true,
                 });
 
-                // 5. Clean up/reset data
+                // 6. Reset form data
                 setEmployeeData({
                     userCustomerId: '',
                     customerId: customerId,
@@ -1889,7 +1885,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                 setSelectedJoiningDate(null);
                 setSelectedDate(null);
-                return; // stop further execution
+                setIsAdding(false);
+                return;
             }
             else if (response?.data?.statusCode === 204) {
                 Toast.show({
@@ -2610,76 +2607,27 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
     return (
-        // <Modal visible={visible} animationType="slide" transparent>
-        //   <View style={styles.overlay}>
-        //     <View style={styles.container}>
-        //       <Text style={styles.heading}>Add Employee</Text>
-        //       <ScrollView>
-        //         <TextInput
-        //           placeholder="Name"
-        //           value={employeeData.name}
-        //           onChangeText={(text) => handleChange('name', text)}
-        //           style={styles.input}
-        //         />
-        //         <TextInput
-        //           placeholder="Job Role"
-        //           value={employeeData.jobRole}
-        //           onChangeText={(text) => handleChange('jobRole', text)}
-        //           style={styles.input}
-        //         />
-        //         <TextInput
-        //           placeholder="Email"
-        //           keyboardType="email-address"
-        //           value={employeeData.email}
-        //           onChangeText={(text) => handleChange('email', text)}
-        //           style={styles.input}
-        //         />
-        //         <TextInput
-        //           placeholder="Phone"
-        //           keyboardType="phone-pad"
-        //           value={employeeData.phone}
-        //           onChangeText={(text) => handleChange('phone', text)}
-        //           style={styles.input}
-        //         />
-        //         <TextInput
-        //           placeholder="Address"
-        //           value={employeeData.address}
-        //           onChangeText={(text) => handleChange('address', text)}
-        //           style={styles.input}
-        //           multiline
-        //         />
-        //         <View style={styles.buttonRow}>
-        //           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
-        //             <Text style={styles.buttonText}>Cancel</Text>
-        //           </TouchableOpacity>
-        //           <TouchableOpacity onPress={handleFormSubmit} style={styles.submitBtn}>
-        //             <Text style={styles.buttonText}>Add</Text>
-        //           </TouchableOpacity>
-        //         </View>
-        //       </ScrollView>
-        //     </View>
-        //   </View>
-        // </Modal>
         <Modal
             isVisible={visible}
             animationIn="slideInUp"
             animationOut="slideOutDown"
-            onRequestClose={onClose}
-            onBackdropPress={toggleModal}
+            onRequestClose={() => {
+                setVisible(false);
+                onClose();
+            }}
+            onBackdropPress={() => {
+                setVisible(false);
+                onClose();
+            }}
             useNativeDriver={true}
             hideModalContentWhileAnimating={true}
             animationInTiming={300}
             animationOutTiming={300}
             backdropOpacity={0.3}
             style={{
-                // margin: 0,
-                // marginHorizontal: responsiveWidth(4),
-                // justifyContent: 'flex-end',
-                // // height: responsiveHeight(60),
                 marginTop: responsiveHeight(15)
             }}
         >
-
             <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent' }}>
                 {/* Gradient Header */}
                 <LinearGradient
@@ -4696,30 +4644,41 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             {/* Buttons */}
             <View
                 style={styles.btnFlex}>
-                <TouchableOpacity onPress={() => {
-                    // resetForm();
-                    setVisible(false); // 👈 this will close the modal
-                    toogle();
-                }} style={{
-                    backgroundColor: '#fff',
-                    borderRadius: 10,
-                    borderWidth: 1.5,
-                    borderColor: '#E8E7E7',
-                    flex: 1,
-                    height: 48,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginHorizontal: responsiveWidth(2),
-                    marginRight: 6,
-                }}>
-
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-
-                </TouchableOpacity>
-                <TouchableOpacity style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+                <TouchableOpacity 
                     onPress={() => {
-                        debouncedHandleSubmit();
-                        // resetForm();
+                        setVisible(false);
+                        onClose();
+                    }} 
+                    style={{
+                        backgroundColor: '#fff',
+                        borderRadius: 10,
+                        borderWidth: 1.5,
+                        borderColor: '#E8E7E7',
+                        flex: 1,
+                        height: 48,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginHorizontal: responsiveWidth(2),
+                        marginRight: 6,
+                    }}>
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                    style={{ 
+                        flex: 1, 
+                        height: 48, 
+                        borderRadius: 10, 
+                        overflow: 'hidden', 
+                        marginHorizontal: responsiveWidth(2) 
+                    }}
+                    onPress={async () => {
+                        try {
+                            await handleSubmit();
+                            setVisible(false);
+                            onClose();
+                        } catch (error) {
+                            console.error('Error submitting employee:', error);
+                        }
                     }}
                     disabled={isAdding}>
                     <LinearGradient
@@ -4734,12 +4693,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         }}
                     >
                         <Text style={styles.AddText2}>
-                            {' '}
                             {isAdding ? 'Adding...' : 'Add'}
                         </Text>
                     </LinearGradient>
                 </TouchableOpacity>
-
             </View>
         </Modal>
     );
@@ -4747,58 +4704,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 export default EmployeeFormModal;
 
-// const styles = StyleSheet.create({
-//   overlay: {
-//     flex: 1,
-//     backgroundColor: '#00000066',
-//     justifyContent: 'center',
-//     padding: 16,
-//   },
-//   container: {
-//     backgroundColor: '#fff',
-//     borderRadius: 12,
-//     padding: 20,
-//     maxHeight: '90%',
-//   },
-//   heading: {
-//     fontSize: 20,
-//     fontWeight: 'bold',
-//     marginBottom: 12,
-//   },
-//   input: {
-//     borderWidth: 1,
-//     borderColor: '#ddd',
-//     backgroundColor: '#f5f5f5',
-//     borderRadius: 8,
-//     paddingHorizontal: 12,
-//     paddingVertical: 10,
-//     marginBottom: 12,
-//   },
-//   buttonRow: {
-//     flexDirection: 'row',
-//     justifyContent: 'space-between',
-//   },
-//   cancelBtn: {
-//     backgroundColor: '#aaa',
-//     borderRadius: 8,
-//     padding: 12,
-//     flex: 1,
-//     marginRight: 8,
-//     alignItems: 'center',
-//   },
-//   submitBtn: {
-//     backgroundColor: '#007bff',
-//     borderRadius: 8,
-//     padding: 12,
-//     flex: 1,
-//     marginLeft: 8,
-//     alignItems: 'center',
-//   },
-//   buttonText: {
-//     color: '#fff',
-//     fontWeight: '600',
-//   },
-// });
 const styles = StyleSheet.create({
     errorText: {
         color: 'red',

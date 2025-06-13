@@ -1851,75 +1851,134 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       </Text>
                     </TouchableOpacity>
 
-                    <Modal visible={showTimeModal} transparent animationType="slide">
-                      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, }}>
-                        <View style={{ backgroundColor: '#fff', padding: 20, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
+                    <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0,alignItems:'center' }}>
+                      <View style={{ 
+                        backgroundColor: '#fff', 
+                        marginTop: responsiveHeight(60),
+                        width: responsiveWidth(92),
+                        borderTopLeftRadius: responsiveWidth(5), 
+                        borderTopRightRadius: responsiveWidth(5),
+                        paddingBottom: responsiveHeight(2),
+                        height: responsiveHeight(50),
+                      }}>
+                        <LinearGradient
+                          colors={['#273186', '#E194D3']}
+                          start={{ x: 0.1, y: 0.1 }}
+                          end={{ x: 1, y: 0.5 }}
+                          style={{
+                            borderTopLeftRadius: responsiveWidth(5),
+                            borderTopRightRadius: responsiveWidth(5),
+                            paddingVertical: responsiveHeight(3),
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Text style={{
+                            color: '#fff',
+                            fontSize: responsiveFontSize(2.5),
+                            fontWeight: '700',
+                          }}>Select Service Duration</Text>
+                        </LinearGradient>
 
-                          {/* Close Button at top-right */}
-                          <TouchableOpacity
-                            onPress={() => setShowTimeModal(false)}
-                            style={{
-                              position: 'absolute',
-                              top: 10,
-                              right: 10,
-                              padding: 10,
-                              zIndex: 1,
-                            }}
-                          >
-                            <Text style={{ fontSize: 18, color: '#888' }}>✕</Text>
-                          </TouchableOpacity>
-
-                          <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 20, textAlign: 'center' }}>Select Time</Text>
-
+                        <View style={{ padding: responsiveWidth(5) }}>
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+                            <Text style={{ 
+                              color: '#666', 
+                              fontSize: responsiveFontSize(1.8), 
+                              fontWeight: '500',
+                              width: 100,
+                              textAlign: 'center'
+                            }}>Hours</Text>
+                            <Text style={{ 
+                              color: '#666', 
+                              fontSize: responsiveFontSize(1.8), 
+                              fontWeight: '500',
+                              width: 100,
+                              textAlign: 'center'
+                            }}>Minutes</Text>
+                            <Text style={{ 
+                              color: '#666', 
+                              fontSize: responsiveFontSize(1.8), 
+                              fontWeight: '500',
+                              width: 100,
+                              textAlign: 'center'
+                            }}>Seconds</Text>
+                          </View>
                           <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
                             <WheelPicker
                               selectedItem={selectedHours}
                               data={hourItems}
                               onItemSelected={index => setSelectedHours(index)}
                               style={{ width: 100, height: 150 }}
+                              selectedItemTextFontFamily="System"
+                              itemTextFontFamily="System"
                             />
                             <WheelPicker
                               selectedItem={selectedMinutes}
                               data={minuteItems}
                               onItemSelected={index => setSelectedMinutes(index)}
                               style={{ width: 100, height: 150 }}
+                              selectedItemTextFontFamily="System"
+                              itemTextFontFamily="System"
                             />
                             <WheelPicker
                               selectedItem={selectedSeconds}
                               data={secondItems}
                               onItemSelected={index => setSelectedSeconds(index)}
                               style={{ width: 100, height: 150 }}
+                              selectedItemTextFontFamily="System"
+                              itemTextFontFamily="System"
                             />
                           </View>
 
-                          <TouchableOpacity
-                            onPress={() => {
-                              const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
-                              handleInputChange('avgProcessingTime', totalMinutes.toString());
-                              setShowTimeModal(false);
-                            }}
-                          // style={{
-                          //   marginTop: 20,
-                          //   backgroundColor: '#273186',
-                          //   padding: 12,
-                          //   borderRadius: 8,
-                          //   alignItems: 'center',
-                          // }}
-                          >
-                            <LinearGradient
-                              colors={['#273186', '#E194D3']}
-                              start={{ x: 0.1, y: 0.1 }}
-                              end={{ x: 1, y: 0.5 }}
+                          {/* Buttons Row */}
+                          <View style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            paddingHorizontal: responsiveWidth(5),
+                            paddingBottom: responsiveHeight(2),
+                            marginTop: responsiveHeight(2),
+                          }}>
+                            <TouchableOpacity
                               style={{
+                                backgroundColor: '#fff',
                                 borderRadius: responsiveWidth(2),
+                                borderWidth: 1,
+                                borderColor: '#E8E7E7',
+                                flex: 1,
+                                marginRight: responsiveWidth(2),
                                 height: responsiveHeight(6),
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
-                              }}>
-                              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
-                            </LinearGradient>
-                          </TouchableOpacity>
+                              }}
+                              onPress={() => setShowTimeModal(false)}
+                            >
+                              <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={{ flex: 1, height: responsiveHeight(6) }}
+                              onPress={() => {
+                                const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                                handleInputChange('avgProcessingTime', totalMinutes.toString());
+                                setShowTimeModal(false);
+                                setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+                              }}
+                            >
+                              <LinearGradient
+                                colors={['#273186', '#E194D3']}
+                                start={{ x: 0.1, y: 0.1 }}
+                                end={{ x: 1, y: 0.5 }}
+                                style={{
+                                  borderRadius: responsiveWidth(2),
+                                  height: responsiveHeight(6),
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}
+                              >
+                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
+                              </LinearGradient>
+                            </TouchableOpacity>
+                          </View>
                         </View>
                       </View>
                     </Modal>
@@ -2492,7 +2551,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               overflow: 'hidden',
                             }}
                           >
-                            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold'}}>+</Text>
                           </LinearGradient>
                         </TouchableOpacity>
 
@@ -2512,14 +2571,26 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   <EmployeeFormModal
                     visible={showEmployeeModal}
                     setVisible={setShowEmployeeModal}
-                    onClose={() => setShowEmployeeModal(false)}
-                    onSubmit={(newEmployee) => {
-                      setEmployeeList((prev) => [...prev, newEmployee]);
-                      handleInputChange('serviceProviderEmployees', [
-                        ...(serviceFormData.serviceProviderEmployees || []),
-                        newEmployee.employeeId,
-                      ]);
-                      setShowEmployeeModal(false); // 🔁 Ensure it's also here
+                    onClose={() => {
+                      setShowEmployeeModal(false);
+                      fetchEmployees(); // Refresh employee list after closing
+                    }}
+                    onSubmit={async (newEmployee) => {
+                      try {
+                        // Add the new employee to the list
+                        setEmployeeList((prev) => [...prev, newEmployee]);
+                        // Update selected employees
+                        handleInputChange('serviceProviderEmployees', [
+                          ...(serviceFormData.serviceProviderEmployees || []),
+                          newEmployee.employeeId,
+                        ]);
+                        // Close the modal
+                        setShowEmployeeModal(false);
+                        // Refresh the employee list
+                        await fetchEmployees();
+                      } catch (error) {
+                        console.error('Error handling new employee:', error);
+                      }
                     }}
                   />
 
