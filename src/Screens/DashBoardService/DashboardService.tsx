@@ -1585,7 +1585,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 <ScrollView
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{
-                    paddingHorizontal: responsiveWidth(5), // Restore modal padding
+                    paddingHorizontal: responsiveWidth(3.5), // Restore modal padding
                     paddingBottom: responsiveHeight(5),
                     flexGrow: 1,
                   }}
@@ -1653,7 +1653,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         maxHeight={responsiveHeight(40)}
                         labelField="categoryName"
                         valueField="categoryId"
-                        placeholder="Select category *"
+                        placeholder="Select service category *"
                         search
                         searchPlaceholder='Search category'
                         value={selectedCategory?.categoryId}
@@ -1747,7 +1747,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         color: '#000',
                         fontWeight: '400'
                       }}
-                      placeholder="Service name *"
+                      placeholder="Enter service name *"
                       placeholderTextColor="#888"
                       value={serviceFormData.serviceName}
                       onChangeText={text => {
@@ -1784,7 +1784,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         color: '#000',
                         fontWeight: '400'
                       }}
-                      placeholder="Service amount *"
+                      placeholder="Enter service amount *"
                       placeholderTextColor="#888"
                       keyboardType="numeric"
                       value={
@@ -1847,7 +1847,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       >
                         {serviceFormData.avgProcessingTime
                           ? `${Math.floor(Number(serviceFormData.avgProcessingTime) / 60)} hr ${Number(serviceFormData.avgProcessingTime) % 60} mins`
-                          : 'Service duration'}
+                          : 'Select service duration'}
                       </Text>
                     </TouchableOpacity>
 
@@ -1876,7 +1876,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             color: '#fff',
                             fontSize: responsiveFontSize(2.5),
                             fontWeight: '700',
-                          }}>Select Service Duration</Text>
+                          }}>Service Duration</Text>
                         </LinearGradient>
 
                         <View style={{ padding: responsiveWidth(5) }}>
@@ -2078,6 +2078,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   {repeatService === 'yes' && (
                     <View style={{ marginBottom: responsiveHeight(1) }}>
+                      <Text style={{
+                            color: '#fff',
+                            fontSize: responsiveFontSize(2.5),
+                            fontWeight: '700',
+                          }}>Repetition Interval</Text>
                       <TextInput
                         style={{
                           backgroundColor: '#f5f5f5',
@@ -2090,7 +2095,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           color: '#000',
                           fontWeight: '400'
                         }}
-                        placeholder="Repetition interval "
+                        placeholder="Enter repetition interval "
                         placeholderTextColor="#888"
                         keyboardType="numeric"
                         value={serviceFormData.repetitionIntervalDays}
@@ -2656,7 +2661,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           color: '#000',
                           fontWeight: '400',
                         }}
-                        placeholder="Service commission"
+                        placeholder="Enter service commission"
                         placeholderTextColor="#888"
                         keyboardType="numeric"
                         value={serviceFormData.defaultServiceCommission}
