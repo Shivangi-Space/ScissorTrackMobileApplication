@@ -3865,7 +3865,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             labelField="label"
                             valueField="value"
                             placeholder=" Salary type"
-                            value={employeeData.employeeSalaryDetails.type}
+                            value={employeeData?.employeeSalaryDetails?.type}
 
                             onChange={item => {
                                 handleSalaryTypeChange(item.value);
@@ -3907,9 +3907,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
                         {/* New view */}
-                        {employeeData.employeeType === 'Full-time' && (
+                        {employeeData?.employeeType === 'Full-time' && (
                             <>
-                                {employeeData.employeeSalaryDetails.type ===
+                                {employeeData?.employeeSalaryDetails?.type ===
                                     'Fixed' && (
                                         <View style={styles.inputContainer}>
                                             <TextInput
@@ -3918,11 +3918,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 keyboardType="numeric"
                                                 placeholderTextColor="grey"
                                                 value={String(
-                                                    employeeData.employeeSalaryDetails.salaryType
-                                                        .fixedSalary.fixedSalaryValue || '',
+                                                    employeeData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
                                                 )}
                                                 onChangeText={value =>
-                                                    setEmployeeData(prevData => ({
+                                                    setEmployeeData((prevData:any) => ({
                                                         ...prevData,
                                                         employeeSalaryDetails: {
                                                             ...prevData.employeeSalaryDetails,
@@ -3938,7 +3937,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </View>
                                     )}
 
-                                {employeeData.employeeSalaryDetails.type === 'Commission' && (
+                                {employeeData?.employeeSalaryDetails?.type === 'Commission' && (
                                     <View style={styles.inputContainer}>
                                         <TextInput
                                             style={styles.input}
@@ -3946,8 +3945,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             keyboardType="numeric"
                                             placeholderTextColor={'grey'}
                                             value={String(
-                                                employeeData.employeeSalaryDetails.salaryType
-                                                    .commissionSalary.commissionValue || '',
+                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '',
                                             )}
                                             onChangeText={value => {
                                                 const numValue = Number(value);
@@ -4002,7 +4000,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     </View>
                                 )}
 
-                                {employeeData.employeeSalaryDetails.type ===
+                                {employeeData?.employeeSalaryDetails?.type ===
                                     'Fixed + Commission' && (
                                         <View style={styles.inputContainer}>
                                             <TextInput
@@ -4049,8 +4047,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             ...prevData.employeeSalaryDetails
                                                                                 .salaryType,
                                                                             commissionSalary: {
-                                                                                ...prevData.employeeSalaryDetails
-                                                                                    .salaryType.commissionSalary,
+                                                                                ...prevData?.employeeSalaryDetails
+                                                                                    ?.salaryType?.commissionSalary,
                                                                                 targetBased: 'Yes',
                                                                             },
                                                                         },
@@ -4059,9 +4057,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 setIsServiceModalVisible(true);
                                                             }}>
                                                             <View style={styles.circularCheckbox}>
-                                                                {employeeData.employeeSalaryDetails
-                                                                    .salaryType.commissionSalary
-                                                                    .targetBased === 'Yes' && (
+                                                                {employeeData?.employeeSalaryDetails
+                                                                    ?.salaryType.commissionSalary
+                                                                    ?.targetBased === 'Yes' && (
                                                                         <View
                                                                             style={
                                                                                 styles.circularCheckboxSelected
@@ -4093,9 +4091,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 setIsServiceModalVisible(true);
                                                             }}>
                                                             <View style={styles.circularCheckbox}>
-                                                                {employeeData.employeeSalaryDetails
-                                                                    .salaryType.commissionSalary
-                                                                    .targetBased === 'No' && (
+                                                                {employeeData?.employeeSalaryDetails
+                                                                    ?.salaryType?.commissionSalary
+                                                                    ?.targetBased === 'No' && (
                                                                         <View
                                                                             style={
                                                                                 styles.circularCheckboxSelected
@@ -4348,7 +4346,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         </Text>
                                                                     )}
                                                                     {/* Target Input (if needed) */}
-                                                                    {employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && (
+                                                                    {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
                                                                         <TextInput
                                                                             style={{
                                                                                 borderWidth: 1,
@@ -4483,12 +4481,12 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                                 {/* Display added services */}
 
-                                                {employeeData.employeeSalaryDetails.salaryType
-                                                    .commissionSalary.services &&
-                                                    employeeData.employeeSalaryDetails.salaryType
-                                                        .commissionSalary.services.length > 0 && (
+                                                {employeeData?.employeeSalaryDetails?.salaryType
+                                                    ?.commissionSalary?.services &&
+                                                    employeeData?.employeeSalaryDetails?.salaryType
+                                                        ?.commissionSalary?.services.length > 0 && (
                                                         <View style={styles.servicesContainer}>
-                                                            {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
+                                                            {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services.map(
                                                                 (service, index) =>
                                                                     service.serviceName && (
                                                                         <View
@@ -4598,7 +4596,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                         {employeeData.employeeType === 'Freelance' && (
                             <>
-                                {employeeData.employeeSalaryDetails.type ===
+                                {employeeData?.employeeSalaryDetails?.type ===
                                     'Hourly' && (
                                         <View style={styles.inputContainer}>
                                             <TextInput
@@ -4607,8 +4605,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 keyboardType="numeric"
                                                 placeholderTextColor="grey"
                                                 value={String(
-                                                    employeeData.employeeSalaryDetails.salaryType
-                                                        .hourlySalary.perHourSalary || '',
+                                                    employeeData?.employeeSalaryDetails?.salaryType
+                                                        ?.hourlySalary?.perHourSalary || '',
                                                 )}
                                                 onChangeText={value =>
                                                     setEmployeeData(prevData => ({
@@ -4627,14 +4625,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </View>
                                     )}
 
-                                {employeeData.employeeSalaryDetails.type === 'Commission' && (
+                                {employeeData?.employeeSalaryDetails?.type === 'Commission' && (
                                     <View style={styles.inputContainer}>
                                         <TextInput
                                             style={styles.input}
                                             placeholder="Enter commission percentage *"
                                             keyboardType="numeric"
                                             placeholderTextColor="grey"
-                                            value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || ''}
+                                            value={employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || ''}
                                             onChangeText={value => {
                                                 const numValue = Number(value);
                                                 if (!isNaN(numValue) && numValue <= 100) {

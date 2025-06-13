@@ -38,6 +38,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import LinearGradient from 'react-native-linear-gradient';
 import { showToast } from '../../utils/toast';
 import { WheelPicker } from 'react-native-wheel-picker-android';
+import EmployeeFormModal from '../EmployeeFormModal';
 
 // Add type for route params at the top of the file after imports
 type SingleServiceRouteParams = {
@@ -466,7 +467,7 @@ interface UpdateServiceFormData {
   serviceName: string;
   serviceAmount: string;
   avgProcessingTime: string;
-  repetitionInterval: string; // Changed from repetitionIntervalDays to match API
+  repetitionIntervalDays: string; // Changed from repetitionIntervalDays to match API
   serviceProviderEmployees: string[]; // Array of employee IDs
   employeeCommission: { [key: string]: string }; // Object with commission values
   serviceDescription: string;
@@ -540,7 +541,7 @@ const toggleUpdateModal = async (value: any) => {
     serviceName: value.serviceName || '',
     serviceAmount: value.serviceAmount?.toString() || '',
     avgProcessingTime: value.avgProcessingTime || '',
-    repetitionInterval: value.repetitionInterval?.toString() || '',
+    repetitionIntervalDays: value.repetitionIntervalDays?.toString() || '',
     serviceProviderEmployees: employeeIds,
     employeeCommission: {},
     serviceDescription: value.serviceDescription || '',
@@ -575,6 +576,8 @@ const SingleService = () => {
   const serviceName = service?.serviceName || 'Service Details';
   const category = service?.serviceCategoryName || 'Uncategorized';
 
+  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+
   // Initialize state variables
   const [allCategory, setAllCategory] = useState<any[]>([]);
   const [selectedTab, setSelectedTab] = useState<string>('Customer');
@@ -608,7 +611,7 @@ const SingleService = () => {
     serviceName: '',
     serviceAmount: '',
     avgProcessingTime: '',
-    repetitionInterval: '',
+    repetitionIntervalDays: '',
     serviceProviderEmployees: [],
     employeeCommission: {},
     serviceDescription: '',
@@ -806,31 +809,43 @@ const SingleService = () => {
     }
   };
 
+  
+  const handleNewEmployeeCreated = async (newEmployee: any) => {
+    await fetchEmployees(); // 🔁 Refresh list from backend
+  
+    // Optionally auto-select the new employee
+    handleInputChange('serviceProviderEmployees', [
+      ...(updateServiceFormData.serviceProviderEmployees || []),
+      newEmployee.employeeId
+    ]);
+  
+    setShowEmployeeModal(false); // ❌ Close modal
+  };
+  
 
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        if (customerId && idSalon) {
-          const response = await getAllEmployeeList(customerId, idSalon);
-          if (response && Array.isArray(response.data)) {
-            const activeEmployees = response.data.filter(
-              (emp: any) => emp.employeeStatus === 'active'
-            );
-            setEmployeeList(activeEmployees);
-          }
+  const fetchEmployees = async () => {
+    try {
+      if (customerId && idSalon) {
+        const response = await getAllEmployeeList(customerId, idSalon);
+        if (response && Array.isArray(response.data)) {
+          const activeEmployees = response.data.filter(
+            (emp: any) => emp.employeeStatus === 'active'
+          );
+          setEmployeeList(activeEmployees);
         }
-      } catch (error) {
-        console.error('Error fetching employees:', error);
-        Toast.show({
-          text1: 'Failed to fetch employees',
-          type: 'error',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
       }
-    };
-
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+      Toast.show({
+        text1: 'Failed to fetch employees',
+        type: 'error',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
+      });
+    }
+  };
+  useEffect(() => {
     fetchEmployees();
   }, [customerId, idSalon]);
 
@@ -916,29 +931,65 @@ const SingleService = () => {
     }
   }, [customerId, idSalon]);
 
+  // const getCustomerList = async (customerId: any, idSalon: any, serviceId: any) => {
+  //   try {
+  //     console.log('Fetching customer list for single service:', { customerId, idSalon, serviceId });
+
+  //     setCustomerList([]);
+  //     setCustomers([]);
+
+  //     // Call the single service API directly
+  //     const response = await getSingleServiceData(customerId, idSalon, serviceId);
+  //     console.log('Single Service API Response:', response);
+
+  //     if (response?.data?.customerList && Array.isArray(response.data.customerList)) {
+  //       console.log('Customer list from API:', response.data.customerList);
+
+  //       const formattedCustomers = response.data.customerList.map((customer: any) => ({
+  //         clientId: customer.clientId,
+  //         clientName: customer.clientName,
+  //         name: customer.clientName,
+  //         clientGender: customer.clientGender || '',
+  //         lastVisit: 'Today', // or actual data if available
+  //         serviceCount: 1, // default
+  //       }));
+
+  //       setCustomerList(formattedCustomers);
+  //       setCustomers(formattedCustomers);
+  //     } else {
+  //       console.warn('No customer list in single service API response');
+  //       setCustomerList([]);
+  //       setCustomers([]);
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error fetching single service customer list:', error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
   const getCustomerList = async (customerId: any, idSalon: any, serviceId: any) => {
     try {
       console.log('Fetching customer list for single service:', { customerId, idSalon, serviceId });
-
+  
       setCustomerList([]);
       setCustomers([]);
-
-      // Call the single service API directly
+  
       const response = await getSingleServiceData(customerId, idSalon, serviceId);
       console.log('Single Service API Response:', response);
-
+  
       if (response?.data?.customerList && Array.isArray(response.data.customerList)) {
         console.log('Customer list from API:', response.data.customerList);
-
+  
         const formattedCustomers = response.data.customerList.map((customer: any) => ({
           clientId: customer.clientId,
           clientName: customer.clientName,
           name: customer.clientName,
           clientGender: customer.clientGender || '',
-          lastVisit: 'Today', // or actual data if available
-          serviceCount: 1, // default
+          lastVisit: 'Today',
+          serviceCount: 1,
         }));
-
+  
         setCustomerList(formattedCustomers);
         setCustomers(formattedCustomers);
       } else {
@@ -949,11 +1000,11 @@ const SingleService = () => {
     } catch (error: any) {
       console.error('Error fetching single service customer list:', error);
     } finally {
-      setIsLoading(false);
+      console.log('Stopping loader for customer tab'); // ✅ Add this
+    setIsLoading(false); // ✅ Must be here
     }
   };
-
-
+  
   const getEmployeeList = async (customerIds: any, idSalon: any) => {
     try {
       console.log('Fetching employee list for:', { customerIds, idSalon });
@@ -1065,6 +1116,7 @@ const SingleService = () => {
         console.log('Tab changed to:', selectedTab);
 
         if (selectedTab === 'Customer') {
+          setIsLoading(true);
           // ❌ REMOVE this code:
           // setCustomerList([]);
           // try {
@@ -1193,7 +1245,7 @@ const SingleService = () => {
           serviceProviderEmployees: employeeIds,
           serviceAmount: service.currentServiceAmount?.toString() || '',
           avgProcessingTime: service.avgProcessingTime || '',
-          repetitionInterval: service.repetitionIntervalDays?.toString() || '',
+          repetitionIntervalDays: service.repetitionIntervalDays?.toString() || '',
           employeeCommission: {},
           serviceDescription: service.serviceDescription || '',
           defaultServiceCommission: service.defaultServiceCommission || ''
@@ -1216,7 +1268,7 @@ const SingleService = () => {
           serviceProviderEmployees: [],
           serviceAmount: '',
           avgProcessingTime: '',
-          repetitionInterval: '',
+          repetitionIntervalDays: '',
           employeeCommission: {},
           serviceDescription: '',
           defaultServiceCommission: service.defaultServiceCommission || ''
@@ -1354,7 +1406,7 @@ const SingleService = () => {
       }));
     }
   };
-  
+
 
   const handlePriceInput = (text: string, isUpdate: boolean = false) => {
     if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
@@ -1392,7 +1444,7 @@ const SingleService = () => {
           serviceProviderEmployees: employeeIds,
           serviceAmount: data.currentServiceAmount?.toString() || '',
           avgProcessingTime: data.avgProcessingTime || '',
-          repetitionInterval: data.repetitionIntervalDays?.toString() || '',
+          repetitionIntervalDays: data.repetitionIntervalDays?.toString() || '',
           serviceDescription: data.serviceDescription || '',
           defaultServiceCommission: data.defaultServiceCommission || '',
         });
@@ -1423,7 +1475,7 @@ const SingleService = () => {
       // if (!updateServiceFormData.serviceProviderEmployees?.length) errors.serviceProviderEmployees = 'At least one employee must be selected';
 
       // Validate repetition interval
-      const interval = updateServiceFormData.repetitionInterval || '';
+      const interval = updateServiceFormData.repetitionIntervalDays || '';
       // if (!interval) {
       //   errors.repetitionIntervalDays = 'This field is required';
       // }
@@ -1490,9 +1542,9 @@ const SingleService = () => {
         defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
       };
       // ✅ Conditionally add repetitionInterval
-if (repeatService === 'yes') {
-  updateData.repetitionInterval = Number(updateServiceFormData.repetitionIntervalDays || '0');
-}
+      if (repeatService === 'yes') {
+        updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays || '0');
+      }
 
       console.log('Update Service Request:', updateData);
       const response = await updateService(updateData);
@@ -1540,7 +1592,7 @@ if (repeatService === 'yes') {
             serviceName: refreshed.serviceName || '',
             serviceAmount: refreshed.currentServiceAmount?.toString() || '',
             avgProcessingTime: refreshed.avgProcessingTime || '',
-            repetitionInterval: refreshed.repetitionIntervalDays?.toString() || '',
+            repetitionIntervalDays: refreshed.repetitionIntervalDays?.toString() || '',
             serviceProviderEmployees: [...refreshedEmployeeIds],  // new array triggers rerender
             serviceDescription: refreshed.serviceDescription || '',
             defaultServiceCommission: refreshed.defaultServiceCommission || '',
@@ -1635,7 +1687,7 @@ if (repeatService === 'yes') {
       serviceName: service.serviceName,
       serviceAmount: service.currentServiceAmount?.toString(),
       avgProcessingTime: service.avgProcessingTime?.toString(),
-      repetitionInterval: service.repetitionIntervalDays?.toString() || '',
+      repetitionIntervalDays: service.repetitionIntervalDays?.toString() || '',
       serviceProviderEmployees: service.serviceProviderEmployees?.map((emp: any) => emp.employeeId) || [],
       employeeCommission: {},
       serviceDescription: service.serviceDescription,
@@ -1783,7 +1835,7 @@ if (repeatService === 'yes') {
       serviceName: value.serviceName || '',
       serviceAmount: value.serviceAmount?.toString() || '',
       avgProcessingTime: value.avgProcessingTime || '',
-      repetitionInterval: value.repetitionInterval?.toString() || '',
+      repetitionIntervalDays: value.repetitionIntervalDays?.toString() || '',
       serviceProviderEmployees: employeeIds,
       employeeCommission: {},
       serviceDescription: value.serviceDescription || '',
@@ -1917,19 +1969,19 @@ if (repeatService === 'yes') {
   // };
   const formatToINR = (input: string): string => {
     const cleaned = input.replace(/[^0-9.]/g, '');
-  
+
     // Handle multiple decimals by keeping only the first
     const parts = cleaned.split('.');
     const integerPart = parts[0];
     const decimalPart = parts[1] ? parts[1].slice(0, 2) : ''; // optional: limit to 2 decimals
-  
+
     const number = parseInt(integerPart, 10);
     if (isNaN(number)) return '';
-  
+
     const formattedInteger = number.toLocaleString('en-IN');
     return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
   };
-  
+
 
   const formatProcessingTime = (minutes) => {
     const total = parseInt(minutes);
@@ -2075,154 +2127,110 @@ if (repeatService === 'yes') {
         </TouchableOpacity>
       </View>
 
-      <FlatList
-        data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
-        extraData={[selectedTab, customerList, serviceProviderEmployees]}
-        refreshing={isLoading}
-        // onRefresh={handleRefresh}
-        ListEmptyComponent={() => {
-          console.log('Rendering empty state:', {
-            selectedTab,
-            isLoading,
-            customersLength: customers.length,
-            employeesLength: serviceProviderEmployees.length,
-            currentServiceData: currentServiceData
-          });
+      {isLoading ? (
+  <View style={styles.loaderContainer}>
+    <ActivityIndicator size="large" color="#7D3C98" />
+    <Text style={styles.loadingText}>
+      Loading {selectedTab === 'Customer' ? 'customers' : 'service employees'}...
+    </Text>
+  </View>
+) : (
+  <FlatList
+    data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
+    extraData={[selectedTab, customerList, serviceProviderEmployees]}
+    keyExtractor={(item, index) => {
+      if (!item) return `empty-${index}`;
+      if (selectedTab === 'Customer' && (item as CustomerItem)?.clientId) {
+        return `${(item as CustomerItem).clientId}-${index}`;
+      }
+      if (selectedTab === 'Employees' && (item as EmployeeItem)?.employeeId) {
+        return `${(item as EmployeeItem).employeeId}-${index}`;
+      }
+      return `item-${index}`;
+    }}
+    renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
+      if (!item) return null;
 
-          return (
-            <View style={styles.emptyContainer}>
-              {isLoading ? (
-                <View style={styles.loaderContainer}>
-                  <ActivityIndicator size="large" color="#7D3C98" />
-                  <Text style={styles.loadingText}>
-                    Loading {selectedTab === 'Customer' ? 'customers' : 'service employees'}...
-                  </Text>
-                </View>
-              ) : (
-                <Text style={styles.emptyText}>
-                  {selectedTab === 'Customer'
-                    ? 'No customers have used this service yet'
-                    : 'No employees are assigned to this service'}
-                </Text>
-              )}
-            </View>
-          );
-        }}
-        keyExtractor={(item, index) => {
-          if (!item) return `empty-${index}`;
-          if (selectedTab === 'Customer' && (item as CustomerItem)?.clientId) {
-            return `${(item as CustomerItem).clientId}-${index}`;
+      const getAvatarSource = () => {
+        const gender = selectedTab === 'Customer'
+          ? (item as CustomerItem)?.clientGender
+          : (item as EmployeeItem)?.employeeGender;
+
+        if (!gender) return require('../../assets/Icons/userAvatar.png');
+        return gender.toLowerCase() === 'male'
+          ? require('../../assets/Icons/maleAvatar.png')
+          : require('../../assets/Icons/femaleAvatar.png');
+      };
+
+      const getName = () => {
+        if (selectedTab === 'Customer') {
+          const customer = item as CustomerItem;
+          const name = customer?.clientName || customer?.name || 'Unknown Customer';
+          return name.charAt(0).toUpperCase() + name.slice(1);
+        } else {
+          const employee = item as EmployeeItem;
+          const name = employee?.employeeName || 'Unknown Employee';
+          return name.charAt(0).toUpperCase() + name.slice(1);
+        }
+      };
+
+      const getSubtext = () => {
+        if (selectedTab === 'Customer') {
+          const customer = item as CustomerItem;
+          return `Last visit: ${customer?.lastVisit || 'Today'}`;
+        }
+        return 'Active';
+      };
+
+      return (
+        <TouchableOpacity style={styles.listItem} onPress={() => {
+          if (selectedTab === 'Customer') {
+            navigation.navigate('CustomerProfile', {
+              client: {
+                ...item,
+                customerId,
+                salonId: idSalon,
+              },
+            });
+          } else {
+            const employee = item as EmployeeItem;
+            navigation.navigate('EmployeeProfile', {
+              employeeId: employee.employeeId,
+            });
           }
-          if (selectedTab === 'Employees' && (item as EmployeeItem)?.employeeId) {
-            return `${(item as EmployeeItem).employeeId}-${index}`;
-          }
-          return `item-${index}`;
-        }}
-        renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
-          if (!item) {
-            console.log('Item is null or undefined in renderItem');
-            return null;
-          }
+        }}>
+          <View style={styles.avatarContainer}>
+            <Image source={getAvatarSource()} style={styles.avatar} />
+          </View>
+          <View style={styles.listItemContent}>
+            <Text style={styles.listItemName}>{getName()}</Text>
+            <Text style={styles.listItemSubtext}>{getSubtext()}</Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }}
+    ListEmptyComponent={() => {
+      if (isLoading) return null; // ✅ prevent flicker during loading
+      const isCustomerEmpty = selectedTab === 'Customer' && customerList.length === 0;
+      const isEmployeeEmpty = selectedTab === 'Employees' && serviceProviderEmployees.length === 0;
 
-          try {
-            const getAvatarSource = () => {
-              const gender = selectedTab === 'Customer'
-                ? (item as CustomerItem)?.clientGender
-                : (item as EmployeeItem)?.employeeGender;
+      if (isCustomerEmpty || isEmployeeEmpty) {
+        return (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+              {selectedTab === 'Customer'
+                ? 'No customers have used this service yet'
+                : 'No employees are assigned to this service'}
+            </Text>
+          </View>
+        );
+      }
+      return null;
+    }}
+    style={styles.list}
+  />
+)}
 
-              if (!gender) return require('../../assets/Icons/userAvatar.png');
-
-              return gender.toLowerCase() === 'male'
-                ? require('../../assets/Icons/maleAvatar.png')
-                : require('../../assets/Icons/femaleAvatar.png');
-            };
-
-            const getName = () => {
-              if (selectedTab === 'Customer') {
-                const customer = item as CustomerItem;
-                const name = customer?.clientName || customer?.name || 'Unknown Customer';
-                return name.charAt(0).toUpperCase() + name.slice(1);
-              } else {
-                const employee = item as EmployeeItem;
-                const name = employee?.employeeName || 'Unknown Employee';
-                return name.charAt(0).toUpperCase() + name.slice(1);
-              }
-            };
-
-            const getSubtext = () => {
-              if (selectedTab === 'Customer') {
-                const customer = item as CustomerItem;
-                return `Last visit: ${customer?.lastVisit || 'Today'}`;
-              }
-              return 'Active';
-            };
-
-            return (
-              <TouchableOpacity
-                style={styles.listItem}
-                // onPress={() => {
-                //   console.log('Navigating to CustomerProfile with:', {
-                //     ...item,
-                //     customerId,
-                //     salonId: idSalon,
-                //   });
-                //   navigation.navigate('CustomerProfile', {
-                //     client: {
-                //       ...item,
-                //       customerId,
-                //       salonId: idSalon,
-                //     }
-                //   });
-                // }}
-                onPress={() => {
-                  if (selectedTab === 'Customer') {
-                    console.log('Navigating to CustomerProfile with:', {
-                      ...item,
-                      customerId,
-                      salonId: idSalon,
-                    });
-                    navigation.navigate('CustomerProfile', {
-                      client: {
-                        ...item,
-                        customerId,
-                        salonId: idSalon,
-                      },
-                    });
-                  } else {
-                    const employee = item as EmployeeItem;
-                    console.log('Navigating to EmployeeProfile with:', {
-                      employeeId: employee.employeeId,
-                    });
-                    navigation.navigate('EmployeeProfile', {
-                      employeeId: employee.employeeId,
-                    });
-                  }
-                }}
-
-              >
-                <View style={styles.avatarContainer}>
-                  <Image
-                    source={getAvatarSource()}
-                    style={styles.avatar}
-                  />
-                </View>
-                <View style={styles.listItemContent}>
-                  <Text style={styles.listItemName}>
-                    {getName()}
-                  </Text>
-                  <Text style={styles.listItemSubtext}>
-                    {getSubtext()}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          } catch (error) {
-            console.error('Error rendering item:', error);
-            return null;
-          }
-        }}
-        style={styles.list}
-      />
 
       <Modal
         isVisible={deleteModalVisible}
@@ -2317,89 +2325,107 @@ if (repeatService === 'yes') {
                 keyboardShouldPersistTaps="handled"
               >
                 {/* Category Dropdown + Add Button */}
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      flex: 1,
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-                    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
-                    activeColor="#F4F6F8"
-                    data={allCategory.map(category => ({
-                      categoryId: category.serviceCategoryId,
-                      categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1)
-                    }))}
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    placeholder="Select category *"
-                    search
-                    searchPlaceholder='Search category'
-                    value={updateServiceFormData.serviceCategoryId}
-                    onChange={(item) => {
-                      console.log('Selected category:', item);
-                      if (item) {
-                        handleUpdateInputChange('serviceCategoryId', item.categoryId);
-                        // Clear validation error when category is selected
-                        setVailidationErrors(prev => ({
-                          ...prev,
-                          serviceCategoryId: ''
-                        }));
-                      }
-                    }}
-                    disable={isLoading}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                  />
-                  <TouchableOpacity
-                    onPress={toggle}
-                    style={{
-                      marginLeft: responsiveWidth(3),
-                      height: responsiveHeight(5),
-                      width: responsiveHeight(5),
-                      borderRadius: responsiveHeight(2.5),
-                      overflow: 'hidden',
-                      zIndex: 1,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <LinearGradient
-                      colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
-                      locations={[0, 1]}
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service category *</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                    <Dropdown
                       style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
                         flex: 1,
-                        width: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center'
+                        borderWidth: 0,
                       }}
-                    >
-                      <Text style={{
-                        color: '#fff',
-                        fontSize: responsiveFontSize(2.5),
-                        fontWeight: '400',
-                        textAlign: 'center',
-                        lineHeight: responsiveHeight(4),
-                        height: responsiveHeight(4)
-                      }}>+</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
+                      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      containerStyle={{ borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 }}
+                      activeColor="#F4F6F8"
+                      data={allCategory.map(category => ({
+                        categoryId: category.serviceCategoryId,
+                        categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1)
+                      }))}
+                      maxHeight={responsiveHeight(40)}
+                      labelField="categoryName"
+                      valueField="categoryId"
+                      placeholder="Select category *"
+                      search
+                      searchPlaceholder='Search category'
+                      value={updateServiceFormData.serviceCategoryId}
+                      onChange={(item) => {
+                        console.log('Selected category:', item);
+                        if (item) {
+                          handleUpdateInputChange('serviceCategoryId', item.categoryId);
+                          // Clear validation error when category is selected
+                          setVailidationErrors(prev => ({
+                            ...prev,
+                            serviceCategoryId: ''
+                          }));
+                        }
+                      }}
+                      disable={isLoading}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                    />
+                    <TouchableOpacity
+                      onPress={toggle}
+                      style={{
+                        marginLeft: responsiveWidth(3),
+                        height: responsiveHeight(5),
+                        width: responsiveHeight(5),
+                        borderRadius: responsiveHeight(2.5),
+                        overflow: 'hidden',
+                        zIndex: 1,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <LinearGradient
+                        colors={['#E194D3', '#273186']}
+                        start={{ x: 0.65, y: 0.95 }}
+                        end={{ x: 0.41, y: 0.01 }}
+                        locations={[0, 1]}
+                        style={{
+                          flex: 1,
+                          width: '100%',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <Text style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: '400',
+                          textAlign: 'center',
+                          lineHeight: responsiveHeight(4),
+                          height: responsiveHeight(4)
+                        }}>+</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </View>
+                  {vailidationErrors.serviceCategoryId && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {vailidationErrors.serviceCategoryId}
+                    </Text>
+                  )}
                 </View>
-                {vailidationErrors.serviceCategoryId && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                    {vailidationErrors.serviceCategoryId}
-                  </Text>
-                )}
 
                 {/* Service Name */}
                 <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service name *</Text>
                   <TextInput
                     style={[
                       {
@@ -2440,35 +2466,53 @@ if (repeatService === 'yes') {
                 </View>
 
                 {/* Service amount */}
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.8),
-                    borderWidth: 0,
-                    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
-                    color: '#000',
-                  }}
-                  placeholder="Service amount *"
-                  keyboardType="numeric"
-                  placeholderTextColor={'grey'}
-                  value={formatToINR(updateServiceFormData.serviceAmount)}
-                  onChangeText={text => {
-                    const rawValue = text.replace(/[^0-9]/g, '');
-                    handleUpdateInputChange('serviceAmount', rawValue); // Save raw for API
-                    setVailidationErrors(prev => ({
-                      ...prev,
-                      serviceAmount: '',
-                    }));
-                  }}
-                />
+                  }}>Service amount *</Text>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.8),
+                      borderWidth: 0,
+                      borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
+                      color: '#000',
+                    }}
+                    placeholder="Service amount *"
+                    keyboardType="numeric"
+                    placeholderTextColor={'grey'}
+                    value={formatToINR(updateServiceFormData.serviceAmount)}
+                    onChangeText={text => {
+                      const rawValue = text.replace(/[^0-9]/g, '');
+                      handleUpdateInputChange('serviceAmount', rawValue); // Save raw for API
+                      setVailidationErrors(prev => ({
+                        ...prev,
+                        serviceAmount: '',
+                      }));
+                    }}
+                  />
+                </View>
 
 
                 {/* Service processing time / Service duration */}
                 <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service duration</Text>
                   <TouchableOpacity
                     // onPress={() => setShowUpdateTimeModal(true)} // ⬅️ make sure this state exists
                     onPress={() => {
@@ -2554,27 +2598,27 @@ if (repeatService === 'yes') {
                             setShowUpdateTimeModal(false);
                             setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                           }}
-                          // style={{
-                          //   marginTop: 20,
-                          //   backgroundColor: '#273186',
-                          //   padding: 12,
-                          //   borderRadius: 8,
-                          //   alignItems: 'center',
-                          // }}
+                        // style={{
+                        //   marginTop: 20,
+                        //   backgroundColor: '#273186',
+                        //   padding: 12,
+                        //   borderRadius: 8,
+                        //   alignItems: 'center',
+                        // }}
                         >
                           <LinearGradient
-                              colors={['#273186', '#E194D3']}
-                              start={{ x: 0.1, y: 0.1 }}
-                              end={{ x: 1, y: 0.5 }}
-                              style={{
-                                borderRadius: responsiveWidth(2),
-                                height: responsiveHeight(6),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
+                            colors={['#273186', '#E194D3']}
+                            start={{ x: 0.1, y: 0.1 }}
+                            end={{ x: 1, y: 0.5 }}
+                            style={{
+                              borderRadius: responsiveWidth(2),
+                              height: responsiveHeight(6),
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
                             }}>
                             <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
-                            </LinearGradient>
+                          </LinearGradient>
                         </TouchableOpacity>
 
                       </View>
@@ -2590,93 +2634,117 @@ if (repeatService === 'yes') {
 
                 {/* Repetition interval */}
                 <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
-    Repeat this service?
-  </Text>
-  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
-    <TouchableOpacity
-      onPress={() => setRepeatService('yes')}
-      style={{
-        marginRight: responsiveWidth(5),
-        flexDirection: 'row',
-        alignItems: 'center',
-      }}
-    >
-      <View style={{
-        height: 12, width: 12, borderRadius: 12,
-        borderWidth: 1, borderColor: '#7E57C2',
-        alignItems: 'center', justifyContent: 'center',
-        marginRight: 5,
-      }}>
-        {repeatService === 'yes' && (
-          <View style={{
-            height: 8, width: 8, borderRadius: 6,
-            backgroundColor: '#7E57C2',
-          }} />
-        )}
-      </View>
-      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
-    </TouchableOpacity>
+                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
+                    Repeat this service?
+                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                    <TouchableOpacity
+                      onPress={() => setRepeatService('yes')}
+                      style={{
+                        marginRight: responsiveWidth(5),
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <View style={{
+                        height: 12, width: 12, borderRadius: 12,
+                        borderWidth: 1, borderColor: '#7E57C2',
+                        alignItems: 'center', justifyContent: 'center',
+                        marginRight: 5,
+                      }}>
+                        {repeatService === 'yes' && (
+                          <View style={{
+                            height: 8, width: 8, borderRadius: 6,
+                            backgroundColor: '#7E57C2',
+                          }} />
+                        )}
+                      </View>
+                      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
+                    </TouchableOpacity>
 
-    <TouchableOpacity
-      onPress={() => {
-        setRepeatService('no');
-        handleUpdateInputChange('repetitionIntervalDays', '');
-      }}
-      style={{ flexDirection: 'row', alignItems: 'center' }}
-    >
-      <View style={{
-        height: 12, width: 12, borderRadius: 12,
-        borderWidth: 1, borderColor: '#7E57C2',
-        alignItems: 'center', justifyContent: 'center',
-        marginRight: 5,
-      }}>
-        {repeatService === 'no' && (
-          <View style={{
-            height: 8, width: 8, borderRadius: 6,
-            backgroundColor: '#7E57C2',
-          }} />
-        )}
-      </View>
-      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
-    </TouchableOpacity>
-  </View>
-</View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setRepeatService('no');
+                        handleUpdateInputChange('repetitionIntervalDays', '');
+                      }}
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <View style={{
+                        height: 12, width: 12, borderRadius: 12,
+                        borderWidth: 1, borderColor: '#7E57C2',
+                        alignItems: 'center', justifyContent: 'center',
+                        marginRight: 5,
+                      }}>
+                        {repeatService === 'no' && (
+                          <View style={{
+                            height: 8, width: 8, borderRadius: 6,
+                            backgroundColor: '#7E57C2',
+                          }} />
+                        )}
+                      </View>
+                      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
 
-{/* Repetition Interval Input */}
-{repeatService === 'yes' && (
-  <View>
-    <TextInput
-      style={[styles.input, {
-        borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
-        backgroundColor: '#f5f5f5',
-      }]}
-      placeholder="Repetition interval"
-      keyboardType="numeric"
-      placeholderTextColor={'grey'}
-      // value={updateServiceFormData.repetitionIntervalDays || ''}
-      value={updateServiceFormData.repetitionIntervalDays}
+                {/* Repetition Interval Input */}
+                {repeatService === 'yes' && (
+                  <View>
+                    <TextInput
+                      style={[styles.input, {
+                        borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
+                        backgroundColor: '#f5f5f5',
+                      }]}
+                      placeholder="Repetition interval"
+                      keyboardType="numeric"
+                      placeholderTextColor={'grey'}
+                      // value={updateServiceFormData.repetitionIntervalDays || ''}
+                      value={updateServiceFormData.repetitionIntervalDays}
 
-      onChangeText={text => {
-        const numericValue = text.replace(/[^0-9]/g, '');
-        handleUpdateInputChange('repetitionIntervalDays', numericValue);
-      }}
-    />
-    <Text style={{
-      color: '#888',
-      fontSize: responsiveFontSize(1.4),
-      marginBottom: responsiveHeight(1),
-      marginLeft: responsiveWidth(2),
-    }}>
-      Repetition interval is calculated in days.
-    </Text>
-  </View>
-)}
+                      onChangeText={text => {
+                        const numericValue = text.replace(/[^0-9]/g, '');
+                        handleUpdateInputChange('repetitionIntervalDays', numericValue);
+                      }}
+                    />
+                    <Text style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(1),
+                      marginLeft: responsiveWidth(2),
+                    }}>
+                      Repetition interval is calculated in days.
+                    </Text>
+                  </View>
+                )}
 
 
                 {/* Select employees dropdown */}
                 <View style={{ marginBottom: responsiveHeight(1) }}>
-                  <Dropdown
+                <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Select employees</Text>
+                  {employeeList.length === 0 ? (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                    }}>
+                      <Text style={{ color: '#888', fontSize: responsiveFontSize(1.8)}}>
+                        No employees found.</Text>
+                    </View>
+                  ) : (
+                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                      <View style={{flex: 1}}>
+                      <Dropdown
+                      onFocus={fetchEmployees}
+
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -2711,12 +2779,6 @@ if (repeatService === 'yes') {
                       borderColor: vailidationErrors.selectemployees ? 'red' : '#f5f5f5',
                       shadowRadius: 4,
                     }}
-                    // data={employeeList
-                    //   .filter(employee => !updateServiceFormData.serviceProviderEmployees?.includes(employee.employeeId))
-                    //   .map(employee => ({
-                    //     label: employee.employeeName,
-                    //     value: employee.employeeId
-                    //   }))}
                     data={employeeList.map(emp => ({
                       label: emp.employeeName,
                       value: emp.employeeId
@@ -2817,7 +2879,8 @@ if (repeatService === 'yes') {
                     )}
                     iconStyle={{
                       tintColor: '#6643b5',
-                      marginRight: responsiveWidth(2),
+                      // marginRight: responsiveWidth(-1),
+                      marginLeft: responsiveWidth(-5),
                     }}
                     activeColor="#F4F6F8"
                     renderItem={(item, selected) => {
@@ -2846,20 +2909,76 @@ if (repeatService === 'yes') {
                       ellipsizeMode: 'tail'
                     }}
                   />
+                      </View>
+
+                        {/* ➕ Add button */}
+                        <TouchableOpacity
+                          // onPress={() => {
+                          //   navigation.navigate('Employee', {
+                          //     openAddEmployeeModal: true,
+                          //     fromAddService: true, // ✅ flag to track source
+                          //   });
+                          // }}
+                          onPress={() => setShowEmployeeModal(true)}
+                          style={{
+                            marginLeft: responsiveWidth(2),
+                            // backgroundColor: '#6643b5',
+                            borderRadius: responsiveWidth(2),
+                            width: responsiveHeight(6),
+                            height: responsiveHeight(6),
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}>
+                          <LinearGradient
+                            colors={['#E194D3', '#273186']}
+                            start={{ x: 0.65, y: 0.95 }}
+                            end={{ x: 0.41, y: 0.01 }}
+                            locations={[0, 1]}
+                            style={{
+                              height: responsiveHeight(5),
+                              width: responsiveHeight(5),
+                              borderRadius: responsiveHeight(3),
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                          </LinearGradient>
+                        </TouchableOpacity>
+                    </View>
+                  )}
                   <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
                     Select the employees who will be delivering this service.
                   </Text>
 
-                  {/* {vailidationErrors.selectemployees && (
-  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), marginTop: responsiveHeight(-1) }}>
-    {vailidationErrors.selectemployees}
-  </Text>
-)} */}
-
                 </View>
+                <EmployeeFormModal
+                    visible={showEmployeeModal}
+                    setVisible={setShowEmployeeModal}
+                    onClose={() => setShowEmployeeModal(false)}
+                    // onSubmit={(newEmployee) => {
+                    //   setEmployeeList((prev) => [...prev, newEmployee]);
+                    //   handleInputChange('serviceProviderEmployees', [
+                    //     ...(updateServiceFormData.serviceProviderEmployees || []),
+                    //     newEmployee.employeeId,
+                    //   ]);
+                    //   setShowEmployeeModal(false); // 🔁 Ensure it's also here
+                    // }}
+                    onSubmit={handleNewEmployeeCreated}
+                  />
+
 
                 {/* Service commission */}
                 <View style={{ marginBottom: responsiveHeight(1) }}>
+                <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Service commission</Text>
                   <View style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -2930,7 +3049,7 @@ if (repeatService === 'yes') {
                 <TouchableOpacity
                   style={{ flex: 1, height: responsiveHeight(6) }}
                   onPress={handleUpdateService}
-                  disabled={isAdding || updateServiceFormData.repetitionInterval?.length > 3}
+                  disabled={isAdding || updateServiceFormData.repetitionIntervalDays?.length > 3}
                 >
                   <LinearGradient
                     colors={['#273186', '#E194D3']}

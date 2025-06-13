@@ -1475,7 +1475,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           <View style={styles.discountBadge}>
                             <Text style={styles.discountText}>
                               {value.defaultServiceCommission ? `${value.defaultServiceCommission}% commission` : 'No commission'}
-
                             </Text>
                           </View>
 
@@ -1488,17 +1487,18 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </View>
 
                         <View style={styles.serviceFooter}>
-                          <View style={styles.timeContainer}>
-                            <Image
-                              source={require('../../assets/Icons/clock.png')}
-                              style={styles.timeIcon}
-                            />
-                            {/* <Text style={styles.timeText}>{value.avgProcessingTime}</Text> */}
-                            <Text style={styles.timeText}>
-                              {formatProcessingTime(value.avgProcessingTime)}
-                            </Text>
+                        {value.avgProcessingTime ? (
+  <View style={styles.timeContainer}>
+    <Image
+      source={require('../../assets/Icons/clock.png')}
+      style={styles.timeIcon}
+    />
+    <Text style={styles.timeText}>
+      {formatProcessingTime(value.avgProcessingTime)}
+    </Text>
+  </View>
+) : null}
 
-                          </View>
 
                           <View style={styles.priceContainer}>
                             {/* <Text style={styles.priceText}>₹{value.currentServiceAmount}</Text> */}
@@ -1827,27 +1827,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
                     }}>Service duration</Text>
-                    {/* <TextInput
-                      style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
-                        borderWidth: 0,
-                        color: '#000',
-                        fontWeight: '400'
-                      }}
-                      placeholder="Service processing time "
-                      placeholderTextColor="#888"
-                      keyboardType="numeric"
-                      value={serviceFormData.avgProcessingTime}
-                      onChangeText={text => {
-                        const numericValue = text.replace(/[^0-9]/g, '');
-                        handleInputChange('avgProcessingTime', numericValue);
-                      }}
-                    /> */}
 
                     <TouchableOpacity
                       onPress={() => setShowTimeModal(true)}
@@ -2303,13 +2282,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             color: '#888',
                             fontSize: responsiveFontSize(1.8),
                           }}>
-                          No employees found *
+                          No employees found
                         </Text>
                       </View>
                     ) : (
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <View style={{ flex: 1 }}>
                           <Dropdown
+                          onFocus={fetchEmployees}
                             style={{
                               backgroundColor: '#f5f5f5',
                               borderRadius: responsiveWidth(3),
@@ -2528,34 +2508,20 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       Select the employees who will be delivering this service.
                     </Text>
                   </View>
-                  {/* <EmployeeFormModal
+
+                  <EmployeeFormModal
                     visible={showEmployeeModal}
-                    setVisible={setShowEmployeeModal} // ✅ pass this
+                    setVisible={setShowEmployeeModal}
                     onClose={() => setShowEmployeeModal(false)}
                     onSubmit={(newEmployee) => {
-                      // Optionally, update employee list locally
                       setEmployeeList((prev) => [...prev, newEmployee]);
-
-                     // Auto-select newly added employee
-  handleInputChange('serviceProviderEmployees', [
-    ...(serviceFormData.serviceProviderEmployees || []),
-    newEmployee.employeeId,
-  ]);
+                      handleInputChange('serviceProviderEmployees', [
+                        ...(serviceFormData.serviceProviderEmployees || []),
+                        newEmployee.employeeId,
+                      ]);
+                      setShowEmployeeModal(false); // 🔁 Ensure it's also here
                     }}
-                  /> */}
-                  <EmployeeFormModal
-  visible={showEmployeeModal}
-  setVisible={setShowEmployeeModal}
-  onClose={() => setShowEmployeeModal(false)}
-  onSubmit={(newEmployee) => {
-    setEmployeeList((prev) => [...prev, newEmployee]);
-    handleInputChange('serviceProviderEmployees', [
-      ...(serviceFormData.serviceProviderEmployees || []),
-      newEmployee.employeeId,
-    ]);
-    setShowEmployeeModal(false); // 🔁 Ensure it's also here
-  }}
-/>
+                  />
 
                   {/* Service commission */}
                   {/* <View style={{ marginBottom: responsiveHeight(1) }}>
@@ -2599,7 +2565,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       marginLeft: responsiveWidth(2),
                       marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                    }}>Select commission</Text>
+                    }}>Service commission</Text>
                     <View
                       style={{
                         flexDirection: 'row',
@@ -3004,14 +2970,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
     paddingTop: 0,
-
   },
   containerr: {
     flex: 1,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
     paddingTop: 0,
-    marginHorizontal: 0,  // Removed margin
+    marginHorizontal: responsiveWidth(-3.2), 
     marginBottom: responsiveHeight(10),
   },
   header: {
@@ -3029,12 +2994,12 @@ const styles = StyleSheet.create({
   searchContainer: {
     height: responsiveHeight(5.5),
     backgroundColor: '#F5F5F8',
-    borderRadius: 16,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(4),
-    marginHorizontal: responsiveWidth(8),
+    marginTop: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(4),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -3087,7 +3052,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginHorizontal: responsiveWidth(8), // Matches search bar
-    marginTop: responsiveHeight(2),
+    marginTop: responsiveHeight(1),
   },
   serviceHeader: {
     flexDirection: 'row',
@@ -3113,7 +3078,6 @@ const styles = StyleSheet.create({
   serviceFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
   timeContainer: {
     flexDirection: 'row',
@@ -3130,8 +3094,9 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   priceContainer: {
+    marginLeft: 'auto',
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
   priceText: {
     fontSize: responsiveFontSize(2),
