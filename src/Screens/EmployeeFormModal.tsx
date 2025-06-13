@@ -1,0 +1,6179 @@
+import {
+    StyleSheet,
+    Text,
+    View,
+    Image,
+    ScrollView,
+    TextInput,
+    TouchableOpacity,
+    Pressable,
+    Alert,
+    BackHandler,
+    FlatList,
+    Button,
+    Platform,
+} from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import React, { useState, useEffect, useContext, useRef } from 'react';
+import { KeyboardAvoidingView } from 'react-native';
+import {
+    responsiveHeight,
+    responsiveWidth,
+    responsiveFontSize,
+    responsiveScreenFontSize,
+} from 'react-native-responsive-dimensions';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import RNFS from 'react-native-fs';
+import DocumentPicker from 'react-native-document-picker';
+
+import {
+    createEmployee,
+    getAllEmployeeList,
+    updateEmployee,
+    deleteEmployee,
+    getAllEmployeeSkillsList,
+    getSingleEmployee,
+    getAllServiceList,
+} from '../Store/Api';
+import { Avatar } from '@rneui/themed';
+import { ActivityIndicator } from 'react-native';
+import * as yup from 'yup';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import Edit from 'react-native-vector-icons/Ionicons';
+import moment from 'moment';
+import { Calendar } from 'react-native-calendars';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { NavigationProp, useNavigation, useRoute } from '@react-navigation/native';
+
+const color = [
+    '#2C3E50',
+    '#34495E',
+    '#1F618D',
+    '#512E5F',
+    '#4A235A',
+    '#5D6D7E',
+    '#6C3483',
+    '#273746',
+    '#884EA0',
+    '#1A237E',
+];
+import { useFocusEffect } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Modal from 'react-native-modal';
+import DatePicker from 'react-native-modern-datepicker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Delete from 'react-native-vector-icons/MaterialCommunityIcons';
+import { AuthContext } from './Context/authContext';
+import { Dropdown } from 'react-native-element-dropdown';
+import Toast from 'react-native-toast-message';
+import Eye from 'react-native-vector-icons/AntDesign';
+import * as ImagePicker from 'react-native-image-picker';
+import { RadioButton } from 'react-native-paper';
+import { NavigationContainer } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import { DrawerNavigationProp } from '@react-navigation/drawer';
+
+interface EmployeeFormModalProps {
+    visible: boolean;
+    setVisible: (visible: boolean) => void; // 👈 add this
+    onClose: () => void;
+    onSubmit: (employeeData: any) => void;
+}
+
+interface Skill {
+    createdAt: string | number | Date;
+    skillId: string;
+    skillName: string;
+}
+interface ServiceType {
+    serviceId: string;
+    serviceName: string;
+}
+
+interface Certificate {
+    certificateName: string;
+    certificateURL: string; // Base64 image
+}
+// Shift time
+interface ShiftTime {
+    start: string;
+    end: string;
+    period?: 'AM' | 'PM';
+}
+
+interface WeeklyShiftTime {
+    [key: string]: ShiftTime;
+}
+
+const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
+    visible,
+    setVisible,
+    onClose,
+    onSubmit,
+}) => {
+
+    // const navigation = useNavigation();
+    const navigation =
+        useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+    console.log('Navigation: ', useNavigation); // Log the navigation object to check if it's available
+    const route = useRoute();
+
+    const [date, setDate] = useState(new Date());
+    const [isExitModalVisible, setIsExitModalVisible] = useState(false);
+    const [isLoading, setLoading] = useState(true);
+    const [salonId, setSalonId] = useState<string | null>('');
+    const [customerId, setcustomerId] = useState<string | null>('');
+    const [employeeId, setEmployeeId] = useState<any>('');
+    let customerIdw: any;
+    let salonIds: any;
+    const [org, setOrg]: any = useContext(AuthContext);
+    const [idSalon, setIdSalon] = useState<any>();
+    const [isAdding, setIsAdding] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
+
+    const dropdownRef = useRef(null);
+
+    const [refreshing, setRefreshing] = useState(false);
+
+    // console.log(org);
+
+    useEffect(() => {
+        if (org) {
+            setIdSalon(org.salonId);
+        }
+    }, [org]);
+
+    const [modalVisible, setModalVisible] = useState(false); //added
+    //   const [visible, setvisible] = useState(false);
+    const [searchText, setSearchText] = useState('');
+    const [filteredEmployees, setFilteredEmployees] = useState([]);
+
+    //shift time modal
+    const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
+
+    const [isTimePickerVisible, setTimePickerVisible] = useState(false);
+    // const [activeTimeField, setActiveTimeField] = useState({day: '', type: ''});
+    const [activeTimeField, setActiveTimeField] = useState<{
+        day: string;
+        field: 'start' | 'end';
+    }>({ day: '', field: 'start' });
+
+    // Loading
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+    const [selectedDOB, setSelectedDOB] = useState<string | null>(null); //Added
+    const [selectedJoiningDate, setSelectedJoiningDate] = useState<string | null>(
+        null,
+    ); //added
+    const [joiningCalendarVisible, setJoiningCalendarVisible] = useState(false); //added
+    const [calendarVisible, setCalendarVisible] = useState(false); //added
+    const [modaalVisible, setModaalVisible] = useState(false);
+    const [allList, setAllList] = useState([]);
+    const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+    const [deleteData, setDeleteData] = useState({});
+    const [isEmployeeFormVisible, setEmployeeFormVisible] = useState(true);
+    const [showDropdown, setShowDropdown] = useState(false); //Toggle dropdown
+    // State to store salary type options
+    const [salaryTypeData, setSalaryTypeData] = useState<
+        { label: string; value: string }[]
+    >([]);
+
+    // Additional Salary type states (handling service addition)
+    const [serviceList, setServiceList] = useState([]);
+    const [isLoadingServices, setIsLoadingServices] = useState(false);
+    const [selectedService, setSelectedService] = useState<ServiceType | null>(
+        null,
+    );
+    const [selectedServiceDetails, setSelectedServiceDetails] =
+        useState<any>(null);
+    const [commissionValue, setCommissionValue] = useState('');
+    const [targetValue, setTargetValue] = useState('');
+    const [isServiceModalVisible, setIsServiceModalVisible] = useState(false);
+    const [addedServices, setAddedServices] = useState([]);
+    const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+
+    // 1. Add state for showing pickers
+    const [showDatePicker, setShowDatePicker] = useState(false);
+    const [showJoiningDatePicker, setShowJoiningDatePicker] = useState(false);
+    const [datePickerMode, setDatePickerMode] = useState<'dob' | 'joining' | null>(null);
+
+    const [shiftTimeError, setShiftTimeError] = useState('');
+
+
+    const [hasFetchedOnce, setHasFetchedOnce] = useState(false);
+
+    // Call this once loading is done:
+    useEffect(() => {
+        if (!isLoading) {
+            setHasFetchedOnce(true);
+        }
+    }, [isLoading]);
+
+
+
+    const [modalValidationErrors, setModalValidationErrors] = useState({
+        service: '',
+        commission: '',
+        target: ''
+    });
+
+    // const [selectedSkills, setSelectedSkills] = useState<
+    //   {skillId?: string; skillName: string}[]
+    // >([]);
+    // const [newSkill, setNewSkill] = useState('');
+    // const [skills, setSkills] = useState<{skillId: string; skillName: string}[]>(
+    //   [],
+    // );
+    const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
+    const [newSkill, setNewSkill] = useState('');
+    const [skills, setSkills] = useState<Skill[]>([]);
+    const [isLoadingSkills, setIsLoadingSkills] = useState(false);
+    const [showAddSkillModal, setShowAddSkillModal] = useState(false);
+    const [isSkillsDropdownOpen, setIsSkillsDropdownOpen] = useState(false);
+
+    //Certificate
+    const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
+    const [certificateName, setCertificateName] = useState('');
+    const [certificateImage, setCertificateImage] = useState<string | null>(null);
+    const [selectedCertificates, setSelectedCertificates] = useState<
+        Certificate[]
+    >([]);
+    const [isCertificateAdding, setIsCertificateAdding] = useState(false);
+    //New certificate states
+    const [certificatePreview, setCertificatePreview] = useState<string | null>(
+        null,
+    );
+    const [certificateBase64, setCertificateBase64] = useState<string | null>(
+        null,
+    );
+
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
+
+    // const handleCertificateUpload = async () => {
+    //   try {
+    //     const result = await DocumentPicker.pick({
+    //       type: [DocumentPicker.types.pdf],
+    //     });
+
+    //     if (!result || !result[0] || !result[0].uri) {
+    //       console.error('No file selected or invalid file');
+    //       return;
+    //     }
+
+    //     const file = result[0];
+    //     const filePath = file.uri;
+
+    //     // Check file size (5MB limit)
+    //     if (file.size && file.size > MAX_FILE_SIZE) {
+    //       Toast.show({
+    //         type: 'error',
+    //         text1: 'File too large',
+    //         text2: 'Please select a file under 5MB',
+    //         position: 'top',
+    //       });
+    //       return;
+    //     }
+
+    //     // Read file as base64 in chunks
+    //     const base64Data = await RNFS.readFile(filePath, 'base64');
+
+    //     // Create a compressed version for storage
+    //     const compressedBase64 = compressBase64(base64Data);
+
+    //     // Create a short preview URL for display
+    //     const previewUrl = `data:application/pdf;base64,${base64Data.substring(0, 50)}...`;
+
+    //     // Update employee data with compressed version
+    //     setEmployeeData(prev => ({
+    //       ...prev,
+    //       employeeCertificates: [
+    //         ...(Array.isArray(prev?.employeeCertificates) ? prev.employeeCertificates : []),
+    //         {
+    //           certificateName: file.name || 'Certificate',
+    //           certificateURL: compressedBase64,
+    //           previewURL: previewUrl // Store a short preview version
+    //         }
+    //       ]
+    //     }));
+
+    //     Toast.show({
+    //       type: 'success',
+    //       text1: 'Certificate uploaded successfully',
+    //       position: 'top',
+    //     });
+
+    //   } catch (err) {
+    //     if (DocumentPicker.isCancel(err)) {
+    //       return;
+    //     }
+
+    //     Toast.show({
+    //       type: 'error',
+    //       text1: 'Error uploading certificate',
+    //       text2: 'Please try again',
+    //       position: 'top',
+    //     });
+    //     console.error('Certificate upload error:', err);
+    //   }
+    // };
+
+    const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+        if (!text) return null;
+
+        const reducedText = text.length > maxLength
+            ? `${text.substring(0, maxLength)}...`
+            : text;
+
+        return reducedText;
+    };
+
+    const handleCertificateUpload = async () => {
+        try {
+            const result = await DocumentPicker.pick({
+                type: [DocumentPicker.types.pdf, DocumentPicker.types.images],
+                copyTo: 'cachesDirectory',
+            });
+
+            if (result && result[0]) {
+                const file = result[0];
+                const base64Data = await RNFS.readFile(file.uri, 'base64');
+
+                // Set preview based on file type
+                if (file.type === 'application/pdf') {
+                    setCertificatePreview('pdf');
+                } else {
+                    setCertificatePreview(`data:${file.type};base64,${base64Data}`);
+                }
+
+                // Store certificate data
+                const certificateData = {
+                    certificateName: file.name,
+                    certificateURL: base64Data,
+                    type: file.type,
+                };
+
+                // Update employee data
+                setEmployeeData(prev => ({
+                    ...prev,
+                    employeeCertificates: [
+                        ...(Array.isArray(prev.employeeCertificates) ? prev.employeeCertificates : []),
+                        certificateData,
+                    ],
+                }));
+
+                setCertificateBase64(base64Data);
+            }
+        } catch (err) {
+            if (!DocumentPicker.isCancel(err)) {
+                console.error('Certificate upload error:', err);
+                // Toast.show({
+                //   type: 'error',
+                //   text1: 'Failed to upload certificate',
+                //   position: 'top',
+                // });
+            }
+        }
+    };
+
+    // Optimized base64 compression function
+    const compressBase64 = (base64String: string): string => {
+        // Remove padding characters
+        const withoutPadding = base64String.replace(/=+$/, '');
+
+        // Remove whitespace and newlines
+        const cleanBase64 = withoutPadding.replace(/\s/g, '');
+
+        // If the string is still too long, truncate it and add a marker
+        if (cleanBase64.length > 1000) {
+            return cleanBase64.substring(0, 1000) + '...';
+        }
+
+        return cleanBase64;
+    };
+
+    // Optimized certificate preview rendering
+    const renderCertificatePreview = (certificate: {
+        previewURL?: string;
+        certificateName: string;
+    }) => {
+        if (!certificate.previewURL) {
+            return (
+                <View style={styles.certificatePreview}>
+                    <Text style={styles.certificateName}>
+                        {certificate.certificateName}
+                    </Text>
+                </View>
+            );
+        }
+
+        return (
+            <View style={styles.certificatePreview}>
+                <Text style={styles.certificateName}>
+                    {certificate.certificateName}
+                </Text>
+                <Text style={styles.previewText} numberOfLines={2}>
+                    {certificate.previewURL}
+                </Text>
+            </View>
+        );
+    };
+
+    const [validationErrors, setValidationErrors] = useState({
+        userCustomerId: '',
+        customerId: customerId,
+        salonId: idSalon,
+        employeeName: '',
+        employeeEmail: '',
+        employeeGender: '',
+        employeeMobileNumber: '',
+        employeeAddress: '',
+        employeeDOB: '',
+        employeeJobRole: '',
+        employeeJoiningDate: '',
+        employeeShiftTime: [],
+        employeeType: '', //added
+        employeeSkills: [], //added
+        employeeCertificates: [], //added
+        employeeStatus: '',
+        // employeeBankDetails: {
+        //   employeeBankName: '',
+        //   employeeAccountNo: '',
+        //   employeeIfsceCode: '',
+        // },
+        employeeSalaryDetails: {
+            type: '',
+            salaryType: {
+                fixedSalary: {
+                    fixedSalaryValue: '',
+                },
+                commissionSalary: {
+                    targetBased: '',
+                    services: [
+                        {
+                            serviceId: '',
+                            commissionValue: '',
+                            targetValue: '',
+                        },
+                    ],
+                },
+                hourlySalary: {
+                    perHourSalary: '',
+                },
+            },
+        },
+    });
+    const [employeeData, setEmployeeData] = useState<any>({
+        userCustomerId: '',
+        customerId: customerId,
+        salonId: idSalon,
+        employeeName: '',
+        employeeEmail: '',
+        employeeGender: '',
+        employeeMobileNumber: '',
+        employeeAddress: '',
+        employeeDOB: '',
+        employeeJobRole: '',
+        employeeJoiningDate: '',
+        employeeShiftTime: [],
+        employeeType: '', //added
+        employeeSkills: [], //added
+        employeeCertificates: [], //added
+        employeeStatus: '',
+        // employeeBankDetails: {
+        //   employeeBankName: '',
+        //   employeeAccountNo: '',
+        //   employeeIfsceCode: '',
+        // },
+        employeeSalaryDetails: {
+            type: '',
+            salaryType: {
+                fixedSalary: {
+                    fixedSalaryValue: 0,
+                },
+                commissionSalary: {
+                    targetBased: null,
+                    services: [
+                        {
+                            serviceId: '',
+                            commissionValue: 0,
+                            targetValue: 0,
+                        },
+                    ],
+                },
+                hourlySalary: {
+                    perHourSalary: 0,
+                },
+            },
+        },
+    });
+    // console.log(employeeData);
+
+    //EMployee list data
+    const employeeListData = [
+        {
+            id: '1',
+            employeeName: 'John Doe',
+            employeeJobRole: 'Software Engineer',
+            gender: 'male',
+        },
+        {
+            id: '2',
+            employeeName: 'Jane Smith',
+            employeeJobRole: 'Project Manager',
+            gender: 'female',
+        },
+        {
+            id: '3',
+            employeeName: 'Chris Johnson',
+            employeeJobRole: 'Designer',
+            gender: 'male',
+        },
+        {
+            id: '4',
+            employeeName: 'Emily Brown',
+            employeeJobRole: 'HR Manager',
+            gender: 'female',
+        },
+    ];
+
+
+
+    // useEffect(() => {
+    //   const fetchSkills = async () => {
+    //     try {
+    //       const customerId = await AsyncStorage.getItem('customerId');
+    //       const salonId = await AsyncStorage.getItem('salonId');
+
+    //       if (!customerId || !salonId) {
+    //         console.error('Customer ID or Salon ID not found');
+    //         setSkills([]); // Initialize with empty array
+    //         return;
+    //       }
+
+    //       const response = await getAllEmployeeSkillsList(customerId, salonId);
+
+    //       if (response?.data) {
+    //         // Filter out any invalid or empty skills and ensure proper formatting
+    //         const formattedSkills: Skill[] = Array.isArray(response.data)
+    //           ? response.data
+    //             .filter((skill: any) => skill && skill.skillName && skill.skillName.trim() !== '')
+    //             .map((skill: any) => ({
+    //               skillId: skill.skillId || String(Date.now()), // Fallback ID if not provided
+    //               skillName: skill.skillName.trim()
+    //             }))
+    //           : [];
+
+    //         console.log('Fetched skills:', formattedSkills); // Debug log
+    //         setSkills(formattedSkills);
+    //       } else {
+    //         setSkills([]); // Initialize with empty array if no data
+    //       }
+    //     } catch (error) {
+    //       console.error('Error fetching skills:', error);
+    //       setSkills([]); // Initialize with empty array on error
+    //     }
+    //   };
+
+    //   if (customerId && salonId) {
+    //     fetchSkills();
+    //   }
+    // }, [customerId, salonId]); // Add dependencies to prevent infinite re-renders
+
+    useEffect(() => {
+        const fetchSkills = async () => {
+            try {
+                const response = await getAllEmployeeSkillsList(customerId);
+                const fetchedSkills = response?.data || [];
+                setSkills(fetchedSkills); // Directly set fetched skills
+            } catch (error) {
+                console.error('Error fetching skills:', error);
+                setSkills([]); // Set empty array on error
+            }
+        };
+
+        fetchSkills();
+    }, [customerId]);
+
+
+
+    // useEffect(() => {
+    //   const loadInitialData = async () => {
+    //     try {
+    //       const [employeeResponse, skillsResponse] = await Promise.all([
+    //         getAllEmployeeList(customerId, idSalon),
+    //         getAllEmployeeSkillsList(customerId, idSalon),
+    //       ]);
+
+    //       if (employeeResponse?.data) {
+    //         setAllList(employeeResponse.data);
+    //         setFilteredEmployees(employeeResponse.data);
+    //       }
+    //       if (skillsResponse?.data) {
+    //         setSkills(skillsResponse.data);
+    //       }
+    //     } catch (error) {
+    //       console.error('Error loading initial data:', error);
+    //     } finally {
+    //       setIsInitialLoad(false);
+    //       setLoading(false);
+    //     }
+    //   };
+
+    //   if (customerId && idSalon) {
+    //     loadInitialData();
+    //   }
+    // }, [customerId, idSalon]);
+
+    useEffect(() => {
+        if (isServiceModalVisible) {
+            fetchServices();
+        }
+    }, [isServiceModalVisible]);
+
+    const fetchServices = async () => {
+        try {
+            setIsLoadingServices(true);
+            const response = await getAllServiceList(org.customerId, org.salonId);
+            console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2)); // Enhanced logging
+
+            // *** MODIFIED CHECK HERE ***
+            // Check if response.data exists and is an array
+            if (response?.data && Array.isArray(response.data)) {
+                // Use response.data directly as the array of services
+                const servicesArray = response.data;
+
+                // Filter out services that don't have a valid serviceId
+                const validServices = servicesArray.filter((service: any) => service.serviceId);
+
+                if (validServices.length !== servicesArray.length) {
+                    console.warn('Some services were filtered out due to missing serviceId.');
+                }
+
+                const formattedServices = validServices.map((service: any) => ({
+                    label: service.serviceName || 'Unnamed Service', // Handle potential missing names
+                    value: service.serviceId, // Use the serviceId as the value
+                    serviceAmount: service.currentServiceAmount, // Use currentServiceAmount based on log
+                }));
+                console.log('Formatted Services List:', JSON.stringify(formattedServices, null, 2)); // Enhanced logging
+                setServiceList(formattedServices);
+
+                // Log an error if all services were filtered out
+                if (formattedServices.length === 0 && servicesArray.length > 0) {
+                    console.error('All services were filtered out. Check API response for valid serviceId field.');
+                    // Optionally show a toast message to the user
+                    Toast.show({
+                        type: 'error',
+                        text1: 'Error loading services',
+                        text2: 'No valid services found.',
+                        position: 'bottom',
+                        visibilityTime: 3000,
+                        autoHide: true,
+                    });
+                }
+
+            } else {
+                console.error('Invalid or empty service data received from API:', response?.data);
+                setServiceList([]); // Set to empty list if API data is not as expected
+            }
+        } catch (error) {
+            console.error('Error fetching services:', error);
+            setServiceList([]); // Ensure list is empty on error
+            Toast.show({
+                type: 'error',
+                text1: 'Failed to load services',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+        } finally {
+            setIsLoadingServices(false);
+        }
+    };
+
+    const handleEmployeeSlaryTypeChange = (selectedType: string | number) => {
+        setEmployeeData((prevData: any) => ({
+            ...prevData,
+            employeeType: selectedType,
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: { fixedSalaryValue: '' },
+                    commissionSalary: { targetBased: 'No', services: [] },
+                    hourlySalary: { perHourSalary: '' },
+                },
+            },
+        }));
+        setSalaryTypeData(salaryOptions[selectedType] || []);
+    };
+
+    // const handleSalaryTypeChange = (selectedSalaryType: any) => {
+    //   setEmployeeData((prevData: { employeeSalaryDetails: any }) => ({
+    //     ...prevData,
+    //     employeeSalaryDetails: {
+    //       ...prevData.employeeSalaryDetails,
+    //       type: selectedSalaryType,
+    //     },
+    //   }));
+    // };
+
+    const handleSalaryTypeChange = (selectedSalaryType: any) => {
+        let salaryTypeStructure;
+
+        if (selectedSalaryType === 'fixed') {
+            salaryTypeStructure = {
+                fixedSalary: {
+                    fixedSalaryValue: 0,
+                },
+            };
+        } else if (selectedSalaryType === 'commission') {
+            salaryTypeStructure = {
+                commissionSalary: {
+                    targetBased: null,
+                    services: [
+                        {
+                            serviceId: '',
+                            commissionValue: 0,
+                            targetValue: 0,
+                        },
+                    ],
+                },
+            };
+        } else if (selectedSalaryType === 'hourly') {
+            salaryTypeStructure = {
+                hourlySalary: {
+                    perHourSalary: 0,
+                },
+            };
+        } else {
+            salaryTypeStructure = {}; // fallback
+        }
+
+        setEmployeeData((prevData: any) => ({
+            ...prevData,
+            employeeSalaryDetails: {
+                ...prevData.employeeSalaryDetails,
+                type: selectedSalaryType,
+                salaryType: salaryTypeStructure,
+            },
+        }));
+    };
+
+
+    const handleAddService = () => {
+        console.log('Selected Service:', {
+            serviceName: selectedService?.serviceName,
+            serviceId: selectedService?.serviceId,
+            commissionValue: commissionValue
+        });
+        // Reset validation errors
+        setModalValidationErrors({});
+        let hasErrors = false;
+        const newErrors = {
+            service: '',
+            commission: '',
+            target: ''
+        };
+
+        // Validate service selection
+        if (!selectedService?.serviceId) {
+            newErrors.service = 'This field is required';
+            hasErrors = true;
+        }
+
+        // Validate commission
+        if (!commissionValue) {
+            newErrors.commission = 'This field is required';
+            hasErrors = true;
+        }
+
+        // Validate target if targetBased is 'Yes'
+        if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
+            newErrors.target = 'This field is required';
+            hasErrors = true;
+        }
+
+        setModalValidationErrors(newErrors);
+
+        if (!hasErrors) {
+            // Your existing handleAddService logic here
+            const newService = {
+                serviceId: selectedService?.serviceId,
+                serviceName: selectedService?.serviceName,
+                commissionValue: commissionValue,
+                targetValue: targetValue || '0',
+            };
+
+            setEmployeeData(prevData => ({
+                ...prevData,
+                employeeSalaryDetails: {
+                    ...prevData.employeeSalaryDetails,
+                    salaryType: {
+                        ...prevData.employeeSalaryDetails.salaryType,
+                        commissionSalary: {
+                            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                            services: [
+                                ...prevData.employeeSalaryDetails.salaryType.commissionSalary.services,
+                                newService,
+                            ],
+                        },
+                    },
+                },
+            }));
+
+            setIsServiceModalVisible(false);
+            setSelectedService(null);
+            setCommissionValue('');
+            setTargetValue('');
+            setModalValidationErrors({ service: '', commission: '', target: '' });
+        }
+    };
+
+    const capitalizeFirstLetter = (string: string) => {
+        return string.charAt(0).toUpperCase() + string.slice(1);
+    };
+
+    const loadServices = async () => {
+        try {
+            setIsLoadingServices(true);
+            const response = await getAllServiceList(customerId, salonId);
+
+            // Check if response has the correct structure
+            if (response && response.data && Array.isArray(response.data)) {
+                const formattedServices = response.data.map((service: any) => ({
+                    label: service.serviceName,
+                    value: service.id, // Using the correct ID field from your response
+                    serviceId: service.serviceId,
+                    serviceAmount: service.currentServiceAmount,
+                }));
+                setServiceList(formattedServices);
+            }
+            // else {
+            //   console.error('Invalid service data format:', response);
+            //   // Don't set empty array here since getAllServicesList might have already populated the data
+            // }
+        } catch (error) {
+            console.error('Error loading services:', error);
+            setServiceList([]);
+        } finally {
+            setIsLoadingServices(false);
+        }
+    };
+
+    const populateWorkingHoursFromEmployeeData = () => {
+        if (employeeData && employeeData.employeeShiftTime) {
+            const newWorkingHours = {
+                Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+                Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+                Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+                Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+                Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+                Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+                Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            };
+
+            employeeData.employeeShiftTime.forEach(shift => {
+                if (shift.day && newWorkingHours.hasOwnProperty(shift.day)) {
+                    newWorkingHours[shift.day] = {
+                        start: shift.start || '00:00',
+                        end: shift.end || '00:00',
+                        startPeriod: shift.startPeriod || 'AM',
+                        endPeriod: shift.endPeriod || 'PM',
+                    };
+                }
+            });
+
+            setWorkingHours(newWorkingHours);
+        }
+    };
+
+
+    const getAllServicesList = async (customerIds: any, idSalon: any) => {
+        try {
+            setIsLoadingServices(true);
+            const response = await getAllServiceList(customerIds, idSalon);
+
+            if (response?.data?.length > 0) {
+                const formattedList = response.data.map((item: any) => ({
+                    label: item.serviceName
+                        ? capitalizeFirstLetter(item.serviceName)
+                        : '',
+                    value: item._id,
+                    serviceAmount: item.serviceAmount,
+                }));
+                setServiceList(formattedList);
+            } else {
+                setServiceList([]);
+            }
+        } catch (error) {
+            console.error('Error fetching service list:', error);
+            setServiceList([]);
+        } finally {
+            setIsLoadingServices(false);
+        }
+    };
+
+    // Update the useEffect
+    useEffect(() => {
+        if (customerId && idSalon) {
+            getAllServicesList(customerId, idSalon);
+        }
+    }, [customerId, idSalon]);
+
+
+    // Handle dropdown selection
+    // const handleSkillSelect = (skill: string) => {
+    //   if (!selectedSkills.includes(skill)) {
+    //     const updatedSkills = [...selectedSkills, skill];
+    //     setSelectedSkills(updatedSkills);
+    //     setEmployeeData(prevData => ({
+    //       ...prevData,
+    //       employeeSkills: updatedSkills
+    //     }));
+    //   }
+    //   setShowDropdown(false);
+    // };
+
+    const handleSkillSelect = (item: Skill) => {
+        const exists = selectedSkills.some(s => s.skillId === item.skillId);
+        let updatedSkills;
+
+        if (exists) {
+            updatedSkills = selectedSkills.filter(s => s.skillId !== item.skillId);
+        } else {
+            updatedSkills = [...selectedSkills, item];
+        }
+
+        setSelectedSkills(updatedSkills);
+        setEmployeeData(prev => ({ ...prev, employeeSkills: updatedSkills }));
+
+        console.log('After selection:', updatedSkills);
+    };
+
+
+    // const handleSkillSelect = (item: any) => {
+    //   const isSelected = selectedSkills.some(
+    //     skill => skill.skillId === item.skillId,
+    //   );
+    //   if (isSelected) {
+    //     setSelectedSkills(
+    //       selectedSkills.filter(skill => skill.skillId !== item.skillId),
+    //     );
+    //   } else {
+    //     setSelectedSkills([...selectedSkills, item]);
+    //   }
+    //   setIsSkillsDropdownOpen(false);
+    //   console.log('After selection:', updated);
+    // };
+
+
+    // Handle manual skill addition
+
+    // const handleAddManualSkill = () => {
+    //   if (!newSkill.trim()) {
+    //     Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
+    //     return;
+    //   }
+
+    //   const newSkillItem: Skill = {
+    //     skillId: Date.now().toString(),
+    //     skillName: newSkill.trim()
+    //   };
+
+    //   console.log("Created new skill:", newSkillItem);
+
+    //   setSkills(prevSkills => [...prevSkills, newSkillItem]);
+    //   setSelectedSkills(prevSelected => [...prevSelected, newSkillItem]);
+
+    //   setEmployeeData(prevData => ({
+    //     ...prevData,
+    //     employeeSkills: [...(prevData.employeeSkills || []), newSkillItem]
+    //   }));
+
+    //   setNewSkill('');
+    //   setShowAddSkillModal(false);
+    // };
+
+    const handleAddManualSkill = () => {
+        if (!newSkill.trim()) {
+            Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
+            return;
+        }
+
+        const newSkillItem: Skill = {
+            skillId: Date.now().toString(),
+            skillName: newSkill.trim()
+        };
+
+        // Add to available skills list
+        setSkills(prevSkills => [...prevSkills, newSkillItem]);
+
+        // Automatically select the new skill
+        handleSkillSelect(newSkillItem);
+
+        setNewSkill('');
+        setShowAddSkillModal(false);
+
+        Toast.show({
+            type: 'success',
+            text1: 'Skill added and selected successfully',
+            position: 'bottom',
+            visibilityTime: 3000,
+            autoHide: true,
+        });
+    };
+
+    // Handle skill removal
+    // const removeSkill = (skillToRemove: string) => {
+    //   const updatedSkills = selectedSkills.filter(skill => skill !== skillToRemove);
+    //   setSelectedSkills(updatedSkills);
+    //   setEmployeeData(prevData => ({
+    //     ...prevData,
+    //     employeeSkills: updatedSkills
+    //   }));
+    // };
+    const removeSkill = (skillToRemove: Skill) => {
+        setSelectedSkills(prevSkills =>
+            prevSkills.filter(skill => skill.skillId !== skillToRemove.skillId)
+        );
+
+        setEmployeeData(prevData => ({
+            ...prevData,
+            employeeSkills: prevData.employeeSkills?.filter(
+                skill => skill.skillId !== skillToRemove.skillId
+            ) || []
+        }));
+    };
+
+    // Handle image selection for certificate
+    const handleImagePick = () => {
+        ImagePicker.launchImageLibrary(
+            {
+                mediaType: 'photo',
+                includeBase64: true,
+            },
+            response => {
+                if (response.didCancel) {
+                    console.log('User cancelled image picker');
+                } else if (response.errorMessage) {
+                    console.log('Image picker error:', response.errorMessage);
+                } else if (response.assets && response.assets.length > 0) {
+                    const selectedImage = response.assets[0].base64;
+                    console.log('Selected Image Base64:', selectedImage);
+                    setCertificateImage(selectedImage); // ✅ Save the image
+                }
+            },
+        );
+    };
+
+    // Handle adding a certificate
+    const handleAddCertificate = () => { };
+
+    useEffect(() => {
+        console.log('Updated Certificates List:', selectedCertificates);
+    }, [selectedCertificates]);
+
+    const handleCreateEmployee = async () => {
+        console.log('Final Employee Data Before API:', employeeData);
+
+        if (employeeData.employeeCertificates.length === 0) {
+            console.log('❌ No certificates added!');
+            Toast.show({
+                type: 'error',
+                text1: 'Please add at least one certificate',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+            return;
+        }
+
+        try {
+            // API call to create employee
+            const response = await createEmployee(employeeData);
+
+            if (response?.success) {
+                await getList(customerId, idSalon);
+                await refreshInBackground();
+
+                resetForm();
+
+                if (openedFromAddService) {
+                    navigation.goBack(); // go back to Add Service modal
+                } else {
+                    toogle(); // close employee modal
+                }
+
+                Toast.show({
+                    text1: 'Employee created successfully',
+                    text1Style: { fontSize: 16 },
+                    type: 'success',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+
+                // Clean state
+                setEmployeeData({
+                    userCustomerId: '',
+                    customerId: customerId,
+                    salonId: salonId,
+                    employeeName: '',
+                    employeeEmail: '',
+                    employeeGender: '',
+                    employeeMobileNumber: '',
+                    employeeAddress: '',
+                    employeeDOB: '',
+                    employeeJobRole: '',
+                    employeeJoiningDate: '',
+                    employeeShiftTime: [],
+                    employeeType: '',
+                    employeeSkills: [],
+                    employeeCertificates: [],
+                    employeeStatus: '',
+                    employeeSalaryDetails: {
+                        type: '',
+                        salaryType: {
+                            fixedSalary: { fixedSalaryValue: 0 },
+                            commissionSalary: {
+                                targetBased: 'No',
+                                services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                            },
+                            hourlySalary: { perHourSalary: 0 },
+                        },
+                    },
+                });
+
+                setSelectedJoiningDate(null);
+                setSelectedDate(null);
+                return; // 🛑 prevent further execution
+            }
+            else {
+                console.log('❌ Failed to create employee:', response?.error);
+                // Toast.show({
+                //   type: 'error',
+                //   text1: 'Failed to create employee',
+                //   position: 'top',
+                // });
+            }
+        } catch (error) {
+            console.error('❌ Error creating employee:', error);
+            Toast.show({
+                type: 'error',
+                text1: 'Error while creating employee',
+                text2: error.message,
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+        }
+    };
+
+    useFocusEffect(
+        React.useCallback(() => {
+            const onBackPress = () => {
+                setIsExitModalVisible(true);
+                return true;
+            };
+
+            BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+            return () => {
+                BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+            };
+        }, []),
+    );
+    const handleExitApp = () => {
+        setIsExitModalVisible(false);
+        BackHandler.exitApp();
+    };
+
+    const getList = async (customerId: any, idSalon: any) => {
+        try {
+            if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
+            setLoading(true); // Start loading
+            setSearchText(''); // Reset search text when refreshing data
+
+            const response = await getAllEmployeeList(customerId, idSalon);
+
+            if (response?.data?.length > 0) {
+                const sortedEmployees = response.data
+                    .filter((employee: any) => employee.employeeStatus !== 'delete')
+                    .sort((a: any, b: any) => {
+                        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                    });
+
+                setAllList(sortedEmployees);
+                setFilteredEmployees(sortedEmployees);
+            } else {
+                setAllList([]);
+                setFilteredEmployees([]);
+            }
+        } catch (error: any) {
+            console.error('Error fetching employees:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    // Trigger getList when refreshKey changes
+    useEffect(() => {
+        getList(customerId, idSalon);
+    }, [refreshKey, customerId, idSalon]);
+
+    // Background refresh function
+    const refreshInBackground = async () => {
+        try {
+            const response = await getAllEmployeeList(customerId, idSalon);
+            if (response?.data?.length > 0) {
+                const sortedEmployees = response.data
+                    .filter((employee: any) => employee.employeeStatus !== 'delete')
+                    .sort((a: any, b: any) => {
+                        const dateA = new Date(a.dateCreated);
+                        const dateB = new Date(b.dateCreated);
+                        return dateB.getTime() - dateA.getTime();
+                    });
+
+                setAllList(sortedEmployees);
+                setFilteredEmployees(
+                    sortedEmployees.filter((d: any) => d.employeeStatus === 'active'),
+                );
+            }
+        } catch (error) {
+            console.error('Background refresh error:', error);
+        }
+    };
+
+    const onRefresh = React.useCallback(() => {
+        setRefreshing(true);
+        refreshInBackground().finally(() => setRefreshing(false));
+    }, [customerId, idSalon]);
+
+    useFocusEffect(
+        React.useCallback(() => {
+            if (customerId && idSalon) {
+                refreshInBackground();
+            }
+            return () => {
+                setIsInitialLoad(true);
+            };
+        }, [customerId, idSalon]),
+    );
+
+    useFocusEffect(
+        React.useCallback(() => {
+            if (customerId && idSalon) {
+                getList(customerId, idSalon);
+            }
+            return () => {
+                // Cleanup
+                setIsInitialLoad(true);
+            };
+        }, [customerId, idSalon]),
+    );
+    const getSalonIdFromLocalStorage = async () => {
+        try {
+            customerIdw = await AsyncStorage.getItem('customerId');
+            salonIds = await AsyncStorage.getItem('salonId');
+
+            setSalonId(idSalon);
+            setcustomerId(customerIdw);
+        } catch (err) { }
+    };
+    useEffect(() => {
+        getSalonIdFromLocalStorage();
+    }, []);
+    useEffect(() => {
+        setEmployeeData({
+            ...employeeData,
+            customerId: customerId,
+            salonId: idSalon,
+        });
+    }, [customerId, idSalon]);
+
+    const closeEmployeeModal = () => {
+        setVisible(false);
+    };
+
+
+    //Employee salary details
+    const handleInputChange = (key: string, value: any) => {
+        let updatedSalaryDetails = { ...employeeData.employeeSalaryDetails };
+
+        if (
+            key === 'employeeBankName' ||
+            key === 'employeeAccountNo' ||
+            key === 'employeeIfsceCode'
+        ) {
+            setEmployeeData({
+                ...employeeData,
+                employeeBankDetails: {
+                    ...employeeData.employeeBankDetails,
+                    [key]: value,
+                },
+            });
+        } else if (key === 'employeeSalaryType') {
+            // Update salary type and reset relevant salary details
+            updatedSalaryDetails.type = value;
+            updatedSalaryDetails.salaryType = {
+                fixedSalary: { fixedSalaryValue: 0 },
+                commissionSalary: { targetBased: 'No', services: [] },
+                hourlySalary: { perHourSalary: 0 },
+            };
+
+            setEmployeeData({
+                ...employeeData,
+                employeeSalaryDetails: updatedSalaryDetails,
+            });
+        } else if (key === 'fixedSalaryValue') {
+            updatedSalaryDetails.salaryType.fixedSalary.fixedSalaryValue = value;
+            setEmployeeData({
+                ...employeeData,
+                employeeSalaryDetails: updatedSalaryDetails,
+            });
+        } else if (key === 'commissionPercentage') {
+            updatedSalaryDetails.salaryType.commissionSalary.services[0].commissionValue =
+                value;
+            setEmployeeData({
+                ...employeeData,
+                employeeSalaryDetails: updatedSalaryDetails,
+            });
+        } else if (key === 'perHourSalary') {
+            updatedSalaryDetails.salaryType.hourlySalary.perHourSalary = value;
+            setEmployeeData({
+                ...employeeData,
+                employeeSalaryDetails: updatedSalaryDetails,
+            });
+        } else if (key === 'targetBased') {
+            updatedSalaryDetails.salaryType.commissionSalary.targetBased = value;
+            setEmployeeData({
+                ...employeeData,
+                employeeSalaryDetails: updatedSalaryDetails,
+            });
+        } else if (key === 'employeeEmail') {
+            setEmployeeData({ ...employeeData, employeeEmail: value.toLowerCase() });
+        } else {
+            setEmployeeData({ ...employeeData, [key]: value });
+        }
+
+        setValidationErrors({ ...validationErrors, [key]: '' });
+    };
+
+    const getColor = (index: any) => {
+        const colorIndex = index % color.length;
+        return color[colorIndex];
+    };
+
+    const resetForm = () => {
+        // Reset main employee data
+        setEmployeeData({
+            userCustomerId: '',
+            customerId: customerId,
+            salonId: idSalon,
+            employeeName: '',
+            employeeEmail: '',
+            employeeGender: '',
+            employeeMobileNumber: '',
+            employeeAddress: '',
+            employeeDOB: '',
+            employeeJobRole: '',
+            employeeJoiningDate: '',
+            employeeShiftTime: [],
+            employeeType: '',
+            employeeSkills: [],
+            employeeCertificates: [],
+            employeeStatus: '',
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: { fixedSalaryValue: 0 },
+                    commissionSalary: {
+                        targetBased: 'No',
+                        services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                    },
+                    hourlySalary: { perHourSalary: 0 },
+                },
+            },
+        });
+
+        // Reset all other states
+        setSelectedSkills([]);
+        setSelectedJoiningDate(null);
+        setSelectedDOB(null);
+        setSelectedDate(null);
+        setCertificatePreview(null);
+        setCertificateBase64(null);
+        setValidationErrors({});
+        setSalaryTypeData([]);
+        setSelectedService(null);
+        setSelectedServiceDetails(null);
+        setWorkingHours({
+            Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        });
+    };
+
+
+
+    const toogle = () => {
+        console.log('🔄 toogle called');
+        setShowDatePicker(false);
+        setCalendarVisible(false);
+        setJoiningCalendarVisible(false);
+
+        // setVisible(!visible);
+        setVisible(false);
+
+
+        setEmployeeData({
+            userCustomerId: '',
+            customerId: customerId,
+            salonId: idSalon,
+            employeeName: '',
+            employeeEmail: '',
+            employeeGender: '',
+            employeeMobileNumber: '',
+            employeeAddress: '',
+            employeeDOB: '',
+            employeeJobRole: '',
+            employeeJoiningDate: '',
+            employeeShifTime: [],
+            employeeType: '', //added
+            employeeSkills: [], //added
+            employeeCertificates: [], //added
+            employeeStatus: '',
+            // employeeBankDetails: {
+            //   employeeBankName: '',
+            //   employeeAccountNo: '',
+            //   employeeIfsceCode: '',
+            // },
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: {
+                        fixedSalaryValue: 0,
+                    },
+                    commissionSalary: {
+                        targetBased: null,
+                        services: [
+                            {
+                                serviceId: '',
+                                commissionValue: 0,
+                                targetValue: 0,
+                            },
+                        ],
+                    },
+                    hourlySalary: {
+                        perHourSalary: 0,
+                    },
+                },
+            },
+        });
+        setValidationErrors({
+            userCustomerId: '',
+            customerId: customerId,
+            salonId: idSalon,
+            employeeName: '',
+            employeeEmail: '',
+            employeeGender: '',
+            employeeMobileNumber: '',
+            employeeAddress: '',
+            employeeDOB: '',
+            employeeJobRole: '',
+            employeeJoiningDate: '',
+            employeeShiftTime: [],
+            employeeType: '', //added
+            employeeSkills: [], //added
+            employeeCertificates: [], //added
+            employeeStatus: '',
+            // employeeBankDetails: {
+            //   employeeBankName: '',
+            //   employeeAccountNo: '',
+            //   employeeIfsceCode: '',
+            // },
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: {
+                        fixedSalaryValue: '',
+                    },
+                    commissionSalary: {
+                        targetBased: '',
+                        services: [
+                            {
+                                serviceId: '',
+                                commissionValue: '',
+                                targetValue: '',
+                            },
+                        ],
+                    },
+                    hourlySalary: {
+                        perHourSalary: '',
+                    },
+                },
+            },
+        });
+        resetForm();
+    };
+
+    const { openAddEmployeeModal, fromAddService } = route.params || {};
+    const [openedFromAddService, setOpenedFromAddService] = useState(false);
+    useEffect(() => {
+        if (openAddEmployeeModal) {
+            toogle();
+            if (fromAddService) {
+                setOpenedFromAddService(true); // ✅ store in state
+            }
+        }
+    }, [openAddEmployeeModal]);
+
+    const handleSearch = (text: string) => {
+        setSearchText(text);
+        if (text) {
+            const filtered = allList.filter(
+                (employee: any) =>
+                    employee.employeeStatus === 'active' &&
+                    employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
+                    employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
+            );
+            setFilteredEmployees(filtered);
+        } else {
+            const activeEmployees = allList.filter(
+                (employee: any) => employee.employeeStatus !== 'delete',
+            );
+            setFilteredEmployees(activeEmployees);
+        }
+    };
+
+    const toggleModal = (data: any) => {
+        setEmployeeData(data);
+        setIsModalVisible(!isModalVisible);
+        setSelectedDate(data.employeeJoiningDate);
+        setSelectedDOB(data.employeeDOB);
+        setValidationErrors({
+            userCustomerId: '',
+            customerId: customerId,
+            salonId: salonId,
+            employeeName: '',
+            employeeEmail: '',
+            employeeGender: '',
+            employeeMobileNumber: '',
+            employeeAddress: '',
+            employeeDOB: '',
+            employeeJobRole: '',
+            employeeJoiningDate: '',
+            employeeShiftTime: [],
+            employeeType: '', //added
+            employeeSkills: [], //added
+            employeeCertificates: [], //added
+            employeeStatus: '',
+            // employeeBankDetails: {
+            //   employeeBankName: '',
+            //   employeeAccountNo: '',
+            //   employeeIfsceCode: '',
+            // },
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: {
+                        fixedSalaryValue: '',
+                    },
+                    commissionSalary: {
+                        targetBased: '',
+                        services: [
+                            {
+                                serviceId: '',
+                                commissionValue: '',
+                                targetValue: '',
+                            },
+                        ],
+                    },
+                    hourlySalary: {
+                        perHourSalary: '',
+                    },
+                },
+            },
+        });
+    };
+
+    // Define possible employee types
+    type EmployeeType = 'Full-time' | 'Freelance';
+
+    // Salary Type Options
+    const salaryOptions: Record<EmployeeType, { label: string; value: string }[]> =
+    {
+        'Full-time': [
+            { label: 'Fixed', value: 'Fixed' },
+            { label: 'Commission', value: 'Commission' },
+            { label: 'Fixed + Commission', value: 'Fixed + Commission' },
+        ],
+        Freelance: [
+            { label: 'Hourly', value: 'Hourly' },
+            { label: 'Commission', value: 'Commission' },
+        ],
+    };
+
+    // Function to handle Employee Type change
+    const handleEmployeeTypeChange = (value: EmployeeType) => {
+        handleInputChange('employeeType', value); // Update employee type
+        setSalaryTypeData(salaryOptions[value]); // Update salary type options based on employee type
+        handleInputChange('employeeSalaryType', ''); // Reset salary type when employee type changes
+
+        console.log('Updated salary type data: ', salaryOptions[value]);
+    };
+
+    const employeeTypeData = [
+        { label: 'Full-time', value: 'Full-time' },
+        { label: 'Freelance', value: 'Freelance' },
+    ];
+
+    // const handleDateChange = (date: Date, type: 'dob' | 'joining') => {
+    //   const formattedDate = moment(date).format('DD/MM/YYYY');
+
+    //   if (type === 'joining') {
+    //     setSelectedJoiningDate(formattedDate);
+    //     setEmployeeData(prevData => ({
+    //       ...prevData,
+    //       employeeJoiningDate: formattedDate // Make sure this matches the API field name
+    //     }));
+    //     setJoiningCalendarVisible(false);
+    //   } else if (type === 'dob') {
+    //     setSelectedDOB(formattedDate);
+    //     setEmployeeData(prevData => ({
+    //       ...prevData,
+    //       employeeDOB: formattedDate
+    //     }));
+    //     setCalendarVisible(false);
+    //   }
+    // };
+
+    const handleDateChange = (event: any, selectedDate?: Date) => {
+        setShowDatePicker(false);
+        if (selectedDate) {
+            const formattedDate = moment(selectedDate).format('DD/MM/YYYY');
+
+            if (datePickerMode === 'joining') {
+                setSelectedJoiningDate(formattedDate);
+                setEmployeeData(prevData => ({
+                    ...prevData,
+                    employeeJoiningDate: formattedDate,
+                }));
+            } else {
+                setSelectedDOB(formattedDate);
+                setEmployeeData(prevData => ({
+                    ...prevData,
+                    employeeDOB: formattedDate,
+                }));
+            }
+        }
+    };
+
+    const toggleCalendar = () => {
+        setCalendarVisible(!calendarVisible);
+    };
+
+    const toggleModaal = (data: any) => {
+        setModaalVisible(!modaalVisible);
+        setSelectedDate(data.employeeJoiningDate);
+        setSelectedDOB(data.employeeDOB);
+        setModaalVisible(!modaalVisible);
+    };
+
+    const debounce = (func: any, wait: any) => {
+        let timeout: any;
+        return function (...args: any) {
+            const leter = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(leter, wait);
+        };
+    };
+
+    useEffect(() => {
+        console.log('👀 Modal visibility changed:', visible);
+    }, [visible]);
+
+
+    const handleSubmit = async () => {
+        try {
+            setIsAdding(true);
+            await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For Joining Date
+            // employeeData.employeeJoiningDate = selectedDate;
+            employeeData.employeeJoiningDate = selectedJoiningDate;
+            await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For DOB
+            employeeData.employeeDOB = selectedDOB;
+            // Set employee status as active for new employees
+            employeeData.employeeStatus = 'active';
+            // const trimmedEmail = employeeData.employeeEmail.trim();
+            // Check for duplicate phone number
+            const trimmedPhone = employeeData.employeeMobileNumber.trim();
+
+            const isDuplicatePhone = allList.some(
+                (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+                    item.employeeMobileNumber.trim() === trimmedPhone &&
+                    item.employeeStatus !== 'delete',
+            );
+
+            if (isDuplicatePhone) {
+                setValidationErrors(prevErrors => ({
+                    ...prevErrors,
+                    employeeMobileNumber: 'Employee with this phone number already exists...',
+                }));
+
+                return;
+            }
+
+
+            // Convert email to lowercase but don't check for duplicates
+            const trimmedEmail = employeeData.employeeEmail.trim().toLowerCase();
+            employeeData.employeeEmail = trimmedEmail;
+
+            // Adjust salary details based on salary type
+            if (employeeData.employeeType === 'Full-time') {
+                if (employeeData.employeeSalaryDetails.type === 'Fixed') {
+                    // Fixed Salary: Only Fixed Amount Field
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: {
+                            fixedSalaryValue:
+                                employeeData.employeeSalaryDetails.salaryType.fixedSalary
+                                    .fixedSalaryValue || 0,
+                        },
+                        commissionSalary: { targetBased: 'No', services: [] },
+                        hourlySalary: { perHourSalary: 0 },
+                    };
+                } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+                    // Commission Salary: Only Commission Percentage Field
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: {
+                            targetBased: 'No',
+                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                        },
+                        hourlySalary: { perHourSalary: 0 },
+                    };
+                } else if (
+                    employeeData.employeeSalaryDetails.type === 'Fixed + Commission'
+                ) {
+                    // Fixed + Commission: Fixed Amount + Optional Target-based Commission
+                    employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
+                        employeeData.employeeSalaryDetails.salaryType.fixedSalary
+                            .fixedSalaryValue || 0;
+
+                    employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
+                        employeeData.employeeSalaryDetails.salaryType.commissionSalary
+                            .targetBased || 'No';
+
+                    // If target-based commission is "Yes", services array should be available
+                    if (
+                        employeeData.employeeSalaryDetails.salaryType.commissionSalary
+                            .targetBased === 'Yes'
+                    ) {
+                        employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+                            employeeData.employeeSalaryDetails.salaryType.commissionSalary
+                                .services || [
+                                { serviceId: '', commissionValue: 0, targetValue: 0 },
+                            ];
+                    } else {
+                        employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+                            employeeData.employeeSalaryDetails.salaryType.commissionSalary
+                                .services || [{ serviceId: '', commissionValue: 0 }];
+                    }
+                }
+            } else if (employeeData.employeeType === 'Freelance') {
+                if (employeeData.employeeSalaryDetails.type === 'Hourly') {
+                    // Hourly Salary: Only Per Hour Amount Field
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: { targetBased: 'No', services: [] },
+                        hourlySalary: {
+                            perHourSalary:
+                                employeeData.employeeSalaryDetails.salaryType.hourlySalary
+                                    .perHourSalary || 0,
+                        },
+                    };
+                } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+                    // Commission Salary: Only Commission Percentage Field
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: {
+                            targetBased: 'No',
+                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                            commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
+                        },
+                        hourlySalary: { perHourSalary: 0 },
+                    };
+                }
+            }
+
+            const handleServiceSelection = (selectedItem: any) => {
+                if (selectedItem) {
+                    console.log('Service selected:', selectedItem);
+                    setSelectedService(selectedItem.value);
+                    setSelectedServiceDetails({
+                        serviceId: selectedItem.value,
+                        label: selectedItem.label,
+                        serviceAmount: selectedItem.serviceAmount,
+                    });
+                }
+            };
+
+            const response = await createEmployee(employeeData);
+
+            if (response?.success) {
+                // 1. Update the employee list and wait for it
+                await getList(customerId, idSalon);
+
+                // 2. Refresh background data if needed
+                await refreshInBackground();
+
+                // 3. Close the modal (inline or navigated screen)
+                if (openedFromAddService) {
+                    navigation.goBack(); // 👈 closes inline Add Employee modal when opened from Add Service
+                } else {
+                    toogle(); // 👈 closes the full-screen Employee form modal otherwise
+                }
+                onSubmit(response.data); // sends new employee to parent
+                toogle();       // closes modal
+
+
+
+                // 4. Only now show the success toast
+                Toast.show({
+                    text1: 'Employee created successfully',
+                    text1Style: { fontSize: 16 },
+                    type: 'success',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+
+                // 5. Clean up/reset data
+                setEmployeeData({
+                    userCustomerId: '',
+                    customerId: customerId,
+                    salonId: salonId,
+                    employeeName: '',
+                    employeeEmail: '',
+                    employeeGender: '',
+                    employeeMobileNumber: '',
+                    employeeAddress: '',
+                    employeeDOB: '',
+                    employeeJobRole: '',
+                    employeeJoiningDate: '',
+                    employeeShiftTime: [],
+                    employeeType: '',
+                    employeeSkills: [],
+                    employeeCertificates: [],
+                    employeeStatus: '',
+                    employeeSalaryDetails: {
+                        type: '',
+                        salaryType: {
+                            fixedSalary: { fixedSalaryValue: 0 },
+                            commissionSalary: {
+                                targetBased: 'No',
+                                services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                            },
+                            hourlySalary: { perHourSalary: 0 },
+                        },
+                    },
+                });
+
+                setSelectedJoiningDate(null);
+                setSelectedDate(null);
+                return; // stop further execution
+            }
+            else if (response?.data?.statusCode === 204) {
+                Toast.show({
+                    text1: 'Employee already exists',
+                    text2: 'Please use a different email address',
+                    type: 'error',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+                return;
+            }
+
+            //   await getList(customerId, idSalon);
+            //   await refreshInBackground();
+
+            //   toogle();
+            //   resetEmployeeData();
+
+            setEmployeeData({
+                userCustomerId: '',
+                customerId: customerId,
+                salonId: salonId,
+                employeeName: '',
+                employeeEmail: '',
+                employeeGender: '',
+                employeeMobileNumber: '',
+                employeeAddress: '',
+                employeeDOB: '',
+                employeeJobRole: '',
+                employeeJoiningDate: '',
+                employeeShiftTime: [],
+                employeeType: '',
+                employeeSkills: [],
+                employeeCertificates: [],
+                employeeStatus: '',
+                employeeSalaryDetails: {
+                    type: '',
+                    salaryType: {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: {
+                            targetBased: 'No',
+                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                        },
+                        hourlySalary: { perHourSalary: 0 },
+                    },
+                },
+            });
+
+            setSelectedJoiningDate(null);
+            setSelectedDate(null);
+            Toast.show({
+                text1: 'Employee created successfully',
+                text1Style: { fontSize: 16 },
+                type: 'success',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+            //   refreshInBackground();
+        } catch (error) {
+            console.error('Error creating employee:', error);
+            if (error instanceof yup.ValidationError) {
+                const errors: any = {};
+                error.inner.forEach((e: any) => {
+                    errors[e.path.split('.').pop()] = e.message;
+                });
+                setValidationErrors(errors);
+
+                // Snackbar
+                // const errorMessages = error.inner.map((e: any) => e.message).join('\n');
+                // Toast.show({
+                //   text1: 'Form Validation Error',
+                //   text2: errorMessages,
+                //   type: 'error',
+                //   position: 'top',
+                //   visibilityTime: 5000,
+                //   autoHide: true,
+                //   topOffset: 30,
+                //   bottomOffset: 40,
+                // });
+
+            } else {
+                console.error('validation error:', error);
+                Toast.show({
+                    text1: 'Failed to create employee',
+                    text2: 'Please try again',
+                    type: 'error',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+            }
+        } finally {
+            setIsAdding(false);
+        }
+    };
+
+
+    const resetEmployeeData = () => {
+        setEmployeeData({
+            userCustomerId: '',
+            customerId: customerId,
+            salonId: idSalon,
+            employeeName: '',
+            employeeEmail: '',
+            employeeGender: '',
+            employeeMobileNumber: '',
+            employeeAddress: '',
+            employeeDOB: '',
+            employeeJobRole: '',
+            employeeJoiningDate: '',
+            employeeShiftTime: [],
+            employeeType: '',
+            employeeSkills: [],
+            employeeCertificates: [],
+            employeeStatus: '',
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: {
+                        fixedSalaryValue: 0,
+                    },
+                    commissionSalary: {
+                        targetBased: 'No',
+                        services: [
+                            {
+                                serviceId: '',
+                                commissionValue: 0,
+                                targetValue: 0,
+                            },
+                        ],
+                    },
+                    hourlySalary: {
+                        perHourSalary: 0,
+                    },
+                },
+            },
+        });
+        setSelectedJoiningDate(null);
+        setSelectedDOB(null);
+    };
+
+    const debouncedHandleSubmit = debounce(handleSubmit, 1000);
+
+    const handleUpdate = async () => {
+        try {
+            setIsAdding(true);
+            await employeeFormSchema.validate(employeeData, { abortEarly: false });
+
+            employeeData.employeeJoiningDate = selectedDate;
+
+            await employeeFormSchema.validate(employeeData, { abortEarly: false });
+
+            employeeData.employeeDOB = selectedDOB;
+
+            await updateEmployee(employeeData);
+
+            await getList(customerId, idSalon);
+
+            setModaalVisible(false);
+            setEmployeeData({
+                userCustomerId: '',
+                customerId: customerId,
+                salonId: salonId,
+                employeeName: '',
+                employeeEmail: '',
+                employeeGender: '',
+                employeeMobileNumber: '',
+                employeeAddress: '',
+                employeeDOB: '',
+                employeeJoiningDate: '',
+                employeeworkingHours: '',
+                employeeType: '', //added
+                employeeSkills: [], //added
+                employeeCertificates: [], //added
+                employeeStatus: '',
+                // employeeBankDetails: {
+                //   employeeBankName: '',
+                //   employeeAccountNo: '',
+                //   employeeIfsceCode: '',
+                // },
+                employeeSalaryDetails: {
+                    type: '',
+                    salaryType: {
+                        fixedSalary: {
+                            fixedSalaryValue: '',
+                        },
+                        commissionSalary: {
+                            targetBased: '',
+                            services: [
+                                {
+                                    serviceId: '',
+                                    commissionValue: '',
+                                    targetValue: '',
+                                },
+                            ],
+                        },
+                        hourlySalary: {
+                            perHourSalary: '',
+                        },
+                    },
+                },
+            });
+            setIsModalVisible(false);
+            Toast.show({
+                text1: 'Employee Updated Successfully ',
+                text1Style: { fontSize: 16 },
+                type: 'info',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+        } catch (error) {
+            if (error instanceof yup.ValidationError) {
+                const errors: any = {};
+                error.inner.forEach((e: any) => {
+                    errors[e.path.split('.').pop()] = e.message;
+                });
+                setValidationErrors(errors);
+                Toast.show({
+                    text1: 'Form Validation Error',
+                    text2: 'Please correct the following issues before submitting:',
+                    text1Style: { fontSize: 18, color: 'red' },
+                    text2Style: { fontSize: 11, color: 'red' },
+                    type: 'error',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+            } else {
+                console.error('validation error:', error);
+            }
+        } finally {
+            setIsAdding(false);
+        }
+    };
+    const debouncedUpdateButton = debounce(handleUpdate, 1000);
+
+    const handleDeletService = async () => {
+        try {
+            await deleteEmployee(deleteData);
+            const updatedList: any = filteredEmployees.filter(
+                item => item.employeeId !== deleteData.employeeId,
+            );
+            setFilteredEmployees(updatedList);
+
+            setDeleteModalVisible(false);
+
+            getList(customerId, idSalon);
+            Toast.show({
+                text1: 'Employee deleted successfully ',
+                text1Style: { fontSize: 16 },
+                type: 'error',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+        } catch (error) { }
+    };
+    const debouncedHandleDelete = debounce(handleDeletService, 100);
+
+    // const singleEmployeeData = async (employeeId: any ) => {
+    //   const res = await getSingleEmployee (customerId, idSalon, employeeId);
+    //   setEmployeeData(res.data.employeeId);
+    //   setEmployeeData(res.data);
+    // }
+
+    const singleEmployeeData = async (value: any) => {
+        try {
+            const response = await getSingleEmployee(
+                value.customerId,
+                value.idSalon,
+                value.employeeId,
+            );
+        } catch (err) {
+            console.log('error now:', err);
+        }
+    };
+
+    const handleDeleteEmployee = async () => {
+        try {
+            setLoading(true);
+            const deleteData = {
+                customerId: customerId,
+                salonId: org?.salonId,
+                employeeId: employeeId,
+                user: {},
+                employeeStatus: 'delete',
+            };
+
+            const response = await deleteEmployee(deleteData);
+
+            if (response) {
+                Toast.show({
+                    type: 'success',
+                    text1: 'Employee deleted successfully',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+
+                // Close the modal
+                setIsDeleteModalVisible(false);
+
+                // Navigate back to Employee screen while preserving navigation state
+                navigation.navigate('MainTabs', {
+                    screen: 'Employee',
+                    params: { refresh: true }
+                });
+            }
+        } catch (error) {
+            console.error('Error deleting employee:', error);
+            Toast.show({
+                type: 'error',
+                text1: 'Failed to delete employee',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const scrollViewRef = useRef(null);
+
+    const deleteServicePopUp = async (data: any) => {
+        setDeleteModalVisible(true);
+        const obj = {
+            userCustomerId: data.userCustomerId,
+            customerId: data.customerId,
+            salonId: data.salonId,
+            employeeId: data.employeeId,
+            employeeStatus: 'Inactive',
+        };
+        setDeleteData(obj);
+    };
+
+    const employeeFormSchema = yup.object().shape({
+        employeeName: yup
+            .string()
+            .matches(
+                /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+                'Only alphabet characters are allowed with space between names',
+            )
+            .max(25, 'Employee name must be 25 characters')
+            .required('This field is required'),
+
+        employeeEmail: yup
+            .string()
+            .required('This field is required')
+            .matches(
+                /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
+                'Invalid email format'
+            )
+            // .email()
+            .required('This field is required'),
+
+        employeeJobRole: yup
+            .string()
+            .matches(
+                /^[A-Za-z\s]+$/,
+                'Only alphabet characters are allowed',
+            )
+            .nullable()
+            .transform((curr, orig) => (orig === '' ? null : curr))
+            .required('This field is required'),
+
+        employeeJoiningDate: yup
+            .string()
+            .matches(
+                /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
+                'Date must be in DD/MM/YYYY format'
+            )
+            .transform((curr, orig) => (orig === '' ? null : curr))
+            .required('This field is required'),
+
+
+        employeeMobileNumber: yup
+            .string()
+            .matches(
+                /^[0-9]{10}$/,
+                // 'Contact number must be 10 digits long and contain only numbers',
+                'Mobile number must be of 10 digits',
+            )
+            .required('This field is required'),
+
+        employeeType: yup
+            .string()
+            .oneOf(['Full-time', 'Freelance'], 'This field is required')
+            .required('This field is required'),
+
+        employeeAddress: yup
+            .string()
+            .nullable()
+            .transform((curr, orig) => (orig === '' ? null : curr)),
+        employeeBankDetails: yup.object().shape({
+            employeeBankName: yup
+                .string()
+                .matches(
+                    /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+                    'Only alphabet characters are allowed with spaces between names',
+                )
+                .max(35, 'Bank name must be 35 characters')
+                .nullable()
+                .transform((curr, orig) => (orig === '' ? null : curr)),
+            employeeAccountNo: yup
+                .string()
+                .matches(/^\d{8,18}$/, 'Account number must be between 8 and 18 digits')
+                .nullable()
+                .transform((curr, orig) => (orig === '' ? null : curr)),
+            employeeIfsceCode: yup
+                .string()
+                .matches(
+                    /^[A-Z]{4}[0][A-Z0-9]{6}$/,
+                    'Invalid IFSC code. Example: ABCD0123456',
+                )
+                .nullable()
+                .transform((curr, orig) => (orig === '' ? null : curr)),
+        }),
+
+        employeeSalaryDetails: yup.object().shape({
+            salaryStructure: yup.object().shape({
+                employeeSalaryValue: yup
+                    .string()
+                    .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
+
+                    .max(15, 'Salary Value must be up to 15 characters')
+                    .nullable()
+                    .transform((curr, orig) => (orig === '' ? null : curr)),
+                employeeSalaryTarget: yup
+                    .string()
+                    .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
+
+                    .max(15, 'Salary Target must be up to 15 characters')
+                    .nullable()
+                    .transform((curr, orig) => (orig === '' ? null : curr)),
+                employeeIncentivePercentage: yup
+                    .string()
+                    .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
+                    .test('is-valid-percentage', 'Invalid percentage', value => {
+                        if (value) {
+                            const intValue = parseInt(value, 10);
+                            return intValue >= 0 && intValue <= 100;
+                        }
+                        return true;
+                    })
+                    .nullable()
+                    .transform((curr, orig) => (orig === '' ? null : curr)),
+            }),
+        }),
+    });
+
+    const data = [
+        { label: 'Hourly', value: 'Hourly' },
+        { label: 'Fixed', value: 'Fixed' },
+        { label: 'Percentage', value: 'Percentage' },
+    ];
+
+    const genderData = [
+        { label: 'Male', value: 'Male' },
+        { label: 'Female', value: 'Female' },
+        { label: 'Other', value: 'Other' },
+    ];
+
+    const datas = [
+        { label: 'Yes', value: 'True' },
+        { label: 'No', value: 'False' },
+    ];
+    const hours = [
+        { label: '1 hour', value: '1 hour' },
+        { label: '2 hour', value: '2 hour' },
+        { label: '3 hour', value: '3 hour' },
+        { label: '4 hour', value: '4 hour' },
+        { label: '5 hour', value: '5 hour' },
+        { label: '6 hour', value: '6 hour' },
+        { label: '7 hour', value: '7 hour' },
+        { label: '8 hour', value: '8 hour' },
+        { label: '9 hour', value: '9 hour' },
+        { label: '10 hour', value: '10 hour' },
+        { label: '11 hour', value: '11 hour' },
+        { label: '12 hour', value: '12 hour' },
+    ];
+
+    // const WorkingHoursModal = ({ visible, onClose }) => {
+    // const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    // const [workingHours, setWorkingHours] = useState(
+    //   days.map(day => ({ day, start: '00:00 AM', end: '00:00 AM' }))
+    // );
+
+    const [active, setActive] = useState([]);
+
+    const activeData = (allList: any) => {
+        if (!Array.isArray(allList)) {
+            console.log('allList is not an array:', allList);
+            setActive([]);
+            return;
+        }
+        const res = allList.filter((e: any) => {
+            return e.employeeStatus === 'active';
+        });
+        setActive(res || []);
+    };
+
+    useEffect(() => {
+        if (allList) {
+            activeData(allList);
+        }
+    }, [allList]);
+
+    const toggleEye = () => {
+        setShowDropdown(!showDropdown);
+    };
+    const [workingHours, setWorkingHours] = useState({
+        Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+    });
+
+    const showTimePicker = (day: string, type: 'start' | 'end') => {
+        setActiveTimeField({ day, type });
+        setTimePickerVisible(true);
+    };
+
+    const hideTimePicker = () => {
+        setTimePickerVisible(false);
+    };
+
+    const handleTimeConfirm = (date: Date) => {
+        const formattedTime = moment(date).format('hh:mm');
+        const period = moment(date).format('A');
+
+        setWorkingHours(prev => ({
+            ...prev,
+            [activeTimeField.day]: {
+                ...prev[activeTimeField.day],
+                [activeTimeField.type]: formattedTime,
+                [`${activeTimeField.type}Period`]: period,
+            },
+        }));
+        hideTimePicker();
+    };
+
+    useFocusEffect(
+        React.useCallback(() => {
+            const getEmployeeList = async () => {
+                if (customerId && idSalon) {
+                    try {
+                        setLoading(true);
+                        const response = await getAllEmployeeList(customerId, idSalon);
+
+                        if (response?.data) {
+                            // Filter out deleted employees
+                            const activeEmployees = response.data.filter(
+                                (employee: any) => employee.employeeStatus !== 'delete',
+                            );
+                            setAllList(response.data);
+                            setFilteredEmployees(activeEmployees);
+                        }
+                    } catch (error) {
+                        console.error('Error fetching employee list:', error);
+                        setAllList([]);
+                        setFilteredEmployees([]);
+                    } finally {
+                        setLoading(false);
+                    }
+                }
+            };
+
+            getEmployeeList();
+        }, [customerId, idSalon, refreshKey]),
+    );
+
+    // Add this function to handle time changes
+    // const handleTimeChange = (time: Date) => {
+    //   const formattedTime = moment(time).format('HH:mm');
+    //   setWorkingHours(prev => ({
+    //     ...prev,
+    //     [activeTimeField.day]: {
+    //       ...prev[activeTimeField.day],
+    //       [activeTimeField.field]: formattedTime,
+    //     },
+    //   }));
+    //   setTimePickerVisible(false);
+    // };
+    const resetShiftTimes = () => {
+        setWorkingHours({
+            Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+        });
+        setShiftTimeError('');
+    };
+    const handleTimeChange = (time: Date) => {
+        const hours = time.getHours();
+        const minutes = time.getMinutes();
+        const period = hours >= 12 ? 'PM' : 'AM';
+        const formattedHours = hours % 12 || 12;
+        const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+
+        setWorkingHours(prev => ({
+            ...prev,
+            [activeTimeField.day]: {
+                ...prev[activeTimeField.day],
+                [activeTimeField.field]: formattedTime,
+                [`${activeTimeField.field}Period`]: period
+            },
+        }));
+        setTimePickerVisible(false);
+    };
+
+    const handleSaveShiftTimes = () => {
+        // Check for incomplete entries
+        const hasInvalidShift = Object.entries(workingHours).some(
+            ([_, times]) =>
+                (times.start !== '00:00' && times.end === '00:00') ||
+                (times.start === '00:00' && times.end !== '00:00')
+        );
+
+        if (hasInvalidShift) {
+            setShiftTimeError('Please complete both start and end time for each selected day.');
+            return false; // Return false for validation error
+        }
+
+        const shiftTimes = Object.entries(workingHours)
+            .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
+            .map(([day, times]) => ({
+                day,
+                ...times,
+            }));
+
+        setEmployeeData(prev => ({
+            ...prev,
+            employeeShiftTime: shiftTimes,
+        }));
+        setShiftTimeError(''); // Clear error
+        setShiftTimeModalVisible(false);
+        return true; // Return true for successful save
+    };
+
+
+    const [searchFocused, setSearchFocused] = useState(false);
+
+    // 2. Date picker handler
+    const handleDatePicked = (event, selectedDate) => {
+        if (datePickerMode === 'dob') {
+            setShowDatePicker(false);
+            if (selectedDate) {
+                const formatted = moment(selectedDate).format('DD/MM/YYYY');
+                setSelectedDOB(formatted);
+                setEmployeeData(prev => ({ ...prev, employeeDOB: formatted }));
+            }
+        } else if (datePickerMode === 'joining') {
+            setShowJoiningDatePicker(false);
+            if (selectedDate) {
+                const formatted = moment(selectedDate).format('DD/MM/YYYY');
+                setSelectedJoiningDate(formatted);
+                setEmployeeData(prev => ({ ...prev, employeeJoiningDate: formatted }));
+            }
+        }
+    };
+
+    // const handleServiceSelection = (selectedItem: any) => {
+    //   if (selectedItem) {
+    //     console.log('Service selected:', selectedItem);
+    //     setSelectedService({
+    //       serviceId: selectedItem.value,
+    //       serviceName: selectedItem.label,
+    //     });
+    //     setSelectedServiceDetails({
+    //       serviceId: selectedItem.value,
+    //       label: selectedItem.label,
+    //       serviceAmount: selectedItem.serviceAmount,
+    //     });
+    //   }
+    // };
+    const handleServiceSelection = (selectedItem: any) => {
+        if (selectedItem) {
+            console.log('Service selected:', selectedItem);
+            console.log('Selected Service ID:', selectedItem.value); // 👈 Log service ID
+
+            setSelectedService({
+                serviceId: selectedItem.value,
+                serviceName: selectedItem.label,
+            });
+
+            setSelectedServiceDetails({
+                serviceId: selectedItem.value,
+                label: selectedItem.label,
+                serviceAmount: selectedItem.serviceAmount,
+            });
+        }
+    };
+
+    // Add this useFocusEffect to reset search when screen comes into focus
+    useFocusEffect(
+        React.useCallback(() => {
+            // Reset search text and filtered employees
+            setSearchText('');
+            if (allList.length > 0) {
+                const activeEmployees = allList.filter(
+                    (employee: any) => employee.employeeStatus !== 'delete'
+                );
+                setFilteredEmployees(activeEmployees);
+            }
+        }, [allList])
+    );
+    const [sourceScreen, setSourceScreen] = useState<'EMPLOYEE_LIST' | 'DASHBOARD_SERVICE' | 'ADD_SERVICE_MODAL' | null>(null);
+
+
+    return (
+        // <Modal visible={visible} animationType="slide" transparent>
+        //   <View style={styles.overlay}>
+        //     <View style={styles.container}>
+        //       <Text style={styles.heading}>Add Employee</Text>
+        //       <ScrollView>
+        //         <TextInput
+        //           placeholder="Name"
+        //           value={employeeData.name}
+        //           onChangeText={(text) => handleChange('name', text)}
+        //           style={styles.input}
+        //         />
+        //         <TextInput
+        //           placeholder="Job Role"
+        //           value={employeeData.jobRole}
+        //           onChangeText={(text) => handleChange('jobRole', text)}
+        //           style={styles.input}
+        //         />
+        //         <TextInput
+        //           placeholder="Email"
+        //           keyboardType="email-address"
+        //           value={employeeData.email}
+        //           onChangeText={(text) => handleChange('email', text)}
+        //           style={styles.input}
+        //         />
+        //         <TextInput
+        //           placeholder="Phone"
+        //           keyboardType="phone-pad"
+        //           value={employeeData.phone}
+        //           onChangeText={(text) => handleChange('phone', text)}
+        //           style={styles.input}
+        //         />
+        //         <TextInput
+        //           placeholder="Address"
+        //           value={employeeData.address}
+        //           onChangeText={(text) => handleChange('address', text)}
+        //           style={styles.input}
+        //           multiline
+        //         />
+        //         <View style={styles.buttonRow}>
+        //           <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
+        //             <Text style={styles.buttonText}>Cancel</Text>
+        //           </TouchableOpacity>
+        //           <TouchableOpacity onPress={handleFormSubmit} style={styles.submitBtn}>
+        //             <Text style={styles.buttonText}>Add</Text>
+        //           </TouchableOpacity>
+        //         </View>
+        //       </ScrollView>
+        //     </View>
+        //   </View>
+        // </Modal>
+        <Modal
+            isVisible={visible}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+            onRequestClose={onClose}
+            onBackdropPress={toggleModal}
+            useNativeDriver={true}
+            hideModalContentWhileAnimating={true}
+            animationInTiming={300}
+            animationOutTiming={300}
+            backdropOpacity={0.3}
+            style={{
+                // margin: 0,
+                // marginHorizontal: responsiveWidth(4),
+                // justifyContent: 'flex-end',
+                // // height: responsiveHeight(60),
+                marginTop: responsiveHeight(15)
+            }}
+        >
+
+            <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent' }}>
+                {/* Gradient Header */}
+                <LinearGradient
+                    colors={['#273186', '#E194D3']}
+                    start={{ x: 0.1, y: 0.1 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={{
+                        borderTopLeftRadius: responsiveWidth(5),
+                        borderTopRightRadius: responsiveWidth(5),
+                        paddingVertical: responsiveHeight(3),
+                        alignItems: 'center',
+                    }}
+                >
+                    <Text style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: '700',
+                    }}>Add Employee</Text>
+                </LinearGradient>
+                <ScrollView style={{
+                    backgroundColor: '#fff',
+                    borderBottomLeftRadius: responsiveWidth(5),
+                    borderBottomRightRadius: responsiveWidth(5),
+                    paddingTop: responsiveHeight(2),
+                    paddingBottom: responsiveHeight(20),
+                    shadowColor: '#000',
+                    shadowOpacity: 0.08,
+                    shadowRadius: 8,
+                    elevation: 5,
+                    marginBottom: responsiveHeight(6),
+                }}>
+                    <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={{ paddingBottom: responsiveHeight(5) }}
+                        style={styles.scrollContainer}>
+                        <View>
+                            {/* <Text style={styles.InputHeading}>Name*</Text> */}
+                            <TextInput
+                                style={[
+                                    styles.input,
+                                    {
+                                        borderColor: validationErrors.employeeName
+                                            ? 'red'
+                                            : 'white',
+                                    },
+                                ]}
+                                placeholder="Employee name *"
+                                placeholderTextColor={'grey'}
+                                onChangeText={text =>
+                                    handleInputChange('employeeName', text)
+                                }
+                                value={employeeData.employeeName}
+                            />
+                        </View>
+                        {validationErrors.employeeName ? (
+                            <Text
+                                style={{
+                                    color: 'red',
+                                    fontSize: 10,
+                                    marginLeft: responsiveWidth(6),
+                                    marginTop: 4,
+                                }}>
+                                {validationErrors.employeeName}
+                            </Text>
+                        ) : null}
+
+                        {/* Mobile Number */}
+                        <View>
+                            {/* <Text style={styles.InputHeading}>Mobile Number</Text> */}
+                            <TextInput
+                                style={[
+                                    styles.input,
+                                    {
+                                        borderColor: validationErrors.employeeMobileNumber
+                                            ? 'red'
+                                            : 'white',
+                                    },
+                                ]}
+                                placeholder="Mobile number *"
+                                placeholderTextColor={'grey'}
+                                onChangeText={text =>
+                                    handleInputChange('employeeMobileNumber', text)
+                                }
+                                value={employeeData.employeeMobileNumber}
+                                keyboardType="numeric"
+                            />
+                        </View>
+                        {validationErrors.employeeMobileNumber && (
+                            <Text
+                                style={{
+                                    color: 'red',
+                                    fontSize: 10,
+                                    marginLeft: responsiveWidth(6),
+                                    marginTop: 4,
+                                }}>
+                                {validationErrors.employeeMobileNumber}
+                            </Text>
+                        )}
+
+                        {/* Email */}
+                        <View>
+                            {/* <Text style={styles.InputHeading}>Email</Text> */}
+                            <TextInput
+                                style={[
+                                    styles.input,
+                                    {
+                                        borderColor: validationErrors.employeeEmail
+                                            ? 'red'
+                                            : 'white',
+                                    },
+                                ]}
+                                placeholder="Email *"
+                                placeholderTextColor={'grey'}
+                                onChangeText={text =>
+                                    handleInputChange('employeeEmail', text)
+                                }
+                                value={employeeData.employeeEmail}
+                            />
+                        </View>
+                        {validationErrors.employeeEmail && (
+                            <Text
+                                style={{
+                                    color: 'red',
+                                    fontSize: 10,
+                                    marginLeft: responsiveWidth(6),
+                                    marginTop: 4,
+                                }}>
+                                {validationErrors.employeeEmail}
+                            </Text>
+                        )}
+
+                        {/*  Date of birth */}
+                        <View style={{ position: 'relative', zIndex: 999 }}>
+                            <TouchableOpacity
+                                style={[styles.inputss2]}
+                                onPress={() => setShowDatePicker(true)}>
+                                <Text
+                                    style={{
+                                        color: selectedDOB ? 'black' : 'grey',
+                                        fontSize: responsiveFontSize(1.8),
+                                        marginLeft: 6,
+                                    }}>
+                                    {selectedDOB || 'Date of birth'}
+                                </Text>
+                                <Image
+                                    source={require('../assets/Icons/inputfieldCalendar.png')}
+                                    style={styles.calendarIcon}
+                                />
+                            </TouchableOpacity>
+
+                            {showDatePicker && (
+                                <DateTimePicker
+                                    value={date || new Date()} // Use existing date or default to current date
+                                    mode="date"
+                                    display={Platform.OS === 'ios' ? 'spinner' : 'default'} // Different 
+                                    onChange={(event, selectedDate) => {
+                                        setShowDatePicker(false); // 👈 CLOSE PICKER IMMEDIATELY FIRST!
+
+                                        if (event.type === 'set' && selectedDate) {
+                                            setDate(selectedDate);
+                                            const formattedDate = selectedDate.toISOString().split('T')[0];
+                                            setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY'));
+                                            handleInputChange('employeeDOB', formattedDate);
+                                        }
+                                    }}
+
+                                    maximumDate={new Date()} // Prevents selecting future dates
+                                />
+                            )}
+                        </View>
+
+                        {/* Gender Selection */}
+                        <View>
+                            <Dropdown
+                                style={styles.input}
+                                itemTextStyle={{ color: 'black' }}
+                                placeholderStyle={styles.placeholderStyle}
+                                selectedTextStyle={styles.selectedTextStyle}
+                                data={genderData}
+                                maxHeight={300}
+                                labelField="label"
+                                valueField="value"
+                                placeholder="Gender"
+                                value={employeeData.employeeGender}
+                                onChange={item => {
+                                    handleInputChange('employeeGender', item.value);
+                                }}
+                                iconStyle={{
+                                    tintColor: '#8A2BE2',
+                                    marginRight: responsiveWidth(5),
+                                }} // Change the icon color here and applying right margin
+
+                                //added
+                                containerStyle={{
+                                    borderRadius: 10,
+                                    backgroundColor: '#FFFFFF',
+                                    marginTop: 2
+                                }}
+                                activeColor="#F4F6F8"
+                                dropdownPosition="bottom"
+                                renderItem={(item, selected) => (
+                                    <View style={{
+                                        padding: responsiveHeight(1.5),
+                                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                    }}>
+                                        <Text style={{
+                                            color: selected ? '#8A2BE2' : 'black',
+                                            fontSize: responsiveFontSize(1.8)
+                                        }}>
+                                            {item.label}
+                                        </Text>
+                                    </View>
+                                )}
+                            />
+
+                            {validationErrors.employeeGender && (
+                                <Text
+                                    style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: responsiveWidth(6),
+                                        marginTop: 4,
+                                    }}>
+                                    {validationErrors.employeeGender}
+                                </Text>
+                            )}
+                        </View>
+
+                        {/* Address */}
+                        <View>
+                            {/* <Text style={styles.InputHeading}>Address</Text> */}
+                            <TextInput
+                                style={styles.input}
+                                placeholder="Address"
+                                placeholderTextColor={'grey'}
+                                onChangeText={text =>
+                                    handleInputChange('employeeAddress', text)
+                                }
+                                value={employeeData.employeeAddress}
+                            />
+                        </View>
+                        {validationErrors.employeeAddress ? (
+                            <Text
+                                style={{
+                                    color: 'red',
+                                    fontSize: 10,
+                                    marginLeft: responsiveWidth(6),
+                                    marginTop: 4,
+                                }}>
+                                {validationErrors.employeeAddress}
+                            </Text>
+                        ) : null}
+
+                        {/* Job Role */}
+
+                        <View>
+                            {/* <Text style={styles.InputHeadings}>Designation</Text> */}
+                            <TextInput
+                                style={[
+                                    styles.input,
+                                    {
+                                        borderColor: validationErrors.employeeJobRole
+                                            ? 'red'
+                                            : 'white',
+                                    },
+                                ]}
+                                placeholder="Job role *"
+                                placeholderTextColor={'grey'}
+                                onChangeText={text =>
+                                    handleInputChange('employeeJobRole', text)
+                                }
+                                value={employeeData.employeeJobRole}
+                            />
+                        </View>
+                        {validationErrors.employeeJobRole ? (
+                            <Text
+                                style={{
+                                    color: 'red',
+                                    fontSize: 10,
+                                    marginLeft: responsiveWidth(6),
+                                    marginTop: 4,
+                                }}>
+                                {validationErrors.employeeJobRole}
+                            </Text>
+                        ) : null}
+
+                        {/* Joining Date */}
+                        <View>
+                            <TouchableOpacity
+                                style={[styles.inputss2]}
+                                onPress={() => setShowJoiningDatePicker(true)}>
+                                <Text
+                                    style={{
+                                        color: selectedJoiningDate ? 'black' : 'grey',
+                                        fontSize: responsiveFontSize(1.8),
+                                        marginLeft: 6,
+                                    }}>
+                                    {selectedJoiningDate || 'Date of joining *'}
+                                </Text>
+                                <Image
+                                    source={require('../assets/Icons/inputfieldCalendar.png')}
+                                    style={styles.calendarIcon}
+                                />
+                            </TouchableOpacity>
+
+                            {validationErrors.employeeJoiningDate && (
+                                <Text
+                                    style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: responsiveWidth(6),
+                                        marginTop: 4,
+                                    }}>
+                                    {validationErrors.employeeJoiningDate}
+                                </Text>
+                            )}
+
+
+                            {showJoiningDatePicker && (
+                                <DateTimePicker
+                                    value={new Date()}
+                                    mode="date"
+                                    display="default"
+                                    // onChange={(event, date) => {
+                                    //   setShowJoiningDatePicker(false);
+                                    //   if (date) {
+                                    //     const formattedDate =
+                                    //       moment(date).format('DD/MM/YYYY');
+                                    //     setSelectedJoiningDate(formattedDate);
+                                    //     handleInputChange(
+                                    //       'employeeJoiningDate',
+                                    //       formattedDate,
+                                    //     );
+                                    //   }
+                                    // }}
+                                    onChange={(event, date) => {
+                                        setShowJoiningDatePicker(false);
+
+                                        if (event.type === 'dismissed') {
+                                            // User canceled, do nothing!
+                                            return;
+                                        }
+
+                                        if (date) {
+                                            const formattedDate = moment(date).format('DD/MM/YYYY');
+                                            setSelectedJoiningDate(formattedDate);
+                                            handleInputChange('employeeJoiningDate', formattedDate);
+                                        }
+                                    }}
+                                />
+                            )}
+                        </View>
+
+                        {/* Shift Time */}
+
+                        <View style={styles.rowContainer}>
+
+                            <TouchableOpacity
+                                style={styles.input}
+                                onPress={() => {
+                                    console.log('employeeData.employeeShiftTime:', employeeData?.employeeShiftTime);
+
+                                    populateWorkingHoursFromEmployeeData();
+                                    setShiftTimeModalVisible(true);
+                                }}
+                            >
+                                <Text
+                                    style={[
+                                        styles.inputText,
+                                        {
+                                            color: employeeData?.employeeShiftTime?.length
+                                                ? 'black'
+                                                : 'grey',
+                                        },
+                                    ]}
+                                >
+                                    {employeeData?.employeeShiftTime?.length
+                                        ? 'View shift time'
+                                        : 'Shift time'}
+                                </Text>
+                            </TouchableOpacity>
+
+
+                            <Modal
+                                visible={shiftTimeModalVisible}
+                                transparent={true}
+                                animationType="slide"
+                                onRequestClose={() => setShiftTimeModalVisible(false)}
+                                useNativeDriver={true}
+                                hideModalContentWhileAnimating={true}  // Add this line
+                                animationInTiming={300}  // Add this line
+                                animationOutTiming={300}>
+                                <View style={styles.shiftModalContainer}>
+                                    <View style={styles.shiftModalContent}>
+                                        <View style={styles.shiftModalHeader}>
+                                            <Text style={styles.shiftModalTitle}>
+                                                Add Shift Time
+                                            </Text>
+                                            <TouchableOpacity
+                                                onPress={() => setShiftTimeModalVisible(false)}
+                                                style={{
+                                                    height: responsiveHeight(3),
+                                                    width: responsiveWidth(6),
+                                                    backgroundColor: '#F4F6F8',
+                                                    borderRadius: 20,
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center', // Added this to center vertically
+                                                    display: 'flex', // Added to ensure proper flexbox behavior
+                                                }}>
+                                                <Text
+                                                    style={{
+                                                        color: 'black',
+                                                        fontWeight: '800',
+                                                        fontSize: responsiveFontSize(1.3),
+                                                    }}>
+                                                    ✕
+                                                </Text>
+                                            </TouchableOpacity>
+                                        </View>
+
+                                        <ScrollView style={styles.timePickerContainer}>
+                                            {Object.entries(workingHours).map(
+                                                ([day, hours]) => (
+                                                    <View key={day} style={styles.dayRow}>
+                                                        <Text style={styles.dayText}>{day}</Text>
+                                                        <View style={styles.timeInputContainer}>
+                                                            <TouchableOpacity
+                                                                style={styles.timeInput}
+                                                                onPress={() => {
+                                                                    setActiveTimeField({
+                                                                        day,
+                                                                        field: 'start',
+                                                                    });
+                                                                    setTimePickerVisible(true);
+                                                                }}>
+                                                                <Text
+                                                                    style={{
+                                                                        color: 'grey',
+                                                                    }}>
+                                                                    {hours.start || '00:00'}
+                                                                </Text>
+                                                            </TouchableOpacity>
+
+                                                            <TouchableOpacity
+                                                                style={styles.periodButton}
+                                                                onPress={() => {
+                                                                    setWorkingHours(prev => ({
+                                                                        ...prev,
+                                                                        [day]: {
+                                                                            ...prev[day],
+                                                                            // period: prev[day].period === 'AM' ? 'PM' : 'AM'
+                                                                            startPeriod:
+                                                                                prev[day].startPeriod === 'AM'
+                                                                                    ? 'PM'
+                                                                                    : 'AM',
+                                                                        },
+                                                                    }));
+                                                                }}>
+                                                                <Text style={styles.periodText}>
+                                                                    {hours.startPeriod}
+                                                                </Text>
+                                                            </TouchableOpacity>
+
+                                                            <Text style={styles.toText}>to</Text>
+
+                                                            <TouchableOpacity
+                                                                style={styles.timeInput}
+                                                                onPress={() => {
+                                                                    setActiveTimeField({
+                                                                        day,
+                                                                        field: 'end',
+                                                                    });
+                                                                    setTimePickerVisible(true);
+                                                                }}>
+                                                                <Text
+                                                                    style={{
+                                                                        color: 'grey',
+                                                                    }}>
+                                                                    {hours.end || '00:00'}
+                                                                </Text>
+                                                            </TouchableOpacity>
+
+                                                            <TouchableOpacity
+                                                                style={styles.periodButton}
+                                                                onPress={() => {
+                                                                    setWorkingHours(prev => ({
+                                                                        ...prev,
+                                                                        [day]: {
+                                                                            ...prev[day],
+                                                                            // period: prev[day].period === 'AM' ? 'PM' : 'AM'
+                                                                            endPeriod:
+                                                                                prev[day].endPeriod === 'AM'
+                                                                                    ? 'PM'
+                                                                                    : 'AM',
+                                                                        },
+                                                                    }));
+                                                                }}>
+                                                                <Text style={styles.periodText}>
+                                                                    {hours.endPeriod}
+                                                                </Text>
+                                                            </TouchableOpacity>
+                                                        </View>
+                                                    </View>
+                                                ),
+                                            )}
+                                        </ScrollView>
+
+                                        {shiftTimeError !== '' && (
+                                            <Text
+                                                style={{
+                                                    color: 'red',
+                                                    fontSize: responsiveFontSize(1.5),
+                                                    marginLeft: responsiveWidth(5),
+                                                    marginBottom: responsiveHeight(1),
+                                                    textAlign: 'left',
+                                                }}>
+                                                {shiftTimeError}
+                                            </Text>
+                                        )}
+
+                                        <View
+                                            style={{
+                                                bottom: 0,
+                                                left: 0,
+                                                right: 0,
+                                                display: 'flex',
+                                                flexDirection: 'row',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                gap: 50,
+                                                paddingBottom: responsiveHeight(4),
+                                                height: responsiveHeight(10),
+                                            }}>
+                                            <TouchableOpacity
+                                                onPress={() => {
+                                                    resetShiftTimes();
+                                                    setShiftTimeModalVisible(false);
+                                                }}>
+                                                <View style={{
+                                                    height: responsiveHeight(6),
+                                                    width: responsiveWidth(30),
+                                                    backgroundColor: '#ffffff',
+                                                    marginTop: responsiveHeight(1),
+                                                    borderRadius: responsiveWidth(3),
+                                                    // borderWidth: 2,
+                                                    justifyContent: 'center',
+                                                    // borderColor: 'rgba(141, 75, 205, 1)',
+                                                    borderColor: '#E8E7E7',
+                                                    borderWidth: 1.5,
+
+                                                }}>
+                                                    <Text style={styles.CancelText}>Cancel</Text>
+                                                </View>
+                                            </TouchableOpacity>
+
+                                            <TouchableOpacity onPress={() => {
+                                                console.log('Shift Times:');
+                                                Object.entries(workingHours).forEach(([day, times]) => {
+                                                    console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+                                                });
+
+                                                const isValid = handleSaveShiftTimes();
+                                                if (isValid) {
+                                                    resetShiftTimes();
+                                                }
+                                            }}>
+                                                <View
+                                                    style={{
+                                                        // backgroundColor: '#8D4BCD'
+                                                        height: responsiveHeight(4),
+                                                        width: responsiveWidth(30),
+                                                        backgroundColor: '#ffffff',
+                                                        marginTop: responsiveHeight(1),
+                                                        borderRadius: responsiveWidth(3),
+                                                        // borderWidth: 2,
+                                                        justifyContent: 'center',
+                                                        // borderColor: 'rgba(141, 75, 205, 1)',
+                                                        borderColor: '#E8E7E7',
+                                                    }}>
+                                                    {/* <Text style={styles.AddText2}>
+      {isAdding ? 'Adding...' : 'Add'}
+    </Text> */}
+                                                    <LinearGradient
+                                                        colors={['#273186', '#E194D3']}
+                                                        start={{ x: 0.1, y: 0.1 }}
+                                                        end={{ x: 1, y: 0.5 }}
+                                                        style={{
+                                                            borderRadius: 10,
+                                                            height: 48,
+                                                            justifyContent: 'center',
+                                                            alignItems: 'center',
+                                                        }}
+                                                    >
+                                                        <Text style={styles.AddText2}>
+                                                            {' '}
+                                                            {isAdding ? 'Adding...' : 'Add'}
+                                                        </Text>
+                                                    </LinearGradient>
+                                                </View>
+                                            </TouchableOpacity>
+
+                                        </View>
+                                    </View>
+                                </View>
+                            </Modal>
+
+                            <DateTimePickerModal
+                                isVisible={isTimePickerVisible}
+                                mode="time"
+                                onConfirm={handleTimeChange}
+                                // onConfirm={handleTimeConfirm}
+                                onCancel={() => setTimePickerVisible(false)}
+                                is24Hour={false}
+                            />
+                        </View>
+
+                        {/* Add Skill */}
+                        <View style={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 32, //Adjust spacing between elements if needed
+                        }}>
+
+                            <Dropdown
+                                style={[styles.inputField, {
+                                    backgroundColor: '#f5f5f5',
+                                    borderColor: '#e5e5e5',
+                                    borderRadius: 8,
+                                    paddingHorizontal: 10,
+                                    height: responsiveHeight(6)
+                                }]}
+                                itemTextStyle={{
+                                    color: '#000',
+                                    fontSize: responsiveFontSize(1.8),
+                                    fontFamily: 'Roboto-Regular',
+                                    fontWeight: '500'
+                                }}
+                                placeholderStyle={{
+                                    color: selectedSkills.length > 0 ? 'black' : 'grey',
+                                    fontSize: responsiveFontSize(1.8),
+                                    fontFamily: 'Roboto-Regular',
+                                    fontWeight: '400'
+                                }}
+                                selectedTextStyle={{
+                                    color: '#000',
+                                    fontSize: responsiveFontSize(1.8),
+                                    fontFamily: 'Roboto-Regular',
+                                    fontWeight: '500'
+                                }}
+                                data={
+                                    skills.length > 0
+                                        ? skills
+                                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                                            .map(skill => ({
+                                                skillId: skill.skillId,
+                                                skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                                                disabled: false
+                                            }))
+                                        : [{
+                                            skillId: 'no-skill',
+                                            skillName: 'No skills found',
+                                            disabled: false
+                                        }]
+                                }
+                                maxHeight={300}
+                                labelField="skillName"
+                                valueField="skillId"
+                                placeholder={
+                                    skills.length === 0
+                                        ? "Select skills"
+                                        : selectedSkills.length > 0
+                                            ? selectedSkills.length > 3
+                                                ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                                                : selectedSkills.map(skill => skill.skillName).join(', ')
+                                            : "Select skills"
+                                }
+                                value={selectedSkills
+                                    .filter(skill => skill.skillId !== 'no-skill')
+                                    .map(skill => skill.skillId)
+                                }
+                                onChange={(item) => {
+                                    if (item.disabled) return; // Prevent selecting 'No skills found'
+                                    handleSkillSelect(item);
+                                }}
+                                containerStyle={{
+                                    backgroundColor: '#FFFFFF',
+                                    borderRadius: 8,
+                                    borderWidth: 1,
+                                    borderColor: '#e5e5e5',
+                                    marginTop: 5,
+                                    shadowColor: '#000',
+                                    shadowOffset: { width: 0, height: 2 },
+                                    shadowOpacity: 0.1,
+                                    shadowRadius: 4,
+                                    elevation: 3
+                                }}
+                                activeColor="#F4F6F8"
+                                search
+                                searchPlaceholder="Search skills..."
+                                searchPlaceholderStyle={{
+                                    color: '#666666',
+                                    fontSize: responsiveFontSize(1.8),
+                                    fontFamily: 'Roboto-Regular'
+                                }}
+                                searchInputStyle={{
+                                    color: '#000',
+                                    fontSize: responsiveFontSize(1.8),
+                                    fontFamily: 'Roboto-Regular',
+                                    borderBottomWidth: 1,
+                                    borderBottomColor: '#e5e5e5',
+                                    paddingVertical: 8
+                                }}
+                                showsVerticalScrollIndicator={true}
+                                dropdownPosition="bottom"
+                                multiple={true}
+                                iconStyle={{
+                                    tintColor: '#8A2BE2',
+                                    marginRight: responsiveWidth(5),
+                                    // display: skills.length === 0 ? 'none' : 'flex'
+                                    display: 'flex'
+                                }}
+                                renderItem={(item, selected) => (
+                                    <View
+                                        style={{
+                                            padding: 15,
+                                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                                            borderBottomWidth: 1,
+                                            borderBottomColor: '#e5e5e5',
+                                            opacity: item.disabled ? 0.5 : 1
+                                        }}>
+                                        <Text style={{
+                                            color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
+                                            fontSize: responsiveFontSize(1.8)
+                                        }}>
+                                            {item.skillName}
+                                        </Text>
+                                    </View>
+                                )}
+                                renderSelectedItem={({ item }) => {
+                                    if (item.skillId === 'no-skill') return null;
+                                    return (
+                                        <View style={{ marginRight: 5 }}>
+                                            <Text style={{
+                                                color: '#000',
+                                                fontSize: responsiveFontSize(1.8),
+                                            }}>
+                                                {item.skillName}
+                                            </Text>
+                                        </View>
+                                    );
+                                }}
+                            />
+
+                            {/* Add button  */}
+                            <TouchableOpacity
+                                onPress={() => setShowAddSkillModal(true)}
+                                style={styles.AddButtonWithInputField}
+                            >
+                                {/* <View style={styles.AddButtonWithInputFieldCircular}>
+                    <Text style={styles.AddBtnTextWithInputField}>+</Text>
+                  </View> */}
+                                <LinearGradient
+                                    colors={['#E194D3', '#273186']}
+                                    start={{ x: 0.65, y: 0.95 }}
+                                    end={{ x: 0.41, y: 0.01 }}
+                                    locations={[0, 1]}
+                                    style={{
+                                        height: responsiveHeight(5),
+                                        width: responsiveHeight(5),
+                                        borderRadius: responsiveHeight(3),
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        overflow: 'hidden',
+                                    }}
+                                >
+                                    <Text style={styles.AddText}>+</Text>
+                                </LinearGradient>
+                            </TouchableOpacity>
+
+                            {/* Add skill modal */}
+                            <Modal
+                                isVisible={showAddSkillModal}
+                                hideModalContentWhileAnimating={true}
+                                animationInTiming={300}
+                                animationOutTiming={300}
+                                animationIn="slideInUp"
+                                animationOut="slideOutDown"
+                                style={{
+                                    justifyContent: 'flex-end',
+                                    // alignItems: 'center',
+                                    margin: 0
+                                }}
+                            >
+                                <View style={{
+                                    backgroundColor: '#fff',
+                                    borderTopLeftRadius: responsiveWidth(4),
+                                    borderTopRightRadius: responsiveWidth(4),
+                                    overflow: 'hidden',
+                                    maxHeight: responsiveHeight(60),
+                                    width: '100%',
+                                }}>
+                                    {/* Gradient Header */}
+                                    <LinearGradient
+                                        colors={['#273186', '#E194D3']}
+                                        start={{ x: 0.1, y: 0.1 }}
+                                        end={{ x: 1, y: 0.5 }}
+                                        style={{
+                                            paddingVertical: responsiveHeight(2),
+                                            borderTopLeftRadius: responsiveWidth(4),
+                                            borderTopRightRadius: responsiveWidth(4),
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        <Text style={{
+                                            color: '#fff',
+                                            fontSize: 20,
+                                            fontWeight: '700',
+                                        }}>Add Skill</Text>
+                                    </LinearGradient>
+                                    <View style={{
+                                        backgroundColor: '#fff',
+                                        borderBottomLeftRadius: 20,
+                                        borderBottomRightRadius: 20,
+                                        paddingTop: 20,
+                                        paddingBottom: 10,
+                                        paddingHorizontal: 20,
+                                        alignItems: 'center',
+                                    }}>
+                                        {/* Input field for new skill */}
+                                        <TextInput
+                                            style={{
+                                                height: 48,
+                                                width: '100%',
+                                                borderRadius: 10,
+                                                backgroundColor: '#f5f5f5',
+                                                color: 'black',
+                                                paddingLeft: 16,
+                                                fontSize: 16,
+                                                marginBottom: 18,
+                                            }}
+                                            placeholder="Enter skill name"
+                                            placeholderTextColor={'grey'}
+                                            value={newSkill}
+                                            onChangeText={setNewSkill}
+                                        />
+                                        {/* Buttons */}
+                                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                                            <TouchableOpacity
+                                                onPress={() => {
+                                                    setNewSkill('');
+                                                    setShowAddSkillModal(false);
+                                                }}
+                                                style={{
+                                                    backgroundColor: '#fff',
+                                                    borderRadius: 10,
+                                                    borderWidth: 1.5,
+                                                    borderColor: '#E8E7E7',
+                                                    flex: 1,
+                                                    height: 44,
+                                                    justifyContent: 'center',
+                                                    alignItems: 'center',
+                                                    marginRight: 8,
+                                                }}
+                                            >
+                                                <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity
+                                                onPress={handleAddManualSkill}
+                                                style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
+                                                disabled={!newSkill.trim() || isAdding}
+                                            >
+                                                <LinearGradient
+                                                    colors={['#273186', '#E194D3']}
+                                                    start={{ x: 0.1, y: 0.1 }}
+                                                    end={{ x: 1, y: 0.5 }}
+                                                    style={{
+                                                        borderRadius: 10,
+                                                        height: 44,
+                                                        justifyContent: 'center',
+                                                        alignItems: 'center',
+                                                        opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
+                                                    }}
+                                                >
+                                                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                                                        {isAdding ? 'Adding...' : 'Add'}
+                                                    </Text>
+                                                </LinearGradient>
+                                            </TouchableOpacity>
+                                        </View>
+                                    </View>
+                                </View>
+                            </Modal>
+
+                            {/* Display Selected Skills */}
+                            {/* {selectedSkills.length > 0 && (
+                  <View style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    marginTop: 10,
+                    marginLeft: responsiveHeight(2.5)
+                  }}>
+                    {selectedSkills.map((skill, index) => (
+                      <View
+                        key={skill.skillId}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          backgroundColor: '#F4F6F8',
+                          paddingHorizontal: 12,
+                          paddingVertical: 6,
+                          borderRadius: 5,
+                          marginRight: 8,
+                          marginBottom: 8,
+                          borderWidth: 1,
+                          borderColor: '#e5e5e5'
+                        }}
+                      >
+                        <Text style={{
+                          color: '#000000',
+                          fontSize: responsiveFontSize(1.8),
+                          fontFamily: 'Roboto-Regular',
+                          marginRight: 4
+                        }}>
+                          {skill.skillName}
+                        </Text>
+                        <TouchableOpacity onPress={() => removeSkill(skill)}>
+                          <MaterialIcons name="close" size={20} color="#666666" />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                )} */}
+                            {selectedSkills.length > 0 && (
+                                <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
+                                    <Text style={{
+                                        fontSize: responsiveFontSize(1.8),
+                                        color: '#000000',
+                                        fontFamily: 'Roboto-Regular',
+                                        fontWeight: '500',
+                                    }}>
+                                        Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
+                                    </Text>
+                                </View>
+                            )}
+
+
+                        </View>
+
+                        {/* Certificate Upload Section */}
+                        {/* <View style={styles.rowContainer}>
+                <TouchableOpacity
+                  onPress={handleCertificateUpload}>
+                  <View style={[styles.input, {
+                    flexDirection: 'row',
+
+                  }]}>
+                    <Ionicons
+                      // name="file-upload" 
+                      name="cloud-upload-outline"
+                      size={20}
+                      color="grey"
+                      style={{ marginRight: 10, marginTop: 10, }}
+                    />
+                    <Text style={[styles.inputText, { color: certificatePreview ? 'black' : 'grey', marginBottom: 8, }]}>
+                      {employeeData?.employeeCertificates?.length > 0
+                        ? employeeData.employeeCertificates[employeeData.employeeCertificates.length - 1].certificateName
+                        : 'Upload certificate'}
+                    </Text>
+
+                  </View>
+                </TouchableOpacity>
+                
+              </View> */}
+
+                        <View style={styles.rowContainer}>
+                            <TouchableOpacity onPress={handleCertificateUpload}>
+                                <View style={[styles.input, {
+                                    flexDirection: 'row',
+                                    alignItems: 'center', // vertically center icon and text
+                                }]}>
+                                    <Ionicons
+                                        name="cloud-upload-outline"
+                                        size={20}
+                                        color="grey"
+                                        style={{ marginRight: 10, marginTop: 10 }}
+                                    />
+                                    <Text
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                        style={[
+                                            styles.inputText,
+                                            {
+                                                color: employeeData?.employeeCertificates?.length > 0 ? 'black' : 'grey',
+                                                marginBottom: 8,
+                                                flexShrink: 1, // Prevent wrapping to next line
+                                            }
+                                        ]}
+                                    >
+                                        {employeeData?.employeeCertificates?.length > 0
+                                            ? employeeData.employeeCertificates.map(cert => cert.certificateName).join(', ')
+                                            : 'Upload certificate'}
+                                    </Text>
+                                </View>
+                            </TouchableOpacity>
+                        </View>
+
+
+                        {/* Certificate Preview */}
+                        {employeeData?.employeeCertificates?.length > 0 && (
+                            <ScrollView
+                                horizontal
+                                contentContainerStyle={{
+                                    flexGrow: 1,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    paddingHorizontal: 20,
+                                    paddingVertical: 5,
+                                }}
+                                showsHorizontalScrollIndicator={false}
+                                style={{ marginTop: 10 }}
+                            >
+                                {employeeData.employeeCertificates.map((cert, index) => (
+                                    <View
+                                        key={index}
+                                        style={{
+                                            marginRight: 15,
+                                            alignItems: 'center',
+                                            width: 120,
+                                            position: 'relative',
+                                        }}
+                                    >
+                                        <Text
+                                            style={{
+                                                marginBottom: 5,
+                                                fontSize: 12,
+                                                textAlign: 'center',
+                                            }}
+                                            numberOfLines={1}
+                                        >
+                                            {cert.certificateName}
+                                        </Text>
+
+                                        {/* Always show PDF icon since only PDFs are uploaded */}
+                                        <TouchableOpacity
+                                            onPress={() => handleCertificatePress(cert)}
+                                            style={{
+                                                width: 120,
+                                                height: 120,
+                                                borderRadius: 5,
+                                                backgroundColor: '#f5f5f5',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            }}
+                                        >
+                                            <MaterialIcons name="picture-as-pdf" size={50} color="#8A2BE2" />
+                                            <Text style={{ marginTop: 5, fontSize: 12 }}>PDF Document</Text>
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity
+                                            onPress={() => {
+                                                setEmployeeData(prev => ({
+                                                    ...prev,
+                                                    employeeCertificates: prev.employeeCertificates.filter((_, i) => i !== index),
+                                                }));
+                                            }}
+                                            style={{
+                                                position: 'absolute',
+                                                top: 10,
+                                                right: -5,
+                                                backgroundColor: '#F8F8F8',
+                                                borderRadius: 12,
+                                                width: 20,
+                                                height: 20,
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            }}
+                                        >
+                                            <Text
+                                                style={{
+                                                    color: '#000',
+                                                    fontWeight: 'bold',
+                                                    fontSize: 10,
+                                                }}
+                                            >
+                                                X
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </ScrollView>
+                        )}
+
+
+                        {/* Employee type Section */}
+                        <View>
+                            <Dropdown
+                                style={styles.input}
+                                itemTextStyle={{ color: 'black' }}
+                                placeholderStyle={styles.placeholderStyle}
+                                selectedTextStyle={styles.selectedTextStyle}
+                                data={employeeTypeData}
+                                maxHeight={300}
+                                labelField="label"
+                                valueField="value"
+                                placeholder="Employee type *"
+                                value={employeeData?.employeeType} // Ensure it reflects selected value
+                                onChange={item => {
+                                    handleEmployeeTypeChange(item.value);
+                                    handleInputChange('employeeType', item.value);
+                                }}
+                                iconStyle={{
+                                    tintColor: '#8A2BE2',
+                                    marginRight: responsiveWidth(5),
+                                }} // Change the icon color here and applying right margin
+
+                                //added
+                                containerStyle={{
+                                    borderRadius: 10,
+                                    backgroundColor: '#FFFFFF',
+                                    // shadowColor: '#000',
+                                    // shadowOffset: { width: 0, height: 2 },
+                                    // shadowOpacity: 0.1,
+                                    // shadowRadius: 4,
+                                    // elevation: 3,
+                                    marginTop: 2
+                                }}
+                                activeColor="#F4F6F8"
+                                dropdownPosition="bottom"
+                                renderItem={(item, selected) => (
+                                    <View style={{
+                                        padding: responsiveHeight(1.5),
+                                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                    }}>
+                                        <Text style={{
+                                            color: selected ? '#8A2BE2' : 'black',
+                                            fontSize: responsiveFontSize(1.8)
+                                        }}>
+                                            {item.label}
+                                        </Text>
+                                    </View>
+                                )}
+                            />
+
+                            {validationErrors.employeeType && (
+                                <Text
+                                    style={{
+                                        color: 'red',
+                                        fontSize: 10,
+                                        marginLeft: responsiveWidth(6),
+                                        marginTop: 4,
+                                    }}>
+                                    {validationErrors.employeeType}
+                                </Text>
+                            )}
+                        </View>
+
+                        {/* Salary Type */}
+
+                        <Dropdown
+                            key={salaryTypeData.length}
+                            dropdownPosition="bottom"
+                            style={[
+                                styles.dropdown,
+                                {
+                                    // backgroundColor: '#ffebee', // Light red background when selected
+                                    marginBottom: 5,
+                                    zIndex: 9999, // Add this
+                                }
+                            ]}
+                            itemTextStyle={styles.dropdownItemText}
+                            placeholderStyle={[styles.placeholderStyle, {
+                                marginLeft: 10,
+                            }]}
+                            selectedTextStyle={[
+                                styles.selectedTextStyle,
+                                { marginLeft: 10 }
+                            ]}
+                            data={salaryTypeData}
+                            maxHeight={300}
+                            labelField="label"
+                            valueField="value"
+                            placeholder=" Salary type"
+                            value={employeeData.employeeSalaryDetails.type}
+
+                            onChange={item => {
+                                handleSalaryTypeChange(item.value);
+                            }}
+                            iconStyle={{
+                                tintColor: '#8A2BE2',
+                                marginRight: responsiveWidth(3),
+                            }}
+
+                            //added
+                            containerStyle={{
+                                borderRadius: 10,
+                                backgroundColor: '#FFFFFF',
+                                // shadowColor: '#000',
+                                // shadowOffset: { width: 0, height: 2 },
+                                // shadowOpacity: 0.1,
+                                // shadowRadius: 4,
+                                // elevation: 3,
+                                marginTop: 2,
+                                zIndex: 9999, // Add this
+                            }}
+                            activeColor="#F4F6F8"
+                            dropdownPosition="top"
+                            renderItem={(item, selected) => (
+                                <View style={{
+                                    padding: responsiveHeight(1.5),
+                                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                }}>
+                                    <Text style={{
+                                        color: selected ? '#8A2BE2' : 'black',
+                                        fontSize: responsiveFontSize(1.8)
+                                    }}>
+                                        {item.label}
+                                    </Text>
+                                </View>
+                            )}
+                        />
+
+
+
+                        {/* New view */}
+                        {employeeData.employeeType === 'Full-time' && (
+                            <>
+                                {employeeData.employeeSalaryDetails.type ===
+                                    'Fixed' && (
+                                        <View style={styles.inputContainer}>
+                                            <TextInput
+                                                style={[styles.input]}
+                                                placeholder="Enter fixed amount"
+                                                keyboardType="numeric"
+                                                placeholderTextColor="grey"
+                                                value={String(
+                                                    employeeData.employeeSalaryDetails.salaryType
+                                                        .fixedSalary.fixedSalaryValue || '',
+                                                )}
+                                                onChangeText={value =>
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails
+                                                                    .salaryType,
+                                                                fixedSalary: { fixedSalaryValue: value },
+                                                            },
+                                                        },
+                                                    }))
+                                                }
+                                            />
+                                        </View>
+                                    )}
+
+                                {employeeData.employeeSalaryDetails.type === 'Commission' && (
+                                    <View style={styles.inputContainer}>
+                                        <TextInput
+                                            style={styles.input}
+                                            placeholder="Enter commission percentage *"
+                                            keyboardType="numeric"
+                                            placeholderTextColor={'grey'}
+                                            value={String(
+                                                employeeData.employeeSalaryDetails.salaryType
+                                                    .commissionSalary.commissionValue || '',
+                                            )}
+                                            onChangeText={value => {
+                                                const numValue = Number(value);
+                                                if (!isNaN(numValue) && numValue <= 100) {
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails.salaryType,
+                                                                commissionSalary: {
+                                                                    ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                    commissionValue: value,
+                                                                },
+                                                            },
+                                                        },
+                                                    }));
+                                                    setValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                } else if (value === '') {
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails.salaryType,
+                                                                commissionSalary: {
+                                                                    ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                    commissionValue: '',
+                                                                },
+                                                            },
+                                                        },
+                                                    }));
+                                                    setValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                } else {
+                                                    setValidationErrors(prev => ({
+                                                        ...prev,
+                                                        commission: 'Commission percentage cannot exceed 100%',
+                                                    }));
+                                                }
+                                            }}
+                                        />
+                                        {validationErrors.commission && (
+                                            <Text style={{
+                                                color: 'red',
+                                                fontSize: 10,
+                                                marginLeft: 20,
+                                                marginTop: 4,
+                                            }}>
+                                                {validationErrors.commission}
+                                            </Text>
+                                        )}
+                                    </View>
+                                )}
+
+                                {employeeData.employeeSalaryDetails.type ===
+                                    'Fixed + Commission' && (
+                                        <View style={styles.inputContainer}>
+                                            <TextInput
+                                                style={styles.input}
+                                                placeholder="Enter fixed amount"
+                                                keyboardType="numeric"
+                                                placeholderTextColor="grey"
+                                                //   value={
+                                                //     employeeData.employeeSalaryDetails.salaryType
+                                                //       .fixedSalary.fixedSalaryValue
+                                                //   }
+                                                value={
+                                                    employeeData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || ''
+                                                }
+                                                onChangeText={value =>
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails
+                                                                    .salaryType,
+                                                                fixedSalary: { fixedSalaryValue: value },
+                                                            },
+                                                        },
+                                                    }))
+                                                }
+                                            />
+
+                                            <View style={styles.targetContainer}>
+                                                <View style={styles.questionContainer}>
+                                                    <Text style={styles.InputHeading}>
+                                                        Do you want to add target?
+                                                    </Text>
+                                                    <View style={styles.radioContainer}>
+                                                        <TouchableOpacity
+                                                            style={styles.checkboxRow}
+                                                            onPress={() => {
+                                                                setEmployeeData(prevData => ({
+                                                                    ...prevData,
+                                                                    employeeSalaryDetails: {
+                                                                        ...prevData.employeeSalaryDetails,
+                                                                        salaryType: {
+                                                                            ...prevData.employeeSalaryDetails
+                                                                                .salaryType,
+                                                                            commissionSalary: {
+                                                                                ...prevData.employeeSalaryDetails
+                                                                                    .salaryType.commissionSalary,
+                                                                                targetBased: 'Yes',
+                                                                            },
+                                                                        },
+                                                                    },
+                                                                }));
+                                                                setIsServiceModalVisible(true);
+                                                            }}>
+                                                            <View style={styles.circularCheckbox}>
+                                                                {employeeData.employeeSalaryDetails
+                                                                    .salaryType.commissionSalary
+                                                                    .targetBased === 'Yes' && (
+                                                                        <View
+                                                                            style={
+                                                                                styles.circularCheckboxSelected
+                                                                            }
+                                                                        />
+                                                                    )}
+                                                            </View>
+                                                            <Text style={styles.radioText}>Yes</Text>
+                                                        </TouchableOpacity>
+
+                                                        <TouchableOpacity
+                                                            style={styles.checkboxRow}
+                                                            onPress={() => {
+                                                                setEmployeeData(prevData => ({
+                                                                    ...prevData,
+                                                                    employeeSalaryDetails: {
+                                                                        ...prevData.employeeSalaryDetails,
+                                                                        salaryType: {
+                                                                            ...prevData.employeeSalaryDetails
+                                                                                .salaryType,
+                                                                            commissionSalary: {
+                                                                                ...prevData.employeeSalaryDetails
+                                                                                    .salaryType.commissionSalary,
+                                                                                targetBased: 'No',
+                                                                            },
+                                                                        },
+                                                                    },
+                                                                }));
+                                                                setIsServiceModalVisible(true);
+                                                            }}>
+                                                            <View style={styles.circularCheckbox}>
+                                                                {employeeData.employeeSalaryDetails
+                                                                    .salaryType.commissionSalary
+                                                                    .targetBased === 'No' && (
+                                                                        <View
+                                                                            style={
+                                                                                styles.circularCheckboxSelected
+                                                                            }
+                                                                        />
+                                                                    )}
+                                                            </View>
+                                                            <Text style={styles.radioText}>No</Text>
+                                                        </TouchableOpacity>
+
+                                                        {/* Display added services */}
+                                                        {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
+                                  (service, index) => (
+                                    <View
+                                      key={index}
+                                      style={styles.serviceItem}>
+                                      {service.serviceName ? (
+                                        <Text style={styles.serviceText}>
+                                          Service: {service.serviceName}
+                                        </Text>
+                                      ) : null}
+
+                                      {service.targetValue ? (
+                                        <Text style={styles.serviceText}>
+                                          Target: {service.targetValue}
+                                        </Text>
+                                      ) : null}
+                                    </View>
+                                  ),
+                                )} */}
+
+                                                        {/* Service Modal */}
+                                                        <Modal
+                                                            isVisible={isServiceModalVisible}
+                                                            hideModalContentWhileAnimating={true}
+                                                            animationInTiming={300}
+                                                            animationOutTiming={300}
+                                                            style={{ justifyContent: 'center', alignItems: 'center', margin: 0 }}
+                                                        >
+                                                            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent', width: '90%' }}>
+                                                                {/* Gradient Header */}
+                                                                <LinearGradient
+                                                                    colors={['#273186', '#E194D3']}
+                                                                    start={{ x: 0.1, y: 0.1 }}
+                                                                    end={{ x: 1, y: 0.5 }}
+                                                                    style={{
+                                                                        borderTopLeftRadius: 20,
+                                                                        borderTopRightRadius: 20,
+                                                                        paddingVertical: 22,
+                                                                        alignItems: 'center',
+                                                                    }}
+                                                                >
+                                                                    <Text style={{
+                                                                        color: '#fff',
+                                                                        fontSize: 20,
+                                                                        fontWeight: '700',
+                                                                    }}>Add Service Details</Text>
+                                                                </LinearGradient>
+                                                                <View style={{
+                                                                    backgroundColor: '#fff',
+                                                                    borderBottomLeftRadius: 20,
+                                                                    borderBottomRightRadius: 20,
+                                                                    paddingTop: 20,
+                                                                    paddingBottom: 10,
+                                                                    paddingHorizontal: 20,
+                                                                    alignItems: 'center',
+                                                                }}>
+
+                                                                    {/* Newly added */}
+                                                                    <TouchableOpacity
+                                                                        style={[
+                                                                            styles.modalDropdown,
+                                                                            modalValidationErrors.service ? { borderColor: 'red' } : {},
+                                                                            {
+                                                                                justifyContent: 'space-between',
+                                                                                flexDirection: 'row',
+                                                                                alignItems: 'center',
+                                                                                width: '100%',
+                                                                                marginBottom: 5,
+                                                                                backgroundColor: '#f5f5f5',
+                                                                            },
+                                                                        ]}
+                                                                        // onPress={() => {
+                                                                        //   if (dropdownRef.current) {
+                                                                        //     dropdownRef.current.open();
+                                                                        //   }
+                                                                        // }}
+                                                                        onPress={() => {
+                                                                            if (!isLoadingServices) {
+                                                                                if (dropdownRef.current) {
+                                                                                    dropdownRef.current.open();
+                                                                                }
+                                                                            }
+                                                                        }}
+                                                                    >
+                                                                        <Text style={{ color: 'grey' }}>
+                                                                            {selectedService?.serviceName ||
+                                                                                'Select service *'}
+                                                                        </Text>
+                                                                        <MaterialIcons
+                                                                            name="arrow-drop-down"
+                                                                            size={24}
+                                                                            color="#8A2BE2"
+                                                                        />
+                                                                    </TouchableOpacity>
+
+
+                                                                    {modalValidationErrors.service && (
+                                                                        <Text style={{
+                                                                            color: 'red',
+                                                                            fontSize: 10,
+                                                                            marginBottom: 10,
+                                                                            marginLeft: 5,
+                                                                            alignSelf: 'flex-start',
+                                                                        }}>{modalValidationErrors.service}</Text>
+                                                                    )}
+
+                                                                    <Dropdown
+                                                                        ref={dropdownRef}
+                                                                        style={[
+                                                                            styles.modalDropdown,
+                                                                            {
+                                                                                position: 'absolute',
+                                                                                top: 0,
+                                                                                opacity: 0,
+                                                                                marginLeft: 20,
+                                                                                width: '100%',
+                                                                                marginTop: responsiveHeight(7),
+                                                                                height: 20,
+                                                                                maxHeight: 100,
+                                                                            },
+                                                                        ]}
+                                                                        itemTextStyle={{ color: 'black' }}
+                                                                        placeholderStyle={[
+                                                                            styles.placeholderStyle,
+                                                                            { color: 'grey' },
+                                                                        ]}
+                                                                        selectedTextStyle={
+                                                                            styles.selectedTextStyle
+                                                                        }
+                                                                        maxHeight={300}
+                                                                        // data={serviceList}
+                                                                        data={serviceList.length > 0 ? serviceList : [{ label: 'No service found', value: 'no-service' }]}
+
+                                                                        labelField="label"
+                                                                        valueField="value"
+                                                                        placeholder={
+                                                                            selectedService?.serviceName ||
+                                                                            'Select service *'
+
+                                                                        }
+                                                                        value={selectedService?.serviceId}
+                                                                        onChange={item => {
+                                                                            if (item?.value !== 'no-service') {
+                                                                                setSelectedService({
+                                                                                    serviceId: item.value,
+                                                                                    serviceName: item.label,
+                                                                                });
+                                                                                setSelectedServiceDetails({
+                                                                                    serviceId: item.value,
+                                                                                    label: item.label,
+                                                                                    serviceAmount:
+                                                                                        item.serviceAmount,
+                                                                                });
+                                                                                // Clear validation error
+                                                                                setModalValidationErrors(prev => ({
+                                                                                    ...prev,
+                                                                                    service: '',
+                                                                                }))
+                                                                            }
+                                                                        }}
+                                                                        disable={isLoadingServices}
+                                                                        search
+                                                                        searchPlaceholder="Search for a service..."
+                                                                        iconStyle={{
+                                                                            tintColor: '#8A2BE2',
+                                                                            marginRight: responsiveWidth(5),
+                                                                        }} // Change the icon color here and applying right margin
+
+                                                                        //added
+                                                                        containerStyle={{
+                                                                            borderRadius: 10,
+                                                                            backgroundColor: '#FFFFFF',
+                                                                            // shadowColor: '#000',
+                                                                            // shadowOffset: { width: 0, height: 2 },
+                                                                            // shadowOpacity: 0.1,
+                                                                            // shadowRadius: 4,
+                                                                            // elevation: 3,
+                                                                            marginTop: 2
+                                                                        }}
+                                                                        activeColor="#F4F6F8"
+                                                                        dropdownPosition="bottom"
+                                                                        renderItem={(item, selected) => (
+                                                                            <View style={{
+                                                                                padding: responsiveHeight(1.5),
+                                                                                backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                                                                                // opacity: item.value === 'no-service'? 0 : 1,
+                                                                            }}>
+                                                                                <Text style={{
+                                                                                    color: item.value === 'no-service' ? 'grey' : selected ? '#8A2BE2' : 'black',
+                                                                                    fontSize: responsiveFontSize(1.5)
+                                                                                }}>
+                                                                                    {item.label}
+                                                                                </Text>
+                                                                            </View>
+                                                                        )}
+                                                                    />
+
+                                                                    {/* Commission Input */}
+                                                                    <TextInput
+                                                                        style={{
+                                                                            borderWidth: 1,
+                                                                            borderColor: modalValidationErrors?.commission ? 'red' : '#ddd',
+                                                                            borderRadius: 10,
+                                                                            padding: 10,
+                                                                            marginBottom: 10,
+                                                                            width: '100%',
+                                                                            backgroundColor: '#f5f5f5',
+                                                                        }}
+                                                                        placeholder="Enter commission percentage *"
+                                                                        keyboardType="numeric"
+                                                                        value={commissionValue}
+                                                                        onChangeText={(value) => {
+                                                                            const numValue = Number(value);
+                                                                            if (!isNaN(numValue) && numValue <= 100) {
+                                                                                setCommissionValue(value);
+                                                                                setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                            } else if (value === '') {
+                                                                                setCommissionValue('');
+                                                                                setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                            } else {
+                                                                                setModalValidationErrors(prev => ({
+                                                                                    ...prev,
+                                                                                    commission: 'Commission percentage cannot exceed 100%'
+                                                                                }));
+                                                                            }
+                                                                        }}
+                                                                        placeholderTextColor="grey"
+                                                                    />
+                                                                    {modalValidationErrors?.commission && (
+                                                                        <Text style={{
+                                                                            color: 'red',
+                                                                            fontSize: 10,
+                                                                            marginLeft: 5,
+                                                                            marginBottom: 15,
+                                                                            marginTop: responsiveHeight(-0.5),
+                                                                            alignSelf: 'flex-start',
+                                                                        }}>
+                                                                            {modalValidationErrors.commission}
+                                                                        </Text>
+                                                                    )}
+                                                                    {/* Target Input (if needed) */}
+                                                                    {employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && (
+                                                                        <TextInput
+                                                                            style={{
+                                                                                borderWidth: 1,
+                                                                                borderColor: modalValidationErrors.target ? 'red' : '#ddd',
+                                                                                borderRadius: 10,
+                                                                                padding: 10,
+                                                                                marginBottom: 10,
+                                                                                width: '100%',
+                                                                                backgroundColor: '#f5f5f5',
+                                                                            }}
+                                                                            placeholder="Enter target value"
+                                                                            keyboardType="numeric"
+                                                                            value={targetValue}
+                                                                            onChangeText={(value) => {
+                                                                                setTargetValue(value);
+                                                                                setModalValidationErrors(prev => ({ ...prev, target: '' }));
+                                                                            }}
+                                                                            placeholderTextColor="grey"
+                                                                        />
+                                                                    )}
+                                                                    {modalValidationErrors.target && (
+                                                                        <Text style={{
+                                                                            color: 'red',
+                                                                            fontSize: 10,
+                                                                            marginLeft: 5,
+                                                                            marginBottom: 15,
+                                                                            marginTop: responsiveHeight(-0.5),
+                                                                            alignSelf: 'flex-start',
+                                                                        }}>
+                                                                            {modalValidationErrors.target}
+                                                                        </Text>
+                                                                    )}
+
+                                                                    {/* Buttons */}
+                                                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                                                                        <TouchableOpacity
+                                                                            style={{
+                                                                                backgroundColor: '#fff',
+                                                                                borderRadius: 10,
+                                                                                borderWidth: 1.5,
+                                                                                borderColor: '#E8E7E7',
+                                                                                flex: 1,
+                                                                                height: 44,
+                                                                                justifyContent: 'center',
+                                                                                alignItems: 'center',
+                                                                                marginRight: 8,
+                                                                            }}
+                                                                            // onPress={() => {
+                                                                            //   setIsServiceModalVisible(false);
+                                                                            //   setSelectedService(null);
+                                                                            //   setCommissionValue('');
+                                                                            //   setTargetValue('');
+                                                                            //   setEmployeeData(prevData => ({
+                                                                            //     ...prevData,
+                                                                            //     employeeSalaryDetails: {
+                                                                            //       ...prevData.employeeSalaryDetails,
+                                                                            //       salaryType: {
+                                                                            //         ...prevData.employeeSalaryDetails.salaryType,
+                                                                            //         commissionSalary: {
+                                                                            //           ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                            //           targetBased: '',
+                                                                            //         },
+                                                                            //       },
+                                                                            //     },
+                                                                            //   }));
+                                                                            // }}
+                                                                            onPress={() => {
+                                                                                setIsServiceModalVisible(false);
+                                                                                setSelectedService(null);
+                                                                                setCommissionValue('');
+                                                                                setTargetValue('');
+
+                                                                                //Reset validation errors:
+                                                                                setModalValidationErrors(prev => ({
+                                                                                    ...prev,
+                                                                                    service: '',
+                                                                                    commission: '',
+                                                                                    target: '',
+                                                                                }))
+
+                                                                                // Reset the targetBased selection
+                                                                                setEmployeeData(prevData => ({
+                                                                                    ...prevData,
+                                                                                    employeeSalaryDetails: {
+                                                                                        ...prevData.employeeSalaryDetails,
+                                                                                        salaryType: {
+                                                                                            ...prevData
+                                                                                                .employeeSalaryDetails
+                                                                                                .salaryType,
+                                                                                            commissionSalary: {
+                                                                                                ...prevData
+                                                                                                    .employeeSalaryDetails
+                                                                                                    .salaryType
+                                                                                                    .commissionSalary,
+                                                                                                targetBased: '',
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                }));
+                                                                            }}
+                                                                        >
+                                                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+                                                                        </TouchableOpacity>
+                                                                        <TouchableOpacity
+                                                                            style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
+                                                                            onPress={handleAddService}
+
+                                                                        >
+                                                                            <LinearGradient
+                                                                                colors={['#273186', '#E194D3']}
+                                                                                start={{ x: 0.1, y: 0.1 }}
+                                                                                end={{ x: 1, y: 0.5 }}
+                                                                                style={{
+                                                                                    borderRadius: 10,
+                                                                                    height: 44,
+                                                                                    justifyContent: 'center',
+                                                                                    alignItems: 'center',
+                                                                                    // opacity: !selectedService?.value || !commissionValue || (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) ? 0.5 : 1,
+                                                                                }}
+                                                                            >
+                                                                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                                                                                    Add
+                                                                                </Text>
+                                                                            </LinearGradient>
+                                                                        </TouchableOpacity>
+                                                                    </View>
+                                                                </View>
+                                                            </View>
+                                                        </Modal>
+                                                    </View>
+                                                </View>
+
+                                                {/* Display added services */}
+
+                                                {employeeData.employeeSalaryDetails.salaryType
+                                                    .commissionSalary.services &&
+                                                    employeeData.employeeSalaryDetails.salaryType
+                                                        .commissionSalary.services.length > 0 && (
+                                                        <View style={styles.servicesContainer}>
+                                                            {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
+                                                                (service, index) =>
+                                                                    service.serviceName && (
+                                                                        <View
+                                                                            key={index}
+                                                                            style={styles.serviceListItem}>
+                                                                            <View style={styles.serviceContent}>
+                                                                                {/* Service Name - Always show */}
+                                                                                <View
+                                                                                    style={styles.serviceNameRow}>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        Service:
+                                                                                    </Text>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        {service.serviceName}
+                                                                                    </Text>
+                                                                                </View>
+
+                                                                                {/* Commission - Always show */}
+                                                                                <View
+                                                                                    style={styles.serviceCommRow}>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        Commission:{' '}
+                                                                                    </Text>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        {service.commissionValue}%
+                                                                                    </Text>
+                                                                                </View>
+
+                                                                                {/* Target - Only show if service has targetValue */}
+                                                                                {service.targetValue && (
+                                                                                    <View
+                                                                                        style={
+                                                                                            styles.serviceTargetRow
+                                                                                        }>
+                                                                                        <Text
+                                                                                            style={
+                                                                                                styles.serviceListText
+                                                                                            }>
+                                                                                            Target:
+                                                                                        </Text>
+                                                                                        <Text
+                                                                                            style={
+                                                                                                styles.serviceListText
+                                                                                            }>
+                                                                                            ₹ {service.targetValue}
+                                                                                        </Text>
+                                                                                    </View>
+                                                                                )}
+                                                                            </View>
+                                                                            <TouchableOpacity
+                                                                                style={styles.removeServiceButton}
+                                                                                onPress={() => {
+                                                                                    setEmployeeData(prevData => ({
+                                                                                        ...prevData,
+                                                                                        employeeSalaryDetails: {
+                                                                                            ...prevData.employeeSalaryDetails,
+                                                                                            salaryType: {
+                                                                                                ...prevData
+                                                                                                    .employeeSalaryDetails
+                                                                                                    .salaryType,
+                                                                                                commissionSalary: {
+                                                                                                    ...prevData
+                                                                                                        .employeeSalaryDetails
+                                                                                                        .salaryType
+                                                                                                        .commissionSalary,
+                                                                                                    services:
+                                                                                                        prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
+                                                                                                            (_: any, i: any) =>
+                                                                                                                i !== index,
+                                                                                                        ),
+                                                                                                },
+                                                                                            },
+                                                                                        },
+                                                                                    }));
+                                                                                }}>
+                                                                                <View style={styles.crossCircle}>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.removeButtonText
+                                                                                        }>
+                                                                                        ×
+                                                                                    </Text>
+                                                                                </View>
+                                                                            </TouchableOpacity>
+                                                                        </View>
+                                                                    ),
+                                                            )}
+                                                        </View>
+                                                    )}
+                                            </View>
+                                        </View>
+                                    )}
+                            </>
+                        )}
+
+                        {employeeData.employeeType === 'Freelance' && (
+                            <>
+                                {employeeData.employeeSalaryDetails.type ===
+                                    'Hourly' && (
+                                        <View style={styles.inputContainer}>
+                                            <TextInput
+                                                style={styles.input}
+                                                placeholder="Enter hourly amount"
+                                                keyboardType="numeric"
+                                                placeholderTextColor="grey"
+                                                value={String(
+                                                    employeeData.employeeSalaryDetails.salaryType
+                                                        .hourlySalary.perHourSalary || '',
+                                                )}
+                                                onChangeText={value =>
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails
+                                                                    .salaryType,
+                                                                hourlySalary: { perHourSalary: value },
+                                                            },
+                                                        },
+                                                    }))
+                                                }
+                                            />
+                                        </View>
+                                    )}
+
+                                {employeeData.employeeSalaryDetails.type === 'Commission' && (
+                                    <View style={styles.inputContainer}>
+                                        <TextInput
+                                            style={styles.input}
+                                            placeholder="Enter commission percentage *"
+                                            keyboardType="numeric"
+                                            placeholderTextColor="grey"
+                                            value={employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || ''}
+                                            onChangeText={value => {
+                                                const numValue = Number(value);
+                                                if (!isNaN(numValue) && numValue <= 100) {
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails.salaryType,
+                                                                commissionSalary: {
+                                                                    ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                    commissionValue: value,
+                                                                },
+                                                            },
+                                                        },
+                                                    }));
+                                                    setValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                } else if (value === '') {
+                                                    setEmployeeData(prevData => ({
+                                                        ...prevData,
+                                                        employeeSalaryDetails: {
+                                                            ...prevData.employeeSalaryDetails,
+                                                            salaryType: {
+                                                                ...prevData.employeeSalaryDetails.salaryType,
+                                                                commissionSalary: {
+                                                                    ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                    commissionValue: value,
+                                                                },
+                                                            },
+                                                        },
+                                                    }));
+                                                    setValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                    // } else {
+                                                    //   setValidationErrors(prev => ({
+                                                    //     ...prev,
+                                                    //     commission: 'Invalid percentage'
+                                                    //   }));
+                                                }
+                                            }}
+                                        />
+                                        {validationErrors.commission && (
+                                            <Text style={{
+                                                color: 'red',
+                                                fontSize: 10,
+                                                marginLeft: 20,
+                                                marginTop: 4,
+                                            }}>
+                                                {validationErrors.commission}
+                                            </Text>
+                                        )}
+                                    </View>
+                                )}
+                            </>
+                        )}
+                    </ScrollView>
+
+
+                </ScrollView>
+            </View>
+
+            {/* Buttons */}
+            <View
+                style={styles.btnFlex}>
+                <TouchableOpacity onPress={() => {
+                    // resetForm();
+                    setVisible(false); // 👈 this will close the modal
+                    toogle();
+                }} style={{
+                    backgroundColor: '#fff',
+                    borderRadius: 10,
+                    borderWidth: 1.5,
+                    borderColor: '#E8E7E7',
+                    flex: 1,
+                    height: 48,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginHorizontal: responsiveWidth(2),
+                    marginRight: 6,
+                }}>
+
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+
+                </TouchableOpacity>
+                <TouchableOpacity style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+                    onPress={() => {
+                        debouncedHandleSubmit();
+                        // resetForm();
+                    }}
+                    disabled={isAdding}>
+                    <LinearGradient
+                        colors={['#273186', '#E194D3']}
+                        start={{ x: 0.1, y: 0.1 }}
+                        end={{ x: 1, y: 0.5 }}
+                        style={{
+                            borderRadius: 10,
+                            height: 48,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Text style={styles.AddText2}>
+                            {' '}
+                            {isAdding ? 'Adding...' : 'Add'}
+                        </Text>
+                    </LinearGradient>
+                </TouchableOpacity>
+
+            </View>
+        </Modal>
+    );
+};
+
+export default EmployeeFormModal;
+
+// const styles = StyleSheet.create({
+//   overlay: {
+//     flex: 1,
+//     backgroundColor: '#00000066',
+//     justifyContent: 'center',
+//     padding: 16,
+//   },
+//   container: {
+//     backgroundColor: '#fff',
+//     borderRadius: 12,
+//     padding: 20,
+//     maxHeight: '90%',
+//   },
+//   heading: {
+//     fontSize: 20,
+//     fontWeight: 'bold',
+//     marginBottom: 12,
+//   },
+//   input: {
+//     borderWidth: 1,
+//     borderColor: '#ddd',
+//     backgroundColor: '#f5f5f5',
+//     borderRadius: 8,
+//     paddingHorizontal: 12,
+//     paddingVertical: 10,
+//     marginBottom: 12,
+//   },
+//   buttonRow: {
+//     flexDirection: 'row',
+//     justifyContent: 'space-between',
+//   },
+//   cancelBtn: {
+//     backgroundColor: '#aaa',
+//     borderRadius: 8,
+//     padding: 12,
+//     flex: 1,
+//     marginRight: 8,
+//     alignItems: 'center',
+//   },
+//   submitBtn: {
+//     backgroundColor: '#007bff',
+//     borderRadius: 8,
+//     padding: 12,
+//     flex: 1,
+//     marginLeft: 8,
+//     alignItems: 'center',
+//   },
+//   buttonText: {
+//     color: '#fff',
+//     fontWeight: '600',
+//   },
+// });
+const styles = StyleSheet.create({
+    errorText: {
+        color: 'red',
+        fontSize: 12,
+        marginLeft: 10,
+
+        marginBottom: 15,
+    },
+    container: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        // backgroundColor: 'yellow',
+
+
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    headerGradient: {
+        paddingTop: responsiveHeight(2),
+        paddingBottom: responsiveHeight(3),
+        borderBottomLeftRadius: 20,
+        borderBottomRightRadius: 20,
+        marginTop: responsiveHeight(-2),
+    },
+    menuButton: {
+        marginLeft: responsiveWidth(4),
+        position: 'absolute',
+    },
+    headerContent: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerTitle: {
+        fontSize: responsiveFontSize(2.4),
+        fontWeight: 'bold',
+        color: '#fff',
+    },
+    headText: {
+        fontSize: responsiveFontSize(2.2),
+        fontWeight: '900',
+        color: 'rgba(39, 20, 71, 1)',
+        alignSelf: 'center',
+        marginRight: responsiveWidth(20),
+    },
+    headText2: {
+        color: 'black',
+        fontSize: responsiveFontSize(2),
+        fontWeight: '500',
+        alignSelf: 'center',
+    },
+    headText3: {
+        color: 'black',
+        fontSize: responsiveFontSize(2),
+        fontWeight: '800',
+        marginTop: responsiveHeight(1.7),
+    },
+    headFlex: {
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 0,
+    },
+    box: {
+        width: responsiveWidth(40),
+        height: responsiveHeight(3.5),
+        backgroundColor: 'white',
+        borderBottomWidth: 1.5,
+        borderBottomColor: 'rgba(172, 165, 165, 1)',
+        marginLeft: responsiveWidth(9),
+        marginTop: responsiveHeight(2),
+    },
+    AddServiceBox: {
+        height: responsiveHeight(80),
+        width: responsiveWidth(90),
+        borderStyle: 'dashed',
+        alignSelf: 'center',
+        marginTop: responsiveHeight(20),
+        borderRadius: responsiveWidth(5),
+        backgroundColor: 'white',
+        marginVertical: responsiveHeight(2),
+        // marginBottom: responsiveHeight(4),
+        // backgroundColor: 'green',
+    },
+    AddIconBox: {
+        height: responsiveHeight(4),
+        width: responsiveWidth(12),
+        backgroundColor: 'white',
+
+        marginTop: responsiveHeight(1),
+        borderRadius: responsiveWidth(3),
+        elevation: 5,
+    },
+    image: {
+        height: responsiveHeight(2),
+        width: responsiveWidth(4),
+        alignSelf: 'center',
+        marginTop: responsiveHeight(1),
+    },
+    input: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(80),
+        borderWidth: 0,
+        borderColor: '#e5e5e5',
+        borderRadius: responsiveWidth(2),
+        backgroundColor: '#f5f5f5',
+        color: 'black',
+        marginTop: responsiveHeight(2),
+        marginLeft: responsiveHeight(2.5),
+
+        paddingLeft: 25, // Adjust spacing for text
+        fontSize: responsiveFontSize(1.8),
+        elevation: 0, // Remove shadow on Android
+        shadowOpacity: 0, // No shadow opacity on iOS
+        shadowRadius: 0, // No shadow radius on iOS
+        shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+
+
+
+    },
+    inputss: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(40),
+        borderWidth: 1,
+        borderColor: 'white',
+        borderRadius: responsiveWidth(3),
+        padding: 10,
+        marginLeft: responsiveWidth(5),
+        color: 'black',
+        marginTop: responsiveHeight(1),
+        paddingLeft: 25,
+        backgroundColor: 'white',
+        elevation: 5,
+        shadowOpacity: 0.3,
+        shadowRadius: 2,
+        shadowOffset: { width: 0, height: 2 },
+    },
+    inputss2: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(80),
+        flexDirection: 'row', // Align text and icon horizontally
+        alignItems: 'center', // Center alignment vertically
+        borderWidth: 0,
+        borderColor: '#e5e5e5', // Light gray for border
+        borderRadius: responsiveWidth(2),
+        backgroundColor: '#f5f5f5',
+        marginTop: responsiveHeight(2),
+        marginLeft: responsiveHeight(2.5),
+        paddingHorizontal: 15, // Adjust spacing for text and icon
+        fontSize: responsiveFontSize(1.8),
+        elevation: 0,
+        shadowOpacity: 0,
+        shadowRadius: 0,
+        shadowOffset: { width: 0, height: 0 },
+        justifyContent: 'space-between',
+    },
+    InputFlex: {
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 0,
+    },
+    inputs: {
+        height: responsiveHeight(12),
+        width: responsiveWidth(80),
+        borderWidth: 1,
+        borderColor: 'rgba(172, 165, 165, 1)',
+        borderRadius: responsiveWidth(3),
+        padding: 10,
+        marginLeft: responsiveWidth(5),
+        color: 'black',
+        marginTop: responsiveHeight(1),
+        textAlignVertical: 'top',
+        paddingLeft: 25,
+        backgroundColor: 'white',
+        elevation: 5,
+    },
+    InputHeading: {
+        color: '#b0b0b0' /* Light gray color */,
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '500',
+        marginLeft: responsiveWidth(7),
+        marginTop: responsiveHeight(2),
+        marginBottom: responsiveHeight(0.2),
+    },
+    InputHeadings: {
+        color: '#b0b0b0' /* Light gray color */,
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '500',
+        marginLeft: responsiveWidth(7),
+        marginTop: responsiveHeight(2),
+        marginBottom: responsiveHeight(0.2),
+    },
+    InputHeadings2: {
+        color: 'black',
+        marginLeft: responsiveWidth(6),
+        marginTop: responsiveHeight(4),
+        fontWeight: '700',
+    },
+    button: {
+        height: responsiveHeight(6),
+        width: responsiveWidth(55),
+        backgroundColor: 'rgba(55, 20, 98, 0.9)',
+        // alignSelf: 'center',
+        borderRadius: responsiveWidth(10),
+        marginTop: responsiveHeight(3),
+        //marginBottom: responsiveHeight(3),
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-evenly',
+        // position:'absolute',
+        // bottom:0,
+    },
+    btnText: {
+        color: 'white',
+        marginTop: responsiveHeight(1.8),
+        fontSize: responsiveFontSize(1.6),
+        fontWeight: '500',
+    },
+    ArrowBtn: {
+        height: responsiveHeight(3.5),
+        width: responsiveWidth(15),
+        backgroundColor: 'white',
+        borderRadius: responsiveWidth(20),
+        marginTop: responsiveHeight(1.2),
+    },
+    ArrowIcon: {
+        width: responsiveWidth(9),
+        height: responsiveHeight(4),
+        tintColor: '#271447',
+        // marginLeft: responsiveWidth(4),
+        alignSelf: 'center',
+    },
+    logo: {
+        width: responsiveWidth(20),
+        marginLeft: responsiveWidth(6),
+        borderRadius: responsiveWidth(20),
+    },
+    service: {
+        width: responsiveWidth(90),
+        height: responsiveHeight(7),
+
+        backgroundColor: '#f4e8fc',
+        display: 'flex',
+        flexDirection: 'row',
+        alignSelf: 'center',
+        marginTop: responsiveHeight(3),
+        borderRadius: responsiveWidth(3),
+        justifyContent: 'space-around',
+        marginBottom: responsiveHeight(10),
+    },
+    AddBtn: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(20),
+        borderRadius: responsiveWidth(10),
+        backgroundColor: 'rgba(23, 4, 42, 1)',
+        marginTop: responsiveHeight(4),
+        marginBottom: responsiveHeight(2),
+    },
+
+    AddBtnText: {
+        color: 'white',
+        alignSelf: 'center',
+        marginTop: responsiveHeight(1),
+    },
+    searchInput: {
+        flex: 1,
+        fontSize: responsiveFontSize(1.7),
+        color: '#1A1A1A',
+        fontWeight: '400',
+        paddingVertical: 0,
+        paddingTop: 0,
+        paddingBottom: 0,
+        marginTop: 0,
+        marginBottom: 0,
+        height: responsiveHeight(5.5),
+    },
+    textInput: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(80),
+        color: 'black',
+        paddingLeft: responsiveWidth(5),
+        fontSize: responsiveFontSize(1.8),
+    },
+    searchImg: {
+        height: 18,
+        width: 18,
+        alignSelf: 'center',
+        marginLeft: responsiveWidth(5),
+    },
+    btnFlex: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        marginTop: responsiveHeight(-8),
+        marginBottom: responsiveHeight(5),
+        padding: 8,
+        gap: 2,
+
+    },
+    skillsBtnFlex: {
+        width: responsiveWidth(70),
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        gap: 60,
+        paddingBottom: responsiveHeight(4),
+        height: responsiveHeight(10),
+        // backgroundColor: 'red',
+        marginTop: responsiveHeight(2),
+    },
+    list: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: responsiveHeight(2),
+        paddingHorizontal: responsiveWidth(3),
+        borderBottomWidth: 1,
+        borderBottomColor: '#E0E0E0',
+    },
+    listName: {
+        fontSize: responsiveFontSize(2),
+        color: 'black',
+        fontWeight: '700',
+    },
+    buttonFlex: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        bottom: responsiveHeight(1),
+    },
+    dropdownText: {
+        fontSize: 16,
+    },
+
+    datePicker: {
+        width: '100%',
+    },
+    closeButton: {
+        marginTop: responsiveHeight(0),
+        backgroundColor: '#000',
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(5),
+        borderRadius: responsiveWidth(1),
+    },
+    closeButtonText: {
+        color: 'black',
+        fontWeight: '800',
+        fontSize: responsiveFontSize(1.3),
+        textAlign: 'center',
+        justifyContent: 'center',
+    },
+    AvatarName: {
+        width: responsiveWidth(40),
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 15,
+        alignItems: 'center',
+    },
+    validationFlex: {
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 20,
+    },
+    modalContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        // backgroundColor: 'rgba(0,0,0,0.5)', // Dim background
+
+    },
+    overlay: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0, // Ensure the overlay covers the entire screen
+        backgroundColor: 'rgba(0, 0, 0, 0.5)', // Black semi-transparent background
+    },
+    modalOverlay: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    modalText: {
+        color: '#8D4CCD',
+        fontSize: 20,
+        marginBottom: 10,
+        textAlign: 'left',
+        fontWeight: '600',
+    },
+    buttonContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    popUpButtons: {
+        borderRadius: 5,
+        paddingVertical: 10,
+        width: '45%',
+        alignItems: 'center',
+    },
+    cancelButton: {
+        backgroundColor: '#3498db',
+    },
+    deleteButton: {
+        backgroundColor: 'red',
+    },
+    buttonText: {
+        color: 'white',
+        fontSize: 16,
+    },
+    deleteButtonText: {
+        fontWeight: 'bold',
+    },
+    modalContainer2: {
+        backgroundColor: 'white',
+        borderRadius: 10,
+        padding: 20,
+        width: '80%',
+    },
+    inputsss: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(80),
+
+        borderRadius: responsiveWidth(10),
+        padding: 10,
+        marginLeft: responsiveWidth(5),
+        color: 'black',
+        marginTop: responsiveHeight(1),
+        paddingLeft: 25,
+        backgroundColor: 'white',
+        elevation: 5,
+        shadowOpacity: 0.3,
+        shadowRadius: 2,
+        shadowOffset: { width: 0, height: 2 },
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    dropdown: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(80), // Width for dropdown
+        borderWidth: 0,
+        borderColor: '#e5e5e5', // Light gray border
+        borderRadius: responsiveWidth(2), // Rounded corners
+        backgroundColor: '#f9f9f9', // Subtle gray background
+        paddingHorizontal: responsiveWidth(3), // Space inside dropdown
+        justifyContent: 'center', // Align placeholder/selected text in center
+        marginLeft: responsiveWidth(5),
+        marginTop: responsiveHeight(2),
+        // marginBottom: 10,
+    },
+    dropdownItemText: {
+        fontSize: responsiveFontSize(1.8),
+        color: 'grey',
+        fontFamily: 'Roboto-Regular',
+    },
+    placeholderStyle: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        fontSize: responsiveFontSize(1.8),
+        color: '#999999', // Subtle gray placeholder text
+        fontFamily: 'Roboto-Regular',
+    },
+    selectedTextStyle: {
+        fontSize: responsiveFontSize(1.6),
+        color: 'black',
+        fontFamily: 'Roboto-Medium',
+    },
+    AddServiceBox2: {
+        height: responsiveHeight(50),
+        width: responsiveWidth(90),
+        borderStyle: 'dashed',
+        alignSelf: 'center',
+        borderRadius: responsiveWidth(5),
+        backgroundColor: 'rgba(234, 215, 254, 1)',
+        marginTop: responsiveHeight(3),
+    },
+    container2: {
+        height: responsiveHeight(100),
+        justifyContent: 'center',
+        paddingHorizontal: 16,
+        // backgroundColor: 'yellow',
+    },
+    CategoryList: {
+        height: responsiveHeight(6),
+        width: responsiveWidth(90),
+        backgroundColor: 'white',
+        borderRadius: responsiveWidth(3),
+        marginVertical: responsiveWidth(0.5),
+        elevation: 2,
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        gap: 30,
+        shadowColor: '#171717',
+        shadowOffset: { width: -2, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 3,
+    },
+
+    AddButton: {
+        position: 'absolute',
+        bottom: responsiveHeight(7), // Adjust as needed for your tab bar height
+        right: responsiveWidth(10), // Adjust as needed for your screen
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10,
+    },
+
+    AddButtonCircular: {
+        height: responsiveHeight(6),
+        width: responsiveHeight(6),
+        borderRadius: responsiveHeight(3),
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+    },
+
+    AddText: {
+        color: 'white',
+        fontSize: responsiveFontSize(3.5),
+        fontWeight: '400',
+        textAlign: 'center',
+        marginTop: -2, // Adjust vertical alignment of the + symbol
+    },
+    FirstFlex: {
+        marginTop: -5,
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 10,
+    },
+
+    CategoryName: {
+        color: 'black',
+        fontSize: responsiveFontSize(2),
+        fontWeight: '500',
+        width: responsiveWidth(45),
+    },
+    CategoryStatus: {
+        color: 'green',
+        fontSize: responsiveFontSize(1.9),
+    },
+    UpdateBtn: {
+        height: responsiveHeight(6),
+        width: responsiveWidth(30),
+        backgroundColor: '#7A41B2',
+        marginTop: responsiveHeight(5),
+        borderRadius: responsiveWidth(3),
+        // borderWidth: 2,
+        borderColor: 'rgba(141, 75, 205, 1)',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5, // For Android shadow
+    },
+    CancelBtn: {
+        height: responsiveHeight(6),
+        width: responsiveWidth(30),
+        backgroundColor: '#ffffff',
+        marginTop: responsiveHeight(1),
+        borderRadius: responsiveWidth(3),
+        // borderWidth: 2,
+        justifyContent: 'center',
+        // borderColor: 'rgba(141, 75, 205, 1)',
+        borderColor: '#E8E7E7',
+        // shadowColor: '#000',
+        // shadowOffset: {width: 0, height: 2},
+        // shadowOpacity: 0.25,
+        // shadowRadius: 3.84,
+        elevation: 2, // For Android shadow
+    },
+    UpdateText: {
+        color: 'white',
+        alignSelf: 'center',
+        fontSize: responsiveFontSize(1.9),
+        fontWeight: '800',
+        marginTop: responsiveHeight(1.5),
+    },
+    // CancelText: {
+    //   alignSelf: 'center',
+    //   fontSize: responsiveFontSize(1.9),
+    //   fontWeight: '800',
+    //   marginTop: responsiveHeight(1.5),
+    // },
+    flex: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        gap: 100,
+    },
+    crossIcon: {
+        marginTop: responsiveHeight(2),
+    },
+    InputHeadingName: {
+        color: 'black',
+        paddingLeft: responsiveWidth(6),
+        marginTop: responsiveHeight(3),
+        fontWeight: '700',
+    },
+    innercart: {
+        margin: 15,
+        marginBottom: responsiveHeight(0.1),
+        width: responsiveWidth(90),
+    },
+    UnderFlex: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    arrowIcon: {
+        fontSize: 20,
+        color: '#C4C4C4',
+        marginRight: 25,
+    },
+    employeeName: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#000',
+    },
+    employeeJobRole: {
+        fontSize: 14,
+        color: '#7E7E7E',
+    },
+    IconFlex: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    EyeIcon: {
+        marginTop: responsiveHeight(2.5),
+    },
+    modalContent: {
+        height: responsiveHeight(28),
+        width: responsiveWidth(80),
+        borderRadius: responsiveWidth(3),
+        backgroundColor: 'white',
+        justifyContent: 'center',
+        padding: responsiveWidth(5),
+        // alignItems: 'center',
+    },
+    eyeText: {
+        color: 'black',
+        padding: responsiveHeight(2),
+    },
+    // CancelBtn: {
+    //   height: responsiveHeight(4),
+    //   width: responsiveWidth(28),
+    //   backgroundColor: 'white',
+    //   display: 'flex',
+    //   textAlign: 'center',
+    //   justifyContent: 'center',
+    //   marginTop: responsiveHeight(7),
+    //   borderRadius: responsiveWidth(3),
+    //   borderWidth: 2,
+    //   borderColor: 'rgba(141, 75, 205, 1)',
+    // },
+    CancelText: {
+        // color: 'rgba(141, 75, 205, 1)',
+        color: '#888282',
+        alignSelf: 'center',
+        fontSize: responsiveFontSize(1.9),
+        fontWeight: '800',
+    },
+    genderOption: {
+        borderWidth: 1,
+        borderRadius: 5,
+        paddingHorizontal: 15,
+        paddingVertical: 10,
+        marginRight: 10,
+        alignItems: 'center',
+    },
+    FormHeading: {
+        // color: '#000' /* Black color */,
+        color: '#8A2BE2',
+        fontSize: responsiveFontSize(2.2),
+        fontWeight: '700',
+        marginLeft: responsiveWidth(7),
+        marginTop: responsiveHeight(3),
+        marginBottom: responsiveHeight(1),
+    },
+    AddText2: {
+        color: 'white',
+        textAlign: 'center',
+        fontWeight: '800',
+        fontSize: responsiveFontSize(2),
+        // marginTop: responsiveHeight(1.5),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    addEmployeeView: {
+        backgroundColor: '#fff',
+        height: responsiveHeight(8),
+        position: 'relative',
+        borderRadius: responsiveWidth(5),
+    },
+    rowContainer: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 35, //Adjust spacing between elements if needed
+    },
+    inputField: {
+        height: responsiveHeight(5), // Adjust as per your design
+        width: responsiveWidth(66),
+        borderWidth: 0, // Keeps a subtle border
+        borderColor: '#e5e5e5', // Light gray for border
+        borderRadius: responsiveWidth(2), // Rounded corners
+        backgroundColor: '#f5f5f5', // Light gray background
+        color: 'black', // Text color
+        marginTop: responsiveHeight(2),
+        marginLeft: responsiveHeight(2.5),
+        paddingLeft: 25, // Adjust spacing for text
+        fontSize: responsiveFontSize(1.8), // Adjust font size if required
+        elevation: 0, // Remove shadow on Android
+        shadowOpacity: 0, // No shadow opacity on iOS
+        shadowRadius: 0, // No shadow radius on iOS
+        shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+    },
+    popUpInputField: {
+        height: responsiveHeight(5), // Adjust as per your design
+        width: responsiveWidth(70),
+        borderWidth: 0, // Keeps a subtle border
+        borderColor: '#e5e5e5', // Light gray for border
+        borderRadius: responsiveWidth(2), // Rounded corners
+        backgroundColor: '#f5f5f5', // Light gray background
+        color: 'black', // Text color
+        marginTop: responsiveHeight(2),
+        // marginLeft: responsiveHeight(2.5),
+        paddingLeft: 25, // Adjust spacing for text
+        fontSize: responsiveFontSize(1.8), // Adjust font size if required
+        elevation: 0, // Remove shadow on Android
+        shadowOpacity: 0, // No shadow opacity on iOS
+        shadowRadius: 0, // No shadow radius on iOS
+        shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
+    },
+    inputText: {
+        fontSize: responsiveFontSize(1.8),
+        color: '#999999', // Subtle gray placeholder text
+        fontFamily: 'Roboto-Regular',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: responsiveHeight(1.5),
+    },
+    AddButtonWithInputField: {
+        // position: 'relative',
+        right: responsiveWidth(5),
+        // bottom: responsiveHeight(14),
+        alignItems: 'flex-end',
+        justifyContent: 'flex-end',
+        marginTop: responsiveHeight(2),
+    },
+    AddButtonWithInputFieldCircular: {
+        height: responsiveHeight(4), // Adjust size for a circular shape
+        width: responsiveHeight(4), // Match width to height for a perfect circle
+        backgroundColor: '#7A41B2', // Button background color
+        justifyContent: 'center', // Center the "+" sign vertically
+        alignItems: 'center', // Center the "+" sign horizontally
+        borderRadius: responsiveHeight(3.5), // Half of height for a perfect circle
+        // elevation: 5, // Add shadow for depth (optional for Android)
+        // shadowColor: '#000', // Shadow for iOS
+        // shadowOffset: {width: 0, height: 2},
+        // shadowOpacity: 0.3,
+        // shadowRadius: 3.84,
+    },
+    AddBtnTextWithInputField: {
+        color: 'white', // "+" sign color
+        fontSize: responsiveFontSize(2.5), // Size of the "+" sign
+        fontWeight: '400', // Bold text
+        textAlign: 'center',
+    },
+    selectedSkillsContainer: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        marginTop: 10,
+    },
+    skillTag: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#e0e0e0',
+        padding: 8,
+        borderRadius: 8,
+        marginRight: 5,
+        marginBottom: 5,
+    },
+    removeSkill: {
+        color: 'red',
+        marginLeft: 5,
+    },
+    popUpCancelBtn: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(20),
+        backgroundColor: '#ffffff',
+        marginTop: responsiveHeight(2),
+        borderRadius: responsiveWidth(3),
+        // borderWidth: 2,
+        justifyContent: 'center',
+        borderColor: 'rgba(141, 75, 205, 1)',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5, // For Android shadow
+
+    },
+    popUpCancelText: {
+        // color: 'rgba(141, 75, 205, 1)',
+        color: '#888282',
+        alignSelf: 'center',
+        fontSize: responsiveFontSize(1.6),
+        fontWeight: '600',
+    },
+    popUpAddBtn: {
+        height: responsiveHeight(5),
+        width: responsiveWidth(20),
+        backgroundColor: '#8D4CCD',
+        marginTop: responsiveHeight(2),
+        borderRadius: responsiveWidth(3),
+        // borderWidth: 2,
+        justifyContent: 'center',
+        borderColor: '#E8E7E7',
+        elevation: 2, // For Android shadow
+    },
+    popUpAddBtnText: {
+        color: '#ffffff',
+        textAlign: 'center',
+        fontWeight: '800',
+        fontSize: responsiveFontSize(2),
+        // marginTop: responsiveHeight(1.5),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    //certificate
+    uploadButton: {
+        backgroundColor: 'blue',
+        padding: 10,
+        borderRadius: 5,
+        marginBottom: 10,
+    },
+    uploadButtonText: {
+        color: 'white',
+        fontSize: responsiveScreenFontSize(5),
+    },
+    imagePreview: {
+        width: 100,
+        height: 100,
+        borderRadius: 5,
+        marginBottom: 10,
+    },
+    selectedCertificatesContainer: {
+        marginTop: 10,
+    },
+    certificateTag: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 5,
+        borderWidth: 1,
+        borderRadius: 5,
+        marginVertical: 2,
+    },
+    removeCertificate: {
+        marginLeft: 10,
+        color: 'red',
+    },
+
+    //Shift time modal styles
+    shiftModalContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        // backgroundColor: 'red',
+        maxHeight: '100%',
+        maxWidth: '100%',
+        marginBottom: -40,
+    },
+    shiftModalContent: {
+        backgroundColor: 'white',
+        borderRadius: 10,
+        width: '90%',
+        maxHeight: '80%',
+    },
+    shiftModalHeader: {
+        padding: 15,
+        // borderBottomWidth: 1,
+        // borderBottomColor: '#eee',
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    shiftModalTitle: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#000',
+    },
+    timePickerContainer: {
+        padding: 15,
+    },
+    dayRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 15,
+    },
+    dayText: {
+        width: 40,
+        fontSize: 12,
+        color: '#000',
+    },
+    timeInputContainer: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    timeInput: {
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 5,
+        padding: 5,
+        width: 50,
+        height: 30,
+        textAlign: 'center',
+        justifyContent: 'center',
+        fontSize: 12,
+    },
+    periodButton: {
+        backgroundColor: '#f0f0f0',
+        padding: 5,
+        borderRadius: 5,
+        width: 30,
+        height: 30,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    periodText: {
+        color: '#000',
+        fontSize: 10,
+    },
+    toText: {
+        marginHorizontal: 10,
+        color: '#000',
+    },
+    modalFooter: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        padding: 15,
+    },
+    cancelButtonText: {
+        color: '#666',
+        textAlign: 'center',
+        justifyContent: 'center',
+    },
+    shiftAddButton: {
+        backgroundColor: '#8D4CCD',
+        padding: 10,
+        borderRadius: 5,
+        minWidth: 70,
+        alignItems: 'center',
+    },
+    shiftAddButtonText: {
+        color: 'white',
+        fontWeight: '600',
+    },
+
+    // New view styles
+    inputContainer: {
+        // marginTop: 10,
+        marginBottom: 10,
+    },
+    targetContainer: {
+        // marginTop: 15,
+        marginBottom: 10,
+    },
+    questionContainer: {
+        display: 'flex',
+        flexDirection: 'row',
+        marginTop: 15,
+        marginBottom: 10,
+        justifyContent: 'space-between',
+    },
+    radioContainer: {
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
+        marginTop: 8,
+        marginLeft: 15,
+        gap: 5,
+    },
+    radioButton: {
+        paddingVertical: 8,
+        paddingHorizontal: 20,
+        borderRadius: 5,
+        borderWidth: 1,
+        borderColor: '#8A2BE2',
+    },
+    radioButtonSelected: {
+        backgroundColor: '#8A2BE2',
+    },
+    radioText: {
+        color: '#000',
+        fontSize: responsiveFontSize(1.8),
+    },
+
+    //Target
+    serviceModalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    serviceModalContent: {
+        backgroundColor: 'white',
+        padding: 20,
+        borderRadius: 10,
+        width: '90%',
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        marginBottom: 15,
+        color: '#333',
+    },
+    modalDropdown: {
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 5,
+        marginBottom: 10,
+        padding: 10,
+    },
+    modalInput: {
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 5,
+        padding: 10,
+        marginBottom: 5,
+    },
+    modalButtons: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    modalButton: {
+        padding: 10,
+        borderRadius: 5,
+        width: '45%',
+        alignItems: 'center',
+    },
+    serviceCancelButton: {
+        backgroundColor: '#ddd',
+    },
+    serviceAddButton: {
+        backgroundColor: '#8A2BE2',
+    },
+    serviceButtonText: {
+        color: 'white',
+        fontWeight: 'bold',
+    },
+    serviceItem: {
+        // backgroundColor: '#f5f5f5',
+        padding: 10,
+        borderRadius: 5,
+        marginTop: 10,
+    },
+    serviceText: {
+        color: '#333',
+        marginBottom: 5,
+    },
+    checkboxRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginRight: 20,
+    },
+    circularCheckbox: {
+        height: 12,
+        width: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#7E57C2',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 5,
+    },
+    circularCheckboxSelected: {
+        height: 8,
+        width: 8,
+        borderRadius: 6,
+        backgroundColor: '#7E57C2',
+    },
+    serviceListItem: {
+        // backgroundColor: '#f5f5f5',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: 10,
+        // gap: 10,
+        borderRadius: 5,
+        width: '100%',
+    },
+    serviceContent: {
+        backgroundColor: '#F9F9F9',
+        // borderWidth: 1,
+        // borderColor: 'black',
+        width: responsiveWidth(70),
+        marginLeft: responsiveHeight(1.5),
+        borderRadius: 5,
+        // marginTop: responsiveHeight(2),
+        padding: 15,
+    },
+    serviceNameRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    serviceCommRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    serviceTargetRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    serviceListText: {
+        color: '#000',
+        fontSize: responsiveFontSize(1.7),
+        marginBottom: 3,
+    },
+    removeServiceButton: {
+        marginRight: responsiveHeight(1.5),
+    },
+    crossCircle: {
+        backgroundColor: '#F9F9F9',
+        height: responsiveHeight(3),
+        width: responsiveWidth(5.9),
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 10,
+    },
+    dropdownItem: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
+    },
+
+    datePickerContainer: {
+        position: 'relative',
+        marginBottom: responsiveHeight(2),
+    },
+    calendarIcon: {
+        width: 15,
+        height: 15,
+        marginRight: responsiveWidth(1),
+        alignSelf: 'center',
+    },
+    inputError: {
+        borderColor: 'red',
+        borderWidth: 1,
+    },
+
+    certificatePreview: {
+        alignItems: 'center',
+        marginTop: 10,
+        height: 120,
+        width: responsiveWidth(80),
+        justifyContent: 'center',
+        alignContent: 'center',
+        marginLeft: 20,
+    },
+    certificateName: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#000',
+    },
+    previewText: {
+        color: 'grey',
+        fontSize: 12,
+        textAlign: 'center',
+    },
+
+    // exit
+    modalExitOverlay: {
+        // flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalExitContainer: {
+        backgroundColor: 'white',
+        padding: responsiveWidth(5),
+        borderRadius: 10,
+        width: responsiveWidth(80),
+    },
+    modalExitText: {
+        fontSize: responsiveFontSize(1.9),
+        color: '#666',
+        marginBottom: responsiveHeight(3),
+        textAlign: 'center',
+    },
+    modalExitButtons: {
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        marginTop: responsiveHeight(1),
+    },
+    modalExitButton: {
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(8),
+        borderRadius: 5,
+        minWidth: responsiveWidth(25),
+    },
+    cancelExitButton: {
+        backgroundColor: '#f0f0f0',
+    },
+    cancelExitButtonText: {
+        color: '#9D9D9D',
+    },
+    deleteExitButton: {
+        backgroundColor: '#8D4BCD',
+    },
+    employeeCard: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: responsiveWidth(4),
+        marginBottom: responsiveHeight(2),
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        marginHorizontal: responsiveWidth(8),
+        marginTop: responsiveHeight(2),
+    },
+    employeeCardHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: responsiveHeight(0.5),
+    },
+    avatarCircle: {
+        width: responsiveWidth(10),
+        height: responsiveWidth(10),
+        borderRadius: responsiveWidth(5),
+        backgroundColor: '#F3EEFF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: responsiveWidth(2),
+    },
+    avatarInitials: {
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '600',
+        color: '#6643B5',
+    },
+    employeeCardName: {
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '600',
+        color: '#1A1A1A',
+    },
+    employeeCardRole: {
+        fontSize: responsiveFontSize(1.4),
+        color: '#666',
+        marginTop: responsiveHeight(0.2),
+    },
+    employeeCardContactText: {
+        fontSize: responsiveFontSize(1.4),
+        color: '#666',
+    },
+    employeeCardCommissionRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 4,
+    },
+    employeeCardCommission: {
+        color: '#B0AFC2',
+        fontSize: 13,
+    },
+    employeeCardSpecializationLabel: {
+        fontWeight: 'bold',
+        color: '#1A1A1A',
+        fontSize: 13,
+        marginTop: 6,
+        marginBottom: 4,
+    },
+    employeeCardSpecializationsRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        marginBottom: 8,
+    },
+    employeeCardPill: {
+        backgroundColor: '#6643B5',
+        borderRadius: 8,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        marginRight: 6,
+        marginBottom: 4,
+    },
+    employeeCardPillText: {
+        color: '#fff',
+        fontSize: 12,
+        fontWeight: '500',
+    },
+    employeeCardContactRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 2,
+    },
+    dsHeader: {
+        fontSize: responsiveFontSize(2.5),
+        fontWeight: '700',
+        color: '#1A1A1A',
+        marginBottom: responsiveHeight(2),
+        marginHorizontal: responsiveWidth(4),
+    },
+    dsSearchContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F5F5F8',
+        borderRadius: 16,
+        paddingHorizontal: responsiveWidth(3), // reduced from 4
+        height: responsiveHeight(5.5),
+        marginHorizontal: responsiveWidth(1), // reduced from 2
+        marginBottom: responsiveHeight(2),
+    },
+    dsSearchIcon: {
+        width: responsiveHeight(2.6),
+        height: responsiveHeight(2.6),
+        tintColor: '#7A92A5',
+        marginRight: responsiveWidth(2),
+    },
+    dsSearchInput: {
+        flex: 1,
+        fontSize: responsiveFontSize(1.7),
+        color: '#1A1A1A',
+        fontWeight: '400',
+        paddingVertical: 0,
+        paddingTop: 0,
+        paddingBottom: 0,
+        marginTop: 0,
+        marginBottom: 0,
+        height: responsiveHeight(5.5),
+    },
+    searchContainer: {
+        height: responsiveHeight(5.5),
+        backgroundColor: '#F5F5F8',
+        borderRadius: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: responsiveWidth(4),
+        marginTop: responsiveHeight(4),
+        marginHorizontal: responsiveWidth(8),
+        marginBottom: responsiveHeight(1),
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    searchInput: {
+        flex: 1,
+        fontSize: responsiveFontSize(1.7),
+        color: '#1A1A1A',
+        fontWeight: '400',
+        paddingVertical: 0,
+        paddingTop: 0,
+        paddingBottom: 0,
+        marginTop: 0,
+        marginBottom: 0,
+        height: responsiveHeight(5.5),
+    },
+    dropdownItem: {
+        padding: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#e5e5e5',
+    },
+    dropdownItemText: {
+        fontSize: 16,
+        color: '#333',
+    },
+});

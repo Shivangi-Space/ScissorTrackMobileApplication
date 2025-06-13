@@ -48,6 +48,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { WheelPicker } from 'react-native-wheel-picker-android';
 
 import { useInitialData } from '../useInitialData';
+import EmployeeFormModal from '../EmployeeFormModal';
 
 const serviceFormData = {
   customerId: 'fd30431b-084c-4dbf-b664-391c54d635c3',
@@ -109,6 +110,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }
 
   const [showEmployeeDropdown, setShowEmployeeDropdown] = useState(false);
+  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
 
   const [employeeList, setEmployeeList] = useState<Employee[]>([]);
   const [addModalVisiblee, setAddModalVisiblee] = useState(true);
@@ -1484,7 +1486,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             {value.serviceCategoryName.charAt(0).toUpperCase() + value.serviceCategoryName.slice(1).toLowerCase()}
                           </Text>
                         </View>
-                        
+
                         <View style={styles.serviceFooter}>
                           <View style={styles.timeContainer}>
                             <Image
@@ -1763,12 +1765,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   {/* Service amount */}
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
-                     color: '#666',
-                     fontSize: responsiveFontSize(1.6),
-                     fontWeight: '500',
-                     marginLeft: responsiveWidth(2),
-                     marginTop: responsiveHeight(1),
-                     marginBottom: responsiveHeight(1),
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
                     }}>Service amount *</Text>
                     <TextInput
                       style={{
@@ -1917,13 +1919,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               handleInputChange('avgProcessingTime', totalMinutes.toString());
                               setShowTimeModal(false);
                             }}
-                            // style={{
-                            //   marginTop: 20,
-                            //   backgroundColor: '#273186',
-                            //   padding: 12,
-                            //   borderRadius: 8,
-                            //   alignItems: 'center',
-                            // }}
+                          // style={{
+                          //   marginTop: 20,
+                          //   backgroundColor: '#273186',
+                          //   padding: 12,
+                          //   borderRadius: 8,
+                          //   alignItems: 'center',
+                          // }}
                           >
                             <LinearGradient
                               colors={['#273186', '#E194D3']}
@@ -1935,8 +1937,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
-                            }}>
-                            <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
+                              }}>
+                              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Done</Text>
                             </LinearGradient>
                           </TouchableOpacity>
                         </View>
@@ -2480,12 +2482,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                         {/* ➕ Add button */}
                         <TouchableOpacity
-                          onPress={() => {
-                            navigation.navigate('Employee', {
-                              openAddEmployeeModal: true,
-                              fromAddService: true, // ✅ flag to track source
-                            });
-                          }}
+                          // onPress={() => {
+                          //   navigation.navigate('Employee', {
+                          //     openAddEmployeeModal: true,
+                          //     fromAddService: true, // ✅ flag to track source
+                          //   });
+                          // }}
+                          onPress={() => setShowEmployeeModal(true)}
                           style={{
                             marginLeft: responsiveWidth(2),
                             // backgroundColor: '#6643b5',
@@ -2525,8 +2528,34 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       Select the employees who will be delivering this service.
                     </Text>
                   </View>
+                  {/* <EmployeeFormModal
+                    visible={showEmployeeModal}
+                    setVisible={setShowEmployeeModal} // ✅ pass this
+                    onClose={() => setShowEmployeeModal(false)}
+                    onSubmit={(newEmployee) => {
+                      // Optionally, update employee list locally
+                      setEmployeeList((prev) => [...prev, newEmployee]);
 
-
+                     // Auto-select newly added employee
+  handleInputChange('serviceProviderEmployees', [
+    ...(serviceFormData.serviceProviderEmployees || []),
+    newEmployee.employeeId,
+  ]);
+                    }}
+                  /> */}
+                  <EmployeeFormModal
+  visible={showEmployeeModal}
+  setVisible={setShowEmployeeModal}
+  onClose={() => setShowEmployeeModal(false)}
+  onSubmit={(newEmployee) => {
+    setEmployeeList((prev) => [...prev, newEmployee]);
+    handleInputChange('serviceProviderEmployees', [
+      ...(serviceFormData.serviceProviderEmployees || []),
+      newEmployee.employeeId,
+    ]);
+    setShowEmployeeModal(false); // 🔁 Ensure it's also here
+  }}
+/>
 
                   {/* Service commission */}
                   {/* <View style={{ marginBottom: responsiveHeight(1) }}>
@@ -2564,7 +2593,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   <View style={{ marginBottom: responsiveHeight(1) }}>
                     <Text style={{
-                     color: '#666',
+                      color: '#666',
                       fontSize: responsiveFontSize(1.6),
                       fontWeight: '500',
                       marginLeft: responsiveWidth(2),
