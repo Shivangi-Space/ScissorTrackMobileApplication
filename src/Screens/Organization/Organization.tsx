@@ -890,7 +890,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         keyboardType: 'phone-pad',
                         style: {
                           // backgroundColor: 'white',
-                          fontSize: responsiveFontSize(1.9),
+                          fontSize: responsiveFontSize(1.7),
                           color: 'black',
                           height: responsiveHeight(6),
                           width: responsiveWidth(40),
@@ -1108,11 +1108,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   containerStyle={styles.dropdownContainer}
                   itemTextStyle={{ 
                     color: 'black', 
-                    fontSize: responsiveFontSize(2),
+                    fontSize: responsiveFontSize(1.6),
                     paddingVertical: responsiveHeight(1)
                   }}
-                  placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(2) }}
-                  selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(2) }}
+                  placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(1.7) }}
+                  selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(1.7) }}
                   data={states}
                   search
                   searchPlaceholder="Search state..."
@@ -1174,11 +1174,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   containerStyle={styles.dropdownContainer}
                   itemTextStyle={{ 
                     color: 'black', 
-                    fontSize: responsiveFontSize(2),
+                    fontSize: responsiveFontSize(1.7),
                     paddingVertical: responsiveHeight(1)
                   }}
-                  placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(2) }}
-                  selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(2) }}
+                  placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(1.7) }}
+                  selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(1.7) }}
                   data={cities}
                   search
                   searchPlaceholder="Search city..."
@@ -1471,7 +1471,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
     shadowRadius: 0,
     shadowOffset: { width: 0, height: 0 },
-    fontSize: responsiveFontSize(2)
+    fontSize: responsiveFontSize(1.7)
   },
 
   button: {

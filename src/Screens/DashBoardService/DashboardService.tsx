@@ -19,6 +19,7 @@ import {
   KeyboardAvoidingView,
   FlatList,
   BackHandler,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -829,6 +830,15 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       if (!serviceFormData.serviceName?.trim()) {
         error.serviceName = 'This field is required';
       }
+      if (serviceFormData.serviceName?.trim().length > 100) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          serviceName: 'Service name can’t exceed 100 characters',
+        }));
+        setIsAdding(false);
+        return;
+      }
+
       if (!serviceFormData.serviceAmount) {
         error.serviceAmount = 'This field is required';
       }
@@ -1211,15 +1221,75 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     fetchEmployees();
   }, []);;
 
+  // const handleAddCategory = async () => {
+  //   if (!categoryName.trim()) {
+  //     setCategoryNameError('This field is required');
+  //     return;
+  //   }
+
+  //   // Check if category already exists (case-insensitive)
+  //   const categoryExists = allCategory.some(
+  //     category => category.serviceCategoryName.toLowerCase() === categoryName.trim().toLowerCase()
+  //   );
+
+  //   if (categoryExists) {
+  //     setCategoryNameError('This category already exists');
+  //     return;
+  //   }
+
+  //   setCategoryNameError('');
+
+  //   try {
+  //     await createCategoryService(customerIds, idSalon, {
+  //       serviceCategoryName: categoryName.trim(),
+  //     });
+
+  //     // Refresh the category list
+  //     await getCategory(customerIds, idSalon);
+
+  //     // Reset form and close modal
+  //     setCategoryName('');
+  //     setIsAddCategoryModalVisible(false); // Close the modal
+
+  //     // Show success toast
+  //     Toast.show({
+  //       text1: 'Category added successfully',
+  //       text1Style: { fontSize: 16 },
+  //       type: 'success',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+
+  //   } catch (error) {
+  //     Toast.show({
+  //       text1: 'Failed to add category',
+  //       text1Style: { fontSize: 14, color: 'red' },
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   }
+  // };
+
   const handleAddCategory = async () => {
-    if (!categoryName.trim()) {
+    const trimmedName = categoryName.trim();
+
+    if (!trimmedName) {
       setCategoryNameError('This field is required');
+      return;
+    }
+
+    if (trimmedName.length > 50) {
+      setCategoryNameError("Category name can't exceed 50 characters");
       return;
     }
 
     // Check if category already exists (case-insensitive)
     const categoryExists = allCategory.some(
-      category => category.serviceCategoryName.toLowerCase() === categoryName.trim().toLowerCase()
+      category =>
+        category.serviceCategoryName.toLowerCase() === trimmedName.toLowerCase()
     );
 
     if (categoryExists) {
@@ -1227,21 +1297,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       return;
     }
 
+    // Proceed to add
     setCategoryNameError('');
 
     try {
       await createCategoryService(customerIds, idSalon, {
-        serviceCategoryName: categoryName.trim(),
+        serviceCategoryName: trimmedName,
       });
 
-      // Refresh the category list
       await getCategory(customerIds, idSalon);
 
-      // Reset form and close modal
       setCategoryName('');
-      setIsAddCategoryModalVisible(false); // Close the modal
+      setIsAddCategoryModalVisible(false);
 
-      // Show success toast
       Toast.show({
         text1: 'Category added successfully',
         text1Style: { fontSize: 16 },
@@ -1250,7 +1318,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         visibilityTime: 3000,
         autoHide: true,
       });
-
     } catch (error) {
       Toast.show({
         text1: 'Failed to add category',
@@ -1487,17 +1554,17 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </View>
 
                         <View style={styles.serviceFooter}>
-                        {value.avgProcessingTime ? (
-  <View style={styles.timeContainer}>
-    <Image
-      source={require('../../assets/Icons/clock.png')}
-      style={styles.timeIcon}
-    />
-    <Text style={styles.timeText}>
-      {formatProcessingTime(value.avgProcessingTime)}
-    </Text>
-  </View>
-) : null}
+                          {value.avgProcessingTime ? (
+                            <View style={styles.timeContainer}>
+                              <Image
+                                source={require('../../assets/Icons/clock.png')}
+                                style={styles.timeIcon}
+                              />
+                              <Text style={styles.timeText}>
+                                {formatProcessingTime(value.avgProcessingTime)}
+                              </Text>
+                            </View>
+                          ) : null}
 
 
                           <View style={styles.priceContainer}>
@@ -1543,305 +1610,330 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             margin: 0,
             marginHorizontal: responsiveWidth(4),
             justifyContent: 'flex-end',
-            height: responsiveHeight(80)
+            // height: responsiveHeight(80),
+            marginTop: responsiveHeight(10),
           }}
         >
-          <KeyboardAvoidingView
-            style={{ maxHeight: '99%' }}
-          >
-            <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent' }}>
-              {/* Gradient Header */}
-              <LinearGradient
-                colors={['#273186', '#E194D3']}
-                start={{ x: 0.1, y: 0.1 }}
-                end={{ x: 1, y: 0.5 }}
-                style={{
-                  borderTopLeftRadius: responsiveWidth(5),
-                  borderTopRightRadius: responsiveWidth(5),
-                  paddingVertical: responsiveHeight(3),
-                  alignItems: 'center',
-                }}
-              >
-                <Text style={{
-                  color: '#fff',
-                  fontSize: responsiveFontSize(2.5),
-                  fontWeight: '700',
-                }}>Add Service</Text>
-              </LinearGradient>
+          <View style={{
+            height: '99%',
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(5),
+            overflow: 'hidden',
+          }}>
+            {/* Gradient Header */}
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderTopLeftRadius: responsiveWidth(5),
+                borderTopRightRadius: responsiveWidth(5),
+                paddingVertical: responsiveHeight(3),
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{
+                color: '#fff',
+                fontSize: responsiveFontSize(2.5),
+                fontWeight: '700',
+              }}>Add Service</Text>
+            </LinearGradient>
 
-              {/* White Box */}
-              <View style={{
+            {/* White Box */}
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              style={{
                 backgroundColor: '#fff',
                 borderBottomLeftRadius: responsiveWidth(5),
                 borderBottomRightRadius: responsiveWidth(5),
                 paddingTop: responsiveHeight(2),
-                paddingBottom: 0,
+                paddingBottom: 5,
                 shadowColor: '#000',
                 shadowOpacity: 0.08,
                 shadowRadius: 8,
                 elevation: 5,
                 height: responsiveHeight(80),
               }}>
-                <ScrollView
-                  keyboardShouldPersistTaps="handled"
-                  contentContainerStyle={{
-                    paddingHorizontal: responsiveWidth(3.5), // Restore modal padding
-                    paddingBottom: responsiveHeight(5),
-                    flexGrow: 1,
-                  }}
-                  showsVerticalScrollIndicator={false}
-                >
-                  {/* Category Dropdown + Add Button */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <Text style={{
-                      color: '#666',
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
-                      marginTop: responsiveHeight(1),
-                      marginBottom: responsiveHeight(1),
-                    }}>Service category *</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
-                      <Dropdown
-                        style={{
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          flex: 1,
-                          borderWidth: 0,
-                        }}
-                        itemTextStyle={{
-                          color: '#000',
-                          fontSize: responsiveFontSize(1.8),
-                          paddingVertical: responsiveHeight(0.5)
-                        }}
-                        placeholderStyle={{
-                          color: '#888',
-                          fontSize: responsiveFontSize(1.8),
-                          paddingVertical: responsiveHeight(0.5)
-                        }}
-                        selectedTextStyle={{
-                          color: '#000',
-                          fontSize: responsiveFontSize(1.8),
-                          paddingVertical: responsiveHeight(0.5)
-                        }}
-                        containerStyle={{
-                          borderRadius: responsiveWidth(3),
-                          backgroundColor: '#FFFFFF',
-                          marginTop: 2,
-                          elevation: 5,
-                          shadowColor: '#000',
-                          shadowOffset: { width: 0, height: 2 },
-                          shadowOpacity: 0.1,
-                          shadowRadius: 4,
-                        }}
-                        data={allCategory.length > 0
-                          ? allCategory
-                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                            .map(category => ({
-                              categoryId: category.serviceCategoryId,
-                              categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
-                              disabled: false
-                            }))
-                          : [{
-                            categoryId: 'no-categories',
-                            categoryName: 'No categories found',
-                            disabled: true
-                          }]
-                        }
-                        maxHeight={responsiveHeight(40)}
-                        labelField="categoryName"
-                        valueField="categoryId"
-                        placeholder="Select service category *"
-                        search
-                        searchPlaceholder='Search category'
-                        value={selectedCategory?.categoryId}
-                        onFocus={() => setShowDropdown(true)}
-                        onBlur={() => setShowDropdown(false)}
-                        onChange={item => {
-                          if (!item.disabled) {
-                            handleCategorySelect(item);
-                          }
-                        }}
-                        disable={isLoadingCategories}
-                        iconStyle={{ tintColor: '#6643b5' }}
-                        renderItem={(item, selected) => (
-                          <View style={{
-                            padding: responsiveHeight(1.5),
-                            borderBottomWidth: 1,
-                            borderBottomColor: '#f0f0f0',
-                            backgroundColor: selected ? '#F4F6F8' : 'transparent',
-                            opacity: item.disabled ? 0.5 : 1
-                          }}>
-                            <Text style={{
-                              color: item.disabled ? '#888' : (selected ? '#6643b5' : '#000'),
-                              fontSize: responsiveFontSize(1.8),
-                              paddingVertical: responsiveHeight(0.5),
-                              paddingLeft: responsiveWidth(2),
-                            }}>
-                              {item.categoryName}
-                            </Text>
-                          </View>
-                        )}
-                      />
-                      <TouchableOpacity
-                        onPress={toggleAddCategory}
-                        style={{
-                          marginLeft: responsiveWidth(3),
-                          height: responsiveHeight(5),
-                          width: responsiveHeight(5),
-                          borderRadius: responsiveHeight(2.5),
-                          overflow: 'hidden',
-                          zIndex: 1,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}>
-                        <LinearGradient
-                          colors={['#E194D3', '#273186']}
-                          start={{ x: 0.65, y: 0.95 }}
-                          end={{ x: 0.41, y: 0.01 }}
-                          locations={[0, 1]}
-                          style={{
-                            flex: 1,
-                            width: '100%',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                        >
-                          <Text style={{
-                            color: '#fff',
-                            fontSize: responsiveFontSize(2.5),
-                            fontWeight: '400',
-                            textAlign: 'center',
-                            lineHeight: responsiveHeight(4),
-                            height: responsiveHeight(4)
-                          }}>+</Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                    </View>
-                    {vailidationErrors.serviceCategoryName && (
-                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceCategoryName}</Text>
-                    )}
-                  </View>
-
-                  {/* Service Name */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <Text style={{
-                      color: '#666',
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
-                      marginTop: responsiveHeight(1),
-                      marginBottom: responsiveHeight(1),
-                    }}>Service name *</Text>
-                    <TextInput
+              <ScrollView
+                // keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{
+                  paddingHorizontal: responsiveWidth(3.5), // Restore modal padding
+                  paddingBottom: responsiveHeight(12),
+                  flexGrow: 1,
+                }}
+              // showsVerticalScrollIndicator={false}
+              >
+                {/* Category Dropdown + Add Button */}
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service category *</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                    <Dropdown
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
+                        flex: 1,
                         borderWidth: 0,
+                      }}
+                      itemTextStyle={{
                         color: '#000',
-                        fontWeight: '400'
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
                       }}
-                      placeholder="Enter service name *"
-                      placeholderTextColor="#888"
-                      value={serviceFormData.serviceName}
-                      onChangeText={text => {
-                        if (text.length <= 30) {
-                          handleInputChange('serviceName', text);
-                        }
+                      placeholderStyle={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
                       }}
-                      maxLength={30}
-                    />
-                    {vailidationErrors.serviceName && (
-                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceName}</Text>
-                    )}
-                  </View>
-
-                  {/* Service amount */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <Text style={{
-                      color: '#666',
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
-                      marginTop: responsiveHeight(1),
-                      marginBottom: responsiveHeight(1),
-                    }}>Service amount *</Text>
-                    <TextInput
-                      style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
-                        borderWidth: 0,
+                      selectedTextStyle={{
                         color: '#000',
-                        fontWeight: '400'
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
                       }}
-                      placeholder="Enter service amount *"
-                      placeholderTextColor="#888"
-                      keyboardType="numeric"
-                      value={
-                        isServiceAmountFocused || serviceFormData.serviceAmount === ''
-                          ? serviceFormData.serviceAmount
-                          : formatIndianNumber(serviceFormData.serviceAmount)
+                      inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(1),
+                        marginVertical: responsiveHeight(0.2),
+                        overflow: 'hidden'
+                      }}
+                      data={allCategory.length > 0
+                        ? allCategory
+                          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                          .map(category => ({
+                            categoryId: category.serviceCategoryId,
+                            categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
+                            disabled: false
+                          }))
+                        : [{
+                          categoryId: 'no-categories',
+                          categoryName: 'No categories found',
+                          disabled: true
+                        }]
                       }
-                      onFocus={() => setIsServiceAmountFocused(true)}
-                      onBlur={() => setIsServiceAmountFocused(false)}
-                      onChangeText={text => {
-                        // Accept empty string or valid numbers (including 0)
-                        if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
-                          handleInputChange('serviceAmount', text);
+                      maxHeight={responsiveHeight(40)}
+                      labelField="categoryName"
+                      valueField="categoryId"
+                      placeholder="Select service category *"
+                      search
+                      searchPlaceholder='Search category'
+                      value={selectedCategory?.categoryId}
+                      onFocus={() => setShowDropdown(true)}
+                      onBlur={() => setShowDropdown(false)}
+                      onChange={item => {
+                        if (!item.disabled) {
+                          handleCategorySelect(item);
                         }
                       }}
+                      disable={isLoadingCategories}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                      renderItem={(item, selected) => (
+                        <View style={{
+                          paddingVertical: responsiveHeight(1),
+                          paddingHorizontal: responsiveWidth(3),
+                          borderRadius: responsiveWidth(2),
+                          backgroundColor: selected ? '#E194D3' : 'transparent'
+                        }}>
+                          <Text style={{
+                            color: item.disabled ? '#888' : (selected ? '#000' : '#000'),
+                            fontSize: responsiveFontSize(1.7),
+                            paddingVertical: responsiveHeight(0.5),
+                            paddingLeft: responsiveWidth(2),
+                          }}>
+                            {item.categoryName}
+                          </Text>
+                        </View>
+                      )}
                     />
-
-                    {vailidationErrors.serviceAmount && (
-                      <Text
+                    <TouchableOpacity
+                      onPress={toggleAddCategory}
+                      style={{
+                        marginLeft: responsiveWidth(3),
+                        height: responsiveHeight(5),
+                        width: responsiveHeight(5),
+                        borderRadius: responsiveHeight(2.5),
+                        overflow: 'hidden',
+                        zIndex: 1,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <LinearGradient
+                        colors={['#E194D3', '#273186']}
+                        start={{ x: 0.65, y: 0.95 }}
+                        end={{ x: 0.41, y: 0.01 }}
+                        locations={[0, 1]}
                         style={{
-                          color: 'red',
-                          fontSize: responsiveFontSize(1.4),
-                          marginBottom: responsiveHeight(1),
-                          marginLeft: responsiveWidth(2)
+                          flex: 1,
+                          width: '100%',
+                          alignItems: 'center',
+                          justifyContent: 'center'
                         }}
                       >
-                        {vailidationErrors.serviceAmount}
-                      </Text>
-                    )}
+                        <Text style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: '400',
+                          textAlign: 'center',
+                          lineHeight: responsiveHeight(4),
+                          height: responsiveHeight(4)
+                        }}>+</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
                   </View>
+                  {vailidationErrors.serviceCategoryName && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceCategoryName}</Text>
+                  )}
+                </View>
 
-
-                  {/* Service processing time */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <Text style={{
-                      color: '#666',
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
-                      marginTop: responsiveHeight(1),
+                {/* Service Name */}
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service name *</Text>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
                       marginBottom: responsiveHeight(1),
-                    }}>Service duration</Text>
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }}
+                    placeholder="Enter service name *"
+                    placeholderTextColor="#888"
+                    value={serviceFormData.serviceName}
+                    // onChangeText={text => {
+                    //   if (text.length <= 30) {
+                    //     handleInputChange('serviceName', text);
+                    //   }
+                    // }}
+                    // maxLength={30}
+                    onChangeText={text => {
+                      handleInputChange('serviceName', text);
 
-                    <TouchableOpacity
-                      onPress={() => setShowTimeModal(true)}
+                      if (text.trim().length > 100) {
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          serviceName: 'Service name can’t exceed 100 characters',
+                        }));
+                      } else if (!text.trim()) {
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          serviceName: 'This field is required',
+                        }));
+                      } else {
+                        setVailidationErrors(prev => {
+                          const updated = { ...prev };
+                          delete updated.serviceName;
+                          return updated;
+                        });
+                      }
+                    }}
+
+                  />
+                  {vailidationErrors.serviceName && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceName}</Text>
+                  )}
+                </View>
+
+                {/* Service amount */}
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service amount *</Text>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }}
+                    placeholder="Enter service amount *"
+                    placeholderTextColor="#888"
+                    keyboardType="numeric"
+                    value={
+                      isServiceAmountFocused || serviceFormData.serviceAmount === ''
+                        ? serviceFormData.serviceAmount
+                        : formatIndianNumber(serviceFormData.serviceAmount)
+                    }
+                    onFocus={() => setIsServiceAmountFocused(true)}
+                    onBlur={() => setIsServiceAmountFocused(false)}
+                    onChangeText={text => {
+                      // Accept empty string or valid numbers (including 0)
+                      if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
+                        handleInputChange('serviceAmount', text);
+                      }
+                    }}
+                  />
+
+                  {vailidationErrors.serviceAmount && (
+                    <Text
                       style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        justifyContent: 'center',
-                        marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
+                        color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginBottom: responsiveHeight(1),
+                        marginLeft: responsiveWidth(2)
                       }}
                     >
+                      {vailidationErrors.serviceAmount}
+                    </Text>
+                  )}
+                </View>
+
+
+                {/* Service processing time */}
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service duration</Text>
+
+                  <TouchableOpacity
+                    onPress={() => setShowTimeModal(true)}
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text
                         style={{
-                          fontSize: responsiveFontSize(1.8),
+                          fontSize: responsiveFontSize(1.7),
                           color: serviceFormData.avgProcessingTime ? '#000' : '#888',
                         }}
                       >
@@ -1849,152 +1941,159 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           ? `${Math.floor(Number(serviceFormData.avgProcessingTime) / 60)} hr ${Number(serviceFormData.avgProcessingTime) % 60} mins`
                           : 'Select service duration'}
                       </Text>
-                    </TouchableOpacity>
+                      <Ionicons name="time-outline" size={18} color="#888" style={{ marginLeft: 10 }} />
+                      {/* <Image
+                                source={require('../../assets/Icons/clock.png')}
+                                style={styles.timeIcon}
+                              /> */}
+                    </View>
+                  </TouchableOpacity>
 
-                    <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0,alignItems:'center' }}>
-                      <View style={{ 
-                        backgroundColor: '#fff', 
-                        marginTop: responsiveHeight(60),
-                        width: responsiveWidth(92),
-                        borderTopLeftRadius: responsiveWidth(5), 
-                        borderTopRightRadius: responsiveWidth(5),
-                        paddingBottom: responsiveHeight(2),
-                        height: responsiveHeight(50),
-                      }}>
-                        <LinearGradient
-                          colors={['#273186', '#E194D3']}
-                          start={{ x: 0.1, y: 0.1 }}
-                          end={{ x: 1, y: 0.5 }}
-                          style={{
-                            borderTopLeftRadius: responsiveWidth(5),
-                            borderTopRightRadius: responsiveWidth(5),
-                            paddingVertical: responsiveHeight(3),
-                            alignItems: 'center',
-                          }}
-                        >
+
+                  <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center' }}>
+                    <View style={{
+                      backgroundColor: '#fff',
+                      marginTop: responsiveHeight(60),
+                      width: responsiveWidth(92),
+                      borderTopLeftRadius: responsiveWidth(5),
+                      borderTopRightRadius: responsiveWidth(5),
+                      paddingBottom: responsiveHeight(2),
+                      height: responsiveHeight(50),
+                    }}>
+                      <LinearGradient
+                        colors={['#273186', '#E194D3']}
+                        start={{ x: 0.1, y: 0.1 }}
+                        end={{ x: 1, y: 0.5 }}
+                        style={{
+                          borderTopLeftRadius: responsiveWidth(5),
+                          borderTopRightRadius: responsiveWidth(5),
+                          paddingVertical: responsiveHeight(3),
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Text style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: '700',
+                        }}>Service Duration</Text>
+                      </LinearGradient>
+
+                      <View style={{ padding: responsiveWidth(5) }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                           <Text style={{
-                            color: '#fff',
-                            fontSize: responsiveFontSize(2.5),
-                            fontWeight: '700',
-                          }}>Service Duration</Text>
-                        </LinearGradient>
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.8),
+                            fontWeight: '500',
+                            width: 100,
+                            textAlign: 'center'
+                          }}>Hours</Text>
+                          <Text style={{
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.8),
+                            fontWeight: '500',
+                            width: 100,
+                            textAlign: 'center'
+                          }}>Minutes</Text>
+                          <Text style={{
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.8),
+                            fontWeight: '500',
+                            width: 100,
+                            textAlign: 'center'
+                          }}>Seconds</Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
+                          <WheelPicker
+                            selectedItem={selectedHours}
+                            data={hourItems}
+                            onItemSelected={index => setSelectedHours(index)}
+                            style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
+                          />
+                          <WheelPicker
+                            selectedItem={selectedMinutes}
+                            data={minuteItems}
+                            onItemSelected={index => setSelectedMinutes(index)}
+                            style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
+                          />
+                          <WheelPicker
+                            selectedItem={selectedSeconds}
+                            data={secondItems}
+                            onItemSelected={index => setSelectedSeconds(index)}
+                            style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
+                          />
+                        </View>
 
-                        <View style={{ padding: responsiveWidth(5) }}>
-                          <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                            <Text style={{ 
-                              color: '#666', 
-                              fontSize: responsiveFontSize(1.8), 
-                              fontWeight: '500',
-                              width: 100,
-                              textAlign: 'center'
-                            }}>Hours</Text>
-                            <Text style={{ 
-                              color: '#666', 
-                              fontSize: responsiveFontSize(1.8), 
-                              fontWeight: '500',
-                              width: 100,
-                              textAlign: 'center'
-                            }}>Minutes</Text>
-                            <Text style={{ 
-                              color: '#666', 
-                              fontSize: responsiveFontSize(1.8), 
-                              fontWeight: '500',
-                              width: 100,
-                              textAlign: 'center'
-                            }}>Seconds</Text>
-                          </View>
-                          <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
-                            <WheelPicker
-                              selectedItem={selectedHours}
-                              data={hourItems}
-                              onItemSelected={index => setSelectedHours(index)}
-                              style={{ width: 100, height: 150 }}
-                              selectedItemTextFontFamily="System"
-                              itemTextFontFamily="System"
-                            />
-                            <WheelPicker
-                              selectedItem={selectedMinutes}
-                              data={minuteItems}
-                              onItemSelected={index => setSelectedMinutes(index)}
-                              style={{ width: 100, height: 150 }}
-                              selectedItemTextFontFamily="System"
-                              itemTextFontFamily="System"
-                            />
-                            <WheelPicker
-                              selectedItem={selectedSeconds}
-                              data={secondItems}
-                              onItemSelected={index => setSelectedSeconds(index)}
-                              style={{ width: 100, height: 150 }}
-                              selectedItemTextFontFamily="System"
-                              itemTextFontFamily="System"
-                            />
-                          </View>
-
-                          {/* Buttons Row */}
-                          <View style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            paddingHorizontal: responsiveWidth(5),
-                            paddingBottom: responsiveHeight(2),
-                            marginTop: responsiveHeight(2),
-                          }}>
-                            <TouchableOpacity
+                        {/* Buttons Row */}
+                        <View style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          paddingHorizontal: responsiveWidth(5),
+                          paddingBottom: responsiveHeight(2),
+                          marginTop: responsiveHeight(2),
+                        }}>
+                          <TouchableOpacity
+                            style={{
+                              backgroundColor: '#fff',
+                              borderRadius: responsiveWidth(2),
+                              borderWidth: 1,
+                              borderColor: '#E8E7E7',
+                              flex: 1,
+                              marginRight: responsiveWidth(2),
+                              height: responsiveHeight(6),
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}
+                            onPress={() => setShowTimeModal(false)}
+                          >
+                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={{ flex: 1, height: responsiveHeight(6) }}
+                            onPress={() => {
+                              const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                              handleInputChange('avgProcessingTime', totalMinutes.toString());
+                              setShowTimeModal(false);
+                              setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+                            }}
+                          >
+                            <LinearGradient
+                              colors={['#273186', '#E194D3']}
+                              start={{ x: 0.1, y: 0.1 }}
+                              end={{ x: 1, y: 0.5 }}
                               style={{
-                                backgroundColor: '#fff',
                                 borderRadius: responsiveWidth(2),
-                                borderWidth: 1,
-                                borderColor: '#E8E7E7',
-                                flex: 1,
-                                marginRight: responsiveWidth(2),
                                 height: responsiveHeight(6),
                                 justifyContent: 'center',
                                 alignItems: 'center',
                               }}
-                              onPress={() => setShowTimeModal(false)}
                             >
-                              <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              style={{ flex: 1, height: responsiveHeight(6) }}
-                              onPress={() => {
-                                const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
-                                handleInputChange('avgProcessingTime', totalMinutes.toString());
-                                setShowTimeModal(false);
-                                setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
-                              }}
-                            >
-                              <LinearGradient
-                                colors={['#273186', '#E194D3']}
-                                start={{ x: 0.1, y: 0.1 }}
-                                end={{ x: 1, y: 0.5 }}
-                                style={{
-                                  borderRadius: responsiveWidth(2),
-                                  height: responsiveHeight(6),
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}
-                              >
-                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
-                              </LinearGradient>
-                            </TouchableOpacity>
-                          </View>
+                              <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
+                            </LinearGradient>
+                          </TouchableOpacity>
                         </View>
                       </View>
-                    </Modal>
+                    </View>
+                  </Modal>
 
 
-                    <Text style={{
-                      color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
-                      //  marginLeft: responsiveWidth(2)
+                  <Text style={{
+                    color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
+                    //  marginLeft: responsiveWidth(2)
 
-                    }}>
-                      Service duration is calculated in minutes.
-                    </Text>
-                  </View>
+                  }}>
+                    Service duration is calculated in minutes.
+                  </Text>
+                </View>
 
-                  {/* Repetition interval */}
-                  {/* <View style={{ marginBottom: responsiveHeight(1) }}>
+                {/* Repetition interval */}
+                {/* <View style={{ marginBottom: responsiveHeight(1) }}>
                     <TextInput
                       style={{
                         backgroundColor: '#f5f5f5',
@@ -2027,101 +2126,101 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     )}
                   </View> */}
 
-                  <View style={{ marginBottom: responsiveHeight(1), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-                    <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
-                      Repeat this service?
-                    </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
-                      <TouchableOpacity onPress={() => setRepeatService('yes')} style={{ flexDirection: 'row', alignItems: 'center', marginRight: responsiveWidth(5) }}>
-                        <View style={{
-                          height: 12,
-                          width: 12,
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          borderColor: '#7E57C2',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: 5,
-                        }}>
-                          {repeatService === 'yes' && <View style={{
-                            height: 8,
-                            width: 8,
-                            borderRadius: 6,
-                            backgroundColor: '#7E57C2',
-                          }} />}
-                        </View>
-                        <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity onPress={() => setRepeatService('no')} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <View style={{
-                          height: 12,
-                          width: 12,
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          borderColor: '#7E57C2',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: 5,
-                        }}>
-                          {repeatService === 'no' && <View style={{
-                            height: 8,
-                            width: 8,
-                            borderRadius: 6,
-                            backgroundColor: '#7E57C2',
-                          }} />}
-                        </View>
-                        <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-
-                  {repeatService === 'yes' && (
-                    <View style={{ marginBottom: responsiveHeight(1) }}>
-                      <Text style={{
-                            color: '#fff',
-                            fontSize: responsiveFontSize(2.5),
-                            fontWeight: '700',
-                          }}>Repetition Interval</Text>
-                      <TextInput
-                        style={{
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          marginBottom: vailidationErrors.repetitionIntervalDays ? responsiveHeight(0.5) : responsiveHeight(1),
-                          fontSize: responsiveFontSize(1.8),
-                          borderWidth: 0,
-                          color: '#000',
-                          fontWeight: '400'
-                        }}
-                        placeholder="Enter repetition interval "
-                        placeholderTextColor="#888"
-                        keyboardType="numeric"
-                        value={serviceFormData.repetitionIntervalDays}
-                        onChangeText={text => {
-                          const numericValue = text.replace(/[^0-9]/g, '');
-                          handleInputChange('repetitionIntervalDays', numericValue);
-                        }}
-                      />
-                      <Text style={{
-                        color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
-                        // marginLeft: responsiveWidth(2)
-
+                <View style={{ marginBottom: responsiveHeight(1), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
+                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
+                    Repeat this service?
+                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
+                    <TouchableOpacity onPress={() => setRepeatService('yes')} style={{ flexDirection: 'row', alignItems: 'center', marginRight: responsiveWidth(5) }}>
+                      <View style={{
+                        height: 12,
+                        width: 12,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: '#7E57C2',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: 5,
                       }}>
-                        Repetition interval is calculated in days.
+                        {repeatService === 'yes' && <View style={{
+                          height: 8,
+                          width: 8,
+                          borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />}
+                      </View>
+                      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => setRepeatService('no')} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <View style={{
+                        height: 12,
+                        width: 12,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: '#7E57C2',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: 5,
+                      }}>
+                        {repeatService === 'no' && <View style={{
+                          height: 8,
+                          width: 8,
+                          borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />}
+                      </View>
+                      <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {repeatService === 'yes' && (
+                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                    <Text style={{
+                      color: '#fff',
+                      fontSize: responsiveFontSize(2.5),
+                      fontWeight: '700',
+                    }}>Repetition Interval</Text>
+                    <TextInput
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: vailidationErrors.repetitionIntervalDays ? responsiveHeight(0.5) : responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }}
+                      placeholder="Enter repetition interval "
+                      placeholderTextColor="#888"
+                      keyboardType="numeric"
+                      value={serviceFormData.repetitionIntervalDays}
+                      onChangeText={text => {
+                        const numericValue = text.replace(/[^0-9]/g, '');
+                        handleInputChange('repetitionIntervalDays', numericValue);
+                      }}
+                    />
+                    <Text style={{
+                      color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
+                      // marginLeft: responsiveWidth(2)
+
+                    }}>
+                      Repetition interval is calculated in days.
+                    </Text>
+                    {serviceFormData.repetitionIntervalDays?.length > 3 && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        Not more than 3 digits can be entered
                       </Text>
-                      {serviceFormData.repetitionIntervalDays?.length > 3 && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                          Not more than 3 digits can be entered
-                        </Text>
-                      )}
-                    </View>
-                  )}
+                    )}
+                  </View>
+                )}
 
 
-                  {/* Select employees */}
-                  {/* <View style={{ marginBottom: responsiveHeight(1) }}>
+                {/* Select employees */}
+                {/* <View style={{ marginBottom: responsiveHeight(1) }}>
                     {employeeList.length === 0 ? (
                       <View
                         style={{
@@ -2323,284 +2422,292 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     </Text>
                   </View> */}
 
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <Text style={{
-                      color: '#666',
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
-                      marginTop: responsiveHeight(1),
-                      marginBottom: responsiveHeight(1),
-                    }}>Select employees</Text>
-                    {employeeList.length === 0 ? (
-                      <View
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Select employees</Text>
+                  {employeeList.length === 0 ? (
+                    <View
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                      }}>
+                      <Text
                         style={{
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          justifyContent: 'center',
+                          color: '#888',
+                          fontSize: responsiveFontSize(1.7),
                         }}>
-                        <Text
+                        No employees found
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <View style={{ flex: 1 }}>
+                        <Dropdown
+                          onFocus={fetchEmployees}
                           style={{
+                            backgroundColor: '#f5f5f5',
+                            borderRadius: responsiveWidth(3),
+                            paddingHorizontal: responsiveWidth(4),
+                            height: responsiveHeight(6),
+                            marginBottom: responsiveHeight(1),
+                            borderWidth: 0,
+                          }}
+                          itemTextStyle={{
+                            color: '#000',
+                            fontSize: responsiveFontSize(1.8),
+                            paddingVertical: responsiveHeight(0.5),
+                          }}
+                          placeholderStyle={{
                             color: '#888',
                             fontSize: responsiveFontSize(1.8),
-                          }}>
-                          No employees found
-                        </Text>
-                      </View>
-                    ) : (
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <View style={{ flex: 1 }}>
-                          <Dropdown
-                          onFocus={fetchEmployees}
-                            style={{
-                              backgroundColor: '#f5f5f5',
-                              borderRadius: responsiveWidth(3),
-                              paddingHorizontal: responsiveWidth(4),
-                              height: responsiveHeight(6),
-                              marginBottom: responsiveHeight(1),
-                              borderWidth: 0,
-                            }}
-                            itemTextStyle={{
-                              color: '#000',
-                              fontSize: responsiveFontSize(1.8),
-                              paddingVertical: responsiveHeight(0.5),
-                            }}
-                            placeholderStyle={{
-                              color: '#888',
-                              fontSize: responsiveFontSize(1.8),
-                              paddingVertical: responsiveHeight(0.5),
-                            }}
-                            selectedTextStyle={{
-                              color: '#000',
-                              fontSize: responsiveFontSize(1.8),
-                              paddingVertical: responsiveHeight(0.5),
-                            }}
-                            containerStyle={{
-                              borderRadius: responsiveWidth(3),
-                              backgroundColor: '#FFFFFF',
-                              marginTop: 2,
-                              elevation: 5,
-                              shadowColor: '#000',
-                              shadowOffset: { width: 0, height: 2 },
-                              shadowOpacity: 0.1,
-                              shadowRadius: 4,
-                            }}
-                            data={employeeList
-                              .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
-                              .map(employee => ({
-                                label: employee.employeeName,
-                                value: employee.employeeId,
-                              }))}
-                            maxHeight={180}
-                            labelField="label"
-                            valueField="value"
-                            search
-                            searchPlaceholder="Search employee"
-                            value={null}
-                            onChange={item => {
-                              if (item) {
-                                const currentSelected = serviceFormData.serviceProviderEmployees || [];
-                                const isAlreadySelected = currentSelected.includes(item.value);
+                            paddingVertical: responsiveHeight(0.5),
+                          }}
+                          selectedTextStyle={{
+                            color: '#000',
+                            fontSize: responsiveFontSize(1.8),
+                            paddingVertical: responsiveHeight(0.5),
+                          }}
+                          containerStyle={{
+                            borderRadius: responsiveWidth(3),
+                            backgroundColor: '#FFFFFF',
+                            marginTop: 2,
+                            elevation: 5,
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 2 },
+                            shadowOpacity: 0.1,
+                            shadowRadius: 4,
+                          }}
+                          inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                          data={employeeList
+                            .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
+                            .map(employee => ({
+                              label: employee.employeeName,
+                              value: employee.employeeId,
+                            }))}
+                          maxHeight={180}
+                          labelField="label"
+                          valueField="value"
+                          search
+                          searchPlaceholder="Search employee"
+                          value={null}
+                          onChange={item => {
+                            if (item) {
+                              const currentSelected = serviceFormData.serviceProviderEmployees || [];
+                              const isAlreadySelected = currentSelected.includes(item.value);
 
-                                let newSelected;
-                                if (isAlreadySelected) {
-                                  newSelected = currentSelected.filter(id => id !== item.value);
-                                } else {
-                                  newSelected = [...currentSelected, item.value];
-                                }
-
-                                handleInputChange('serviceProviderEmployees', newSelected);
-                                setVailidationErrors(prev => ({
-                                  ...prev,
-                                  selectemployees: '',
-                                }));
+                              let newSelected;
+                              if (isAlreadySelected) {
+                                newSelected = currentSelected.filter(id => id !== item.value);
+                              } else {
+                                newSelected = [...currentSelected, item.value];
                               }
-                            }}
-                            renderLeftIcon={() => (
-                              <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                style={{
-                                  flex: 1,
-                                  minWidth: responsiveWidth(60),
-                                  maxWidth: responsiveWidth(80),
-                                }}
-                                contentContainerStyle={{
-                                  alignItems: 'center',
-                                  flexGrow: 1,
-                                  paddingRight: responsiveWidth(2),
-                                }}>
-                                {serviceFormData.serviceProviderEmployees?.length > 0 ? (
-                                  employeeList
-                                    .filter(emp => serviceFormData.serviceProviderEmployees.includes(emp.employeeId))
-                                    .map(emp => (
-                                      <TouchableOpacity
-                                        key={emp.employeeId}
-                                        onPress={() => {
-                                          const newSelected = serviceFormData.serviceProviderEmployees.filter(
-                                            id => id !== emp.employeeId
-                                          );
-                                          handleInputChange('serviceProviderEmployees', newSelected);
-                                        }}
-                                        style={{
-                                          backgroundColor: '#F4F6F8',
-                                          paddingHorizontal: responsiveWidth(2),
-                                          paddingVertical: responsiveHeight(0.5),
-                                          borderRadius: responsiveWidth(2),
-                                          marginRight: responsiveWidth(1),
-                                          flexDirection: 'row',
-                                          alignItems: 'center',
-                                          minWidth: responsiveWidth(20),
-                                          maxWidth: responsiveWidth(40),
-                                        }}>
-                                        <Text
-                                          style={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.6),
-                                            marginRight: responsiveWidth(1),
-                                            flexShrink: 1,
-                                          }}
-                                          numberOfLines={1}>
-                                          {emp.employeeName}
-                                        </Text>
-                                        <Text
-                                          style={{
-                                            color: '#6643b5',
-                                            fontSize: responsiveFontSize(1.8),
-                                            fontWeight: 'bold',
-                                            marginLeft: responsiveWidth(1),
-                                          }}>
-                                          ×
-                                        </Text>
-                                      </TouchableOpacity>
-                                    ))
-                                ) : (
-                                  <Text
-                                    style={{
-                                      color: '#888',
-                                      fontSize: responsiveFontSize(1.8),
-                                      paddingVertical: responsiveHeight(0.5),
-                                    }}>
-                                    Select employees
-                                  </Text>
-                                )}
-                              </ScrollView>
-                            )}
-                            iconStyle={{
-                              tintColor: '#6643b5',
-                              // marginRight: responsiveWidth(15),
-                              marginLeft: responsiveWidth(-12),
-                            }}
-                            activeColor="#F4F6F8"
-                            renderItem={(item, selected) => {
-                              const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
-                              return (
-                                <View
-                                  style={{
-                                    padding: responsiveHeight(1.5),
-                                    borderBottomWidth: 1,
-                                    borderBottomColor: '#f0f0f0',
-                                    backgroundColor: isSelected ? '#F4F6F8' : 'transparent',
-                                  }}>
-                                  <Text
-                                    style={{
-                                      color: isSelected ? '#6643b5' : '#000',
-                                      fontSize: responsiveFontSize(1.8),
-                                      paddingVertical: responsiveHeight(0.5),
-                                      paddingLeft: responsiveWidth(2),
-                                    }}>
-                                    {item.label}
-                                  </Text>
-                                </View>
-                              );
-                            }}
-                            placeholder=""
-                            selectedTextProps={{
-                              numberOfLines: 1,
-                              ellipsizeMode: 'tail',
-                            }}
-                          />
-                        </View>
 
-                        {/* ➕ Add button */}
-                        <TouchableOpacity
-                          // onPress={() => {
-                          //   navigation.navigate('Employee', {
-                          //     openAddEmployeeModal: true,
-                          //     fromAddService: true, // ✅ flag to track source
-                          //   });
-                          // }}
-                          onPress={() => setShowEmployeeModal(true)}
+                              handleInputChange('serviceProviderEmployees', newSelected);
+                              setVailidationErrors(prev => ({
+                                ...prev,
+                                selectemployees: '',
+                              }));
+                            }
+                          }}
+                          renderLeftIcon={() => (
+                            <ScrollView
+                              horizontal
+                              showsHorizontalScrollIndicator={false}
+                              style={{
+                                flex: 1,
+                                minWidth: responsiveWidth(60),
+                                maxWidth: responsiveWidth(80),
+                              }}
+                              contentContainerStyle={{
+                                alignItems: 'center',
+                                flexGrow: 1,
+                                paddingRight: responsiveWidth(2),
+                              }}>
+                              {serviceFormData.serviceProviderEmployees?.length > 0 ? (
+                                employeeList
+                                  .filter(emp => serviceFormData.serviceProviderEmployees.includes(emp.employeeId))
+                                  .map(emp => (
+                                    <TouchableOpacity
+                                      key={emp.employeeId}
+                                      onPress={() => {
+                                        const newSelected = serviceFormData.serviceProviderEmployees.filter(
+                                          id => id !== emp.employeeId
+                                        );
+                                        handleInputChange('serviceProviderEmployees', newSelected);
+                                      }}
+                                      style={{
+                                        backgroundColor: '#F4F6F8',
+                                        paddingHorizontal: responsiveWidth(2),
+                                        paddingVertical: responsiveHeight(0.5),
+                                        borderRadius: responsiveWidth(2),
+                                        marginRight: responsiveWidth(1),
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        minWidth: responsiveWidth(20),
+                                        maxWidth: responsiveWidth(40),
+                                      }}>
+                                      <Text
+                                        style={{
+                                          color: '#000',
+                                          fontSize: responsiveFontSize(1.6),
+                                          marginRight: responsiveWidth(1),
+                                          flexShrink: 1,
+                                        }}
+                                        numberOfLines={1}>
+                                        {emp.employeeName}
+                                      </Text>
+                                      <Text
+                                        style={{
+                                          color: '#6643b5',
+                                          fontSize: responsiveFontSize(1.8),
+                                          fontWeight: 'bold',
+                                          marginLeft: responsiveWidth(1),
+                                        }}>
+                                        ×
+                                      </Text>
+                                    </TouchableOpacity>
+                                  ))
+                              ) : (
+                                <Text
+                                  style={{
+                                    color: '#888',
+                                    fontSize: responsiveFontSize(1.7),
+                                    paddingVertical: responsiveHeight(0.5),
+                                  }}>
+                                  Select employees
+                                </Text>
+                              )}
+                            </ScrollView>
+                          )}
+                          iconStyle={{
+                            tintColor: '#6643b5',
+                            // marginRight: responsiveWidth(15),
+                            marginLeft: responsiveWidth(-12),
+                          }}
+                          activeColor="#E194D3" // ye line me change kiya h
+  itemContainerStyle={{
+    borderRadius: responsiveWidth(2), // ye line me change kiya h
+    marginHorizontal: responsiveWidth(1), // ye line me change kiya h
+    marginVertical: responsiveHeight(0.2), // ye line me change kiya h
+    overflow: 'hidden', // ye line me change kiya h
+  }}
+                          renderItem={(item, selected) => {
+                            const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
+                            return (
+                              <View
+                                style={{
+                                 paddingVertical: responsiveHeight(1), // ye line me change kiya h
+          paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
+          borderRadius: responsiveWidth(2), // ye line me change kiya h
+          backgroundColor: isSelected ? '#E194D3' : 'transparent', // ye line me change kiya h
+                                }}>
+                                <Text
+                                  style={{
+                                    // color: isSelected ? '#6643b5' : '#000',
+                                    color: '#000',
+                                    fontSize: responsiveFontSize(1.7),
+                                    paddingVertical: responsiveHeight(0.5),
+                                    paddingLeft: responsiveWidth(2),
+                                  }}>
+                                  {item.label}
+                                </Text>
+                              </View>
+                            );
+                          }}
+                          placeholder=""
+                          selectedTextProps={{
+                            numberOfLines: 1,
+                            ellipsizeMode: 'tail',
+                          }}
+                        />
+                      </View>
+
+                      {/* ➕ Add button */}
+                      <TouchableOpacity
+                        // onPress={() => {
+                        //   navigation.navigate('Employee', {
+                        //     openAddEmployeeModal: true,
+                        //     fromAddService: true, // ✅ flag to track source
+                        //   });
+                        // }}
+                        onPress={() => setShowEmployeeModal(true)}
+                        style={{
+                          marginLeft: responsiveWidth(2),
+                          // backgroundColor: '#6643b5',
+                          borderRadius: responsiveWidth(2),
+                          width: responsiveHeight(6),
+                          height: responsiveHeight(6),
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <LinearGradient
+                          colors={['#E194D3', '#273186']}
+                          start={{ x: 0.65, y: 0.95 }}
+                          end={{ x: 0.41, y: 0.01 }}
+                          locations={[0, 1]}
                           style={{
-                            marginLeft: responsiveWidth(2),
-                            // backgroundColor: '#6643b5',
-                            borderRadius: responsiveWidth(2),
-                            width: responsiveHeight(6),
-                            height: responsiveHeight(6),
+                            height: responsiveHeight(5),
+                            width: responsiveHeight(5),
+                            borderRadius: responsiveHeight(3),
                             justifyContent: 'center',
                             alignItems: 'center',
-                          }}>
-                          <LinearGradient
-                            colors={['#E194D3', '#273186']}
-                            start={{ x: 0.65, y: 0.95 }}
-                            end={{ x: 0.41, y: 0.01 }}
-                            locations={[0, 1]}
-                            style={{
-                              height: responsiveHeight(5),
-                              width: responsiveHeight(5),
-                              borderRadius: responsiveHeight(3),
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              overflow: 'hidden',
-                            }}
-                          >
-                            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold'}}>+</Text>
-                          </LinearGradient>
-                        </TouchableOpacity>
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                        </LinearGradient>
+                      </TouchableOpacity>
 
-                      </View>
-                    )}
+                    </View>
+                  )}
 
-                    <Text
-                      style={{
-                        color: '#888',
-                        fontSize: responsiveFontSize(1.4),
-                        marginBottom: responsiveHeight(1),
-                      }}>
-                      Select the employees who will be delivering this service.
-                    </Text>
-                  </View>
+                  <Text
+                    style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(1),
+                    }}>
+                    Select the employees who will be delivering this service.
+                  </Text>
+                </View>
 
-                  <EmployeeFormModal
-                    visible={showEmployeeModal}
-                    setVisible={setShowEmployeeModal}
-                    onClose={() => {
+                <EmployeeFormModal
+                  visible={showEmployeeModal}
+                  setVisible={setShowEmployeeModal}
+                  onClose={() => {
+                    setShowEmployeeModal(false);
+                    fetchEmployees(); // Refresh employee list after closing
+                  }}
+                  onSubmit={async (newEmployee) => {
+                    try {
+                      // Add the new employee to the list
+                      setEmployeeList((prev) => [...prev, newEmployee]);
+                      // Update selected employees
+                      handleInputChange('serviceProviderEmployees', [
+                        ...(serviceFormData.serviceProviderEmployees || []),
+                        newEmployee.employeeId,
+                      ]);
+                      // Close the modal
                       setShowEmployeeModal(false);
-                      fetchEmployees(); // Refresh employee list after closing
-                    }}
-                    onSubmit={async (newEmployee) => {
-                      try {
-                        // Add the new employee to the list
-                        setEmployeeList((prev) => [...prev, newEmployee]);
-                        // Update selected employees
-                        handleInputChange('serviceProviderEmployees', [
-                          ...(serviceFormData.serviceProviderEmployees || []),
-                          newEmployee.employeeId,
-                        ]);
-                        // Close the modal
-                        setShowEmployeeModal(false);
-                        // Refresh the employee list
-                        await fetchEmployees();
-                      } catch (error) {
-                        console.error('Error handling new employee:', error);
-                      }
-                    }}
-                  />
+                      // Refresh the employee list
+                      await fetchEmployees();
+                    } catch (error) {
+                      console.error('Error handling new employee:', error);
+                    }
+                  }}
+                />
 
-                  {/* Service commission */}
-                  {/* <View style={{ marginBottom: responsiveHeight(1) }}>
+                {/* Service commission */}
+                {/* <View style={{ marginBottom: responsiveHeight(1) }}>
                       <TextInput
                         style={{
                           backgroundColor: '#f5f5f5',
@@ -2633,121 +2740,126 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       </Text>
                     </View> */}
 
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <Text style={{
-                      color: '#666',
-                      fontSize: responsiveFontSize(1.6),
-                      fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
-                      marginTop: responsiveHeight(1),
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Service commission</Text>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
                       marginBottom: responsiveHeight(1),
-                    }}>Service commission</Text>
-                    <View
+                    }}
+                  >
+                    <TextInput
                       style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(1),
+                        flex: 1,
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400',
                       }}
-                    >
-                      <TextInput
-                        style={{
-                          flex: 1,
-                          fontSize: responsiveFontSize(1.8),
-                          borderWidth: 0,
-                          color: '#000',
-                          fontWeight: '400',
-                        }}
-                        placeholder="Enter service commission"
-                        placeholderTextColor="#888"
-                        keyboardType="numeric"
-                        value={serviceFormData.defaultServiceCommission}
-                        onChangeText={text => {
-                          const numericValue = text.replace(/[^0-9]/g, '');
-                          handleInputChange('defaultServiceCommission', numericValue);
-                        }}
-                        maxLength={3}
-                      />
-                      {serviceFormData.defaultServiceCommission?.length > 0 && (
-                        <Text style={{ fontSize: responsiveFontSize(1.8), color: '#000' }}>%</Text>
-                      )}
-                    </View>
-
-                    {Number(serviceFormData.defaultServiceCommission) > 100 && (
-                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
-                        Commission cannot exceed 100%
-                      </Text>
+                      placeholder="Enter service commission"
+                      placeholderTextColor="#888"
+                      keyboardType="numeric"
+                      value={serviceFormData.defaultServiceCommission}
+                      onChangeText={text => {
+                        const numericValue = text.replace(/[^0-9]/g, '');
+                        handleInputChange('defaultServiceCommission', numericValue);
+                      }}
+                      maxLength={3}
+                    />
+                    {serviceFormData.defaultServiceCommission?.length > 0 && (
+                      <Text style={{ fontSize: responsiveFontSize(1.8), color: '#000' }}>%</Text>
                     )}
+                  </View>
 
-                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
-                      Service commission should be given in percentage.
+                  {Number(serviceFormData.defaultServiceCommission) > 100 && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
+                      Commission cannot exceed 100%
                     </Text>
+                  )}
 
-                    {/* Uncomment for error validation */}
-                    {/* {vailidationErrors.defaultServiceCommission && (
+                  <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
+                    Service commission should be given in percentage.
+                  </Text>
+
+                  {/* Uncomment for error validation */}
+                  {/* {vailidationErrors.defaultServiceCommission && (
     <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
       {vailidationErrors.defaultServiceCommission}
     </Text>
   )} */}
-                  </View>
-
-
-                </ScrollView>
-                {/* Buttons Row */}
-                <View style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingHorizontal: responsiveWidth(5),
-                  paddingBottom: responsiveHeight(2),
-                  marginTop: 0,
-
-                }}>
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: '#fff',
-                      borderRadius: responsiveWidth(2),
-                      borderWidth: 1,
-                      borderColor: '#E8E7E7',
-                      flex: 1,
-                      marginRight: responsiveWidth(2),
-                      height: responsiveHeight(6),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
-                    onPress={toggleModal}
-                  >
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{ flex: 1, height: responsiveHeight(6) }}
-                    onPress={handleSubmit}
-                    disabled={isAdding || (serviceFormData.repetitionIntervalDays?.length > 3)}
-                  >
-                    <LinearGradient
-                      colors={['#273186', '#E194D3']}
-                      start={{ x: 0.1, y: 0.1 }}
-                      end={{ x: 1, y: 0.5 }}
-                      style={{
-                        borderRadius: responsiveWidth(2),
-                        height: responsiveHeight(6),
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
-                      }}
-                    >
-                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
-                        {isAdding ? 'Adding...' : 'Add'}
-                      </Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
                 </View>
-              </View>
-            </View>
-          </KeyboardAvoidingView>
+
+
+              </ScrollView>
+            </ScrollView>
+          </View>
+          {/* Buttons Row */}
+          <View style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            marginTop: responsiveHeight(-8),
+            marginBottom: responsiveHeight(0),
+            padding: 8,
+            gap: 2,
+          }}>
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#fff',
+                borderRadius: 10,
+                borderWidth: 1.5,
+                borderColor: '#E8E7E7',
+                flex: 1,
+                height: 48,
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginHorizontal: responsiveWidth(2),
+                marginRight: 6,
+              }}
+              onPress={toggleModal}
+            >
+              <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+              onPress={handleSubmit}
+              disabled={isAdding || (serviceFormData.repetitionIntervalDays?.length > 3)}
+            >
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderRadius: responsiveWidth(2),
+                  height: responsiveHeight(6),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                  {isAdding ? 'Adding...' : 'Add'}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
         </Modal>
       )}
 
@@ -2984,20 +3096,30 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
               placeholder="Enter category name*"
               value={categoryName}
               placeholderTextColor={'grey'}
+              // onChangeText={text => {
+              //   if (text.length <= 25) {
+              //     setCategoryName(text);
+              //     setCategoryNameError('');
+              //   }
+              // }}
               onChangeText={text => {
-                if (text.length <= 25) {
-                  setCategoryName(text);
+                setCategoryName(text);
+                if (text.trim().length > 50) {
+                  setCategoryNameError("Category name can't exceed 50 characters");
+                } else {
                   setCategoryNameError('');
                 }
               }}
-              maxLength={25}
+
+            // maxLength={50}
             />
             {categoryNameError ? (
               <Text style={styles.errorText}>{categoryNameError}</Text>
             ) : null}
-            <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+
+            {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
               {categoryName?.length || 0}/25 characters
-            </Text>
+            </Text> */}
 
             <View style={[styles.btnFlex,]}>
               <TouchableOpacity
@@ -3052,7 +3174,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
     paddingTop: 0,
-    marginHorizontal: responsiveWidth(-3.2), 
+    marginHorizontal: responsiveWidth(-3.2),
     marginBottom: responsiveHeight(10),
   },
   header: {
@@ -3750,7 +3872,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: 'red',
-    fontSize: responsiveFontSize(1.2), // Smaller font
+    fontSize: responsiveFontSize(1.3), // Smaller font
     marginTop: responsiveHeight(-1), // Reduced margin
     marginBottom: responsiveHeight(0.3), // Reduced margin
     marginLeft: responsiveWidth(1),
