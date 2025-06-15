@@ -220,10 +220,10 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         const salon = response.data;
   
         // Convert the plain base64 logo to a data URI
-        if (salon?.Logo) {
-          if (!salon.Logo.startsWith('data:image')) {
+        if (salon?.salonLogo) {
+          if (!salon.salonLogo.startsWith('data:image')) {
             // Assuming it's a PNG if not already prefixed
-            salon.Logo = `data:image/png;base64,${salon.Logo}`;
+            salon.salonLogo = `data:image/png;base64,${salon.salonLogo}`;
           }
         }
   
@@ -393,7 +393,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         state: org.state,
         country: org.country,
         currency: 'INR',
-        Logo: null,
+        salonLogo: org.salonLogo,
         customerId: org.customerId,
       });
     }
@@ -1109,15 +1109,15 @@ useFocusEffect(
         shopNumber: salonData?.shopNumber || org?.shopNumber,
         pincode: salonData?.pincode || org?.pincode,
         address: salonData?.address || org?.salonAddress,
-        Logo: salonData?.Logo || null, // This will have the prefixed base64 logo
+        salonLogo: salonData?.salonLogo || null, // This will have the prefixed base64 logo
       }
     })
   }
   style={styles.profileButton}
 >
-  {salonData?.Logo ? (
+  {salonData?.salonLogo ? (
     <Image
-      source={{ uri: salonData.Logo }}
+      source={{ uri: salonData.salonLogo }}
       style={{ width: 24, height: 24, borderRadius: 12 }}
       resizeMode="cover"
     />

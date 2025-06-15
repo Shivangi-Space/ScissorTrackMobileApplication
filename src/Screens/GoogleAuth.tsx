@@ -154,11 +154,13 @@ const GoogleSignInComponent = ({navigation}: any) => {
   };
 
   const signIn = async () => {
-    if (isLoading) return; // Prevent double sign-in attempts
+    // if (isLoading) return; // Prevent double sign-in attempts
     
     try {
       setIsLoading(true);
       await GoogleSignin.hasPlayServices();
+       // ✅ Force sign out first to show the account chooser
+    await GoogleSignin.signOut();
       const userInfo = await GoogleSignin.signIn();
       console.log('✅ Google ID Token:', userInfo.idToken);
 
@@ -210,7 +212,7 @@ const GoogleSignInComponent = ({navigation}: any) => {
       <TouchableOpacity
         onPress={signIn}
         style={[styles.googleButton, isLoading && styles.buttonDisabled]}
-        disabled={isLoading}
+        disabled={false}
       >
         <View style={styles.googleButtonContent}>
           <Image source={require('../assets/Icons/google.png')} style={styles.googleIcon} />

@@ -1,5 +1,6 @@
+import React from'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -45,7 +46,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   const [isAutoFillEnabled, setIsAutoFillEnabled] = useState(false);
 
 
-  console.log(salonData, 'salonDatax');
+  // console.log(salonData, 'salonDatax');
+  console.log("Lets fetch data: ", salonData);
   interface WorkingHour {
     from: string;
     to: string;
@@ -71,25 +73,6 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   useEffect(() => {
     console.log('Initial Salon Data:', salonData);
   }, []); // Empty dependency array ensures this runs only once
-
-  // 24 Hour clock
-  // const handleTimeConfirm = (time: Date) => {
-  //   const formattedTime = time.toLocaleTimeString([], {
-  //     hour: '2-digit',
-  //     minute: '2-digit',
-  //     hour12: false
-  //   });
-
-  //   setWorkingHours(prev => ({
-  //     ...prev,
-  //     [activeTimeField.day]: {
-  //       ...prev[activeTimeField.day],
-  //       [activeTimeField.field]: formattedTime
-  //     }
-  //   }));
-
-  //   setIsTimePickerVisible(false);
-  // };
 
 
   // 12 hour clocl
@@ -191,6 +174,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   const handleSubmit = () => {
     // Removed the salonLogo check, so continue even if salonLogo is missing
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const mappedClosedDays = closedDays.map(index => dayNames[index]);  
   
     // Process working hours data
     const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
@@ -204,9 +189,13 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
     const salonDataWithHours = {
       ...salonData,
       workingHours: processedWorkingHours,
-      ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
+      // ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
+      closedDays: mappedClosedDays,
     };
   
+    console.log('📅 Closed Days (named):', mappedClosedDays);
+    console.log('🕒 Working Hours:', processedWorkingHours);
+    console.log('🧾 Final Salon Data:', salonDataWithHours);
     console.log('Final Salon Data:', salonDataWithHours);
   
     // Navigate to next screen with complete data

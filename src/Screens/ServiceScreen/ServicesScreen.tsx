@@ -46,15 +46,6 @@ type ServicesScreenProps = {
     params: {
       salonName: string;
       salonId: string;
-      categories: Array<{
-        categoryId: string;
-        categoryName: string;
-        subServices?: Array<{
-          serviceId: string;
-          serviceName: string;
-          price: number;
-        }>;
-      }>;
       salonData: {
         salonId: string;
         salonName: string;
@@ -72,7 +63,16 @@ type ServicesScreenProps = {
         salonLogo: string; // 🔁 changed from "Logo" to "salonLogo"
         customerId: string;
       };
-      closedDays: number[];
+      categories: Array<{
+        categoryId: string;
+        categoryName: string;
+        subServices?: Array<{
+          serviceId: string;
+          serviceName: string;
+          price: number;
+        }>;
+      }>;
+      closedDays: string[];
       workingHours: Record<string, {
         from: string;
         to: string;
@@ -106,17 +106,58 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   }>>({});
   const [selectedMainServices, setSelectedMainServices] = useState<string[]>([]);
 
+  // const handleMainServiceSelect = (categoryId: string) => {
+  //   setSelectedMainServices(prevSelected => {
+  //     if (prevSelected.includes(categoryId)) {
+  //       return prevSelected.filter(id => id !== categoryId);
+  //     } else {
+  //       return [...prevSelected, categoryId];
+  //     }
+  //   });
+  // };
   const handleMainServiceSelect = (categoryId: string) => {
     setSelectedMainServices(prevSelected => {
-      if (prevSelected.includes(categoryId)) {
-        return prevSelected.filter(id => id !== categoryId);
-      } else {
-        return [...prevSelected, categoryId];
-      }
+      const updated = prevSelected.includes(categoryId)
+        ? prevSelected.filter(id => id !== categoryId)
+        : [...prevSelected, categoryId];
+  
+      // Update savedSelections accordingly
+      setSavedSelections(prev => {
+        const newSelections = { ...prev };
+        if (updated.includes(categoryId)) {
+          // Add default entry if not present
+          if (!newSelections[categoryId]) {
+            newSelections[categoryId] = {
+              subServices: [],
+              amounts: {},
+            };
+          }
+        } else {
+          // Remove from selections
+          delete newSelections[categoryId];
+        }
+        return newSelections;
+      });
+  
+      return updated;
     });
   };
+  useEffect(() => {
+    console.log("🧾 Updated savedSelections:", savedSelections);
+  }, [savedSelections]);
+    
+
+  useEffect(() => {
+    console.log("📥 Received Params on SalonCategorySelection Screen:");
+    console.log("✅ Full route.params:", route.params);
+    console.log("➡️ salonData:", route.params?.salonData);
+    console.log("📦 categories:", route.params?.categories);
+    console.log("🧾 savedSelections:", route.params?.savedSelections);
+  }, []);
+  
 
   const handleContinue = async () => {
+    
     if (selectedMainServices.length === 0) {
       Toast.show({
         type: 'error',
@@ -132,32 +173,63 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
     setLoading(true);
     try {
       console.log("🖼️ Logo before sending:", salonData.salonLogo);
+
+      // const selectedCategories = selectedMainServices.map((id: string) => {
+      //   const category = categories.find((c: any) => c.categoryId === id);
+      //   return {
+      //     categoryId: category?.categoryId,
+      //     categoryName: category?.categoryName,
+      //   };
+      // });
+      
+      // Extract dynamic values with fallback defaults
+      // const closedDays = salonData?.closedDays ?? [];
+      // const businessHours = salonData?.businessHours ?? {
+      //   start: '10:00 AM',
+      //   end: '08:00 PM',
+      // };
       // Prepare final payload
+      // const payload = {
+      //   customerId: salonData.customerId,
+      //   salonName: salonData.salonName,
+      //   salonType: salonData.salonType,
+      //   phoneNumber: salonData.phoneNumber,
+      //   email: salonData.email,
+      //   address: salonData.address,
+      //   shopNumber: salonData.shopNumber,
+      //   landmark: salonData.landmark,
+      //   pincode: salonData.pincode,
+      //   city: salonData.city,
+      //   state: salonData.state,
+      //   country: salonData.country,
+      //   salonLogo: salonData.salonLogo || '',
+      //   serviceCategories: selectedCategories,
+      //   closedDays,
+      //   businessHours,
+      // };
       const payload = {
         customerId: salonData.customerId,
         salonName: salonData.salonName,
-        salonType: salonData.salonType,
-        phoneNumber: salonData.phoneNumber,
+        salonType: salonData.salonType || '',
         email: salonData.email,
-        address: salonData.address,
+        phoneNumber: salonData.phoneNumber,
         shopNumber: salonData.shopNumber,
+        address: salonData.address,
         landmark: salonData.landmark,
-        pincode: salonData.pincode,
         city: salonData.city,
         state: salonData.state,
         country: salonData.country,
-        // Logo: salonData.Logo || "", // ensure it is a string
-        salonLogo: salonData.salonLogo || '', // 🔁 changed from "Logo" to "salonLogo"
-        serviceCategories: selectedMainServices.map((item: any) => ({
-          categoryId: item.categoryId,
-          categoryName: item.categoryName,
-        })),
-        closedDays: ['Sunday'], // you can make this dynamic later
-        businessHours: {
-          start: '10:00 AM',
-          end: '08:00 PM',
-        },
+        pincode: salonData.pincode,
+        currency: salonData.currency,
+        salonLogo: salonData.salonLogo || null,
+        serviceCategories: selectedMainServices, // ✅ only IDs
+      closedDays: closedDays || [],
+      businessHours: {
+        start: workingHours.start,
+        end: workingHours.end,
+      },
       };
+      
   
       console.log('📤 Sending payload to createOrganization:', payload);
   
@@ -210,16 +282,16 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
           state: salonData.state,
           country: salonData.country,
           currency: salonData.currency,
-          Logo: salonData.Logo,
+          salonLogo: salonData.salonLogo,
           customerId: salonData.customerId,
         },
-        categories,
-        savedSelections,
-        closedDays: [],
-        workingHours: {
-          start: '',
-          end: '',
-        },
+        serviceCategories: selectedMainServices, // ✅ renamed key in navigationData too
+      savedSelections,
+      closedDays: closedDays || [],
+      workingHours: {
+        start: workingHours.start,
+        end: workingHours.end,
+      },
       };
   
       console.log('🚀 Navigating to Dashboard with data:', navigationData);

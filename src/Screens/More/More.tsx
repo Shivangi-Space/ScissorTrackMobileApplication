@@ -48,7 +48,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
         setSalonData({
           salonName: org.salonName,
           email: org.salonEmail,
-          logo: org.Logo || org.logo || org.salonLogo || null,
+          salonLogo: org.Logo || org.logo || org.salonLogo || null,
         });
       } else {
         const salonId = await AsyncStorage.getItem('salonId');
@@ -59,7 +59,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
             setSalonData({
               salonName: parsed.salonName,
               email: parsed.email,
-              logo: parsed.Logo || parsed.logo || parsed.salonLogo || null,
+              salonLogo: parsed.salonLogo || parsed.salonLogo || parsed.salonLogo || null,
             });
           }
         }
@@ -141,7 +141,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       shopNumber: org?.shopNumber || salonData?.shopNumber || '',
       pincode: org?.pincode || salonData?.pincode || '',
       address: org?.salonAddress || salonData?.address || '',
-      Logo: salonData?.logo || org?.Logo || null,
+      salonLogo: salonData?.salonLogo || org?.salonLogo || null,
       currency: org?.currency || salonData?.currency || 'INR',
       customerId: org?.customerId || salonData?.customerId || '',
       salonType: org?.salonType || salonData?.salonType || '',
@@ -240,10 +240,10 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
               { transform: [{ scale: scaleAnim }] }
             ]}
           >
-            {salonData?.logo && !imageError ? (
+            {salonData?.salonLogo && !imageError ? (
               <>
           <Image
-                  source={{ uri: salonData.logo }}
+                  source={{ uri: salonData.salonLogo }}
             style={styles.profileImage}
                   onLoad={handleImageLoad}
                   onError={handleImageError}

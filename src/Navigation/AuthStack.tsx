@@ -93,6 +93,7 @@ export type RootStackParamList = {
   InvoiceDetialsServiceAndProduct: undefined;
   workinghours: {
     salonData: {
+      salonLogo: boolean;
       salonId: string;
       salonName: string;
       phoneNumber: string;

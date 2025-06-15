@@ -72,28 +72,14 @@ const apiHeaders = {
   'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
 };
 
-// export async function signupOrSignin(userData: any) {
-//   try {
-//     const NEW_SIGNUP_URL =
-//       'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin';
-//     const response = await axios.post(NEW_SIGNUP_URL, userData, {headers});
-//     console.log('✅ Signup/Signin Response:', response.data);
-//     return response.data;
-//   } catch (error: any) {
-//     console.error('❌ Signup/Signin Error:', error);
-//     return error;
-//   }
-// }
-
 // export async function createOrganization(formData: any) {
 //   try {
 //     const CREATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
-    
-//     // Restructure the payload to match API requirements
+
 //     const payload = {
 //       customerId: formData.customerId,
 //       salonName: formData.salonName,
-//       salonType: formData.salonType || 'Unisex',
+//       salonType: formData.salonType || '',
 //       email: formData.email,
 //       phoneNumber: formData.phoneNumber,
 //       shopNumber: formData.shopNumber,
@@ -104,24 +90,18 @@ const apiHeaders = {
 //       country: formData.country,
 //       pincode: formData.pincode,
 //       currency: formData.currency,
-//       logo: formData.Logo || null
+//       salonLogo: formData.salonLogo || null
 //     };
 
 //     console.log('🚀 Sending Payload:', payload);
 
-//     // Correct API headers
-//     const apiHeaders = {
-//       ...headers,
+//     const response = await axios.post(CREATE_SALON_URL, payload, { headers: {
 //       'Content-Type': 'application/json',
 //       'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-//     };
-
-//     // Make API call
-//     const response = await axios.post(CREATE_SALON_URL, payload, { headers: apiHeaders });
+//     } });
 
 //     console.log('✅ API Raw Response:', response.data);
 
-//     // Return success if API responds with 200
 //     if (response.data && response.status === 200) {
 //       return {
 //         success: true,
@@ -133,38 +113,9 @@ const apiHeaders = {
 //     throw new Error(response.data?.message || 'Salon creation failed');
 //   } catch (error: any) {
 //     console.error('❌ API Error:', error.response?.data || error.message);
-
-//     // Check if the salon exists even after the error
-//     if (error.response?.status === 500) {
-//       console.log('⚡️ Checking if salon is created despite 500 error...');
-
-//       // Fetch the salon list to check if the newly created salon is listed
-//       const salonListResponse = await getAllSalonList(formData.customerId);
-//       if (salonListResponse?.data?.data) {
-//         const newSalon = salonListResponse.data.data.find(
-//           (salon: any) => salon.salonName.toLowerCase() === formData.salonName.toLowerCase()
-//         );
-
-//         if (newSalon) {
-//           console.log('✅ Salon found despite error:', newSalon);
-//           return {
-//             success: true,
-//             data: newSalon,
-//             statusCode: 200
-//           };
-//         }
-//       }
-//     }
-
-//     // Return error if salon not found or other errors
-//     return {
-//       success: false,
-//       error: error.response?.data || error.message,
-//       statusCode: error.response?.status || 500
-//     };
+//     throw error;
 //   }
 // }
-
 export async function createOrganization(formData: any) {
   try {
     const CREATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
@@ -183,15 +134,26 @@ export async function createOrganization(formData: any) {
       country: formData.country,
       pincode: formData.pincode,
       currency: formData.currency,
-      logo: formData.Logo || null
+      salonLogo: formData.salonLogo || null,
+      // serviceCategories: formData.serviceCategories || [], // ✅ NEW
+      // closedDays: formData.closedDays || [],               // ✅ NEW
+      // businessHours: formData.businessHours || {},   
+      serviceCategories: formData.serviceCategories, // ✅ only IDs
+  closedDays: formData.closedDays || [],
+  businessHours: {
+    start: formData.businessHours?.start,
+    end: formData.businessHours?.end,
+  },      // ✅ NEW
     };
 
     console.log('🚀 Sending Payload:', payload);
 
-    const response = await axios.post(CREATE_SALON_URL, payload, { headers: {
-      'Content-Type': 'application/json',
-      'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-    } });
+    const response = await axios.post(CREATE_SALON_URL, payload, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
+      },
+    });
 
     console.log('✅ API Raw Response:', response.data);
 
@@ -199,7 +161,7 @@ export async function createOrganization(formData: any) {
       return {
         success: true,
         data: response.data,
-        statusCode: 200
+        statusCode: 200,
       };
     }
 
@@ -209,6 +171,7 @@ export async function createOrganization(formData: any) {
     throw error;
   }
 }
+
 
 export async function updateSalon(salonData: any){
   try{
@@ -279,7 +242,7 @@ export async function getSalonTypeAndServiceCategory(customerId: any) {
       }
     );
 
-    console.log('✅ API Response:', response.data);
+    // console.log('✅ API Response:', response.data);
     
     if (!response.data) {
       throw new Error('No data received from API');

@@ -59,6 +59,7 @@ type SingleServiceRouteProp = RouteProp<RootStackParamList, 'SingleService'>;
 interface CustomerItem {
   clientId?: string;
   clientName?: string;
+  clientPhoneNumber?: string;
   name?: string;
   clientGender?: string;
   lastVisit?: string;
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingHorizontal: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(3),
     marginTop: responsiveHeight(1),
   },
   headerContent: {
@@ -598,8 +599,6 @@ const SingleService = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
 
-  const [repeatService, setRepeatService] = useState(null); // 'yes' or 'no'
-
   const [customerList, setCustomerList] = useState<CustomerItem[]>([]);
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
   const [employeeList, setEmployeeList] = useState<EmployeeItem[]>([]);
@@ -621,6 +620,8 @@ const SingleService = () => {
   const [deleteData, setDeleteData] = useState<any>({});
   // Add state for employee commission values
   const [employeeCommissionValues, setEmployeeCommissionValues] = useState<{ [key: string]: string }>({});
+  const [repeatService, setRepeatService] = useState<'yes' | 'no' | ''>('');
+
 
   // Initialize serviceId from route params
   useEffect(() => {
@@ -699,6 +700,7 @@ const SingleService = () => {
           const formattedCustomers = response.data.customerList.map((customer: any) => ({
             clientId: customer.clientId,
             clientName: customer.clientName,
+            clientPhoneNumber: customer.clientPhonenUmber,
             name: customer.clientName,
             clientGender: customer.clientGender || '',
             lastVisit: 'Today',
@@ -707,6 +709,19 @@ const SingleService = () => {
           setCustomerList(formattedCustomers);
           setCustomers(formattedCustomers);
         }
+      }
+      if (typeof response.data.repetitionIntervalDays === 'number' && response.data.repetitionIntervalDays > 0) {
+        setRepeatService('yes');
+        setUpdateServiceFormData(prev => ({
+          ...prev,
+          repetitionIntervalDays: response.data.repetitionIntervalDays.toString(),
+        }));
+      } else {
+        setRepeatService('no');
+        setUpdateServiceFormData(prev => ({
+          ...prev,
+          repetitionIntervalDays: '',
+        }));
       }
     } catch (error: any) {
       console.error('Error fetching complete service data:', {
@@ -985,6 +1000,7 @@ const SingleService = () => {
         const formattedCustomers = response.data.customerList.map((customer: any) => ({
           clientId: customer.clientId,
           clientName: customer.clientName,
+          clientPhoneNumber: customer.clientPhoneNumber,
           name: customer.clientName,
           clientGender: customer.clientGender || '',
           lastVisit: 'Today',
@@ -1885,6 +1901,7 @@ const SingleService = () => {
               const formattedCustomers = serviceCustomers.map((customer: any) => ({
                 clientId: customer.clientId,
                 clientName: customer.clientName,
+                clientPhoneNumber: customer.clientPhoneNumber,
                 name: customer.clientName,
                 clientGender: customer.clientGender || '',
                 lastVisit: 'Today',
@@ -2136,6 +2153,100 @@ const SingleService = () => {
           </Text>
         </View>
       ) : (
+        // <FlatList
+        //   data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
+        //   extraData={[selectedTab, customerList, serviceProviderEmployees]}
+        //   keyExtractor={(item, index) => {
+        //     if (!item) return `empty-${index}`;
+        //     if (selectedTab === 'Customer' && (item as CustomerItem)?.clientId) {
+        //       return `${(item as CustomerItem).clientId}-${index}`;
+        //     }
+        //     if (selectedTab === 'Employees' && (item as EmployeeItem)?.employeeId) {
+        //       return `${(item as EmployeeItem).employeeId}-${index}`;
+        //     }
+        //     return `item-${index}`;
+        //   }}
+        //   renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
+        //     if (!item) return null;
+
+        //     const getAvatarSource = () => {
+        //       const gender = selectedTab === 'Customer'
+        //         ? (item as CustomerItem)?.clientGender
+        //         : (item as EmployeeItem)?.employeeGender;
+
+        //       if (!gender) return require('../../assets/Icons/userAvatar.png');
+        //       return gender.toLowerCase() === 'male'
+        //         ? require('../../assets/Icons/maleAvatar.png')
+        //         : require('../../assets/Icons/femaleAvatar.png');
+        //     };
+
+        //     const getName = () => {
+        //       if (selectedTab === 'Customer') {
+        //         const customer = item as CustomerItem;
+        //         const name = customer?.clientName || customer?.name || 'Unknown Customer';
+        //         return name.charAt(0).toUpperCase() + name.slice(1);
+        //       } else {
+        //         const employee = item as EmployeeItem;
+        //         const name = employee?.employeeName || 'Unknown Employee';
+        //         return name.charAt(0).toUpperCase() + name.slice(1);
+        //       }
+        //     };
+
+        //     const getSubtext = () => {
+        //       if (selectedTab === 'Customer') {
+        //         const customer = item as CustomerItem;
+        //         return `Last visit: ${customer?.lastVisit || 'Today'}`;
+        //       }
+        //       return 'Active';
+        //     };
+
+        //     return (
+        //       <TouchableOpacity style={styles.listItem} onPress={() => {
+        //         if (selectedTab === 'Customer') {
+        //           navigation.navigate('CustomerProfile', {
+        //             client: {
+        //               ...item,
+        //               customerId,
+        //               salonId: idSalon,
+        //             },
+        //           });
+        //         } else {
+        //           const employee = item as EmployeeItem;
+        //           navigation.navigate('EmployeeProfile', {
+        //             employeeId: employee.employeeId,
+        //           });
+        //         }
+        //       }}>
+        //         <View style={styles.avatarContainer}>
+        //           <Image source={getAvatarSource()} style={styles.avatar} />
+        //         </View>
+        //         <View style={styles.listItemContent}>
+        //           <Text style={styles.listItemName}>{getName()}</Text>
+        //           <Text style={styles.listItemSubtext}>{getSubtext()}</Text>
+        //         </View>
+        //       </TouchableOpacity>
+        //     );
+        //   }}
+        //   ListEmptyComponent={() => {
+        //     if (isLoading) return null; // ✅ prevent flicker during loading
+        //     const isCustomerEmpty = selectedTab === 'Customer' && customerList.length === 0;
+        //     const isEmployeeEmpty = selectedTab === 'Employees' && serviceProviderEmployees.length === 0;
+
+        //     if (isCustomerEmpty || isEmployeeEmpty) {
+        //       return (
+        //         <View style={styles.emptyContainer}>
+        //           <Text style={styles.emptyText}>
+        //             {selectedTab === 'Customer'
+        //               ? 'No customers have used this service yet'
+        //               : 'No employees are assigned to this service'}
+        //           </Text>
+        //         </View>
+        //       );
+        //     }
+        //     return null;
+        //   }}
+        //   style={styles.list}
+        // />
         <FlatList
           data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
           extraData={[selectedTab, customerList, serviceProviderEmployees]}
@@ -2152,66 +2263,99 @@ const SingleService = () => {
           renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
             if (!item) return null;
 
-            const getAvatarSource = () => {
-              const gender = selectedTab === 'Customer'
-                ? (item as CustomerItem)?.clientGender
-                : (item as EmployeeItem)?.employeeGender;
+            if (selectedTab === 'Customer') {
+              const customer = item as CustomerItem;
 
-              if (!gender) return require('../../assets/Icons/userAvatar.png');
-              return gender.toLowerCase() === 'male'
-                ? require('../../assets/Icons/maleAvatar.png')
-                : require('../../assets/Icons/femaleAvatar.png');
-            };
+              return (
+                <TouchableOpacity
+  style={styles.listItem}
+  onPress={() => {
+    navigation.navigate('CustomerProfile', {
+      client: {
+        ...customer,
+        customerId,
+        salonId: idSalon,
+      },
+    });
+  }}
+>
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+    {/* Left side: Avatar + Name + Phone */}
+    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+      <View style={styles.avatarContainer}>
+        <Image
+          source={
+            customer?.clientGender?.toLowerCase() === 'male'
+              ? require('../../assets/Icons/maleAvatar.png')
+              : customer?.clientGender?.toLowerCase() === 'female'
+                ? require('../../assets/Icons/femaleAvatar.png')
+                : require('../../assets/Icons/userAvatar.png')
+          }
+          style={styles.avatar}
+        />
+      </View>
+      <View style={styles.listItemContent}>
+        <Text style={styles.listItemName}>
+          {(customer?.clientName || customer?.name || 'Unknown Customer')
+            .replace(/^./, str => str.toUpperCase())}
+        </Text>
+        <Text style={styles.listItemSubtext}>
+          {customer?.clientPhoneNumber ? `${customer.clientPhoneNumber}` : ''}
+        </Text>
+      </View>
+    </View>
 
-            const getName = () => {
-              if (selectedTab === 'Customer') {
-                const customer = item as CustomerItem;
-                const name = customer?.clientName || customer?.name || 'Unknown Customer';
-                return name.charAt(0).toUpperCase() + name.slice(1);
-              } else {
-                const employee = item as EmployeeItem;
-                const name = employee?.employeeName || 'Unknown Employee';
-                return name.charAt(0).toUpperCase() + name.slice(1);
-              }
-            };
+    {/* Right side: Edit icon */}
+    <Image
+      source={require('../../assets/Icons/commonEdit.png')}
+      style={{
+        height: 24,
+        width: 24,
+        tintColor: '#fff',
+        marginLeft: 10,
+      }}
+    />
+  </View>
+</TouchableOpacity>
 
-            const getSubtext = () => {
-              if (selectedTab === 'Customer') {
-                const customer = item as CustomerItem;
-                return `Last visit: ${customer?.lastVisit || 'Today'}`;
-              }
-              return 'Active';
-            };
+              );
+            }
+
+            // Employee tab
+            const employee = item as EmployeeItem;
 
             return (
-              <TouchableOpacity style={styles.listItem} onPress={() => {
-                if (selectedTab === 'Customer') {
-                  navigation.navigate('CustomerProfile', {
-                    client: {
-                      ...item,
-                      customerId,
-                      salonId: idSalon,
-                    },
-                  });
-                } else {
-                  const employee = item as EmployeeItem;
+              <TouchableOpacity
+                style={styles.listItem}
+                onPress={() => {
                   navigation.navigate('EmployeeProfile', {
                     employeeId: employee.employeeId,
                   });
-                }
-              }}>
+                }}
+              >
                 <View style={styles.avatarContainer}>
-                  <Image source={getAvatarSource()} style={styles.avatar} />
+                  <Image
+                    source={
+                      employee?.employeeGender?.toLowerCase() === 'male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : employee?.employeeGender?.toLowerCase() === 'female'
+                          ? require('../../assets/Icons/femaleAvatar.png')
+                          : require('../../assets/Icons/userAvatar.png')
+                    }
+                    style={styles.avatar}
+                  />
                 </View>
                 <View style={styles.listItemContent}>
-                  <Text style={styles.listItemName}>{getName()}</Text>
-                  <Text style={styles.listItemSubtext}>{getSubtext()}</Text>
+                  <Text style={styles.listItemName}>
+                    {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
+                  </Text>
+                  <Text style={styles.listItemSubtext}>Active</Text>
                 </View>
               </TouchableOpacity>
             );
           }}
           ListEmptyComponent={() => {
-            if (isLoading) return null; // ✅ prevent flicker during loading
+            if (isLoading) return null;
             const isCustomerEmpty = selectedTab === 'Customer' && customerList.length === 0;
             const isEmployeeEmpty = selectedTab === 'Employees' && serviceProviderEmployees.length === 0;
 
@@ -2230,6 +2374,7 @@ const SingleService = () => {
           }}
           style={styles.list}
         />
+
       )}
 
 
@@ -2317,7 +2462,7 @@ const SingleService = () => {
             }}>
               <ScrollView
                 showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
+                keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{
                   paddingHorizontal: responsiveWidth(3.5), // Restore modal padding
                   paddingBottom: responsiveHeight(5),
@@ -2553,16 +2698,16 @@ const SingleService = () => {
                   </TouchableOpacity>
 
                   <Modal visible={showUpdateTimeModal} transparent animationType="slide">
-                    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: -15,alignItems:'center' }}>
-                      <View style={{ 
-                        backgroundColor: '#fff', 
+                    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: -15, alignItems: 'center' }}>
+                      <View style={{
+                        backgroundColor: '#fff',
                         marginTop: responsiveHeight(60),
                         width: responsiveWidth(92),
-                        borderTopLeftRadius: responsiveWidth(5), 
+                        borderTopLeftRadius: responsiveWidth(5),
                         borderTopRightRadius: responsiveWidth(5),
                         paddingBottom: responsiveHeight(2),
                         height: responsiveHeight(50),
-                       }}>
+                      }}>
                         <LinearGradient
                           colors={['#273186', '#E194D3']}
                           start={{ x: 0.1, y: 0.1 }}
@@ -2582,24 +2727,24 @@ const SingleService = () => {
                         </LinearGradient>
 
                         <View style={{ padding: responsiveWidth(5) }}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                            <Text style={{ 
-                              color: '#666', 
-                              fontSize: responsiveFontSize(1.8), 
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+                            <Text style={{
+                              color: '#666',
+                              fontSize: responsiveFontSize(1.8),
                               fontWeight: '500',
                               width: 100,
                               textAlign: 'center'
                             }}>Hours</Text>
-                            <Text style={{ 
-                              color: '#666', 
-                              fontSize: responsiveFontSize(1.8), 
+                            <Text style={{
+                              color: '#666',
+                              fontSize: responsiveFontSize(1.8),
                               fontWeight: '500',
                               width: 100,
                               textAlign: 'center'
                             }}>Minutes</Text>
-                            <Text style={{ 
-                              color: '#666', 
-                              fontSize: responsiveFontSize(1.8), 
+                            <Text style={{
+                              color: '#666',
+                              fontSize: responsiveFontSize(1.8),
                               fontWeight: '500',
                               width: 100,
                               textAlign: 'center'
@@ -2611,27 +2756,27 @@ const SingleService = () => {
                             alignItems: 'center',
                           }}>
                             <WheelPicker
-                            selectedItem={selectedHours}
-                            data={hourItems}
-                            onItemSelected={index => setSelectedHours(index)}
-                            style={{ width: 100, height: 150 }}
-                          />
-                          <WheelPicker
-                            selectedItem={selectedMinutes}
-                            data={minuteItems}
-                            onItemSelected={index => setSelectedMinutes(index)}
-                            style={{ width: 100, height: 150 }}
-                          />
-                          <WheelPicker
-                            selectedItem={selectedSeconds}
-                            data={secondItems}
-                            onItemSelected={index => setSelectedSeconds(index)}
-                            style={{ width: 100, height: 150 }}
-                          />
+                              selectedItem={selectedHours}
+                              data={hourItems}
+                              onItemSelected={index => setSelectedHours(index)}
+                              style={{ width: 100, height: 150 }}
+                            />
+                            <WheelPicker
+                              selectedItem={selectedMinutes}
+                              data={minuteItems}
+                              onItemSelected={index => setSelectedMinutes(index)}
+                              style={{ width: 100, height: 150 }}
+                            />
+                            <WheelPicker
+                              selectedItem={selectedSeconds}
+                              data={secondItems}
+                              onItemSelected={index => setSelectedSeconds(index)}
+                              style={{ width: 100, height: 150 }}
+                            />
                           </View>
 
-                              {/* Buttons Row */}
-                              <View style={{
+                          {/* Buttons Row */}
+                          <View style={{
                             flexDirection: 'row',
                             justifyContent: 'space-between',
                             alignItems: 'center',
@@ -2680,7 +2825,7 @@ const SingleService = () => {
                             </TouchableOpacity>
                           </View>
                         </View>
-{/* 
+                        {/* 
                         <TouchableOpacity
                           onPress={() => {
                             const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
@@ -2724,7 +2869,7 @@ const SingleService = () => {
 
                 {/* Repetition interval */}
                 <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
+                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0) }}>
                     Repeat this service?
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
@@ -2789,6 +2934,7 @@ const SingleService = () => {
                       style={[styles.input, {
                         borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
                         backgroundColor: '#f5f5f5',
+                        marginTop: responsiveHeight(-3),
                       }]}
                       placeholder="Enter repetition interval"
                       keyboardType="numeric"

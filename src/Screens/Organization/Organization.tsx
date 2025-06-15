@@ -323,6 +323,29 @@ const Organization = ({ navigation }: OrganizationProps) => {
         return;
       }
 
+       // Convert logo to base64 if it exists
+       let logoBase64 = null;
+       if (formData.salonLogo) {
+         try {
+           if (formData.salonLogo.startsWith('data:image')) {
+             logoBase64 = formData.salonLogo;
+           } else {
+             const response = await fetch(formData.salonLogo);
+             const blob = await response.blob();
+             const reader = new FileReader();
+             logoBase64 = await new Promise((resolve) => {
+               reader.onloadend = () => {
+                 const base64String = (reader.result as string).split(',')[1];
+                 resolve(`data:image/jpg;base64,${base64String}`);
+               };
+               reader.readAsDataURL(blob);
+             });
+           }
+         } catch (error) {
+           console.error('Error converting salonLogo to base64:', error);
+         }
+       }
+
       // Navigate to working hours with the validated data
       const navigationData = {
         salonId: formData.customerId,
@@ -338,7 +361,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
         country: selectedCountry?.value || formData.country,
         currency: selectedcurrency?.value || 'INR',
         customerId: formData.customerId,
-        salonLogo: formData.salonLogo
+        // salonLogo: formData.salonLogo
+        salonLogo: logoBase64,
       };
 
       console.log('🚀 Navigation Data:', navigationData);

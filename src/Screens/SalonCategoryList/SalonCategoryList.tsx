@@ -25,7 +25,10 @@ const { width } = Dimensions.get("window");
 
 
 const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any }) => {
-  const { salonData, closedDays, workingHours, customerId } = route.params || {};
+  // const { salonData, closedDays, workingHours, customerId } = route.params || {};
+  const { salonData } = route.params || {};
+const { closedDays, workingHours, customerId } = salonData || {};
+
   interface Salon {
     id: string;
     name: string;
@@ -47,7 +50,7 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
       console.log('🔍 Fetching salon types for customerId:', customerId);
 
       const response = await getSalonTypeAndServiceCategory(customerId);
-      console.log('📦 Raw API Response:', response);
+      // console.log('📦 Raw API Response:', response);
 
       if (response?.data?.data) {
         const fetchedSalons = response.data.data.map((item: any) => ({
@@ -76,14 +79,13 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
   };
 
   useEffect(() => {
-    console.log("🏪 Received Salon Data:", {
-      salonData,
-      closedDays,
-      workingHours,
-      customerId
-    });
+    console.log("🏪 Received Salon Data:", salonData);
+    console.log("📅 Closed Days:", closedDays);
+    console.log("🕒 Working Hours:", workingHours);
+    console.log("👤 Customer ID:", customerId);
     fetchSalonType();
   }, []);
+  
 
   const handleContinue = () => {
     if (selectedSalon) {
