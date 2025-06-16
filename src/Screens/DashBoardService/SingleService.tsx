@@ -1535,10 +1535,13 @@ const SingleService = () => {
         errors.serviceName = "Service name can't exceed 100 characters";
       }
 
-      if (!updateServiceFormData.serviceAmount) errors.serviceAmount = 'This field is required';
-      // if (!updateServiceFormData.avgProcessingTime) errors.avgProcessingTime = 'This field is required';
-      // if (!updateServiceFormData.serviceProviderEmployees?.length) errors.serviceProviderEmployees = 'At least one employee must be selected';
-
+      // ✅ Service Amount validation
+    const serviceAmount = parseFloat(updateServiceFormData.serviceAmount || '0');
+    if (!updateServiceFormData.serviceAmount) {
+      errors.serviceAmount = 'This field is required';
+    } else if (serviceAmount > 999999999999999) {
+      errors.serviceAmount = 'Service amount is too large. Use a smaller number';
+    }
       // Validate repetition interval
       const interval = updateServiceFormData.repetitionIntervalDays || '';
       // if (!interval) {
@@ -2864,7 +2867,7 @@ const SingleService = () => {
               </View>
 
               {/* Service amount */}
-              <View style={{ marginBottom: responsiveHeight(0) }}>
+              {/* <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2915,7 +2918,83 @@ const SingleService = () => {
                     }));
                   }}
                 />
-              </View>
+              </View> */}
+              <View style={{ marginBottom: responsiveHeight(0) }}>
+  <Text style={{
+    color: '#666',
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '500',
+    marginLeft: responsiveWidth(2),
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(1),
+  }}>
+    Service amount *
+  </Text>
+
+  <TextInput
+    style={{
+      backgroundColor: '#f5f5f5',
+      borderRadius: responsiveWidth(3),
+      paddingHorizontal: responsiveWidth(4),
+      height: responsiveHeight(6),
+      marginBottom: responsiveHeight(1),
+      fontSize: responsiveFontSize(1.7),
+      borderWidth: 1,
+      borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
+      color: '#000',
+    }}
+    placeholder="Enter service amount"
+    keyboardType="decimal-pad"
+    placeholderTextColor={'grey'}
+    value={updateServiceFormData.serviceAmount}
+    // onChangeText={text => {
+    //   // Allow only digits and one dot
+    //   const formatted = text.replace(/[^0-9.]/g, '');
+    //   const clean = formatted.split('.').length > 2
+    //     ? formatted.substring(0, formatted.lastIndexOf('.'))
+    //     : formatted;
+
+    //   handleUpdateInputChange('serviceAmount', clean.toString());
+
+    //   setVailidationErrors(prev => ({
+    //     ...prev,
+    //     serviceAmount: '', // clear error
+    //   }));
+    // }}
+    onChangeText={text => {
+      // 1. Remove unwanted characters (only digits and one dot)
+      let formatted = text.replace(/[^0-9.]/g, '');
+    
+      // 2. Prevent more than one decimal point
+      if ((formatted.match(/\./g) || []).length > 1) {
+        formatted = formatted.substring(0, formatted.lastIndexOf('.'));
+      }
+    
+      // 3. Restrict to two digits after decimal
+      const parts = formatted.split('.');
+      if (parts.length === 2 && parts[1].length > 2) {
+        parts[1] = parts[1].substring(0, 2); // trim decimal to 2 digits
+      }
+    
+      const clean = parts.join('.');
+    
+      handleUpdateInputChange('serviceAmount', clean);
+    
+      setVailidationErrors(prev => ({
+        ...prev,
+        serviceAmount: '', // clear error
+      }));
+    }}
+    
+  />
+
+  {vailidationErrors.serviceAmount ? (
+    <Text style={{ color: 'red', marginLeft: responsiveWidth(2), marginBottom: responsiveHeight(1), fontSize: responsiveFontSize(1.4) }}>
+      {vailidationErrors.serviceAmount}
+    </Text>
+  ) : null}
+</View>
+
 
 
               {/* Service processing time / Service duration */}

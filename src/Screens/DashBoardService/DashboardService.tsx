@@ -948,7 +948,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
       if (!serviceFormData.serviceAmount) {
         error.serviceAmount = 'This field is required';
+      } else if (Number(serviceFormData.serviceAmount) > 999999999999999) {
+        error.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
+      
+      
 
       if (Object.keys(error).length > 0) {
         setVailidationErrors(error);
@@ -1974,7 +1978,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Service amount *</Text>
-                  <TextInput
+                  {/* <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -2002,7 +2006,48 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         handleInputChange('serviceAmount', text);
                       }
                     }}
-                  />
+                  /> */}
+                  <TextInput
+  style={{
+    backgroundColor: '#f5f5f5',
+    borderRadius: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    marginBottom: responsiveHeight(1),
+    fontSize: responsiveFontSize(1.7),
+    borderWidth: 0,
+    color: '#000',
+    fontWeight: '400',
+  }}
+  placeholder="Enter service amount"
+  placeholderTextColor="#888"
+  keyboardType="numeric"
+  value={
+    isServiceAmountFocused || serviceFormData.serviceAmount === ''
+      ? serviceFormData.serviceAmount
+      : formatIndianNumber(serviceFormData.serviceAmount)
+  }
+  onFocus={() => setIsServiceAmountFocused(true)}
+  onBlur={() => setIsServiceAmountFocused(false)}
+  onChangeText={(text) => {
+    handleInputChange('serviceAmount', text);
+
+    const amount = Number(text);
+
+    if (!isNaN(amount) && amount > 999999999999999) {
+      setVailidationErrors((prev) => ({
+        ...prev,
+        serviceAmount: 'Service amount is too large. Use a smaller number',
+      }));
+    } else {
+      setVailidationErrors((prev) => ({
+        ...prev,
+        serviceAmount: '',
+      }));
+    }
+  }}
+/>
+
 
                   {vailidationErrors.serviceAmount && (
                     <Text
