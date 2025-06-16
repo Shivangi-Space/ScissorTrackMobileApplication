@@ -2452,7 +2452,7 @@ const SingleService = () => {
             >
               {/* Category Dropdown + Add Button */}
               <View style={{
-                marginBottom: responsiveHeight(1)
+                marginBottom: responsiveHeight(0)
 
               }}>
                 <Text style={{
@@ -2474,23 +2474,23 @@ const SingleService = () => {
                       borderWidth: 0,
                     }}
                     itemTextStyle={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.7),
-                                            paddingVertical: responsiveHeight(0.5)
-                                          }}
-                                          placeholderStyle={{
-                                            color: '#888',
-                                            fontSize: responsiveFontSize(1.7),
-                                            paddingVertical: responsiveHeight(0.5)
-                                          }}
-                                          selectedTextStyle={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.7),
-                                            paddingVertical: responsiveHeight(0.5)
-                                          }}
+                      color: '#000',
+                      fontSize: responsiveFontSize(1.7),
+                      paddingVertical: responsiveHeight(0.5)
+                    }}
+                    placeholderStyle={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.7),
+                      paddingVertical: responsiveHeight(0.5)
+                    }}
+                    selectedTextStyle={{
+                      color: '#000',
+                      fontSize: responsiveFontSize(1.7),
+                      paddingVertical: responsiveHeight(0.5)
+                    }}
                     containerStyle={{
-                       borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2 
-                      }}
+                      borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2
+                    }}
                     inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
                     activeColor="#F4F6F8"
                     data={allCategory.map(category => ({
@@ -2518,24 +2518,24 @@ const SingleService = () => {
                     disable={isLoading}
                     iconStyle={{ tintColor: '#6643b5' }}
                     renderItem={(item, selected) => ( // ye line me change kiya h
-    <View
-      style={{
-        paddingVertical: responsiveHeight(1), // ye line me change kiya h
-        paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
-        borderRadius: responsiveWidth(2), // ye line me change kiya h
-        backgroundColor: selected ? '#E194D3' : 'transparent', // ye line me change kiya h
-      }}>
-      <Text
-        style={{
-          color: item.disabled ? '#888' : selected ? '#000' : '#000', // ye line me change kiya h
-          fontSize: responsiveFontSize(1.7), // ye line me change kiya h
-          paddingVertical: responsiveHeight(0.5), // ye line me change kiya h
-          paddingLeft: responsiveWidth(2), // ye line me change kiya h
-        }}>
-        {item.categoryName}
-      </Text>
-    </View>
-  )}
+                      <View
+                        style={{
+                          paddingVertical: responsiveHeight(1), // ye line me change kiya h
+                          paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
+                          borderRadius: responsiveWidth(2), // ye line me change kiya h
+                          backgroundColor: selected ? '#E194D3' : 'transparent', // ye line me change kiya h
+                        }}>
+                        <Text
+                          style={{
+                            color: item.disabled ? '#888' : selected ? '#000' : '#000', // ye line me change kiya h
+                            fontSize: responsiveFontSize(1.7), // ye line me change kiya h
+                            paddingVertical: responsiveHeight(0.5), // ye line me change kiya h
+                            paddingLeft: responsiveWidth(2), // ye line me change kiya h
+                          }}>
+                          {item.categoryName}
+                        </Text>
+                      </View>
+                    )}
                   />
                   <TouchableOpacity
                     onPress={toggle}
@@ -2580,7 +2580,7 @@ const SingleService = () => {
               </View>
 
               {/* Service Name */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2643,7 +2643,7 @@ const SingleService = () => {
               </View>
 
               {/* Service amount */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2681,7 +2681,7 @@ const SingleService = () => {
 
 
               {/* Service processing time / Service duration */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0.5) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2896,7 +2896,7 @@ const SingleService = () => {
                 </Modal>
 
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(1), }}>
                   Service duration is calculated in minutes.
                 </Text>
               </View>
@@ -2904,7 +2904,7 @@ const SingleService = () => {
 
               {/* Repetition interval */}
               <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0) }}>
+                <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0),  marginLeft: responsiveWidth(1), }}>
                   Repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
@@ -2996,7 +2996,7 @@ const SingleService = () => {
 
 
               {/* Select employees dropdown */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -3253,7 +3253,7 @@ const SingleService = () => {
 
 
               {/* Service commission */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -3291,7 +3291,7 @@ const SingleService = () => {
                   )}
                 </View>
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), marginTop: responsiveHeight(1) }}>
                   Service commission should be between 0 and 100%.
                 </Text>
               </View>
@@ -3679,6 +3679,7 @@ const SingleService = () => {
         style={{
           margin: 0,
           justifyContent: 'flex-end',
+          marginHorizontal: responsiveWidth(4),
         }}
       >
         <View style={{

@@ -705,10 +705,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
               onPress={() => navigation.goBack()}>
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
-                style={{
-                  height: responsiveHeight(4),
-                  width: responsiveWidth(8),
-                }}
+                style={{ width: 28, height: 28 }}
               />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Create Salon</Text>
@@ -1410,8 +1407,8 @@ const styles = StyleSheet.create({
   
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2.5),
-    paddingBottom: responsiveHeight(2.5),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(2.7),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     alignItems: 'center',
