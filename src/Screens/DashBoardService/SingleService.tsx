@@ -2886,12 +2886,29 @@ const SingleService = () => {
                     color: '#000',
                   }}
                   placeholder="Enter service amount"
-                  keyboardType="numeric"
+                  keyboardType="decimal-pad" // ✅ use decimal-pad for mobile decimal input
                   placeholderTextColor={'grey'}
                   value={formatToINR(updateServiceFormData.serviceAmount)}
+                  // onChangeText={text => {
+                  //   const rawValue = text.replace(/[^0-9]/g, '');
+                  //   handleUpdateInputChange('serviceAmount', rawValue); // Save raw for API
+                  //   setVailidationErrors(prev => ({
+                  //     ...prev,
+                  //     serviceAmount: '',
+                  //   }));
+                  // }}
                   onChangeText={text => {
-                    const rawValue = text.replace(/[^0-9]/g, '');
-                    handleUpdateInputChange('serviceAmount', rawValue); // Save raw for API
+                    // ✅ Allow only digits and one optional decimal point
+                    const formatted = text.replace(/[^0-9.]/g, '');
+                
+                    // ✅ Prevent multiple dots
+                    const clean = formatted.split('.').length > 2
+                      ? formatted.substring(0, formatted.lastIndexOf('.'))
+                      : formatted;
+                
+                    // handleUpdateInputChange('serviceAmount', clean); // ✅ Save raw value (including decimal)
+                    handleUpdateInputChange('serviceAmount', clean.toString());
+                    
                     setVailidationErrors(prev => ({
                       ...prev,
                       serviceAmount: '',
