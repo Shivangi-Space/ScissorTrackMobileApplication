@@ -186,12 +186,25 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
     }));
   
     // Prepare salon data with working hours and conditionally closedDays
-    const salonDataWithHours = {
-      ...salonData,
-      workingHours: processedWorkingHours,
-      // ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
-      closedDays: mappedClosedDays,
-    };
+    // const salonDataWithHours = {
+    //   ...salonData,
+    //   workingHours: processedWorkingHours,
+    //   // ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
+    //   closedDays: mappedClosedDays,
+    // };
+     // Extract businessHours from first open day
+  const firstOpenDay = processedWorkingHours.find(day => !day.isClosed);
+  const businessHours = {
+    start: firstOpenDay?.openTime || '10:00 AM',
+    end: firstOpenDay?.closeTime || '08:00 PM',
+  };
+
+  const salonDataWithHours = {
+    ...salonData,
+    closedDays: mappedClosedDays,
+    businessHours, // ✅ Only this goes to backend now
+  };
+
   
     console.log('📅 Closed Days (named):', mappedClosedDays);
     console.log('🕒 Working Hours:', processedWorkingHours);

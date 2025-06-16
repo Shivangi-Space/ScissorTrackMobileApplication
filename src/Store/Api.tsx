@@ -51,7 +51,7 @@ import {
   GET_ALL_EXPENSES_LIST,
   GET_SINGLE_EXPENSE,
   GET_EMPLOYEE_SKILLS_LIST,
-  UPDATE_EXPENSE, 
+  UPDATE_EXPENSE,
   DELETE_EXPENSE,
   CREATE_EXPENSE_CATEGORY,
   GET_EPENSE_CATEGORY_LIST,
@@ -64,7 +64,7 @@ import {
   GET_PRODUCT_CATEGORY_LIST,
   CREATE_PRODUCT_CATEGORY,
 } from '@env';
-import {OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE} from '@env';
+import { OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE } from '@env';
 
 // Define the API headers with subscription key
 const apiHeaders = {
@@ -80,25 +80,41 @@ const apiHeaders = {
 //       customerId: formData.customerId,
 //       salonName: formData.salonName,
 //       salonType: formData.salonType || '',
-//       email: formData.email,
 //       phoneNumber: formData.phoneNumber,
-//       shopNumber: formData.shopNumber,
+//       email: formData.email,
 //       address: formData.address,
+//       shopNumber: formData.shopNumber,
 //       landmark: formData.landmark,
+//       pincode: formData.pincode,
 //       city: formData.city,
 //       state: formData.state,
 //       country: formData.country,
-//       pincode: formData.pincode,
 //       currency: formData.currency,
-//       salonLogo: formData.salonLogo || null
+//       salonLogo: formData.salonLogo || null,
+//       closedDays: formData.closedDays || [],
+//       serviceCategories: Array.isArray(formData.serviceCategories) ? formData.serviceCategories : [],
+//       businessHours: {
+//         start: formData.businessHours?.start,
+//         end: formData.businessHours?.end,
+//       },
 //     };
 
-//     console.log('🚀 Sending Payload:', payload);
+//     console.log('🚀 Ordered Payload:', JSON.stringify(payload, null, 2));
 
-//     const response = await axios.post(CREATE_SALON_URL, payload, { headers: {
-//       'Content-Type': 'application/json',
-//       'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-//     } });
+//     const response = await axios.post(CREATE_SALON_URL, payload, {
+//       headers: {
+//         'Content-Type': 'application/json',
+//         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
+//       },
+//     });
+
+//      // ✅ Full raw response
+//      console.log('✅ Full API Response:', JSON.stringify(response.data, null, 2));
+
+//      // ✅ Extract and log serviceCategories in clean format
+//      if (response.data?.serviceCategories && Array.isArray(response.data.serviceCategories)) {
+//        console.log('📦 Returned serviceCategories:', JSON.stringify(response.data.serviceCategories, null, 2));
+//      }
 
 //     console.log('✅ API Raw Response:', response.data);
 
@@ -106,7 +122,7 @@ const apiHeaders = {
 //       return {
 //         success: true,
 //         data: response.data,
-//         statusCode: 200
+//         statusCode: 200,
 //       };
 //     }
 
@@ -116,37 +132,37 @@ const apiHeaders = {
 //     throw error;
 //   }
 // }
+
 export async function createOrganization(formData: any) {
   try {
-    const CREATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
+    const CREATE_SALON_URL =
+      'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
 
     const payload = {
       customerId: formData.customerId,
       salonName: formData.salonName,
       salonType: formData.salonType || '',
-      email: formData.email,
       phoneNumber: formData.phoneNumber,
-      shopNumber: formData.shopNumber,
+      email: formData.email,
       address: formData.address,
+      shopNumber: formData.shopNumber,
       landmark: formData.landmark,
+      pincode: formData.pincode,
       city: formData.city,
       state: formData.state,
       country: formData.country,
-      pincode: formData.pincode,
-      currency: formData.currency,
-      salonLogo: formData.salonLogo || null,
-      // serviceCategories: formData.serviceCategories || [], // ✅ NEW
-      // closedDays: formData.closedDays || [],               // ✅ NEW
-      // businessHours: formData.businessHours || {},   
-      serviceCategories: formData.serviceCategories, // ✅ only IDs
-  closedDays: formData.closedDays || [],
-  businessHours: {
-    start: formData.businessHours?.start,
-    end: formData.businessHours?.end,
-  },      // ✅ NEW
+      salonLogo: formData.salonLogo || '',
+      closedDays: formData.closedDays || [],
+      serviceCategories: Array.isArray(formData.serviceCategories)
+        ? formData.serviceCategories
+        : [],
+      businessHours: {
+        start: formData.businessHours?.start || '',
+        end: formData.businessHours?.end || '',
+      },
     };
 
-    console.log('🚀 Sending Payload:', payload);
+    console.log('🚀 Ordered Payload to API:', JSON.stringify(payload, null, 2));
 
     const response = await axios.post(CREATE_SALON_URL, payload, {
       headers: {
@@ -155,7 +171,11 @@ export async function createOrganization(formData: any) {
       },
     });
 
-    console.log('✅ API Raw Response:', response.data);
+    console.log('✅ Full API Response:', JSON.stringify(response.data, null, 2));
+
+    if (response.data?.serviceCategories) {
+      console.log('📦 Returned serviceCategories:', JSON.stringify(response.data.serviceCategories, null, 2));
+    }
 
     if (response.data && response.status === 200) {
       return {
@@ -173,8 +193,8 @@ export async function createOrganization(formData: any) {
 }
 
 
-export async function updateSalon(salonData: any){
-  try{
+export async function updateSalon(salonData: any) {
+  try {
     const UPDATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/updateSalon';
     // Prepare the payload
     const payload = {
@@ -229,9 +249,9 @@ export async function getSalonTypeAndServiceCategory(customerId: any) {
   try {
     const getSalonTypeAndServiceCategoryUrl =
       'https://scissor-track-apim-dev.azure-api.net/services/getSalonTypeAndServiceCategory';
-    
+
     console.log('🔍 Fetching salon types for customerId:', customerId);
-    
+
     const response = await axios.get(
       `${getSalonTypeAndServiceCategoryUrl}?customerId=${customerId}`,
       {
@@ -243,11 +263,11 @@ export async function getSalonTypeAndServiceCategory(customerId: any) {
     );
 
     // console.log('✅ API Response:', response.data);
-    
+
     if (!response.data) {
       throw new Error('No data received from API');
     }
-    
+
     return response;
   } catch (error: any) {
     console.error('❌ Error fetching salon types:', error?.response?.data || error.message);
@@ -304,15 +324,17 @@ export async function getAllSalonList(customerId: any) {
     const getSalonListUrl =
       'https://scissor-track-apim-dev.azure-api.net/salon-registration/getAllSalonList';
     console.log('Fetching salons for customerId:', customerId);
-    
+
     const response = await axios.get(
       `${getSalonListUrl}?customerId=${customerId}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
-    
+
     if (response.data.statusCode === 404) {
       return {
         data: {
@@ -322,7 +344,7 @@ export async function getAllSalonList(customerId: any) {
         }
       };
     }
-    
+
     return response;
   } catch (error: any) {
     console.error('API Error:', error.response?.data || error.message);
@@ -341,11 +363,11 @@ export async function createService(serviceFormData: any) {
     );
 
     const response = await axios.post(CREATE_SERVICE, serviceFormData, {
-      
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
+
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
     });
 
     console.log('createService API Response:', response.data);
@@ -368,10 +390,12 @@ export async function getAllServiceList(customerId: any, salonId: any) {
       'https://scissor-track-apim-dev.azure-api.net/services/getAllService';
     const response = await axios.get(
       `${GET_ALL_SERVICE_LIST}?customerId=${customerId}&salonId=${salonId}`,
-      {headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
     return response.data;
   } catch (error: any) {
@@ -379,22 +403,22 @@ export async function getAllServiceList(customerId: any, salonId: any) {
   }
 }
 export async function createCategoryService(
-  customerId: string, 
-  salonId: any, 
+  customerId: string,
+  salonId: any,
   data: { serviceCategoryName: string }
 ) {
   try {
     const CREATE_CATEGORY_SERVICE =
       'https://scissor-track-apim-dev.azure-api.net/categoryService/createCategoryService';
 
-  const response = await axios.post(
-  CREATE_CATEGORY_SERVICE,
+    const response = await axios.post(
+      CREATE_CATEGORY_SERVICE,
       {
-    customerId: customerId,
-    salonId: salonId,
-    serviceCategoryName: data.serviceCategoryName,
+        customerId: customerId,
+        salonId: salonId,
+        serviceCategoryName: data.serviceCategoryName,
       },
-      { 
+      {
         headers: {
           'Content-Type': 'application/json',
           'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
@@ -415,14 +439,14 @@ export async function createCategoryService(
   }
 }
 
-export async function createProductCategory(data: { 
-  customerId: string, 
-  salonId: string, 
-  productCategoryName: string 
+export async function createProductCategory(data: {
+  customerId: string,
+  salonId: string,
+  productCategoryName: string
 }) {
   try {
     const CREATE_PRODUCT_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/createCategoryProduct';
-    
+
     const payload = {
       customerId: data.customerId,
       salonId: data.salonId,
@@ -490,7 +514,7 @@ export async function getSingleProduct(customerId: string, salonId: string, prod
       `${SINGLE_PRODUCT_URL}?customerId=${customerId}&salonId=${salonId}&productId=${productId}`,
       { headers: apiHeaders }
     );
-    
+
     console.log('Single product fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
@@ -508,7 +532,7 @@ export async function deleteProduct(data: {
 }) {
   try {
     const DELETE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/deleteInventory';
-    
+
     console.log('📤 Deleting product with data:', data);
 
     const response = await axios.post(DELETE_PRODUCT_URL, data, {
@@ -545,7 +569,7 @@ export async function updateProduct(data: {
 }) {
   try {
     const UPDATE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/updateInventory';
-    
+
     console.log('📤 Updating product with data:', data);
 
     const response = await axios.post(UPDATE_PRODUCT_URL, data, {
@@ -565,7 +589,7 @@ export async function updateProduct(data: {
 export async function createEmployee(employeeData: any) {
   try {
     console.log('Sending Employee Data:', JSON.stringify(employeeData, null, 2));
-    const CREATE_EMPLOYEE_URL='https://scissor-track-apim-dev.azure-api.net/employeeDetails/createEmployee';
+    const CREATE_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/createEmployee';
     const response = await axios.post(CREATE_EMPLOYEE_URL, employeeData, {
       // headers,
       headers: {
@@ -612,7 +636,7 @@ export async function getAllServiceCategory(
   salonId: any
 ) {
   // console.log('📤 Fetching service categories...');
-  
+
   const GET_ALL_SERVICE_CATEGORY = 'https://scissor-track-apim-dev.azure-api.net/categoryService/getAllCategoryService';
 
   // console.log('🔹 API URL:', GET_ALL_SERVICE_CATEGORY);
@@ -643,13 +667,15 @@ export async function getAllServiceCategory(
 export async function getAllEmployeeList(customerId: any, salonId: any) {
   try {
     const GET_ALL_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getAllEmployeeList';
-    
+
     const response = await axios.get(
       `${GET_ALL_EMPLOYEE_URL}?customerId=${customerId}&salonId=${salonId}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     // Return the data directly instead of the whole response
@@ -666,12 +692,14 @@ export async function getAllProducts(customerId: any, salonId: any, productCateg
     const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
     const response = await axios.get(
       `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}&productCategoryId=${productCategoryId || ''}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
-    
+
     console.log('Products fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
@@ -745,15 +773,15 @@ export async function createDailyProduct(productData: any) {
 export async function getSingleSalon(customerId: string, salonId: string) {
   try {
     const SINGLE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/singleSalonList';
-    
-    const response = await axios.get(SINGLE_SALON_URL, { 
+
+    const response = await axios.get(SINGLE_SALON_URL, {
       params: { customerId, salonId },
       headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    
+
     return response.data;
   } catch (error: any) {
     console.error('❌ Get Single Salon Error:', error);
@@ -763,7 +791,7 @@ export async function getSingleSalon(customerId: string, salonId: string) {
 
 export async function deleteService(serviceData: any) {
   try {
-    const DELETE_SERVICE='https://scissor-track-apim-dev.azure-api.net/services/serviceDelete'
+    const DELETE_SERVICE = 'https://scissor-track-apim-dev.azure-api.net/services/serviceDelete'
     const response = await axios.post(DELETE_SERVICE, serviceData, {
       headers: {
         'Content-Type': 'application/json',
@@ -771,16 +799,16 @@ export async function deleteService(serviceData: any) {
       }
     });
     console.log('🚀 ~ file: Api.tsx:392 ~ deleteService ~ response:', response);
-    
+
     return response;
   } catch (error: any) {
     console.log('error', error);
   }
 }
 export async function updateService(updateServiceData: any) {
-  try { 
+  try {
     const UPDATE_SERVICE = 'https://scissor-track-apim-dev.azure-api.net/services/updateService';
-    
+
     // Log the request payload for debugging
     console.log('📤 Update Service Request Payload:', {
       customerId: updateServiceData.customerId,
@@ -825,7 +853,7 @@ export async function updateService(updateServiceData: any) {
       response: error.response?.data,
       status: error.response?.status
     });
-    
+
     return {
       success: false,
       error: error.response?.data || error.message,
@@ -872,7 +900,7 @@ export async function getSingleServiceData(
   try {
     const GET_SINGLE_SERVICE_URL = 'https://scissor-track-apim-dev.azure-api.net/services/getSingleService';
     console.log('Fetching service data:', { customerId, salonId, serviceId });
-    
+
     const response = await axios.get(
       `${GET_SINGLE_SERVICE_URL}?customerId=${customerId}&salonId=${salonId}&serviceId=${serviceId}`,
       {
@@ -882,7 +910,7 @@ export async function getSingleServiceData(
         }
       }
     );
-    
+
     console.log('Single Service API Response:', response.data);
     return response.data;
   } catch (error: any) {
@@ -900,10 +928,12 @@ export async function createClient(clientData: any) {
     const CREATE_CLIENT =
       'https://scissor-track-apim-dev.azure-api.net/client/createClient';
 
-    const response = await axios.post(CREATE_CLIENT, clientData, { headers: {
-      'Content-Type': 'application/json',
-      'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-    }});
+    const response = await axios.post(CREATE_CLIENT, clientData, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
+    });
 
     console.log('Client created successfully:', response.data);
     return response;
@@ -930,10 +960,12 @@ export async function getAllClientList(
 
     const response = await axios.get(
       `${GET_ALL_CLIENT}?customerId=${customerId}&salonId=${idSalon}&clientId=${clientId}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     console.log('Client list fetched successfully:', response.data);
@@ -996,10 +1028,12 @@ export async function getSingleClient(
       'https://scissor-track-apim-dev.azure-api.net/client/readSingleClient';
     const response = await axios.get(
       `${GET_SINGLE_CLIENT}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     console.log('Single Client Data:', response.data);
@@ -1161,10 +1195,12 @@ export async function getClosingBalances(
   try {
     const response = await axios.get(
       `${GET_CLOSING_BALANCE}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     return response;
@@ -1178,10 +1214,12 @@ export async function getOpeningBalances(customerId: any, idSalon: any) {
   try {
     const response = await axios.get(
       `${GET_OPENING_BALANCE}?customerId=${customerId}&salonId=${idSalon}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     return response;
@@ -1194,7 +1232,7 @@ export async function getOpeningBalances(customerId: any, idSalon: any) {
 export async function createInvoice(invoiceData: any) {
   try {
     const CREATE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/createInvoice';
-    
+
     // Log the exact request payload
     console.log('Creating invoice with API payload:', {
       url: CREATE_INVOICE_URL,
@@ -1236,13 +1274,15 @@ export async function getSingleInvoice(
   invoiceDate: any,
 ) {
   try {
-    const GET_SINGLE_INVOICE_URL ='https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
+    const GET_SINGLE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
     const response = await axios.get(
       `${GET_SINGLE_INVOICE_URL}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}&invoiceId=${invoiceId}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     console.log('Single invoice fetched successfully:', response.data);
@@ -1302,13 +1342,15 @@ export async function getAllInvoice(
   formattedDate: any,
 ) {
   try {
-    const GET_ALL_INVOICE='https://scissor-track-apim-dev.azure-api.net/inVoice/getAllInvoice'
+    const GET_ALL_INVOICE = 'https://scissor-track-apim-dev.azure-api.net/inVoice/getAllInvoice'
     const response = await axios.get(
       `${GET_ALL_INVOICE}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${formattedDate}`,
-      { headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      } }
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+        }
+      }
     );
 
     // console.log('Invoices fetched successfully:', response.data);
@@ -1381,7 +1423,7 @@ export async function createErrorApi(data: any) {
 }
 
 export async function UpdateEmployee(EmployeeData: any) {
-  try{
+  try {
     const UPDATE_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/updateEmployeeDetails';
     const response = await axios.post(UPDATE_EMPLOYEE_URL, EmployeeData, {
       headers: {
@@ -1389,8 +1431,8 @@ export async function UpdateEmployee(EmployeeData: any) {
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     }
-  );
-  console.log('Employee updated successfully:', response.data);
+    );
+    console.log('Employee updated successfully:', response.data);
     return response;
   } catch (err: any) {
     if (err.response) {
@@ -1411,7 +1453,7 @@ export async function deleteEmployee(formData: any) {
       throw new Error('Missing required fields for employee deletion');
     }
     const DELETE_EMPLOYEE_URL = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/deleteEmployeeDetails';
-    
+
     // Ensure the payload matches the required format
     const payload = {
       customerId: formData.customerId,
@@ -1492,7 +1534,7 @@ export async function getAllExpensesList(
   // flag: any,
 ) {
   try {
-    const getAllExpensesUrl='https://scissor-track-apim-dev.azure-api.net/expense/getAllExpenses';
+    const getAllExpensesUrl = 'https://scissor-track-apim-dev.azure-api.net/expense/getAllExpenses';
     const response = await axios.get(
       `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}`,
       {
@@ -1500,7 +1542,7 @@ export async function getAllExpensesList(
           ...headers,
           'Content-Type': 'application/json',
           'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-          
+
         }
       },
     );
@@ -1514,10 +1556,10 @@ export async function getAllExpensesList(
     } else {
       console.log('Error setting up request:', error.message);
     }
-    throw {error};
+    throw { error };
   }
 }
- 
+
 export async function CreateExpenses(expenseData: any) {
   try {
     const CREATE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/createExpense';
@@ -1532,7 +1574,7 @@ export async function CreateExpenses(expenseData: any) {
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-  console.log('Expense created successfully:', response.data);
+    console.log('Expense created successfully:', response.data);
     return response;
   } catch (err: any) {
     if (err.response) {
@@ -1545,8 +1587,8 @@ export async function CreateExpenses(expenseData: any) {
     throw err;
   }
 }
- 
- 
+
+
 export async function getSingleExpense(
   customerId: any,
   salonId: any,
@@ -1585,9 +1627,9 @@ export async function getSingleExpense(
     throw error;
   }
 }
- 
+
 export async function UpdateExpense(ExpenseData: any) {
-  try{
+  try {
     const UPDATE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/updateExpense';
     const response = await axios.post(UPDATE_EXPENSE_URL, ExpenseData, {
       headers: {
@@ -1595,8 +1637,8 @@ export async function UpdateExpense(ExpenseData: any) {
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     }
-  );
-  console.log('Expense updated successfully:', response.data);
+    );
+    console.log('Expense updated successfully:', response.data);
     return response;
   } catch (err: any) {
     if (err.response) {
@@ -1644,7 +1686,7 @@ export async function DeleteExpense(deleteData: any, salonId: any, expenseId: an
 export async function createExpenseCategory(categoryData: any) {
   try {
     const CREATE_EXPENSE_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/createExpenseCategory';
-    
+
     // Format the request payload to match API expectations exactly
     const payload = {
       customerId: categoryData.customerId,
@@ -1692,7 +1734,7 @@ export async function getExpenseCategories(customerId: string, salonId: any) {
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    
+
     console.log('Expense categories fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
@@ -1701,7 +1743,7 @@ export async function getExpenseCategories(customerId: string, salonId: any) {
   }
 }
 export async function UpdateExpenseCategory(CategoryData: any) {
-  try{
+  try {
     const UPDATE_EXPENSE_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/updateExpenseCategory';
     const response = await axios.post(UPDATE_EXPENSE_CATEGORY_URL, CategoryData, {
       headers: {
@@ -1709,8 +1751,8 @@ export async function UpdateExpenseCategory(CategoryData: any) {
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     }
-  );
-  console.log('Expense category updated successfully:', response.data);
+    );
+    console.log('Expense category updated successfully:', response.data);
     return response;
   } catch (err: any) {
     if (err.response) {
@@ -1760,7 +1802,7 @@ export async function getTotalService(customerId: string, salonId: string, invoi
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    
+
     console.log('✅ Total Service Response:', response.data);
     return response.data;
   } catch (error: any) {
@@ -1779,7 +1821,7 @@ export async function getNetProfit(customerId: string, salonId: string, invoiceD
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    
+
     console.log('✅ Net Profit Response:', response.data);
     return response.data;
   } catch (error: any) {
@@ -1798,7 +1840,7 @@ export async function getTotalEarning(customerId: string, salonId: string, invoi
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    
+
     console.log('✅ Total Earning Response:', response.data);
     return response.data;
   } catch (error: any) {
@@ -1817,7 +1859,7 @@ export async function getTotalExpense(customerId: string, salonId: string, invoi
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
       }
     });
-    
+
     console.log('✅ Total Expense Response:', response.data);
     return response.data;
   } catch (error: any) {

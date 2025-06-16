@@ -29,6 +29,15 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
   const { salonData } = route.params || {};
 const { closedDays, workingHours, customerId } = salonData || {};
 
+const businessHours = (() => {
+  if (!workingHours || workingHours.length === 0) return { start: '', end: '' };
+  const firstOpenDay = workingHours.find((day: any) => !day.isClosed);
+  return {
+    start: firstOpenDay?.openTime || '',
+    end: firstOpenDay?.closeTime || '',
+  };
+})();
+
   interface Salon {
     id: string;
     name: string;
@@ -96,21 +105,38 @@ const { closedDays, workingHours, customerId } = salonData || {};
           salonTypeId: selectedSalon.id
         },
         closedDays,
-        workingHours,
+        // workingHours,
         customerId,
         selectedSalonCategories: selectedSalon.categories
       });
       console.log("Selected Salon:", JSON.stringify(selectedSalon, null, 2));
       console.log("Passing Categories to ServicesScreen:", JSON.stringify(selectedSalon.categories, null, 2));
+      // navigation.navigate("ServicesScreen", {
+      //   salonName: selectedSalon.name,
+      //   salonId: selectedSalon.id,
+      //   categories: selectedSalon.categories,
+      //   salonData,
+      //   closedDays,
+      //   workingHours,
+      //   customerId,
+      // });
+      console.log("🕒 Final businessHours before navigating:", businessHours);
+
       navigation.navigate("ServicesScreen", {
         salonName: selectedSalon.name,
         salonId: selectedSalon.id,
         categories: selectedSalon.categories,
-        salonData,
+        salonData: {
+          ...salonData,
+          salonType: selectedSalon.name,
+          salonTypeId: selectedSalon.id,
+          // businessHours: { ...businessHours }, // ✅ overwrite properly
+        },
         closedDays,
-        workingHours,
+        // businessHours, // ✅ Now sending this
         customerId,
       });
+
     }
   };
   return (

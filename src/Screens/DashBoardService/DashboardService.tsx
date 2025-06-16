@@ -404,8 +404,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           // Capitalize first letter of category names
           .map((category: any) => ({
             ...category,
-            serviceCategoryName: category.serviceCategoryName.charAt(0).toUpperCase() +
-              category.serviceCategoryName.slice(1).toLowerCase()
+            // serviceCategoryName: category.serviceCategoryName.charAt(0).toUpperCase() +
+            //   category.serviceCategoryName.slice(1).toLowerCase()
+            serviceCategoryName: capitalizeFirstLetter(category.serviceCategoryName),
           }));
 
         if (serviceCategoryList.length === 0) {
@@ -624,7 +625,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         serviceTime: '',
         selectStaff: [{ employeeId: '' }],
         serviceAmount: '',
+        repetitionIntervalDays: '', // Reset this too
       });
+      setRepeatService(''); // <-- This line ensures neither Yes nor No is selected
 
       // Only toggle modal visibility after data is loaded
       setModalVisible(!isModalVisible);
@@ -1299,6 +1302,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
     // Proceed to add
     setCategoryNameError('');
+    setIsAdding(true); // ✅ show loader
 
     try {
       await createCategoryService(customerIds, idSalon, {
@@ -1327,20 +1331,38 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         visibilityTime: 3000,
         autoHide: true,
       });
+    } finally {
+      setIsAdding(false); // ✅ reset loading
     }
   };
 
-  const formatProcessingTime = (minutes) => {
-    const total = parseInt(minutes);
+  // const formatProcessingTime = (minutes) => {
+  //   const total = parseInt(minutes);
+  //   if (isNaN(total) || total === 0) return '-';
+
+  //   const hrs = Math.floor(total / 60);
+  //   const mins = total % 60;
+
+  //   if (hrs && mins) return `${hrs} hr ${mins} mins`;
+  //   if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
+  //   return `${mins} mins`;
+  // };
+  const formatProcessingTime = (totalSeconds) => {
+    const total = parseInt(totalSeconds, 10);
     if (isNaN(total) || total === 0) return '-';
 
-    const hrs = Math.floor(total / 60);
-    const mins = total % 60;
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
 
-    if (hrs && mins) return `${hrs} hr ${mins} mins`;
-    if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
-    return `${mins} mins`;
+    let formatted = '';
+    if (hrs > 0) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
+    if (mins > 0) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
+    if (secs > 0) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
+
+    return formatted.trim();
   };
+
 
   const formatIndianNumber = (amount: number | string) => {
     const amt = Number(amount);
@@ -1534,7 +1556,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           <Text style={styles.serviceName}>
                             {/* {value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)} */}
                             <StringReduce
-                              text={value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)}
+                              // text={value.serviceName.charAt(0).toUpperCase() + value.serviceName.slice(1)}
+                              text={capitalizeFirstLetter(value.serviceName)}
                               maxLength={20}
                             />
                           </Text>
@@ -1549,7 +1572,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                         <View style={styles.categoryTag}>
                           <Text style={styles.categoryTagText}>
-                            {value.serviceCategoryName.charAt(0).toUpperCase() + value.serviceCategoryName.slice(1).toLowerCase()}
+                            {/* {value.serviceCategoryName.charAt(0).toUpperCase() + value.serviceCategoryName.slice(1).toLowerCase()} */}
+                            {capitalizeFirstLetter(value.serviceCategoryName)}
                           </Text>
                         </View>
 
@@ -1702,7 +1726,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
                       containerStyle={{
                         borderRadius: responsiveWidth(2),
-                        marginHorizontal: responsiveWidth(1),
+                        marginHorizontal: responsiveWidth(0.5),
                         marginVertical: responsiveHeight(0.2),
                         overflow: 'hidden'
                       }}
@@ -1711,7 +1735,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                           .map(category => ({
                             categoryId: category.serviceCategoryId,
-                            categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
+                            // categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
+                            categoryName: capitalizeFirstLetter(category.serviceCategoryName),
                             disabled: false
                           }))
                         : [{
@@ -1937,9 +1962,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           color: serviceFormData.avgProcessingTime ? '#000' : '#888',
                         }}
                       >
-                        {serviceFormData.avgProcessingTime
+                        {/* {serviceFormData.avgProcessingTime
                           ? `${Math.floor(Number(serviceFormData.avgProcessingTime) / 60)} hr ${Number(serviceFormData.avgProcessingTime) % 60} mins`
+                          : 'Select service duration'} */}
+                        {serviceFormData.avgProcessingTime
+                          ? formatProcessingTime(serviceFormData.avgProcessingTime)
                           : 'Select service duration'}
+
                       </Text>
                       <Ionicons name="time-outline" size={18} color="#888" style={{ marginLeft: 10 }} />
                       {/* <Image
@@ -2057,8 +2086,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           <TouchableOpacity
                             style={{ flex: 1, height: responsiveHeight(6) }}
                             onPress={() => {
-                              const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
-                              handleInputChange('avgProcessingTime', totalMinutes.toString());
+                              // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                              // handleInputChange('avgProcessingTime', totalMinutes.toString());
+                              const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
+                              handleInputChange('avgProcessingTime', totalSeconds.toString());
+
                               setShowTimeModal(false);
                               setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                             }}
@@ -2085,7 +2117,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   <Text style={{
                     color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
-                    marginLeft: responsiveWidth(1)
+                    marginLeft: responsiveWidth(2)
 
                   }}>
                     Service duration is calculated in minutes.
@@ -2127,7 +2159,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   </View> */}
 
                 <View style={{ marginBottom: responsiveHeight(0), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(1) }}>
+                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                     Repeat this service?
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
@@ -2208,9 +2240,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       }}
                     />
                     <Text style={{
-                      color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
+                      color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0),
                       marginLeft: responsiveWidth(1)
-
                     }}>
                       Repetition interval is calculated in days.
                     </Text>
@@ -2255,8 +2286,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </Text>
                       </View>
                     ) : (
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%', }}>
+                        <View style={{ flex: 1, }}>
                           <Dropdown
                             onFocus={fetchEmployees}
                             style={{
@@ -2266,7 +2297,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               height: responsiveHeight(6),
                               marginBottom: responsiveHeight(1),
                               borderWidth: 0,
-                              width: '83%',
                             }}
                             itemTextStyle={{
                               color: '#000',
@@ -2295,7 +2325,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             }}
                             inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
                             data={employeeList
-                              .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
+                              // .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
                               .map(employee => ({
                                 label: employee.employeeName,
                                 value: employee.employeeId,
@@ -2483,8 +2513,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       color: '#888',
                       fontSize: responsiveFontSize(1.4),
                       marginBottom: responsiveHeight(1),
-                      marginLeft: responsiveWidth(1),
-                      marginTop: responsiveHeight(1),
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(0),
                     }}>
                     Select the employees who will be delivering this service.
                   </Text>
@@ -2561,15 +2591,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   {Number(serviceFormData.defaultServiceCommission) > 100 && (
                     <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
-                      Commission cannot exceed 100%
+                      Commission can't exceed 100%
                     </Text>
                   )}
 
-                  <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(1) }}>
+                  <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                     Service commission should be given in percentage.
                   </Text>
 
-                  {/* Uncomment for error validation */}
                   {/* {vailidationErrors.defaultServiceCommission && (
     <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
       {vailidationErrors.defaultServiceCommission}
@@ -2926,7 +2955,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   locations={[0, 1]}
                   style={styles.updateBtnGradient}
                 >
-                  <Text style={styles.UpdateText}>Add</Text>
+                  <Text style={styles.UpdateText}>
+                    {/* Add */}
+                    {isAdding ? 'Adding...' : 'Add'}
+                  </Text>
                 </LinearGradient>
               </TouchableOpacity>
             </View>
@@ -2974,7 +3006,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
     marginTop: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -3702,7 +3734,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   menuButton: {
-    marginLeft: responsiveWidth(4),
+    marginLeft: responsiveWidth(4.9),
     position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',

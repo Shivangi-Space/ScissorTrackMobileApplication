@@ -458,7 +458,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   backButton: {
-    padding: responsiveWidth(2),
+    // padding: responsiveWidth(2),
+    marginLeft: responsiveWidth(3.3),
   },
 });
 
@@ -1421,7 +1422,7 @@ const SingleService = () => {
       if (!updateServiceFormData.serviceName) {
         errors.serviceName = 'This field is required';
       } else if (updateServiceFormData.serviceName.trim().length > 100) {
-        errors.serviceName = 'Service name cannot exceed 100 characters';
+        errors.serviceName = "Service name can't exceed 100 characters";
       }
 
       if (!updateServiceFormData.serviceAmount) errors.serviceAmount = 'This field is required';
@@ -1916,12 +1917,6 @@ const SingleService = () => {
     }));
   };
 
-  // const formatToINR = (input: string): string => {
-  //   const cleaned = input.replace(/[^0-9]/g, '');
-  //   const number = parseInt(cleaned, 10);
-  //   if (isNaN(number)) return '';
-  //   return number.toLocaleString('en-IN');
-  // };
   const formatToINR = (input: string): string => {
     const cleaned = input.replace(/[^0-9.]/g, '');
 
@@ -1938,16 +1933,32 @@ const SingleService = () => {
   };
 
 
-  const formatProcessingTime = (minutes) => {
-    const total = parseInt(minutes);
-    if (isNaN(total) || total === 0) return '-';
-    const hrs = Math.floor(total / 60);
-    const mins = total % 60;
+  // const formatProcessingTime = (minutes) => {
+  //   const total = parseInt(minutes);
+  //   if (isNaN(total) || total === 0) return '-';
+  //   const hrs = Math.floor(total / 60);
+  //   const mins = total % 60;
 
-    if (hrs && mins) return `${hrs} hr ${mins} mins`;
-    if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
-    return `${mins} mins`;
+  //   if (hrs && mins) return `${hrs} hr ${mins} mins`;
+  //   if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
+  //   return `${mins} mins`;
+  // };
+  const formatProcessingTime = (timeInSeconds) => {
+    const total = parseInt(timeInSeconds);
+    if (isNaN(total) || total === 0) return '-';
+  
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+  
+    let formatted = '';
+    if (hrs) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
+    if (mins) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
+    if (secs) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
+  
+    return formatted.trim();
   };
+  
 
   const [showUpdateTimeModal, setShowUpdateTimeModal] = useState(false);
   const [selectedHours, setSelectedHours] = useState(0);
@@ -2184,11 +2195,11 @@ const SingleService = () => {
         //   style={styles.list}
         // />
         <FlatList
-          data={selectedTab === 'Customer' ? customerList : serviceProviderEmployees}
+          data={selectedTab === 'Customers' ? customerList : serviceProviderEmployees}
           extraData={[selectedTab, customerList, serviceProviderEmployees]}
           keyExtractor={(item, index) => {
             if (!item) return `empty-${index}`;
-            if (selectedTab === 'Customer' && (item as CustomerItem)?.clientId) {
+            if (selectedTab === 'Customers' && (item as CustomerItem)?.clientId) {
               return `${(item as CustomerItem).clientId}-${index}`;
             }
             if (selectedTab === 'Employees' && (item as EmployeeItem)?.employeeId) {
@@ -2199,7 +2210,7 @@ const SingleService = () => {
           renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
             if (!item) return null;
 
-            if (selectedTab === 'Customer') {
+            if (selectedTab === 'Customers') {
               const customer = item as CustomerItem;
 
 
@@ -2838,10 +2849,13 @@ const SingleService = () => {
                           <TouchableOpacity
                             style={{ flex: 1, height: responsiveHeight(6) }}
                             onPress={() => {
-                              const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
-                              handleInputChange('avgProcessingTime', totalMinutes.toString());
-                              setShowUpdateTimeModal(false);
-                              setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+                              // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                              // handleInputChange('avgProcessingTime', totalMinutes.toString());
+                              const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
+handleInputChange('avgProcessingTime', totalSeconds.toString());
+setShowUpdateTimeModal(false);
+setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+
                             }}
                           >
                             <LinearGradient
@@ -2896,7 +2910,7 @@ const SingleService = () => {
                 </Modal>
 
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(1), }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0), }}>
                   Service duration is calculated in minutes.
                 </Text>
               </View>
@@ -3231,7 +3245,7 @@ const SingleService = () => {
                     </TouchableOpacity>
                   </View>
                 )}
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(2), marginLeft: responsiveWidth(2) }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                   Select the employees who will be delivering this service.
                 </Text>
 
@@ -3292,7 +3306,7 @@ const SingleService = () => {
                 </View>
 
                 <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), marginTop: responsiveHeight(1) }}>
-                  Service commission should be between 0 and 100%.
+                  Service commission should be given in percentage.
                 </Text>
               </View>
 
@@ -3329,6 +3343,8 @@ const SingleService = () => {
               onPress={() => {
                 setUpdateModalVisible(false);
                 setVailidationErrors({});
+                setRepeatService(''); // ✅ Reset the selection
+    handleUpdateInputChange('repetitionIntervalDays', ''); // ✅ Optional: clear repetition interval field
               }}
             >
               <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
@@ -3732,7 +3748,7 @@ const SingleService = () => {
                 setCategoryName(text);
                 // Set error if length exceeds 25
                 if (text.length > 50) {
-                  setCategoryNameError('Category name cannot exceed 50 characters');
+                  setCategoryNameError("Category name can't exceed 50 characters");
                 } else {
                   setCategoryNameError('');
                 }
@@ -3810,7 +3826,7 @@ const SingleService = () => {
                   }
 
                   if (trimmedName.length > 50) {
-                    setCategoryNameError('Category name cannot exceed 50 characters');
+                    setCategoryNameError("Category name can't exceed 50 characters");
                     return;
                   }
 
