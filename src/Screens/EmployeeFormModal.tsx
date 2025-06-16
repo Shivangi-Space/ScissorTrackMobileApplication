@@ -4674,8 +4674,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     onPress={async () => {
                         try {
                             await handleSubmit();
-                            setVisible(false);
-                            onClose();
                         } catch (error) {
                             console.error('Error submitting employee:', error);
                         }

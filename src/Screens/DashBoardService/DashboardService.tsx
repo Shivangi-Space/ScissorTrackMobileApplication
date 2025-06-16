@@ -1723,7 +1723,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       maxHeight={responsiveHeight(40)}
                       labelField="categoryName"
                       valueField="categoryId"
-                      placeholder="Select service category *"
+                      placeholder="Select service category"
                       search
                       searchPlaceholder='Search category'
                       value={selectedCategory?.categoryId}
@@ -1816,7 +1816,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       color: '#000',
                       fontWeight: '400'
                     }}
-                    placeholder="Enter service name *"
+                    placeholder="Enter service name"
                     placeholderTextColor="#888"
                     value={serviceFormData.serviceName}
                     // onChangeText={text => {
@@ -1875,7 +1875,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       color: '#000',
                       fontWeight: '400'
                     }}
-                    placeholder="Enter service amount *"
+                    placeholder="Enter service amount"
                     placeholderTextColor="#888"
                     keyboardType="numeric"
                     value={
@@ -2827,7 +2827,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 borderWidth: 1.5,
                 borderColor: '#E8E7E7',
                 flex: 1,
-                height: 48,
+                height: responsiveHeight(6),
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginHorizontal: responsiveWidth(2),
@@ -2838,7 +2838,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
               <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={{ flex: 1, height: 48, borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+              style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
               onPress={handleSubmit}
               disabled={isAdding || (serviceFormData.repetitionIntervalDays?.length > 3)}
             >
@@ -3093,7 +3093,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 color: '#000',
                 marginTop: responsiveHeight(2),
               }}
-              placeholder="Enter category name*"
+              placeholder="Enter category name"
               value={categoryName}
               placeholderTextColor={'grey'}
               // onChangeText={text => {
@@ -3123,17 +3123,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
             <View style={[styles.btnFlex,]}>
               <TouchableOpacity
-                style={{
-                  backgroundColor: '#fff',
-                  borderRadius: responsiveWidth(2),
-                  borderWidth: 1,
-                  borderColor: '#E8E7E7',
-                  flex: 1,
+                style={[styles.CancalBtn, {
+                  flex: 1, height: responsiveHeight(6),
                   marginRight: responsiveWidth(2),
-                  height: responsiveHeight(6),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                }]}
                 onPress={toggleAddCategory}>
                 <Text style={styles.CancalText}>Cancel</Text>
               </TouchableOpacity>
@@ -3166,14 +3159,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 0, // Removed extra padding
-    paddingTop: 0,
+ 
   },
   containerr: {
     flex: 1,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
-    paddingTop: 0,
+
     marginHorizontal: responsiveWidth(-3.2),
     marginBottom: responsiveHeight(10),
   },
@@ -3771,6 +3763,12 @@ const styles = StyleSheet.create({
   },
 
   UpdateBtn: {
+    width: responsiveWidth(35),
+    height: responsiveHeight(5),
+    borderRadius: responsiveWidth(2),
+    overflow: 'hidden',
+  },
+  cancelBtn: {
     width: responsiveWidth(35),
     height: responsiveHeight(5),
     borderRadius: responsiveWidth(2),
