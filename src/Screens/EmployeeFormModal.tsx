@@ -767,7 +767,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         console.log('Selected Service:', {
             serviceName: selectedService?.serviceName,
             serviceId: selectedService?.serviceId,
-            commissionValue: commissionValue
+            commissionValue: commissionValue,
+            targetValue: targetValue,
+            employeeData: employeeData,
+            selectedService: selectedService,
+         
         });
         // Reset validation errors
         setModalValidationErrors({});
@@ -4400,7 +4404,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         </TouchableOpacity>
                                                                         <TouchableOpacity
                                                                             style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
-                                                                            onPress={handleAddService}
+                                                                            onPress={handleAddService } // 👈 add this
 
                                                                         >
                                                                             <LinearGradient
