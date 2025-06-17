@@ -2162,6 +2162,43 @@ const SingleService = () => {
     return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
   };
 
+  // const sanitizeAmountInput = (input: string): string => {
+  //   // Remove invalid characters except digits and dot
+  //   let sanitized = input.replace(/[^0-9.]/g, '');
+  
+  //   // Allow only the first dot
+  //   const firstDotIndex = sanitized.indexOf('.');
+  //   if (firstDotIndex !== -1) {
+  //     sanitized =
+  //       sanitized.slice(0, firstDotIndex + 1) +
+  //       sanitized.slice(firstDotIndex + 1).replace(/\./g, '');
+  //   }
+  
+  //   // Split into integer and decimal parts
+  //   const parts = sanitized.split('.');
+  //   let integerPart = parts[0];
+  //   let decimalPart = parts[1] || '';
+  
+  //   // Limit decimal part to 2 digits
+  //   decimalPart = decimalPart.slice(0, 2);
+  
+  //   // Restrict total digits (excluding dot) to 15
+  //   let totalDigits = integerPart.length + decimalPart.length;
+  //   if (totalDigits > 15) {
+  //     const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
+  //     decimalPart = decimalPart.slice(0, allowedDecimalLength);
+  //     integerPart = integerPart.slice(0, 15 - decimalPart.length);
+  //   }
+  
+  //   // Preserve the dot if user typed it
+  //   if (firstDotIndex !== -1) {
+  //     return `${integerPart}.${decimalPart}`;
+  //   } else {
+  //     return integerPart;
+  //   }
+  // };
+    
+
   // const formatProcessingTime = (minutes) => {
   //   const total = parseInt(minutes);
   //   if (isNaN(total) || total === 0) return '-';
@@ -2172,6 +2209,20 @@ const SingleService = () => {
   //   if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
   //   return `${mins} mins`;
   // };
+
+  const sanitizeAmountInput = (input: string): string => {
+    // Remove all characters except digits and dot
+    let sanitized = input.replace(/[^0-9.]/g, '');
+  
+    // Split into parts by dot
+    const parts = sanitized.split('.');
+    const integerPart = parts[0].slice(0, 15); // Allow only first 15 digits before the dot
+    const decimalPart = parts[1] ? parts[1].slice(0, 2) : '';
+  
+    // Reconstruct the final sanitized value
+    return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
+  };
+
   const formatProcessingTime = (timeInSeconds) => {
     const total = parseInt(timeInSeconds);
     if (isNaN(total) || total === 0) return '-';
@@ -2902,36 +2953,47 @@ const SingleService = () => {
                   placeholderTextColor="#888"
                   keyboardType="decimal-pad"
                   value={updateServiceFormData.serviceAmount}
+                  // onChangeText={text => {
+                  //   let formatted = text.replace(/[^0-9.]/g, '');
+
+                  //   const dotCount = (formatted.match(/\./g) || []).length;
+                  //   if (dotCount > 1) {
+                  //     formatted = formatted.substring(0, formatted.lastIndexOf('.'));
+                  //   }
+
+                  //   const parts = formatted.split('.');
+                  //   let integerPart = parts[0];
+                  //   let decimalPart = parts[1] || '';
+
+                  //   const totalDigits = integerPart.length + decimalPart.length;
+                  //   if (totalDigits > 15) {
+                  //     const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
+                  //     decimalPart = decimalPart.slice(0, allowedDecimalLength);
+                  //     integerPart = integerPart.slice(0, 15 - decimalPart.length);
+                  //   }
+
+                  //   decimalPart = decimalPart.slice(0, 2);
+
+                  //   const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
+
+                  //   handleUpdateInputChange('serviceAmount', clean);
+
+                  //   setVailidationErrors(prev => ({
+                  //     ...prev,
+                  //     serviceAmount: '',
+                  //   }));
+                  // }}
                   onChangeText={text => {
-                    let formatted = text.replace(/[^0-9.]/g, '');
-
-                    const dotCount = (formatted.match(/\./g) || []).length;
-                    if (dotCount > 1) {
-                      formatted = formatted.substring(0, formatted.lastIndexOf('.'));
-                    }
-
-                    const parts = formatted.split('.');
-                    let integerPart = parts[0];
-                    let decimalPart = parts[1] || '';
-
-                    const totalDigits = integerPart.length + decimalPart.length;
-                    if (totalDigits > 15) {
-                      const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
-                      decimalPart = decimalPart.slice(0, allowedDecimalLength);
-                      integerPart = integerPart.slice(0, 15 - decimalPart.length);
-                    }
-
-                    decimalPart = decimalPart.slice(0, 2);
-
-                    const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
-
+                    const clean = sanitizeAmountInput(text);
+                  
                     handleUpdateInputChange('serviceAmount', clean);
-
+                  
                     setVailidationErrors(prev => ({
                       ...prev,
                       serviceAmount: '',
                     }));
                   }}
+                  
                 />
 
 
