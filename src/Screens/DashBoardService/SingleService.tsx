@@ -2125,23 +2125,35 @@ const handleCommissionChange = (text: string) => {
     }));
   };
 
+  // const formatToINR = (input: string | number | undefined | null): string => {
+  //   if (input === undefined || input === null) return '';
+
+  //   const inputStr = input.toString();
+  //   const cleaned = inputStr.replace(/[^0-9.]/g, '');
+
+  //   // Handle multiple decimals by keeping only the first
+  //   const parts = cleaned.split('.');
+  //   const integerPart = parts[0];
+  //   const decimalPart = parts[1] ? parts[1].slice(0, 2) : ''; // optional: limit to 2 decimals
+
+  //   const number = parseInt(integerPart, 10);
+  //   if (isNaN(number)) return '';
+
+  //   const formattedInteger = number.toLocaleString('en-IN');
+  //   return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+  // };
+
   const formatToINR = (input: string | number | undefined | null): string => {
-    if (input === undefined || input === null) return '';
+  if (input === undefined || input === null || input === '') return '';
 
-    const inputStr = input.toString();
-    const cleaned = inputStr.replace(/[^0-9.]/g, '');
+  const amount = input.toString().replace(/[^0-9.]/g, '');
+  if (isNaN(Number(amount))) return '';
 
-    // Handle multiple decimals by keeping only the first
-    const parts = cleaned.split('.');
-    const integerPart = parts[0];
-    const decimalPart = parts[1] ? parts[1].slice(0, 2) : ''; // optional: limit to 2 decimals
+  const [integerPart, decimalPart] = amount.split('.');
+  const formattedInteger = Number(integerPart).toLocaleString('en-IN');
 
-    const number = parseInt(integerPart, 10);
-    if (isNaN(number)) return '';
-
-    const formattedInteger = number.toLocaleString('en-IN');
-    return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
-  };
+  return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
+};
 
 
   // const formatProcessingTime = (minutes) => {
