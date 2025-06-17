@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   ToastAndroid,
+  Platform,
 } from 'react-native';
 import { Appbar, Card, Title, Divider } from 'react-native-paper';
 import Modal from 'react-native-modal';
@@ -2143,18 +2144,23 @@ const handleCommissionChange = (text: string) => {
   //   return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
   // };
 
-  const formatToINR = (input: string | number | undefined | null): string => {
+ const formatToINR = (input: string | number | undefined | null): string => {
   if (input === undefined || input === null || input === '') return '';
 
-  const amount = input.toString().replace(/[^0-9.]/g, '');
-  if (isNaN(Number(amount))) return '';
+  let inputStr = input.toString().replace(/[^0-9.]/g, '');
 
-  const [integerPart, decimalPart] = amount.split('.');
-  const formattedInteger = Number(integerPart).toLocaleString('en-IN');
+  const parts = inputStr.split('.');
+  const integerPart = parts[0];
+  const decimalPart = parts[1] !== undefined ? parts[1].slice(0, 2) : undefined;
 
-  return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
+  let formattedInteger = Number(integerPart).toLocaleString('en-IN');
+
+  if (inputStr.endsWith('.') && decimalPart === undefined) {
+    return `${formattedInteger}.`;
+  }
+
+  return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
 };
-
 
   // const formatProcessingTime = (minutes) => {
   //   const total = parseInt(minutes);
@@ -2883,61 +2889,53 @@ const handleCommissionChange = (text: string) => {
                 </Text>
 
                 <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    borderWidth: 1,
-                    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
-                    color: '#000',
-                  }}
-                  placeholder="Enter service amount"
-                  keyboardType="decimal-pad"
-                  placeholderTextColor={'grey'}
-                  value={formatToINR(updateServiceFormData.serviceAmount)}
-                  // onChangeText={text => {
-                  //   // Allow only digits and one dot
-                  //   const formatted = text.replace(/[^0-9.]/g, '');
-                  //   const clean = formatted.split('.').length > 2
-                  //     ? formatted.substring(0, formatted.lastIndexOf('.'))
-                  //     : formatted;
+  style={{
+    backgroundColor: '#f5f5f5',
+    borderRadius: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    marginBottom: responsiveHeight(1),
+    fontSize: responsiveFontSize(1.7),
+    borderWidth: 1,
+    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
+    color: '#000',
+  }}
+  placeholder="Enter service amount"
+  placeholderTextColor="#888"
+  keyboardType="decimal-pad"
+  value={updateServiceFormData.serviceAmount}
+  onChangeText={text => {
+    let formatted = text.replace(/[^0-9.]/g, '');
 
-                  //   handleUpdateInputChange('serviceAmount', clean.toString());
+    const dotCount = (formatted.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      formatted = formatted.substring(0, formatted.lastIndexOf('.'));
+    }
 
-                  //   setVailidationErrors(prev => ({
-                  //     ...prev,
-                  //     serviceAmount: '', // clear error
-                  //   }));
-                  // }}
-                  onChangeText={text => {
-                    // 1. Remove unwanted characters (only digits and one dot)
-                    let formatted = text.replace(/[^0-9.]/g, '');
+    const parts = formatted.split('.');
+    let integerPart = parts[0];
+    let decimalPart = parts[1] || '';
 
-                    // 2. Prevent more than one decimal point
-                    if ((formatted.match(/\./g) || []).length > 1) {
-                      formatted = formatted.substring(0, formatted.lastIndexOf('.'));
-                    }
+    const totalDigits = integerPart.length + decimalPart.length;
+    if (totalDigits > 15) {
+      const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
+      decimalPart = decimalPart.slice(0, allowedDecimalLength);
+      integerPart = integerPart.slice(0, 15 - decimalPart.length);
+    }
 
-                    // 3. Restrict to two digits after decimal
-                    const parts = formatted.split('.');
-                    if (parts.length === 2 && parts[1].length > 2) {
-                      parts[1] = parts[1].substring(0, 2); // trim decimal to 2 digits
-                    }
+    decimalPart = decimalPart.slice(0, 2);
 
-                    const clean = parts.join('.');
+    const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
 
-                    handleUpdateInputChange('serviceAmount', clean);
+    handleUpdateInputChange('serviceAmount', clean);
 
-                    setVailidationErrors(prev => ({
-                      ...prev,
-                      serviceAmount: '', // clear error
-                    }));
-                  }}
+    setVailidationErrors(prev => ({
+      ...prev,
+      serviceAmount: '',
+    }));
+  }}
+/>
 
-                />
 
                 {vailidationErrors.serviceAmount ? (
                   <Text style={{ color: 'red', marginLeft: responsiveWidth(2), marginBottom: responsiveHeight(1), fontSize: responsiveFontSize(1.4) }}>

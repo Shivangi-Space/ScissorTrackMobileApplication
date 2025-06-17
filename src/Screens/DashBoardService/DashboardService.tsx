@@ -1313,33 +1313,21 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   //     .replace(/^(\d*\.?\d{0,2}).*$/, '$1'); // limit to 2 decimal digits
   // };
 
-  const sanitizeAmountInput = (text: string) => {
-    // Remove non-numeric characters except "."
-    let sanitized = text.replace(/[^0-9.]/g, '');
-  
-    // Prevent more than one decimal point
-    const parts = sanitized.split('.');
-    let integerPart = parts[0] || '';
-    let decimalPart = parts[1] || '';
-  
-    // Limit decimal part to 2 digits
-    decimalPart = decimalPart.slice(0, 2);
-  
-    // Limit total digits to 18 (excluding decimal point)
-    let totalDigits = integerPart.length + decimalPart.length;
-  
-    if (totalDigits > 18) {
-      const allowedIntegerLength = 18 - decimalPart.length;
-      integerPart = integerPart.slice(0, allowedIntegerLength);
-    }
-  
-    if (sanitized.includes('.')) {
-      return `${integerPart}.${decimalPart}`;
-    } else {
-      return integerPart;
-    }
-  };
-  
+  const sanitizeAmountInput = (input: string): string => {
+  // Remove all characters except digits and dot
+  let sanitized = input.replace(/[^0-9.]/g, '');
+
+  // Keep only the first dot (remove extra ones)
+  const parts = sanitized.split('.');
+  const integerPart = parts[0];
+  const decimalPart = parts[1] ?? '';
+
+  // Restrict decimal to 2 digits immediately
+  const limitedDecimal = decimalPart.slice(0, 2);
+
+  return parts.length > 1 ? `${integerPart}.${limitedDecimal}` : integerPart;
+};
+
   
   // Somewhere in your component state:
   const [isServiceAmountFocused, setIsServiceAmountFocused] = useState(false);
@@ -1913,12 +1901,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }}
   placeholder="Enter service amount"
   placeholderTextColor="#888"
-  keyboardType="numeric"
-  value={
-    isServiceAmountFocused || serviceFormData.serviceAmount === ''
-      ? serviceFormData.serviceAmount
-      : formatIndianNumber(serviceFormData.serviceAmount)
-  }
+  keyboardType="decimal-pad"
+  // value={
+  //   isServiceAmountFocused || serviceFormData.serviceAmount === ''
+  //     ? serviceFormData.serviceAmount
+  //     : formatIndianNumber(serviceFormData.serviceAmount)
+  // }
+  value={serviceFormData.serviceAmount?.toString() ?? ''}
+
   onFocus={() => setIsServiceAmountFocused(true)}
   onBlur={() => setIsServiceAmountFocused(false)}
   // onChangeText={(text) => {
