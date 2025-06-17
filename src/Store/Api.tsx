@@ -1825,3 +1825,33 @@ export async function getTotalExpense(customerId: string, salonId: string, invoi
     throw error;
   }
 }
+
+export async function logoutSession(customerId: string, salonId?: string) {
+  try {
+    const LOGOUT_SESSION_URL = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/logoutSession';
+    
+    const payload = salonId 
+      ? {
+          customerId: customerId,
+          salonId: salonId
+        }
+      : {
+          customerId: customerId
+        };
+
+    console.log('📤 Logging out session for customerId:', customerId, salonId ? `and salonId: ${salonId}` : '');
+
+    const response = await axios.post(LOGOUT_SESSION_URL, payload, {
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
+    });
+
+    console.log('✅ Logout session successful:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error logging out session:', error?.response?.data || error.message);
+    throw error;
+  }
+}

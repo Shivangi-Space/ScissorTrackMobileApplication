@@ -312,7 +312,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
                   </View>
                   <View style={styles.salonStatusRow}>
                     <View style={styles.activeBadge}>
-                      <Text style={styles.activeBadgeText}>Active</Text>
+                      <Text style={styles.activeBadgeText}>{item.salonStatus}</Text>
                     </View>
                   </View>
                 </View>
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     color: '#6CE3A6',
     fontWeight: 'bold',
     fontSize: responsiveFontSize(1.5),
-    textTransform: 'lowercase',
+    textTransform: 'capitalize',
   },
   loaderContainer: {
     flex: 1,

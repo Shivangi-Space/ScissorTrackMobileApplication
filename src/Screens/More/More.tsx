@@ -28,6 +28,7 @@ import InvoicesList from '../DailySales/InvoicesList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import LinearGradient from 'react-native-linear-gradient';  
+import { logoutSession } from '../../Store/Api';
 
 
 const More = ({navigation}: {navigation: NavigationProp<any>}) => {
@@ -83,6 +84,20 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
   const handleLogout = async () => {
     try {
+      // Get customerId from context or AsyncStorage
+      const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
+      
+      if (customerId) {
+        // Call logout API to end session (without salonId for complete logout)
+        try {
+          await logoutSession(customerId);
+          console.log('✅ Session logged out successfully');
+        } catch (apiError) {
+          console.error('❌ API logout failed, but continuing with local logout:', apiError);
+          // Continue with local logout even if API fails
+        }
+      }
+
       // Get all keys from AsyncStorage
       const allKeys = await AsyncStorage.getAllKeys();
       
@@ -95,6 +110,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
         'customerId',
         'salonId',
         'salonData',
+        'orgData',
         'workingHours',
         'closedDays',
         'servicesData',
@@ -114,9 +130,14 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       // Remove all the keys
       await AsyncStorage.multiRemove(keysToRemove);
       
-      // Clear salon data from context
-      if (context && context[2]) {
-        context[2] = {}; // Reset salon data in context
+      // Clear data from context properly
+      const setState = context[1];
+      const setOrg = context[3];
+      if (setState) {
+        setState({}); // Reset user data in context
+      }
+      if (setOrg) {
+        setOrg({}); // Reset salon data in context
       }
 
       // Reset navigation stack and navigate to GoogleAuth
@@ -183,6 +204,21 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
   const handleSwitchSalon = async () => {
     try {
+      // Get customerId and salonId from context or AsyncStorage
+      const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
+      const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
+      
+      if (customerId && salonId) {
+        // Call logout API to end salon session (with salonId for switch salon)
+        try {
+          await logoutSession(customerId, salonId);
+          console.log('✅ Salon session logged out successfully');
+        } catch (apiError) {
+          console.error('❌ API salon logout failed, but continuing with local logout:', apiError);
+          // Continue with local logout even if API fails
+        }
+      }
+
       // Get all keys from AsyncStorage
       const allKeys = await AsyncStorage.getAllKeys();
       
@@ -193,6 +229,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       const keysToRemove = [
         'salonId',
         'salonData',
+        'orgData',
         'workingHours',
         'closedDays',
         'servicesData',
@@ -212,9 +249,15 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       // Remove all the keys
       await AsyncStorage.multiRemove(keysToRemove);
       
-      // Clear salon data from context
-      if (context && context[2]) {
-        context[2] = {}; // Reset salon data in context
+      // Also clear the specific salon data key that drawer uses
+      if (salonId) {
+        await AsyncStorage.removeItem(`salon_${salonId}`);
+      }
+
+      // Clear salon data from context properly
+      const setOrg = context[3];
+      if (setOrg) {
+        setOrg({}); // Reset salon data in context
       }
 
       // Reset navigation stack and navigate to SelectOrganization
