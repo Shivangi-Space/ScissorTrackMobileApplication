@@ -1081,9 +1081,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       });
     }
   };
+  // const filteredEmployees = employeeList.filter(employee =>
+  //   employee.employeeName.toLowerCase().includes(searchQuery.toLowerCase()),
+  // );
   const filteredEmployees = employeeList.filter(employee =>
-    employee.employeeName.toLowerCase().includes(searchQuery.toLowerCase()),
+    (employee?.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
+  
   const handleServiceAmountChange = (amount: any) => {
     setUpdateServiceFormData((prevState: any) => ({
       ...prevState,
@@ -2350,7 +2354,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             valueField="value"
                             search
                             searchPlaceholder="Search employee"
-                            value={null}
+                            // value={null}
+                            value=''
                             onChange={item => {
                               if (item) {
                                 const currentSelected = serviceFormData.serviceProviderEmployees || [];
@@ -2443,7 +2448,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             iconStyle={{
                               tintColor: '#6643b5',
                               // marginRight: responsiveWidth(15),
-                              marginLeft: responsiveWidth(-12),
+                              marginLeft: responsiveWidth(8),
                               backgroundColor: '#f5f5f5',
                             }}
                             activeColor="#E194D3" // ye line me change kiya h
@@ -2476,7 +2481,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                 </View>
                               );
                             }}
-                            placeholder=""
+                            //  placeholder="Select employees"
                             selectedTextProps={{
                               numberOfLines: 1,
                               ellipsizeMode: 'tail',
