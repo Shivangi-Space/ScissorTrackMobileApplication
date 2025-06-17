@@ -4814,7 +4814,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     //         console.error('Error submitting employee:', error);
                     //     }
                     // }}
-                    onPress={handleSubmit}
+                    // onPress={handleSubmit}
+                    onPress={async () => {
+                        try {
+                            await handleSubmit();
+                        } catch (error) {
+                            console.error('Error submitting employee:', error);
+                        }
+                    }}
                     disabled={isAdding}>
                     <LinearGradient
                         colors={['#273186', '#E194D3']}

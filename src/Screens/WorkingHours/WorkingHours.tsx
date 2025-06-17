@@ -309,8 +309,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
                 style={{
-                  height: responsiveHeight(4),
-                  width: responsiveWidth(8),
+                  height: 28,
+                  width: 28,
                 }}
               />
             </TouchableOpacity>
