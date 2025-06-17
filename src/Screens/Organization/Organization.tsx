@@ -275,9 +275,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
       if (!formData.address?.trim()) {
         errors.address = 'This field is required';
       }
-      // if (!formData.landmark?.trim()) {
-      //   errors.landmark = 'This field is required';
-      // }
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {

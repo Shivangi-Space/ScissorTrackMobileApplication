@@ -685,7 +685,7 @@ const SingleService = () => {
     if (g === 'female') return require('../../assets/Icons/femaleAvatar.png');
     return require('../../assets/Icons/userAvatar.png');
   };
-  
+
 
   // Move fetchServiceData outside useEffect
   const fetchServiceData = async () => {
@@ -732,9 +732,9 @@ const SingleService = () => {
             (emp: any) => emp.employeeStatus === 'active' || !emp.employeeStatus
           );
           // Log each employee's name and gender
-activeEmployees.forEach((emp: any, index: number) => {
-  console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Gender = ${emp.employeeGender}`);
-});
+          activeEmployees.forEach((emp: any, index: number) => {
+            console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Gender = ${emp.employeeGender}`);
+          });
           console.log('Setting service provider employees:', activeEmployees);
           setServiceProviderEmployees(activeEmployees);
         }
@@ -799,7 +799,7 @@ activeEmployees.forEach((emp: any, index: number) => {
           repetitionIntervalDays: '',
         }));
       }
-      
+
     } catch (error: any) {
       console.error('Error fetching complete service data:', {
         message: error.message,
@@ -1610,15 +1610,15 @@ activeEmployees.forEach((emp: any, index: number) => {
       // }
       // Service commission validation
       const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
-const commission = parseFloat(commissionRaw);
+      const commission = parseFloat(commissionRaw);
 
-if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
-  errors.defaultServiceCommission = 'Invalid percentage format';
-} else if (commission > 100) {
-  errors.defaultServiceCommission = "Commission can't exceed 100%";
-} else if (commission < 0) {
-  errors.defaultServiceCommission = "Commission can't be negative";
-}
+      if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
+        errors.defaultServiceCommission = 'Invalid percentage format';
+      } else if (commission > 100) {
+        errors.defaultServiceCommission = "Commission can't exceed 100%";
+      } else if (commission < 0) {
+        errors.defaultServiceCommission = "Commission can't be negative";
+      }
 
 
 
@@ -1796,31 +1796,31 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
   //   }
   // };
 
-const handleCommissionChange = (text: string) => {
-  const sanitized = text.replace(/[^0-9.]/g, '');
-  handleUpdateInputChange('defaultServiceCommission', sanitized);
+  const handleCommissionChange = (text: string) => {
+    const sanitized = text.replace(/[^0-9.]/g, '');
+    handleUpdateInputChange('defaultServiceCommission', sanitized);
 
-  const value = parseFloat(sanitized);
+    const value = parseFloat(sanitized);
 
-  // Show error if > 100
-  if (!isNaN(value) && value > 100) {
-    setVailidationErrors(prev => ({
-      ...prev,
-      defaultServiceCommission: "Commission can't exceed 100%",
-    }));
-  } else if (!isNaN(value) && value < 0) {
-    setVailidationErrors(prev => ({
-      ...prev,
-      defaultServiceCommission: "Commission can't be negative",
-    }));
-  } else {
-    // Clear error if valid
-    setVailidationErrors(prev => ({
-      ...prev,
-      defaultServiceCommission: '',
-    }));
-  }
-};
+    // Show error if > 100
+    if (!isNaN(value) && value > 100) {
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: "Commission can't exceed 100%",
+      }));
+    } else if (!isNaN(value) && value < 0) {
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: "Commission can't be negative",
+      }));
+    } else {
+      // Clear error if valid
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: '',
+      }));
+    }
+  };
 
 
 
@@ -2144,23 +2144,23 @@ const handleCommissionChange = (text: string) => {
   //   return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
   // };
 
- const formatToINR = (input: string | number | undefined | null): string => {
-  if (input === undefined || input === null || input === '') return '';
+  const formatToINR = (input: string | number | undefined | null): string => {
+    if (input === undefined || input === null || input === '') return '';
 
-  let inputStr = input.toString().replace(/[^0-9.]/g, '');
+    let inputStr = input.toString().replace(/[^0-9.]/g, '');
 
-  const parts = inputStr.split('.');
-  const integerPart = parts[0];
-  const decimalPart = parts[1] !== undefined ? parts[1].slice(0, 2) : undefined;
+    const parts = inputStr.split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1] !== undefined ? parts[1].slice(0, 2) : undefined;
 
-  let formattedInteger = Number(integerPart).toLocaleString('en-IN');
+    let formattedInteger = Number(integerPart).toLocaleString('en-IN');
 
-  if (inputStr.endsWith('.') && decimalPart === undefined) {
-    return `${formattedInteger}.`;
-  }
+    if (inputStr.endsWith('.') && decimalPart === undefined) {
+      return `${formattedInteger}.`;
+    }
 
-  return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
-};
+    return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+  };
 
   // const formatProcessingTime = (minutes) => {
   //   const total = parseInt(minutes);
@@ -2463,16 +2463,16 @@ const handleCommissionChange = (text: string) => {
                     }
                     style={styles.avatar}
                   /> */}
-                   <Image
-                          source={
-                            employee?.employeeGender?.toLowerCase() === 'male'
-                              ? require('../../assets/Icons/maleAvatar.png')
-                              : employee?.employeeGender?.toLowerCase() === 'female'
-                                ? require('../../assets/Icons/femaleAvatar.png')
-                                : require('../../assets/Icons/userAvatar.png')
-                          }
-                          style={styles.avatar}
-                        />
+                  <Image
+                    source={
+                      employee?.employeeGender?.toLowerCase() === 'male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : employee?.employeeGender?.toLowerCase() === 'female'
+                          ? require('../../assets/Icons/femaleAvatar.png')
+                          : require('../../assets/Icons/userAvatar.png')
+                    }
+                    style={styles.avatar}
+                  />
 
                 </View>
                 <View style={styles.listItemContent}>
@@ -2484,19 +2484,19 @@ const handleCommissionChange = (text: string) => {
                     // alignItems: 'center',
                     // gap: 15,
                   }}>
-                  <Text style={styles.listItemName}>
-                    {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
-                  </Text>
+                    <Text style={styles.listItemName}>
+                      {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
+                    </Text>
 
-                  {employee?.employeeSpecialization ? (
-                    <View style={styles.specializationTag}>
-                      <Text style={styles.specializationText}>
-                        Specialization: {employee.employeeSpecialization}
-                      </Text>
-                    </View>
-                  ) : (
-                    <Text style={styles.listItemSubtext}>Specialized</Text>
-                  )}
+                    {employee?.employeeSpecialization ? (
+                      <View style={styles.specializationTag}>
+                        <Text style={styles.specializationText}>
+                          Specialization: {employee.employeeSpecialization}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.listItemSubtext}>Specialized</Text>
+                    )}
 
                   </View>
 
@@ -2669,7 +2669,7 @@ const handleCommissionChange = (text: string) => {
                       fontSize: responsiveFontSize(1.7),
                       paddingVertical: responsiveHeight(0.5)
                     }}
-                    containerStyle={{ 
+                    containerStyle={{
                       borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2
                     }}
                     inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
@@ -2754,7 +2754,7 @@ const handleCommissionChange = (text: string) => {
                   </TouchableOpacity>
                 </View>
                 {vailidationErrors.serviceCategoryId && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),}}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                     {vailidationErrors.serviceCategoryId}
                   </Text>
                 )}
@@ -2815,7 +2815,7 @@ const handleCommissionChange = (text: string) => {
                   }}
                 />
                 {vailidationErrors.serviceName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),}}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                     {vailidationErrors.serviceName}
                   </Text>
                 )}
@@ -2887,52 +2887,52 @@ const handleCommissionChange = (text: string) => {
                 </Text>
 
                 <TextInput
-  style={{
-    backgroundColor: '#f5f5f5',
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(4),
-    height: responsiveHeight(6),
-    marginBottom: responsiveHeight(1),
-    fontSize: responsiveFontSize(1.7),
-    borderWidth: 1,
-    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
-    color: '#000',
-  }}
-  placeholder="Enter service amount"
-  placeholderTextColor="#888"
-  keyboardType="decimal-pad"
-  value={updateServiceFormData.serviceAmount}
-  onChangeText={text => {
-    let formatted = text.replace(/[^0-9.]/g, '');
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 1,
+                    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
+                    color: '#000',
+                  }}
+                  placeholder="Enter service amount"
+                  placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
+                  value={updateServiceFormData.serviceAmount}
+                  onChangeText={text => {
+                    let formatted = text.replace(/[^0-9.]/g, '');
 
-    const dotCount = (formatted.match(/\./g) || []).length;
-    if (dotCount > 1) {
-      formatted = formatted.substring(0, formatted.lastIndexOf('.'));
-    }
+                    const dotCount = (formatted.match(/\./g) || []).length;
+                    if (dotCount > 1) {
+                      formatted = formatted.substring(0, formatted.lastIndexOf('.'));
+                    }
 
-    const parts = formatted.split('.');
-    let integerPart = parts[0];
-    let decimalPart = parts[1] || '';
+                    const parts = formatted.split('.');
+                    let integerPart = parts[0];
+                    let decimalPart = parts[1] || '';
 
-    const totalDigits = integerPart.length + decimalPart.length;
-    if (totalDigits > 15) {
-      const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
-      decimalPart = decimalPart.slice(0, allowedDecimalLength);
-      integerPart = integerPart.slice(0, 15 - decimalPart.length);
-    }
+                    const totalDigits = integerPart.length + decimalPart.length;
+                    if (totalDigits > 15) {
+                      const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
+                      decimalPart = decimalPart.slice(0, allowedDecimalLength);
+                      integerPart = integerPart.slice(0, 15 - decimalPart.length);
+                    }
 
-    decimalPart = decimalPart.slice(0, 2);
+                    decimalPart = decimalPart.slice(0, 2);
 
-    const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
+                    const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
 
-    handleUpdateInputChange('serviceAmount', clean);
+                    handleUpdateInputChange('serviceAmount', clean);
 
-    setVailidationErrors(prev => ({
-      ...prev,
-      serviceAmount: '',
-    }));
-  }}
-/>
+                    setVailidationErrors(prev => ({
+                      ...prev,
+                      serviceAmount: '',
+                    }));
+                  }}
+                />
 
 
                 {vailidationErrors.serviceAmount ? (
@@ -2947,11 +2947,11 @@ const handleCommissionChange = (text: string) => {
               {/* Service processing time / Service duration */}
               <View style={{ marginBottom: responsiveHeight(0.5) }}>
                 <Text style={{
-                   color: '#666',
-                   fontSize: responsiveFontSize(1.6),
-                   fontWeight: '500',
-                   marginTop: responsiveHeight(1),
-                   marginBottom: responsiveHeight(1),
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
                 }}>Service duration</Text>
                 <TouchableOpacity
                   // onPress={() => setShowUpdateTimeModal(true)} // ⬅️ make sure this state exists
@@ -3132,7 +3132,7 @@ const handleCommissionChange = (text: string) => {
                 </Modal>
 
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),  }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                   Service duration is calculated in minutes.
                 </Text>
               </View>
@@ -3197,11 +3197,11 @@ const handleCommissionChange = (text: string) => {
               {repeatService === 'yes' && (
                 <View>
                   <Text style={{
-                     color: '#666',
-                     fontSize: responsiveFontSize(1.6),
-                     fontWeight: '500',
-                     marginTop: responsiveHeight(1),
-                     marginBottom: responsiveHeight(1),
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
                   }}>Repetition Interval</Text>
                   <TextInput
                     style={[styles.input, {
@@ -3550,16 +3550,16 @@ const handleCommissionChange = (text: string) => {
                   Service commission should be given in percentage.
                 </Text>
 
-                
-                  {vailidationErrors.defaultServiceCommission && (
-  <Text style={{
-    color: 'red',
-    fontSize: responsiveFontSize(1.4),
-    marginBottom: responsiveHeight(1),
-  }}>
-    {vailidationErrors.defaultServiceCommission}
-  </Text>
-)}
+
+                {vailidationErrors.defaultServiceCommission && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: responsiveFontSize(1.4),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                    {vailidationErrors.defaultServiceCommission}
+                  </Text>
+                )}
               </View>
 
 
