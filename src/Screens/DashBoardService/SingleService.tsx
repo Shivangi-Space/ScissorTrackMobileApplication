@@ -2587,7 +2587,7 @@ const handleCommissionChange = (text: string) => {
           justifyContent: 'flex-end',
         }}
       >
-        <View style={{ height: '90%', borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'fff' }}>
+        <View style={{ height: '90%', overflow: 'hidden', backgroundColor: 'fff' }}>
           <LinearGradient
             colors={['#273186', '#E194D3']}
             start={{ x: 0.1, y: 0.1 }}
@@ -2640,7 +2640,7 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
+                  // marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service category *</Text>
@@ -2754,7 +2754,7 @@ const handleCommissionChange = (text: string) => {
                   </TouchableOpacity>
                 </View>
                 {vailidationErrors.serviceCategoryId && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),}}>
                     {vailidationErrors.serviceCategoryId}
                   </Text>
                 )}
@@ -2766,7 +2766,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service name *</Text>
@@ -2816,7 +2815,7 @@ const handleCommissionChange = (text: string) => {
                   }}
                 />
                 {vailidationErrors.serviceName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),}}>
                     {vailidationErrors.serviceName}
                   </Text>
                 )}
@@ -2881,7 +2880,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>
@@ -2938,7 +2936,7 @@ const handleCommissionChange = (text: string) => {
 
 
                 {vailidationErrors.serviceAmount ? (
-                  <Text style={{ color: 'red', marginLeft: responsiveWidth(2), marginBottom: responsiveHeight(1), fontSize: responsiveFontSize(1.4) }}>
+                  <Text style={{ color: 'red', marginBottom: responsiveHeight(1), fontSize: responsiveFontSize(1.4) }}>
                     {vailidationErrors.serviceAmount}
                   </Text>
                 ) : null}
@@ -2952,7 +2950,6 @@ const handleCommissionChange = (text: string) => {
                    color: '#666',
                    fontSize: responsiveFontSize(1.6),
                    fontWeight: '500',
-                   marginLeft: responsiveWidth(2),
                    marginTop: responsiveHeight(1),
                    marginBottom: responsiveHeight(1),
                 }}>Service duration</Text>
@@ -3135,7 +3132,7 @@ const handleCommissionChange = (text: string) => {
                 </Modal>
 
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),  }}>
                   Service duration is calculated in minutes.
                 </Text>
               </View>
@@ -3143,7 +3140,7 @@ const handleCommissionChange = (text: string) => {
 
               {/* Repetition interval */}
               <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0), marginLeft: responsiveWidth(1), }}>
+                <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0), }}>
                   Repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
@@ -3203,7 +3200,6 @@ const handleCommissionChange = (text: string) => {
                      color: '#666',
                      fontSize: responsiveFontSize(1.6),
                      fontWeight: '500',
-                     marginLeft: responsiveWidth(2),
                      marginTop: responsiveHeight(1),
                      marginBottom: responsiveHeight(1),
                   }}>Repetition Interval</Text>
@@ -3229,7 +3225,6 @@ const handleCommissionChange = (text: string) => {
                     color: '#888',
                     fontSize: responsiveFontSize(1.4),
                     marginBottom: responsiveHeight(1),
-                    marginLeft: responsiveWidth(2),
                   }}>
                     Repetition interval is calculated in days.
                   </Text>
@@ -3243,7 +3238,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>
@@ -3482,7 +3476,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#888',
                   fontSize: responsiveFontSize(1.4),
                   marginBottom: responsiveHeight(1),
-                  marginLeft: responsiveWidth(2),
                 }}>
                   Select the employees who will be delivering this service.
                 </Text>
@@ -3521,7 +3514,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service commission</Text>
@@ -3554,7 +3546,7 @@ const handleCommissionChange = (text: string) => {
 
                 </View>
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), marginTop: responsiveHeight(1) }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(1) }}>
                   Service commission should be given in percentage.
                 </Text>
 
@@ -3563,7 +3555,6 @@ const handleCommissionChange = (text: string) => {
   <Text style={{
     color: 'red',
     fontSize: responsiveFontSize(1.4),
-    marginLeft: responsiveWidth(2),
     marginBottom: responsiveHeight(1),
   }}>
     {vailidationErrors.defaultServiceCommission}

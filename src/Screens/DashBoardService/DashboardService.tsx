@@ -1653,7 +1653,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
-                    marginLeft: responsiveWidth(2),
+                    // marginLeft: responsiveWidth(2),
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Service category *</Text>
@@ -1775,17 +1775,17 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     </TouchableOpacity>
                   </View>
                   {vailidationErrors.serviceCategoryName && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceCategoryName}</Text>
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),}}>{vailidationErrors.serviceCategoryName}</Text>
                   )}
                 </View>
 
                 {/* Service Name */}
-                <View style={{ marginBottom: responsiveHeight(0) }}>
+                <View style={{ marginBottom: responsiveHeight(0), }}>
                   <Text style={{
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
-                    marginLeft: responsiveWidth(2),
+                    // marginLeft: responsiveWidth(2),
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Service name *</Text>
@@ -1844,7 +1844,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   />
                   {vailidationErrors.serviceName && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>{vailidationErrors.serviceName}</Text>
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>{vailidationErrors.serviceName}</Text>
                   )}
                 </View>
 
@@ -1854,7 +1854,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
-                    marginLeft: responsiveWidth(2),
+                    // marginLeft: responsiveWidth(2),
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Service amount *</Text>
@@ -1954,7 +1954,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         color: 'red',
                         fontSize: responsiveFontSize(1.4),
                         marginBottom: responsiveHeight(1),
-                        marginLeft: responsiveWidth(2)
                       }}
                     >
                       {vailidationErrors.serviceAmount}
@@ -1969,7 +1968,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
-                    marginLeft: responsiveWidth(2),
+                    // marginLeft: responsiveWidth(2),
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Service duration</Text>
@@ -2147,7 +2146,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
                   <Text style={{
                     color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
-                    marginLeft: responsiveWidth(2)
+                    
 
                   }}>
                     Service duration is calculated in minutes.
@@ -2189,7 +2188,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   </View> */}
 
                 <View style={{ marginBottom: responsiveHeight(0), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(1) }}>
                     Repeat this service?
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
@@ -2243,7 +2242,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),
                       fontWeight: '500',
-                      marginLeft: responsiveWidth(2),
                       marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
                     }}>Repetition Interval</Text>
@@ -2271,7 +2269,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     />
                     <Text style={{
                       color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0),
-                      marginLeft: responsiveWidth(2)
                     }}>
                       Repetition interval is calculated in days.
                     </Text>
@@ -2289,7 +2286,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
-                    marginLeft: responsiveWidth(2),
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Select employees</Text>
@@ -2545,7 +2541,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       color: '#888',
                       fontSize: responsiveFontSize(1.4),
                       marginBottom: responsiveHeight(1),
-                      marginLeft: responsiveWidth(2),
                       marginTop: responsiveHeight(0),
                     }}>
                     Select the employees who will be delivering this service.
@@ -2583,7 +2578,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
-                    marginLeft: responsiveWidth(2),
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Service commission</Text>
@@ -2627,7 +2621,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     </Text>
                   )}
 
-                  <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                     Service commission should be given in percentage.
                   </Text>
 

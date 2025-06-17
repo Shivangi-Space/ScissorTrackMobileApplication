@@ -750,7 +750,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   <Text style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 5,
+                    marginLeft: 3,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                     {validationErrors.salonName}
@@ -955,6 +955,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       color: 'red',
                       marginTop: 5,
                       fontSize: responsiveFontSize(1.5),
+                      marginLeft: -5,
                     }}>
                       {validationErrors.phoneNumberInvalidLength}
                     </Text>
@@ -1085,13 +1086,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     style={{
                       color: 'red',
                       marginTop: 5,
-                      marginLeft: 5,
+                      marginLeft: 2,
                       fontSize: responsiveFontSize(1.5),
                     }}>
                     {validationErrors.email}
                   </Text>
                 ) : null}
               </View>
+
               <View>
                 <Text style={styles.inputLabel}>State *</Text>
                 <Dropdown
@@ -1261,7 +1263,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     style={{
                       color: 'red',
                       marginTop: 5,
-                      marginLeft: 3,
+                      marginLeft: 2,
                       fontSize: responsiveFontSize(1.5),
                     }}>
                     {validationErrors.pincode}
@@ -1296,7 +1298,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   <Text style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 3,
+                    marginLeft: 2,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                     {validationErrors.address}
@@ -1331,7 +1333,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   <Text style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 3,
+                    marginLeft: 2,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                     {validationErrors.shopNumber}
@@ -1450,7 +1452,7 @@ const styles = StyleSheet.create({
     color: '#666',
     fontSize: responsiveFontSize(1.6),
     fontWeight: '500',
-    marginLeft: responsiveWidth(2),
+    // marginLeft: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     marginBottom: responsiveHeight(0.2),
   },
