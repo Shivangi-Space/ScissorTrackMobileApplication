@@ -2178,12 +2178,12 @@ const SingleService = () => {
 
     const hrs = Math.floor(total / 3600);
     const mins = Math.floor((total % 3600) / 60);
-    const secs = total % 60;
+    // const secs = total % 60;
 
     let formatted = '';
     if (hrs) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
     if (mins) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
-    if (secs) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
+    // if (secs) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
 
     return formatted.trim();
   };
@@ -3004,7 +3004,7 @@ const SingleService = () => {
                       borderTopLeftRadius: responsiveWidth(5),
                       borderTopRightRadius: responsiveWidth(5),
                       paddingBottom: responsiveHeight(2),
-                      height: responsiveHeight(50),
+                      height: responsiveHeight(45),
                     }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
@@ -3024,7 +3024,7 @@ const SingleService = () => {
                         }}>Service Duration</Text>
                       </LinearGradient>
 
-                      <View style={{ padding: responsiveWidth(5) }}>
+                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2)}}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                           <Text style={{
                             color: '#666',
@@ -3040,19 +3040,15 @@ const SingleService = () => {
                             width: 100,
                             textAlign: 'center'
                           }}>Minutes</Text>
-                          <Text style={{
+                          {/* <Text style={{
                             color: '#666',
                             fontSize: responsiveFontSize(1.8),
                             fontWeight: '500',
                             width: 100,
                             textAlign: 'center'
-                          }}>Seconds</Text>
+                          }}>Seconds</Text> */}
                         </View>
-                        <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-evenly',
-                          alignItems: 'center',
-                        }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
                           <WheelPicker
                             selectedItem={selectedHours}
                             data={hourItems}
@@ -3065,12 +3061,12 @@ const SingleService = () => {
                             onItemSelected={index => setSelectedMinutes(index)}
                             style={{ width: 100, height: 150 }}
                           />
-                          <WheelPicker
+                          {/* <WheelPicker
                             selectedItem={selectedSeconds}
                             data={secondItems}
                             onItemSelected={index => setSelectedSeconds(index)}
                             style={{ width: 100, height: 150 }}
-                          />
+                          /> */}
                         </View>
 
                         {/* Buttons Row */}
@@ -3078,12 +3074,14 @@ const SingleService = () => {
                           flexDirection: 'row',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(5),
+                          paddingHorizontal: responsiveWidth(0),
                           paddingBottom: responsiveHeight(2),
                           marginTop: responsiveHeight(2),
+                          gap: 2,
                         }}>
                           <TouchableOpacity
                             style={{
+                              width: responsiveWidth(35),
                               backgroundColor: '#fff',
                               borderRadius: responsiveWidth(2),
                               borderWidth: 1,
@@ -3975,6 +3973,13 @@ const SingleService = () => {
             <Text style={{ color: '#fff', fontSize: responsiveFontSize(2), fontWeight: '600' }}>Add Category</Text>
           </LinearGradient>
           <View style={{ padding: responsiveWidth(5), backgroundColor: '#fff' }}>
+          <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Service category *</Text>
             <TextInput
               style={{
                 backgroundColor: '#f5f5f5',
@@ -3982,7 +3987,7 @@ const SingleService = () => {
                 paddingHorizontal: responsiveWidth(4),
                 height: responsiveHeight(6),
                 marginHorizontal: responsiveWidth(-1),
-                marginBottom: responsiveHeight(2),
+                marginBottom: responsiveHeight(1),
                 fontSize: responsiveFontSize(1.8),
                 borderWidth: 0,
                 color: '#000',
@@ -4016,7 +4021,7 @@ const SingleService = () => {
             {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
               {categoryName?.length || 0}/25 characters
             </Text> */}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 4, }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 2, }}>
               <TouchableOpacity
                 style={{
                   backgroundColor: '#fff',

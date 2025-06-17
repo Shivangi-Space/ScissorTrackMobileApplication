@@ -1284,12 +1284,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
     const hrs = Math.floor(total / 3600);
     const mins = Math.floor((total % 3600) / 60);
-    const secs = total % 60;
+    // const secs = total % 60;
 
     let formatted = '';
     if (hrs > 0) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
     if (mins > 0) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
-    if (secs > 0) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
+    // if (secs > 0) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
 
     return formatted.trim();
   };
@@ -1317,15 +1317,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   // Remove all characters except digits and dot
   let sanitized = input.replace(/[^0-9.]/g, '');
 
-  // Keep only the first dot (remove extra ones)
+  // Split into parts by dot
   const parts = sanitized.split('.');
-  const integerPart = parts[0];
-  const decimalPart = parts[1] ?? '';
+  const integerPart = parts[0].slice(0, 15); // Allow only first 15 digits before the dot
+  const decimalPart = parts[1] ? parts[1].slice(0, 2) : '';
 
-  // Restrict decimal to 2 digits immediately
-  const limitedDecimal = decimalPart.slice(0, 2);
-
-  return parts.length > 1 ? `${integerPart}.${limitedDecimal}` : integerPart;
+  // Reconstruct the final sanitized value
+  return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
 };
 
   
@@ -2008,15 +2006,16 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   </TouchableOpacity>
 
 
-                  <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center' }}>
+                  <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom:0 }}>
                     <View style={{
                       backgroundColor: '#fff',
-                      marginTop: responsiveHeight(60),
+                      marginTop: responsiveHeight(80),
                       width: responsiveWidth(92),
                       borderTopLeftRadius: responsiveWidth(5),
                       borderTopRightRadius: responsiveWidth(5),
-                      paddingBottom: responsiveHeight(2),
-                      height: responsiveHeight(50),
+                      paddingBottom: responsiveHeight(-12),
+                      height: responsiveHeight(45),
+                      
                     }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
@@ -2036,7 +2035,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         }}>Service Duration</Text>
                       </LinearGradient>
 
-                      <View style={{ padding: responsiveWidth(5) }}>
+                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2) }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                           <Text style={{
                             color: '#666',
@@ -2052,13 +2051,13 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             width: 100,
                             textAlign: 'center'
                           }}>Minutes</Text>
-                          <Text style={{
+                          {/* <Text style={{
                             color: '#666',
                             fontSize: responsiveFontSize(1.8),
                             fontWeight: '500',
                             width: 100,
                             textAlign: 'center'
-                          }}>Seconds</Text>
+                          }}>Seconds</Text> */}
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
                           <WheelPicker
@@ -2077,43 +2076,33 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             selectedItemTextFontFamily="System"
                             itemTextFontFamily="System"
                           />
-                          <WheelPicker
+                          {/* <WheelPicker
                             selectedItem={selectedSeconds}
                             data={secondItems}
                             onItemSelected={index => setSelectedSeconds(index)}
                             style={{ width: 100, height: 150 }}
                             selectedItemTextFontFamily="System"
                             itemTextFontFamily="System"
-                          />
+                          /> */}
                         </View>
 
                         {/* Buttons Row */}
-                        <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(5),
-                          paddingBottom: responsiveHeight(2),
-                          marginTop: responsiveHeight(2),
-                        }}>
+                        <View style={[styles.btnFlex,{
+              paddingBottom:5, backgroundColor: '#fff', marginBottom: responsiveHeight(-5), gap:2
+            }]}>
                           <TouchableOpacity
-                            style={{
-                              backgroundColor: '#fff',
-                              borderRadius: responsiveWidth(2),
-                              borderWidth: 1,
-                              borderColor: '#E8E7E7',
-                              flex: 1,
+                             style={[styles.CancalBtn, {
+                              flex: 1, height: responsiveHeight(6),
                               marginRight: responsiveWidth(2),
-                              height: responsiveHeight(6),
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}
+                            }]}
                             onPress={() => setShowTimeModal(false)}
                           >
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
-                            style={{ flex: 1, height: responsiveHeight(6) }}
+                            style={[styles.UpdateBtn, {
+                              flex: 1, height: responsiveHeight(6),
+                            }]}
                             onPress={() => {
                               // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
                               // handleInputChange('avgProcessingTime', totalMinutes.toString());
@@ -2913,18 +2902,24 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           </LinearGradient>
 
           <View style={styles.AddServiceBox}>
+            <Text style={{
+                              color: '#666',
+                              fontSize: responsiveFontSize(1.6),
+                              fontWeight: '500',
+                              marginTop: responsiveHeight(2),
+                            }}>Service category *</Text>
             <TextInput
               style={{
                 backgroundColor: '#f5f5f5',
                 borderRadius: responsiveWidth(3),
                 paddingHorizontal: responsiveWidth(4),
                 height: responsiveHeight(6),
-                marginBottom: responsiveHeight(2),
-                marginHorizontal: responsiveWidth(1),
+                marginBottom: responsiveHeight(1),
+                marginHorizontal: responsiveWidth(0),
                 fontSize: responsiveFontSize(1.8),
                 borderWidth: 0,
                 color: '#000',
-                marginTop: responsiveHeight(2),
+                marginTop: responsiveHeight(1),
               }}
               placeholder="Enter category name"
               value={categoryName}
@@ -2954,7 +2949,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
               {categoryName?.length || 0}/25 characters
             </Text> */}
 
-            <View style={[styles.btnFlex,]}>
+            <View style={[styles.btnFlex,{
+              paddingBottom:0
+            }]}>
               <TouchableOpacity
                 style={[styles.CancalBtn, {
                   flex: 1, height: responsiveHeight(6),
