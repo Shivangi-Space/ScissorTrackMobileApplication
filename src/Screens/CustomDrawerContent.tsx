@@ -49,10 +49,27 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
           if (setOrg) {
             setOrg(parsedData);
           }
+        } else {
+          // If no salon data found, clear the current data
+          setCurrentSalonData(null);
+          if (setOrg) {
+            setOrg({});
+          }
+        }
+      } else {
+        // If no salonId, clear the current data
+        setCurrentSalonData(null);
+        if (setOrg) {
+          setOrg({});
         }
       }
     } catch (error) {
       console.error('Error fetching salon data:', error);
+      // On error, clear the current data
+      setCurrentSalonData(null);
+      if (setOrg) {
+        setOrg({});
+      }
     }
   };
 
@@ -105,7 +122,9 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
               activeOpacity={0.7}
             >
               {icon && icon({ focused: isActive, color: isActive ? '#7B61FF' : '#888', size: 20 })}
-              <Text style={[styles.menuText, isActive && styles.menuTextActive]}>{label}</Text>
+              <Text style={[styles.menuText, isActive && styles.menuTextActive]}>
+                {typeof label === 'string' ? label : route.name}
+              </Text>
             </TouchableOpacity>
           );
         })}

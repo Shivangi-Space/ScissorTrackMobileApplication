@@ -19,7 +19,7 @@ import React, { useContext, useEffect, useMemo, useState, useRef } from 'react';
 import { ScrollView } from 'react-native-gesture-handler';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
-import { getAllSalonList } from '../../Store/Api';
+import { getAllSalonList, logoutSession } from '../../Store/Api';
 import {
   responsiveWidth,
   responsiveHeight,
@@ -29,6 +29,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import Modal from 'react-native-modal';
 import LinearGradient from 'react-native-linear-gradient';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 interface SelectOrganizationProps {
   navigation: NativeStackNavigationProp<
@@ -45,6 +46,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   const [salonData, setSalonData] = useState<any>(null);
   const [isExitModalVisible, setIsExitModalVisible] = useState(false);
   const [isAnimationReady, setIsAnimationReady] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   
   // Initialize animations ref to keep it stable across renders
   const slideAnimations = useRef<Animated.Value[]>([]);
@@ -229,6 +231,54 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
     BackHandler.exitApp();
   }
 
+  // Logout logic (copied and adapted from More.tsx)
+  const handleLogout = async () => {
+    try {
+      // Get customerId from context or AsyncStorage
+      const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
+      const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
+      
+      if (customerId && salonId) {
+        try {
+          await logoutSession(customerId, salonId);
+        } catch (apiError) {
+          // Continue with local logout even if API fails
+        }
+      }
+      const allKeys = await AsyncStorage.getAllKeys();
+      const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
+      const keysToRemove = [
+        'userInfo',
+        'customerId',
+        'salonId',
+        'salonData',
+        'orgData',
+        'workingHours',
+        'closedDays',
+        'servicesData',
+        'salonCategories',
+        'appointments',
+        'clients',
+        'staff',
+        'inventory',
+        'settings',
+        'notifications',
+        'reports',
+        'analytics',
+        'cache',
+        ...salonKeys
+      ];
+      await AsyncStorage.multiRemove(keysToRemove);
+      if (setOrg) setOrg({});
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'GoogleSignIn' }],
+      });
+    } catch (error) {
+      Alert.alert('Error', 'Logout failed. Please try again.');
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -239,6 +289,13 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       style={styles.headerGradient}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Let's Set Up Your Salon!</Text>
+        <TouchableOpacity
+          style={{ position: 'absolute', marginLeft: responsiveWidth(67),  borderRadius: 100 }}
+          onPress={() => setShowLogoutModal(true)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <Ionicons name="log-out-outline" size={26} color="#fff" />
+        </TouchableOpacity>
       </View>
       </LinearGradient>
 
@@ -250,7 +307,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
         // Empty State View
         <View style={styles.emptyContainer}>
           <Image
-            source={require('../../assets/Images/Frame.png')} // Ensure the path is correct
+            source={require('../../assets/Images/Frame.png')} 
             style={styles.emptyImage}
             resizeMode="contain"
           />
@@ -312,7 +369,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
                   </View>
                   <View style={styles.salonStatusRow}>
                     <View style={styles.activeBadge}>
-                      <Text style={styles.activeBadgeText}>Active</Text>
+                      <Text style={styles.activeBadgeText}>{item.salonStatus}</Text>
                     </View>
                   </View>
                 </View>
@@ -370,6 +427,42 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
                 style={[styles.modalButton, styles.deleteButton]}
                 onPress={handleExitApp}>
                 <Text style={{color: 'white', fontWeight: 'bold', fontSize: 16}}>Exit</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Logout Confirmation Modal */}
+      <Modal
+        isVisible={showLogoutModal}
+        onBackdropPress={() => setShowLogoutModal(false)}
+        backdropOpacity={0.5}
+        animationIn="fadeIn"
+        animationOut="fadeOut"
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        animationInTiming={300}
+        animationOutTiming={300}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalText}>
+              Are you sure you want to log out?
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setShowLogoutModal(false)}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.deleteButton]}
+                onPress={() => {
+                  setShowLogoutModal(false);
+                  handleLogout();
+                }}>
+                <Text style={{color: 'white', fontWeight: 'bold', fontSize: 16}}>Logout</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -550,7 +643,7 @@ const styles = StyleSheet.create({
     color: '#9D9D9D',
   },
   deleteButton: {
-    backgroundColor: '#8D4BCD',
+    backgroundColor: '#E194D3',
   },
   salonCard: {
     backgroundColor: '#fff',
@@ -606,7 +699,7 @@ const styles = StyleSheet.create({
     color: '#6CE3A6',
     fontWeight: 'bold',
     fontSize: responsiveFontSize(1.5),
-    textTransform: 'lowercase',
+    textTransform: 'capitalize',
   },
   loaderContainer: {
     flex: 1,
