@@ -1484,11 +1484,32 @@ const SingleService = () => {
     }
   };
 
+  // const handleUpdateInputChange = (field: string, value: any) => {
+  //   if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+  //     setUpdateServiceFormData(prev => ({
+  //       ...prev,
+  //       [field]: value.map(emp => emp.employeeId || emp),
+  //     }));
+  //   } else {
+  //     setUpdateServiceFormData(prev => ({
+  //       ...prev,
+  //       [field]: value,
+  //     }));
+  //   }
+  // };
+
   const handleUpdateInputChange = (field: string, value: any) => {
     if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+      const sanitizedList = value.map(emp => {
+        if (typeof emp === 'object' && emp !== null && 'employeeId' in emp) {
+          return emp.employeeId;
+        }
+        return emp; // fallback to original value if it's already an ID
+      });
+  
       setUpdateServiceFormData(prev => ({
         ...prev,
-        [field]: value.map(emp => emp.employeeId || emp),
+        [field]: sanitizedList,
       }));
     } else {
       setUpdateServiceFormData(prev => ({
@@ -1497,7 +1518,7 @@ const SingleService = () => {
       }));
     }
   };
-
+  
 
   const handlePriceInput = (text: string, isUpdate: boolean = false) => {
     if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
