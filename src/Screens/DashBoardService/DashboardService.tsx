@@ -2317,6 +2317,7 @@ useEffect(() => {
                           height: responsiveHeight(6),
                           width: '83%',
                           justifyContent: 'center',
+                          marginBottom: responsiveHeight(1)
                         }}>
                         <Text
                           style={{
