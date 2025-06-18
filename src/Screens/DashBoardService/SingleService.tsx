@@ -3502,6 +3502,8 @@ const SingleService = () => {
     color: '#888',
     fontSize: responsiveFontSize(1.7),
     paddingVertical: responsiveHeight(0.5),
+    // backgroundColor: 'red',
+    marginLeft: responsiveWidth(-54)
   }}
   selectedTextStyle={{
     color: '#000',
@@ -3532,6 +3534,12 @@ const SingleService = () => {
   valueField="value"
   search
   searchPlaceholder="Search employee"
+  // value={updateServiceFormData.serviceProviderEmployees?.length > 0 ? 
+  //   employeeList
+  //     .filter(emp => updateServiceFormData.serviceProviderEmployees.includes(emp.employeeId))
+  //     .map(emp => emp.employeeName)
+  //     .join(', ') 
+  //   : null}
   value={null}
   onChange={item => {
     if (item) {
@@ -3571,77 +3579,82 @@ const SingleService = () => {
       </View>
     );
   }}
-  // Custom field rendering
-  renderField={() => (
-    <View style={{
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-      paddingVertical: responsiveHeight(0.5),
-    }}>
+  // Chips display using renderLeftIcon instead of renderField
+  renderLeftIcon={() => {
+    const selected = updateServiceFormData.serviceProviderEmployees || [];
+    const selectedEmps = employeeList.filter(emp => selected.includes(emp.employeeId));
+  
+    return (
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ flex: 1 }}
+        style={{
+          flex: 1,
+          maxWidth: responsiveWidth(60),
+        }}
         contentContainerStyle={{
           alignItems: 'center',
           paddingRight: responsiveWidth(2),
+          paddingLeft: responsiveWidth(2),
         }}
       >
-        {updateServiceFormData.serviceProviderEmployees?.length > 0 ? (
-          employeeList
-            .filter(emp =>
-              updateServiceFormData.serviceProviderEmployees.includes(emp.employeeId)
-            )
-            .map(emp => (
-              <TouchableOpacity
-                key={emp.employeeId}
-                onPress={() => {
-                  const newSelected = updateServiceFormData.serviceProviderEmployees.filter(
-                    id => id !== emp.employeeId
-                  );
-                  handleUpdateInputChange('serviceProviderEmployees', newSelected);
-                }}
-                style={{
-                  backgroundColor: '#E194D3',
-                  paddingHorizontal: responsiveWidth(2),
-                  paddingVertical: responsiveHeight(0.5),
-                  borderRadius: responsiveWidth(2),
-                  marginRight: responsiveWidth(1),
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  minWidth: responsiveWidth(20),
-                  maxWidth: responsiveWidth(40),
-                }}
-              >
-                <Text style={{
-                  color: '#fff',
-                  fontSize: responsiveFontSize(1.6),
-                  marginRight: responsiveWidth(1),
-                  flexShrink: 1,
-                }} numberOfLines={1}>
-                  {emp.employeeName}
-                </Text>
-                <Text style={{
-                  color: '#fff',
-                  fontSize: responsiveFontSize(1.8),
-                  fontWeight: 'bold',
-                  marginLeft: responsiveWidth(1),
-                }}>×</Text>
-              </TouchableOpacity>
-            ))
-        ) : (
-          <Text style={{
-            color: '#888',
-            fontSize: responsiveFontSize(1.7),
-            paddingVertical: responsiveHeight(0.5),
-          }}>
+        {selectedEmps.length === 0 ? (
+          <Text
+            style={{
+              color: '#888',
+              fontSize: responsiveFontSize(1.7),
+            }}
+          >
             Select employees
           </Text>
+        ) : (
+          selectedEmps.map(emp => (
+            <TouchableOpacity
+              key={emp.employeeId}
+              onPress={() => {
+                const newSelected = selected.filter(id => id !== emp.employeeId);
+                handleUpdateInputChange('serviceProviderEmployees', newSelected);
+              }}
+                style={{
+                                                        backgroundColor: '#F4F6F8',
+                                                        paddingHorizontal: responsiveWidth(2),
+                                                        paddingVertical: responsiveHeight(0.5),
+                                                        borderRadius: responsiveWidth(2),
+                                                        marginRight: responsiveWidth(1),
+                                                        flexDirection: 'row',
+                                                        alignItems: 'center',
+                                                        minWidth: responsiveWidth(20),
+                                                        maxWidth: responsiveWidth(40),
+                                                      }}
+            >
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: responsiveFontSize(1.4),
+                  marginRight: responsiveWidth(1),
+                  flexShrink: 1,
+                }}
+                numberOfLines={1}
+              >
+                {emp.employeeName}
+              </Text>
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: 'bold',
+                  marginLeft: responsiveWidth(1),
+                }}
+              >
+                ×
+              </Text>
+            </TouchableOpacity>
+          ))
         )}
       </ScrollView>
-    </View>
-  )}
+    );
+  }}
+  
   iconStyle={{
     tintColor: '#6643b5',
     width: responsiveWidth(7)
@@ -3653,7 +3666,7 @@ const SingleService = () => {
     marginVertical: responsiveHeight(0.2),
     overflow: 'hidden',
   }}
-  placeholder="Select employees"
+  placeholder=""
   selectedTextProps={{
     numberOfLines: 1,
     ellipsizeMode: 'tail',
