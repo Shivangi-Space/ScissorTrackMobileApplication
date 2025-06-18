@@ -624,6 +624,7 @@ const SingleService = () => {
   const { service, onUpdate } = params || {};
   const serviceName = service?.serviceName || 'Service Details';
   const category = service?.serviceCategoryName || 'Uncategorized';
+  const [updateDropdownKey, setUpdateDropdownKey] = useState(0);
 
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
 
@@ -685,7 +686,7 @@ const SingleService = () => {
     if (g === 'female') return require('../../assets/Icons/femaleAvatar.png');
     return require('../../assets/Icons/userAvatar.png');
   };
-  
+
 
   // Move fetchServiceData outside useEffect
   const fetchServiceData = async () => {
@@ -732,9 +733,9 @@ const SingleService = () => {
             (emp: any) => emp.employeeStatus === 'active' || !emp.employeeStatus
           );
           // Log each employee's name and gender
-activeEmployees.forEach((emp: any, index: number) => {
-  console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Gender = ${emp.employeeGender}`);
-});
+          activeEmployees.forEach((emp: any, index: number) => {
+            console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Gender = ${emp.employeeGender}`);
+          });
           console.log('Setting service provider employees:', activeEmployees);
           setServiceProviderEmployees(activeEmployees);
         }
@@ -799,7 +800,7 @@ activeEmployees.forEach((emp: any, index: number) => {
           repetitionIntervalDays: '',
         }));
       }
-      
+
     } catch (error: any) {
       console.error('Error fetching complete service data:', {
         message: error.message,
@@ -1484,25 +1485,33 @@ activeEmployees.forEach((emp: any, index: number) => {
     }
   };
 
-  // Add the missing handleUpdateInputChange function
   // const handleUpdateInputChange = (field: string, value: any) => {
   //   if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
   //     setUpdateServiceFormData(prev => ({
   //       ...prev,
-  //       [field]: value.map(emp => emp.employeeId || emp)
+  //       [field]: value.map(emp => emp.employeeId || emp),
   //     }));
   //   } else {
   //     setUpdateServiceFormData(prev => ({
   //       ...prev,
-  //       [field]: value
+  //       [field]: value,
   //     }));
   //   }
   // };
+
   const handleUpdateInputChange = (field: string, value: any) => {
     if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
+      // ✅ Simple and safe approach
       setUpdateServiceFormData(prev => ({
         ...prev,
-        [field]: value.map(emp => emp.employeeId || emp),
+        [field]: value.filter(emp => emp != null).map(emp => {
+          // If it's already an ID, return it
+          if (typeof emp === 'string' || typeof emp === 'number') {
+            return emp;
+          }
+          // If it's an object with employeeId, return the ID
+          return emp?.employeeId || emp;
+        }).filter(id => id != null),
       }));
     } else {
       setUpdateServiceFormData(prev => ({
@@ -1511,7 +1520,6 @@ activeEmployees.forEach((emp: any, index: number) => {
       }));
     }
   };
-
 
   const handlePriceInput = (text: string, isUpdate: boolean = false) => {
     if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
@@ -1589,12 +1597,22 @@ activeEmployees.forEach((emp: any, index: number) => {
         errors.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
       // Validate repetition interval
+      // ✅ Enhanced repetition interval validation
       const interval = updateServiceFormData.repetitionIntervalDays || '';
-      // if (!interval) {
-      //   errors.repetitionIntervalDays = 'This field is required';
-      // }
-      if (interval.length > 3) {
-        errors.repetitionIntervalDays = 'Repetition interval cannot exceed 3 digits';
+
+      // Only validate if repeat service is "yes"
+      if (repeatService === 'yes') {
+        if (!interval) {
+          errors.repetitionIntervalDays = 'This field is required';
+        } else {
+          const intervalValue = parseInt(interval, 10);
+
+          if (isNaN(intervalValue) || intervalValue <= 0) {
+            errors.repetitionIntervalDays = 'Please enter a valid number';
+          } else if (intervalValue > 90) {
+            errors.repetitionIntervalDays = 'Service should be repeated within 90 days';
+          }
+        }
       }
 
       // Select Employees validation
@@ -1610,15 +1628,15 @@ activeEmployees.forEach((emp: any, index: number) => {
       // }
       // Service commission validation
       const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
-const commission = parseFloat(commissionRaw);
+      const commission = parseFloat(commissionRaw);
 
-if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
-  errors.defaultServiceCommission = 'Invalid percentage format';
-} else if (commission > 100) {
-  errors.defaultServiceCommission = "Commission can't exceed 100%";
-} else if (commission < 0) {
-  errors.defaultServiceCommission = "Commission can't be negative";
-}
+      if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
+        errors.defaultServiceCommission = 'Invalid percentage format';
+      } else if (commission > 100) {
+        errors.defaultServiceCommission = "Commission can't exceed 100%";
+      } else if (commission < 0) {
+        errors.defaultServiceCommission = "Commission can't be negative";
+      }
 
 
 
@@ -1796,31 +1814,31 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
   //   }
   // };
 
-const handleCommissionChange = (text: string) => {
-  const sanitized = text.replace(/[^0-9.]/g, '');
-  handleUpdateInputChange('defaultServiceCommission', sanitized);
+  const handleCommissionChange = (text: string) => {
+    const sanitized = text.replace(/[^0-9.]/g, '');
+    handleUpdateInputChange('defaultServiceCommission', sanitized);
 
-  const value = parseFloat(sanitized);
+    const value = parseFloat(sanitized);
 
-  // Show error if > 100
-  if (!isNaN(value) && value > 100) {
-    setVailidationErrors(prev => ({
-      ...prev,
-      defaultServiceCommission: "Commission can't exceed 100%",
-    }));
-  } else if (!isNaN(value) && value < 0) {
-    setVailidationErrors(prev => ({
-      ...prev,
-      defaultServiceCommission: "Commission can't be negative",
-    }));
-  } else {
-    // Clear error if valid
-    setVailidationErrors(prev => ({
-      ...prev,
-      defaultServiceCommission: '',
-    }));
-  }
-};
+    // Show error if > 100
+    if (!isNaN(value) && value > 100) {
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: "Commission can't exceed 100%",
+      }));
+    } else if (!isNaN(value) && value < 0) {
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: "Commission can't be negative",
+      }));
+    } else {
+      // Clear error if valid
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: '',
+      }));
+    }
+  };
 
 
 
@@ -2144,23 +2162,60 @@ const handleCommissionChange = (text: string) => {
   //   return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
   // };
 
- const formatToINR = (input: string | number | undefined | null): string => {
-  if (input === undefined || input === null || input === '') return '';
+  const formatToINR = (input: string | number | undefined | null): string => {
+    if (input === undefined || input === null || input === '') return '';
 
-  let inputStr = input.toString().replace(/[^0-9.]/g, '');
+    let inputStr = input.toString().replace(/[^0-9.]/g, '');
 
-  const parts = inputStr.split('.');
-  const integerPart = parts[0];
-  const decimalPart = parts[1] !== undefined ? parts[1].slice(0, 2) : undefined;
+    const parts = inputStr.split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1] !== undefined ? parts[1].slice(0, 2) : undefined;
 
-  let formattedInteger = Number(integerPart).toLocaleString('en-IN');
+    let formattedInteger = Number(integerPart).toLocaleString('en-IN');
 
-  if (inputStr.endsWith('.') && decimalPart === undefined) {
-    return `${formattedInteger}.`;
-  }
+    if (inputStr.endsWith('.') && decimalPart === undefined) {
+      return `${formattedInteger}.`;
+    }
 
-  return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
-};
+    return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+  };
+
+  // const sanitizeAmountInput = (input: string): string => {
+  //   // Remove invalid characters except digits and dot
+  //   let sanitized = input.replace(/[^0-9.]/g, '');
+
+  //   // Allow only the first dot
+  //   const firstDotIndex = sanitized.indexOf('.');
+  //   if (firstDotIndex !== -1) {
+  //     sanitized =
+  //       sanitized.slice(0, firstDotIndex + 1) +
+  //       sanitized.slice(firstDotIndex + 1).replace(/\./g, '');
+  //   }
+
+  //   // Split into integer and decimal parts
+  //   const parts = sanitized.split('.');
+  //   let integerPart = parts[0];
+  //   let decimalPart = parts[1] || '';
+
+  //   // Limit decimal part to 2 digits
+  //   decimalPart = decimalPart.slice(0, 2);
+
+  //   // Restrict total digits (excluding dot) to 15
+  //   let totalDigits = integerPart.length + decimalPart.length;
+  //   if (totalDigits > 15) {
+  //     const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
+  //     decimalPart = decimalPart.slice(0, allowedDecimalLength);
+  //     integerPart = integerPart.slice(0, 15 - decimalPart.length);
+  //   }
+
+  //   // Preserve the dot if user typed it
+  //   if (firstDotIndex !== -1) {
+  //     return `${integerPart}.${decimalPart}`;
+  //   } else {
+  //     return integerPart;
+  //   }
+  // };
+
 
   // const formatProcessingTime = (minutes) => {
   //   const total = parseInt(minutes);
@@ -2172,18 +2227,32 @@ const handleCommissionChange = (text: string) => {
   //   if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
   //   return `${mins} mins`;
   // };
+
+  const sanitizeAmountInput = (input: string): string => {
+    // Remove all characters except digits and dot
+    let sanitized = input.replace(/[^0-9.]/g, '');
+
+    // Split into parts by dot
+    const parts = sanitized.split('.');
+    const integerPart = parts[0].slice(0, 15); // Allow only first 15 digits before the dot
+    const decimalPart = parts[1] ? parts[1].slice(0, 2) : '';
+
+    // Reconstruct the final sanitized value
+    return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
+  };
+
   const formatProcessingTime = (timeInSeconds) => {
     const total = parseInt(timeInSeconds);
     if (isNaN(total) || total === 0) return '-';
 
     const hrs = Math.floor(total / 3600);
     const mins = Math.floor((total % 3600) / 60);
-    const secs = total % 60;
+    // const secs = total % 60;
 
     let formatted = '';
     if (hrs) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
     if (mins) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
-    if (secs) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
+    // if (secs) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
 
     return formatted.trim();
   };
@@ -2194,11 +2263,13 @@ const handleCommissionChange = (text: string) => {
   const [selectedMinutes, setSelectedMinutes] = useState(0);
   const [selectedSeconds, setSelectedSeconds] = useState(0);
 
-  const hourItems = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
-  const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-  const secondItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+  // const hourItems = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
+  // const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+  // const secondItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
 
-
+  const hourItems = Array.from({ length: 24 }, (_, i) => i.toString());
+  const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
+  const secondItems = Array.from({ length: 60 }, (_, i) => i.toString());
 
   return (
     <View style={styles.container}>
@@ -2463,16 +2534,16 @@ const handleCommissionChange = (text: string) => {
                     }
                     style={styles.avatar}
                   /> */}
-                   <Image
-                          source={
-                            employee?.employeeGender?.toLowerCase() === 'male'
-                              ? require('../../assets/Icons/maleAvatar.png')
-                              : employee?.employeeGender?.toLowerCase() === 'female'
-                                ? require('../../assets/Icons/femaleAvatar.png')
-                                : require('../../assets/Icons/userAvatar.png')
-                          }
-                          style={styles.avatar}
-                        />
+                  <Image
+                    source={
+                      employee?.employeeGender?.toLowerCase() === 'male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : employee?.employeeGender?.toLowerCase() === 'female'
+                          ? require('../../assets/Icons/femaleAvatar.png')
+                          : require('../../assets/Icons/userAvatar.png')
+                    }
+                    style={styles.avatar}
+                  />
 
                 </View>
                 <View style={styles.listItemContent}>
@@ -2484,19 +2555,19 @@ const handleCommissionChange = (text: string) => {
                     // alignItems: 'center',
                     // gap: 15,
                   }}>
-                  <Text style={styles.listItemName}>
-                    {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
-                  </Text>
+                    <Text style={styles.listItemName}>
+                      {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
+                    </Text>
 
-                  {employee?.employeeSpecialization ? (
-                    <View style={styles.specializationTag}>
-                      <Text style={styles.specializationText}>
-                        Specialization: {employee.employeeSpecialization}
-                      </Text>
-                    </View>
-                  ) : (
-                    <Text style={styles.listItemSubtext}>Specialized</Text>
-                  )}
+                    {employee?.employeeSpecialization ? (
+                      <View style={styles.specializationTag}>
+                        <Text style={styles.specializationText}>
+                          Specialization: {employee.employeeSpecialization}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.listItemSubtext}>Specialist</Text>
+                    )}
 
                   </View>
 
@@ -2587,7 +2658,7 @@ const handleCommissionChange = (text: string) => {
           justifyContent: 'flex-end',
         }}
       >
-        <View style={{ height: '90%', borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'fff' }}>
+        <View style={{ height: '90%', overflow: 'hidden', backgroundColor: 'fff' }}>
           <LinearGradient
             colors={['#273186', '#E194D3']}
             start={{ x: 0.1, y: 0.1 }}
@@ -2640,7 +2711,7 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
+                  // marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service category *</Text>
@@ -2669,7 +2740,7 @@ const handleCommissionChange = (text: string) => {
                       fontSize: responsiveFontSize(1.7),
                       paddingVertical: responsiveHeight(0.5)
                     }}
-                    containerStyle={{ 
+                    containerStyle={{
                       borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2
                     }}
                     inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
@@ -2754,7 +2825,7 @@ const handleCommissionChange = (text: string) => {
                   </TouchableOpacity>
                 </View>
                 {vailidationErrors.serviceCategoryId && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                     {vailidationErrors.serviceCategoryId}
                   </Text>
                 )}
@@ -2766,7 +2837,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service name *</Text>
@@ -2816,7 +2886,7 @@ const handleCommissionChange = (text: string) => {
                   }}
                 />
                 {vailidationErrors.serviceName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                     {vailidationErrors.serviceName}
                   </Text>
                 )}
@@ -2881,7 +2951,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>
@@ -2889,56 +2958,67 @@ const handleCommissionChange = (text: string) => {
                 </Text>
 
                 <TextInput
-  style={{
-    backgroundColor: '#f5f5f5',
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(4),
-    height: responsiveHeight(6),
-    marginBottom: responsiveHeight(1),
-    fontSize: responsiveFontSize(1.7),
-    borderWidth: 1,
-    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
-    color: '#000',
-  }}
-  placeholder="Enter service amount"
-  placeholderTextColor="#888"
-  keyboardType="decimal-pad"
-  value={updateServiceFormData.serviceAmount}
-  onChangeText={text => {
-    let formatted = text.replace(/[^0-9.]/g, '');
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 1,
+                    borderColor: vailidationErrors.serviceAmount ? 'red' : '#f5f5f5',
+                    color: '#000',
+                  }}
+                  placeholder="Enter service amount"
+                  placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
+                  value={updateServiceFormData.serviceAmount}
+                  // onChangeText={text => {
+                  //   let formatted = text.replace(/[^0-9.]/g, '');
 
-    const dotCount = (formatted.match(/\./g) || []).length;
-    if (dotCount > 1) {
-      formatted = formatted.substring(0, formatted.lastIndexOf('.'));
-    }
+                  //   const dotCount = (formatted.match(/\./g) || []).length;
+                  //   if (dotCount > 1) {
+                  //     formatted = formatted.substring(0, formatted.lastIndexOf('.'));
+                  //   }
 
-    const parts = formatted.split('.');
-    let integerPart = parts[0];
-    let decimalPart = parts[1] || '';
+                  //   const parts = formatted.split('.');
+                  //   let integerPart = parts[0];
+                  //   let decimalPart = parts[1] || '';
 
-    const totalDigits = integerPart.length + decimalPart.length;
-    if (totalDigits > 15) {
-      const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
-      decimalPart = decimalPart.slice(0, allowedDecimalLength);
-      integerPart = integerPart.slice(0, 15 - decimalPart.length);
-    }
+                  //   const totalDigits = integerPart.length + decimalPart.length;
+                  //   if (totalDigits > 15) {
+                  //     const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
+                  //     decimalPart = decimalPart.slice(0, allowedDecimalLength);
+                  //     integerPart = integerPart.slice(0, 15 - decimalPart.length);
+                  //   }
 
-    decimalPart = decimalPart.slice(0, 2);
+                  //   decimalPart = decimalPart.slice(0, 2);
 
-    const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
+                  //   const clean = decimalPart.length > 0 ? `${integerPart}.${decimalPart}` : integerPart;
 
-    handleUpdateInputChange('serviceAmount', clean);
+                  //   handleUpdateInputChange('serviceAmount', clean);
 
-    setVailidationErrors(prev => ({
-      ...prev,
-      serviceAmount: '',
-    }));
-  }}
-/>
+                  //   setVailidationErrors(prev => ({
+                  //     ...prev,
+                  //     serviceAmount: '',
+                  //   }));
+                  // }}
+                  onChangeText={text => {
+                    const clean = sanitizeAmountInput(text);
+
+                    handleUpdateInputChange('serviceAmount', clean);
+
+                    setVailidationErrors(prev => ({
+                      ...prev,
+                      serviceAmount: '',
+                    }));
+                  }}
+
+                />
 
 
                 {vailidationErrors.serviceAmount ? (
-                  <Text style={{ color: 'red', marginLeft: responsiveWidth(2), marginBottom: responsiveHeight(1), fontSize: responsiveFontSize(1.4) }}>
+                  <Text style={{ color: 'red', marginBottom: responsiveHeight(1), fontSize: responsiveFontSize(1.4) }}>
                     {vailidationErrors.serviceAmount}
                   </Text>
                 ) : null}
@@ -2949,12 +3029,11 @@ const handleCommissionChange = (text: string) => {
               {/* Service processing time / Service duration */}
               <View style={{ marginBottom: responsiveHeight(0.5) }}>
                 <Text style={{
-                   color: '#666',
-                   fontSize: responsiveFontSize(1.6),
-                   fontWeight: '500',
-                   marginLeft: responsiveWidth(2),
-                   marginTop: responsiveHeight(1),
-                   marginBottom: responsiveHeight(1),
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
                 }}>Service duration</Text>
                 <TouchableOpacity
                   // onPress={() => setShowUpdateTimeModal(true)} // ⬅️ make sure this state exists
@@ -3007,7 +3086,7 @@ const handleCommissionChange = (text: string) => {
                       borderTopLeftRadius: responsiveWidth(5),
                       borderTopRightRadius: responsiveWidth(5),
                       paddingBottom: responsiveHeight(2),
-                      height: responsiveHeight(50),
+                      height: responsiveHeight(45),
                     }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
@@ -3027,7 +3106,7 @@ const handleCommissionChange = (text: string) => {
                         }}>Service Duration</Text>
                       </LinearGradient>
 
-                      <View style={{ padding: responsiveWidth(5) }}>
+                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2) }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                           <Text style={{
                             color: '#666',
@@ -3043,37 +3122,37 @@ const handleCommissionChange = (text: string) => {
                             width: 100,
                             textAlign: 'center'
                           }}>Minutes</Text>
-                          <Text style={{
+                          {/* <Text style={{
                             color: '#666',
                             fontSize: responsiveFontSize(1.8),
                             fontWeight: '500',
                             width: 100,
                             textAlign: 'center'
-                          }}>Seconds</Text>
+                          }}>Seconds</Text> */}
                         </View>
-                        <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-evenly',
-                          alignItems: 'center',
-                        }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
                           <WheelPicker
                             selectedItem={selectedHours}
                             data={hourItems}
                             onItemSelected={index => setSelectedHours(index)}
                             style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
                           />
                           <WheelPicker
                             selectedItem={selectedMinutes}
                             data={minuteItems}
                             onItemSelected={index => setSelectedMinutes(index)}
                             style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
                           />
-                          <WheelPicker
+                          {/* <WheelPicker
                             selectedItem={selectedSeconds}
                             data={secondItems}
                             onItemSelected={index => setSelectedSeconds(index)}
                             style={{ width: 100, height: 150 }}
-                          />
+                          /> */}
                         </View>
 
                         {/* Buttons Row */}
@@ -3081,12 +3160,17 @@ const handleCommissionChange = (text: string) => {
                           flexDirection: 'row',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(5),
-                          paddingBottom: responsiveHeight(2),
-                          marginTop: responsiveHeight(2),
+                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                          paddingVertical: responsiveHeight(2),
+                          // borderTopWidth: 1,
+                          borderTopColor: '#f0f0f0',
+
+                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
+                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
                         }}>
                           <TouchableOpacity
                             style={{
+                              width: responsiveWidth(35),
                               backgroundColor: '#fff',
                               borderRadius: responsiveWidth(2),
                               borderWidth: 1,
@@ -3135,16 +3219,17 @@ const handleCommissionChange = (text: string) => {
                 </Modal>
 
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), }}>
+                {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                   Service duration is calculated in minutes.
-                </Text>
+                </Text> */}
               </View>
 
 
               {/* Repetition interval */}
               <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0), marginLeft: responsiveWidth(1), }}>
-                  Repeat this service?
+                <Text style={{ fontSize: responsiveFontSize(1.7), color: 'grey', marginBottom: responsiveHeight(0), }}>
+                  {/* Repeat this service? */}
+                  Do you want to repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
                   <TouchableOpacity
@@ -3200,12 +3285,11 @@ const handleCommissionChange = (text: string) => {
               {repeatService === 'yes' && (
                 <View>
                   <Text style={{
-                     color: '#666',
-                     fontSize: responsiveFontSize(1.6),
-                     fontWeight: '500',
-                     marginLeft: responsiveWidth(2),
-                     marginTop: responsiveHeight(1),
-                     marginBottom: responsiveHeight(1),
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
                   }}>Repetition Interval</Text>
                   <TextInput
                     style={[styles.input, {
@@ -3214,25 +3298,47 @@ const handleCommissionChange = (text: string) => {
                       marginTop: responsiveHeight(0),
                       fontSize: responsiveFontSize(1.7),
                     }]}
-                    placeholder="Enter repetition interval"
+                    placeholder="Enter repetition interval (1-90 days)"
                     keyboardType="numeric"
                     placeholderTextColor={'grey'}
                     // value={updateServiceFormData.repetitionIntervalDays || ''}
                     value={updateServiceFormData.repetitionIntervalDays}
 
+                    // onChangeText={text => {
+                    //   const numericValue = text.replace(/[^0-9]/g, '');
+                    //   handleUpdateInputChange('repetitionIntervalDays', numericValue);
+                    // }}
                     onChangeText={text => {
                       const numericValue = text.replace(/[^0-9]/g, '');
                       handleUpdateInputChange('repetitionIntervalDays', numericValue);
+
+                      // ✅ Clear validation error on change
+                      if (vailidationErrors.repetitionIntervalDays) {
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          repetitionIntervalDays: '',
+                        }));
+                      }
                     }}
                   />
                   <Text style={{
                     color: '#888',
                     fontSize: responsiveFontSize(1.4),
                     marginBottom: responsiveHeight(1),
-                    marginLeft: responsiveWidth(2),
                   }}>
-                    Repetition interval is calculated in days.
+                    Repetition interval is calculated in days (Maximum: 90 days).
                   </Text>
+                  {/* ✅ Show validation error message */}
+                  {vailidationErrors.repetitionIntervalDays && (
+                    <Text style={{
+                      color: 'red',
+                      fontSize: responsiveFontSize(1.4),
+                      marginTop: responsiveHeight(0.5),
+                      marginBottom: responsiveHeight(0.5),
+                    }}>
+                      {vailidationErrors.repetitionIntervalDays}
+                    </Text>
+                  )}
                 </View>
               )}
 
@@ -3243,7 +3349,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>
@@ -3259,6 +3364,7 @@ const handleCommissionChange = (text: string) => {
                       height: responsiveHeight(6),
                       width: '83%',
                       justifyContent: 'center',
+                      marginBottom: responsiveHeight(1)
                     }}>
                       <Text style={{ color: '#888', fontSize: responsiveFontSize(1.7) }}>
                         No employees found.
@@ -3267,7 +3373,7 @@ const handleCommissionChange = (text: string) => {
                   ) : (
                     <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%' }}>
                       <View style={{ flex: 1 }}>
-                        <Dropdown
+                        {/* <Dropdown
                           onFocus={fetchEmployees}
                           style={{
                             backgroundColor: '#f5f5f5',
@@ -3317,7 +3423,7 @@ const handleCommissionChange = (text: string) => {
                           valueField="value"
                           search
                           searchPlaceholder="Search employee"
-                          value={''} // Or any non-null dummy value
+                          value={null} // Or any non-null dummy value
                           onChange={item => {
                             if (item) {
                               const currentSelected = updateServiceFormData.serviceProviderEmployees || [];
@@ -3441,6 +3547,288 @@ const handleCommissionChange = (text: string) => {
                             numberOfLines: 1,
                             ellipsizeMode: 'tail',
                           }}
+                        /> */}
+
+                        <Dropdown
+                          key={updateDropdownKey} // ✅ Add this key for force re-render
+                          onFocus={fetchEmployees}
+                          style={{
+                            backgroundColor: '#f5f5f5',
+                            borderRadius: responsiveWidth(3),
+                            paddingHorizontal: responsiveWidth(4),
+                            height: responsiveHeight(6),
+                            marginBottom: responsiveHeight(1),
+                            borderWidth: 0,
+                          }}
+                          itemTextStyle={{
+                            color: '#000',
+                            fontSize: responsiveFontSize(1.7),
+                            paddingVertical: responsiveHeight(0.5),
+                          }}
+                          placeholderStyle={{
+                            color: '#888',
+                            fontSize: responsiveFontSize(1.7),
+                            paddingVertical: responsiveHeight(0.5),
+                            // backgroundColor: 'red',
+                            // marginLeft: responsiveWidth(-54)
+                          }}
+                          selectedTextStyle={{
+                            color: '#000',
+                            paddingVertical: responsiveHeight(0.5),
+                          }}
+                          containerStyle={{
+                            borderRadius: responsiveWidth(3),
+                            backgroundColor: '#FFFFFF',
+                            marginTop: 2,
+                            elevation: 5,
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 2 },
+                            shadowOpacity: 0.1,
+                            shadowRadius: 4,
+                            borderColor: vailidationErrors.selectemployees ? 'red' : '#f5f5f5',
+                          }}
+                          inputSearchStyle={{
+                            color: 'black',
+                            fontSize: responsiveFontSize(2),
+                            borderRadius: responsiveWidth(3),
+                          }}
+                          data={employeeList.map(emp => ({
+                            label: emp.employeeName,
+                            value: emp.employeeId,
+                          }))}
+                          maxHeight={180}
+                          labelField="label"
+                          valueField="value"
+                          search
+                          searchPlaceholder="Search employee"
+                          // value={updateServiceFormData.serviceProviderEmployees?.length > 0 ? 
+                          //   employeeList
+                          //     .filter(emp => updateServiceFormData.serviceProviderEmployees.includes(emp.employeeId))
+                          //     .map(emp => emp.employeeName)
+                          //     .join(', ') 
+                          //   : null}
+                          value={null}
+                          onChange={item => {
+                            if (item) {
+                              const currentSelected = updateServiceFormData.serviceProviderEmployees || [];
+                              const isAlreadySelected = currentSelected.includes(item.value);
+
+                              const newSelected = isAlreadySelected
+                                ? currentSelected.filter(id => id !== item.value)
+                                : [...currentSelected, item.value];
+
+                              handleUpdateInputChange('serviceProviderEmployees', newSelected);
+
+                              setVailidationErrors(prev => ({
+                                ...prev,
+                                selectemployees: '',
+                              }));
+                            }
+                          }}
+                          // Custom render function for the dropdown field content
+                          renderItem={(item) => {
+                            const isSelected = updateServiceFormData.serviceProviderEmployees?.includes(item.value);
+                            return (
+                              <View style={{
+                                paddingVertical: responsiveHeight(1),
+                                paddingHorizontal: responsiveWidth(3),
+                                borderRadius: responsiveWidth(2),
+                                backgroundColor: isSelected ? '#E194D3' : 'transparent',
+                              }}>
+                                <Text style={{
+                                  color: '#000',
+                                  fontSize: responsiveFontSize(1.8),
+                                  paddingVertical: responsiveHeight(0.5),
+                                  paddingLeft: responsiveWidth(2),
+                                }}>
+                                  {item.label}
+                                </Text>
+                              </View>
+                            );
+                          }}
+                          // Chips display using renderLeftIcon instead of renderField
+                          // renderLeftIcon={() => {
+                          //   const selected = updateServiceFormData.serviceProviderEmployees || [];
+                          //   const selectedEmps = employeeList.filter(emp => selected.includes(emp.employeeId));
+
+                          //   return (
+                          //     <ScrollView
+                          //       horizontal
+                          //       showsHorizontalScrollIndicator={false}
+                          //       style={{
+                          //         flex: 1,
+                          //         maxWidth: responsiveWidth(60),
+                          //       }}
+                          //       contentContainerStyle={{
+                          //         alignItems: 'center',
+                          //         paddingRight: responsiveWidth(2),
+                          //         paddingLeft: responsiveWidth(2),
+                          //       }}
+                          //     >
+                          //       {selectedEmps.length === 0 ? (
+                          //         <Text
+                          //           style={{
+                          //             color: '#888',
+                          //             fontSize: responsiveFontSize(1.7),
+                          //           }}
+                          //         >
+                          //           Select employees
+                          //         </Text>
+                          //       ) : (
+                          //         selectedEmps.map(emp => (
+                          //           <TouchableOpacity
+                          //             key={emp.employeeId}
+                          //             onPress={() => {
+                          //               const newSelected = selected.filter(id => id !== emp.employeeId);
+                          //               handleUpdateInputChange('serviceProviderEmployees', newSelected);
+                          //             }}
+                          //             style={{
+                          //               backgroundColor: '#F4F6F8',
+                          //               paddingHorizontal: responsiveWidth(2),
+                          //               paddingVertical: responsiveHeight(0.5),
+                          //               borderRadius: responsiveWidth(2),
+                          //               marginRight: responsiveWidth(1),
+                          //               flexDirection: 'row',
+                          //               alignItems: 'center',
+                          //               minWidth: responsiveWidth(20),
+                          //               maxWidth: responsiveWidth(40),
+                          //             }}
+                          //           >
+                          //             <Text
+                          //               style={{
+                          //                 color: '#000',
+                          //                 fontSize: responsiveFontSize(1.6),
+                          //                 marginRight: responsiveWidth(1),
+                          //                 flexShrink: 1,
+                          //               }}
+                          //               numberOfLines={1}
+                          //             >
+                          //               {emp.employeeName}
+                          //             </Text>
+                          //             <Text
+                          //               style={{
+                          //                 color: '#000',
+                          //                 fontSize: responsiveFontSize(1.8),
+                          //                 fontWeight: 'bold',
+                          //                 marginLeft: responsiveWidth(1),
+                          //               }}
+                          //             >
+                          //               ×
+                          //             </Text>
+                          //           </TouchableOpacity>
+                          //         ))
+                          //       )}
+                          //     </ScrollView>
+                          //   );
+                          // }}
+                          renderLeftIcon={() => (
+                            <ScrollView
+                              horizontal
+                              showsHorizontalScrollIndicator={false}
+                              style={{
+                                flex: 1,
+                                minWidth: responsiveWidth(50),
+                                maxWidth: responsiveWidth(80),
+                              }}
+                              contentContainerStyle={{
+                                alignItems: 'center',
+                                flexGrow: 1,
+                                paddingRight: responsiveWidth(2),
+                              }}>
+                              {updateServiceFormData.serviceProviderEmployees?.length > 0 ? (
+                                // ✅ Show selected employees as chips
+                                (() => {
+                                  const selectedEmployees = employeeList.filter(emp =>
+                                    updateServiceFormData.serviceProviderEmployees.includes(emp.employeeId)
+                                  );
+
+                                  // ✅ If no matching employees found, show placeholder
+                                  if (selectedEmployees.length === 0) {
+                                    return (
+                                      <Text
+                                        style={{
+                                          color: '#888',
+                                          fontSize: responsiveFontSize(1.7),
+                                          paddingVertical: responsiveHeight(0.5),
+                                        }}>
+                                        Select employees
+                                      </Text>
+                                    );
+                                  }
+
+                                  // ✅ Show selected employee chips
+                                  return selectedEmployees.map(emp => (
+                                    <TouchableOpacity
+                                      key={emp.employeeId}
+                                      onPress={() => {
+                                        const newSelected = updateServiceFormData.serviceProviderEmployees.filter(
+                                          id => id !== emp.employeeId
+                                        );
+                                        handleUpdateInputChange('serviceProviderEmployees', newSelected);
+                                      }}
+                                      style={{
+                                        backgroundColor: '#F4F6F8',
+                                        paddingHorizontal: responsiveWidth(2),
+                                        paddingVertical: responsiveHeight(0.5),
+                                        borderRadius: responsiveWidth(2),
+                                        marginRight: responsiveWidth(1),
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        minWidth: responsiveWidth(20),
+                                        maxWidth: responsiveWidth(40),
+                                      }}>
+                                      <Text
+                                        style={{
+                                          color: '#000',
+                                          fontSize: responsiveFontSize(1.6),
+                                          marginRight: responsiveWidth(1),
+                                          flexShrink: 1,
+                                        }}
+                                        numberOfLines={1}>
+                                        {emp.employeeName}
+                                      </Text>
+                                      <Text
+                                        style={{
+                                          color: '#6643b5',
+                                          fontSize: responsiveFontSize(1.8),
+                                          fontWeight: 'bold',
+                                          marginLeft: responsiveWidth(1),
+                                        }}>
+                                        ×
+                                      </Text>
+                                    </TouchableOpacity>
+                                  ));
+                                })()
+                              ) : (
+                                // ✅ Show placeholder only when no employees are selected
+                                <Text
+                                  style={{
+                                    color: '#888',
+                                    fontSize: responsiveFontSize(1.7),
+                                    paddingVertical: responsiveHeight(0.5),
+                                  }}>
+                                  Select employees
+                                </Text>
+                              )}
+                            </ScrollView>
+                          )}
+
+                          iconStyle={{
+                            tintColor: '#6643b5',
+                            width: responsiveWidth(7)
+                          }}
+                          activeColor="#E194D3"
+                          itemContainerStyle={{
+                            borderRadius: responsiveWidth(2),
+                            marginHorizontal: responsiveWidth(1),
+                            marginVertical: responsiveHeight(0.2),
+                            overflow: 'hidden',
+                          }}
+                          placeholder=""
+                          selectedTextProps={{
+                            numberOfLines: 1,
+                            ellipsizeMode: 'tail',
+                          }}
                         />
                       </View>
                     </View>
@@ -3482,7 +3870,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#888',
                   fontSize: responsiveFontSize(1.4),
                   marginBottom: responsiveHeight(1),
-                  marginLeft: responsiveWidth(2),
                 }}>
                   Select the employees who will be delivering this service.
                 </Text>
@@ -3491,7 +3878,10 @@ const handleCommissionChange = (text: string) => {
                 <EmployeeFormModal
                   visible={showEmployeeModal}
                   setVisible={setShowEmployeeModal}
-                  onClose={() => setShowEmployeeModal(false)}
+                  onClose={() => {
+                    setShowEmployeeModal(false);
+                    setUpdateDropdownKey(prev => prev + 1);
+                  }}
                   onSubmit={async (newEmployee) => {
                     try {
                       const updatedList = [...employeeList, newEmployee];
@@ -3521,7 +3911,6 @@ const handleCommissionChange = (text: string) => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginLeft: responsiveWidth(2),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service commission</Text>
@@ -3545,7 +3934,12 @@ const handleCommissionChange = (text: string) => {
                     keyboardType="numeric"
                     placeholderTextColor={'grey'}
                     value={updateServiceFormData.defaultServiceCommission}
-                    onChangeText={handleCommissionChange}
+                    // onChangeText={handleCommissionChange}
+                    onChangeText={(text) => {
+                      // ✅ Remove any decimal points and allow only numbers
+                      const numericValue = text.replace(/[^0-9]/g, '');
+                      handleCommissionChange(numericValue);
+                    }}
                   />
                   {/* % Icon */}
                   {updateServiceFormData.defaultServiceCommission !== '' && (
@@ -3554,21 +3948,20 @@ const handleCommissionChange = (text: string) => {
 
                 </View>
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2), marginTop: responsiveHeight(1) }}>
+                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(1) }}>
                   Service commission should be given in percentage.
                 </Text>
 
-                
-                  {vailidationErrors.defaultServiceCommission && (
-  <Text style={{
-    color: 'red',
-    fontSize: responsiveFontSize(1.4),
-    marginLeft: responsiveWidth(2),
-    marginBottom: responsiveHeight(1),
-  }}>
-    {vailidationErrors.defaultServiceCommission}
-  </Text>
-)}
+
+                {vailidationErrors.defaultServiceCommission && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: responsiveFontSize(1.4),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                    {vailidationErrors.defaultServiceCommission}
+                  </Text>
+                )}
               </View>
 
 
@@ -3813,9 +4206,9 @@ const handleCommissionChange = (text: string) => {
                       handleUpdateInputChange('avgProcessingTime', numericValue);
                     }}
                   />
-                  <Text style={styles.helperText}>
+                  {/* <Text style={styles.helperText}>
                     Service duration time is calculated in hours.
-                  </Text>
+                  </Text> */}
                 </View>
 
                 {/* Repetition Interval */}
@@ -3984,6 +4377,13 @@ const handleCommissionChange = (text: string) => {
             <Text style={{ color: '#fff', fontSize: responsiveFontSize(2), fontWeight: '600' }}>Add Category</Text>
           </LinearGradient>
           <View style={{ padding: responsiveWidth(5), backgroundColor: '#fff' }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(1),
+              marginBottom: responsiveHeight(1),
+            }}>Service category *</Text>
             <TextInput
               style={{
                 backgroundColor: '#f5f5f5',
@@ -3991,7 +4391,7 @@ const handleCommissionChange = (text: string) => {
                 paddingHorizontal: responsiveWidth(4),
                 height: responsiveHeight(6),
                 marginHorizontal: responsiveWidth(-1),
-                marginBottom: responsiveHeight(2),
+                marginBottom: responsiveHeight(1),
                 fontSize: responsiveFontSize(1.8),
                 borderWidth: 0,
                 color: '#000',
@@ -4025,7 +4425,7 @@ const handleCommissionChange = (text: string) => {
             {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
               {categoryName?.length || 0}/25 characters
             </Text> */}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 4, }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 2, backgroundColor: '#fff', marginBottom: responsiveHeight(-0.5) }}>
               <TouchableOpacity
                 style={{
                   backgroundColor: '#fff',

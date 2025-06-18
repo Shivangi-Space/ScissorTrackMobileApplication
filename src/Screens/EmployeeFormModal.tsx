@@ -1229,12 +1229,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             // API call to create employee
             const response = await createEmployee(employeeData);
 
-            if (response?.success) {
+            if (response?.data?.success) {
                 await getList(customerId, idSalon);
                 await refreshInBackground();
 
                 resetForm();
-
+                setVisible(false);
+                onClose();
                 if (openedFromAddService) {
                     navigation.goBack(); // go back to Add Service modal
                 } else {
@@ -1868,8 +1869,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
             // Convert email to lowercase but don't check for duplicates
-            const trimmedEmail = employeeData.employeeEmail.trim().toLowerCase();
-            employeeData.employeeEmail = trimmedEmail;
+            const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
+employeeData.employeeEmail = trimmedEmail;
+
 
             // Adjust salary details based on salary type
             if (employeeData.employeeType === 'Full-time') {
@@ -1961,8 +1963,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             };
 
             const response = await createEmployee(employeeData);
+            console.log('Creating employee thoroughly', response);
 
-            if (response?.success) {
+            // if (response?.data?.success) {
+                if (response?.data?.statusCode && response.data.statusCode === 200) {
                 // 1. Update the employee list and wait for it
                 await getList(customerId, idSalon);
 
@@ -1972,7 +1976,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // 3. Call onSubmit with the new employee data
                 onSubmit(response.data);
 
-                // 4. Close the modal using the provided setVisible prop
+                // // 4. Close the modal using the provided setVisible prop
                 setVisible(false);
                 onClose();
 
@@ -2020,7 +2024,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 setSelectedJoiningDate(null);
                 setSelectedDate(null);
                 setIsAdding(false);
-                return;
+                return response?.data;
             }
             else if (response?.data?.statusCode === 204) {
                 Toast.show({
@@ -4805,25 +4809,22 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         overflow: 'hidden', 
                         marginHorizontal: responsiveWidth(2) 
                     }}
-                    // onPress={async () => {
-                    //     try {
-                    //         await handleSubmit();
-                    //         setVisible(false);
-                    //         onClose();
-                    //     } catch (error) {
-                    //         console.error('Error submitting employee:', error);
-                    //     }
-                    // }}
-                    // onPress={handleSubmit}
                     onPress={async () => {
-                        try {
-                            await handleSubmit();
-                            setVisible(false);
-                            onClose();
-                        } catch (error) {
+                        console.log('Going to handle submit');
+                          try {
+    const isSuccess = await handleSubmit();
+    console.log('Handle submit is working', isSuccess);
+
+    if (isSuccess) {
+      setVisible(false);
+      onClose();
+    }
+  } catch (error) {
                             console.error('Error submitting employee:', error);
+                            // Don't close the modal here
                         }
                     }}
+                    
                     disabled={isAdding}>
                     <LinearGradient
                         colors={['#273186', '#E194D3']}
