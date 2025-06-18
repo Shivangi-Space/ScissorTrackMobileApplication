@@ -86,11 +86,12 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
     try {
       // Get customerId from context or AsyncStorage
       const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
+      const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
       
-      if (customerId) {
+      if (customerId && salonId) {
         // Call logout API to end session (without salonId for complete logout)
         try {
-          await logoutSession(customerId);
+          await logoutSession(customerId, salonId);
           console.log('✅ Session logged out successfully');
         } catch (apiError) {
           console.error('❌ API logout failed, but continuing with local logout:', apiError);
