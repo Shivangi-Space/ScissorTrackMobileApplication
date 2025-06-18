@@ -763,74 +763,149 @@ const Employee = ({ }: EmployeeProps) => {
   };
 
 
+  // const handleAddService = () => {
+  //   console.log('Selected Service:', {
+  //     serviceName: selectedService?.serviceName,
+  //     serviceId: selectedService?.serviceId,
+  //     commissionValue: commissionValue
+  //   });
+  //   // Reset validation errors
+  //   setModalValidationErrors({});
+  //   let hasErrors = false;
+  //   const newErrors = {
+  //     service: '',
+  //     commission: '',
+  //     target: ''
+  //   };
+
+  //   // Validate service selection
+  //   if (!selectedService?.serviceId) {
+  //     newErrors.service = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   // Validate commission
+  //   if (!commissionValue) {
+  //     newErrors.commission = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   // Validate target if targetBased is 'Yes'
+  //   if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
+  //     newErrors.target = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   setModalValidationErrors(newErrors);
+
+  //   if (!hasErrors) {
+  //     // Your existing handleAddService logic here
+  //     const newService = {
+  //       serviceId: selectedService?.serviceId,
+  //       serviceName: selectedService?.serviceName,
+  //       commissionValue: commissionValue,
+  //       targetValue: targetValue || '0',
+  //     };
+
+  //     setEmployeeData(prevData => ({
+  //       ...prevData,
+  //       employeeSalaryDetails: {
+  //         ...prevData.employeeSalaryDetails,
+  //         salaryType: {
+  //           ...prevData.employeeSalaryDetails.salaryType,
+  //           commissionSalary: {
+  //             ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+  //             services: [
+  //               ...prevData.employeeSalaryDetails.salaryType.commissionSalary.services,
+  //               newService,
+  //             ],
+  //           },
+  //         },
+  //       },
+  //     }));
+
+  //     setIsServiceModalVisible(false);
+  //     setSelectedService(null);
+  //     setCommissionValue('');
+  //     setTargetValue('');
+  //     setModalValidationErrors({ service: '', commission: '', target: '' });
+  //   }
+  // };
+
   const handleAddService = () => {
     console.log('Selected Service:', {
-      serviceName: selectedService?.serviceName,
-      serviceId: selectedService?.serviceId,
-      commissionValue: commissionValue
+        serviceName: selectedService?.serviceName,
+        serviceId: selectedService?.serviceId,
+        commissionValue: commissionValue
     });
+
     // Reset validation errors
     setModalValidationErrors({});
     let hasErrors = false;
     const newErrors = {
-      service: '',
-      commission: '',
-      target: ''
+        service: '',
+        commission: '',
+        target: ''
     };
 
     // Validate service selection
     if (!selectedService?.serviceId) {
-      newErrors.service = 'This field is required';
-      hasErrors = true;
+        newErrors.service = 'This field is required';
+        hasErrors = true;
     }
 
     // Validate commission
     if (!commissionValue) {
-      newErrors.commission = 'This field is required';
-      hasErrors = true;
+        newErrors.commission = 'This field is required';
+        hasErrors = true;
     }
 
     // Validate target if targetBased is 'Yes'
-    if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
-      newErrors.target = 'This field is required';
-      hasErrors = true;
+    if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
+        newErrors.target = 'This field is required';
+        hasErrors = true;
     }
 
     setModalValidationErrors(newErrors);
 
     if (!hasErrors) {
-      // Your existing handleAddService logic here
-      const newService = {
-        serviceId: selectedService?.serviceId,
-        serviceName: selectedService?.serviceName,
-        commissionValue: commissionValue,
-        targetValue: targetValue || '0',
-      };
+        const newService = {
+            serviceId: selectedService?.serviceId,
+            serviceName: selectedService?.serviceName,
+            commissionValue: commissionValue,
+            targetValue: targetValue || '0',
+        };
 
-      setEmployeeData(prevData => ({
-        ...prevData,
-        employeeSalaryDetails: {
-          ...prevData.employeeSalaryDetails,
-          salaryType: {
-            ...prevData.employeeSalaryDetails.salaryType,
-            commissionSalary: {
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-              services: [
-                ...prevData.employeeSalaryDetails.salaryType.commissionSalary.services,
-                newService,
-              ],
-            },
-          },
-        },
-      }));
+        setEmployeeData(prevData => {
+            const updatedData = {
+                ...prevData,
+                employeeSalaryDetails: {
+                    ...(prevData?.employeeSalaryDetails || {}),
+                    salaryType: {
+                        ...(prevData?.employeeSalaryDetails?.salaryType || {}),
+                        commissionSalary: {
+                            ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
+                            services: [
+                                ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || []),
+                                newService
+                            ],
+                        },
+                    },
+                },
+            };
 
-      setIsServiceModalVisible(false);
-      setSelectedService(null);
-      setCommissionValue('');
-      setTargetValue('');
-      setModalValidationErrors({ service: '', commission: '', target: '' });
+            return updatedData;
+        });
+
+        // Reset modal state
+        setIsServiceModalVisible(false);
+        setSelectedService(null);
+        setCommissionValue('');
+        setTargetValue('');
+        setModalValidationErrors({ service: '', commission: '', target: '' });
     }
-  };
+};
+
 
   const capitalizeFirstLetter = (string: string) => {
     return string.charAt(0).toUpperCase() + string.slice(1);

@@ -79,6 +79,7 @@ interface EmployeeFormModalProps {
     setVisible: (visible: boolean) => void; // 👈 add this
     onClose: () => void;
     onSubmit: (employeeData: any) => void;
+    serviceName?: string; // <-- ADDING THIS LINE
 }
 
 interface Skill {
@@ -111,7 +112,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     setVisible,
     onClose,
     onSubmit,
+    serviceName,
 }) => {
+
+    useEffect(() => {
+        if (serviceName) {
+          console.log("Received service name in modal:", serviceName);
+        }
+      }, [serviceName]);
 
     // const navigation = useNavigation();
     const navigation =
@@ -638,65 +646,116 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         }
     }, [isServiceModalVisible]);
 
+    // const fetchServices = async () => {
+    //     try {
+    //         setIsLoadingServices(true);
+    //         const response = await getAllServiceList(org.customerId, org.salonId);
+    //         console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2)); // Enhanced logging
+
+    //         // *** MODIFIED CHECK HERE ***
+    //         // Check if response.data exists and is an array
+    //         if (response?.data && Array.isArray(response.data)) {
+    //             // Use response.data directly as the array of services
+    //             const servicesArray = response.data;
+
+    //             // Filter out services that don't have a valid serviceId
+    //             const validServices = servicesArray.filter((service: any) => service.serviceId);
+
+    //             if (validServices.length !== servicesArray.length) {
+    //                 console.warn('Some services were filtered out due to missing serviceId.');
+    //             }
+
+    //             const formattedServices = validServices.map((service: any) => ({
+    //                 label: service.serviceName || 'Unnamed Service', // Handle potential missing names
+    //                 value: service.serviceId, // Use the serviceId as the value
+    //                 serviceAmount: service.currentServiceAmount, // Use currentServiceAmount based on log
+    //             }));
+    //             console.log('Formatted Services List:', JSON.stringify(formattedServices, null, 2)); // Enhanced logging
+    //             setServiceList(formattedServices);
+
+    //             // Log an error if all services were filtered out
+    //             if (formattedServices.length === 0 && servicesArray.length > 0) {
+    //                 console.error('All services were filtered out. Check API response for valid serviceId field.');
+    //                 // Optionally show a toast message to the user
+    //                 Toast.show({
+    //                     type: 'error',
+    //                     text1: 'Error loading services',
+    //                     text2: 'No valid services found.',
+    //                     position: 'bottom',
+    //                     visibilityTime: 3000,
+    //                     autoHide: true,
+    //                 });
+    //             }
+
+    //         } else {
+    //             console.error('Invalid or empty service data received from API:', response?.data);
+    //             setServiceList([]); // Set to empty list if API data is not as expected
+    //         }
+    //     } catch (error) {
+    //         console.error('Error fetching services:', error);
+    //         setServiceList([]); // Ensure list is empty on error
+    //         Toast.show({
+    //             type: 'error',
+    //             text1: 'Failed to load services',
+    //             position: 'bottom',
+    //             visibilityTime: 3000,
+    //             autoHide: true,
+    //         });
+    //     } finally {
+    //         setIsLoadingServices(false);
+    //     }
+    // };
+
     const fetchServices = async () => {
         try {
-            setIsLoadingServices(true);
-            const response = await getAllServiceList(org.customerId, org.salonId);
-            console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2)); // Enhanced logging
-
-            // *** MODIFIED CHECK HERE ***
-            // Check if response.data exists and is an array
-            if (response?.data && Array.isArray(response.data)) {
-                // Use response.data directly as the array of services
-                const servicesArray = response.data;
-
-                // Filter out services that don't have a valid serviceId
-                const validServices = servicesArray.filter((service: any) => service.serviceId);
-
-                if (validServices.length !== servicesArray.length) {
-                    console.warn('Some services were filtered out due to missing serviceId.');
-                }
-
-                const formattedServices = validServices.map((service: any) => ({
-                    label: service.serviceName || 'Unnamed Service', // Handle potential missing names
-                    value: service.serviceId, // Use the serviceId as the value
-                    serviceAmount: service.currentServiceAmount, // Use currentServiceAmount based on log
-                }));
-                console.log('Formatted Services List:', JSON.stringify(formattedServices, null, 2)); // Enhanced logging
-                setServiceList(formattedServices);
-
-                // Log an error if all services were filtered out
-                if (formattedServices.length === 0 && servicesArray.length > 0) {
-                    console.error('All services were filtered out. Check API response for valid serviceId field.');
-                    // Optionally show a toast message to the user
-                    Toast.show({
-                        type: 'error',
-                        text1: 'Error loading services',
-                        text2: 'No valid services found.',
-                        position: 'bottom',
-                        visibilityTime: 3000,
-                        autoHide: true,
-                    });
-                }
-
-            } else {
-                console.error('Invalid or empty service data received from API:', response?.data);
-                setServiceList([]); // Set to empty list if API data is not as expected
+          setIsLoadingServices(true);
+          const response = await getAllServiceList(org.customerId, org.salonId);
+          console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2));
+      
+          let servicesArray = Array.isArray(response?.data) ? response.data : [];
+          const validServices = servicesArray.filter((service: any) => service.serviceId);
+      
+          const formattedServices = validServices.map((service: any) => ({
+            label: service.serviceName || 'Unnamed Service',
+            value: service.serviceId,
+            serviceName: service.serviceName,
+            serviceAmount: service.currentServiceAmount,
+          }));
+      
+          // ✅ Try to load stored service name and inject it
+          const storedServiceName = await AsyncStorage.getItem('serviceName');
+      
+          if (storedServiceName) {
+            const alreadyExists = formattedServices.some(
+              item => item.label.toLowerCase().trim() === storedServiceName.toLowerCase().trim()
+            );
+      
+            if (!alreadyExists) {
+              // Inject stored service as first item (fake entry)
+              formattedServices.unshift({
+                label: storedServiceName,
+                value: `temp-${Date.now()}`, // temporary ID
+                serviceName: storedServiceName,
+                serviceAmount: null,
+              });
             }
+          }
+      
+          setServiceList(formattedServices);
         } catch (error) {
-            console.error('Error fetching services:', error);
-            setServiceList([]); // Ensure list is empty on error
-            Toast.show({
-                type: 'error',
-                text1: 'Failed to load services',
-                position: 'bottom',
-                visibilityTime: 3000,
-                autoHide: true,
-            });
+          console.error('Error fetching services:', error);
+          setServiceList([]);
+          Toast.show({
+            type: 'error',
+            text1: 'Failed to load services',
+            position: 'bottom',
+            visibilityTime: 3000,
+          });
         } finally {
-            setIsLoadingServices(false);
+          setIsLoadingServices(false);
         }
-    };
+      };
+      
 
     const handleEmployeeSlaryTypeChange = (selectedType: string | number) => {
         setEmployeeData((prevData: any) => ({
@@ -767,6 +826,75 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     };
 
 
+    // const handleAddService = () => {
+    //     console.log('Selected Service:', {
+    //         serviceName: selectedService?.serviceName,
+    //         serviceId: selectedService?.serviceId,
+    //         commissionValue: commissionValue
+    //     });
+    //     // Reset validation errors
+    //     setModalValidationErrors({});
+    //     let hasErrors = false;
+    //     const newErrors = {
+    //         service: '',
+    //         commission: '',
+    //         target: ''
+    //     };
+
+    //     // Validate service selection
+    //     if (!selectedService?.serviceId) {
+    //         newErrors.service = 'This field is required';
+    //         hasErrors = true;
+    //     }
+
+    //     // Validate commission
+    //     if (!commissionValue) {
+    //         newErrors.commission = 'This field is required';
+    //         hasErrors = true;
+    //     }
+
+    //     // Validate target if targetBased is 'Yes'
+    //     if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
+    //         newErrors.target = 'This field is required';
+    //         hasErrors = true;
+    //     }
+
+    //     setModalValidationErrors(newErrors);
+
+    //     if (!hasErrors) {
+    //         // Your existing handleAddService logic here
+    //         const newService = {
+    //             serviceId: selectedService?.serviceId,
+    //             serviceName: selectedService?.serviceName,
+    //             commissionValue: commissionValue,
+    //             targetValue: targetValue || '0',
+    //         };
+
+    //         setEmployeeData(prevData => ({
+    //             ...prevData,
+    //             employeeSalaryDetails: {
+    //                 ...prevData.employeeSalaryDetails,
+    //                 salaryType: {
+    //                     ...prevData.employeeSalaryDetails.salaryType,
+    //                     commissionSalary: {
+    //                         ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+    //                         services: [
+    //                             ...prevData.employeeSalaryDetails.salaryType.commissionSalary.services,
+    //                             newService,
+    //                         ],
+    //                     },
+    //                 },
+    //             },
+    //         }));
+
+    //         setIsServiceModalVisible(false);
+    //         setSelectedService(null);
+    //         setCommissionValue('');
+    //         setTargetValue('');
+    //         setModalValidationErrors({ service: '', commission: '', target: '' });
+    //     }
+    // };
+
     const handleAddService = () => {
         console.log('Selected Service:', {
             serviceName: selectedService?.serviceName,
@@ -777,6 +905,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             selectedService: selectedService,
          
         });
+    
         // Reset validation errors
         setModalValidationErrors({ service: '', commission: '', target: '' });
         let hasErrors = false;
@@ -785,21 +914,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             commission: '',
             target: ''
         };
-
+    
         // Validate service selection
         if (!selectedService?.serviceId) {
             newErrors.service = 'This field is required';
             hasErrors = true;
         }
-
+    
         // Validate commission
         if (!commissionValue) {
             newErrors.commission = 'This field is required';
             hasErrors = true;
         }
-
+    
         // Validate target if targetBased is 'Yes'
-        if (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && !targetValue) {
+        if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
             newErrors.target = 'This field is required';
             hasErrors = true;
         }
@@ -812,31 +941,35 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
           
 
         if (!hasErrors) {
-            // Your existing handleAddService logic here
             const newService = {
                 serviceId: selectedService?.serviceId,
                 serviceName: selectedService?.serviceName,
                 commissionValue: commissionValue,
                 targetValue: targetValue || '0',
             };
-
-            setEmployeeData(prevData => ({
-                ...prevData,
-                employeeSalaryDetails: {
-                    ...prevData.employeeSalaryDetails,
-                    salaryType: {
-                        ...prevData.employeeSalaryDetails.salaryType,
-                        commissionSalary: {
-                            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-                            services: [
-                                ...prevData.employeeSalaryDetails.salaryType.commissionSalary.services,
-                                newService,
-                            ],
+    
+            setEmployeeData((prevData: any) => {
+                const updatedData = {
+                    ...prevData,
+                    employeeSalaryDetails: {
+                        ...(prevData?.employeeSalaryDetails || {}),
+                        salaryType: {
+                            ...(prevData?.employeeSalaryDetails?.salaryType || {}),
+                            commissionSalary: {
+                                ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
+                                services: [
+                                    ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || []),
+                                    newService
+                                ],
+                            },
                         },
                     },
-                },
-            }));
-
+                };
+    
+                return updatedData;
+            });
+    
+            // Reset modal state
             setIsServiceModalVisible(false);
             setSelectedService(null);
             setCommissionValue('');
@@ -844,6 +977,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             setModalValidationErrors({ service: '', commission: '', target: '' });
         }
     };
+    
 
     const capitalizeFirstLetter = (string: string) => {
         return string.charAt(0).toUpperCase() + string.slice(1);
@@ -1108,12 +1242,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             // API call to create employee
             const response = await createEmployee(employeeData);
 
-            if (response?.success) {
+            if (response?.data?.success) {
                 await getList(customerId, idSalon);
                 await refreshInBackground();
 
                 resetForm();
-
+                setVisible(false);
+                onClose();
                 if (openedFromAddService) {
                     navigation.goBack(); // go back to Add Service modal
                 } else {
@@ -1747,8 +1882,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
             // Convert email to lowercase but don't check for duplicates
-            const trimmedEmail = employeeData.employeeEmail.trim().toLowerCase();
-            employeeData.employeeEmail = trimmedEmail;
+            const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
+employeeData.employeeEmail = trimmedEmail;
+
 
             // Adjust salary details based on salary type
             if (employeeData.employeeType === 'Full-time') {
@@ -1840,8 +1976,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             };
 
             const response = await createEmployee(employeeData);
+            console.log('Creating employee thoroughly', response);
 
-            if (response?.success) {
+            // if (response?.data?.success) {
+                if (response?.data?.statusCode && response.data.statusCode === 200) {
                 // 1. Update the employee list and wait for it
                 await getList(customerId, idSalon);
 
@@ -1851,7 +1989,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // 3. Call onSubmit with the new employee data
                 onSubmit(response.data);
 
-                // 4. Close the modal using the provided setVisible prop
+                // // 4. Close the modal using the provided setVisible prop
                 setVisible(false);
                 onClose();
 
@@ -1899,7 +2037,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 setSelectedJoiningDate(null);
                 setSelectedDate(null);
                 setIsAdding(false);
-                return;
+                return response?.data;
             }
             else if (response?.data?.statusCode === 204) {
                 Toast.show({
@@ -4691,8 +4829,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             await handleSubmit();
                         } catch (error) {
                             console.error('Error submitting employee:', error);
+                            // Don't close the modal here
                         }
                     }}
+                    
                     disabled={isAdding}>
                     <LinearGradient
                         colors={['#273186', '#E194D3']}

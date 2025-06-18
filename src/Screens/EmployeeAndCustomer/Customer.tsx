@@ -745,7 +745,7 @@ const Customer = ({ navigation }: CustomerProps) => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by name or mobile number"
+          placeholder="Search by name or phone number"
           value={searchText}
           onChangeText={handleSearch}
           placeholderTextColor="#7A92A5"
@@ -1059,7 +1059,7 @@ const Customer = ({ navigation }: CustomerProps) => {
           
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
-                }}>Mobile number *</Text>
+                }}>Phone number *</Text>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1072,7 +1072,7 @@ const Customer = ({ navigation }: CustomerProps) => {
                     color: '#000',
                     fontWeight: '400'
                   }}
-                  placeholder="Enter mobile number"
+                  placeholder="Enter phone number"
                   placeholderTextColor="#888"
                   keyboardType="numeric"
                   onChangeText={text => handleInputChange('clientPhoneNumber', text)}

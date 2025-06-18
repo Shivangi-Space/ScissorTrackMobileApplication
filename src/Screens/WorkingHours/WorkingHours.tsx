@@ -197,11 +197,25 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
     }));
   
     // Prepare salon data with working hours and conditionally closedDays
-    const salonDataWithHours = {
-      ...salonData,
-      workingHours: processedWorkingHours,
-      closedDays: mappedClosedDays,
-    };
+    // const salonDataWithHours = {
+    //   ...salonData,
+    //   workingHours: processedWorkingHours,
+    //   // ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
+    //   closedDays: mappedClosedDays,
+    // };
+     // Extract businessHours from first open day
+  const firstOpenDay = processedWorkingHours.find(day => !day.isClosed);
+  const businessHours = {
+    start: firstOpenDay?.openTime || '10:00 AM',
+    end: firstOpenDay?.closeTime || '08:00 PM',
+  };
+
+  const salonDataWithHours = {
+    ...salonData,
+    closedDays: mappedClosedDays,
+    businessHours, // ✅ Only this goes to backend now
+  };
+
   
     console.log('📅 Closed Days (named):', mappedClosedDays);
     console.log('🕒 Working Hours:', processedWorkingHours);
@@ -270,7 +284,10 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   // useEffect(() => {
   //   const isWorkingDayFilled = weekDays.some(
-  //     (day, index) =>
+  //   
+  // 
+  // 
+  //   (day, index) =>
   //       !closedDays.includes(index) &&
   //       workingHours[day].from.trim() !== '' &&
   //       workingHours[day].to.trim() !== '',
@@ -281,7 +298,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   useEffect(() => {
     const hasOneWorkingDayFilled = weekDays.some(
       (day, index) =>
-        !closedDays.includes(index) && // day is not closed
+        !closedDays.includes(index) && 
         workingHours[day].from.trim() !== '' &&
         workingHours[day].to.trim() !== ''
     );
@@ -314,8 +331,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
                 style={{
-                  height: responsiveHeight(4),
-                  width: responsiveWidth(8),
+                  height: 28,
+                  width: 28,
                 }}
               />
             </TouchableOpacity>
@@ -326,7 +343,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
       <View style={styles.contentContainer}>
         <View style={styles.listContainer}>
-          <Text style={styles.subtitle}>Select salon closed days</Text>
+          <Text style={styles.subtitle}>Set the days your salon is closed</Text>
 
           <View style={styles.daysContainer}>
             {days.map((day, index) => (
@@ -370,7 +387,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
             alignItems: 'center',
             marginBottom: responsiveHeight(2),
           }}>
-            <Text style={styles.subtitle}>Salon opening and closing hours</Text>
+            <Text style={styles.subtitle}>Salon opening and closing timings</Text>
 
             <TouchableOpacity
               onPress={() => {

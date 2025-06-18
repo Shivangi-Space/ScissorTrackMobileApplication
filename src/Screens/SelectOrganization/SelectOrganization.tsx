@@ -480,8 +480,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2.5),
-    paddingBottom: responsiveHeight(2.5),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(2.7),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     alignItems: 'center',
@@ -496,6 +496,9 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
   },
   headerContainer: {
     

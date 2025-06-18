@@ -275,9 +275,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
       if (!formData.address?.trim()) {
         errors.address = 'This field is required';
       }
-      // if (!formData.landmark?.trim()) {
-      //   errors.landmark = 'This field is required';
-      // }
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {
@@ -705,10 +702,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
               onPress={() => navigation.goBack()}>
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
-                style={{
-                  height: responsiveHeight(4),
-                  width: responsiveWidth(8),
-                }}
+                style={{ width: 28, height: 28 }}
               />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Create Salon</Text>
@@ -753,7 +747,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   <Text style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 5,
+                    marginLeft: 3,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                     {validationErrors.salonName}
@@ -958,6 +952,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       color: 'red',
                       marginTop: 5,
                       fontSize: responsiveFontSize(1.5),
+                      marginLeft: -5,
                     }}>
                       {validationErrors.phoneNumberInvalidLength}
                     </Text>
@@ -1088,13 +1083,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     style={{
                       color: 'red',
                       marginTop: 5,
-                      marginLeft: 5,
+                      marginLeft: 2,
                       fontSize: responsiveFontSize(1.5),
                     }}>
                     {validationErrors.email}
                   </Text>
                 ) : null}
               </View>
+
               <View>
                 <Text style={styles.inputLabel}>State *</Text>
                 <Dropdown
@@ -1264,7 +1260,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     style={{
                       color: 'red',
                       marginTop: 5,
-                      marginLeft: 3,
+                      marginLeft: 2,
                       fontSize: responsiveFontSize(1.5),
                     }}>
                     {validationErrors.pincode}
@@ -1299,7 +1295,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   <Text style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 3,
+                    marginLeft: 2,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                     {validationErrors.address}
@@ -1334,7 +1330,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   <Text style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 3,
+                    marginLeft: 2,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                     {validationErrors.shopNumber}
@@ -1410,8 +1406,8 @@ const styles = StyleSheet.create({
   
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2.5),
-    paddingBottom: responsiveHeight(2.5),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(2.7),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     alignItems: 'center',
@@ -1453,7 +1449,7 @@ const styles = StyleSheet.create({
     color: '#666',
     fontSize: responsiveFontSize(1.6),
     fontWeight: '500',
-    marginLeft: responsiveWidth(2),
+    // marginLeft: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     marginBottom: responsiveHeight(0.2),
   },
