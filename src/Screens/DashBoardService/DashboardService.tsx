@@ -779,7 +779,7 @@ useEffect(() => {
        if (serviceFormData.repetitionIntervalDays && Number(serviceFormData.repetitionIntervalDays) > 90) {
         setVailidationErrors(prev => ({
           ...prev,
-          repetitionIntervalDays: 'Service should be repeated within 90 days maximum',
+          repetitionIntervalDays: 'Service should be repeated within 90 days',
         }));
         setIsAdding(false); // stop loading indicator
         return; // ⛔️ STOP form submission

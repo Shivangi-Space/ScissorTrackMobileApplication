@@ -1500,16 +1500,17 @@ const SingleService = () => {
 
   const handleUpdateInputChange = (field: string, value: any) => {
     if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
-      const sanitizedList = value.map(emp => {
-        if (typeof emp === 'object' && emp !== null && 'employeeId' in emp) {
-          return emp.employeeId;
-        }
-        return emp; // fallback to original value if it's already an ID
-      });
-  
+      // ✅ Simple and safe approach
       setUpdateServiceFormData(prev => ({
         ...prev,
-        [field]: sanitizedList,
+        [field]: value.filter(emp => emp != null).map(emp => {
+          // If it's already an ID, return it
+          if (typeof emp === 'string' || typeof emp === 'number') {
+            return emp;
+          }
+          // If it's an object with employeeId, return the ID
+          return emp?.employeeId || emp;
+        }).filter(id => id != null),
       }));
     } else {
       setUpdateServiceFormData(prev => ({
@@ -1518,7 +1519,6 @@ const SingleService = () => {
       }));
     }
   };
-  
 
   const handlePriceInput = (text: string, isUpdate: boolean = false) => {
     if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
@@ -1596,13 +1596,23 @@ const SingleService = () => {
         errors.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
       // Validate repetition interval
-      const interval = updateServiceFormData.repetitionIntervalDays || '';
-      // if (!interval) {
-      //   errors.repetitionIntervalDays = 'This field is required';
-      // }
-      if (interval.length > 3) {
-        errors.repetitionIntervalDays = 'Repetition interval cannot exceed 3 digits';
+       // ✅ Enhanced repetition interval validation
+    const interval = updateServiceFormData.repetitionIntervalDays || '';
+    
+    // Only validate if repeat service is "yes"
+    if (repeatService === 'yes') {
+      if (!interval) {
+        errors.repetitionIntervalDays = 'This field is required';
+      } else {
+        const intervalValue = parseInt(interval, 10);
+        
+        if (isNaN(intervalValue) || intervalValue <= 0) {
+          errors.repetitionIntervalDays = 'Please enter a valid number';
+        } else if (intervalValue > 90) {
+          errors.repetitionIntervalDays = 'Service should be repeated within 90 days';
+        }
       }
+    }
 
       // Select Employees validation
       // if (!updateServiceFormData.serviceProviderEmployees || updateServiceFormData.serviceProviderEmployees.length === 0) {
@@ -2553,7 +2563,7 @@ const SingleService = () => {
                         </Text>
                       </View>
                     ) : (
-                      <Text style={styles.listItemSubtext}>Specialized</Text>
+                      <Text style={styles.listItemSubtext}>Specialist</Text>
                     )}
 
                   </View>
@@ -3207,8 +3217,9 @@ const SingleService = () => {
 
               {/* Repetition interval */}
               <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: responsiveFontSize(1.8), color: 'grey', marginBottom: responsiveHeight(0), }}>
-                  Repeat this service?
+                <Text style={{ fontSize: responsiveFontSize(1.7), color: 'grey', marginBottom: responsiveHeight(0), }}>
+                  {/* Repeat this service? */}
+                  Do you want to repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
                   <TouchableOpacity
@@ -3277,15 +3288,27 @@ const SingleService = () => {
                       marginTop: responsiveHeight(0),
                       fontSize: responsiveFontSize(1.7),
                     }]}
-                    placeholder="Enter repetition interval"
+                    placeholder="Enter repetition interval (1-90 days)"
                     keyboardType="numeric"
                     placeholderTextColor={'grey'}
                     // value={updateServiceFormData.repetitionIntervalDays || ''}
                     value={updateServiceFormData.repetitionIntervalDays}
 
+                    // onChangeText={text => {
+                    //   const numericValue = text.replace(/[^0-9]/g, '');
+                    //   handleUpdateInputChange('repetitionIntervalDays', numericValue);
+                    // }}
                     onChangeText={text => {
                       const numericValue = text.replace(/[^0-9]/g, '');
                       handleUpdateInputChange('repetitionIntervalDays', numericValue);
+                      
+                      // ✅ Clear validation error on change
+                      if (vailidationErrors.repetitionIntervalDays) {
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          repetitionIntervalDays: '',
+                        }));
+                      }
                     }}
                   />
                   <Text style={{
@@ -3293,8 +3316,19 @@ const SingleService = () => {
                     fontSize: responsiveFontSize(1.4),
                     marginBottom: responsiveHeight(1),
                   }}>
-                    Repetition interval is calculated in days.
+                    Repetition interval is calculated in days (Maximum: 90 days).
                   </Text>
+                    {/* ✅ Show validation error message */}
+    {vailidationErrors.repetitionIntervalDays && (
+      <Text style={{
+        color: 'red',
+        fontSize: responsiveFontSize(1.4),
+        marginTop: responsiveHeight(0.5),
+        marginBottom: responsiveHeight(0.5),
+      }}>
+        {vailidationErrors.repetitionIntervalDays}
+      </Text>
+    )}
                 </View>
               )}
 
@@ -3524,7 +3558,7 @@ const SingleService = () => {
     fontSize: responsiveFontSize(1.7),
     paddingVertical: responsiveHeight(0.5),
     // backgroundColor: 'red',
-    marginLeft: responsiveWidth(-54)
+    // marginLeft: responsiveWidth(-54)
   }}
   selectedTextStyle={{
     color: '#000',
@@ -3651,7 +3685,7 @@ const SingleService = () => {
               <Text
                 style={{
                   color: '#000',
-                  fontSize: responsiveFontSize(1.4),
+                  fontSize: responsiveFontSize(1.6),
                   marginRight: responsiveWidth(1),
                   flexShrink: 1,
                 }}
@@ -3662,7 +3696,7 @@ const SingleService = () => {
               <Text
                 style={{
                   color: '#000',
-                  fontSize: responsiveFontSize(1.6),
+                  fontSize: responsiveFontSize(1.8),
                   fontWeight: 'bold',
                   marginLeft: responsiveWidth(1),
                 }}
