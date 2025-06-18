@@ -111,7 +111,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }
 
   // Add this state at the top of your component
-const [dropdownKey, setDropdownKey] = useState(0);
+  const [dropdownKey, setDropdownKey] = useState(0);
   const [showEmployeeDropdown, setShowEmployeeDropdown] = useState(false);
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
 
@@ -194,11 +194,11 @@ const [dropdownKey, setDropdownKey] = useState(0);
       value.avgProcessingTime?.toLowerCase().includes(search.toLowerCase()),
   );
   // Add this useEffect
-useEffect(() => {
-  if (employeeList.length > 0) {
-    setDropdownKey(prev => prev + 1);
-  }
-}, [employeeList.length]);
+  useEffect(() => {
+    if (employeeList.length > 0) {
+      setDropdownKey(prev => prev + 1);
+    }
+  }, [employeeList.length]);
 
   const filteredServices = selectedCategoryFilter === 'All'
     ? filterList
@@ -775,8 +775,8 @@ useEffect(() => {
         setIsAdding(false); // stop loading indicator
         return; // ⛔️ STOP form submission
       }
-       // ✅ ADD REPETITION INTERVAL VALIDATION (90-day limit)
-       if (serviceFormData.repetitionIntervalDays && Number(serviceFormData.repetitionIntervalDays) > 90) {
+      // ✅ ADD REPETITION INTERVAL VALIDATION (90-day limit)
+      if (serviceFormData.repetitionIntervalDays && Number(serviceFormData.repetitionIntervalDays) > 90) {
         setVailidationErrors(prev => ({
           ...prev,
           repetitionIntervalDays: 'Service should be repeated within 90 days',
@@ -784,7 +784,7 @@ useEffect(() => {
         setIsAdding(false); // stop loading indicator
         return; // ⛔️ STOP form submission
       }
-      
+
       // if (!serviceFormData.avgProcessingTime?.trim()) {
       //   error.avgProcessingTime = 'This field is required';
       // }
@@ -831,8 +831,8 @@ useEffect(() => {
       } else if (Number(serviceFormData.serviceAmount) > 999999999999999) {
         error.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
-      
-      
+
+
       // if (!serviceFormData.avgProcessingTime?.trim()) {
       //   errors.avgProcessingTime = 'This field is required';
       // }
@@ -861,9 +861,9 @@ useEffect(() => {
       //   serviceDescription: serviceFormData.serviceDescription
       // };
 
-       // ✅ REMOVE STORED SERVICE NAME before hitting API
-    await AsyncStorage.removeItem('serviceName');
-    console.log('✅ Removed stored serviceName from AsyncStorage.');
+      // ✅ REMOVE STORED SERVICE NAME before hitting API
+      await AsyncStorage.removeItem('serviceName');
+      console.log('✅ Removed stored serviceName from AsyncStorage.');
 
       const serviceData = {
         customerId: customerIds,
@@ -1104,7 +1104,7 @@ useEffect(() => {
   const filteredEmployees = employeeList.filter(employee =>
     (employee?.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
-  
+
   const handleServiceAmountChange = (amount: any) => {
     setUpdateServiceFormData((prevState: any) => ({
       ...prevState,
@@ -1318,16 +1318,16 @@ useEffect(() => {
 
   const formatIndianNumber = (amount: number | string) => {
     if (!amount || isNaN(Number(amount))) return '0';
-  
+
     const [integerPart, decimalPart] = amount.toString().split('.');
-  
+
     // Format only the integer part using Intl
     const formattedInteger = Number(integerPart).toLocaleString('en-IN');
-  
+
     // Attach decimal part (limit to 2 digits if present)
     return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
   };
-  
+
   // const sanitizeAmountInput = (text: string) => {
   //   return text
   //     .replace(/[^0-9.]/g, '')         // allow only digits and decimal
@@ -1335,19 +1335,19 @@ useEffect(() => {
   // };
 
   const sanitizeAmountInput = (input: string): string => {
-  // Remove all characters except digits and dot
-  let sanitized = input.replace(/[^0-9.]/g, '');
+    // Remove all characters except digits and dot
+    let sanitized = input.replace(/[^0-9.]/g, '');
 
-  // Split into parts by dot
-  const parts = sanitized.split('.');
-  const integerPart = parts[0].slice(0, 15); // Allow only first 15 digits before the dot
-  const decimalPart = parts[1] ? parts[1].slice(0, 2) : '';
+    // Split into parts by dot
+    const parts = sanitized.split('.');
+    const integerPart = parts[0].slice(0, 15); // Allow only first 15 digits before the dot
+    const decimalPart = parts[1] ? parts[1].slice(0, 2) : '';
 
-  // Reconstruct the final sanitized value
-  return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
-};
+    // Reconstruct the final sanitized value
+    return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
+  };
 
-  
+
   // Somewhere in your component state:
   const [isServiceAmountFocused, setIsServiceAmountFocused] = useState(false);
 
@@ -1501,7 +1501,7 @@ useEffect(() => {
         </View>
       ) : (
         <ScrollView style={styles.containerr}
-        showsHorizontalScrollIndicator={false}>
+          showsHorizontalScrollIndicator={false}>
           {Object.entries(
             (filteredServices || []).reduce(
               (acc: Record<string, any[]>, value: any) => {
@@ -1794,7 +1794,7 @@ useEffect(() => {
                     </TouchableOpacity>
                   </View>
                   {vailidationErrors.serviceCategoryName && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),}}>{vailidationErrors.serviceCategoryName}</Text>
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>{vailidationErrors.serviceCategoryName}</Text>
                   )}
                 </View>
 
@@ -1907,64 +1907,64 @@ useEffect(() => {
                     }}
                   /> */}
                   <TextInput
-  style={{
-    backgroundColor: '#f5f5f5',
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(4),
-    height: responsiveHeight(6),
-    marginBottom: responsiveHeight(1),
-    fontSize: responsiveFontSize(1.7),
-    borderWidth: 0,
-    color: '#000',
-    fontWeight: '400',
-  }}
-  placeholder="Enter service amount"
-  placeholderTextColor="#888"
-  keyboardType="decimal-pad"
-  // value={
-  //   isServiceAmountFocused || serviceFormData.serviceAmount === ''
-  //     ? serviceFormData.serviceAmount
-  //     : formatIndianNumber(serviceFormData.serviceAmount)
-  // }
-  value={serviceFormData.serviceAmount?.toString() ?? ''}
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400',
+                    }}
+                    placeholder="Enter service amount"
+                    placeholderTextColor="#888"
+                    keyboardType="decimal-pad"
+                    // value={
+                    //   isServiceAmountFocused || serviceFormData.serviceAmount === ''
+                    //     ? serviceFormData.serviceAmount
+                    //     : formatIndianNumber(serviceFormData.serviceAmount)
+                    // }
+                    value={serviceFormData.serviceAmount?.toString() ?? ''}
 
-  onFocus={() => setIsServiceAmountFocused(true)}
-  onBlur={() => setIsServiceAmountFocused(false)}
-  // onChangeText={(text) => {
-  //   handleInputChange('serviceAmount', text);
+                    onFocus={() => setIsServiceAmountFocused(true)}
+                    onBlur={() => setIsServiceAmountFocused(false)}
+                    // onChangeText={(text) => {
+                    //   handleInputChange('serviceAmount', text);
 
-  //   const amount = Number(text);
+                    //   const amount = Number(text);
 
-  //   if (!isNaN(amount) && amount > 999999999999999) {
-  //     setVailidationErrors((prev) => ({
-  //       ...prev,
-  //       serviceAmount: 'Service amount is too large. Use a smaller number',
-  //     }));
-  //   } else {
-  //     setVailidationErrors((prev) => ({
-  //       ...prev,
-  //       serviceAmount: '',
-  //     }));
-  //   }
-  // }}
-  onChangeText={(text) => {
-    const sanitized = sanitizeAmountInput(text);
-    handleInputChange('serviceAmount', sanitized);
+                    //   if (!isNaN(amount) && amount > 999999999999999) {
+                    //     setVailidationErrors((prev) => ({
+                    //       ...prev,
+                    //       serviceAmount: 'Service amount is too large. Use a smaller number',
+                    //     }));
+                    //   } else {
+                    //     setVailidationErrors((prev) => ({
+                    //       ...prev,
+                    //       serviceAmount: '',
+                    //     }));
+                    //   }
+                    // }}
+                    onChangeText={(text) => {
+                      const sanitized = sanitizeAmountInput(text);
+                      handleInputChange('serviceAmount', sanitized);
 
-    const amount = Number(sanitized);
-    if (!isNaN(amount) && amount > 999999999999999) {
-      setVailidationErrors((prev) => ({
-        ...prev,
-        serviceAmount: 'Service amount is too large. Use a smaller number',
-      }));
-    } else {
-      setVailidationErrors((prev) => ({
-        ...prev,
-        serviceAmount: '',
-      }));
-    }
-  }}
-/>
+                      const amount = Number(sanitized);
+                      if (!isNaN(amount) && amount > 999999999999999) {
+                        setVailidationErrors((prev) => ({
+                          ...prev,
+                          serviceAmount: 'Service amount is too large. Use a smaller number',
+                        }));
+                      } else {
+                        setVailidationErrors((prev) => ({
+                          ...prev,
+                          serviceAmount: '',
+                        }));
+                      }
+                    }}
+                  />
 
 
                   {vailidationErrors.serviceAmount && (
@@ -2027,7 +2027,7 @@ useEffect(() => {
                   </TouchableOpacity>
 
 
-                  <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom:0 }}>
+                  <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom: 0 }}>
                     <View style={{
                       backgroundColor: '#fff',
                       marginTop: responsiveHeight(80),
@@ -2036,7 +2036,7 @@ useEffect(() => {
                       borderTopRightRadius: responsiveWidth(5),
                       paddingBottom: responsiveHeight(-12),
                       height: responsiveHeight(45),
-                      
+
                     }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
@@ -2108,11 +2108,20 @@ useEffect(() => {
                         </View>
 
                         {/* Buttons Row */}
-                        <View style={[styles.btnFlex,{
-              paddingBottom:5, backgroundColor: '#fff', marginBottom: responsiveHeight(-5), gap:2
-            }]}>
+                        <View style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                          paddingVertical: responsiveHeight(2.2),
+                          // borderTopWidth: 1,
+                          borderTopColor: '#f0f0f0',
+
+                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
+                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
+                        }}>
                           <TouchableOpacity
-                             style={[styles.CancalBtn, {
+                            style={[styles.CancalBtn, {
                               flex: 1, height: responsiveHeight(6),
                               marginRight: responsiveWidth(2),
                             }]}
@@ -2154,13 +2163,13 @@ useEffect(() => {
                   </Modal>
 
 
-                  <Text style={{
+                  {/* <Text style={{
                     color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
                     
 
                   }}>
                     Service duration is calculated in minutes.
-                  </Text>
+                  </Text> */}
                 </View>
 
                 {/* Repetition interval */}
@@ -2283,15 +2292,15 @@ useEffect(() => {
                       }}
                     />
                     <Text style={{
-      color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0),
-    }}>
-      Repetition interval is calculated in days (Maximum: 90 days).
-    </Text>
-    {parseInt(serviceFormData.repetitionIntervalDays) > 90 && (
-      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0), marginTop: responsiveHeight(1) }}>
-        Service should be repeated within 90 days
-      </Text>
-    )}
+                      color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0),
+                    }}>
+                      Repetition interval is calculated in days (Maximum: 90 days).
+                    </Text>
+                    {parseInt(serviceFormData.repetitionIntervalDays) > 90 && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0), marginTop: responsiveHeight(1) }}>
+                        Service should be repeated within 90 days
+                      </Text>
+                    )}
                   </View>
                 )}
 
@@ -2331,7 +2340,7 @@ useEffect(() => {
                       <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%', }}>
                         <View style={{ flex: 1, }}>
                           <Dropdown
-                          key={dropdownKey} // ✅ Force re-render when key changes
+                            key={dropdownKey} // ✅ Force re-render when key changes
                             onFocus={fetchEmployees}
                             style={{
                               backgroundColor: '#f5f5f5',
@@ -2487,10 +2496,10 @@ useEffect(() => {
                                 {serviceFormData.serviceProviderEmployees?.length > 0 ? (
                                   // ✅ Show selected employees as chips
                                   (() => {
-                                    const selectedEmployees = employeeList.filter(emp => 
+                                    const selectedEmployees = employeeList.filter(emp =>
                                       serviceFormData.serviceProviderEmployees.includes(emp.employeeId)
                                     );
-                                    
+
                                     // ✅ If no matching employees found, show placeholder
                                     if (selectedEmployees.length === 0) {
                                       return (
@@ -2504,7 +2513,7 @@ useEffect(() => {
                                         </Text>
                                       );
                                     }
-                                    
+
                                     // ✅ Show selected employee chips
                                     return selectedEmployees.map(emp => (
                                       <TouchableOpacity
@@ -2687,26 +2696,26 @@ useEffect(() => {
                     try {
                       // Close the modal first
                       setShowEmployeeModal(false);
-                      
+
                       // Add the new employee to the list
                       setEmployeeList((prev) => [...prev, newEmployee]);
-                      
+
                       // Update selected employees
                       handleInputChange('serviceProviderEmployees', [
                         ...(serviceFormData.serviceProviderEmployees || []),
                         newEmployee.employeeId,
                       ]);
-                      
+
                       // ✅ Force dropdown refresh immediately
                       setDropdownKey(prev => prev + 1);
-                      
+
                       // Refresh the employee list after short delay
                       setTimeout(async () => {
                         await fetchEmployees();
                         // Force another refresh
                         setDropdownKey(prev => prev + 1);
                       }, 100);
-                      
+
                     } catch (error) {
                       console.error('Error handling new employee:', error);
                     }
@@ -3054,11 +3063,11 @@ useEffect(() => {
 
           <View style={styles.AddServiceBox}>
             <Text style={{
-                              color: '#666',
-                              fontSize: responsiveFontSize(1.6),
-                              fontWeight: '500',
-                              marginTop: responsiveHeight(2),
-                            }}>Service category *</Text>
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(2),
+            }}>Service category *</Text>
             <TextInput
               style={{
                 backgroundColor: '#f5f5f5',
@@ -3100,8 +3109,8 @@ useEffect(() => {
               {categoryName?.length || 0}/25 characters
             </Text> */}
 
-            <View style={[styles.btnFlex,{
-              paddingBottom:0
+            <View style={[styles.btnFlex, {
+              paddingBottom: 0
             }]}>
               <TouchableOpacity
                 style={[styles.CancalBtn, {

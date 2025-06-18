@@ -2263,11 +2263,13 @@ const SingleService = () => {
   const [selectedMinutes, setSelectedMinutes] = useState(0);
   const [selectedSeconds, setSelectedSeconds] = useState(0);
 
-  const hourItems = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
-  const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-  const secondItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+  // const hourItems = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
+  // const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+  // const secondItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
 
-
+  const hourItems = Array.from({ length: 24 }, (_, i) => i.toString());
+  const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
+  const secondItems = Array.from({ length: 60 }, (_, i) => i.toString());
 
   return (
     <View style={styles.container}>
@@ -3134,12 +3136,16 @@ const SingleService = () => {
                             data={hourItems}
                             onItemSelected={index => setSelectedHours(index)}
                             style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
                           />
                           <WheelPicker
                             selectedItem={selectedMinutes}
                             data={minuteItems}
                             onItemSelected={index => setSelectedMinutes(index)}
                             style={{ width: 100, height: 150 }}
+                            selectedItemTextFontFamily="System"
+                            itemTextFontFamily="System"
                           />
                           {/* <WheelPicker
                             selectedItem={selectedSeconds}
@@ -3154,10 +3160,13 @@ const SingleService = () => {
                           flexDirection: 'row',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(0),
-                          paddingBottom: responsiveHeight(2),
-                          marginTop: responsiveHeight(2),
-                          gap: 2,
+                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                          paddingVertical: responsiveHeight(2),
+                          // borderTopWidth: 1,
+                          borderTopColor: '#f0f0f0',
+
+                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
+                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
                         }}>
                           <TouchableOpacity
                             style={{
@@ -3210,9 +3219,9 @@ const SingleService = () => {
                 </Modal>
 
 
-                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
+                {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
                   Service duration is calculated in minutes.
-                </Text>
+                </Text> */}
               </View>
 
 
@@ -3729,10 +3738,10 @@ const SingleService = () => {
                               {updateServiceFormData.serviceProviderEmployees?.length > 0 ? (
                                 // ✅ Show selected employees as chips
                                 (() => {
-                                  const selectedEmployees = employeeList.filter(emp => 
+                                  const selectedEmployees = employeeList.filter(emp =>
                                     updateServiceFormData.serviceProviderEmployees.includes(emp.employeeId)
                                   );
-                                  
+
                                   // ✅ If no matching employees found, show placeholder
                                   if (selectedEmployees.length === 0) {
                                     return (
@@ -3746,7 +3755,7 @@ const SingleService = () => {
                                       </Text>
                                     );
                                   }
-                                  
+
                                   // ✅ Show selected employee chips
                                   return selectedEmployees.map(emp => (
                                     <TouchableOpacity
@@ -3925,7 +3934,12 @@ const SingleService = () => {
                     keyboardType="numeric"
                     placeholderTextColor={'grey'}
                     value={updateServiceFormData.defaultServiceCommission}
-                    onChangeText={handleCommissionChange}
+                    // onChangeText={handleCommissionChange}
+                    onChangeText={(text) => {
+                      // ✅ Remove any decimal points and allow only numbers
+                      const numericValue = text.replace(/[^0-9]/g, '');
+                      handleCommissionChange(numericValue);
+                    }}
                   />
                   {/* % Icon */}
                   {updateServiceFormData.defaultServiceCommission !== '' && (
@@ -4192,9 +4206,9 @@ const SingleService = () => {
                       handleUpdateInputChange('avgProcessingTime', numericValue);
                     }}
                   />
-                  <Text style={styles.helperText}>
+                  {/* <Text style={styles.helperText}>
                     Service duration time is calculated in hours.
-                  </Text>
+                  </Text> */}
                 </View>
 
                 {/* Repetition Interval */}
@@ -4411,7 +4425,7 @@ const SingleService = () => {
             {/* <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
               {categoryName?.length || 0}/25 characters
             </Text> */}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 2, }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 2, backgroundColor: '#fff', marginBottom: responsiveHeight(-0.5) }}>
               <TouchableOpacity
                 style={{
                   backgroundColor: '#fff',
