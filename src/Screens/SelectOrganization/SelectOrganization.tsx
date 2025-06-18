@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
     color: '#9D9D9D',
   },
   deleteButton: {
-    backgroundColor: '#8D4BCD',
+    backgroundColor: '#E194D3',
   },
   salonCard: {
     backgroundColor: '#fff',

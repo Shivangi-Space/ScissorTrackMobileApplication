@@ -128,22 +128,25 @@ const SingleCustomerScreen = () => {
     <View style={styles.container}>
       {/* Gradient Header */}
       <LinearGradient
-        colors={['#273186', '#E194D3']}
-        start={{ x: 0.1, y: 0.1 }}
-        end={{ x: 1, y: 0.5 }}
+        colors={['#E194D3', '#273186']}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
+        locations={[0, 1]}
         style={styles.headerGradient}
       >
-        <View style={styles.headerContent}>
+        <View style={styles.header}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
-            style={styles.backButton}
+            style={styles.menuButton}
           >
             <Image
               source={require('../../assets/Icons/arrowleft.png')}
               style={styles.backIcon}
             />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Customer Details</Text>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Customer Details</Text>
+          </View>
         </View>
       </LinearGradient>
 
@@ -275,28 +278,33 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F8',
   },
   headerGradient: {
-    paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
-    paddingBottom: responsiveHeight(2),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
-  headerContent: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(5),
   },
-  backButton: {
-    padding: 5,
+  menuButton: {
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
   },
   backIcon: {
     height: responsiveHeight(4),
     width: responsiveHeight(4),
   },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
     color: '#fff',
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: '600',
-    marginLeft: responsiveWidth(5),
   },
   contentContainer: {
     flex: 1,
@@ -365,13 +373,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: responsiveHeight(3),
+    gap: responsiveWidth(2),
   },
   actionButton: {
     flex: 1,
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: responsiveWidth(3),
-    marginHorizontal: responsiveWidth(1),
+  
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
