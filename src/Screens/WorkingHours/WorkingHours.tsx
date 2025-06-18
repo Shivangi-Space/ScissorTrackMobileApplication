@@ -173,7 +173,18 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   // };
 
   const handleSubmit = () => {
-    // Removed the salonLogo check, so continue even if salonLogo is missing
+    // Validate that if a day has one time set, it must have both
+    const hasIncompleteTimes = Object.entries(workingHours).some(([day, hours], index) => {
+      if (closedDays.includes(index)) return false; // Skip closed days
+      const hasFrom = hours.from.trim() !== '';
+      const hasTo = hours.to.trim() !== '';
+      return (hasFrom && !hasTo) || (!hasFrom && hasTo); // Check if only one time is set
+    });
+
+    if (hasIncompleteTimes) {
+      return; // Just return without setting validation error
+    }
+
     const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const mappedClosedDays = closedDays.map(index => dayNames[index]);  
   
@@ -273,7 +284,10 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   // useEffect(() => {
   //   const isWorkingDayFilled = weekDays.some(
-  //     (day, index) =>
+  //   
+  // 
+  // 
+  //   (day, index) =>
   //       !closedDays.includes(index) &&
   //       workingHours[day].from.trim() !== '' &&
   //       workingHours[day].to.trim() !== '',
@@ -284,12 +298,20 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   useEffect(() => {
     const hasOneWorkingDayFilled = weekDays.some(
       (day, index) =>
-        !closedDays.includes(index) &&               // day is not closed
+        !closedDays.includes(index) && 
         workingHours[day].from.trim() !== '' &&
         workingHours[day].to.trim() !== ''
     );
 
-    setIsSubmitButtonDisabled(!hasOneWorkingDayFilled);
+    // Check for incomplete time entries
+    const hasIncompleteTimes = Object.entries(workingHours).some(([day, hours], index) => {
+      if (closedDays.includes(index)) return false;
+      const hasFrom = hours.from.trim() !== '';
+      const hasTo = hours.to.trim() !== '';
+      return (hasFrom && !hasTo) || (!hasFrom && hasTo);
+    });
+
+    setIsSubmitButtonDisabled(!hasOneWorkingDayFilled || hasIncompleteTimes);
   }, [closedDays, workingHours]);
 
 
@@ -321,7 +343,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
       <View style={styles.contentContainer}>
         <View style={styles.listContainer}>
-          <Text style={styles.subtitle}>Select salon closed days</Text>
+          <Text style={styles.subtitle}>Set the days your salon is closed</Text>
 
           <View style={styles.daysContainer}>
             {days.map((day, index) => (
@@ -349,7 +371,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
                 <Text
                   style={[
                     styles.dayText,
-                    closedDays.includes(index) ? styles.disabledDayText : styles.selectedDayText,
+                    closedDays.includes(index) ? styles.disabledText : styles.selectedDayText,
                   ]}>
                   {day}
                 </Text>
@@ -365,7 +387,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
             alignItems: 'center',
             marginBottom: responsiveHeight(2),
           }}>
-            <Text style={styles.subtitle}>Salon opening and closing hours</Text>
+            <Text style={styles.subtitle}>Salon opening and closing timings</Text>
 
             <TouchableOpacity
               onPress={() => {
@@ -411,8 +433,6 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
               )}
             </TouchableOpacity>
           </View>
-
-
 
           {weekDays.map((day, index) => {
             const isClosedDay = closedDays.includes(index);

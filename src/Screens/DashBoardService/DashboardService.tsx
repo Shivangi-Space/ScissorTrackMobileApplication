@@ -2072,13 +2072,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             width: 100,
                             textAlign: 'center'
                           }}>Minutes</Text>
-                          {/* <Text style={{
-                            color: '#666',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            width: 100,
-                            textAlign: 'center'
-                          }}>Seconds</Text> */}
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
                           <WheelPicker
@@ -2113,20 +2106,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           justifyContent: 'space-between',
                           alignItems: 'center',
                           paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
-                          paddingVertical: responsiveHeight(2.2),
+                        
                           // borderTopWidth: 1,
                           borderTopColor: '#f0f0f0',
-
-                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
+                           backgroundColor: '#fff',  gap: 2,
                           // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
-                        }}>
+                          }}>
                           <TouchableOpacity
                             style={[styles.CancalBtn, {
                               flex: 1, height: responsiveHeight(6),
                               marginRight: responsiveWidth(2),
                             }]}
                             onPress={() => setShowTimeModal(false)}
-                          >
+                            >
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
@@ -2142,7 +2134,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               setShowTimeModal(false);
                               setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                             }}
-                          >
+                            >
                             <LinearGradient
                               colors={['#273186', '#E194D3']}
                               start={{ x: 0.1, y: 0.1 }}

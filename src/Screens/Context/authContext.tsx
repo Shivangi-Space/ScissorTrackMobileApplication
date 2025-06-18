@@ -2,7 +2,7 @@ import React, {createContext, useState, useEffect} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
-const AuthContext = createContext();
+const AuthContext = createContext<any>(null);
 
 const AuthProvider = ({children}: any) => {
   const [state, setState] = useState({});
@@ -12,7 +12,7 @@ const AuthProvider = ({children}: any) => {
   useEffect(() => {
     const loadLoaclStorageData = async () => {
       let data = await AsyncStorage.getItem('userInfo');
-      let loginData = JSON.parse(data);
+      let loginData = data ? JSON.parse(data) : {};
       setState(loginData);
     };
 
@@ -20,12 +20,13 @@ const AuthProvider = ({children}: any) => {
   }, []);
 
   useEffect(() => {
-    const loadLoacl = async () => {
-      let orgData = await AsyncStorage.getItem('orgData');
-      let loginData = JSON.parse(orgData);
+    const loadLocalStorageData = async () => {
+      let data = await AsyncStorage.getItem('orgData');
+      let loginData = data ? JSON.parse(data) : {};
       setOrg(loginData);
     };
-    loadLoacl();
+
+    loadLocalStorageData();
   }, []);
 
  

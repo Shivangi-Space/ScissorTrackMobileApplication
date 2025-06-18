@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,15 +15,62 @@ import {
 } from '@react-navigation/drawer';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { AuthContext } from '../Screens/Context/authContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const APP_VERSION = '1.0.0';
 
 const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   const navigation = useNavigation();
   const [org, setOrg]: any = React.useContext(AuthContext);
-  const logoSource = org?.Logo ? { uri: org.Logo } : null;
+  const [currentSalonData, setCurrentSalonData] = useState<any>(null);
+  const logoSource = currentSalonData?.Logo || currentSalonData?.logo || currentSalonData?.salonLogo ? 
+    { uri: currentSalonData?.Logo || currentSalonData?.logo || currentSalonData?.salonLogo } : null;
+
+  // Function to fetch current salon data
+  const fetchCurrentSalonData = async () => {
+    try {
+      const salonId = await AsyncStorage.getItem('salonId');
+      if (salonId) {
+        const salonData = await AsyncStorage.getItem(`salon_${salonId}`);
+        if (salonData) {
+          const parsedData = JSON.parse(salonData);
+          setCurrentSalonData(parsedData);
+          // Update context if needed
+          if (setOrg) {
+            setOrg(parsedData);
+          }
+        } else {
+          // If no salon data found, clear the current data
+          setCurrentSalonData(null);
+          if (setOrg) {
+            setOrg({});
+          }
+        }
+      } else {
+        // If no salonId, clear the current data
+        setCurrentSalonData(null);
+        if (setOrg) {
+          setOrg({});
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching salon data:', error);
+      // On error, clear the current data
+      setCurrentSalonData(null);
+      if (setOrg) {
+        setOrg({});
+      }
+    }
+  };
+
+  // Use useFocusEffect to refresh data when drawer is opened
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchCurrentSalonData();
+    }, [])
+  );
 
   // Helper to check if route is focused/selected
   const isRouteActive = (routeName: string) => {
@@ -51,22 +98,19 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
         ) : (
           <View style={styles.logoCircleFallback}>
             <Text style={styles.logoInitials}>
-              {org?.salonName?.split(' ').map((word: string) => word.charAt(0).toUpperCase()).join('') || 'ST'}
+              {currentSalonData?.salonName?.split(' ').map((word: string) => word.charAt(0).toUpperCase()).join('') || 'ST'}
             </Text>
           </View>
         )}
         <Text style={styles.salonName}>
-          {/* {org?.salonName.charAt(0)
-          .toUpperCase() + org.salonName.slice(0) || 'Kaya Salon'} */}
-          {capitalizeFirstLetter(org?.salonName)}
-          </Text>
-        {/* <Text style={styles.statusText}>Loading...</Text> */}
+          {capitalizeFirstLetter(currentSalonData?.salonName || '') || 'Salon Name'}
+        </Text>
       </View>
       <View style={styles.divider} />
       <View style={styles.menuSection}>
         {props.state.routes.map((route, idx) => {
           const label = props.descriptors[route.key].options.drawerLabel || route.name;
-          const icon = props.descriptors[route.key].options.drawerIcon;
+          const icon = props.descriptors[route.key].options.drawerIcon as ((props: { focused: boolean; color: string; size: number }) => React.ReactNode) | undefined;
           const isActive = isRouteActive(route.name);
           return (
             <TouchableOpacity
@@ -75,8 +119,10 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
               onPress={() => props.navigation.navigate(route.name)}
               activeOpacity={0.7}
             >
-              {icon ? icon({ focused: isActive, color: isActive ? '#7B61FF' : '#888', size: 20 }) : null}
-              <Text style={[styles.menuText, isActive && styles.menuTextActive]}>{label}</Text>
+              {icon && icon({ focused: isActive, color: isActive ? '#7B61FF' : '#888', size: 20 })}
+              <Text style={[styles.menuText, isActive && styles.menuTextActive]}>
+                {typeof label === 'string' ? label : route.name}
+              </Text>
             </TouchableOpacity>
           );
         })}
