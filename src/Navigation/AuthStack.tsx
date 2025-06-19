@@ -90,7 +90,8 @@ export type RootStackParamList = {
   Splash: undefined;
   GoogleSignIn: undefined;
   AddInvoiceForm: undefined;
-  AddDashboardCategoryAndService: undefined;
+  // AddDashboardCategoryAndService: undefined;
+  MainServiceScreen: undefined,
   InvoiceDetialsServiceAndProduct: undefined;
   workinghours: {
     salonData: {
@@ -353,9 +354,17 @@ const AuthStack = () => {
               component={DashboardSerViceTopNavigationssss}
               options={{headerShown: false}}
             />
-            <Stack.Screen
+            {/* <Stack.Screen
               name="AddDashboardCategoryAndService"
               // component={DashboardCategoryAndServices}
+              component={DashboardServices}
+              options={{
+                headerShown: false,
+                gestureEnabled: false, // disable horizontal gestures
+              }}
+            /> */}
+            <Stack.Screen 
+              name="MainServiceScreen"
               component={DashboardServices}
               options={{
                 headerShown: false

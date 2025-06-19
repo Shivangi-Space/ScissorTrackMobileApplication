@@ -1293,17 +1293,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     }
   };
 
-  // const formatProcessingTime = (minutes) => {
-  //   const total = parseInt(minutes);
-  //   if (isNaN(total) || total === 0) return '-';
 
-  //   const hrs = Math.floor(total / 60);
-  //   const mins = total % 60;
-
-  //   if (hrs && mins) return `${hrs} hr ${mins} mins`;
-  //   if (hrs) return `${hrs} hr${hrs > 1 ? 's' : ''}`;
-  //   return `${mins} mins`;
-  // };
   const formatProcessingTime = (totalSeconds) => {
     const total = parseInt(totalSeconds, 10);
     if (isNaN(total) || total === 0) return '-';
@@ -1332,12 +1322,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     // Attach decimal part (limit to 2 digits if present)
     return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
   };
-
-  // const sanitizeAmountInput = (text: string) => {
-  //   return text
-  //     .replace(/[^0-9.]/g, '')         // allow only digits and decimal
-  //     .replace(/^(\d*\.?\d{0,2}).*$/, '$1'); // limit to 2 decimal digits
-  // };
 
   const sanitizeAmountInput = (input: string): string => {
     // Remove all characters except digits and dot
@@ -1423,7 +1407,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }, [navigation]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container]}>
       <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}

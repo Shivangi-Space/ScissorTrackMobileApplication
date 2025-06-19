@@ -3272,7 +3272,8 @@ const SingleService = () => {
               {/* Repetition interval */}
               <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ fontSize: responsiveFontSize(1.7), color: 'grey', marginBottom: responsiveHeight(0), }}>
-                  Do you want to repeat this service?
+                  {/* Do you want to repeat this service? */}
+                  Would you like to repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
                   <TouchableOpacity
@@ -3333,7 +3334,10 @@ const SingleService = () => {
                     fontWeight: '500',
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
-                  }}>Repetition Interval</Text>
+                  }}>
+                    {/* Repetition Interval */}
+                    Repeat interval (in days)
+                  </Text>
                   <TextInput
                     style={[styles.input, {
                       borderColor: vailidationErrors.repetitionIntervalDays ? 'red' : '#f5f5f5',
@@ -3341,7 +3345,7 @@ const SingleService = () => {
                       marginTop: responsiveHeight(0),
                       fontSize: responsiveFontSize(1.7),
                     }]}
-                    placeholder="Enter repetition interval (1-90 days)"
+                    placeholder="Enter number of days (e.g., 15, 30, 45)"
                     keyboardType="numeric"
                     placeholderTextColor={'grey'}
                     // value={updateServiceFormData.repetitionIntervalDays || ''}
@@ -3369,7 +3373,7 @@ const SingleService = () => {
                     fontSize: responsiveFontSize(1.4),
                     marginBottom: responsiveHeight(1),
                   }}>
-                    Repetition interval is calculated in days (Maximum: 90 days).
+                    Repetition interval should be between 1 to 90 days.
                   </Text>
                   {/* ✅ Show validation error message */}
                   {vailidationErrors.repetitionIntervalDays && (
