@@ -2599,13 +2599,13 @@ const SingleService = () => {
                     ) : (
                       <Text style={styles.listItemSubtext}>Specialist</Text>
                     )} */}
-                    {employee?.isServiceProvider ? (
+                    {/* {employee?.isServiceProvider ? (
   <View style={styles.specializationTag}>
     <Text style={styles.specializationText}>
       Specialist
     </Text>
   </View>
-) : null}
+) : null} */}
 
 
                   </View>
@@ -3272,7 +3272,6 @@ const SingleService = () => {
               {/* Repetition interval */}
               <View style={{ marginBottom: responsiveHeight(1), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ fontSize: responsiveFontSize(1.7), color: 'grey', marginBottom: responsiveHeight(0), }}>
-                  {/* Repeat this service? */}
                   Do you want to repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
