@@ -73,7 +73,11 @@ const salonFormSchema = yup.object().shape({
 
   email: yup
     .string()
-    // .email('Enter a valid email')
+    .matches(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      'Invalid email format',
+    )
+    .email('Invalid email format')
     .required('Email is required'),
 
   address: yup
@@ -257,7 +261,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
         errors.salonName = 'This field is required';
       }
       // Email validation
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       if (!formData.email?.trim()) {
         errors.email = 'This field is required';
       } else if (!emailRegex.test(formData.email)) {

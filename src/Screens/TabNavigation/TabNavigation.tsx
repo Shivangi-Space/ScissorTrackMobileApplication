@@ -10,7 +10,8 @@ import More from '../More/More';
 import Setting from '../../Setting';
 import DailySales from '../DailySales/DailySales';
 import Invoice from '../DailySales/Invoice';
-import DashboardCategoryAndServices from '../DashBoardService/DashboardAddService';
+// import DashboardCategoryAndServices from '../DashBoardService/DashboardAddService';
+import DashboardServices from '../DashBoardService/MainServiceScreen';
 import MoreScreenModal from '../Modal/MoreScreenModal';
 import HomeIcon from '../../assets/Icons/Vector.png';
 import ServicesIcon from '../../assets/Icons/Group.png';
@@ -51,9 +52,9 @@ const TabNavigation = () => {
     {
       id: 2,
       title: 'Services',
-      screen: 'AddDashboardCategoryAndService',
+      screen: 'MainServiceScreen',
       icon: ServicesIcon,
-      Component: DashboardCategoryAndServices,
+      Component: DashboardServices,
     },
     {
       id: 3,

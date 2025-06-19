@@ -439,95 +439,95 @@ const SingleExpenseScreen = () => {
   };
 
 
-  const handleUpdateExpense = async () => {
-    try {
-      setIsUpdating(true);
+  // const handleUpdateExpense = async () => {
+  //   try {
+  //     setIsUpdating(true);
 
-      const storedCustomerId = await AsyncStorage.getItem('customerId');
-      const storedSalonId = await getSalonId();
+  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //     const storedSalonId = await getSalonId();
 
-      if (!storedCustomerId || !storedSalonId) {
-        throw new Error('Missing required customer ID or salon ID');
-      }
+  //     if (!storedCustomerId || !storedSalonId) {
+  //       throw new Error('Missing required customer ID or salon ID');
+  //     }
 
-      // Validate date format
-      if (!moment(editExpenseData.expenseCreatedDate, "DD/MM/YYYY", true).isValid()) {
-        setErrors(prev => ({
-          ...prev,
-          expenseCreatedDate: 'Invalid date format'
-        }));
-        return;
-      }
+  //     // Validate date format
+  //     if (!moment(editExpenseData.expenseCreatedDate, "DD/MM/YYYY", true).isValid()) {
+  //       setErrors(prev => ({
+  //         ...prev,
+  //         expenseCreatedDate: 'Invalid date format'
+  //       }));
+  //       return;
+  //     }
 
-      const updateData = {
-        ...editExpenseData,
-        customerId: storedCustomerId,
-        salonId: storedSalonId,
-        expenseId: expense.expenseId,
-        categoryId: selectedCategory?.categoryId,
-        expenseCategoryName: selectedCategory?.categoryName,
-      };
+  //     const updateData = {
+  //       ...editExpenseData,
+  //       customerId: storedCustomerId,
+  //       salonId: storedSalonId,
+  //       expenseId: expense.expenseId,
+  //       categoryId: selectedCategory?.categoryId,
+  //       expenseCategoryName: selectedCategory?.categoryName,
+  //     };
 
-      const response = await UpdateExpense(updateData);
+  //     const response = await UpdateExpense(updateData);
 
-      if (response?.status === 200) {
-        // Update local expense data with the new date
-        const updatedExpense = {
-          ...expense,
-          expenseCreatedDate: editExpenseData.expenseCreatedDate,
-          expenseName: editExpenseData.expenseName,
-          expenseAmount: editExpenseData.expenseAmount,
-          expenseDescription: editExpenseData.expenseDescription,
-          paymentStatus: editExpenseData.paymentStatus,
-          paymentMode: editExpenseData.paymentMode,
-          expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
-          expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
-        };
+  //     if (response?.status === 200) {
+  //       // Update local expense data with the new date
+  //       const updatedExpense = {
+  //         ...expense,
+  //         expenseCreatedDate: editExpenseData.expenseCreatedDate,
+  //         expenseName: editExpenseData.expenseName,
+  //         expenseAmount: editExpenseData.expenseAmount,
+  //         expenseDescription: editExpenseData.expenseDescription,
+  //         paymentStatus: editExpenseData.paymentStatus,
+  //         paymentMode: editExpenseData.paymentMode,
+  //         expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
+  //         expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
+  //       };
 
-        // Update route params with the new expense data
-        navigation.setParams({ expense: updatedExpense });
+  //       // Update route params with the new expense data
+  //       navigation.setParams({ expense: updatedExpense });
 
-        // Refresh expense details
-        const refreshedData = await getSingleExpense(
-          updateData.customerId,
-          updateData.salonId,
-          updateData.expenseId,
-          updateData.expenseCreatedDate
-        );
+  //       // Refresh expense details
+  //       const refreshedData = await getSingleExpense(
+  //         updateData.customerId,
+  //         updateData.salonId,
+  //         updateData.expenseId,
+  //         updateData.expenseCreatedDate
+  //       );
 
-        if (refreshedData?.data) {
-          setExpenseDetails(refreshedData.data);
-        }
+  //       if (refreshedData?.data) {
+  //         setExpenseDetails(refreshedData.data);
+  //       }
 
-        Toast.show({
-          type: 'success',
-          text1: 'Expense updated successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Expense updated successfully',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
 
-        // Refresh the expense list if callback exists
-        if (route.params?.refreshExpenseList) {
-          await route.params.refreshExpenseList();
-        }
+  //       // Refresh the expense list if callback exists
+  //       if (route.params?.refreshExpenseList) {
+  //         await route.params.refreshExpenseList();
+  //       }
 
-        setIsEditModalVisible(false);
-        navigation.goBack();
-      }
-    } catch (error: any) {
-      console.error('Error updating expense:', error);
-      Toast.show({
-        type: 'error',
-        text1: error?.response?.data?.message || 'Failed to update expense',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-    } finally {
-      setIsUpdating(false);
-    }
-  };
+  //       setIsEditModalVisible(false);
+  //       navigation.goBack();
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error updating expense:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: error?.response?.data?.message || 'Failed to update expense',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsUpdating(false);
+  //   }
+  // };
 
 
   // const handleCancelEdit = () => {
@@ -559,6 +559,120 @@ const SingleExpenseScreen = () => {
   //   // Close modal
   //   setIsEditModalVisible(false);
   // };
+
+  const handleUpdateExpense = async () => {
+    try {
+      // Clear previous errors
+      setErrors({});
+  
+      // Validation
+      let valid = true;
+      let newErrors: any = {};
+  
+      if (!editExpenseData.expenseName || editExpenseData.expenseName.trim() === '') {
+        newErrors.expenseName = 'Expense name is required';
+        valid = false;
+      }
+  
+      if (!selectedCategory || !selectedCategory.categoryName) {
+        newErrors.expenseCategoryName = 'Expense category is required';
+        valid = false;
+      }
+  
+      if (!editExpenseData.expenseAmount || editExpenseData.expenseAmount.trim() === '') {
+        newErrors.expenseAmount = 'Expense amount is required';
+        valid = false;
+      }
+  
+      if (!editExpenseData.expenseCreatedDate || editExpenseData.expenseCreatedDate.trim() === '') {
+        newErrors.expenseCreatedDate = 'Expense created date is required';
+        valid = false;
+      } else if (!moment(editExpenseData.expenseCreatedDate, "DD/MM/YYYY", true).isValid()) {
+        newErrors.expenseCreatedDate = 'Invalid date format';
+        valid = false;
+      }
+  
+      if (!valid) {
+        setErrors(newErrors);
+        return;
+      }
+  
+      setIsUpdating(true);
+  
+      const storedCustomerId = await AsyncStorage.getItem('customerId');
+      const storedSalonId = await getSalonId();
+  
+      if (!storedCustomerId || !storedSalonId) {
+        throw new Error('Missing required customer ID or salon ID');
+      }
+  
+      const updateData = {
+        ...editExpenseData,
+        customerId: storedCustomerId,
+        salonId: storedSalonId,
+        expenseId: expense.expenseId,
+        categoryId: selectedCategory?.categoryId,
+        expenseCategoryName: selectedCategory?.categoryName,
+      };
+  
+      const response = await UpdateExpense(updateData);
+  
+      if (response?.status === 200) {
+        // ... same as before, update UI and navigate
+        const updatedExpense = {
+          ...expense,
+          expenseCreatedDate: editExpenseData.expenseCreatedDate,
+          expenseName: editExpenseData.expenseName,
+          expenseAmount: editExpenseData.expenseAmount,
+          expenseDescription: editExpenseData.expenseDescription,
+          paymentStatus: editExpenseData.paymentStatus,
+          paymentMode: editExpenseData.paymentMode,
+          expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
+          expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
+        };
+  
+        navigation.setParams({ expense: updatedExpense });
+  
+        const refreshedData = await getSingleExpense(
+          updateData.customerId,
+          updateData.salonId,
+          updateData.expenseId,
+          updateData.expenseCreatedDate
+        );
+  
+        if (refreshedData?.data) {
+          setExpenseDetails(refreshedData.data);
+        }
+  
+        Toast.show({
+          type: 'success',
+          text1: 'Expense updated successfully',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+  
+        if (route.params?.refreshExpenseList) {
+          await route.params.refreshExpenseList();
+        }
+  
+        setIsEditModalVisible(false);
+        navigation.goBack();
+      }
+    } catch (error: any) {
+      console.error('Error updating expense:', error);
+      Toast.show({
+        type: 'error',
+        text1: error?.response?.data?.message || 'Failed to update expense',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+  
 
   const handleCancelEdit = () => {
     if (!expense) return;
@@ -1255,7 +1369,15 @@ const SingleExpenseScreen = () => {
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={24} color="#fff" />
+            {/* <MaterialIcons name="arrow-back" size={24} color="#fff" /> */}
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={{
+                height: responsiveHeight(4.2),
+                width: responsiveWidth(9),
+
+              }}
+            />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>
@@ -1524,7 +1646,7 @@ const SingleExpenseScreen = () => {
                 </View>
 
                 {/* Expense Name */}
-                <View style={{ marginBottom: responsiveHeight(2) }}>
+                <View style={{ marginBottom: responsiveHeight(1) }}>
                   <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -1534,6 +1656,7 @@ const SingleExpenseScreen = () => {
                       marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
+                      color: '#000',
                     }}
                     placeholder="Expense name *"
                     placeholderTextColor={'grey'}
@@ -1562,7 +1685,7 @@ const SingleExpenseScreen = () => {
                 </View>
 
                 {/* Amount */}
-                <View style={{ marginBottom: responsiveHeight(2) }}>
+                <View style={{ marginBottom: responsiveHeight(1.5) }}>
                   <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -1572,6 +1695,7 @@ const SingleExpenseScreen = () => {
                       marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.8),
                       borderWidth: 0,
+                      color: '#000',
                     }}
                     placeholder="Expense amount *"
                     keyboardType="numeric"
@@ -1666,6 +1790,8 @@ const SingleExpenseScreen = () => {
                     value={selectedDate || new Date()}
                     mode="date"
                     display="default"
+                     // Restrict future dates
+    maximumDate={new Date()}
                     onChange={(event, date) => {
                       setShowDatePicker(false);
                       if (date) {
@@ -1734,6 +1860,7 @@ const SingleExpenseScreen = () => {
                         height: responsiveHeight(6),
                         marginBottom: responsiveHeight(2),
                         borderWidth: 0,
+                        // color: '#000',
                       }}
                       itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                       placeholderStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
@@ -1755,6 +1882,7 @@ const SingleExpenseScreen = () => {
                         "Payment mode"}
                       value={editExpenseData.paymentMode}
                       onChange={(item) => handleInputChange('paymentMode', item.value)}
+                      placeholderTextColor= {'grey'}
                     />
                   </View>
                 )}
@@ -1771,6 +1899,7 @@ const SingleExpenseScreen = () => {
                     borderWidth: 0,
                     textAlignVertical: 'top',
                     paddingTop: responsiveHeight(2),
+                    color: '#000',
                   }}
                   placeholder="Description"
                   placeholderTextColor={'grey'}

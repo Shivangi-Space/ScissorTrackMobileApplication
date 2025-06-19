@@ -125,6 +125,9 @@ type Styles = {
   cancelButtonText: TextStyle;
   deleteButtonText: TextStyle;
   yesBtn: ViewStyle;
+  menuButton: ViewStyle;
+  backIcon: ImageStyle;
+  headerContent: ViewStyle;
 };
 
 const CustomerProfileScreen = () => {
@@ -138,7 +141,7 @@ const CustomerProfileScreen = () => {
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [serviceList, setServiceList] = useState<ServiceListItem[]>([]);
-  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [isLoadingServices, setIsLoadingServices] = useState(true);
   const dropdownRef = useRef(null);
 
@@ -172,7 +175,6 @@ const CustomerProfileScreen = () => {
     { label: 'Other', value: 'Other' },
   ];
 
-  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
 
   const refreshData = async () => {
@@ -241,7 +243,7 @@ const CustomerProfileScreen = () => {
 
         // Pre-fill with existing services
         if (routeClient.services) {
-          setSelectedServices(routeClient.services);
+          setSelectedServices(routeClient.services.map(service => service.serviceId));
         }
       } catch (error) {
         console.error('Error fetching services:', error);
@@ -392,29 +394,31 @@ const CustomerProfileScreen = () => {
   const handleServiceSelection = (item: any) => {
     if (item.value === "no-services") return;
 
-    const isSelected = selectedServices.some(s => s.serviceId === item.value);
+    const isSelected = selectedServices.includes(item.value);
 
     if (isSelected) {
       // Remove service
-      const newServices = selectedServices.filter(s => s.serviceId !== item.value);
+      const newServices = selectedServices.filter(s => s !== item.value);
       setSelectedServices(newServices);
+      setSelectedServiceNames(prev => prev.filter(name => name !== item.label));
       setUpdateFormData(prev => ({
         ...prev,
-        services: newServices
+        services: prev.services.filter(service => service.serviceId !== item.value)
       }));
     } else {
       // Add service
+      const newServices = [...selectedServices, item.value];
+      setSelectedServices(newServices);
+      setSelectedServiceNames(prev => [...prev, item.label]);
       const newService = {
         serviceId: item.value,
         serviceName: item.label,
         serviceAmount: item.serviceAmount,
         avgProcessingTime: item.avgProcessingTime
       };
-      const newServices = [...selectedServices, newService];
-      setSelectedServices(newServices);
       setUpdateFormData(prev => ({
         ...prev,
-        services: newServices
+        services: [...prev.services, newService]
       }));
     }
   };
@@ -432,7 +436,8 @@ const CustomerProfileScreen = () => {
     // Initialize services with single state
     const initialServices = client.services || [];
     const uniqueServices = Array.from(new Map(initialServices.map(s => [s.serviceId, s])).values());
-    setSelectedServices(uniqueServices);
+    setSelectedServices(uniqueServices.map(service => service.serviceId));
+    setSelectedServiceNames(uniqueServices.map(service => service.serviceName));
 
     setUpdateFormData({
       clientName: client.clientName === '-' ? '' : client.clientName,
@@ -472,32 +477,25 @@ const CustomerProfileScreen = () => {
       ) : (
         <>
           <LinearGradient
-            colors={['#273186', '#E194D3']}
-            start={{ x: 0.1, y: 0.1 }}
-            end={{ x: 1, y: 0.5 }}
-            style={{
-              borderBottomLeftRadius: 24,
-              borderBottomRightRadius: 24,
-              paddingTop: Platform.OS === 'ios' ? 48 : 28,
-              paddingBottom: 24,
-              paddingHorizontal: 0,
-            }}
+            colors={['#E194D3', '#273186']}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
+            locations={[0, 1]}
+            style={styles.headerGradient}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18 }}>
-              <TouchableOpacity onPress={() => navigation.goBack()} style={{
-                padding: responsiveWidth(2),
-              }}>
+            <View style={styles.header}>
+              <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={styles.menuButton}
+              >
                 <Image
                   source={require('../../assets/Icons/arrowleft.png')}
-                  // style={{
-                  //   height: responsiveHeight(4.2),
-                  //   width: responsiveWidth(9),
-
-                  // }}
-                  style={{ width: 28, height: 28 }}
+                  style={styles.backIcon}
                 />
               </TouchableOpacity>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 21, marginLeft: 18 }}>Customer Profile</Text>
+              <View style={styles.headerContent}>
+                <Text style={styles.headerTitle}>Customer Profile</Text>
+              </View>
             </View>
           </LinearGradient>
 
@@ -619,9 +617,6 @@ const CustomerProfileScreen = () => {
           {/* Update Modal */}
           <Modal
             isVisible={updateModalVisible}
-            animationIn="slideInUp"
-            animationOut="slideOutDown"
-            onBackdropPress={() => setUpdateModalVisible(false)}
             useNativeDriver={true}
             hideModalContentWhileAnimating={true}
             animationInTiming={300}
@@ -629,79 +624,83 @@ const CustomerProfileScreen = () => {
             backdropOpacity={0.3}
             style={{
               margin: 0,
-              marginHorizontal: responsiveWidth(2),
+              marginHorizontal: responsiveWidth(4),
               justifyContent: 'flex-end',
-              // marginBottom: Platform.OS === 'ios' ? 0 : 20
+              marginTop: responsiveHeight(10),
             }}
-            avoidKeyboard={true}
-            propagateSwipe={true}
           >
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              style={{ flex: 1, justifyContent: 'flex-end' }}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
-            >
-              <View style={{
-                maxHeight: '80%',
-                backgroundColor: 'transparent',
-                borderTopLeftRadius: responsiveWidth(5),
-                borderTopRightRadius: responsiveWidth(5),
-                width: '100%',
-              }}>
-                {/* Gradient Header */}
-                <LinearGradient
-                  colors={['#273186', '#E194D3']}
-                  start={{ x: 0.1, y: 0.1 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={{
-                    borderTopLeftRadius: responsiveWidth(5),
-                    borderTopRightRadius: responsiveWidth(5),
-                    paddingVertical: responsiveHeight(2),
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text style={{
-                    color: '#fff',
-                    fontSize: responsiveFontSize(2.5),
-                    fontWeight: '700',
-                  }}>Update Customer</Text>
-                </LinearGradient>
+            <View style={{
+              height: '99%',
+              backgroundColor: '#fff',
+              borderRadius: responsiveWidth(5),
+              overflow: 'hidden',
+            }}>
+              {/* Gradient Header */}
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderTopLeftRadius: responsiveWidth(5),
+                  borderTopRightRadius: responsiveWidth(5),
+                  paddingVertical: responsiveHeight(3),
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{
+                  color: '#fff',
+                  fontSize: responsiveFontSize(2.5),
+                  fontWeight: '700',
+                }}>Update Customer</Text>
+              </LinearGradient>
 
-                {/* White Box */}
-                <View style={{
+              {/* White Box */}
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                style={{
                   backgroundColor: '#fff',
                   borderBottomLeftRadius: responsiveWidth(5),
                   borderBottomRightRadius: responsiveWidth(5),
+                  paddingTop: responsiveHeight(2),
+                  paddingBottom: 5,
                   shadowColor: '#000',
                   shadowOpacity: 0.08,
                   shadowRadius: 8,
                   elevation: 5,
+                  height: responsiveHeight(80),
                 }}>
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{
-                      paddingHorizontal: responsiveWidth(5),
-                      paddingBottom: responsiveHeight(4),
-                      paddingTop: responsiveHeight(2),
-                    }}
-                  >
+                <ScrollView
+                  contentContainerStyle={{
+                    paddingHorizontal: responsiveWidth(3.5),
+                    paddingBottom: responsiveHeight(12),
+                    flexGrow: 1,
+                  }}
+                >
+                  {/* Customer Name */}
+                  <View style={{  }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                  
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Customer name *</Text>
                     <TextInput
-                      style={[
-                        {
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          marginBottom: responsiveHeight(1),
-                          fontSize: responsiveFontSize(1.8),
-                          borderWidth: 1,
-                          color: '#222',
-                        },
-                        validationErrors.clientName ? { borderColor: 'red' } : { borderColor: '#f5f5f5' }
-                      ]}
-                      placeholder="Customer name *"
-                      placeholderTextColor={'#888'}
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: validationErrors.clientName ? responsiveHeight(0.5) : responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }}
+                      placeholder="Enter customer name"
+                      placeholderTextColor="#888"
                       value={updateFormData.clientName}
                       onChangeText={(text) => {
                         // Remove any non-alphabetic characters immediately
@@ -714,7 +713,6 @@ const CustomerProfileScreen = () => {
                             type: 'info',
                             position: 'bottom',
                             visibilityTime: 3000,
-
                           });
                         }
 
@@ -739,30 +737,36 @@ const CustomerProfileScreen = () => {
                       maxLength={30}
                     />
                     {validationErrors.clientName && (
-                      <Text style={{
-                        color: 'red',
-                        fontSize: responsiveFontSize(1.4),
-                        marginBottom: responsiveHeight(2),
-                        marginLeft: responsiveWidth(2)
-                      }}>
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                         {validationErrors.clientName}
                       </Text>
                     )}
+                  </View>
 
+                  {/* Email */}
+                  <View style={{  }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                  
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Email</Text>
                     <TextInput
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: validationErrors.clientEmail ? responsiveHeight(1) : responsiveHeight(2),
-                        fontSize: responsiveFontSize(1.8),
+                        marginBottom: validationErrors.clientEmail ? responsiveHeight(0.5) : responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
                         borderWidth: 0,
-                        color: '#222',
-                        borderColor: validationErrors.clientEmail ? 'red' : '#f5f5f5',
+                        color: '#000',
+                        fontWeight: '400'
                       }}
-                      placeholder="Email"
-                      placeholderTextColor={'#888'}
+                      placeholder="Enter email address"
+                      placeholderTextColor="#888"
                       value={updateFormData.clientEmail}
                       onChangeText={(text) => {
                         setUpdateFormData(prev => ({ ...prev, clientEmail: text }));
@@ -776,31 +780,37 @@ const CustomerProfileScreen = () => {
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
-                    {validationErrors.clientEmail ? (
-                      <Text style={{
-                        color: 'red',
-                        fontSize: responsiveFontSize(1.4),
-                        marginBottom: responsiveHeight(2),
-                        marginLeft: responsiveWidth(2)
-                      }}>
+                    {validationErrors.clientEmail && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                         {validationErrors.clientEmail}
                       </Text>
-                    ) : null}
+                    )}
+                  </View>
 
+                  {/* Phone Number */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                  
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Phone number *</Text>
                     <TextInput
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: validationErrors.clientPhoneNumber ? responsiveHeight(1) : responsiveHeight(2),
-                        fontSize: responsiveFontSize(1.8),
+                        marginBottom: validationErrors.clientPhoneNumber ? responsiveHeight(0.5) : responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
                         borderWidth: 0,
-                        color: '#222',
-                        borderColor: validationErrors.clientPhoneNumber ? 'red' : '#f5f5f5',
+                        color: '#000',
+                        fontWeight: '400'
                       }}
-                      placeholder="Phone number *"
-                      placeholderTextColor={'#888'}
+                      placeholder="Enter phone number"
+                      placeholderTextColor="#888"
                       value={updateFormData.clientPhoneNumber}
                       onChangeText={(text) => {
                         // Only allow numbers and limit to 10 digits
@@ -815,17 +825,23 @@ const CustomerProfileScreen = () => {
                       keyboardType="numeric"
                       maxLength={10}
                     />
-                    {validationErrors.clientPhoneNumber ? (
-                      <Text style={{
-                        color: 'red',
-                        fontSize: responsiveFontSize(1.4),
-                        marginBottom: responsiveHeight(2),
-                        marginLeft: responsiveWidth(2)
-                      }}>
+                    {validationErrors.clientPhoneNumber && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                         {validationErrors.clientPhoneNumber}
                       </Text>
-                    ) : null}
+                    )}
+                  </View>
 
+                  {/* Date of Birth */}
+                  <View style={{  }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Date of birth</Text>
                     <TouchableOpacity
                       onPress={() => setOpen(true)}
                       style={{
@@ -833,151 +849,79 @@ const CustomerProfileScreen = () => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(2),
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between'
-                      }}>
-                      <Text style={{
-                        color: updateFormData.clientDOB ? '#222' : '#888',
-                        fontSize: responsiveFontSize(1.8)
-                      }}>
-                        {updateFormData.clientDOB instanceof Date
-                          ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
-                          : 'Date of birth'}
-                      </Text>
-                      <Image
-                        source={require('../../assets/Icons/inputfieldCalendar.png')}
-                        style={{ width: 20, height: 20, opacity: 0.5 }}
-                      />
-                    </TouchableOpacity>
-
-                    {open && (
-                      <DateTimePicker
-                        value={date}
-                        mode="date"
-                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                        onChange={onChangeDate}
-                        maximumDate={new Date()}
-                      />
-                    )}
-
-                    <View style={{ marginBottom: responsiveHeight(2) }}>
-
-                      <Dropdown
-                        style={{
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          marginBottom: responsiveHeight(2),
-                          borderWidth: 0,
-                        }}
-                        itemTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
-                        placeholderStyle={[
-                          { fontSize: responsiveFontSize(1.8), marginLeft: 0 },
-                          { color: selectedServices.length > 0 ? '#222' : '#888' }
-                        ]}
-                        selectedTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8), marginLeft: 0 }}
-                        data={serviceList.length > 0 ? serviceList.map((item, index) => ({
-                          ...item,
-                          key: `service-${item.value}-${index}` // Add unique key to each item
-                        })) : [{ label: "No services found", value: "no-services", disabled: true, key: 'no-services' }]}
-                        maxHeight={200}
-                        labelField="label"
-                        valueField="value"
-                        placeholder={selectedServices.length > 0
-                          ? selectedServices.map(s => s.serviceName).join(', ')
-                          : "Select services"}
-                        value={selectedServices.map(s => s.serviceId)}
-                        onChange={handleServiceSelection}
-                        renderItem={(item: any, selected?: boolean) => {
-                          const isSelected = selectedServices.some(s => s.serviceId === item.value);
-                          return (
-                            <View
-                              key={`dropdown-item-${item.value}`}
-                              style={{
-                                padding: 16,
-                                backgroundColor: isSelected ? '#F4F6F8' : '#FFFFFF',
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'space-between'
-                              }}
-                            >
-                              <Text style={{
-                                color: isSelected ? '#8A2BE2' : '#222',
-                                fontSize: responsiveFontSize(1.8),
-                              }}>
-                                {item.label}
-                              </Text>
-                              {isSelected && (
-                                <Icon name="check" size={20} color="#8A2BE2" />
-                              )}
-                            </View>
-                          );
-                        }}
-                      />
-                      {selectedServices.length > 0 && (
-                        <View style={{
-                          flexDirection: 'row',
-                          flexWrap: 'wrap',
-                          marginTop: responsiveHeight(1),
-                          gap: responsiveWidth(2)
+                        justifyContent: 'center',
+                        marginBottom: responsiveHeight(1),
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={{
+                          fontSize: responsiveFontSize(1.7),
+                          color: updateFormData.clientDOB ? '#000' : '#888',
                         }}>
-                          {selectedServices.map((service) => (
-                            <View
-                              key={`selected-service-${service.serviceId}`}
-                              style={{
-                                backgroundColor: '#F4F6F8',
-                                paddingHorizontal: responsiveWidth(3),
-                                paddingVertical: responsiveHeight(0.5),
-                                borderRadius: responsiveWidth(2),
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: responsiveWidth(1)
-                              }}
-                            >
-                              <Text style={{
-                                color: '#8A2BE2',
-                                fontSize: responsiveFontSize(1.6)
-                              }}>
-                                {service.serviceName}
-                              </Text>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  const newServices = selectedServices.filter(s => s.serviceId !== service.serviceId);
-                                  setSelectedServices(newServices);
-                                  setUpdateFormData(prev => ({
-                                    ...prev,
-                                    services: newServices
-                                  }));
-                                }}
-                              >
-                                <Icon name="close" size={16} color="#8A2BE2" />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      )}
-                    </View>
+                          {updateFormData.clientDOB instanceof Date
+                            ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
+                            : 'Select date of birth'}
+                        </Text>
+                        <Image
+                          source={require('../../assets/Icons/inputfieldCalendar.png')}
+                          style={{ width: 20, height: 20, opacity: 0.5 }}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  </View>
 
+                  {open && (
+                    <DateTimePicker
+                      value={date}
+                      mode="date"
+                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                      onChange={onChangeDate}
+                      maximumDate={new Date()}
+                    />
+                  )}
+
+                  {/* Gender */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+            
+                      marginTop: responsiveHeight(1),
+               
+                    }}>Gender</Text>
                     <Dropdown
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(2),
+                        marginBottom: responsiveHeight(1),
                         borderWidth: 0,
                       }}
-                      itemTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
-                      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-                      selectedTextStyle={{ color: '#222', fontSize: responsiveFontSize(1.8) }}
-                      data={genderData.map((item, index) => ({
-                        ...item,
-                        key: `gender-${item.value}-${index}` // Add unique key to each item
-                      }))}
-                      maxHeight={300}
+                      itemTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      placeholderStyle={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      selectedTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(1),
+                        marginVertical: responsiveHeight(0.2),
+                        overflow: 'hidden'
+                      }}
+                      data={genderData}
+                      maxHeight={responsiveHeight(40)}
                       labelField="label"
                       valueField="value"
                       placeholder="Select gender"
@@ -986,82 +930,153 @@ const CustomerProfileScreen = () => {
                         setUpdateFormData({ ...updateFormData, clientGender: item.value });
                       }}
                       iconStyle={{ tintColor: '#6643b5' }}
-                      containerStyle={{
-                        borderRadius: responsiveWidth(3),
-                        backgroundColor: '#FFFFFF',
-                        marginTop: 2
-                      }}
-                      activeColor="#F4F6F8"
-                      dropdownPosition="bottom"
-                      renderItem={(item: any, selected?: boolean) => (
-                        <View
-                          key={`gender-item-${item.value}`}
-                          style={{
-                            padding: 16,
-                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                          }}
-                        >
+                      renderItem={(item, selected) => (
+                        <View style={{
+                          paddingVertical: responsiveHeight(1),
+                          paddingHorizontal: responsiveWidth(3),
+                          borderRadius: responsiveWidth(2),
+                          backgroundColor: selected ? '#E194D3' : 'transparent'
+                        }}>
                           <Text style={{
-                            color: selected ? '#8A2BE2' : '#222',
-                            fontSize: responsiveFontSize(1.8),
+                            color: selected ? '#000' : '#000',
+                            fontSize: responsiveFontSize(1.7),
+                            paddingVertical: responsiveHeight(0.5),
+                            paddingLeft: responsiveWidth(2),
                           }}>
                             {item.label}
                           </Text>
                         </View>
                       )}
                     />
-                  </ScrollView>
-
-                  {/* Buttons Row */}
-                  <View style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    paddingHorizontal: responsiveWidth(5),
-                    paddingBottom: responsiveHeight(2),
-                    marginTop: 0,
-                  }}>
-                    <TouchableOpacity
-                      style={{
-                        backgroundColor: '#fff',
-                        borderRadius: responsiveWidth(2),
-                        borderWidth: 1,
-                        borderColor: '#E8E7E7',
-                        flex: 1,
-                        marginRight: responsiveWidth(2),
-                        height: responsiveHeight(6),
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                      onPress={() => setUpdateModalVisible(false)}
-                    >
-                      <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={{ flex: 1, height: responsiveHeight(6) }}
-                      onPress={handleUpdate}
-                      disabled={isUpdating}
-                    >
-                      <LinearGradient
-                        colors={['#273186', '#E194D3']}
-                        start={{ x: 0.1, y: 0.1 }}
-                        end={{ x: 1, y: 0.5 }}
-                        style={{
-                          borderRadius: responsiveWidth(2),
-                          height: responsiveHeight(6),
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
-                          {isUpdating ? 'Updating...' : 'Update'}
-                        </Text>
-                      </LinearGradient>
-                    </TouchableOpacity>
                   </View>
-                </View>
-              </View>
-            </KeyboardAvoidingView>
+
+                  {/* Services */}
+                  <View style={{  }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(2),
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Services</Text>
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                        borderWidth: 0,
+                      }}
+                      itemTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      placeholderStyle={{
+                        color: selectedServiceNames.length > 0 ? '#000' : '#888',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      selectedTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                   
+                        marginVertical: responsiveHeight(0.2),
+                        overflow: 'hidden'
+                      }}
+                      data={serviceList.length > 0 ? serviceList : [{ label: "No services found", value: "no-services", disabled: true }]}
+                      maxHeight={responsiveHeight(40)}
+                      labelField="label"
+                      valueField="value"
+                      placeholder={selectedServiceNames.length > 0 ? selectedServiceNames.join(', ') : "Select services"}
+                      value={selectedServices}
+                      onChange={handleServiceSelection}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                      renderItem={(item: any) => {
+                        const isSelected = selectedServices.includes(item.value);
+                        return (
+                          <View style={{
+                            paddingVertical: responsiveHeight(1),
+                            paddingHorizontal: responsiveWidth(3),
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: isSelected ? '#E194D3' : 'transparent'
+                          }}>
+                            <Text style={{
+                              color: isSelected ? '#000' : '#000',
+                              fontSize: responsiveFontSize(1.7),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              {item.label}
+                            </Text>
+                          </View>
+                        );
+                      }}
+                    />
+                  </View>
+                </ScrollView>
+              </ScrollView>
+            </View>
+            {/* Buttons Row */}
+            <View style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              backgroundColor: '#fff',
+              marginTop: responsiveHeight(-8),
+              marginBottom: responsiveHeight(0),
+              padding: 8,
+              gap: 2,
+            }}>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: '#fff',
+                  borderRadius: 10,
+                  borderWidth: 1.5,
+                  borderColor: '#E8E7E7',
+                  flex: 1,
+                  height: responsiveHeight(6),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: responsiveWidth(2),
+                  marginRight: 6,
+                }}
+                onPress={() => setUpdateModalVisible(false)}
+              >
+                <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+                onPress={handleUpdate}
+                disabled={isUpdating}
+              >
+                <LinearGradient
+                  colors={['#273186', '#E194D3']}
+                  start={{ x: 0.1, y: 0.1 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={{
+                    borderRadius: responsiveWidth(2),
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                    {isUpdating ? 'Updating...' : 'Update'}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
           </Modal>
 
           {/* Delete Confirmation Modal */}
@@ -1112,21 +1127,29 @@ const styles = StyleSheet.create<Styles>({
     backgroundColor: '#F5F5F5',
   },
   headerGradient: {
-    paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
-    paddingBottom: responsiveHeight(2),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(5),
+  },
+  menuButton: {
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
     color: '#fff',
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: '600',
-    marginLeft: responsiveWidth(5),
   },
   backButton: {
     padding: 5,
@@ -1494,6 +1517,10 @@ const styles = StyleSheet.create<Styles>({
   dropdownFieldText: {
     color: '#000',
     fontSize: responsiveFontSize(1.5),
+  },
+  backIcon: {
+    width: 28,
+    height: 28,
   },
 });
 
