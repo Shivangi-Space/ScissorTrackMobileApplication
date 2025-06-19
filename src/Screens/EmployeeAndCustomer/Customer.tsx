@@ -743,7 +743,7 @@ const Customer = ({ navigation }: CustomerProps) => {
         end={{ x: 0.41, y: 0.01 }}
         locations={[0, 1]}
         style={styles.headerGradient}
-      >
+        >
         <View style={styles.header}>
           <TouchableOpacity
             onPress={handleMenuPress}
@@ -755,7 +755,7 @@ const Customer = ({ navigation }: CustomerProps) => {
             <Text style={styles.headerTitle}>Customers</Text>
           </View>
         </View>
-      </LinearGradient>
+        </LinearGradient>
 
       <View style={styles.searchContainer}>
         <Image
@@ -1726,7 +1726,7 @@ const styles = StyleSheet.create({
   },
   addButton: {
     position: 'absolute',
-    bottom: responsiveHeight(12.5),
+    bottom: responsiveHeight(15),
     right: responsiveWidth(10),
     alignItems: 'center',
     justifyContent: 'center',
@@ -2005,3 +2005,5 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
 });
+
+

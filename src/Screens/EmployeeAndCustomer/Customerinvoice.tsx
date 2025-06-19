@@ -15,21 +15,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 type RootStackParamList = {
-  InvoicePreview: {
-    invoice: {
-      id: string;
-      customer: {
-        name: string;
-        phone: string;
-        email: string;
-        gender: string;
-      };
-      total: number;
-      date: string;
-      customerId: string;
-      salonId: string;
-    };
-    mode: 'view' | 'edit';
+  SingleInvoiceDetail: {
     customerId: string;
     salonId: string;
     invoiceId: string;
@@ -73,6 +59,12 @@ const invoice = [
 
 const formatIndianCurrency = (num: number) => {
   return num.toLocaleString('en-IN');
+};
+
+const convertDateFormat = (dateStr: string) => {
+  if (!dateStr || !dateStr.includes('/')) return dateStr;
+  const [day, month, year] = dateStr.split('/');
+  return `${year}/${month}/${day}`;
 };
 
 const CustomerInvoices = () => {
@@ -229,31 +221,15 @@ const CustomerInvoices = () => {
             </View>
           )}
           renderItem={({item}) => {
-            const formattedInvoice = {
-              id: item.id,
-              customer: {
-                name: item.clientName,
-                phone: item.clientPhoneNumber || '',
-                email: item.clientEmail || '',
-                gender: item.clientGender || 'Other'
-              },
-              total: Number(item.amount.replace(/[^0-9.-]+/g, '')),
-              date: item.date,
-              customerId: item.clientId || '',
-              salonId: route.params.salonId
-            };
-
             return (
               <TouchableOpacity 
                 style={styles.invoiceCard}
                 onPress={() => {
-                  navigation.navigate('InvoicePreview', {
-                    invoice: formattedInvoice,
-                    mode: 'view',
+                  navigation.navigate('SingleInvoiceDetail', {
                     customerId: item.clientId || '',
                     salonId: route.params.salonId,
                     invoiceId: item.id,
-                    invoiceDate: item.date
+                    invoiceDate: convertDateFormat(item.date)
                   });
                 }}
               >
@@ -374,7 +350,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(4),
     marginTop: responsiveHeight(1),
   },
   invoiceHeader: {
@@ -460,6 +435,3 @@ const styles = StyleSheet.create({
 });
 
 export default CustomerInvoices;
-function setSearchText(text: any) {
-  throw new Error('Function not implemented.');
-}

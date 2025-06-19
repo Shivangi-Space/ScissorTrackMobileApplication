@@ -1896,8 +1896,4 @@ export async function logoutSession(customerId: string, salonId?: string) {
     console.error('❌ Error logging out session:', error?.response?.data || error.message);
     throw error;
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> d19a47819763a2e72ce861416980da8b4df3738b

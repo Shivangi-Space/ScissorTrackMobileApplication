@@ -370,15 +370,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       // Helper: extract employee info directly from service/product item
       function extractEmployeesFromItem(item: any) {
         // If employeeName exists, create an array with one employee object
-<<<<<<< HEAD
-        if (item.employeeId) {
-          return [{
-            employeeId: item.employeeId,  
-=======
         if (item.employeeId && item.employeeName) {
           return [{
             employeeId: item.employeeId,  // using name as ID since no ID provided
->>>>>>> d19a47819763a2e72ce861416980da8b4df3738b
             employeeName: item.employeeName,
             employeeCommission: item.employeeCommission ? `${item.employeeCommission}%` : '0%'
           }];
