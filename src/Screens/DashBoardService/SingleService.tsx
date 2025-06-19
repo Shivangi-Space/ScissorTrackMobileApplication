@@ -70,6 +70,7 @@ interface CustomerItem {
   clientGender?: string;
   lastVisit?: string;
   serviceCount?: number;
+  clientStatus?: string; // ✅ Add this field
 }
 interface EmployeeItem {
   employeeId?: string;
@@ -1148,6 +1149,7 @@ const SingleService = () => {
           clientGender: customer.clientGender || '',
           lastVisit: 'Today',
           serviceCount: 1,
+          clientStatus: customer.clientStatus || customer.status || 'active', // ✅ Add status mapping
         }));
 
         setCustomerList(formattedCustomers);
@@ -2259,6 +2261,46 @@ const SingleService = () => {
   const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
   const secondItems = Array.from({ length: 60 }, (_, i) => i.toString());
 
+  const handleCustomerPress = async (customer: CustomerItem) => {
+    try {
+      // Check if customer has valid ID
+      if (!customer?.clientId) {
+        ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
+        return;
+      }
+  
+      // Check status from current data first
+      if (customer?.clientStatus?.toLowerCase() === 'inactive' || 
+          customer?.clientStatus?.toLowerCase() === 'deleted') {
+        ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
+        return;
+      }
+  
+      // Optional: Fetch fresh customer data to double-check status
+      // const customerResponse = await getSingleCustomer(customerId, idSalon, customer.clientId);
+      // 
+      // if (customerResponse?.statuscode === 404 || 
+      //     !customerResponse?.data ||
+      //     customerResponse.data.clientStatus?.toLowerCase() === 'inactive' ||
+      //     customerResponse.data.clientStatus?.toLowerCase() === 'deleted') {
+      //   ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
+      //   return;
+      // }
+  
+      // Navigate if all checks pass
+      navigation.navigate('CustomerProfile', {
+        client: {
+          ...customer,
+          customerId,
+          salonId: idSalon,
+        },
+      });
+    } catch (error) {
+      console.error('Error checking customer status:', error);
+      ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -2420,22 +2462,23 @@ const SingleService = () => {
                   //     },
                   //   });
                   // }}
-                  onPress={() => {
-                    if (!customer?.clientId) {
-                      ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
-                      return;
-                    }
+                  // onPress={() => {
+                  //   if (!customer?.clientId) {
+                  //     ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
+                  //     return;
+                  //   }
 
-                    navigation.navigate('CustomerProfile', {
-                      client: {
-                        ...customer,
-                        customerId,
-                        salonId: idSalon,
-                      },
+                  //   navigation.navigate('CustomerProfile', {
+                  //     client: {
+                  //       ...customer,
+                  //       customerId,
+                  //       salonId: idSalon,
+                  //     },
 
-                    });
-                  }}
+                  //   });
+                  // }}
 
+                  onPress={() => handleCustomerPress(customer)}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     {/* Left side: Avatar + Name + Phone */}

@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { PanGestureHandler, State } from 'react-native-gesture-handler';
 import * as yup from 'yup';
 // import Icon from 'react-native-vector-icons/Ionicons';
 import axios from 'axios';
@@ -109,6 +110,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     employeeName: string;
     employeeStatus: string;
   }
+  const onGestureEvent = (event: any) => {
+    // Gesture को block करें
+    return;
+  };
 
   // Add this state at the top of your component
   const [dropdownKey, setDropdownKey] = useState(0);
@@ -2002,7 +2007,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       justifyContent: 'center',
                       marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
                     }}
-                      >
+                  >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text
                         style={{
@@ -2101,67 +2106,67 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </View>
 
                         {/* Buttons Row */}
-                      
+
                       </View>
-                      
+
                     </View>
                     <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
-                          paddingBottom: responsiveHeight(1),
-                          marginHorizontal: responsiveWidth(4),
-                        
-                          // borderTopWidth: 1,
-                       
-                           backgroundColor: '#fff', 
-                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
-                          }}>
-                          <TouchableOpacity
-                                         style={{
-                                          backgroundColor: '#fff',
-                                          borderRadius: 10,
-                                          borderWidth: 1.5,
-                                          borderColor: '#E8E7E7',
-                                          flex: 1,
-                                          height: responsiveHeight(6),
-                                          justifyContent: 'center',
-                                          alignItems: 'center',
-                                          marginHorizontal: responsiveWidth(4),
-                                          marginRight: -6,
-                                        }}
-                            onPress={() => setShowTimeModal(false)}
-                            >
-                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                           style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), }}
-                            onPress={() => {
-                              // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
-                              // handleInputChange('avgProcessingTime', totalMinutes.toString());
-                              const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
-                              handleInputChange('avgProcessingTime', totalSeconds.toString());
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                      paddingBottom: responsiveHeight(1),
+                      marginHorizontal: responsiveWidth(4),
 
-                              setShowTimeModal(false);
-                              setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
-                            }}
-                            >
-                            <LinearGradient
-                              colors={['#273186', '#E194D3']}
-                              start={{ x: 0.1, y: 0.1 }}
-                              end={{ x: 1, y: 0.5 }}
-                              style={{
-                                borderRadius: responsiveWidth(2),
-                                height: responsiveHeight(6),
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}
-                            >
-                              <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
-                            </LinearGradient>
-                          </TouchableOpacity>
-                        </View>
+                      // borderTopWidth: 1,
+
+                      backgroundColor: '#fff',
+                      // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
+                    }}>
+                      <TouchableOpacity
+                        style={{
+                          backgroundColor: '#fff',
+                          borderRadius: 10,
+                          borderWidth: 1.5,
+                          borderColor: '#E8E7E7',
+                          flex: 1,
+                          height: responsiveHeight(6),
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          marginHorizontal: responsiveWidth(4),
+                          marginRight: -6,
+                        }}
+                        onPress={() => setShowTimeModal(false)}
+                      >
+                        <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), }}
+                        onPress={() => {
+                          // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                          // handleInputChange('avgProcessingTime', totalMinutes.toString());
+                          const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
+                          handleInputChange('avgProcessingTime', totalSeconds.toString());
+
+                          setShowTimeModal(false);
+                          setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+                        }}
+                      >
+                        <LinearGradient
+                          colors={['#273186', '#E194D3']}
+                          start={{ x: 0.1, y: 0.1 }}
+                          end={{ x: 1, y: 0.5 }}
+                          style={{
+                            borderRadius: responsiveWidth(2),
+                            height: responsiveHeight(6),
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
+                        </LinearGradient>
+                      </TouchableOpacity>
+                    </View>
                   </Modal>
 
 
@@ -2801,7 +2806,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             marginBottom: responsiveHeight(0),
             padding: 8,
             gap: 2,
-             }}>
+          }}>
             <TouchableOpacity
               style={{
                 backgroundColor: '#fff',
