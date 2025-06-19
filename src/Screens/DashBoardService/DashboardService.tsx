@@ -1440,7 +1440,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         borderColor: '#273186',
         borderWidth: 1,
         shadowOpacity: 0.2,
-      }]}>
+        }]}>
         <Image
           source={require('../../assets/Icons/search.png')}
           style={{
@@ -2002,7 +2002,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       justifyContent: 'center',
                       marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
                     }}
-                  >
+                      >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text
                         style={{
@@ -2030,12 +2030,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                   <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom: 0 }}>
                     <View style={{
                       backgroundColor: '#fff',
-                      marginTop: responsiveHeight(80),
+                      marginTop: responsiveHeight(81),
                       width: responsiveWidth(92),
                       borderTopLeftRadius: responsiveWidth(5),
                       borderTopRightRadius: responsiveWidth(5),
                       paddingBottom: responsiveHeight(-12),
-                      height: responsiveHeight(45),
+                      height: responsiveHeight(37),
 
                     }}>
                       <LinearGradient
@@ -2072,13 +2072,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             width: 100,
                             textAlign: 'center'
                           }}>Minutes</Text>
-                          {/* <Text style={{
-                            color: '#666',
-                            fontSize: responsiveFontSize(1.8),
-                            fontWeight: '500',
-                            width: 100,
-                            textAlign: 'center'
-                          }}>Seconds</Text> */}
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
                           <WheelPicker
@@ -2108,31 +2101,42 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </View>
 
                         {/* Buttons Row */}
-                        <View style={{
+                      
+                      </View>
+                      
+                    </View>
+                    <View style={{
                           flexDirection: 'row',
                           justifyContent: 'space-between',
                           alignItems: 'center',
                           paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
-                          paddingVertical: responsiveHeight(2.2),
+                          paddingBottom: responsiveHeight(1),
+                          marginHorizontal: responsiveWidth(4),
+                        
                           // borderTopWidth: 1,
-                          borderTopColor: '#f0f0f0',
-
-                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
+                       
+                           backgroundColor: '#fff', 
                           // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
-                        }}>
+                          }}>
                           <TouchableOpacity
-                            style={[styles.CancalBtn, {
-                              flex: 1, height: responsiveHeight(6),
-                              marginRight: responsiveWidth(2),
-                            }]}
+                                         style={{
+                                          backgroundColor: '#fff',
+                                          borderRadius: 10,
+                                          borderWidth: 1.5,
+                                          borderColor: '#E8E7E7',
+                                          flex: 1,
+                                          height: responsiveHeight(6),
+                                          justifyContent: 'center',
+                                          alignItems: 'center',
+                                          marginHorizontal: responsiveWidth(4),
+                                          marginRight: -6,
+                                        }}
                             onPress={() => setShowTimeModal(false)}
-                          >
+                            >
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
-                            style={[styles.UpdateBtn, {
-                              flex: 1, height: responsiveHeight(6),
-                            }]}
+                           style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), }}
                             onPress={() => {
                               // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
                               // handleInputChange('avgProcessingTime', totalMinutes.toString());
@@ -2142,7 +2146,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               setShowTimeModal(false);
                               setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                             }}
-                          >
+                            >
                             <LinearGradient
                               colors={['#273186', '#E194D3']}
                               start={{ x: 0.1, y: 0.1 }}
@@ -2158,8 +2162,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             </LinearGradient>
                           </TouchableOpacity>
                         </View>
-                      </View>
-                    </View>
                   </Modal>
 
 
@@ -2799,7 +2801,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             marginBottom: responsiveHeight(0),
             padding: 8,
             gap: 2,
-          }}>
+             }}>
             <TouchableOpacity
               style={{
                 backgroundColor: '#fff',
@@ -3152,13 +3154,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    overflow: 'hidden',  // 👈 Add this
+    width: '100%',
+    alignSelf: 'center',
+    
   },
   containerr: {
     flex: 1,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
-
     marginHorizontal: responsiveWidth(-3.2),
     marginBottom: responsiveHeight(10),
   },

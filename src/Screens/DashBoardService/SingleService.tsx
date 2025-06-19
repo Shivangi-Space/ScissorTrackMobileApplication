@@ -3067,16 +3067,19 @@ const SingleService = () => {
                                                   /> */}
                 </TouchableOpacity>
 
-                <Modal visible={showUpdateTimeModal} transparent animationType="slide">
-                  <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: -15, alignItems: 'center' }}>
+             
+                <Modal visible={showUpdateTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom: 0 }}>
+                  
                     <View style={{
                       backgroundColor: '#fff',
-                      marginTop: responsiveHeight(60),
+                      marginTop: responsiveHeight(81),
                       width: responsiveWidth(92),
                       borderTopLeftRadius: responsiveWidth(5),
                       borderTopRightRadius: responsiveWidth(5),
-                      paddingBottom: responsiveHeight(2),
-                      height: responsiveHeight(45),
+                      paddingBottom: responsiveHeight(-1),
+                      marginBottom: responsiveHeight(-1),
+                      height: responsiveHeight(37),
+
                     }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
@@ -3096,7 +3099,7 @@ const SingleService = () => {
                         }}>Service Duration</Text>
                       </LinearGradient>
 
-                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2) }}>
+                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2), paddingBottom: responsiveHeight(1)   }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                           <Text style={{
                             color: '#666',
@@ -3146,37 +3149,42 @@ const SingleService = () => {
                         </View>
 
                         {/* Buttons Row */}
-                        <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
-                          paddingVertical: responsiveHeight(2),
-                          // borderTopWidth: 1,
-                          borderTopColor: '#f0f0f0',
-
-                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
-                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
-                        }}>
+                       
+                      </View>
+                    </View>
+                      <View style={{
+                         flexDirection: 'row',
+                         justifyContent: 'space-between',
+                         alignItems: 'center',
+                         paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                         paddingBottom: responsiveHeight(1),
+                         marginHorizontal: responsiveWidth(4),
+                       
+                         // borderTopWidth: 1,
+                      
+                          backgroundColor: '#fff', 
+                  
+                          }}>
                           <TouchableOpacity
-                            style={{
-                              width: responsiveWidth(35),
+                             style={{
                               backgroundColor: '#fff',
-                              borderRadius: responsiveWidth(2),
-                              borderWidth: 1,
+                              borderRadius: 10,
+                              borderWidth: 1.5,
                               borderColor: '#E8E7E7',
                               flex: 1,
-                              marginRight: responsiveWidth(2),
                               height: responsiveHeight(6),
                               justifyContent: 'center',
                               alignItems: 'center',
+                              marginHorizontal: responsiveWidth(4),
+                              marginRight: -6,
+                              marginBottom: responsiveHeight(1),
                             }}
                             onPress={() => setShowUpdateTimeModal(false)}
                           >
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
-                            style={{ flex: 1, height: responsiveHeight(6) }}
+                            style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), marginBottom: responsiveHeight(1), }}
                             onPress={() => {
                               // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
                               // handleInputChange('avgProcessingTime', totalMinutes.toString());
@@ -3202,10 +3210,7 @@ const SingleService = () => {
                             </LinearGradient>
                           </TouchableOpacity>
                         </View>
-                      </View>
-
-                    </View>
-                  </View>
+                
                 </Modal>
 
 

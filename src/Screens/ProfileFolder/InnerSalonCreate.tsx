@@ -54,7 +54,14 @@ const salonFormSchema = yup.object().shape({
     .string()
     .matches(/^(\d{10}|\d{12})$/, 'Contact number must be 10 or 12 digits long')
     .required('Contact number is required'),
-  email: yup.string().required('Email is required'),
+  email: yup
+    .string()
+    .matches(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      'Invalid email format',
+    )
+    .email('Invalid email format')
+    .required('Email is required'),
   address: yup.string().required('Address is required'),
   colonyName: yup.string().required('colonyName is required'),
   landmark: yup.string().required('landmark is required'),
@@ -218,7 +225,7 @@ const Organization = ({navigation}: OrganizationProps) => {
         });
         return;
       }
-      const emailRegex = /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i;
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       if (!emailRegex.test(formData.email)) {
         Toast.show({
           text1: 'Invalid Email',

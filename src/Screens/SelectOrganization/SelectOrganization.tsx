@@ -290,7 +290,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Let's Set Up Your Salon!</Text>
         <TouchableOpacity
-          style={{ position: 'absolute', marginLeft: responsiveWidth(67),  borderRadius: 100 }}
+          style={{ position: 'absolute', marginLeft: responsiveWidth(69),  borderRadius: 100 }}
           onPress={() => setShowLogoutModal(true)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >

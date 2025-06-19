@@ -678,7 +678,7 @@ const CustomerProfileScreen = () => {
                   }}
                 >
                   {/* Customer Name */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <View style={{  }}>
                     <Text style={{
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),
@@ -744,7 +744,7 @@ const CustomerProfileScreen = () => {
                   </View>
 
                   {/* Email */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <View style={{  }}>
                     <Text style={{
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),
@@ -788,7 +788,7 @@ const CustomerProfileScreen = () => {
                   </View>
 
                   {/* Phone Number */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <View style={{ }}>
                     <Text style={{
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),
@@ -833,7 +833,7 @@ const CustomerProfileScreen = () => {
                   </View>
 
                   {/* Date of Birth */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <View style={{  }}>
                     <Text style={{
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),
@@ -881,14 +881,14 @@ const CustomerProfileScreen = () => {
                   )}
 
                   {/* Gender */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <View style={{ }}>
                     <Text style={{
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),
                       fontWeight: '500',
-                   
+            
                       marginTop: responsiveHeight(1),
-                      marginBottom: responsiveHeight(1),
+               
                     }}>Gender</Text>
                     <Dropdown
                       style={{
@@ -905,7 +905,7 @@ const CustomerProfileScreen = () => {
                         paddingVertical: responsiveHeight(0.5)
                       }}
                       placeholderStyle={{
-                        color: selectedServiceNames.length > 0 ? '#000' : '#888',
+                        color: '#888',
                         fontSize: responsiveFontSize(1.7),
                         paddingVertical: responsiveHeight(0.5)
                       }}
@@ -918,13 +918,9 @@ const CustomerProfileScreen = () => {
                         borderRadius: responsiveWidth(2),
                         marginHorizontal: responsiveWidth(1),
                         marginVertical: responsiveHeight(0.2),
-                        overflow: 'hidden',
-                        bottom: responsiveHeight(50)
+                        overflow: 'hidden'
                       }}
-                      data={genderData.map((item, index) => ({
-                        ...item,
-                        key: `gender-${item.value}-${index}`
-                      }))}
+                      data={genderData}
                       maxHeight={responsiveHeight(40)}
                       labelField="label"
                       valueField="value"
@@ -934,7 +930,7 @@ const CustomerProfileScreen = () => {
                         setUpdateFormData({ ...updateFormData, clientGender: item.value });
                       }}
                       iconStyle={{ tintColor: '#6643b5' }}
-                      renderItem={(item: any, selected?: boolean) => (
+                      renderItem={(item, selected) => (
                         <View style={{
                           paddingVertical: responsiveHeight(1),
                           paddingHorizontal: responsiveWidth(3),
@@ -955,7 +951,7 @@ const CustomerProfileScreen = () => {
                   </View>
 
                   {/* Services */}
-                  <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <View style={{  }}>
                     <Text style={{
                       color: '#666',
                       fontSize: responsiveFontSize(1.6),

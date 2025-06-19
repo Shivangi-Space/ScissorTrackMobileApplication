@@ -65,6 +65,7 @@ import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
 import UpdateSalon from '../Screens/UpdateSalon';
 import SingleInvoiceDetail from '../Screens/DailySales/SingleInvoiceDetail';
+import DashboardServices from '../Screens/DashBoardService/DashboardService';
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
 export type RootStackParamList = {
@@ -354,7 +355,8 @@ const AuthStack = () => {
             />
             <Stack.Screen
               name="AddDashboardCategoryAndService"
-              component={DashboardCategoryAndServices}
+              // component={DashboardCategoryAndServices}
+              component={DashboardServices}
               options={{headerShown: false}}
             />
             <Stack.Screen
