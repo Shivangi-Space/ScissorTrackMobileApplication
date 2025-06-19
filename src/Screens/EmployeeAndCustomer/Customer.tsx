@@ -101,12 +101,12 @@ const clientFormSchema = yup.object().shape({
       /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
       'Only alphabet characters are allowed with space between names',
     )
-    .max(30, 'Customer name must be 30 characters')
+    .max(100, 'Customer name must be 100 characters')
     .required('This field is required'),
   clientEmail: yup
     .string()
     .matches(
-      /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
       'Invalid email format',
     )
     .email('Invalid email format')
@@ -364,7 +364,13 @@ const Customer = ({ navigation }: CustomerProps) => {
       setClient({ ...client, [key]: value });
     } else {
       setClient({ ...client, [key]: value });
-      setValidationErrors({ ...validationErrors, [key]: '' });
+      // Don't automatically clear validation errors for clientName as it's handled in onChangeText
+      if (key !== 'clientName') {
+        setValidationErrors(prev => ({
+          ...prev,
+          [key]: ''
+        }));
+      }
     }
   };
   const handleUpdateInputChange = (key: any, value: any) => {
@@ -375,10 +381,12 @@ const Customer = ({ navigation }: CustomerProps) => {
       setUpdateServiceFormData({ ...updateServiceFormData, [key]: value });
     } else {
       setUpdateServiceFormData({ ...updateServiceFormData, [key]: value });
-      setValidationErrors({ ...validationErrors, [key]: '' });
+      setValidationErrors(prev => ({
+        ...prev,
+        [key]: ''
+      }));
     }
   };
-
   const debounce = (func: any, wait: any) => {
     let timeout: any;
     return function (...args: any) {
@@ -393,6 +401,17 @@ const Customer = ({ navigation }: CustomerProps) => {
   const handleSubmit = async () => {
     try {
       setIsAdding(true);
+      
+      // Add character limit validation for clientName (matching DashboardService.tsx)
+      if (client.clientName?.trim().length > 100) {
+        setValidationErrors(prev => ({
+          ...prev,
+          clientName: 'Customer name can\'t exceed 100 characters',
+        }));
+        setIsAdding(false);
+        return;
+      }
+      
       await clientFormSchema.validate(client, { abortEarly: false });
 
       // Get current date in DD/MM/YYYY format
@@ -898,7 +917,7 @@ const Customer = ({ navigation }: CustomerProps) => {
             if (event.type === 'set' && selectedDate) {
               handleDateSelect(showDatePicker, selectedDate);
               setIsFilterActive(true);
-              handleSearch(searchText); // Re-apply filters
+              handleSearch(searchText);
             } else {
               setShowDatePicker(null);
             }
@@ -982,7 +1001,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               }}
             >
               {/* Customer Name */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{  }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1005,7 +1024,26 @@ const Customer = ({ navigation }: CustomerProps) => {
                   }}
                   placeholder="Enter customer name"
                   placeholderTextColor="#888"
-                  onChangeText={text => handleInputChange('clientName', text)}
+                  onChangeText={text => {
+                    handleInputChange('clientName', text);
+
+                    if (text.trim().length > 100) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: 'Customer name can\'t exceed 100 characters',
+                      }));
+                    } else if (!text.trim()) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: 'This field is required',
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: '',
+                      }));
+                    }
+                  }}
                   value={client.clientName}
                 />
                 {validationErrors.clientName && (
@@ -1016,7 +1054,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               </View>
 
               {/* Email */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{  }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1051,7 +1089,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               </View>
 
               {/* Mobile Number */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{  }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1086,7 +1124,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               </View>
 
               {/* Date of Birth */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1145,7 +1183,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               )}
 
               {/* Gender */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1580,7 +1618,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
     marginTop: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(5),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -1610,7 +1648,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(5),
     marginTop: responsiveHeight(1),
   },
   customerCardHeader: {
@@ -1688,7 +1726,7 @@ const styles = StyleSheet.create({
   },
   addButton: {
     position: 'absolute',
-    bottom: responsiveHeight(14.5),
+    bottom: responsiveHeight(12.5),
     right: responsiveWidth(10),
     alignItems: 'center',
     justifyContent: 'center',
