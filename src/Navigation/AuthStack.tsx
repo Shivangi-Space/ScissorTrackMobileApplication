@@ -65,7 +65,7 @@ import DrawerNavigation from './DrawerNavigation';
 import SingleProduct from '../Screens/Inventory/singleProduct';
 import UpdateSalon from '../Screens/UpdateSalon';
 import SingleInvoiceDetail from '../Screens/DailySales/SingleInvoiceDetail';
-import DashboardServices from '../Screens/DashBoardService/DashboardService';
+import DashboardServices from '../Screens/Sevices/Services';
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
 export type RootStackParamList = {
@@ -90,7 +90,8 @@ export type RootStackParamList = {
   Splash: undefined;
   GoogleSignIn: undefined;
   AddInvoiceForm: undefined;
-  AddDashboardCategoryAndService: undefined;
+  // AddDashboardCategoryAndService: undefined;
+  MainServiceScreen: undefined,
   InvoiceDetialsServiceAndProduct: undefined;
   workinghours: {
     salonData: {
@@ -353,11 +354,21 @@ const AuthStack = () => {
               component={DashboardSerViceTopNavigationssss}
               options={{headerShown: false}}
             />
-            <Stack.Screen
+            {/* <Stack.Screen
               name="AddDashboardCategoryAndService"
               // component={DashboardCategoryAndServices}
               component={DashboardServices}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                gestureEnabled: false, // disable horizontal gestures
+              }}
+            /> */}
+            <Stack.Screen 
+              name="MainServiceScreen"
+              component={DashboardServices}
+              options={{
+                headerShown: false
+              }}
             />
             <Stack.Screen
               name="Dashboard"
