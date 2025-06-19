@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import {
   View,
@@ -42,6 +44,7 @@ import { showToast } from '../../utils/toast';
 import { WheelPicker } from 'react-native-wheel-picker-android';
 import EmployeeFormModal from '../EmployeeFormModal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+
 
 // Add type for route params at the top of the file after imports
 type SingleServiceRouteParams = {
@@ -822,9 +825,9 @@ const SingleService = () => {
   };
 
   // Update useEffect to use the component-level fetchServiceData
-  useEffect(() => {
-    fetchServiceData();
-  }, [service]);
+  // useEffect(() => {
+  //   fetchServiceData();
+  // }, [service]);
 
   const toggle = () => {
     setAddModalVisible(!isAddModalVisible);
@@ -1093,56 +1096,36 @@ const SingleService = () => {
   };
 
   // Modify the existing useEffect that handles initial data loading
-  useEffect(() => {
-    if (customerId && idSalon) {
-      console.log('Initializing data with:', { customerId, idSalon });
-      // Fetch categories along with other data
-      getCategory(customerId, idSalon);
+  // useEffect(() => {
+  //   if (customerId && idSalon) {
+  //     console.log('Initializing data with:', { customerId, idSalon });
+  //     // Fetch categories along with other data
+  //     getCategory(customerId, idSalon);
 
-      if (selectedTab === 'Customer') {
-        getCustomerList(customerId, idSalon, serviceId);
-      } else {
-        getEmployeeList(customerId, idSalon);
-      }
-    }
-  }, [customerId, idSalon]);
-
-  // const getCustomerList = async (customerId: any, idSalon: any, serviceId: any) => {
-  //   try {
-  //     console.log('Fetching customer list for single service:', { customerId, idSalon, serviceId });
-
-  //     setCustomerList([]);
-  //     setCustomers([]);
-
-  //     // Call the single service API directly
-  //     const response = await getSingleServiceData(customerId, idSalon, serviceId);
-  //     console.log('Single Service API Response:', response);
-
-  //     if (response?.data?.customerList && Array.isArray(response.data.customerList)) {
-  //       console.log('Customer list from API:', response.data.customerList);
-
-  //       const formattedCustomers = response.data.customerList.map((customer: any) => ({
-  //         clientId: customer.clientId,
-  //         clientName: customer.clientName,
-  //         name: customer.clientName,
-  //         clientGender: customer.clientGender || '',
-  //         lastVisit: 'Today', // or actual data if available
-  //         serviceCount: 1, // default
-  //       }));
-
-  //       setCustomerList(formattedCustomers);
-  //       setCustomers(formattedCustomers);
+  //     if (selectedTab === 'Customer') {
+  //       getCustomerList(customerId, idSalon, serviceId);
   //     } else {
-  //       console.warn('No customer list in single service API response');
-  //       setCustomerList([]);
-  //       setCustomers([]);
+  //       getEmployeeList(customerId, idSalon);
   //     }
-  //   } catch (error: any) {
-  //     console.error('Error fetching single service customer list:', error);
-  //   } finally {
-  //     setIsLoading(false);
   //   }
-  // };
+  // }, [customerId, idSalon]);
+  useFocusEffect(
+    useCallback(() => {
+      if (customerId && idSalon) {
+        console.log('Screen focused. Refreshing data with:', { customerId, idSalon });
+  
+        getCategory(customerId, idSalon);
+  
+        if (selectedTab === 'Customer') {
+          getCustomerList(customerId, idSalon, serviceId);
+        } else {
+          getEmployeeList(customerId, idSalon);
+        }
+      }
+  
+      // optional: you can return a cleanup function here if needed
+    }, [customerId, idSalon, selectedTab, serviceId])
+  );
 
   const getCustomerList = async (customerId: any, idSalon: any, serviceId: any) => {
     try {
@@ -1409,16 +1392,32 @@ const SingleService = () => {
   }, []);
 
   // Add this useEffect to initialize data when component mounts
-  useEffect(() => {
-    if (customerId && idSalon) {
-      console.log('Initializing data with:', { customerId, idSalon });
+  // useEffect(() => {
+  //   if (customerId && idSalon) {
+  //     console.log('Initializing data with:', { customerId, idSalon });
+  //     if (selectedTab === 'Customer') {
+  //       getCustomerList(customerId, idSalon, serviceId);
+  //     } else {
+  //       getEmployeeList(customerId, idSalon);
+  //     }
+  //   }
+  // }, [customerId, idSalon]);
+  useFocusEffect(
+    useCallback(() => {
+      // Hard refresh service data and tabs whenever screen is re-focused
+      fetchServiceData();
+  
+      // Also refresh based on selected tab
       if (selectedTab === 'Customer') {
         getCustomerList(customerId, idSalon, serviceId);
-      } else {
+      } else if (selectedTab === 'Employees') {
         getEmployeeList(customerId, idSalon);
       }
-    }
-  }, [customerId, idSalon]);
+  
+      // No cleanup needed
+    }, [selectedTab, customerId, idSalon, serviceId])
+  );
+  
 
   // Remove the extra closing curly brace that was here
 
@@ -1577,7 +1576,7 @@ const SingleService = () => {
 
   const handleUpdateService = async () => {
     try {
-      setIsAdding(true); // <-- to start loading state
+      setIsAdding(true);
       // Clear validation errors before validation
       setVailidationErrors({});
       // Validate required fields
@@ -1685,18 +1684,7 @@ const SingleService = () => {
       console.log('Update Service Request:', updateData);
       const response = await updateService(updateData);
 
-      // if (response.success) {
-      //   setUpdateModalVisible(false);
-
-      //   if (route.params?.onUpdate) {
-      //     route.params.onUpdate();
-      //   }
-      //   await fetchServiceData();
-      // }
       if (response.success) {
-        // Close modal immediately
-        // setUpdateModalVisible(false);
-
         Toast.show({
           text1: 'Service updated successfully',
           type: 'success',
@@ -1770,7 +1758,7 @@ const SingleService = () => {
       }
     } catch (error: any) {
       console.error('Update Service Error:', error);
-      setIsAdding(false); // ❗ also stop updating on error
+      setIsAdding(false);
       setVailidationErrors({
         ...vailidationErrors,
         general: error.message || 'Failed to update service'
@@ -1783,7 +1771,7 @@ const SingleService = () => {
   const removeFieldError = (field: keyof ValidationErrors) => {
     setVailidationErrors(prevErrors => {
       const updatedErrors = { ...prevErrors };
-      delete updatedErrors[field]; // Remove that specific field’s error
+      delete updatedErrors[field]; // Remove that specific field's error
       return updatedErrors;
     });
   };
@@ -2559,7 +2547,7 @@ const SingleService = () => {
                       {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
                     </Text>
 
-                    {employee?.employeeSpecialization ? (
+                    {/* {employee?.employeeSpecialization ? (
                       <View style={styles.specializationTag}>
                         <Text style={styles.specializationText}>
                           Specialization: {employee.employeeSpecialization}
@@ -2567,7 +2555,15 @@ const SingleService = () => {
                       </View>
                     ) : (
                       <Text style={styles.listItemSubtext}>Specialist</Text>
-                    )}
+                    )} */}
+                    {employee?.isServiceProvider ? (
+  <View style={styles.specializationTag}>
+    <Text style={styles.specializationText}>
+      Specialist
+    </Text>
+  </View>
+) : null}
+
 
                   </View>
 
@@ -3077,16 +3073,19 @@ const SingleService = () => {
                                                   /> */}
                 </TouchableOpacity>
 
-                <Modal visible={showUpdateTimeModal} transparent animationType="slide">
-                  <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: -15, alignItems: 'center' }}>
+             
+                <Modal visible={showUpdateTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom: 0 }}>
+                  
                     <View style={{
                       backgroundColor: '#fff',
-                      marginTop: responsiveHeight(60),
+                      marginTop: responsiveHeight(81),
                       width: responsiveWidth(92),
                       borderTopLeftRadius: responsiveWidth(5),
                       borderTopRightRadius: responsiveWidth(5),
-                      paddingBottom: responsiveHeight(2),
-                      height: responsiveHeight(45),
+                      paddingBottom: responsiveHeight(-1),
+                      marginBottom: responsiveHeight(-1),
+                      height: responsiveHeight(37),
+
                     }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
@@ -3106,7 +3105,7 @@ const SingleService = () => {
                         }}>Service Duration</Text>
                       </LinearGradient>
 
-                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2) }}>
+                      <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2), paddingBottom: responsiveHeight(1)   }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                           <Text style={{
                             color: '#666',
@@ -3156,37 +3155,42 @@ const SingleService = () => {
                         </View>
 
                         {/* Buttons Row */}
-                        <View style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
-                          paddingVertical: responsiveHeight(2),
-                          // borderTopWidth: 1,
-                          borderTopColor: '#f0f0f0',
-
-                          paddingBottom: 8, backgroundColor: '#fff', marginBottom: responsiveHeight(1), gap: 2,
-                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
-                        }}>
+                       
+                      </View>
+                    </View>
+                      <View style={{
+                         flexDirection: 'row',
+                         justifyContent: 'space-between',
+                         alignItems: 'center',
+                         paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                         paddingBottom: responsiveHeight(1),
+                         marginHorizontal: responsiveWidth(4),
+                       
+                         // borderTopWidth: 1,
+                      
+                          backgroundColor: '#fff', 
+                  
+                          }}>
                           <TouchableOpacity
-                            style={{
-                              width: responsiveWidth(35),
+                             style={{
                               backgroundColor: '#fff',
-                              borderRadius: responsiveWidth(2),
-                              borderWidth: 1,
+                              borderRadius: 10,
+                              borderWidth: 1.5,
                               borderColor: '#E8E7E7',
                               flex: 1,
-                              marginRight: responsiveWidth(2),
                               height: responsiveHeight(6),
                               justifyContent: 'center',
                               alignItems: 'center',
+                              marginHorizontal: responsiveWidth(4),
+                              marginRight: -6,
+                              marginBottom: responsiveHeight(1),
                             }}
                             onPress={() => setShowUpdateTimeModal(false)}
                           >
                             <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
-                            style={{ flex: 1, height: responsiveHeight(6) }}
+                            style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), marginBottom: responsiveHeight(1), }}
                             onPress={() => {
                               // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
                               // handleInputChange('avgProcessingTime', totalMinutes.toString());
@@ -3212,10 +3216,7 @@ const SingleService = () => {
                             </LinearGradient>
                           </TouchableOpacity>
                         </View>
-                      </View>
-
-                    </View>
-                  </View>
+                
                 </Modal>
 
 
@@ -4127,7 +4128,7 @@ const SingleService = () => {
                       backgroundColor: '#f5f5f5',
                     },
                     ]}
-                    placeholder="Service name *"
+                    placeholder="Service name"
                     placeholderTextColor={'grey'}
                     value={serviceFormData.serviceName}
                     onChangeText={text => handleInputChange('serviceName', text)}

@@ -370,9 +370,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       // Helper: extract employee info directly from service/product item
       function extractEmployeesFromItem(item) {
         // If employeeName exists, create an array with one employee object
-        if (item.employeeName) {
+        if (item.employeeId && item.employeeName) {
           return [{
-            employeeId: item.employeeName,  // using name as ID since no ID provided
+            employeeId: item.employeeId,  // using name as ID since no ID provided
             employeeName: item.employeeName,
             employeeCommission: item.employeeCommission ? `${item.employeeCommission}%` : '0%'
           }];
@@ -457,6 +457,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       console.log('Invoice Date (user selected):', invoiceDate);
       console.log('Date Created (timestamp):', dateCreated);
       console.log('Invoice Data:', invoiceData);
+      console.log(
+        'Employees in services payload:',
+        JSON.stringify(
+          servicesPayload.map(s => ({
+            serviceName: s.serviceName,
+            employees: s.employee
+          })),
+          null,
+          2
+        )
+      );
+      
   
       navigation.navigate('InvoicePreview', {
         invoice: invoiceData,

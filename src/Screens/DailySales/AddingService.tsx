@@ -246,6 +246,7 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
         name: serviceData.name,
         amount: serviceData.amount,
         count: serviceData.count,
+        employeeId: serviceData.employeeId,
         employeeName: serviceData.employeeName,
         employeeCommission: serviceData.employeeCommission
       });
