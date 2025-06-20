@@ -877,7 +877,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         serviceCategoryId: serviceFormData.serviceCategoryId,
         serviceProviderEmployees: serviceFormData.serviceProviderEmployees,
         serviceAmount: Number(serviceFormData.serviceAmount),
-        avgProcessingTime: serviceFormData.avgProcessingTime,
+        // avgProcessingTime: serviceFormData.avgProcessingTime,
+        avgProcessingTime: Number(serviceFormData.avgProcessingTime), // This will be in minutes
         repetitionCount: 0, // As per your required JSON format
         // repetitionIntervalDays: Number(serviceFormData.repetitionIntervalDays) || 1,
         repetitionIntervalDays: serviceFormData.repetitionIntervalDays
@@ -1294,22 +1295,35 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   };
 
 
-  const formatProcessingTime = (totalSeconds) => {
-    const total = parseInt(totalSeconds, 10);
+  // const formatProcessingTime = (totalSeconds) => {
+  //   const total = parseInt(totalSeconds, 10);
+  //   if (isNaN(total) || total === 0) return '-';
+
+  //   const hrs = Math.floor(total / 3600);
+  //   const mins = Math.floor((total % 3600) / 60);
+  //   // const secs = total % 60;
+
+  //   let formatted = '';
+  //   if (hrs > 0) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
+  //   if (mins > 0) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
+  //   // if (secs > 0) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
+
+  //   return formatted.trim();
+  // };
+
+  const formatProcessingTime = (totalMinutes) => {
+    const total = parseInt(totalMinutes, 10);
     if (isNaN(total) || total === 0) return '-';
-
-    const hrs = Math.floor(total / 3600);
-    const mins = Math.floor((total % 3600) / 60);
-    // const secs = total % 60;
-
+  
+    const hrs = Math.floor(total / 60);
+    const mins = total % 60;
+  
     let formatted = '';
     if (hrs > 0) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
     if (mins > 0) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
-    // if (secs > 0) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
-
+  
     return formatted.trim();
   };
-
 
   const formatIndianNumber = (amount: number | string) => {
     if (!amount || isNaN(Number(amount))) return '0';
@@ -2126,12 +2140,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), }}
-                        onPress={() => {
-                          // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
-                          // handleInputChange('avgProcessingTime', totalMinutes.toString());
-                          const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
-                          handleInputChange('avgProcessingTime', totalSeconds.toString());
+                        // onPress={() => {
+                        //   // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                        //   // handleInputChange('avgProcessingTime', totalMinutes.toString());
+                        //   const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
+                        //   handleInputChange('avgProcessingTime', totalSeconds.toString());
 
+                        //   setShowTimeModal(false);
+                        //   setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+                        // }}
+                        onPress={() => {
+                          const totalMinutes = selectedHours * 60 + selectedMinutes;
+                          handleInputChange('avgProcessingTime', totalMinutes.toString());
+                          
                           setShowTimeModal(false);
                           setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                         }}
