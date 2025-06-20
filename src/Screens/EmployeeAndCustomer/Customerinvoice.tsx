@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {useNavigation, useRoute, RouteProp, NavigationProp} from '@react-navigation/native';
 import {Image, TouchableOpacity} from 'react-native';
-import {View, Text, FlatList, StyleSheet, ActivityIndicator} from 'react-native';
+import {View, Text, FlatList, StyleSheet, ActivityIndicator, ScrollView} from 'react-native';
 import {
   responsiveHeight,
   responsiveWidth,
@@ -10,16 +10,19 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {TextInput} from 'react-native-gesture-handler';
 import {Avatar} from 'react-native-elements/dist/avatar/Avatar';
-import { getSingleClient } from '../../Store/Api';
+import { getSingleClient, getSingleInvoice } from '../../Store/Api';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Toast from 'react-native-toast-message';
 
 type RootStackParamList = {
-  SingleInvoiceDetail: {
+  SingleCustomerInvoiceDetail: {
     customerId: string;
     salonId: string;
     invoiceId: string;
     invoiceDate: string;
+    invoiceData: any;
+    serviceData?: any;
   };
 };
 
@@ -70,13 +73,16 @@ const convertDateFormat = (dateStr: string) => {
 const CustomerInvoices = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<{ params: RouteParams }, 'params'>>();
+  
+  console.log('🚀 CustomerInvoices received route params:', route.params);
+  
   const [searchText, setSearchText] = useState('');
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [filteredInvoices, setFilteredInvoices] = useState<Invoice[]>([]);
 
   const [filteredCustomer, setFilteredCustomer] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [clientData, setClientData] = useState(null);
+  const [clientData, setClientData] = useState<any>(null);
 
   useEffect(() => {
     const fetchClientData = async () => {
@@ -125,10 +131,12 @@ const CustomerInvoices = () => {
             console.log('Processed Unique Invoice Data:', JSON.stringify(invoiceData, null, 2));
             setInvoices(invoiceData);
             setFilteredCustomer(invoiceData);
+            setFilteredInvoices(invoiceData);
           } else {
             console.log('No invoice history found or invalid format');
             setInvoices([]);
             setFilteredCustomer([]);
+            setFilteredInvoices([]);
           }
         }
       } catch (error) {
@@ -143,14 +151,16 @@ const CustomerInvoices = () => {
 
   const handleSearch = (text: string) => {
     setSearchText(text);
-    const filtered = invoices.filter((invoice: any) => {
+    
+    // Filter invoices
+    const filteredInvoices = invoices.filter((invoice: any) => {
       const clientNameMatch = invoice.clientName &&
         invoice.clientName.toLowerCase().includes(text.toLowerCase());
       const amountMatch = invoice.amount &&
         invoice.amount.toLowerCase().includes(text.toLowerCase());
       return clientNameMatch || amountMatch;
     });
-    setFilteredCustomer(filtered);
+    setFilteredInvoices(filteredInvoices);
   };
   return (
     <View style={styles.container}>
@@ -205,7 +215,7 @@ const CustomerInvoices = () => {
         </View>
       ) : (
         <FlatList
-          data={filteredCustomer}
+          data={filteredInvoices}
           keyExtractor={item => item.id}
           contentContainerStyle={styles.listContainer}
           ListEmptyComponent={() => (
@@ -224,13 +234,71 @@ const CustomerInvoices = () => {
             return (
               <TouchableOpacity 
                 style={styles.invoiceCard}
-                onPress={() => {
-                  navigation.navigate('SingleInvoiceDetail', {
-                    customerId: item.clientId || '',
-                    salonId: route.params.salonId,
-                    invoiceId: item.id,
-                    invoiceDate: convertDateFormat(item.date)
-                  });
+                onPress={async () => {
+                  try {
+                    console.log('🔍 Fetching invoice details for:', {
+                      customerId: item.clientId,
+                      salonId: route.params.salonId,
+                      invoiceId: item.id,
+                      invoiceDate: convertDateFormat(item.date)
+                    });
+
+                    const response = await getSingleInvoice(
+                      item.clientId || '',
+                      route.params.salonId,
+                      item.id,
+                      convertDateFormat(item.date)
+                    );
+
+                    console.log('📄 API Response:', response);
+
+                    if (response?.data && response.statuscode === 200) {
+                      const navigationParams = {
+                        customerId: item.clientId || '',
+                        salonId: route.params.salonId,
+                        invoiceId: item.id,
+                        invoiceDate: convertDateFormat(item.date),
+                        invoiceData: response.data,
+                        serviceData: clientData?.services || [] // Pass service data
+                      };
+                      
+                      console.log('✅ Navigating with fetched data:', navigationParams);
+                      navigation.navigate('SingleCustomerInvoiceDetail', navigationParams);
+                    } else {
+                      console.log('❌ No data from API, using list data');
+                      // Fallback to list data if API fails
+                      const navigationParams = {
+                        customerId: item.clientId || '',
+                        salonId: route.params.salonId,
+                        invoiceId: item.id,
+                        invoiceDate: convertDateFormat(item.date),
+                        invoiceData: item,
+                        serviceData: clientData?.services || [] // Pass service data
+                      };
+                      navigation.navigate('SingleCustomerInvoiceDetail', navigationParams);
+                    }
+                  } catch (error) {
+                    console.error('❌ Error fetching invoice:', error);
+                    Toast.show({
+                      type: 'error',
+                      text1: 'Failed to fetch invoice details',
+                      text2: 'Showing basic information',
+                      position: 'bottom',
+                      visibilityTime: 3000,
+                      autoHide: true,
+                    });
+                    
+                    // Fallback to list data
+                    const navigationParams = {
+                      customerId: item.clientId || '',
+                      salonId: route.params.salonId,
+                      invoiceId: item.id,
+                      invoiceDate: convertDateFormat(item.date),
+                      invoiceData: item,
+                      serviceData: clientData?.services || [] // Pass service data
+                    };
+                    navigation.navigate('SingleCustomerInvoiceDetail', navigationParams);
+                  }
                 }}
               >
                 <View style={styles.invoiceHeader}>
@@ -335,10 +403,18 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     height: responsiveHeight(5.5),
   },
-  listContainer: {
-    paddingHorizontal: responsiveWidth(4),
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(4),
+  scrollContainer: {
+    flex: 1,
+  },
+  sectionContainer: {
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(2),
+  },
+  sectionTitle: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: 'bold',
+    color: '#1A1A1A',
+    marginBottom: responsiveHeight(1),
   },
   invoiceCard: {
     backgroundColor: '#FFFFFF',
@@ -350,7 +426,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginTop: responsiveHeight(1),
   },
   invoiceHeader: {
     flexDirection: 'row',
@@ -431,6 +506,9 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.8),
     color: '#6643B5',
     fontWeight: '500',
+  },
+  listContainer: {
+    padding: responsiveWidth(4),
   },
 });
 

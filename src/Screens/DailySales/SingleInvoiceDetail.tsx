@@ -106,12 +106,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   
     try {
       // getSingleInvoice expects invoiceDate as a Date object (not formatted string)
-      console.log('💡 Fetching invoice with:', {
-        customerId,
-        salonId,
-        invoiceId,
-        invoiceDate,
-      });
+      console.log('API call params:', { customerId, salonId, invoiceId, invoiceDate });
   
       const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
   

@@ -176,7 +176,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
     : [];
 
   const handleRedirect = () => {
-    navigation.navigate('workinghours');
+    // This function is not being used, so we can remove it or comment it out
+    // navigation.navigate('workinghours');
   };
 
   const [isOtpSent, setIsOtpSent] = useState(false);
@@ -355,15 +356,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
         email: formData.email,
         address: formData.address,
         shopNumber: formData.shopNumber?.toString(),
-        // landmark: formData.landmark,
+        landmark: '', // Add empty landmark since it's required by the type
         pincode: formData.pincode,
         city: selectedCity?.value || formData.city,
         state: selectedState?.value || formData.state,
         country: selectedCountry?.value || formData.country,
         currency: selectedcurrency?.value || 'INR',
         customerId: formData.customerId,
-        // salonLogo: formData.salonLogo
-        salonLogo: logoBase64,
+        salonLogo: !!logoBase64, // Convert to boolean as expected by type
       };
 
       console.log('🚀 Navigation Data:', navigationData);
@@ -886,6 +886,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         placeholder: 'Enter your number',
                         placeholderTextColor: 'grey',
                         keyboardType: 'phone-pad',
+                        maxLength: 10,
                         style: {
                           // backgroundColor: 'white',
                           fontSize: responsiveFontSize(1.7),

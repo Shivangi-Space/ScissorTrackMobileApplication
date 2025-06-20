@@ -30,6 +30,7 @@ import { AuthContext } from '../Context/authContext';
 import Modal from 'react-native-modal';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import Toast from 'react-native-toast-message';
 
 interface SelectOrganizationProps {
   navigation: NativeStackNavigationProp<
@@ -47,6 +48,8 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   const [isExitModalVisible, setIsExitModalVisible] = useState(false);
   const [isAnimationReady, setIsAnimationReady] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   
   // Initialize animations ref to keep it stable across renders
   const slideAnimations = useRef<Animated.Value[]>([]);
@@ -90,6 +93,8 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   const getAllSalonListFunc = async (customerId: string) => {
     try {
       console.log('🔄 Fetching salons for customerId:', customerId);
+      setHasError(false);
+      setErrorMessage('');
 
       const response = await getAllSalonList(customerId);
       console.log('📥 Raw API Response:', response);
@@ -105,26 +110,37 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
         console.log('⚠️ No salon data in response');
         setAllSalonList([]);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('❌ Error fetching salons:', err);
       setAllSalonList([]);
+      setHasError(true);
+      
+      // Determine error message based on error type
+      if (err.message?.includes('Network Error') || err.code === 'NETWORK_ERROR') {
+        setErrorMessage('Network connection failed. Please check your internet connection.');
+      } else if (err.response?.status === 404) {
+        setErrorMessage('No salons found for your account.');
+      } else if (err.response?.status >= 500) {
+        setErrorMessage('Server error. Please try again later.');
+      } else if (err.response?.status === 401) {
+        setErrorMessage('Authentication failed. Please login again.');
+      } else {
+        setErrorMessage('Failed to load salons. Please try again.');
+      }
+
+      // Show toast with error message
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: errorMessage,
+        position: 'bottom',
+        visibilityTime: 4000,
+        autoHide: true,
+      });
     } finally {
       setIsLoading(false);
     }
   };
-
-  // Add this useEffect to refresh the list when the screen is focused
-  useFocusEffect(
-    React.useCallback(() => {
-      const refreshList = async () => {
-        const customerId = await AsyncStorage.getItem('customerId');
-        if (customerId) {
-          await getAllSalonListFunc(customerId);
-        }
-      };
-      refreshList();
-    }, [])
-  );
 
   const handleSelect = async (value: any) => {
     try {
@@ -153,17 +169,9 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
     avatarBackgroundColor[index % avatarBackgroundColor.length];
   const memoizedSalonList = useMemo(() => allSalonList, [allSalonList]);
 
+  // Back handler functionality without refresh
   useFocusEffect(
     React.useCallback(() => {
-      const refreshSalonList = async () => {
-        const customerId = await AsyncStorage.getItem('customerId');
-        if (customerId) {
-          await getAllSalonListFunc(customerId);
-        }
-      };
-
-      refreshSalonList();
-
       const onBackPress = () => {
         setIsExitModalVisible(true);
         return true;
@@ -287,21 +295,53 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       end={{x: 0.41, y: 0.01}}
       locations={[0, 1]}
       style={styles.headerGradient}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Let's Set Up Your Salon!</Text>
-        <TouchableOpacity
-          style={{ position: 'absolute', marginLeft: responsiveWidth(69),  borderRadius: 100 }}
-          onPress={() => setShowLogoutModal(true)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Ionicons name="log-out-outline" size={26} color="#fff" />
-        </TouchableOpacity>
-      </View>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}>
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={{ width: 28, height: 28 }}
+            />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Let's Set Up Your Salon!</Text>
+          <TouchableOpacity
+            onPress={() => setShowLogoutModal(true)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="log-out-outline" size={26} color="#fff" />
+          </TouchableOpacity>
+        </View>
       </LinearGradient>
 
       {isLoading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#6C33A3" />
+        </View>
+      ) : hasError ? (
+        // Error State View
+        <View style={styles.errorContainer}>
+          <Ionicons name="cloud-offline-outline" size={80} color="#6C33A3" />
+          <Text style={styles.errorTitle}>Connection Error</Text>
+          <Text style={styles.errorMessage}>{errorMessage}</Text>
+          <TouchableOpacity
+            style={styles.reloadButton}
+            onPress={() => {
+              setIsLoading(true);
+              getAllSalonListFunc(customerIds);
+            }}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={['#E194D3', '#273186']}
+              start={{ x: 0.65, y: 0.95 }}
+              end={{ x: 0.41, y: 0.01 }}
+              locations={[0, 1]}
+              style={styles.reloadButtonGradient}
+            >
+              <Ionicons name="reload" size={20} color="#fff" style={{ marginRight: 8 }} />
+              <Text style={styles.reloadButtonText}>Reload</Text>
+            </LinearGradient>
+          </TouchableOpacity>
         </View>
       ) : allSalonList.length === 0 ? (
         // Empty State View
@@ -468,6 +508,9 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
           </View>
         </View>
       </Modal>
+
+      {/* Toast Component */}
+      <Toast />
     </View>
   );
 };
@@ -489,15 +532,13 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(1),
+    paddingHorizontal: responsiveWidth(6),
   },
   headerTitle: {
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flex: 1,
     textAlign: 'center',
   },
   headerContainer: {
@@ -706,5 +747,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'white',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: responsiveWidth(5),
+  },
+  errorTitle: {
+    fontSize: responsiveFontSize(2.5),
+    fontWeight: 'bold',
+    color: '#6C33A3',
+    marginBottom: responsiveHeight(2),
+  },
+  errorMessage: {
+    fontSize: responsiveFontSize(1.5),
+    color: 'gray',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(3),
+  },
+  reloadButton: {
+    borderRadius: responsiveWidth(3),
+    overflow: 'hidden',
+  },
+  reloadButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(4),
+  },
+  reloadButtonText: {
+    color: 'white',
+    fontSize: responsiveFontSize(1.9),
+    fontWeight: 'bold',
   },
 });
