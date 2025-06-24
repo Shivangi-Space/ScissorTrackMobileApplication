@@ -7,6 +7,8 @@ import {
   Text,
   View,
   Platform,
+  AccessibilityState,
+  GestureResponderEvent,
 } from 'react-native';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import LinearGradient from 'react-native-linear-gradient';
@@ -18,10 +20,8 @@ interface TabButtonProps {
     special?: boolean;
     id?: number;
   };
-  accessibilityState: {
-    selected: boolean;
-  };
-  onPress: () => void;
+  accessibilityState?: AccessibilityState;
+  onPress?: (e: GestureResponderEvent) => void;
 }
 
 const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}) => {
@@ -31,25 +31,32 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
   };
 
   const {translate, scale} = animatedValues;
+  const isSelected = accessibilityState?.selected || false;
 
   useEffect(() => {
     handleAnimated();
-  }, [accessibilityState.selected]);
+  }, [isSelected]);
 
   const handleAnimated = () => {
     Animated.parallel([
       Animated.timing(translate, {
-        toValue: accessibilityState.selected ? 1 : 0,
+        toValue: isSelected ? 1 : 0,
         duration: 400,
         useNativeDriver: true,
       }),
       Animated.spring(scale, {
-        toValue: accessibilityState.selected ? 1 : 0,
+        toValue: isSelected ? 1 : 0,
         friction: 4,
         tension: 120,
         useNativeDriver: true,
       }),
     ]).start();
+  };
+
+  const handlePress = (e: GestureResponderEvent) => {
+    if (onPress) {
+      onPress(e);
+    }
   };
 
   // Center tab (special)
@@ -80,7 +87,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
             style={styles.centerTabTouchable}
           >
             <TouchableOpacity
-              onPress={onPress}
+              onPress={handlePress}
               activeOpacity={0.8}
               style={styles.centerTabTouchable}
             >
@@ -100,7 +107,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
   // Other tabs
   return (
     <TouchableOpacity 
-      onPress={onPress} 
+      onPress={handlePress} 
       style={[
         styles.tab,
         item.id === 2 ? styles.servicesTab : null,
@@ -113,7 +120,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
         style={[
           styles.icon,
           {
-            tintColor: accessibilityState.selected ? '#6643b5' : '#888',
+            tintColor: isSelected ? '#6643b5' : '#888',
             transform: [
               { scale: scale.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0.8] }) },
               { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
@@ -122,7 +129,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
         ]}
         resizeMode="contain"
       />
-      <Text style={[styles.label, { color: accessibilityState.selected ? '#6643b5' : '#888' }]}>{item.title}</Text>
+      <Text style={[styles.label, { color: isSelected ? '#6643b5' : '#888' }]}>{item.title}</Text>
     </TouchableOpacity>
   );
 };

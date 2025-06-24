@@ -211,12 +211,19 @@ const GoogleSignInComponent = ({navigation}: any) => {
       </View>
       <TouchableOpacity
         onPress={signIn}
-        style={[styles.googleButton, isLoading && styles.buttonDisabled]}
-        disabled={false}
+        style={styles.googleButton}
+        disabled={isLoading}
       >
         <View style={styles.googleButtonContent}>
           <Image source={require('../assets/Icons/google.png')} style={styles.googleIcon} />
           <Text style={styles.googleButtonText}>Continue with Google</Text>
+          {isLoading && (
+            <ActivityIndicator 
+              size="small" 
+              color="white" 
+              style={styles.loader}
+            />
+          )}
         </View>
       </TouchableOpacity>
       <Text style={styles.sectionTitle}>Manage your salon with ease</Text>
@@ -344,7 +351,7 @@ const styles = StyleSheet.create({
     color: '#222',
     fontWeight: '500',
   },
-  buttonDisabled: {
-    opacity: 0.7,
+  loader: {
+    marginLeft: 10,
   },
 });

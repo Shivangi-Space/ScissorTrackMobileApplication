@@ -59,6 +59,7 @@ const Dashboard = ({ navigation, route }: any) => {
   const [categories, setCategories] = useState<any[]>([]);
   const [savedSelections, setSavedSelections] = useState<any>({});
   const [salonData, setSalonData] = useState<any>(null);
+  const [isSalonDataInitialized, setIsSalonDataInitialized] = useState(false);
   let customerIdw: any;
   let salonIds: any;
   const [allInvoice, setAllInvoice] = useState<any>([]);
@@ -94,6 +95,52 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
   const [weeklyServiceIncome, setWeeklyServiceIncome] = useState(0);
 
+  // Move selectedRange declaration before usage
+  const [selectedRange, setSelectedRange] = useState('Today');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
+  const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false);
+
+  // Consolidated salon data initialization - moved before usage
+  const initializeSalonData = useCallback((data: any) => {
+    if (!data || isSalonDataInitialized) return;
+    
+    console.log('🏪 Initializing salon data:', data);
+    
+    const salonInfo = {
+      salonName: data.salonName || data.salonName,
+      salonId: data.salonId,
+      phoneNumber: data.phoneNumber || data.salonPhoneNumber,
+      email: data.email || data.salonEmail,
+      address: data.address || data.salonAddress,
+      shopNumber: data.shopNumber,
+      landmark: data.landmark,
+      pincode: data.pincode,
+      city: data.city,
+      state: data.state,
+      country: data.country,
+      currency: 'INR',
+      salonLogo: data.salonLogo,
+      customerId: data.customerId,
+    };
+
+    setSalonData(salonInfo);
+    setSalonId(data.salonId);
+    setcustomerId(data.customerId);
+    setIdSalon(data.salonId);
+    setIsSalonDataInitialized(true);
+  }, [isSalonDataInitialized]);
+
+  // Clear salon data when switching - moved before usage
+  const clearSalonData = useCallback(() => {
+    console.log('🧹 Clearing salon data');
+    setSalonData(null);
+    setSalonId(null);
+    setcustomerId(null);
+    setIdSalon(null);
+    setIsSalonDataInitialized(false);
+  }, []);
+
   const fetchWeeklyServiceIncome = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
@@ -103,7 +150,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     setIsLoading(true);
     try {
       // console.log('📊 Fetching weekly service income for:', { customerId, salonId });
-      const response = await getTotalService(customerId, salonId, 'current_week');
+      const response = await getTotalService(customerId, salonId, 'current_week', '');
       // console.log('📥 Weekly Service Income Response:', response?.data);
 
       if (response?.data?.serviceIncome !== undefined) {
@@ -140,10 +187,10 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       const formattedDate = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
 
       const [expenseRes, serviceRes, earningRes, profitRes] = await Promise.all([
-        getTotalExpense(customerId, salonId, formattedDate),
-        getTotalService(customerId, salonId, formattedDate),
+        getTotalExpense(customerId, salonId, formattedDate, ''),
+        getTotalService(customerId, salonId, formattedDate, ''),
         getTotalEarning(customerId, salonId, formattedDate),
-        getNetProfit(customerId, salonId, formattedDate)
+        getNetProfit(customerId, salonId, formattedDate, '')
       ]);
 
       setTodayData({
@@ -262,10 +309,10 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     try {
       // console.log('📊 Fetching card data:', { customerId, salonId });
       const [expenseRes, serviceRes, earningRes, profitRes] = await Promise.all([
-        getTotalExpense(customerId, salonId, 'current_week'),
-        getTotalService(customerId, salonId, 'current_week'),
+        getTotalExpense(customerId, salonId, 'current_week', ''),
+        getTotalService(customerId, salonId, 'current_week', ''),
         getTotalEarning(customerId, salonId, 'current_week'),
-        getNetProfit(customerId, salonId, 'current_week')
+        getNetProfit(customerId, salonId, 'current_week', '')
       ]);
 
       console.log('📥 Card Data API Responses:', {
@@ -313,17 +360,10 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       const salonIds = await AsyncStorage.getItem('salonId');
       const storedSalonData = await AsyncStorage.getItem(`salon_${salonIds}`);
 
-      // console.log('💾 Local Storage Data:', {
-      //   customerId: customerIdw,
-      //   salonId: salonIds,
-      //   storedSalonData: storedSalonData ? JSON.parse(storedSalonData) : null,
-      // });
-
-      if (storedSalonData) {
+      if (storedSalonData && !isSalonDataInitialized) {
         const parsedData = JSON.parse(storedSalonData);
-        setSalonData(parsedData);
-        setSalonId(parsedData.salonId);
-        setcustomerId(parsedData.customerId);
+        console.log('💾 Initializing from AsyncStorage:', parsedData);
+        initializeSalonData(parsedData);
       }
     } catch (err) {
       console.error('❌ Error reading from AsyncStorage:', err);
@@ -339,7 +379,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         salonId,
         customerId,
         salonName,
-        salonData,
+        salonData: routeSalonData,
         categories,
         savedSelections,
       } = route.params;
@@ -363,41 +403,26 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       if (customerId) setcustomerId(customerId);
       if (categories) setCategories(categories);
       if (savedSelections) setSavedSelections(savedSelections);
-      if (salonData) {
-        // console.log('Setting salon data:', salonData);
-        setSalonData(salonData);
+      if (routeSalonData) {
+        // console.log('Setting salon data:', routeSalonData);
+        initializeSalonData(routeSalonData);
       }
     } else {
       // If no route params, try to get data from AsyncStorage
       getSalonIdFromLocalStorage();
     }
-  }, [route?.params]);
+  }, [route?.params, initializeSalonData]);
 
   // Log context data
   useEffect(() => {
     // console.log('👤 Auth Context Data:', org);
-    if (org && !salonId) {
-      setIdSalon(org.salonId);
-      setSalonId(org.salonId);
-      setcustomerId(org.customerId);
-      setSalonData({
-        salonName: org.salonName,
-        salonId: org.salonId,
-        phoneNumber: org.salonPhoneNumber,
-        email: org.salonEmail,
-        address: org.salonAddress,
-        shopNumber: org.shopNumber,
-        landmark: org.landmark,
-        pincode: org.pincode,
-        city: org.city,
-        state: org.state,
-        country: org.country,
-        currency: 'INR',
-        salonLogo: org.salonLogo,
-        customerId: org.customerId,
-      });
+    if (org && org.salonId && !isSalonDataInitialized) {
+      console.log('👤 Initializing from context:', org);
+      initializeSalonData(org);
+    } else if (!org || Object.keys(org).length === 0) {
+      clearSalonData();
     }
-  }, [org, salonId]);
+  }, [org, isSalonDataInitialized, initializeSalonData, clearSalonData]);
 
   // Log state changes
   useEffect(() => {
@@ -537,10 +562,10 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       }
       console.log('📅 Fetching dashboard data with date:', invoiceDate);
       [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
-        getTotalExpense(customerId, salonId, invoiceDate),
-        getTotalService(customerId, salonId, invoiceDate),
+        getTotalExpense(customerId, salonId, invoiceDate, ''),
+        getTotalService(customerId, salonId, invoiceDate, ''),
         getTotalEarning(customerId, salonId, invoiceDate),
-        getNetProfit(customerId, salonId, invoiceDate),
+        getNetProfit(customerId, salonId, invoiceDate, ''),
         getAllInvoice(customerId, salonId, invoiceDate)
       ]);
       console.log('📊 Dashboard API Responses:', {
@@ -852,17 +877,17 @@ useFocusEffect(
       }
   
       // Ensure all necessary arrays exist with default empty arrays
-      const invoiceData = {
+      const invoiceData: any = {
         ...invoice,
-        customer: invoice.customer || {
+        customer: (invoice as any).customer || {
           gender: 'not specified',
-          customerName: invoice.clientName || 'Customer',
-          phoneNumber: invoice.phoneNumber || '',
+          customerName: (invoice as any).clientName || 'Customer',
+          phoneNumber: (invoice as any).phoneNumber || '',
         },
-        services: invoice.services || [],
-        products: invoice.products || [],
-        payments: invoice.payments || [],
-        items: invoice.items || [],
+        services: (invoice as any).services || [],
+        products: (invoice as any).products || [],
+        payments: (invoice as any).payments || [],
+        items: (invoice as any).items || [],
         // Add any other arrays that might be needed
       };
   
@@ -899,11 +924,6 @@ useFocusEffect(
   };
 
 
-
-  const [selectedRange, setSelectedRange] = useState('Today');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
-  const [isCustomDatePickerVisible, setIsCustomDatePickerVisible] = useState(false);
 
   const ranges = ['Today', '1 Week', '1 Month', 'Custom'];
 
@@ -1011,6 +1031,22 @@ useFocusEffect(
     ]).start();
   }, []);
 
+  // Add focus effect to refresh salon data when screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      // Refresh salon data when screen comes into focus
+      if (org && org.salonId) {
+        // Only update if data is different to prevent flickering
+        if (!salonData || salonData.salonId !== org.salonId) {
+          console.log('🔄 Refreshing salon data from context on focus');
+          initializeSalonData(org);
+        }
+      } else if (!org || Object.keys(org).length === 0) {
+        clearSalonData();
+      }
+    }, [org, salonData, initializeSalonData, clearSalonData])
+  );
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -1045,56 +1081,12 @@ useFocusEffect(
               </TouchableOpacity>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.dashboardTitle}>
-                  {(route?.params?.salonName || salonData?.salonName || org?.salonName || 'No Salon Selected')
+                  {(route?.params?.salonName || salonData?.salonName ||'No Salon Selected')
                     .split(' ')
                     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
                     .join(' ')}
                 </Text>
-                {/* <TouchableOpacity
-                  onPress={() => navigation.navigate('SalonProfile', {
-                    // salonData: {
-                    //   salonName: salonData?.salonName || org?.salonName,
-                    //   phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
-                    //   email: salonData?.email || org?.salonEmail,
-                    //   country: salonData?.country || org?.country,
-                    //   state: salonData?.state || org?.state,
-                    //   city: salonData?.city || org?.city,
-                    //   landmark: salonData?.landmark || org?.landmark,
-                    //   shopNumber: salonData?.shopNumber || org?.shopNumber,
-                    //   pincode: salonData?.pincode || org?.pincode,
-                    //   address: salonData?.address || org?.salonAddress,
-                    //   Logo: salonData?.Logo || null,
-                    //   currency: salonData?.currency || 'INR',
-                    //   customerId: salonData?.customerId || org?.customerId,
-                    //   salonType: salonData?.salonType || '',
-                    //   salonId: salonData?.salonId || org?.salonId
-                    // }
-                    salonData: {
-                      salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
-                      phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
-                      email: salonData?.email || org?.salonEmail,
-                      country: salonData?.country || org?.country,
-                      state: salonData?.state || org?.state,
-                      city: salonData?.city || org?.city,
-                      landmark: salonData?.landmark || org?.landmark,
-                      shopNumber: salonData?.shopNumber || org?.shopNumber,
-                      pincode: salonData?.pincode || org?.pincode,
-                      address: salonData?.address || org?.salonAddress,
-                      Logo: salonData?.Logo || null,
-                    }
-                  })}
-                  style={styles.profileButton}
-                >
-                 {salonData?.Logo ? (
-  <Image 
-    source={{ uri: salonData.Logo }} 
-    style={{ width: 24, height: 24, borderRadius: 12 }} 
-    resizeMode="cover"
-  />
-) : (
-  <Icon name="person" size={24} color="#fff" />
-)}
-                </TouchableOpacity> */}
+              
                 <TouchableOpacity
   onPress={() =>
     navigation.navigate('SalonProfile', {
@@ -1862,6 +1854,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
     backgroundColor: '#F8F8F8',
+    marginBottom: 16,
   },
   headerTexttt: {
     fontSize: 18,
@@ -2250,6 +2243,7 @@ const styles = StyleSheet.create({
   invoiceScrollView: {
     flex: 1,
     overflow: 'hidden',
+    maxHeight: responsiveHeight(33),
   },
   invoiceListContainer: {
     paddingBottom: 8,
@@ -2312,7 +2306,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   menuButton: {
-
     borderRadius: 8,
   },
 

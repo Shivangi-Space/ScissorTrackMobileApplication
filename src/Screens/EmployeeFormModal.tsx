@@ -226,11 +226,15 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
 
-    const [modalValidationErrors, setModalValidationErrors] = useState({
+    const [modalValidationErrors, setModalValidationErrors] = useState<{
+        service: string;
+        commission: string;
+        target: string;
+      }>({
         service: '',
         commission: '',
-        target: ''
-    });
+        target: '',
+      });
 
     // const [selectedSkills, setSelectedSkills] = useState<
     //   {skillId?: string; skillName: string}[]
@@ -958,11 +962,15 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         console.log('Selected Service:', {
             serviceName: selectedService?.serviceName,
             serviceId: selectedService?.serviceId,
-            commissionValue: commissionValue
+            commissionValue: commissionValue,
+            targetValue: targetValue,
+            employeeData: employeeData,
+            selectedService: selectedService,
+         
         });
 
         // Reset validation errors
-        setModalValidationErrors({});
+        setModalValidationErrors({ service: '', commission: '', target: '' });
         let hasErrors = false;
         const newErrors = {
             service: '',
@@ -3614,7 +3622,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     </LinearGradient>
                                                 </View>
                                             </TouchableOpacity>
-
                                         </View>
                                     </View>
                                 </View>
@@ -4595,6 +4602,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 setModalValidationErrors(prev => ({
                                                                                     ...prev,
                                                                                     service: '',
+                                                                                    commission: '',
+                                                                                    target: '',
+
                                                                                 }))
                                                                             }
                                                                         }}
@@ -4653,7 +4663,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             const numValue = Number(value);
                                                                             if (!isNaN(numValue) && numValue <= 100) {
                                                                                 setCommissionValue(value);
-                                                                                setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                setModalValidationErrors(prev => ({ ...prev, commission: ''  }));
                                                                             } else if (value === '') {
                                                                                 setCommissionValue('');
                                                                                 setModalValidationErrors(prev => ({ ...prev, commission: '' }));
@@ -4695,7 +4705,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             value={targetValue}
                                                                             onChangeText={(value) => {
                                                                                 setTargetValue(value);
-                                                                                setModalValidationErrors(prev => ({ ...prev, target: '' }));
+                                                                                setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
                                                                             }}
                                                                             placeholderTextColor="grey"
                                                                         />
@@ -4785,7 +4795,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         </TouchableOpacity>
                                                                         <TouchableOpacity
                                                                             style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
-                                                                            onPress={handleAddService}
+                                                                            onPress={handleAddService } // 👈 add this
 
                                                                         >
                                                                             <LinearGradient

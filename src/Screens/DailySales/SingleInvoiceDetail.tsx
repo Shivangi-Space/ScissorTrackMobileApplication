@@ -25,7 +25,7 @@ import { PermissionsAndroid } from 'react-native';
 import RNFS from 'react-native-fs';
 import moment from 'moment';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'InvoicesList'> & {
+type Props = NativeStackScreenProps<RootStackParamList, 'SingleInvoiceDetail'> & {
   route: {
     params: {
       customerId: string;
@@ -87,51 +87,6 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     fetchInvoiceDetails();
   }, []);
 
-  // const fetchInvoiceDetails = async () => {
-  //   console.log('💡 Fetching invoice with:', {
-  //     customerId,
-  //     salonId,
-  //     invoiceId,
-  //     invoiceDate
-  //   });
-  
-  //   if (!customerId || !salonId || !invoiceId || !invoiceDate) {
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Invalid invoice details',
-  //     });
-  //     return;
-  //   }
-  
-  //   try {
-  //     const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
-  
-  //     console.log('💡 Raw response:', response);
-  
-  //     if (response?.data && response.statuscode === 200) {
-  //       console.log('✅ Invoice Details:', response.data);
-  //       setInvoiceData(response.data);
-  //     } else {
-  //       console.log('❌ No invoice data:', response.data);
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Error',
-  //         text2: response.message || 'No invoice data received',
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ API call error:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Failed to fetch invoice details',
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-  
   const fetchInvoiceDetails = async () => {
     console.log('🗓️ invoiceDate before API call:', invoiceDate);
     // invoiceDate is a Date object passed from props/state
@@ -151,22 +106,12 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   
     try {
       // getSingleInvoice expects invoiceDate as a Date object (not formatted string)
-      console.log('💡 Fetching invoice with:', {
-        customerId,
-        salonId,
-        invoiceId,
-        invoiceDate,
-      });
+      console.log('API call params:', { customerId, salonId, invoiceId, invoiceDate });
   
       const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
   
       console.log('💡 Raw response:', response);
   
-      // if (response?.data && response.statuscode === 200) {
-      //   console.log('📅 Invoice date in response.data:', response.data.invoiceDate);
-      //   console.log('✅ Invoice Details:', response.data);
-      //   setInvoiceData(response.data);
-      // } 
       if (response?.data && response.statuscode === 200) {
         const invoiceDetails = {
           ...response.data,
@@ -200,7 +145,6 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
       setIsLoading(false);
     }
   };
-  
 
   const handleShare = async () => {
     try {
@@ -499,46 +443,6 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
     }
   };
 
-  // const handleDownload = async () => {
-  //   if (viewShotRef.current) {
-  //     try {
-  //       const uri = await viewShotRef.current.capture();
-  //       const path = `${FileSystem.DocumentDirectoryPath}/invoice_${invoiceId}.jpg`;
-  //       await FileSystem.moveFile(uri, path);
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Success',
-  //         text2: 'Invoice downloaded successfully',
-  //       });
-  //     } catch (error) {
-  //       console.error('Error downloading:', error);
-  //     }
-  //   }
-  // };
-
-    // Helper to request storage permission (Android API 23+)
-    async function requestStoragePermission() {
-      if (Platform.OS === 'android' && Platform.Version >= 23) {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-            {
-              title: 'Storage Permission Needed',
-              message: 'App needs access to your storage to save the invoice',
-              buttonNeutral: 'Ask Me Later',
-              buttonNegative: 'Cancel',
-              buttonPositive: 'OK',
-            }
-          );
-          return granted === PermissionsAndroid.RESULTS.GRANTED;
-        } catch (err) {
-          console.warn('Permission error:', err);
-          return false;
-        }
-      }
-      return true; // iOS or older Android versions don't require this permission
-    }
-  
   const handleDownload = async () => {
     try {
       if (!viewShotRef.current) {
@@ -587,7 +491,6 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
       });
     }
   };
-  
 
   if (isLoading) {
     return (
@@ -600,21 +503,13 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
           style={styles.headerGradient}
         >
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.menuButton}>
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
-                style={{
-                  height: responsiveHeight(4.2),
-                  width: responsiveWidth(9),
-                }}
+                style={styles.backIcon}
               />
             </TouchableOpacity>
-            <View style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginRight: responsiveWidth(12),
-            }}>
+            <View style={styles.headerContent}>
               <Text style={styles.headerTitle}>Invoice Details</Text>
             </View>
           </View>
@@ -637,25 +532,15 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            {/* <MaterialIcons name="arrow-back" size={28} color="#fff" /> */}
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.menuButton}>
             <Image
               source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: responsiveHeight(4.2),
-                width: responsiveWidth(9),
-
-              }}
+              style={styles.backIcon}
             />
           </TouchableOpacity>
-         <View style={{
-           flex:1,
-           alignItems:'center',
-           justifyContent:'center',
-           marginRight: responsiveWidth(12),
-         }}>
-         <Text style={styles.headerTitle}>Invoice Details</Text>
-         </View>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>Invoice Details</Text>
+          </View>
         </View>
       </LinearGradient>
 
@@ -667,7 +552,6 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
               <Text style={styles.customerPhone}>{invoiceData?.clientPhoneNumber}</Text>
             </View>
             <Text style={styles.invoiceDate}>
-              {/* {invoiceData?.dateCreated} */}
               {invoiceData?.invoiceDate
               ? invoiceData.invoiceDate.split('/').reverse().join('/')
             : ''}
@@ -760,7 +644,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5'
   },
   headerGradient: {
-    // paddingTop: Platform.OS === 'ios' ? 0 : responsiveHeight(4),
     paddingTop: responsiveHeight(2),
     paddingBottom: responsiveHeight(3),
     borderBottomLeftRadius: 20,
@@ -769,11 +652,20 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(1),
   },
-  backButton: {
-    padding: 8
+  menuButton: {
+    marginLeft: responsiveWidth(4),
+    position: 'absolute',
+    zIndex: 1,
+  },
+  backIcon: {
+    width: 28,
+    height: 28,
+  },
+  headerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     fontSize: responsiveFontSize(2.4),
@@ -846,7 +738,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     color: '#333',
-    // marginLeft: responsiveWidth(4),
     textAlign: 'center'
   },
   amountCell: {
@@ -927,4 +818,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default SingleInvoiceDetails;
+export default SingleInvoiceDetails; 

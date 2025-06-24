@@ -22,7 +22,7 @@ import { DrawerNavigationProp } from '@react-navigation/drawer';
 // Update the validation function
 const validateCustomerName = (name: string): string => {
   if (!name.trim()) {
-    return 'This field is required';
+    return ''; // No longer required
   }
   if (!/^[A-Za-z\s]*$/.test(name)) {
     return 'Customer name should only contain letters and spaces';
@@ -39,7 +39,7 @@ const validateCustomerName = (name: string): string => {
 // Add email validation function at the top with other validation functions
 const validateEmail = (email: string): string => {
   if (!email) return ''; // Empty email is allowed
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) {
     return 'Please enter a valid email address';
   }
@@ -49,7 +49,7 @@ const validateEmail = (email: string): string => {
 // Add phone validation function at the top with other validation functions
 const validatePhoneNumber = (phone: string): string => {
   if (!phone.trim()) {
-    return 'This field is required';
+    return 'Phone number is required';
   }
   // Remove any spaces or special characters
   const cleanPhone = phone.replace(/\D/g, '');
@@ -195,7 +195,7 @@ const CustomerProfileScreen = () => {
 
         const updatedClient = {
           ...response.data,
-          clientEmail: response.data.clientEmail || '-',
+          clientEmail: response.data.clientEmail || null,
           clientGender: response.data.clientGender || '-',
           clientDOB: response.data.clientDOB || '-', // Keep the original format
           services: response.data.services || [],
@@ -303,10 +303,12 @@ const CustomerProfileScreen = () => {
   };
 
   const handleUpdate = async () => {
-    // Add name validation before proceeding
-    const nameValidation = validateCustomerName(updateFormData.clientName);
+    // Only validate phone number as mandatory
     const phoneValidation = validatePhoneNumber(updateFormData.clientPhoneNumber);
-    const emailValidation = validateEmail(updateFormData.clientEmail);
+    
+    // Optional validations for name and email (only if provided)
+    const nameValidation = updateFormData.clientName ? validateCustomerName(updateFormData.clientName) : '';
+    const emailValidation = updateFormData.clientEmail ? validateEmail(updateFormData.clientEmail) : '';
 
     const errors = {
       clientName: nameValidation,
@@ -316,8 +318,8 @@ const CustomerProfileScreen = () => {
 
     setValidationErrors(errors);
 
-    if (nameValidation || phoneValidation || emailValidation) {
-      return;
+    if (phoneValidation) {
+      return; // Only block if phone validation fails
     }
 
     try {
@@ -547,15 +549,15 @@ const CustomerProfileScreen = () => {
               <View style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Email</Text>
-                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientEmail || 'N/A'}</Text>
+                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientEmail || '-'}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Phone</Text>
-                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientPhoneNumber || 'N/A'}</Text>
+                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientPhoneNumber || '-'}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Gender</Text>
-                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientGender || 'N/A'}</Text>
+                  <Text style={{ flex: 1, color: '#222', fontSize: 15, textAlign: 'right' }}>{client.clientGender || '-'}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', marginBottom: 6 }}>
                   <Text style={{ flex: 1, color: '#888', fontSize: 15 }}>Date of Birth</Text>
@@ -686,7 +688,7 @@ const CustomerProfileScreen = () => {
                   
                       marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
-                    }}>Customer name *</Text>
+                    }}>Customer name</Text>
                     <TextInput
                       style={{
                         backgroundColor: '#f5f5f5',

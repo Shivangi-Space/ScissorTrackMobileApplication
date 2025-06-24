@@ -118,8 +118,14 @@ const ServicesTaken = () => {
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <MaterialIcons name="arrow-back" size={28} color="#fff" />
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.menuButton}
+          >
+            <Image
+              source={require('../../assets/Icons/arrowleft.png')}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Services Taken</Text>
@@ -216,10 +222,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  backButton: {
+  menuButton: {
     marginLeft: responsiveWidth(4),
     position: 'absolute',
     zIndex: 1,
+  },
+  backIcon: {
+    width: 28,
+    height: 28,
   },
   headerContent: {
     flex: 1,
@@ -234,12 +244,12 @@ const styles = StyleSheet.create({
   searchContainer: {
     height: responsiveHeight(5.5),
     backgroundColor: '#F5F5F8',
-    borderRadius: 16,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(4),
-    marginHorizontal: responsiveWidth(8),
+    marginTop: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(4),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -253,6 +263,11 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    height: responsiveHeight(5.5),
   },
   listContainer: {
     paddingHorizontal: responsiveWidth(4),
@@ -262,7 +277,7 @@ const styles = StyleSheet.create({
   serviceCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: responsiveWidth(4),
+    padding: responsiveWidth(2),
     marginBottom: responsiveHeight(2),
     elevation: 2,
     shadowColor: '#000',
@@ -270,6 +285,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginHorizontal: responsiveWidth(4),
+    marginTop: responsiveHeight(1),
   },
   serviceHeader: {
     flexDirection: 'row',

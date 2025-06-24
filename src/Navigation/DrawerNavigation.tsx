@@ -3,10 +3,10 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import TabNavigation from '../Screens/TabNavigation/TabNavigation';
 import CustomDrawerContent from './CustomDrawerContent';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import InvoicesList from '../Screens/DailySales/InvoicesList';
-import Customer from '../Screens/EmployeeAndCustomer/Customer';
-import ExpenseCreate from '../Screens/ExpenseManagement/ExpenseCreate';
-import Inventory from '../Screens/Inventory/Inventory';
+import InvoicesListTabNavigation from '../Screens/DailySales/InvoicesListTabNavigation';
+import CustomerTabNavigation from '../Screens/EmployeeAndCustomer/CustomerTabNavigation';
+import ExpenseCreateTabNavigation from '../Screens/ExpenseManagement/ExpenseCreateTabNavigation';
+import InventoryTabNavigation from '../Screens/Inventory/InventoryTabNavigation';
 
 const Drawer = createDrawerNavigator();
 
@@ -34,8 +34,8 @@ const DrawerNavigation = () => {
         }}
       />
       <Drawer.Screen 
-        name="InvoicesList" 
-        component={InvoicesList}
+        name="Invoices" 
+        component={InvoicesListTabNavigation}
         options={{
           drawerLabel: 'Invoices',
           drawerIcon: ({color}) => (
@@ -45,7 +45,7 @@ const DrawerNavigation = () => {
       />
       <Drawer.Screen 
         name="Customer" 
-        component={Customer}
+        component={CustomerTabNavigation}
         options={{
           drawerLabel: 'Customer',
           drawerIcon: ({color}) => (
@@ -55,7 +55,7 @@ const DrawerNavigation = () => {
       />
       <Drawer.Screen 
         name="ExpenseCreate" 
-        component={ExpenseCreate}
+        component={ExpenseCreateTabNavigation}
         options={{
           drawerLabel: 'Expense',
           drawerIcon: ({color}) => (
@@ -85,7 +85,7 @@ const DrawerNavigation = () => {
       /> */}
       <Drawer.Screen 
         name="Inventory" 
-        component={Inventory}
+        component={InventoryTabNavigation}
         options={{
           drawerLabel: 'Inventory',
           drawerIcon: ({color}) => (

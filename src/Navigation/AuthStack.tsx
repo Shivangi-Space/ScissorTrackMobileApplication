@@ -66,6 +66,7 @@ import SingleProduct from '../Screens/Inventory/singleProduct';
 import UpdateSalon from '../Screens/UpdateSalon';
 import SingleInvoiceDetail from '../Screens/DailySales/SingleInvoiceDetail';
 import DashboardServices from '../Screens/Sevices/Services';
+import SingleCustomerInvoiceDetail from '../Screens/EmployeeAndCustomer/SingleCustomerInvoiceDetail';
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
 export type RootStackParamList = {
@@ -219,6 +220,20 @@ export type RootStackParamList = {
       date: string;
     };
   };
+  SingleInvoiceDetail: {
+    customerId: string;
+    salonId: string;
+    invoiceId: string;
+    invoiceDate: string;
+  };
+  SingleCustomerInvoiceDetail: {
+    customerId: string;
+    salonId: string;
+    invoiceId: string;
+    invoiceDate: string;
+    invoiceData: any;
+  };
+  DashboardServices: undefined;
 };
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -284,6 +299,12 @@ const AuthStack = () => {
   />
 
 <Stack.Screen
+    name="SingleCustomerInvoiceDetail"
+    component={SingleCustomerInvoiceDetail}
+    options={{ headerShown: false }}
+  />
+
+<Stack.Screen
               name="InvoiceDetailsScreen"
               component={InvoiceDetailsScreen}
               options={{headerShown: false}}
@@ -308,12 +329,18 @@ const AuthStack = () => {
             <Stack.Screen
               name="CreateOrgnization"
               component={Organization}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
               name="workinghours"
               component={WorkingHours}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
               initialParams={{
                 salonData: {
                   salonId: '',
@@ -328,7 +355,8 @@ const AuthStack = () => {
                   state: '',
                   country: '',
                   currency: '',
-                  customerId: ''
+                  customerId: '',
+                  salonLogo: false
                 }
               }}
             />
@@ -336,13 +364,19 @@ const AuthStack = () => {
             <Stack.Screen
               name="SalonCategoryList"
               component={SalonCategoryList}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             {/* ServiceScreen added  */}
             <Stack.Screen
               name="ServicesScreen"
               component={ServicesScreen}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
               name="AddEmployee"
