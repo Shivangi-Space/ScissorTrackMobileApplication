@@ -46,6 +46,9 @@ import { Calendar } from 'react-native-calendars';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { NavigationProp, useNavigation, useRoute } from '@react-navigation/native';
 
+import RNPrint from 'react-native-print';
+import FileViewer from 'react-native-file-viewer';
+
 const color = [
     '#2C3E50',
     '#34495E',
@@ -117,9 +120,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
     useEffect(() => {
         if (serviceName) {
-          console.log("Received service name in modal:", serviceName);
+            console.log("Received service name in modal:", serviceName);
         }
-      }, [serviceName]);
+    }, [serviceName]);
 
     // const navigation = useNavigation();
     const navigation =
@@ -341,51 +344,111 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
     const handleCertificateUpload = async () => {
         try {
-            const result = await DocumentPicker.pick({
-                type: [DocumentPicker.types.pdf, DocumentPicker.types.images],
-                copyTo: 'cachesDirectory',
+          const result = await DocumentPicker.pick({
+            presentationStyle: 'fullScreen',
+            allowMultiSelection: false,
+            type: [DocumentPicker.types.pdf],  // only allow PDF files
+          });
+      
+          if (result[0]) {
+            const file = result[0];
+            const filePath = file.uri;
+      
+            // Read file as base64
+            const base64Data = await RNFS.readFile(filePath, 'base64');
+            const pdfUrl = `data:application/pdf;base64,${base64Data}`;
+      
+            setEmployeeData(prev => ({
+              ...prev,
+              employeeCertificates: [
+                ...(prev.employeeCertificates || []),
+                {
+                  certificateName: file.name,
+                  certificateURL: pdfUrl,
+                  fileType: 'pdf',
+                },
+              ],
+            }));
+      
+            Toast.show({
+              type: 'success',
+              text1: 'Certificate uploaded successfully',
+              position: 'bottom',
+              visibilityTime: 3000,
+              autoHide: true,
             });
-
-            if (result && result[0]) {
-                const file = result[0];
-                const base64Data = await RNFS.readFile(file.uri, 'base64');
-
-                // Set preview based on file type
-                if (file.type === 'application/pdf') {
-                    setCertificatePreview('pdf');
-                } else {
-                    setCertificatePreview(`data:${file.type};base64,${base64Data}`);
-                }
-
-                // Store certificate data
-                const certificateData = {
-                    certificateName: file.name,
-                    certificateURL: base64Data,
-                    type: file.type,
-                };
-
-                // Update employee data
-                setEmployeeData(prev => ({
-                    ...prev,
-                    employeeCertificates: [
-                        ...(Array.isArray(prev.employeeCertificates) ? prev.employeeCertificates : []),
-                        certificateData,
-                    ],
-                }));
-
-                setCertificateBase64(base64Data);
-            }
-        } catch (err) {
-            if (!DocumentPicker.isCancel(err)) {
-                console.error('Certificate upload error:', err);
-                // Toast.show({
-                //   type: 'error',
-                //   text1: 'Failed to upload certificate',
-                //   position: 'top',
-                // });
-            }
+          }
+        } catch (error) {
+          if (!DocumentPicker.isCancel(error)) {
+            console.error('Error uploading certificate:', error);
+            Toast.show({
+              type: 'error',
+              text1: 'Error uploading certificate',
+              text2: 'Please try again',
+              position: 'bottom',
+              visibilityTime: 3000,
+              autoHide: true,
+            });
+          }
         }
-    };
+      };
+
+       const handleCertificatePress = async (certificate: any) => {
+          try {
+            Toast.show({
+              type: 'success',
+              text1: 'Opening certificate...',
+              position: 'bottom',
+              visibilityTime: 3000,
+              autoHide: true,
+            });
+      
+            if (certificate.certificateURL?.includes('pdf')) {
+              // Extract base64 data
+              const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
+      
+              // Create a temporary file path
+              const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
+      
+              // Write the PDF to temporary file
+              await RNFS.writeFile(tempFilePath, base64Data, 'base64');
+      
+              // Open the PDF file using FileViewer
+              await FileViewer.open(tempFilePath, {
+                showOpenWithDialog: true,
+                displayName: certificate.certificateName,
+                onDismiss: () => {
+                  // Clean up the temporary file after viewing
+                  RNFS.unlink(tempFilePath)
+                    .then(() => console.log('Temp file cleaned up'))
+                    .catch(err => console.error('Error cleaning up temp file:', err));
+                }
+              });
+            } else {
+              // Handle image certificates
+              await RNPrint.print({
+                html: `
+                <div style="text-align: center; padding: 20px;">
+                  <h2>${certificate.certificateName}</h2>
+                  <img src="${certificate.certificateURL}" style="width: 100%; max-width: 500px;" />
+                </div>
+              `,
+              });
+            }
+          } catch (error) {
+            console.error('Error opening certificate:', error);
+            Toast.show({
+              type: 'error',
+              text1: 'Failed to open certificate',
+              text2: 'Please try again',
+              position: 'bottom',
+              visibilityTime: 3000,
+              autoHide: true,
+            });
+          }
+        };
+      
+      
 
     // Optimized base64 compression function
     const compressBase64 = (base64String: string): string => {
@@ -704,54 +767,54 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
     const fetchServices = async () => {
         try {
-          setIsLoadingServices(true);
-          const response = await getAllServiceList(org.customerId, org.salonId);
-          console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2));
-      
-          let servicesArray = Array.isArray(response?.data) ? response.data : [];
-          const validServices = servicesArray.filter((service: any) => service.serviceId);
-      
-          const formattedServices = validServices.map((service: any) => ({
-            label: service.serviceName || 'Unnamed Service',
-            value: service.serviceId,
-            serviceName: service.serviceName,
-            serviceAmount: service.currentServiceAmount,
-          }));
-      
-          // ✅ Try to load stored service name and inject it
-          const storedServiceName = await AsyncStorage.getItem('serviceName');
-      
-          if (storedServiceName) {
-            const alreadyExists = formattedServices.some(
-              item => item.label.toLowerCase().trim() === storedServiceName.toLowerCase().trim()
-            );
-      
-            if (!alreadyExists) {
-              // Inject stored service as first item (fake entry)
-              formattedServices.unshift({
-                label: storedServiceName,
-                value: `temp-${Date.now()}`, // temporary ID
-                serviceName: storedServiceName,
-                serviceAmount: null,
-              });
+            setIsLoadingServices(true);
+            const response = await getAllServiceList(org.customerId, org.salonId);
+            console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2));
+
+            let servicesArray = Array.isArray(response?.data) ? response.data : [];
+            const validServices = servicesArray.filter((service: any) => service.serviceId);
+
+            const formattedServices = validServices.map((service: any) => ({
+                label: service.serviceName || 'Unnamed Service',
+                value: service.serviceId,
+                serviceName: service.serviceName,
+                serviceAmount: service.currentServiceAmount,
+            }));
+
+            // ✅ Try to load stored service name and inject it
+            const storedServiceName = await AsyncStorage.getItem('serviceName');
+
+            if (storedServiceName) {
+                const alreadyExists = formattedServices.some(
+                    item => item.label.toLowerCase().trim() === storedServiceName.toLowerCase().trim()
+                );
+
+                if (!alreadyExists) {
+                    // Inject stored service as first item (fake entry)
+                    formattedServices.unshift({
+                        label: storedServiceName,
+                        value: `temp-${Date.now()}`, // temporary ID
+                        serviceName: storedServiceName,
+                        serviceAmount: null,
+                    });
+                }
             }
-          }
-      
-          setServiceList(formattedServices);
+
+            setServiceList(formattedServices);
         } catch (error) {
-          console.error('Error fetching services:', error);
-          setServiceList([]);
-          Toast.show({
-            type: 'error',
-            text1: 'Failed to load services',
-            position: 'bottom',
-            visibilityTime: 3000,
-          });
+            console.error('Error fetching services:', error);
+            setServiceList([]);
+            Toast.show({
+                type: 'error',
+                text1: 'Failed to load services',
+                position: 'bottom',
+                visibilityTime: 3000,
+            });
         } finally {
-          setIsLoadingServices(false);
+            setIsLoadingServices(false);
         }
-      };
-      
+    };
+
 
     const handleEmployeeSlaryTypeChange = (selectedType: string | number) => {
         setEmployeeData((prevData: any) => ({
@@ -897,7 +960,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             serviceId: selectedService?.serviceId,
             commissionValue: commissionValue
         });
-    
+
         // Reset validation errors
         setModalValidationErrors({});
         let hasErrors = false;
@@ -906,27 +969,27 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             commission: '',
             target: ''
         };
-    
+
         // Validate service selection
         if (!selectedService?.serviceId) {
             newErrors.service = 'This field is required';
             hasErrors = true;
         }
-    
+
         // Validate commission
         if (!commissionValue) {
             newErrors.commission = 'This field is required';
             hasErrors = true;
         }
-    
+
         // Validate target if targetBased is 'Yes'
         if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
             newErrors.target = 'This field is required';
             hasErrors = true;
         }
-    
+
         setModalValidationErrors(newErrors);
-    
+
         if (!hasErrors) {
             const newService = {
                 serviceId: selectedService?.serviceId,
@@ -934,7 +997,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 commissionValue: commissionValue,
                 targetValue: targetValue || '0',
             };
-    
+
             setEmployeeData((prevData: any) => {
                 const updatedData = {
                     ...prevData,
@@ -952,10 +1015,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         },
                     },
                 };
-    
+
                 return updatedData;
             });
-    
+
             // Reset modal state
             setIsServiceModalVisible(false);
             setSelectedService(null);
@@ -964,7 +1027,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             setModalValidationErrors({ service: '', commission: '', target: '' });
         }
     };
-    
+
 
     const capitalizeFirstLetter = (string: string) => {
         return string.charAt(0).toUpperCase() + string.slice(1);
@@ -1838,471 +1901,471 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     }, [visible]);
 
 
-//     const handleSubmit = async () => {
-//         try {
-//             setIsAdding(true);
-//             await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For Joining Date
-//             // employeeData.employeeJoiningDate = selectedDate;
-//             employeeData.employeeJoiningDate = selectedJoiningDate;
-//             await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For DOB
-//             employeeData.employeeDOB = selectedDOB;
-//             // Set employee status as active for new employees
-//             employeeData.employeeStatus = 'active';
-//             // const trimmedEmail = employeeData.employeeEmail.trim();
-//             // Check for duplicate phone number
-//             const trimmedPhone = employeeData.employeeMobileNumber.trim();
+    //     const handleSubmit = async () => {
+    //         try {
+    //             setIsAdding(true);
+    //             await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For Joining Date
+    //             // employeeData.employeeJoiningDate = selectedDate;
+    //             employeeData.employeeJoiningDate = selectedJoiningDate;
+    //             await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For DOB
+    //             employeeData.employeeDOB = selectedDOB;
+    //             // Set employee status as active for new employees
+    //             employeeData.employeeStatus = 'active';
+    //             // const trimmedEmail = employeeData.employeeEmail.trim();
+    //             // Check for duplicate phone number
+    //             const trimmedPhone = employeeData.employeeMobileNumber.trim();
 
-//             const isDuplicatePhone = allList.some(
-//                 (item: { employeeMobileNumber: string; employeeStatus: string }) =>
-//                     item.employeeMobileNumber.trim() === trimmedPhone &&
-//                     item.employeeStatus !== 'delete',
-//             );
+    //             const isDuplicatePhone = allList.some(
+    //                 (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+    //                     item.employeeMobileNumber.trim() === trimmedPhone &&
+    //                     item.employeeStatus !== 'delete',
+    //             );
 
-//             if (isDuplicatePhone) {
-//                 setValidationErrors(prevErrors => ({
-//                     ...prevErrors,
-//                     employeeMobileNumber: 'Employee with this phone number already exists...',
-//                 }));
+    //             if (isDuplicatePhone) {
+    //                 setValidationErrors(prevErrors => ({
+    //                     ...prevErrors,
+    //                     employeeMobileNumber: 'Employee with this phone number already exists...',
+    //                 }));
 
-//                 return;
-//             }
-
-
-//             // Convert email to lowercase but don't check for duplicates
-//             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
-// employeeData.employeeEmail = trimmedEmail;
+    //                 return;
+    //             }
 
 
-//             // Adjust salary details based on salary type
-//             if (employeeData.employeeType === 'Full-time') {
-//                 if (employeeData.employeeSalaryDetails.type === 'Fixed') {
-//                     // Fixed Salary: Only Fixed Amount Field
-//                     employeeData.employeeSalaryDetails.salaryType = {
-//                         fixedSalary: {
-//                             fixedSalaryValue:
-//                                 employeeData.employeeSalaryDetails.salaryType.fixedSalary
-//                                     .fixedSalaryValue || 0,
-//                         },
-//                         commissionSalary: { targetBased: 'No', services: [] },
-//                         hourlySalary: { perHourSalary: 0 },
-//                     };
-//                 } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-//                     // Commission Salary: Only Commission Percentage Field
-//                     employeeData.employeeSalaryDetails.salaryType = {
-//                         fixedSalary: { fixedSalaryValue: 0 },
-//                         commissionSalary: {
-//                             targetBased: 'No',
-//                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-//                         },
-//                         hourlySalary: { perHourSalary: 0 },
-//                     };
-//                 } else if (
-//                     employeeData.employeeSalaryDetails.type === 'Fixed + Commission'
-//                 ) {
-//                     // Fixed + Commission: Fixed Amount + Optional Target-based Commission
-//                     employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
-//                         employeeData.employeeSalaryDetails.salaryType.fixedSalary
-//                             .fixedSalaryValue || 0;
-
-//                     employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
-//                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
-//                             .targetBased || 'No';
-
-//                     // If target-based commission is "Yes", services array should be available
-//                     if (
-//                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
-//                             .targetBased === 'Yes'
-//                     ) {
-//                         employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-//                             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-//                                 .services || [
-//                                 { serviceId: '', commissionValue: 0, targetValue: 0 },
-//                             ];
-//                     } else {
-//                         employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-//                             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-//                                 .services || [{ serviceId: '', commissionValue: 0 }];
-//                     }
-//                 }
-//             } else if (employeeData.employeeType === 'Freelance') {
-//                 if (employeeData.employeeSalaryDetails.type === 'Hourly') {
-//                     // Hourly Salary: Only Per Hour Amount Field
-//                     employeeData.employeeSalaryDetails.salaryType = {
-//                         fixedSalary: { fixedSalaryValue: 0 },
-//                         commissionSalary: { targetBased: 'No', services: [] },
-//                         hourlySalary: {
-//                             perHourSalary:
-//                                 employeeData.employeeSalaryDetails.salaryType.hourlySalary
-//                                     .perHourSalary || 0,
-//                         },
-//                     };
-//                 } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-//                     // Commission Salary: Only Commission Percentage Field
-//                     employeeData.employeeSalaryDetails.salaryType = {
-//                         fixedSalary: { fixedSalaryValue: 0 },
-//                         commissionSalary: {
-//                             targetBased: 'No',
-//                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-//                             commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
-//                         },
-//                         hourlySalary: { perHourSalary: 0 },
-//                     };
-//                 }
-//             }
-
-//             const handleServiceSelection = (selectedItem: any) => {
-//                 if (selectedItem) {
-//                     console.log('Service selected:', selectedItem);
-//                     setSelectedService(selectedItem.value);
-//                     setSelectedServiceDetails({
-//                         serviceId: selectedItem.value,
-//                         label: selectedItem.label,
-//                         serviceAmount: selectedItem.serviceAmount,
-//                     });
-//                 }
-//             };
-
-//             const response = await createEmployee(employeeData);
-//             console.log('Creating employee thoroughly', response);
-
-//             // if (response?.data?.success) {
-//                 if (response?.data?.statusCode && response.data.statusCode === 200) {
-//                 // 1. Update the employee list and wait for it
-//                 await getList(customerId, idSalon);
-
-//                 // 2. Refresh background data if needed
-//                 await refreshInBackground();
-
-//                 // 3. Call onSubmit with the new employee data
-//                 onSubmit(response.data);
-
-//                 // // 4. Close the modal using the provided setVisible prop
-//                 setVisible(false);
-//                 onClose();
-
-//                 // 5. Show success toast
-//                 Toast.show({
-//                     text1: 'Employee created successfully',
-//                     text1Style: { fontSize: 16 },
-//                     type: 'success',
-//                     position: 'bottom',
-//                     visibilityTime: 3000,
-//                     autoHide: true,
-//                 });
-
-//                 // 6. Reset form data
-//                 setEmployeeData({
-//                     userCustomerId: '',
-//                     customerId: customerId,
-//                     salonId: salonId,
-//                     employeeName: '',
-//                     employeeEmail: '',
-//                     employeeGender: '',
-//                     employeeMobileNumber: '',
-//                     employeeAddress: '',
-//                     employeeDOB: '',
-//                     employeeJobRole: '',
-//                     employeeJoiningDate: '',
-//                     employeeShiftTime: [],
-//                     employeeType: '',
-//                     employeeSkills: [],
-//                     employeeCertificates: [],
-//                     employeeStatus: '',
-//                     employeeSalaryDetails: {
-//                         type: '',
-//                         salaryType: {
-//                             fixedSalary: { fixedSalaryValue: 0 },
-//                             commissionSalary: {
-//                                 targetBased: 'No',
-//                                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-//                             },
-//                             hourlySalary: { perHourSalary: 0 },
-//                         },
-//                     },
-//                 });
-
-//                 setSelectedJoiningDate(null);
-//                 setSelectedDate(null);
-//                 setIsAdding(false);
-//                 return response?.data;
-//             }
-//             else if (response?.data?.statusCode === 204) {
-//                 Toast.show({
-//                     text1: 'Employee already exists',
-//                     text2: 'Please use a different email address',
-//                     type: 'error',
-//                     position: 'bottom',
-//                     visibilityTime: 3000,
-//                     autoHide: true,
-//                 });
-//                 return;
-//             }
-
-//             //   await getList(customerId, idSalon);
-//             //   await refreshInBackground();
-
-//             //   toogle();
-//             //   resetEmployeeData();
-
-//             setEmployeeData({
-//                 userCustomerId: '',
-//                 customerId: customerId,
-//                 salonId: salonId,
-//                 employeeName: '',
-//                 employeeEmail: '',
-//                 employeeGender: '',
-//                 employeeMobileNumber: '',
-//                 employeeAddress: '',
-//                 employeeDOB: '',
-//                 employeeJobRole: '',
-//                 employeeJoiningDate: '',
-//                 employeeShiftTime: [],
-//                 employeeType: '',
-//                 employeeSkills: [],
-//                 employeeCertificates: [],
-//                 employeeStatus: '',
-//                 employeeSalaryDetails: {
-//                     type: '',
-//                     salaryType: {
-//                         fixedSalary: { fixedSalaryValue: 0 },
-//                         commissionSalary: {
-//                             targetBased: 'No',
-//                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-//                         },
-//                         hourlySalary: { perHourSalary: 0 },
-//                     },
-//                 },
-//             });
-
-//             setSelectedJoiningDate(null);
-//             setSelectedDate(null);
-//             Toast.show({
-//                 text1: 'Employee created successfully',
-//                 text1Style: { fontSize: 16 },
-//                 type: 'success',
-//                 position: 'bottom',
-//                 visibilityTime: 3000,
-//                 autoHide: true,
-//             });
-//             //   refreshInBackground();
-//         } catch (error) {
-//             console.error('Error creating employee:', error);
-//             if (error instanceof yup.ValidationError) {
-//                 const errors: any = {};
-//                 error.inner.forEach((e: any) => {
-//                     errors[e.path.split('.').pop()] = e.message;
-//                 });
-//                 setValidationErrors(errors);
-
-//                 // Snackbar
-//                 // const errorMessages = error.inner.map((e: any) => e.message).join('\n');
-//                 // Toast.show({
-//                 //   text1: 'Form Validation Error',
-//                 //   text2: errorMessages,
-//                 //   type: 'error',
-//                 //   position: 'top',
-//                 //   visibilityTime: 5000,
-//                 //   autoHide: true,
-//                 //   topOffset: 30,
-//                 //   bottomOffset: 40,
-//                 // });
-
-//             } else {
-//                 console.error('validation error:', error);
-//                 Toast.show({
-//                     text1: 'Failed to create employee',
-//                     text2: 'Please try again',
-//                     type: 'error',
-//                     position: 'bottom',
-//                     visibilityTime: 3000,
-//                     autoHide: true,
-//                 });
-//             }
-//         } finally {
-//             setIsAdding(false);
-//         }
-//     };
+    //             // Convert email to lowercase but don't check for duplicates
+    //             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
+    // employeeData.employeeEmail = trimmedEmail;
 
 
-const handleSubmit = async () => {
-    try {
-        setIsAdding(true);
-        
-        // Validation
-        await employeeFormSchema.validate(employeeData, { abortEarly: false });
-        
-        // Set required fields
-        employeeData.employeeJoiningDate = selectedJoiningDate;
-        employeeData.employeeDOB = selectedDOB;
-        employeeData.employeeStatus = 'active';
+    //             // Adjust salary details based on salary type
+    //             if (employeeData.employeeType === 'Full-time') {
+    //                 if (employeeData.employeeSalaryDetails.type === 'Fixed') {
+    //                     // Fixed Salary: Only Fixed Amount Field
+    //                     employeeData.employeeSalaryDetails.salaryType = {
+    //                         fixedSalary: {
+    //                             fixedSalaryValue:
+    //                                 employeeData.employeeSalaryDetails.salaryType.fixedSalary
+    //                                     .fixedSalaryValue || 0,
+    //                         },
+    //                         commissionSalary: { targetBased: 'No', services: [] },
+    //                         hourlySalary: { perHourSalary: 0 },
+    //                     };
+    //                 } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+    //                     // Commission Salary: Only Commission Percentage Field
+    //                     employeeData.employeeSalaryDetails.salaryType = {
+    //                         fixedSalary: { fixedSalaryValue: 0 },
+    //                         commissionSalary: {
+    //                             targetBased: 'No',
+    //                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+    //                         },
+    //                         hourlySalary: { perHourSalary: 0 },
+    //                     };
+    //                 } else if (
+    //                     employeeData.employeeSalaryDetails.type === 'Fixed + Commission'
+    //                 ) {
+    //                     // Fixed + Commission: Fixed Amount + Optional Target-based Commission
+    //                     employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
+    //                         employeeData.employeeSalaryDetails.salaryType.fixedSalary
+    //                             .fixedSalaryValue || 0;
 
-        // Check for duplicate phone number
-        const trimmedPhone = employeeData.employeeMobileNumber.trim();
-        const isDuplicatePhone = allList.some(
-            (item: { employeeMobileNumber: string; employeeStatus: string }) =>
-                item.employeeMobileNumber.trim() === trimmedPhone &&
-                item.employeeStatus !== 'delete',
-        );
+    //                     employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
+    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
+    //                             .targetBased || 'No';
 
-        if (isDuplicatePhone) {
-            setValidationErrors(prevErrors => ({
-                ...prevErrors,
-                employeeMobileNumber: 'Employee with this phone number already exists...',
-            }));
-            return false; // ✅ Return false for validation error
-        }
+    //                     // If target-based commission is "Yes", services array should be available
+    //                     if (
+    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
+    //                             .targetBased === 'Yes'
+    //                     ) {
+    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+    //                             employeeData.employeeSalaryDetails.salaryType.commissionSalary
+    //                                 .services || [
+    //                                 { serviceId: '', commissionValue: 0, targetValue: 0 },
+    //                             ];
+    //                     } else {
+    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+    //                             employeeData.employeeSalaryDetails.salaryType.commissionSalary
+    //                                 .services || [{ serviceId: '', commissionValue: 0 }];
+    //                     }
+    //                 }
+    //             } else if (employeeData.employeeType === 'Freelance') {
+    //                 if (employeeData.employeeSalaryDetails.type === 'Hourly') {
+    //                     // Hourly Salary: Only Per Hour Amount Field
+    //                     employeeData.employeeSalaryDetails.salaryType = {
+    //                         fixedSalary: { fixedSalaryValue: 0 },
+    //                         commissionSalary: { targetBased: 'No', services: [] },
+    //                         hourlySalary: {
+    //                             perHourSalary:
+    //                                 employeeData.employeeSalaryDetails.salaryType.hourlySalary
+    //                                     .perHourSalary || 0,
+    //                         },
+    //                     };
+    //                 } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+    //                     // Commission Salary: Only Commission Percentage Field
+    //                     employeeData.employeeSalaryDetails.salaryType = {
+    //                         fixedSalary: { fixedSalaryValue: 0 },
+    //                         commissionSalary: {
+    //                             targetBased: 'No',
+    //                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+    //                             commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
+    //                         },
+    //                         hourlySalary: { perHourSalary: 0 },
+    //                     };
+    //                 }
+    //             }
 
-        // Convert email to lowercase
-        const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
-        employeeData.employeeEmail = trimmedEmail;
+    //             const handleServiceSelection = (selectedItem: any) => {
+    //                 if (selectedItem) {
+    //                     console.log('Service selected:', selectedItem);
+    //                     setSelectedService(selectedItem.value);
+    //                     setSelectedServiceDetails({
+    //                         serviceId: selectedItem.value,
+    //                         label: selectedItem.label,
+    //                         serviceAmount: selectedItem.serviceAmount,
+    //                     });
+    //                 }
+    //             };
 
-        // Adjust salary details based on salary type
-        if (employeeData.employeeType === 'Full-time') {
-            if (employeeData.employeeSalaryDetails.type === 'Fixed') {
-                employeeData.employeeSalaryDetails.salaryType = {
-                    fixedSalary: {
-                        fixedSalaryValue:
-                            employeeData.employeeSalaryDetails.salaryType.fixedSalary
-                                .fixedSalaryValue || 0,
-                    },
-                    commissionSalary: { targetBased: 'No', services: [] },
-                    hourlySalary: { perHourSalary: 0 },
-                };
-            } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-                employeeData.employeeSalaryDetails.salaryType = {
-                    fixedSalary: { fixedSalaryValue: 0 },
-                    commissionSalary: {
-                        targetBased: 'No',
-                        services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-                    },
-                    hourlySalary: { perHourSalary: 0 },
-                };
-            } else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
-                employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
-                    employeeData.employeeSalaryDetails.salaryType.fixedSalary
-                        .fixedSalaryValue || 0;
+    //             const response = await createEmployee(employeeData);
+    //             console.log('Creating employee thoroughly', response);
 
-                employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
-                    employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                        .targetBased || 'No';
+    //             // if (response?.data?.success) {
+    //                 if (response?.data?.statusCode && response.data.statusCode === 200) {
+    //                 // 1. Update the employee list and wait for it
+    //                 await getList(customerId, idSalon);
 
-                if (
-                    employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                        .targetBased === 'Yes'
-                ) {
-                    employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+    //                 // 2. Refresh background data if needed
+    //                 await refreshInBackground();
+
+    //                 // 3. Call onSubmit with the new employee data
+    //                 onSubmit(response.data);
+
+    //                 // // 4. Close the modal using the provided setVisible prop
+    //                 setVisible(false);
+    //                 onClose();
+
+    //                 // 5. Show success toast
+    //                 Toast.show({
+    //                     text1: 'Employee created successfully',
+    //                     text1Style: { fontSize: 16 },
+    //                     type: 'success',
+    //                     position: 'bottom',
+    //                     visibilityTime: 3000,
+    //                     autoHide: true,
+    //                 });
+
+    //                 // 6. Reset form data
+    //                 setEmployeeData({
+    //                     userCustomerId: '',
+    //                     customerId: customerId,
+    //                     salonId: salonId,
+    //                     employeeName: '',
+    //                     employeeEmail: '',
+    //                     employeeGender: '',
+    //                     employeeMobileNumber: '',
+    //                     employeeAddress: '',
+    //                     employeeDOB: '',
+    //                     employeeJobRole: '',
+    //                     employeeJoiningDate: '',
+    //                     employeeShiftTime: [],
+    //                     employeeType: '',
+    //                     employeeSkills: [],
+    //                     employeeCertificates: [],
+    //                     employeeStatus: '',
+    //                     employeeSalaryDetails: {
+    //                         type: '',
+    //                         salaryType: {
+    //                             fixedSalary: { fixedSalaryValue: 0 },
+    //                             commissionSalary: {
+    //                                 targetBased: 'No',
+    //                                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+    //                             },
+    //                             hourlySalary: { perHourSalary: 0 },
+    //                         },
+    //                     },
+    //                 });
+
+    //                 setSelectedJoiningDate(null);
+    //                 setSelectedDate(null);
+    //                 setIsAdding(false);
+    //                 return response?.data;
+    //             }
+    //             else if (response?.data?.statusCode === 204) {
+    //                 Toast.show({
+    //                     text1: 'Employee already exists',
+    //                     text2: 'Please use a different email address',
+    //                     type: 'error',
+    //                     position: 'bottom',
+    //                     visibilityTime: 3000,
+    //                     autoHide: true,
+    //                 });
+    //                 return;
+    //             }
+
+    //             //   await getList(customerId, idSalon);
+    //             //   await refreshInBackground();
+
+    //             //   toogle();
+    //             //   resetEmployeeData();
+
+    //             setEmployeeData({
+    //                 userCustomerId: '',
+    //                 customerId: customerId,
+    //                 salonId: salonId,
+    //                 employeeName: '',
+    //                 employeeEmail: '',
+    //                 employeeGender: '',
+    //                 employeeMobileNumber: '',
+    //                 employeeAddress: '',
+    //                 employeeDOB: '',
+    //                 employeeJobRole: '',
+    //                 employeeJoiningDate: '',
+    //                 employeeShiftTime: [],
+    //                 employeeType: '',
+    //                 employeeSkills: [],
+    //                 employeeCertificates: [],
+    //                 employeeStatus: '',
+    //                 employeeSalaryDetails: {
+    //                     type: '',
+    //                     salaryType: {
+    //                         fixedSalary: { fixedSalaryValue: 0 },
+    //                         commissionSalary: {
+    //                             targetBased: 'No',
+    //                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+    //                         },
+    //                         hourlySalary: { perHourSalary: 0 },
+    //                     },
+    //                 },
+    //             });
+
+    //             setSelectedJoiningDate(null);
+    //             setSelectedDate(null);
+    //             Toast.show({
+    //                 text1: 'Employee created successfully',
+    //                 text1Style: { fontSize: 16 },
+    //                 type: 'success',
+    //                 position: 'bottom',
+    //                 visibilityTime: 3000,
+    //                 autoHide: true,
+    //             });
+    //             //   refreshInBackground();
+    //         } catch (error) {
+    //             console.error('Error creating employee:', error);
+    //             if (error instanceof yup.ValidationError) {
+    //                 const errors: any = {};
+    //                 error.inner.forEach((e: any) => {
+    //                     errors[e.path.split('.').pop()] = e.message;
+    //                 });
+    //                 setValidationErrors(errors);
+
+    //                 // Snackbar
+    //                 // const errorMessages = error.inner.map((e: any) => e.message).join('\n');
+    //                 // Toast.show({
+    //                 //   text1: 'Form Validation Error',
+    //                 //   text2: errorMessages,
+    //                 //   type: 'error',
+    //                 //   position: 'top',
+    //                 //   visibilityTime: 5000,
+    //                 //   autoHide: true,
+    //                 //   topOffset: 30,
+    //                 //   bottomOffset: 40,
+    //                 // });
+
+    //             } else {
+    //                 console.error('validation error:', error);
+    //                 Toast.show({
+    //                     text1: 'Failed to create employee',
+    //                     text2: 'Please try again',
+    //                     type: 'error',
+    //                     position: 'bottom',
+    //                     visibilityTime: 3000,
+    //                     autoHide: true,
+    //                 });
+    //             }
+    //         } finally {
+    //             setIsAdding(false);
+    //         }
+    //     };
+
+
+    const handleSubmit = async () => {
+        try {
+            setIsAdding(true);
+
+            // Validation
+            await employeeFormSchema.validate(employeeData, { abortEarly: false });
+
+            // Set required fields
+            employeeData.employeeJoiningDate = selectedJoiningDate;
+            employeeData.employeeDOB = selectedDOB;
+            employeeData.employeeStatus = 'active';
+
+            // Check for duplicate phone number
+            const trimmedPhone = employeeData.employeeMobileNumber.trim();
+            const isDuplicatePhone = allList.some(
+                (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+                    item.employeeMobileNumber.trim() === trimmedPhone &&
+                    item.employeeStatus !== 'delete',
+            );
+
+            if (isDuplicatePhone) {
+                setValidationErrors(prevErrors => ({
+                    ...prevErrors,
+                    employeeMobileNumber: 'Employee with this phone number already exists...',
+                }));
+                return false; // ✅ Return false for validation error
+            }
+
+            // Convert email to lowercase
+            const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
+            employeeData.employeeEmail = trimmedEmail;
+
+            // Adjust salary details based on salary type
+            if (employeeData.employeeType === 'Full-time') {
+                if (employeeData.employeeSalaryDetails.type === 'Fixed') {
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: {
+                            fixedSalaryValue:
+                                employeeData.employeeSalaryDetails.salaryType.fixedSalary
+                                    .fixedSalaryValue || 0,
+                        },
+                        commissionSalary: { targetBased: 'No', services: [] },
+                        hourlySalary: { perHourSalary: 0 },
+                    };
+                } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: {
+                            targetBased: 'No',
+                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                        },
+                        hourlySalary: { perHourSalary: 0 },
+                    };
+                } else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
+                    employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
+                        employeeData.employeeSalaryDetails.salaryType.fixedSalary
+                            .fixedSalaryValue || 0;
+
+                    employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                            .services || [
-                            { serviceId: '', commissionValue: 0, targetValue: 0 },
-                        ];
-                } else {
-                    employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+                            .targetBased || 'No';
+
+                    if (
                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                            .services || [{ serviceId: '', commissionValue: 0 }];
+                            .targetBased === 'Yes'
+                    ) {
+                        employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+                            employeeData.employeeSalaryDetails.salaryType.commissionSalary
+                                .services || [
+                                { serviceId: '', commissionValue: 0, targetValue: 0 },
+                            ];
+                    } else {
+                        employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+                            employeeData.employeeSalaryDetails.salaryType.commissionSalary
+                                .services || [{ serviceId: '', commissionValue: 0 }];
+                    }
+                }
+            } else if (employeeData.employeeType === 'Freelance') {
+                if (employeeData.employeeSalaryDetails.type === 'Hourly') {
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: { targetBased: 'No', services: [] },
+                        hourlySalary: {
+                            perHourSalary:
+                                employeeData.employeeSalaryDetails.salaryType.hourlySalary
+                                    .perHourSalary || 0,
+                        },
+                    };
+                } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: { fixedSalaryValue: 0 },
+                        commissionSalary: {
+                            targetBased: 'No',
+                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                            commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
+                        },
+                        hourlySalary: { perHourSalary: 0 },
+                    };
                 }
             }
-        } else if (employeeData.employeeType === 'Freelance') {
-            if (employeeData.employeeSalaryDetails.type === 'Hourly') {
-                employeeData.employeeSalaryDetails.salaryType = {
-                    fixedSalary: { fixedSalaryValue: 0 },
-                    commissionSalary: { targetBased: 'No', services: [] },
-                    hourlySalary: {
-                        perHourSalary:
-                            employeeData.employeeSalaryDetails.salaryType.hourlySalary
-                                .perHourSalary || 0,
-                    },
-                };
-            } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-                employeeData.employeeSalaryDetails.salaryType = {
-                    fixedSalary: { fixedSalaryValue: 0 },
-                    commissionSalary: {
-                        targetBased: 'No',
-                        services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-                        commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
-                    },
-                    hourlySalary: { perHourSalary: 0 },
-                };
+
+            // API call
+            const response = await createEmployee(employeeData);
+            console.log('Creating employee thoroughly', response);
+
+            // ✅ SUCCESS CASE
+            if (response?.data?.statusCode && response.data.statusCode === 200) {
+                // Update the employee list
+                await getList(customerId, idSalon);
+                await refreshInBackground();
+
+                // Call onSubmit callback
+                onSubmit(response.data);
+
+                // Show success toast
+                Toast.show({
+                    text1: 'Employee created successfully',
+                    text1Style: { fontSize: 16 },
+                    type: 'success',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+
+                // Reset form data
+                resetForm();
+
+                return true; // ✅ Return true for success
             }
+            // ✅ EMPLOYEE ALREADY EXISTS
+            else if (response?.data?.statusCode === 204) {
+                Toast.show({
+                    text1: 'Employee already exists',
+                    text2: 'Please use a different email address',
+                    type: 'error',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+                return false; // ✅ Return false for duplicate
+            }
+            // ✅ OTHER API ERRORS
+            else {
+                Toast.show({
+                    text1: 'Failed to create employee',
+                    text2: 'Please try again',
+                    type: 'error',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+                return false; // ✅ Return false for API error
+            }
+
+        } catch (error) {
+            console.error('Error creating employee:', error);
+
+            if (error instanceof yup.ValidationError) {
+                const errors: any = {};
+                error.inner.forEach((e: any) => {
+                    errors[e.path.split('.').pop()] = e.message;
+                });
+                setValidationErrors(errors);
+            } else {
+                Toast.show({
+                    text1: 'Failed to create employee',
+                    text2: 'Please try again',
+                    type: 'error',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+            }
+
+            return false; // ✅ Return false for any error
+        } finally {
+            setIsAdding(false);
         }
-
-        // API call
-        const response = await createEmployee(employeeData);
-        console.log('Creating employee thoroughly', response);
-
-        // ✅ SUCCESS CASE
-        if (response?.data?.statusCode && response.data.statusCode === 200) {
-            // Update the employee list
-            await getList(customerId, idSalon);
-            await refreshInBackground();
-            
-            // Call onSubmit callback
-            onSubmit(response.data);
-
-            // Show success toast
-            Toast.show({
-                text1: 'Employee created successfully',
-                text1Style: { fontSize: 16 },
-                type: 'success',
-                position: 'bottom',
-                visibilityTime: 3000,
-                autoHide: true,
-            });
-
-            // Reset form data
-            resetForm();
-
-            return true; // ✅ Return true for success
-        }
-        // ✅ EMPLOYEE ALREADY EXISTS
-        else if (response?.data?.statusCode === 204) {
-            Toast.show({
-                text1: 'Employee already exists',
-                text2: 'Please use a different email address',
-                type: 'error',
-                position: 'bottom',
-                visibilityTime: 3000,
-                autoHide: true,
-            });
-            return false; // ✅ Return false for duplicate
-        }
-        // ✅ OTHER API ERRORS
-        else {
-            Toast.show({
-                text1: 'Failed to create employee',
-                text2: 'Please try again',
-                type: 'error',
-                position: 'bottom',
-                visibilityTime: 3000,
-                autoHide: true,
-            });
-            return false; // ✅ Return false for API error
-        }
-
-    } catch (error) {
-        console.error('Error creating employee:', error);
-        
-        if (error instanceof yup.ValidationError) {
-            const errors: any = {};
-            error.inner.forEach((e: any) => {
-                errors[e.path.split('.').pop()] = e.message;
-            });
-            setValidationErrors(errors);
-        } else {
-            Toast.show({
-                text1: 'Failed to create employee',
-                text2: 'Please try again',
-                type: 'error',
-                position: 'bottom',
-                visibilityTime: 3000,
-                autoHide: true,
-            });
-        }
-        
-        return false; // ✅ Return false for any error
-    } finally {
-        setIsAdding(false);
-    }
-};
+    };
 
 
     const resetEmployeeData = () => {
@@ -2924,6 +2987,8 @@ const handleSubmit = async () => {
     );
     const [sourceScreen, setSourceScreen] = useState<'EMPLOYEE_LIST' | 'DASHBOARD_SERVICE' | 'ADD_SERVICE_MODAL' | null>(null);
 
+    const fourteenYearsAgo = new Date();
+    fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
 
     return (
         <Modal
@@ -3100,7 +3165,8 @@ const handleSubmit = async () => {
 
                             {showDatePicker && (
                                 <DateTimePicker
-                                    value={date || new Date()} // Use existing date or default to current date
+                                    // value={date || new Date()}
+                                    value={date || fourteenYearsAgo}  // Use selected date or default to 14 years ago
                                     mode="date"
                                     display={Platform.OS === 'ios' ? 'spinner' : 'default'} // Different 
                                     onChange={(event, selectedDate) => {
@@ -3114,7 +3180,7 @@ const handleSubmit = async () => {
                                         }
                                     }}
 
-                                    maximumDate={new Date()} // Prevents selecting future dates
+                                    maximumDate={fourteenYearsAgo} // Prevents selecting future dates
                                 />
                             )}
                         </View>
@@ -3326,7 +3392,7 @@ const handleSubmit = async () => {
                                 >
                                     {employeeData?.employeeShiftTime?.length
                                         ? 'View shift time'
-                                        : 'Shift time'}
+                                        : 'Add shift time'}
                                 </Text>
                             </TouchableOpacity>
 
@@ -4155,7 +4221,7 @@ const handleSubmit = async () => {
                                 zIndex: 9999, // Add this
                             }}
                             activeColor="#F4F6F8"
-                            dropdownPosition="top"
+                            dropdownPosition="bottom"
                             renderItem={(item, selected) => (
                                 <View style={{
                                     padding: responsiveHeight(1.5),
@@ -4188,7 +4254,7 @@ const handleSubmit = async () => {
                                                     employeeData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
                                                 )}
                                                 onChangeText={value =>
-                                                    setEmployeeData((prevData:any) => ({
+                                                    setEmployeeData((prevData: any) => ({
                                                         ...prevData,
                                                         employeeSalaryDetails: {
                                                             ...prevData.employeeSalaryDetails,
@@ -4963,11 +5029,11 @@ const handleSubmit = async () => {
             {/* Buttons */}
             <View
                 style={styles.btnFlex}>
-                <TouchableOpacity 
+                <TouchableOpacity
                     onPress={() => {
                         setVisible(false);
                         onClose();
-                    }} 
+                    }}
                     style={{
                         backgroundColor: '#fff',
                         borderRadius: 10,
@@ -4982,20 +5048,20 @@ const handleSubmit = async () => {
                     }}>
                     <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity 
-                    style={{ 
-                        flex: 1, 
-                        height: 48, 
-                        borderRadius: 10, 
-                        overflow: 'hidden', 
-                        marginHorizontal: responsiveWidth(2) 
+                <TouchableOpacity
+                    style={{
+                        flex: 1,
+                        height: 48,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        marginHorizontal: responsiveWidth(2)
                     }}
                     onPress={async () => {
                         console.log('Going to handle submit');
                         try {
                             const isSuccess = await handleSubmit();
                             console.log('Handle submit result:', isSuccess);
-                
+
                             // ✅ Only close modal if successful
                             if (isSuccess === true) {
                                 setVisible(false);
@@ -5007,7 +5073,7 @@ const handleSubmit = async () => {
                             // Modal will stay open on error
                         }
                     }}
-                    
+
                     disabled={isAdding}>
                     <LinearGradient
                         colors={['#273186', '#E194D3']}
