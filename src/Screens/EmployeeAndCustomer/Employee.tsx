@@ -77,6 +77,7 @@ import { RadioButton } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
+import EmployeeFormModal from '../EmployeeFormModal';
 
 interface AddEmployeeProps {
   navigation: NativeStackNavigationProp<RootStackParamList, 'AddEmployee'>;
@@ -250,6 +251,9 @@ const Employee = ({ }: EmployeeProps) => {
   const [certificateBase64, setCertificateBase64] = useState<string | null>(
     null,
   );
+
+  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
 
@@ -586,7 +590,7 @@ const Employee = ({ }: EmployeeProps) => {
   useEffect(() => {
     const fetchSkills = async () => {
       try {
-        const response = await getAllEmployeeSkillsList(customerId);
+        const response = await getAllEmployeeSkillsList(customerId, salonId);
         const fetchedSkills = response?.data || [];
         setSkills(fetchedSkills); // Directly set fetched skills
       } catch (error) {
@@ -834,77 +838,77 @@ const Employee = ({ }: EmployeeProps) => {
 
   const handleAddService = () => {
     console.log('Selected Service:', {
-        serviceName: selectedService?.serviceName,
-        serviceId: selectedService?.serviceId,
-        commissionValue: commissionValue
+      serviceName: selectedService?.serviceName,
+      serviceId: selectedService?.serviceId,
+      commissionValue: commissionValue
     });
 
     // Reset validation errors
     setModalValidationErrors({});
     let hasErrors = false;
     const newErrors = {
-        service: '',
-        commission: '',
-        target: ''
+      service: '',
+      commission: '',
+      target: ''
     };
 
     // Validate service selection
     if (!selectedService?.serviceId) {
-        newErrors.service = 'This field is required';
-        hasErrors = true;
+      newErrors.service = 'This field is required';
+      hasErrors = true;
     }
 
     // Validate commission
     if (!commissionValue) {
-        newErrors.commission = 'This field is required';
-        hasErrors = true;
+      newErrors.commission = 'This field is required';
+      hasErrors = true;
     }
 
     // Validate target if targetBased is 'Yes'
     if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
-        newErrors.target = 'This field is required';
-        hasErrors = true;
+      newErrors.target = 'This field is required';
+      hasErrors = true;
     }
 
     setModalValidationErrors(newErrors);
 
     if (!hasErrors) {
-        const newService = {
-            serviceId: selectedService?.serviceId,
-            serviceName: selectedService?.serviceName,
-            commissionValue: commissionValue,
-            targetValue: targetValue || '0',
+      const newService = {
+        serviceId: selectedService?.serviceId,
+        serviceName: selectedService?.serviceName,
+        commissionValue: commissionValue,
+        targetValue: targetValue || '0',
+      };
+
+      setEmployeeData(prevData => {
+        const updatedData = {
+          ...prevData,
+          employeeSalaryDetails: {
+            ...(prevData?.employeeSalaryDetails || {}),
+            salaryType: {
+              ...(prevData?.employeeSalaryDetails?.salaryType || {}),
+              commissionSalary: {
+                ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
+                services: [
+                  ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || []),
+                  newService
+                ],
+              },
+            },
+          },
         };
 
-        setEmployeeData(prevData => {
-            const updatedData = {
-                ...prevData,
-                employeeSalaryDetails: {
-                    ...(prevData?.employeeSalaryDetails || {}),
-                    salaryType: {
-                        ...(prevData?.employeeSalaryDetails?.salaryType || {}),
-                        commissionSalary: {
-                            ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
-                            services: [
-                                ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || []),
-                                newService
-                            ],
-                        },
-                    },
-                },
-            };
+        return updatedData;
+      });
 
-            return updatedData;
-        });
-
-        // Reset modal state
-        setIsServiceModalVisible(false);
-        setSelectedService(null);
-        setCommissionValue('');
-        setTargetValue('');
-        setModalValidationErrors({ service: '', commission: '', target: '' });
+      // Reset modal state
+      setIsServiceModalVisible(false);
+      setSelectedService(null);
+      setCommissionValue('');
+      setTargetValue('');
+      setModalValidationErrors({ service: '', commission: '', target: '' });
     }
-};
+  };
 
 
   const capitalizeFirstLetter = (string: string) => {
@@ -1222,6 +1226,11 @@ const Employee = ({ }: EmployeeProps) => {
     setIsExitModalVisible(false);
     BackHandler.exitApp();
   };
+
+  // Log when modal opens
+  useEffect(() => {
+    console.log(`EmployeeFormModal is ${showEmployeeModal ? 'opened' : 'closed'}`);
+  }, [showEmployeeModal]);
 
   const getList = async (customerId: any, idSalon: any) => {
     try {
@@ -2824,6 +2833,8 @@ const Employee = ({ }: EmployeeProps) => {
   );
   const [sourceScreen, setSourceScreen] = useState<'EMPLOYEE_LIST' | 'DASHBOARD_SERVICE' | 'ADD_SERVICE_MODAL' | null>(null);
 
+  const fourteenYearsAgo = new Date();
+  fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
 
   return (
     <View style={styles.container}>
@@ -2891,6 +2902,7 @@ const Employee = ({ }: EmployeeProps) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginBottom: responsiveHeight(7),
+                paddingHorizontal: responsiveWidth(4),
               }}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
@@ -2907,6 +2919,7 @@ const Employee = ({ }: EmployeeProps) => {
                       color: '#000',
                       fontSize: 15,
                       fontWeight: '500',
+                      textAlign: 'center',
                       marginBottom: responsiveHeight(1),
                     }}>
                     No employees found
@@ -2954,6 +2967,12 @@ const Employee = ({ }: EmployeeProps) => {
                   // paddingBottom: responsiveHeight(15),
                   // backgroundColor: 'red',
                 }}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#FFFFFF',
+                  paddingHorizontal: 0, // Removed extra padding
+                  marginHorizontal: responsiveWidth(-3.1),
+                }}
               >
                 {filteredEmployees.map((value: any, index: any) => (
                   <TouchableOpacity
@@ -2964,10 +2983,31 @@ const Employee = ({ }: EmployeeProps) => {
                     style={styles.employeeCard}
                   >
                     <View style={styles.employeeCardHeader}>
-                      <View style={styles.avatarCircle}>
-                        <Text style={styles.avatarInitials}>
+                      <View style={{
+                        width: responsiveWidth(12),
+                        height: responsiveWidth(12),
+                        borderRadius: responsiveWidth(6),
+                        backgroundColor: '#F4F6F8',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: responsiveWidth(2),
+                      }}>
+                        {/* <Text style={styles.avatarInitials}>
                           {value.employeeName ? value.employeeName.charAt(0).toUpperCase() : 'E'}
-                        </Text>
+                        </Text> */}
+
+                        <Image
+                          source={value?.employeeGender?.toLowerCase() === 'male'
+                            ? require('../../assets/Icons/maleAvatar.png')
+                            : value?.employeeGender?.toLowerCase() === 'female'
+                              ? require('../../assets/Icons/femaleAvatar.png')
+                              : require('../../assets/Icons/userAvatar.png')
+                          }
+                          style={{
+                            width: responsiveWidth(8),
+                            height: responsiveWidth(8),
+                          }}
+                        />
                       </View>
                       <View>
                         <Text style={styles.employeeCardName}>
@@ -2979,9 +3019,6 @@ const Employee = ({ }: EmployeeProps) => {
                         <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
                       </View>
                     </View>
-                    {/* <View style={styles.employeeCardCommissionRow}>
-                    <Text style={styles.employeeCardCommission}>% {value.employeeSalaryDetails?.commissionPercentage || '40'} Commission</Text>
-                  </View> */}
                     <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
                     <View style={styles.employeeCardSpecializationsRow}>
                       {(value.employeeSkills && value.employeeSkills.length > 0) ? (
@@ -3007,7 +3044,10 @@ const Employee = ({ }: EmployeeProps) => {
               </ScrollView>
             )}
 
-          <TouchableOpacity onPress={toogle} style={styles.AddButton}>
+          <TouchableOpacity
+            //  onPress={toogle} 
+            onPress={() => setShowEmployeeModal(true)}
+            style={styles.AddButton}>
             <LinearGradient
               colors={['#E194D3', '#273186']}
               start={{ x: 0.65, y: 0.95 }}
@@ -3020,6 +3060,30 @@ const Employee = ({ }: EmployeeProps) => {
           </TouchableOpacity>
         </View>
       )}
+      <EmployeeFormModal
+        visible={showEmployeeModal}
+        setVisible={setShowEmployeeModal}
+        onClose={() => {
+          setShowEmployeeModal(false);
+          getList(customerId, idSalon);  // Fetch the updated employee list
+        }}
+        onSubmit={async (newEmployee) => {
+          try {
+            setShowEmployeeModal(false);
+
+            // Optionally add locally
+            setAllList((prev) => [...prev, newEmployee]);
+            setFilteredEmployees((prev) => [...prev, newEmployee]);
+
+            // Fetch fresh list in case data changed server-side
+            await getList(customerId, idSalon);
+
+          } catch (error) {
+            console.error('Error handling new employee:', error);
+          }
+        }}
+      />
+
 
       {/* This scrollview is included */}
 
@@ -3262,7 +3326,8 @@ const Employee = ({ }: EmployeeProps) => {
                       )} */}
                 {showDatePicker && (
                   <DateTimePicker
-                    value={date || new Date()} // Use existing date or default to current date
+                    // value={date || new Date()}
+                    value={date || fourteenYearsAgo}  // Use selected date or default to 14 years ago
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'} // Different display for iOS/Android
                     // onChange={(event, selectedDate) => {
@@ -3287,7 +3352,7 @@ const Employee = ({ }: EmployeeProps) => {
                       }
                     }}
 
-                    maximumDate={new Date()} // Prevents selecting future dates
+                    maximumDate={fourteenYearsAgo} // Prevents selecting future dates
                   />
                 )}
               </View>
@@ -5076,7 +5141,7 @@ const Employee = ({ }: EmployeeProps) => {
                 </>
               )}
 
-              {employeeData.employeeType === 'Freelance' && (
+              {employeeData?.employeeType === 'Freelance' && (
                 <>
                   {employeeData?.employeeSalaryDetails?.type ===
                     'Hourly' && (
@@ -6491,7 +6556,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginHorizontal: responsiveWidth(8),
-    marginTop: responsiveHeight(2),
+    marginTop: responsiveHeight(1),
   },
   employeeCardHeader: {
     flexDirection: 'row',
@@ -6603,12 +6668,12 @@ const styles = StyleSheet.create({
   searchContainer: {
     height: responsiveHeight(5.5),
     backgroundColor: '#F5F5F8',
-    borderRadius: 16,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(4),
-    marginHorizontal: responsiveWidth(8),
+    marginTop: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
