@@ -13,10 +13,10 @@ import Invoice from '../DailySales/Invoice';
 // import DashboardCategoryAndServices from '../DashBoardService/DashboardAddService';
 import DashboardServices from '../DashBoardService/MainServiceScreen';
 import MoreScreenModal from '../Modal/MoreScreenModal';
-import HomeIcon from '../../assets/Icons/Vector.png';
-import ServicesIcon from '../../assets/Icons/Group.png';
-import PeopleIcon from '../../assets/Icons/userIcon.png';
-import ProductIcon from '../../assets/Icons/Dots.png';
+import HomeIcon from '../../assets/Icons/home.png';
+import ServicesIcon from '../../assets/Icons/hairdryer.png';
+import PeopleIcon from '../../assets/Icons/teamwork.png';
+import ProductIcon from '../../assets/Icons/application.png';
 import InvoiceIcon from '../../assets/Icons/plus.png';
 import CreateInvoice from '../DailySales/CreateInvoice';
 
@@ -66,7 +66,7 @@ const TabNavigation = () => {
     },
     {
       id: 4,
-      title: 'Employee',
+      title: 'Employees',
       screen: 'Employee',
       icon: PeopleIcon,
       Component: Header,

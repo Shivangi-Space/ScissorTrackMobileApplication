@@ -83,14 +83,21 @@ const ExpenseFormSchema = yup.object().shape({
   //   .string()
   //   .required('This field is required'),
 
+  // expenseCategoryName: yup
+  //   .string()
+  //   .matches(
+  //     /^[A-Za-z]+(?:\s*[A-Za-z]*)*$/,
+  //     'Only alphabet characters are allowed with spaces between names',
+  //   )
+  //   .required('This field is required')
+  //   .max(25, 'Expense category name must be 25 characters'),
+
   expenseCategoryName: yup
-    .string()
-    .matches(
-      /^[A-Za-z]+(?:\s*[A-Za-z]*)*$/,
-      'Only alphabet characters are allowed with spaces between names',
-    )
-    .required('This field is required')
-    .max(25, 'Expense category name must be 25 characters'),
+  .string()
+  .trim() // removes leading/trailing spaces
+  .required('This field is required')
+  .max(25, 'Expense category name must be 25 characters'),
+
 
   expenseName: yup
     .string()
@@ -953,21 +960,33 @@ const ExpenseCreate = () => {
         return;
       }
 
+      // const createdExpenseData = {
+      //   ...expenseData,
+      //   customerId: storedCustomerId,
+      //   salonId: storedSalonId,
+      //   expenseReceipt: receiptBase64 || '',
+      //   expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
+      //   // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [], // Correct structure
+      //   // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [],
+      //   categoryIds: [selectedCategory?.categoryId],
+      //   expenseStatus: 'active',
+      //   paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
+      //   paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
+      // };
+
       const createdExpenseData = {
         ...expenseData,
         customerId: storedCustomerId,
         salonId: storedSalonId,
         expenseReceipt: receiptBase64 || '',
         expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-        // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [], // Correct structure
-        // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [],
-        categoryIds: [selectedCategory?.categoryId],
         expenseStatus: 'active',
         paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
         paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
+        expenseCreatedDate: expenseData.expenseCreatedDate,
+        categoryId: selectedCategory?.categoryId || '',
       };
-
-
+      
       console.log('Expense Data Before Validation:', createdExpenseData);
 
       if (!createdExpenseData.customerId || !createdExpenseData.salonId) {
@@ -1411,7 +1430,7 @@ const ExpenseCreate = () => {
     fontSize: responsiveFontSize(1.9),
   }}>
   {searchText
-    ? `No expenses found matching your search.\nTry a different search term!`
+    ? `No results found for your search`
     : datesSelected
     ? `No expenses found between selected dates.\nTry a different date range!`
     : `Looks like you haven't added any expenses yet.\nTap '+' to add a new expense!`}

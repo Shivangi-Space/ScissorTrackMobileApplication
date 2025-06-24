@@ -896,6 +896,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                           borderRadius: 10,
                           marginTop: responsiveHeight(0.5),
                         },
+                        
                       }}
                     />
                   </View>

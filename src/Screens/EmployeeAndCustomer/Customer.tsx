@@ -102,13 +102,10 @@ const clientFormSchema = yup.object().shape({
       'Only alphabet characters are allowed with space between names',
     )
     .max(100, 'Customer name must be 100 characters')
-    .required('This field is required'),
+    .nullable()
+    .transform((curr, orig) => (orig === '' ? null : curr)),
   clientEmail: yup
     .string()
-    .matches(
-      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-      'Invalid email format',
-    )
     .email('Invalid email format')
     .nullable()
     .transform((curr, orig) => (orig === '' ? null : curr)),
@@ -118,9 +115,7 @@ const clientFormSchema = yup.object().shape({
       /^[0-9]{10}$/,
       'Contact number must be 10 digits',
     )
-    .nullable()
-    .transform((curr, orig) => (orig === '' ? null : curr))
-    .required('This field is required'),
+    .required('Phone number is required'),
   services: yup.array().of(yup.string()),
 });
 
@@ -402,8 +397,8 @@ const Customer = ({ navigation }: CustomerProps) => {
     try {
       setIsAdding(true);
       
-      // Add character limit validation for clientName (matching DashboardService.tsx)
-      if (client.clientName?.trim().length > 100) {
+      // Only validate clientName if it's provided
+      if (client.clientName && client.clientName.trim().length > 100) {
         setValidationErrors(prev => ({
           ...prev,
           clientName: 'Customer name can\'t exceed 100 characters',
@@ -432,7 +427,7 @@ const Customer = ({ navigation }: CustomerProps) => {
         customerId: customerId,
         salonId: idSalon,
         clientName: client.clientName,
-        clientEmail: client.clientEmail || '',
+        clientEmail: client.clientEmail || null,
         clientPhoneNumber: client.clientPhoneNumber,
         clientGender: client.clientGender || '',
         clientDOB: formattedDOB || '',
@@ -457,7 +452,7 @@ const Customer = ({ navigation }: CustomerProps) => {
         salonId: idSalon,
         clientName: client.clientName,
         clientPhoneNumber: client.clientPhoneNumber,
-        clientEmail: client.clientEmail,
+        clientEmail: client.clientEmail || null,
         clientGender: client.clientGender,
         clientDOB: client.clientDateofBirth,
         services: client.services // This will contain the array of selected service IDs
@@ -1009,7 +1004,7 @@ const Customer = ({ navigation }: CustomerProps) => {
                 
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
-                }}>Customer name *</Text>
+                }}>Customer name</Text>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1032,10 +1027,10 @@ const Customer = ({ navigation }: CustomerProps) => {
                         ...prev,
                         clientName: 'Customer name can\'t exceed 100 characters',
                       }));
-                    } else if (!text.trim()) {
+                    } else if (text.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(text)) {
                       setValidationErrors(prev => ({
                         ...prev,
-                        clientName: 'This field is required',
+                        clientName: 'Only alphabet characters are allowed with space between names',
                       }));
                     } else {
                       setValidationErrors(prev => ({

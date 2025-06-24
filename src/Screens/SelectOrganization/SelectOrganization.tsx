@@ -296,13 +296,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
       locations={[0, 1]}
       style={styles.headerGradient}>
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}>
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{ width: 28, height: 28 }}
-            />
-          </TouchableOpacity>
+        
           <Text style={styles.headerTitle}>Let's Set Up Your Salon!</Text>
           <TouchableOpacity
             onPress={() => setShowLogoutModal(true)}
@@ -540,6 +534,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     flex: 1,
     textAlign: 'center',
+    marginLeft: responsiveWidth(10),
   },
   headerContainer: {
     
