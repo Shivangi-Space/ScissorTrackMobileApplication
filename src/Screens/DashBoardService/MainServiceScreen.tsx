@@ -1491,7 +1491,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
               width: responsiveWidth(5),
               height: responsiveWidth(5),
               tintColor: '#7A92A5',
-              marginHorizontal: responsiveWidth(2),
+              marginRight: responsiveWidth(2),
               resizeMode: 'contain',
               opacity: 0.7
             }}
