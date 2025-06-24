@@ -84,7 +84,7 @@ const TabNavigation = () => {
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
-          tabBarStyle: {
+          tabBarStyle: [{
             backgroundColor: '#f9f7fa',
             height: responsiveHeight(10),
             borderTopRightRadius: responsiveWidth(10),
@@ -99,7 +99,13 @@ const TabNavigation = () => {
             position: 'absolute',
             left: 0,
             right: 0,
+            bottom: 0,
           },
+          keyboardVisible && {
+            display: 'none', // Hide completely when keyboard is visible
+          }
+        ],
+          
         }}>
         {tabs.map((item, index) => {
           return (
