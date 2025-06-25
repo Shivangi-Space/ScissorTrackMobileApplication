@@ -182,7 +182,7 @@ const EmployeeSpecializedServices = () => {
                 </View>
                 {item.target && (
                   <View style={styles.targetContainer}>
-                    <Text style={styles.targetText}>Target: ₹{item.target}</Text>
+                    <Text style={styles.targetText}>Target: {item.target}</Text>
                   </View>
                 )}
             </View>
