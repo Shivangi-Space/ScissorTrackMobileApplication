@@ -543,143 +543,163 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }, [customerId, idSalon]);
 
   // const toggleModal = async () => {
-  //   resetAddServiceForm();
-  //   setModalVisible(!isModalVisible);
-  //   if (!isModalVisible) {
-  //     try{
-  //       setIsLoadingEmployees(true);
-  //       const response = await getAllEmployeeList(customerIds, idSalon);
-  //       if(response?.data){
-  //         const activeEmployees = response.data.filter(
-  //           (d: any) => d.employeeStatus === 'active',
-  //         );
-  //         setEmployeeList(activeEmployees);
-  //     console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
-  //       }
-  //     }catch (error) {
-  //       console.error('Error fetching employees:', error);
-  //     } finally {
-  //       setIsLoadingEmployees(false);
+  //   try {
+  //     // 🧹 Clear stored serviceName when modal is toggled (e.g., on cancel)
+  //     await AsyncStorage.removeItem('serviceName');
+
+  //     // Start loading state
+  //     setIsLoadingEmployees(true);
+  //     setIsLoadingCategories(true);
+
+  //     // Reset form first
+  //     resetAddServiceForm();
+
+  //     // Fetch all necessary data in parallel
+  //     const [employeeResponse, categoryResponse] = await Promise.all([
+  //       getAllEmployeeList(customerIds, idSalon),
+  //       getAllServiceCategory(customerIds, idSalon)
+  //     ]);
+
+  //     // Process employee data
+  //     if (employeeResponse?.data) {
+  //       const activeEmployees = employeeResponse.data.filter(
+  //         (d: any) => d.employeeStatus === 'active'
+  //       );
+  //       setEmployeeList(activeEmployees);
+  //       console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
   //     }
-  //     if (!isModalVisible) {
-  //       setSelectedCategory(null);
-  //       getCategory(customerIds, idSalon);
+
+  //     // Process category data
+  //     if (categoryResponse?.data) {
+  //       const activeCategories = categoryResponse.data.filter(
+  //         (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
+  //       );
+  //       setAllCategory(activeCategories);
   //     }
+
+  //     // ✅ Reset selected category value
   //     setSelectedCategory(null);
-  //     getCategory(customerIds, idSalon);
+
+  //     // Reset form data
+  //     setVailidationErrors({
+  //       serviceCategoryId: '',
+  //       serviceName: '',
+  //       serviceDescription: '',
+  //       avgProcessingTime: '',
+  //       serviceTime: '',
+  //       selectStaff: [{ employeeId: '' }],
+  //       serviceAmount: '',
+  //       defaultServiceCommission: '',
+  //     });
+
+  //     setServiceFormData({
+  //       customerId: customerIds,
+  //       salonId: idSalon,
+  //       serviceCategoryId: '',
+  //       avgProcessingTime: '',
+  //       serviceName: '',
+  //       serviceDescription: '',
+  //       serviceTime: '',
+  //       selectStaff: [{ employeeId: '' }],
+  //       serviceAmount: '',
+  //       repetitionCount: '',
+  //       repetitionIntervalDays: '', // Reset this too
+  //     });
+  //     setRepeatService(''); // <-- This line ensures neither Yes nor No is selected
+
+  //     // Only toggle modal visibility after data is loaded
+  //     setModalVisible(!isModalVisible);
+
+  //   } catch (error) {
+  //     console.error('Error loading form data:', error);
+  //     // Toast.show({
+  //     //   text1: 'Error loading form data',
+  //     //   type: 'error',
+  //     //   position: 'top',
+  //     //   visibilityTime: 3000,
+  //     // });
+  //   } finally {
+  //     setIsLoadingEmployees(false);
+  //     setIsLoadingCategories(false);
   //   }
-  //   setVailidationErrors({
-  //     serviceCategoryId: '',
-  //     serviceName: '',
-  //     serviceDescription: '',
-  //     avgProcessingTime: '',
-  //     serviceTime: '',
-  //     selectStaff: [
-  //       {
-  //         employeeId: '',
-  //       },
-  //     ],
-  //     serviceAmount: '',
-  //     defaultServiceCommission: '',
-  //   });
-  //   setServiceFormData({
-  //     customerId: customerIds,
-  //     salonId: idSalon,
-  //     serviceCategoryId: '',
-  //     avgProcessingTime: '',
-  //     serviceName: '',
-  //     serviceDescription: '',
-  //     serviceTime: '',
-  //     selectStaff: [
-  //       {
-  //         employeeId: '',
-  //       },
-  //     ],
-  //     serviceAmount: '',
-  //   });
   // };
 
   const toggleModal = async () => {
     try {
-      // 🧹 Clear stored serviceName when modal is toggled (e.g., on cancel)
-      await AsyncStorage.removeItem('serviceName');
-
-      // Start loading state
-      setIsLoadingEmployees(true);
-      setIsLoadingCategories(true);
-
-      // Reset form first
-      resetAddServiceForm();
-
-      // Fetch all necessary data in parallel
-      const [employeeResponse, categoryResponse] = await Promise.all([
-        getAllEmployeeList(customerIds, idSalon),
-        getAllServiceCategory(customerIds, idSalon)
-      ]);
-
-      // Process employee data
-      if (employeeResponse?.data) {
-        const activeEmployees = employeeResponse.data.filter(
-          (d: any) => d.employeeStatus === 'active'
-        );
-        setEmployeeList(activeEmployees);
-        console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
-      }
-
-      // Process category data
-      if (categoryResponse?.data) {
-        const activeCategories = categoryResponse.data.filter(
-          (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
-        );
-        setAllCategory(activeCategories);
-      }
-
-      // ✅ Reset selected category value
-      setSelectedCategory(null);
-
-      // Reset form data
-      setVailidationErrors({
-        serviceCategoryId: '',
-        serviceName: '',
-        serviceDescription: '',
-        avgProcessingTime: '',
-        serviceTime: '',
-        selectStaff: [{ employeeId: '' }],
-        serviceAmount: '',
-        defaultServiceCommission: '',
-      });
-
-      setServiceFormData({
-        customerId: customerIds,
-        salonId: idSalon,
-        serviceCategoryId: '',
-        avgProcessingTime: '',
-        serviceName: '',
-        serviceDescription: '',
-        serviceTime: '',
-        selectStaff: [{ employeeId: '' }],
-        serviceAmount: '',
-        repetitionCount: '',
-        repetitionIntervalDays: '', // Reset this too
-      });
-      setRepeatService(''); // <-- This line ensures neither Yes nor No is selected
-
-      // Only toggle modal visibility after data is loaded
+      // ✅ First toggle modal visibility (open if closed, close if open)
       setModalVisible(!isModalVisible);
-
+  
+      if (!isModalVisible) {
+        // Clear stored serviceName
+        await AsyncStorage.removeItem('serviceName');
+  
+        // Start loading
+        setIsLoadingEmployees(true);
+        setIsLoadingCategories(true);
+  
+        // Reset form
+        resetAddServiceForm();
+  
+        // Fetch data
+        const [employeeResponse, categoryResponse] = await Promise.all([
+          getAllEmployeeList(customerIds, idSalon),
+          getAllServiceCategory(customerIds, idSalon)
+        ]);
+  
+        if (employeeResponse?.data) {
+          const activeEmployees = employeeResponse.data.filter(
+            (d: any) => d.employeeStatus === 'active'
+          );
+          setEmployeeList(activeEmployees);
+          console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
+        }
+  
+        if (categoryResponse?.data) {
+          const activeCategories = categoryResponse.data.filter(
+            (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
+          );
+          setAllCategory(activeCategories);
+        }
+  
+        // Reset selected values
+        setSelectedCategory(null);
+  
+        setVailidationErrors({
+          serviceCategoryId: '',
+          serviceName: '',
+          serviceDescription: '',
+          avgProcessingTime: '',
+          serviceTime: '',
+          selectStaff: [{ employeeId: '' }],
+          serviceAmount: '',
+          defaultServiceCommission: '',
+        });
+  
+        setServiceFormData({
+          customerId: customerIds,
+          salonId: idSalon,
+          serviceCategoryId: '',
+          avgProcessingTime: '',
+          serviceName: '',
+          serviceDescription: '',
+          serviceTime: '',
+          selectStaff: [{ employeeId: '' }],
+          serviceAmount: '',
+          repetitionCount: '',
+          repetitionIntervalDays: '',
+        });
+        setRepeatService('');
+      }
     } catch (error) {
       console.error('Error loading form data:', error);
-      // Toast.show({
-      //   text1: 'Error loading form data',
-      //   type: 'error',
-      //   position: 'top',
-      //   visibilityTime: 3000,
-      // });
+      // Optionally close modal if critical error
+      // setModalVisible(false);
     } finally {
       setIsLoadingEmployees(false);
       setIsLoadingCategories(false);
     }
   };
+  
 
   const toggleUpdateModal = async (value: any) => {
     setServiceId(value.serviceId);
@@ -1857,7 +1877,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       </TouchableOpacity>
                     </View>
                     {vailidationErrors.serviceCategoryName && (
-                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>{vailidationErrors.serviceCategoryName}</Text>
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(1) }}>{vailidationErrors.serviceCategoryName}</Text>
                     )}
                   </View>
 
