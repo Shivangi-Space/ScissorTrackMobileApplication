@@ -1631,7 +1631,6 @@ const SingleService = () => {
 
       Toast.show({
         text1: 'Service deleted successfully',
-        text1Style: { fontSize: 16 },
         type: 'success',
         position: 'bottom',
         visibilityTime: 3000,
