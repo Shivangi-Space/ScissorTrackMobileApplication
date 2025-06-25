@@ -17,6 +17,7 @@ import {
   ToastAndroid,
   Platform,
   Keyboard,
+  Modal,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
@@ -199,6 +200,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   console.log('isSubmitButtonDisabled:', isSubmitButtonDisabled);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isOtpRequestInProgress, setIsOtpRequestInProgress] = useState(false);
+  const [showCustomAlert, setShowCustomAlert] = useState(false);
   console.log('isAdding:', isAdding);
   const [formData, setFormData] = useState({
     customerId: '',
@@ -691,6 +693,66 @@ const Organization = ({ navigation }: OrganizationProps) => {
     'CA': 'CAD'
   };
 
+  // Add this function to check if any field has data
+  const hasAnyFormData = () => {
+    return (
+      formData.salonName?.trim() ||
+      formData.phoneNumber?.trim() ||
+      formData.email?.trim() ||
+      formData.address?.trim() ||
+      formData.shopNumber?.trim() ||
+      formData.pincode?.trim() ||
+      formData.city?.trim() ||
+      formData.state?.trim() ||
+      formData.country?.trim() ||
+      formData.currency?.trim() ||
+      formData.salonLogo ||
+      selectedCountry ||
+      selectedState ||
+      selectedCity ||
+      selectedcurrency ||
+      value?.trim() ||
+      verifyOtp?.trim()
+    );
+  };
+
+  // Handle hardware back button press
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        if (hasAnyFormData()) {
+          setShowCustomAlert(true);
+          return true; // Prevent default back behavior
+        }
+        return false; // Allow default back behavior
+      };
+
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+      };
+    }, [formData, selectedCountry, selectedState, selectedCity, selectedcurrency, value, verifyOtp])
+  );
+
+  // Handle header back button press
+  const handleBackPress = () => {
+    if (hasAnyFormData()) {
+      setShowCustomAlert(true);
+    } else {
+      navigation.goBack();
+    }
+  };
+
+  const handleConfirmBack = () => {
+    setShowCustomAlert(false);
+    navigation.goBack();
+  };
+
+  const handleCancelBack = () => {
+    setShowCustomAlert(false);
+  };
+
   return (
     <View style={styles.container}>
       <View>
@@ -703,7 +765,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
         >
           <View style={styles.header}>
             <TouchableOpacity
-              onPress={() => navigation.goBack()}>
+              onPress={handleBackPress}>
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
                 style={{ width: 28, height: 28 }}
@@ -1400,6 +1462,41 @@ const Organization = ({ navigation }: OrganizationProps) => {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Custom Alert Modal */}
+      <Modal
+        visible={showCustomAlert}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleCancelBack}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Unsaved Changes</Text>
+            </View>
+            <View style={styles.modalBody}>
+              <Text style={styles.modalMessage}>
+                You have unsaved changes. Are you sure you want to go back?
+              </Text>
+            </View>
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={handleCancelBack}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.confirmButton]}
+                onPress={handleConfirmBack}
+              >
+                <Text style={styles.confirmButtonText}>Go Back</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -1430,8 +1527,8 @@ const styles = StyleSheet.create({
 
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(2.7),
+    paddingTop: responsiveHeight(2.5),
+    paddingBottom: responsiveHeight(2.5),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     alignItems: 'center',
@@ -1562,6 +1659,77 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(0.5),
     marginLeft: responsiveWidth(2),
     fontSize: responsiveFontSize(1.5),
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: 'white',
+    borderRadius: 15,
+    width: responsiveWidth(85),
+    alignItems: 'center',
+    padding: responsiveWidth(6),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  modalHeader: {
+    marginBottom: responsiveHeight(2),
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#273186',
+    textAlign: 'center',
+  },
+  modalBody: {
+    marginBottom: responsiveHeight(3),
+    alignItems: 'center',
+  },
+  modalMessage: {
+    fontSize: responsiveFontSize(1.8),
+    textAlign: 'center',
+    color: '#666',
+    lineHeight: responsiveHeight(2.5),
+  },
+  modalFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    gap: responsiveWidth(3),
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(4),
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#f5f5f5',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  confirmButton: {
+    backgroundColor: '#273186',
+  },
+  cancelButtonText: {
+    color: '#666',
+    fontWeight: '600',
+    fontSize: responsiveFontSize(1.7),
+  },
+  confirmButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: responsiveFontSize(1.7),
   },
 });
 function handleNavigationToWorkingHours(newSalon: any) {

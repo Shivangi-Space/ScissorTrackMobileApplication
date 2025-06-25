@@ -599,6 +599,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   //   });
   // };
 
+  const closeModalOnly = () => {
+    setAddModalVisiblee(false);
+  };
+
   const toggleModal = async () => {
     try {
       // 🧹 Clear stored serviceName when modal is toggled (e.g., on cancel)
@@ -783,7 +787,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       if (serviceFormData.serviceName?.trim().length > 100) {
         setVailidationErrors(prev => ({
           ...prev,
-          serviceName: 'Service name can’t exceed 100 characters',
+          serviceName: "Service name can't exceed 100 characters",
         }));
         setIsAdding(false);
         return;
@@ -921,16 +925,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       console.log('Final API Payload:', JSON.stringify(serviceData, null, 2));
 
       const response = await createService(serviceData);
-      toggleModal();
-      resetAddServiceForm();
-
-      // Refresh the service list
-      await getAllList(customerIds, idSalon);
-
-      console.log('API Response:', response);
 
       // Check if response was successful
       if (response?.status === 200 || response?.status === 201 || response?.data) {
+        // ✅ Close modal immediately after successful API call
+        closeModalOnly();
+        
         // ✅ Show success toast
         Toast.show({
           text1: 'Service created successfully',
@@ -943,30 +943,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         // ✅ Refresh service list immediately
         await getAllList(customerIds, idSalon); // This should update the service list state
 
-        // ✅ Clear form
-        setServiceFormData({
-          customerId: '',
-          salonId: '',
-          serviceId: '',
-          serviceCategoryId: '',
-          serviceCategoryName: '',
-          serviceName: '',
-          serviceDescription: '',
-          serviceAmount: '',
-          avgProcessingTime: '',
-          repetitionCount: '',
-          repetitionIntervalDays: '',
-          serviceProviderEmployees: [],
-          defaultServiceCommission: '',
-        });
-
+        // ✅ Clear form after modal is closed
         resetAddServiceForm();
         setSelectedCategory(null);
 
-        // ✅ Close modal *after* everything is done
-        setTimeout(() => {
-          toggleModal();
-        }, 500);
       } else {
         throw new Error('Service creation failed');
       }
@@ -1898,7 +1878,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         if (text.trim().length > 100) {
                           setVailidationErrors(prev => ({
                             ...prev,
-                            serviceName: 'Service name can’t exceed 100 characters',
+                            serviceName: "Service name can't exceed 100 characters",
                           }));
                         } else if (!text.trim()) {
                           setVailidationErrors(prev => ({
