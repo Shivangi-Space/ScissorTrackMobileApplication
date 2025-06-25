@@ -943,6 +943,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       const response = await createService(serviceData);
       toggleModal();
       resetAddServiceForm();
+      setSelectedCategory(null);
 
       // Refresh the service list
       await getAllList(customerIds, idSalon);
@@ -960,33 +961,33 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           autoHide: true,
         });
 
-        // ✅ Refresh service list immediately
-        await getAllList(customerIds, idSalon); // This should update the service list state
+        // // ✅ Refresh service list immediately
+        // await getAllList(customerIds, idSalon); // This should update the service list state
 
-        // ✅ Clear form
-        setServiceFormData({
-          customerId: '',
-          salonId: '',
-          serviceId: '',
-          serviceCategoryId: '',
-          serviceCategoryName: '',
-          serviceName: '',
-          serviceDescription: '',
-          serviceAmount: '',
-          avgProcessingTime: '',
-          repetitionCount: '',
-          repetitionIntervalDays: '',
-          serviceProviderEmployees: [],
-          defaultServiceCommission: '',
-        });
+        // // ✅ Clear form
+        // setServiceFormData({
+        //   customerId: '',
+        //   salonId: '',
+        //   serviceId: '',
+        //   serviceCategoryId: '',
+        //   serviceCategoryName: '',
+        //   serviceName: '',
+        //   serviceDescription: '',
+        //   serviceAmount: '',
+        //   avgProcessingTime: '',
+        //   repetitionCount: '',
+        //   repetitionIntervalDays: '',
+        //   serviceProviderEmployees: [],
+        //   defaultServiceCommission: '',
+        // });
 
-        resetAddServiceForm();
-        setSelectedCategory(null);
+        // resetAddServiceForm();
+        // setSelectedCategory(null);
 
-        // ✅ Close modal *after* everything is done
-        setTimeout(() => {
-          toggleModal();
-        }, 500);
+        // // ✅ Close modal *after* everything is done
+        // setTimeout(() => {
+        //   toggleModal();
+        // }, 300);
       } else {
         throw new Error('Service creation failed');
       }
