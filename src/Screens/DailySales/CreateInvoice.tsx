@@ -368,7 +368,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       const finalTotal = subtotal - discountAmount;
   
       // Helper: extract employee info directly from service/product item
-      function extractEmployeesFromItem(item) {
+      function extractEmployeesFromItem(item: any) {
         // If employeeName exists, create an array with one employee object
         if (item.employeeId && item.employeeName) {
           return [{

@@ -34,6 +34,9 @@ type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'> & {
       salonId?: string;
       invoiceDate?: string;
       invoiceId?: string;
+      employeeId?: string;
+      employeeName?: string;
+      employeeCommission?: number;
     }
   }
 };
@@ -59,6 +62,9 @@ interface Product {
 }
 
 interface Invoice {
+  employeeId?: string;
+  employeeName?: string;
+  employeeCommission?: number;
   id: string;
   customerId: string;
   salonId: string;
@@ -298,7 +304,10 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
     customerId,
     salonId,
     invoiceDate,
-    invoiceId 
+    invoiceId ,
+    employeeId,
+    employeeName,
+    employeeCommission
   } = route.params;
   const viewShotRef = useRef<any>(null);
 
@@ -941,150 +950,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
-  // const handleCreateInvoice = async () => {
-  //   try {
-  //     setIsLoading(true);
-  
-  //     // Get the invoiceDate from route or invoice object (Date or ISO string)
-  //     const rawDate = route.params.invoiceDate || invoice.invoiceDate;
-  //     if (!rawDate) throw new Error('Invoice date is required');
-  
-  //     // Format invoiceDate as DD/MM/YYYY
-  //     const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
-  
-  //     console.log('Invoice date:', invoiceDate);
-  //     console.log('Current invoice state:', {
-  //       invoice,
-  //       date: invoiceDate,
-  //       discount: invoice.discount
-  //     });
-  
-  //     // Validate required fields
-  //     if (!invoice.customerId || !invoice.salonId) {
-  //       throw new Error('Missing required fields: customerId or salonId');
-  //     }
-  
-  //     // Build services array in required format
-  //     const servicesPayload = invoice.services.map(service => ({
-  //       serviceId: service.id,
-  //       employee: service.employeeId
-  //         ? service.employeeId.map((empId: string, idx: number) => ({
-  //             employeeId: empId,
-  //             employeeCommission: service.employeeCommission && service.employeeCommission[idx]
-  //               ? `${service.employeeCommission[idx]}%`
-  //               : '0%'
-  //           }))
-  //         : []
-  //     }));
-  
-  //     // Build products array in required format
-  //     const productsPayload = invoice.products.map(product => ({
-  //       productId: product.id,
-  //       quantityUsed: product.count || 1,
-  //       employee: product.employeeId
-  //         ? product.employeeId.map((empId: string, idx: number) => ({
-  //             employeeId: empId,
-  //             employeeCommission: product.employeeCommission && product.employeeCommission[idx]
-  //               ? `${product.employeeCommission[idx]}%`
-  //               : '0%'
-  //           }))
-  //         : []
-  //     }));
-  
-  //     const invoiceData = {
-  //       customerId: invoice.customerId,
-  //       salonId: invoice.salonId,
-  //       clientId: invoice.clientId || '',
-  //       invDate: invoiceDate,
-  //       clientName: invoice.customer?.name || '',
-  //       clientPhoneNumber: invoice.customer?.phone || '',
-  //       clientDOB: '',
-  //       clientEmail: invoice.customer?.email || '',
-  //       services: servicesPayload,
-  //       products: productsPayload,
-  //       discountType: invoice.discount?.type || 'none',
-  //       discount: Number(invoice.discount?.value || 0),
-  //       paymentMethod: (invoice.paymentMode || '').toLowerCase()
-  //     };
-  
-  //     console.log('Creating invoice with data:', {
-  //       invoiceDate,
-  //       routeParams: route.params,
-  //       requestBody: invoiceData,
-  //       discountInfo: {
-  //         type: invoiceData.discountType,
-  //         value: invoiceData.discount
-  //       }
-  //     });
-  
-  //     // Ensure at least one service or product
-  //     if (!invoiceData.services.length && !invoiceData.products.length) {
-  //       throw new Error('Invoice must have at least one service or product');
-  //     }
-  
-  //     // API call
-  //     const response = await createInvoice(invoiceData);
-  //     const responseData = response.data;
-  
-  //     console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
-  
-  //     if (responseData.statuscode === 200) {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Invoice created successfully',
-  //         position: 'bottom'
-  //       });
-  
-  //       // Navigate to invoices list with selected date
-  //       navigation.reset({
-  //         index: 0,
-  //         routes: [
-  //           {
-  //             name: 'Dashboard',
-  //             state: {
-  //               routes: [{
-  //                 name: 'InvoicesList',
-  //                 params: {
-  //                   selectedDate: invoiceDate
-  //                 }
-  //               }]
-  //             }
-  //           }
-  //         ]
-  //       });
-  //     } else {
-  //       throw new Error(responseData.message || 'Failed to create invoice');
-  //     }
-  
-  //   } catch (error: any) {
-  //     console.error('Error creating invoice:', {
-  //       error,
-  //       message: error.message,
-  //       response: error.response?.data,
-  //       request: error.request
-  //     });
-  
-  //     let errorMessage = 'Failed to create invoice';
-  //     if (error.message === 'Network Error') {
-  //       errorMessage = 'Network error: Please check your internet connection';
-  //     } else if (error.response?.data?.message) {
-  //       errorMessage = error.response.data.message;
-  //     } else if (error.message) {
-  //       errorMessage = error.message;
-  //     }
-  
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error creating invoice',
-  //       text2: errorMessage,
-  //       position: 'bottom',
-  //       visibilityTime: 4000
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-  
   const handleCreateInvoice = async () => {
     try {
       setIsLoading(true);
@@ -1173,6 +1038,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         clientName: invoice.customer?.name || '',
         clientPhoneNumber: invoice.customer?.phone || '',
         clientDOB: '',
+        employeeId: invoice.employeeId || '',
         clientEmail: invoice.customer?.email || '',
         services: servicesPayload,
         products: productsPayload,

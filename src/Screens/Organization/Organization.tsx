@@ -17,6 +17,7 @@ import {
   ToastAndroid,
   Platform,
   Keyboard,
+  Modal,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
@@ -176,7 +177,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
     : [];
 
   const handleRedirect = () => {
-    navigation.navigate('workinghours');
+    // This function is not being used, so we can remove it or comment it out
+    // navigation.navigate('workinghours');
   };
 
   const [isOtpSent, setIsOtpSent] = useState(false);
@@ -198,6 +200,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   console.log('isSubmitButtonDisabled:', isSubmitButtonDisabled);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isOtpRequestInProgress, setIsOtpRequestInProgress] = useState(false);
+  const [showCustomAlert, setShowCustomAlert] = useState(false);
   console.log('isAdding:', isAdding);
   const [formData, setFormData] = useState({
     customerId: '',
@@ -207,7 +210,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
     email: '',
     address: '',
     shopNumber: '',
-   
+
     pincode: '',
     city: '',
     state: '',
@@ -223,7 +226,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
     email: string;
     address: string;
     shopNumber: string;
-  
+
     pincode: string;
     city: string;
     state: string;
@@ -324,28 +327,28 @@ const Organization = ({ navigation }: OrganizationProps) => {
         return;
       }
 
-       // Convert logo to base64 if it exists
-       let logoBase64 = null;
-       if (formData.salonLogo) {
-         try {
-           if (formData.salonLogo.startsWith('data:image')) {
-             logoBase64 = formData.salonLogo;
-           } else {
-             const response = await fetch(formData.salonLogo);
-             const blob = await response.blob();
-             const reader = new FileReader();
-             logoBase64 = await new Promise((resolve) => {
-               reader.onloadend = () => {
-                 const base64String = (reader.result as string).split(',')[1];
-                 resolve(`data:image/jpg;base64,${base64String}`);
-               };
-               reader.readAsDataURL(blob);
-             });
-           }
-         } catch (error) {
-           console.error('Error converting salonLogo to base64:', error);
-         }
-       }
+      // Convert logo to base64 if it exists
+      let logoBase64 = null;
+      if (formData.salonLogo) {
+        try {
+          if (formData.salonLogo.startsWith('data:image')) {
+            logoBase64 = formData.salonLogo;
+          } else {
+            const response = await fetch(formData.salonLogo);
+            const blob = await response.blob();
+            const reader = new FileReader();
+            logoBase64 = await new Promise((resolve) => {
+              reader.onloadend = () => {
+                const base64String = (reader.result as string).split(',')[1];
+                resolve(`data:image/jpg;base64,${base64String}`);
+              };
+              reader.readAsDataURL(blob);
+            });
+          }
+        } catch (error) {
+          console.error('Error converting salonLogo to base64:', error);
+        }
+      }
 
       // Navigate to working hours with the validated data
       const navigationData = {
@@ -355,15 +358,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
         email: formData.email,
         address: formData.address,
         shopNumber: formData.shopNumber?.toString(),
-        // landmark: formData.landmark,
+        landmark: '', // Add empty landmark since it's required by the type
         pincode: formData.pincode,
         city: selectedCity?.value || formData.city,
         state: selectedState?.value || formData.state,
         country: selectedCountry?.value || formData.country,
         currency: selectedcurrency?.value || 'INR',
         customerId: formData.customerId,
-        // salonLogo: formData.salonLogo
-        salonLogo: logoBase64,
+        salonLogo: !!logoBase64, // Convert to boolean as expected by type
       };
 
       console.log('🚀 Navigation Data:', navigationData);
@@ -489,7 +491,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
     };
   }, []);
 
-  
+
   // const sendOtpSnackBar = () => {
   //   ToastAndroid.showWithGravityAndOffset(
   //     'OTP Send',
@@ -691,6 +693,66 @@ const Organization = ({ navigation }: OrganizationProps) => {
     'CA': 'CAD'
   };
 
+  // Add this function to check if any field has data
+  const hasAnyFormData = () => {
+    return (
+      formData.salonName?.trim() ||
+      formData.phoneNumber?.trim() ||
+      formData.email?.trim() ||
+      formData.address?.trim() ||
+      formData.shopNumber?.trim() ||
+      formData.pincode?.trim() ||
+      formData.city?.trim() ||
+      formData.state?.trim() ||
+      formData.country?.trim() ||
+      formData.currency?.trim() ||
+      formData.salonLogo ||
+      selectedCountry ||
+      selectedState ||
+      selectedCity ||
+      selectedcurrency ||
+      value?.trim() ||
+      verifyOtp?.trim()
+    );
+  };
+
+  // Handle hardware back button press
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        if (hasAnyFormData()) {
+          setShowCustomAlert(true);
+          return true; // Prevent default back behavior
+        }
+        return false; // Allow default back behavior
+      };
+
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+      };
+    }, [formData, selectedCountry, selectedState, selectedCity, selectedcurrency, value, verifyOtp])
+  );
+
+  // Handle header back button press
+  const handleBackPress = () => {
+    if (hasAnyFormData()) {
+      setShowCustomAlert(true);
+    } else {
+      navigation.goBack();
+    }
+  };
+
+  const handleConfirmBack = () => {
+    setShowCustomAlert(false);
+    navigation.goBack();
+  };
+
+  const handleCancelBack = () => {
+    setShowCustomAlert(false);
+  };
+
   return (
     <View style={styles.container}>
       <View>
@@ -703,7 +765,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
         >
           <View style={styles.header}>
             <TouchableOpacity
-              onPress={() => navigation.goBack()}>
+              onPress={handleBackPress}>
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
                 style={{ width: 28, height: 28 }}
@@ -730,9 +792,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       // backgroundColor: 'white',
                       backgroundColor: '#f5f5f5',
                       borderRadius: 10,
-                
+
                       paddingVertical: 10,
-                  
+
                     },
                   ]}
                   onChangeText={text => {
@@ -760,9 +822,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
               </View>
 
               {/* Phone Input */}
-              <View style={{width: responsiveWidth(90), alignSelf: 'center'}}>
+              <View style={{ width: responsiveWidth(90), alignSelf: 'center' }}>
                 <Text style={styles.inputLabel}>Phone Number *</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop:responsiveHeight(0.6) }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: responsiveHeight(0.6) }}>
                   <View style={{ flexDirection: 'row', width: responsiveWidth(70), alignSelf: 'center' }}>
                     <PhoneInput
                       ref={phoneInput}
@@ -886,6 +948,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         placeholder: 'Enter your number',
                         placeholderTextColor: 'grey',
                         keyboardType: 'phone-pad',
+                        maxLength: 10,
                         style: {
                           // backgroundColor: 'white',
                           fontSize: responsiveFontSize(1.7),
@@ -893,8 +956,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                           height: responsiveHeight(6),
                           width: responsiveWidth(40),
                           borderRadius: 10,
-                 marginTop:responsiveHeight(0.5),
+                          marginTop: responsiveHeight(0.5),
                         },
+                        
                       }}
                     />
                   </View>
@@ -907,9 +971,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       }
                     }}
                     disabled={
-                      otpButtonDisabled || 
-                      !value || 
-                      value.length !== 10 || 
+                      otpButtonDisabled ||
+                      !value ||
+                      value.length !== 10 ||
                       validationErrors.phoneNumberInvalidLength !== '' ||
                       isOtpRequestInProgress ||
                       (resendTimer !== null && resendTimer > 0)
@@ -927,17 +991,17 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         fontSize: responsiveFontSize(1.8),
                         textAlign: 'center',
                         opacity: (
-                          otpButtonDisabled || 
-                          !value || 
-                          value.length !== 10 || 
+                          otpButtonDisabled ||
+                          !value ||
+                          value.length !== 10 ||
                           isOtpRequestInProgress ||
                           (resendTimer !== null && resendTimer > 0)
                         ) ? 0.5 : 1,
                       }}>
-                      {isSendingOtp ? 'Sending...' : 
+                      {isSendingOtp ? 'Sending...' :
                         (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
-                        name || 'OTP'}
-                  </Text>
+                          name || 'OTP'}
+                    </Text>
                   </TouchableOpacity>
                 </View>
                 <View style={{ width: responsiveWidth(90), paddingLeft: responsiveWidth(2) }}>
@@ -991,8 +1055,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
                           setVerifyOtp(numericValue);
                           setVerificationField(false);
                         }}
-                        
-                        
+
+
                         keyboardType="numeric"
                         editable={isOtpSent && !isOtpInputDisabled}
                         value={verifyOtp ? String(verifyOtp) : ''}
@@ -1002,7 +1066,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         <View style={{
                           position: 'absolute',
                           right: 10,
-                
+
                         }}>
                           <Text style={{
                             color: 'grey',
@@ -1025,7 +1089,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
                         paddingHorizontal: responsiveWidth(1.5),
                         paddingVertical: responsiveHeight(1),
-                       
+
 
                         width: responsiveWidth(19),
                         height: responsiveWidth(12),
@@ -1072,7 +1136,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       borderRadius: 10,
                       paddingHorizontal: 15,
                       paddingVertical: 10,
-                
+
                     },
                   ]}
                   onChangeText={text => {
@@ -1106,14 +1170,22 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     },
                   ]}
                   containerStyle={styles.dropdownContainer}
-                  itemTextStyle={{ 
-                    color: 'black', 
+                  itemTextStyle={{
+                    color: 'black',
                     fontSize: responsiveFontSize(1.6),
                     paddingVertical: responsiveHeight(1)
                   }}
                   placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(1.7) }}
                   selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(1.7) }}
-                  data={states}
+                  data={
+
+                    selectedState
+
+                      ? [selectedState, ...states.filter(state => state.value !== selectedState.value)]
+
+                      : states
+
+                  }
                   search
                   searchPlaceholder="Search state..."
                   inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
@@ -1129,7 +1201,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   activeColor="#E194D3"
                   showsVerticalScrollIndicator={false}
                   dropdownPosition="bottom"
-                  itemContainerStyle={{ 
+                  itemContainerStyle={{
                     borderRadius: responsiveWidth(2),
                     marginHorizontal: responsiveWidth(1),
                     marginVertical: responsiveHeight(0.2),
@@ -1172,14 +1244,24 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     },
                   ]}
                   containerStyle={styles.dropdownContainer}
-                  itemTextStyle={{ 
-                    color: 'black', 
-                    fontSize: responsiveFontSize(1.7),
+                  itemTextStyle={{
+                    color: 'black',
+                    fontSize: responsiveFontSize(1.6),
                     paddingVertical: responsiveHeight(1)
                   }}
                   placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(1.7) }}
                   selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(1.7) }}
-                  data={cities}
+                  data={
+
+                    selectedCity
+
+                      ? [selectedCity, ...cities.filter(city => city.value !== selectedCity.value)]
+
+                      : cities
+
+                  }
+
+                  autoScroll={false}
                   search
                   searchPlaceholder="Search city..."
                   inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
@@ -1195,7 +1277,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   }}
                   activeColor="#E194D3"
                   showsVerticalScrollIndicator={false}
-                  itemContainerStyle={{ 
+                  itemContainerStyle={{
                     borderRadius: responsiveWidth(2),
                     marginHorizontal: responsiveWidth(1),
                     marginVertical: responsiveHeight(0.2),
@@ -1241,7 +1323,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       borderRadius: 10,
                       paddingHorizontal: 15,
                       paddingVertical: 10,
-               
+
                     },
                   ]}
                   onChangeText={text => {
@@ -1285,7 +1367,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       borderRadius: 10,
                       paddingHorizontal: 15,
                       paddingVertical: 10,
-                   
+
                     },
                   ]}
                   onChangeText={text => {
@@ -1323,7 +1405,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       borderRadius: 10, // Rounded corners
                       paddingHorizontal: 15, // Add some horizontal padding
                       paddingVertical: 10, // Add some vertical padding to match the example
-                 
+
                     },
                   ]}
                   keyboardType="numeric"
@@ -1366,7 +1448,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
               start={{ x: 0.1, y: 0.1 }}
               end={{ x: 1, y: 0.5 }}
               style={[
-                styles.UpdateBtn, 
+                styles.UpdateBtn,
                 { position: 'absolute', width: '100%', height: '100%' },
                 !areMandatoryFieldsFilled() && { opacity: 0.5 }
               ]}
@@ -1380,6 +1462,41 @@ const Organization = ({ navigation }: OrganizationProps) => {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Custom Alert Modal */}
+      <Modal
+        visible={showCustomAlert}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleCancelBack}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Unsaved Changes</Text>
+            </View>
+            <View style={styles.modalBody}>
+              <Text style={styles.modalMessage}>
+                You have unsaved changes. Are you sure you want to go back?
+              </Text>
+            </View>
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={handleCancelBack}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.confirmButton]}
+                onPress={handleConfirmBack}
+              >
+                <Text style={styles.confirmButtonText}>Go Back</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -1407,11 +1524,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(5),
     paddingBottom: responsiveHeight(2),
     alignItems: 'flex-end',
-  
+
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(2.7),
+    paddingTop: responsiveHeight(2.5),
+    paddingBottom: responsiveHeight(2.5),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     alignItems: 'center',
@@ -1435,7 +1552,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(6),
-  
+
   },
   logoImg: {
     height: responsiveHeight(11),
@@ -1536,12 +1653,83 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
   },
-  
+
   errorText: {
     color: 'red',
     marginTop: responsiveHeight(0.5),
     marginLeft: responsiveWidth(2),
     fontSize: responsiveFontSize(1.5),
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: 'white',
+    borderRadius: 15,
+    width: responsiveWidth(85),
+    alignItems: 'center',
+    padding: responsiveWidth(6),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  modalHeader: {
+    marginBottom: responsiveHeight(2),
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#273186',
+    textAlign: 'center',
+  },
+  modalBody: {
+    marginBottom: responsiveHeight(3),
+    alignItems: 'center',
+  },
+  modalMessage: {
+    fontSize: responsiveFontSize(1.8),
+    textAlign: 'center',
+    color: '#666',
+    lineHeight: responsiveHeight(2.5),
+  },
+  modalFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    gap: responsiveWidth(3),
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(4),
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButton: {
+    backgroundColor: '#f5f5f5',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  confirmButton: {
+    backgroundColor: '#273186',
+  },
+  cancelButtonText: {
+    color: '#666',
+    fontWeight: '600',
+    fontSize: responsiveFontSize(1.7),
+  },
+  confirmButtonText: {
+    color: 'white',
+    fontWeight: '600',
+    fontSize: responsiveFontSize(1.7),
   },
 });
 function handleNavigationToWorkingHours(newSalon: any) {

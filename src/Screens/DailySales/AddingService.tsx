@@ -159,6 +159,9 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
         : 0;
     console.log('Amount value being set:', amountValue);
 
+    // Get the first employee as default, but don't set it if user has already selected one
+    const defaultEmployee = item.serviceProviderEmployees && item.serviceProviderEmployees[0];
+    
     setServiceData(prev => ({
       ...prev,
       name: item.label,
@@ -173,19 +176,20 @@ const AddingService: React.FC<Props> = ({ navigation, route }) => {
       serviceProviderEmployees: item.serviceProviderEmployees || [],
       customerId: item.customerId || '',
       salonId: item.salonId || '',
-      employeeId: item.serviceProviderEmployees && item.serviceProviderEmployees[0]?.employeeId ? item.serviceProviderEmployees[0].employeeId : '',
-      employeeName: item.serviceProviderEmployees && item.serviceProviderEmployees[0]?.employeeName ? item.serviceProviderEmployees[0].employeeName : '',
+      // Only set default employee if no employee is currently selected
+      employeeId: prev.employeeId || (defaultEmployee?.employeeId || ''),
+      employeeName: prev.employeeName || (defaultEmployee?.employeeName || ''),
     }));
     setErrors(prev => ({ ...prev, service: '' }));
   };
 
   const handleEmployeeSelect = (item: any) => {
     console.log('Selected Employee:', item);
-    setServiceData({
-      ...serviceData,
+    setServiceData(prev => ({
+      ...prev,
       employeeId: item.value,
       employeeName: item.label
-    });
+    }));
     setErrors(prev => ({ ...prev, employee: '' }));
   };
 

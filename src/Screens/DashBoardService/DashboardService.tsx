@@ -1429,7 +1429,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         borderColor: '#273186',
         borderWidth: 1,
         shadowOpacity: 0.2,
-      }]}>
+        }]}>
         <Image
           source={require('../../assets/Icons/search.png')}
           style={{
@@ -1991,7 +1991,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       justifyContent: 'center',
                       marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
                     }}
-                  >
+                      >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text
                         style={{
@@ -2090,6 +2090,69 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </View>
 
                         {/* Buttons Row */}
+<<<<<<< HEAD
+                      
+                      </View>
+                      
+                    </View>
+                    <View style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                          paddingBottom: responsiveHeight(1),
+                          marginHorizontal: responsiveWidth(4),
+                        
+                          // borderTopWidth: 1,
+                       
+                           backgroundColor: '#fff', 
+                          // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
+                          }}>
+                          <TouchableOpacity
+                                         style={{
+                                          backgroundColor: '#fff',
+                                          borderRadius: 10,
+                                          borderWidth: 1.5,
+                                          borderColor: '#E8E7E7',
+                                          flex: 1,
+                                          height: responsiveHeight(6),
+                                          justifyContent: 'center',
+                                          alignItems: 'center',
+                                          marginHorizontal: responsiveWidth(4),
+                                          marginRight: -6,
+                                        }}
+                            onPress={() => setShowTimeModal(false)}
+                            >
+                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                           style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), }}
+                            onPress={() => {
+                              // const totalMinutes = selectedHours * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
+                              // handleInputChange('avgProcessingTime', totalMinutes.toString());
+                              const totalSeconds = selectedHours * 3600 + selectedMinutes * 60 + selectedSeconds;
+                              handleInputChange('avgProcessingTime', totalSeconds.toString());
+
+                              setShowTimeModal(false);
+                              setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
+                            }}
+                            >
+                            <LinearGradient
+                              colors={['#273186', '#E194D3']}
+                              start={{ x: 0.1, y: 0.1 }}
+                              end={{ x: 1, y: 0.5 }}
+                              style={{
+                                borderRadius: responsiveWidth(2),
+                                height: responsiveHeight(6),
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}
+                            >
+                              <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
+                            </LinearGradient>
+                          </TouchableOpacity>
+                        </View>
+=======
 
                       </View>
 
@@ -2151,6 +2214,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </LinearGradient>
                       </TouchableOpacity>
                     </View>
+>>>>>>> d19a47819763a2e72ce861416980da8b4df3738b
                   </Modal>
 
 
@@ -2790,7 +2854,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             marginBottom: responsiveHeight(0),
             padding: 8,
             gap: 2,
-          }}>
+             }}>
             <TouchableOpacity
               style={{
                 backgroundColor: '#fff',
@@ -3143,13 +3207,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    overflow: 'hidden',  // 👈 Add this
+    width: '100%',
+    alignSelf: 'center',
+    
   },
   containerr: {
     flex: 1,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 0, // Removed extra padding
+<<<<<<< HEAD
+=======
 
+>>>>>>> d19a47819763a2e72ce861416980da8b4df3738b
     marginHorizontal: responsiveWidth(-3.2),
     marginBottom: responsiveHeight(10),
   },

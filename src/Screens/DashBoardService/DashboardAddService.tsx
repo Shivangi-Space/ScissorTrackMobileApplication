@@ -28,7 +28,6 @@ export default function DashboardCategoryAndServices() {
     </View>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     height: responsiveHeight(100),

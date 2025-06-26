@@ -71,4 +71,30 @@ declare module '@env' {
     export const OCP_APIM_SUBSCRIPTION_KEY ='617db5eebdb54e3fba3e664c90d94890';
     export const CONTENT_TYPE= 'application/json';
   }
+
+// Image type declarations
+declare module '*.png' {
+  const value: any;
+  export default value;
+}
+
+declare module '*.jpg' {
+  const value: any;
+  export default value;
+}
+
+declare module '*.jpeg' {
+  const value: any;
+  export default value;
+}
+
+declare module '*.gif' {
+  const value: any;
+  export default value;
+}
+
+declare module '*.svg' {
+  const value: any;
+  export default value;
+}
  

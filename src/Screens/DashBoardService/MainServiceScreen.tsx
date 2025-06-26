@@ -628,24 +628,24 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     try {
       // ✅ First toggle modal visibility (open if closed, close if open)
       setModalVisible(!isModalVisible);
-  
+
       if (!isModalVisible) {
         // Clear stored serviceName
         await AsyncStorage.removeItem('serviceName');
-  
+
         // Start loading
         setIsLoadingEmployees(true);
         setIsLoadingCategories(true);
-  
+
         // Reset form
         resetAddServiceForm();
-  
+
         // Fetch data
         const [employeeResponse, categoryResponse] = await Promise.all([
           getAllEmployeeList(customerIds, idSalon),
           getAllServiceCategory(customerIds, idSalon)
         ]);
-  
+
         if (employeeResponse?.data) {
           const activeEmployees = employeeResponse.data.filter(
             (d: any) => d.employeeStatus === 'active'
@@ -653,17 +653,17 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           setEmployeeList(activeEmployees);
           console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
         }
-  
+
         if (categoryResponse?.data) {
           const activeCategories = categoryResponse.data.filter(
             (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
           );
           setAllCategory(activeCategories);
         }
-  
+
         // Reset selected values
         setSelectedCategory(null);
-  
+
         setVailidationErrors({
           serviceCategoryId: '',
           serviceName: '',
@@ -674,7 +674,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           serviceAmount: '',
           defaultServiceCommission: '',
         });
-  
+
         setServiceFormData({
           customerId: customerIds,
           salonId: idSalon,
@@ -699,7 +699,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       setIsLoadingCategories(false);
     }
   };
-  
+
 
   const toggleUpdateModal = async (value: any) => {
     setServiceId(value.serviceId);
@@ -786,14 +786,242 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     setSearchQuery(text); // Update searchQuery state as well
   };
 
+  // const handleSubmit = async () => {
+  //   console.log('handleSubmit called');
+  //   try {
+  //     setIsAdding(true);
+  //     setVailidationErrors({});
+
+  //     const error: any = {};
+
+  //     if (!serviceFormData.serviceCategoryId?.trim()) {
+  //       error.serviceCategoryName = 'This field is required';
+  //     }
+  //     if (!serviceFormData.serviceName?.trim()) {
+  //       error.serviceName = 'This field is required';
+  //     }
+  //     if (serviceFormData.serviceName?.trim().length > 100) {
+  //       setVailidationErrors(prev => ({
+  //         ...prev,
+  //         serviceName: 'Service name can’t exceed 100 characters',
+  //       }));
+  //       setIsAdding(false);
+  //       return;
+  //     }
+
+  //     if (!serviceFormData.serviceAmount) {
+  //       error.serviceAmount = 'This field is required';
+  //     } else if (Number(serviceFormData.serviceAmount) > 999999999999999) {
+  //       setVailidationErrors(prev => ({
+  //         ...prev,
+  //         serviceAmount: 'Service amount is too large. Use a smaller number',
+  //       }));
+  //       setIsAdding(false); // stop loading indicator
+  //       return; // ⛔️ STOP form submission
+  //     }
+  //     // ✅ ADD REPETITION INTERVAL VALIDATION (90-day limit)
+  //     // if (serviceFormData.repetitionIntervalDays && Number(serviceFormData.repetitionIntervalDays) > 90) {
+  //     //   setVailidationErrors(prev => ({
+  //     //     ...prev,
+  //     //     repetitionIntervalDays: 'Service should be repeated within 90 days',
+  //     //   }));
+  //     //   setIsAdding(false); // stop loading indicator
+  //     //   return; // ⛔️ STOP form submission
+  //     // }
+  //     // ✅ Repetition fields validation if repeatService === 'yes'
+  //     if (repeatService === 'yes') {
+  //       if (!serviceFormData.repetitionCount) {
+  //         error.repetitionCount = 'This field is required';
+  //       } else {
+  //         const countVal = parseInt(serviceFormData.repetitionCount, 10);
+  //         if (isNaN(countVal) || countVal <= 0) {
+  //           error.repetitionCount = 'Please enter a valid number';
+  //         }
+  //       }
+
+  //       if (!serviceFormData.repetitionIntervalDays) {
+  //         error.repetitionIntervalDays = 'This field is required';
+  //       } else {
+  //         const intervalVal = parseInt(serviceFormData.repetitionIntervalDays, 10);
+  //         if (isNaN(intervalVal) || intervalVal <= 0) {
+  //           error.repetitionIntervalDays = 'Please enter a valid number';
+  //         } else if (intervalVal > 90) {
+  //           error.repetitionIntervalDays = 'Service should be repeated within 90 days';
+  //         }
+  //       }
+  //     }
+
+
+  //     // If there are errors, show them and stop submission
+  //     if (Object.keys(error).length > 0) {
+  //       setVailidationErrors(error);
+  //       setIsAdding(false);
+  //       return;
+  //     }
+
+
+  //     try {
+  //       // Validate form data
+  //       await serviceFormSchema.validate(serviceFormData, { abortEarly: false });
+  //     } catch (validationError) {
+  //       if (validationError instanceof yup.ValidationError) {
+  //         const errors: any = {};
+  //         validationError.inner.forEach((error: any) => {
+  //           if (error.path) errors[error.path] = error.message;
+  //         });
+  //         setVailidationErrors({
+  //           ...vailidationErrors,
+  //           ...errors,
+  //         });
+  //         setIsAdding(false);
+  //         return; // Stop submission if validation fails
+  //       }
+  //     }
+  //     console.log('Validation passed, calling API...');
+
+  //     const errors: any = {};
+  //     if (!serviceFormData.serviceName?.trim()) {
+  //       errors.serviceName = 'This field is required';
+  //     }
+  //     if (!serviceFormData.serviceAmount) {
+  //       error.serviceAmount = 'This field is required';
+  //     } else if (Number(serviceFormData.serviceAmount) > 999999999999999) {
+  //       error.serviceAmount = 'Service amount is too large. Use a smaller number';
+  //     }
+
+
+  //     // if (!serviceFormData.avgProcessingTime?.trim()) {
+  //     //   errors.avgProcessingTime = 'This field is required';
+  //     // }
+
+  //     // If there are errors, show them and stop submission
+  //     if (Object.keys(errors).length > 0) {
+  //       setVailidationErrors(errors);
+  //       return;
+  //     }
+
+  //     console.log('Validation passed, calling API...');
+
+  //     // const serviceData = {
+  //     //   customerId: customerIds,
+  //     //   salonId: idSalon,
+  //     //   serviceName: serviceFormData.serviceName,
+  //     //   serviceCategoryId: serviceFormData.serviceCategoryId,
+  //     //   serviceProviderEmployees: serviceFormData.serviceProviderEmployees,
+  //     //   serviceAmount: serviceFormData.serviceAmount,
+  //     //   avgProcessingTime: serviceFormData.avgProcessingTime,
+  //     //   repetitionInterval: Number(serviceFormData.repetitionIntervalDays) || 1,
+  //     //   employeeCommission: serviceFormData.serviceProviderEmployees.reduce((acc: any, employeeId: string, index: number) => {
+  //     //     acc[`employee${index + 1}`] = '0%';
+  //     //     return acc;
+  //     //   }, {}),
+  //     //   serviceDescription: serviceFormData.serviceDescription
+  //     // };
+
+  //     // ✅ REMOVE STORED SERVICE NAME before hitting API
+  //     await AsyncStorage.removeItem('serviceName');
+  //     console.log('✅ Removed stored serviceName from AsyncStorage.');
+
+  //     const serviceData = {
+  //       customerId: customerIds,
+  //       salonId: idSalon,
+  //       serviceName: serviceFormData.serviceName,
+  //       serviceCategoryId: serviceFormData.serviceCategoryId,
+  //       serviceProviderEmployees: serviceFormData.serviceProviderEmployees,
+  //       serviceAmount: Number(serviceFormData.serviceAmount),
+  //       // avgProcessingTime: serviceFormData.avgProcessingTime,
+  //       avgProcessingTime: Number(serviceFormData.avgProcessingTime), // This will be in minutes
+  //       repetitionCount: serviceFormData.repetitionCount, // As per your required JSON format
+  //       // repetitionIntervalDays: Number(serviceFormData.repetitionIntervalDays) || 1,
+  //       repetitionIntervalDays: serviceFormData.repetitionIntervalDays
+  //         ? Number(serviceFormData.repetitionIntervalDays)
+  //         : "",
+  //       defaultServiceCommission: serviceFormData.defaultServiceCommission
+  //     };
+  //     console.log('Final API Payload:', JSON.stringify(serviceData, null, 2));
+
+  //     const response = await createService(serviceData);
+  //     toggleModal();
+  //     resetAddServiceForm();
+  //     setSelectedCategory(null);
+
+  //     // Refresh the service list
+  //     await getAllList(customerIds, idSalon);
+
+  //     console.log('API Response:', response);
+
+  //     // Check if response was successful
+  //     if (response?.status === 200 || response?.status === 201 || response?.data) {
+  //       // ✅ Show success toast
+  //       Toast.show({
+  //         text1: 'Service created successfully',
+  //         type: 'success',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+
+  //       // // ✅ Refresh service list immediately
+  //       // await getAllList(customerIds, idSalon); // This should update the service list state
+
+  //       // // ✅ Clear form
+  //       // setServiceFormData({
+  //       //   customerId: '',
+  //       //   salonId: '',
+  //       //   serviceId: '',
+  //       //   serviceCategoryId: '',
+  //       //   serviceCategoryName: '',
+  //       //   serviceName: '',
+  //       //   serviceDescription: '',
+  //       //   serviceAmount: '',
+  //       //   avgProcessingTime: '',
+  //       //   repetitionCount: '',
+  //       //   repetitionIntervalDays: '',
+  //       //   serviceProviderEmployees: [],
+  //       //   defaultServiceCommission: '',
+  //       // });
+
+  //       // resetAddServiceForm();
+  //       // setSelectedCategory(null);
+
+  //       // // ✅ Close modal *after* everything is done
+  //       // setTimeout(() => {
+  //       //   toggleModal();
+  //       // }, 300);
+  //     } else {
+  //       throw new Error('Service creation failed');
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error:', error);
+
+  //     // Toast.show({
+  //     //   text1: 'Error Creating Service',
+  //     //   text2: error?.message || 'Something went wrong!',
+  //     //   type: 'error',
+  //     //   position: 'top',
+  //     //   visibilityTime: 4000,
+  //     // });
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+
+  //   function newFunction(error: any) {
+  //     if (!serviceFormData.serviceProviderEmployees?.length) {
+  //       error.selectemployees = 'This field is required';
+  //     }
+  //   }
+  // };
+
   const handleSubmit = async () => {
     console.log('handleSubmit called');
+    
     try {
-      setIsAdding(true);
+      // Clear previous validation errors
       setVailidationErrors({});
 
       const error: any = {};
 
+      // 🔥 VALIDATION LOGIC
       if (!serviceFormData.serviceCategoryId?.trim()) {
         error.serviceCategoryName = 'This field is required';
       }
@@ -803,10 +1031,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       if (serviceFormData.serviceName?.trim().length > 100) {
         setVailidationErrors(prev => ({
           ...prev,
-          serviceName: 'Service name can’t exceed 100 characters',
+          serviceName: "Service name can't exceed 100 characters",
         }));
-        setIsAdding(false);
-        return;
+        return; // Stop submission
       }
 
       if (!serviceFormData.serviceAmount) {
@@ -816,19 +1043,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           ...prev,
           serviceAmount: 'Service amount is too large. Use a smaller number',
         }));
-        setIsAdding(false); // stop loading indicator
-        return; // ⛔️ STOP form submission
+        return; // Stop submission
       }
-      // ✅ ADD REPETITION INTERVAL VALIDATION (90-day limit)
-      // if (serviceFormData.repetitionIntervalDays && Number(serviceFormData.repetitionIntervalDays) > 90) {
-      //   setVailidationErrors(prev => ({
-      //     ...prev,
-      //     repetitionIntervalDays: 'Service should be repeated within 90 days',
-      //   }));
-      //   setIsAdding(false); // stop loading indicator
-      //   return; // ⛔️ STOP form submission
-      // }
-      // ✅ Repetition fields validation if repeatService === 'yes'
+
+      // Repetition fields validation if repeatService === 'yes'
       if (repeatService === 'yes') {
         if (!serviceFormData.repetitionCount) {
           error.repetitionCount = 'This field is required';
@@ -851,77 +1069,28 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         }
       }
 
-
-      // If there are errors, show them and stop submission
+      // If there are validation errors, show them and stop
       if (Object.keys(error).length > 0) {
         setVailidationErrors(error);
-        setIsAdding(false);
         return;
       }
 
+      // 🔥 YUP VALIDATION
+      await serviceFormSchema.validate(serviceFormData, { abortEarly: false });
 
-      try {
-        // Validate form data
-        await serviceFormSchema.validate(serviceFormData, { abortEarly: false });
-      } catch (validationError) {
-        if (validationError instanceof yup.ValidationError) {
-          const errors: any = {};
-          validationError.inner.forEach((error: any) => {
-            if (error.path) errors[error.path] = error.message;
-          });
-          setVailidationErrors({
-            ...vailidationErrors,
-            ...errors,
-          });
-          setIsAdding(false);
-          return; // Stop submission if validation fails
-        }
-      }
-      console.log('Validation passed, calling API...');
+      console.log('✅ All validation passed, proceeding with API call...');
 
-      const errors: any = {};
-      if (!serviceFormData.serviceName?.trim()) {
-        errors.serviceName = 'This field is required';
-      }
-      if (!serviceFormData.serviceAmount) {
-        error.serviceAmount = 'This field is required';
-      } else if (Number(serviceFormData.serviceAmount) > 999999999999999) {
-        error.serviceAmount = 'Service amount is too large. Use a smaller number';
-      }
+      // 🔥 CLOSE MODAL IMMEDIATELY after validation passes
+      toggleModal();
 
+      // 🔥 SHOW GLOBAL LOADER
+      setIsAdding(true);
 
-      // if (!serviceFormData.avgProcessingTime?.trim()) {
-      //   errors.avgProcessingTime = 'This field is required';
-      // }
-
-      // If there are errors, show them and stop submission
-      if (Object.keys(errors).length > 0) {
-        setVailidationErrors(errors);
-        return;
-      }
-
-      console.log('Validation passed, calling API...');
-
-      // const serviceData = {
-      //   customerId: customerIds,
-      //   salonId: idSalon,
-      //   serviceName: serviceFormData.serviceName,
-      //   serviceCategoryId: serviceFormData.serviceCategoryId,
-      //   serviceProviderEmployees: serviceFormData.serviceProviderEmployees,
-      //   serviceAmount: serviceFormData.serviceAmount,
-      //   avgProcessingTime: serviceFormData.avgProcessingTime,
-      //   repetitionInterval: Number(serviceFormData.repetitionIntervalDays) || 1,
-      //   employeeCommission: serviceFormData.serviceProviderEmployees.reduce((acc: any, employeeId: string, index: number) => {
-      //     acc[`employee${index + 1}`] = '0%';
-      //     return acc;
-      //   }, {}),
-      //   serviceDescription: serviceFormData.serviceDescription
-      // };
-
-      // ✅ REMOVE STORED SERVICE NAME before hitting API
+      // Remove stored service name
       await AsyncStorage.removeItem('serviceName');
       console.log('✅ Removed stored serviceName from AsyncStorage.');
 
+      // Prepare API payload
       const serviceData = {
         customerId: customerIds,
         salonId: idSalon,
@@ -929,89 +1098,80 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         serviceCategoryId: serviceFormData.serviceCategoryId,
         serviceProviderEmployees: serviceFormData.serviceProviderEmployees,
         serviceAmount: Number(serviceFormData.serviceAmount),
-        // avgProcessingTime: serviceFormData.avgProcessingTime,
-        avgProcessingTime: Number(serviceFormData.avgProcessingTime), // This will be in minutes
-        repetitionCount: serviceFormData.repetitionCount, // As per your required JSON format
-        // repetitionIntervalDays: Number(serviceFormData.repetitionIntervalDays) || 1,
+        avgProcessingTime: Number(serviceFormData.avgProcessingTime),
+        repetitionCount: serviceFormData.repetitionCount,
         repetitionIntervalDays: serviceFormData.repetitionIntervalDays
           ? Number(serviceFormData.repetitionIntervalDays)
           : "",
         defaultServiceCommission: serviceFormData.defaultServiceCommission
       };
-      console.log('Final API Payload:', JSON.stringify(serviceData, null, 2));
 
+      console.log('🚀 Final API Payload:', JSON.stringify(serviceData, null, 2));
+
+      // 🔥 API CALL
       const response = await createService(serviceData);
-      toggleModal();
-      resetAddServiceForm();
-      setSelectedCategory(null);
+      console.log('📡 API Response:', response);
 
-      // Refresh the service list
-      await getAllList(customerIds, idSalon);
+      // 🔥 SUCCESS HANDLING
+      if (response && (response?.status === 200 || response?.status === 201 || response?.data)) {
+        console.log('✅ Service created successfully');
 
-      console.log('API Response:', response);
+        // Reset form and refresh data
+        resetAddServiceForm();
+        setSelectedCategory(null);
+        await getAllList(customerIds, idSalon);
 
-      // Check if response was successful
-      if (response?.status === 200 || response?.status === 201 || response?.data) {
-        // ✅ Show success toast
+        // Show success toast
         Toast.show({
           text1: 'Service created successfully',
+          text1Style: { fontSize: 16 },
           type: 'success',
           position: 'bottom',
           visibilityTime: 3000,
           autoHide: true,
         });
 
-        // // ✅ Refresh service list immediately
-        // await getAllList(customerIds, idSalon); // This should update the service list state
-
-        // // ✅ Clear form
-        // setServiceFormData({
-        //   customerId: '',
-        //   salonId: '',
-        //   serviceId: '',
-        //   serviceCategoryId: '',
-        //   serviceCategoryName: '',
-        //   serviceName: '',
-        //   serviceDescription: '',
-        //   serviceAmount: '',
-        //   avgProcessingTime: '',
-        //   repetitionCount: '',
-        //   repetitionIntervalDays: '',
-        //   serviceProviderEmployees: [],
-        //   defaultServiceCommission: '',
-        // });
-
-        // resetAddServiceForm();
-        // setSelectedCategory(null);
-
-        // // ✅ Close modal *after* everything is done
-        // setTimeout(() => {
-        //   toggleModal();
-        // }, 300);
       } else {
-        throw new Error('Service creation failed');
+        // If response doesn't indicate success, throw error
+        throw new Error('Service creation failed - Invalid response');
       }
-    } catch (error: any) {
-      console.error('Error:', error);
 
-      // Toast.show({
-      //   text1: 'Error Creating Service',
-      //   text2: error?.message || 'Something went wrong!',
-      //   type: 'error',
-      //   position: 'top',
-      //   visibilityTime: 4000,
-      // });
+    } catch (error: any) {
+      console.error('❌ Error in handleSubmit:', error);
+
+      // Handle validation errors
+      if (error instanceof yup.ValidationError) {
+        console.log('❌ Yup validation error:', error);
+        const errors: any = {};
+        error.inner.forEach((e: any) => {
+          if (e.path) errors[e.path] = e.message;
+        });
+        setVailidationErrors(errors);
+        
+        // Don't reopen modal for validation errors - they should be caught before modal closes
+        return;
+      }
+
+      // Handle API errors - reopen modal
+      console.log('❌ API error, reopening modal');
+      toggleModal();
+
+      // Show error toast
+      Toast.show({
+        text1: 'Error Creating Service',
+        text2: error?.message || 'Something went wrong!',
+        type: 'error',
+        position: 'top',
+        visibilityTime: 4000,
+        autoHide: true,
+      });
+
     } finally {
+      // 🔥 ALWAYS STOP LOADER
+      console.log('🔄 Stopping loader...');
       setIsAdding(false);
     }
-
-    function newFunction(error: any) {
-      if (!serviceFormData.serviceProviderEmployees?.length) {
-        error.selectemployees = 'This field is required';
-      }
-    }
   };
-
 
   const handleUpdate = async () => {
     if (
@@ -1478,7 +1638,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, paddingBottom: responsiveHeight(5) }}
+      style={{ flex: 1, paddingBottom: responsiveHeight(-5) }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={[styles.container, {
@@ -1527,11 +1687,20 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             onBlur={() => setSearchFocused(false)}
           />
         </View>
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#6643b5" />
-          </View>
-        ) : filteredServices.length === 0 ? (
+        {(isLoading || isAdding) ? (
+  <View style={styles.loadingContainer}>
+    <ActivityIndicator size="large" color="#8A2BE2" />
+    <Text
+      style={{
+        color: '#8A2BE2',
+        fontSize: responsiveFontSize(1.8),
+        fontWeight: '500',
+        marginTop: 5,
+      }}>
+      {isAdding ? 'Adding service...' : 'Loading services...'}
+    </Text>
+  </View>
+) : filteredServices.length === 0 ? (
           <View style={[styles.emptyContainer, {
             // backgroundColor: 'red'
           }]}>
@@ -3301,7 +3470,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0, // Removed extra padding
 
     marginHorizontal: responsiveWidth(-3.2),
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(0),
   },
   header: {
     flexDirection: 'row',
@@ -3958,7 +4127,7 @@ const styles = StyleSheet.create({
   },
   AddButtonContainer: {
     position: 'absolute',
-    bottom: responsiveHeight(10),
+    bottom: responsiveHeight(15),
     right: responsiveWidth(10),
     alignItems: 'center',
     justifyContent: 'center',
