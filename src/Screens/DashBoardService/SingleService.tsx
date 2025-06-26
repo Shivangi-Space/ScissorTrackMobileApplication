@@ -874,49 +874,49 @@ const SingleService = () => {
         });
         return;
       }
-  
+
       console.log('Fetching complete service data with:', {
         customerId: service.customerId,
         salonId: service.salonId,
         serviceId: service.serviceId
       });
-  
+
       setIsLoading(true);
-  
+
       const startTime = Date.now(); // Start timer
-  
+
       const response = await getSingleServiceData(
         service.customerId,
         service.salonId,
         service.serviceId
       );
-  
+
       const endTime = Date.now(); // End timer
       const duration = endTime - startTime; // ms
       console.log(`⏱ API response time: ${duration} ms (${(duration / 1000).toFixed(2)} seconds)`);
-  
+
       console.log('Single Service API Response:', response);
-  
+
       if (response?.data) {
         console.log('Complete service data received:', response.data);
-  
+
         setUpdateServiceFormData(prev => ({
           ...prev,
           defaultServiceCommission: response.data.defaultServiceCommission?.toString() || '',
         }));
         setCurrentServiceData(response.data);
-  
+
         if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
           response.data.serviceProviderEmployees.forEach((emp: any, index: number) => {
             console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Status = ${emp.employeeStatus}`);
           });
           setServiceProviderEmployees(response.data.serviceProviderEmployees);
         }
-  
+
         if (response.data.serviceProviderEmployees || response.data.employeeFromInvoice) {
           const serviceEmployees = response.data.serviceProviderEmployees || [];
           const invoiceEmployees = response.data.employeeFromInvoice || [];
-  
+
           const combined = [
             ...serviceEmployees,
             ...invoiceEmployees.map((emp: any) => ({
@@ -924,18 +924,18 @@ const SingleService = () => {
               employeeStatus: emp.employeeStatus || 'fromInvoice',
             })),
           ];
-  
+
           console.log('Combined Employees:', combined);
           setCombinedEmployees(combined);
         }
-  
+
         if (response.data.serviceProviderEmployees) {
           const employeeIds = response.data.serviceProviderEmployees
             .filter((emp: any) => emp?.employeeId)
             .map((emp: any) => emp.employeeId);
-  
+
           setSelectedEmployeeIds(employeeIds);
-  
+
           const commissionValues: { [key: string]: string } = {};
           response.data.serviceProviderEmployees.forEach((emp: any) => {
             if (emp?.employeeId && emp?.employeeCommission) {
@@ -944,7 +944,7 @@ const SingleService = () => {
           });
           setEmployeeCommissionValues(commissionValues);
         }
-  
+
         if (response.data.customerList && Array.isArray(response.data.customerList)) {
           const formattedCustomers = response.data.customerList.map((customer: any) => ({
             clientId: customer.clientId,
@@ -964,7 +964,7 @@ const SingleService = () => {
           setCustomerList(formattedCustomers);
           setCustomers(formattedCustomers);
         }
-  
+
         if (typeof response.data.repetitionIntervalDays === 'number' && response.data.repetitionIntervalDays > 0) {
           setRepeatService('yes');
           setUpdateServiceFormData(prev => ({
@@ -978,16 +978,16 @@ const SingleService = () => {
             repetitionIntervalDays: '',
           }));
         }
-  
+
       }
-  
+
     } catch (error: any) {
       console.error('Error fetching complete service data:', {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status
       });
-  
+
       Toast.show({
         type: 'error',
         text1: 'Error Loading Service',
@@ -1000,7 +1000,7 @@ const SingleService = () => {
       setIsLoading(false);
     }
   };
-  
+
   // Update useEffect to use the component-level fetchServiceData
   // useEffect(() => {
   //   fetchServiceData();
@@ -2746,9 +2746,10 @@ const SingleService = () => {
                             .replace(/^./, str => str.toUpperCase())}
                         </Text>
                         <Text style={styles.listItemSubtext}>
-                          {/* {customer?.clientPhoneNumber ? `${customer.clientPhoneNumber}` : ''} */}
-                          {/* {customer?.clientStatus} */}
-                          {(customer?.clientStatus && customer.clientStatus.trim()) || customer?.clientStatus}
+                          {/* {(customer?.clientStatus && customer.clientStatus.trim()) || customer?.clientStatus} */}
+                          {customer?.clientStatus
+                            ? capitalizeFirstLetter(customer.clientStatus.trim())
+                            : ''}
                         </Text>
                       </View>
                     </View>

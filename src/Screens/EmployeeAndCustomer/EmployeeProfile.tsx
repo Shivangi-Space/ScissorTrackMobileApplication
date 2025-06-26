@@ -5084,7 +5084,7 @@ const EmployeeProfileScreen = () => {
                               shadowRadius: 0, // No shadow radius on iOS
                               shadowOffset: { width: 0, height: 0 },
                             }}
-                            placeholder="Enter hourly salary"
+                            placeholder="Enter salary amount per hour"
                             keyboardType="numeric"
                             placeholderTextColor="grey"
                             value={String(

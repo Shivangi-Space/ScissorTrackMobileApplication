@@ -227,11 +227,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
     const [modalValidationErrors, setModalValidationErrors] = useState<{
-        service: string;
+        // service: string;
         commission: string;
         target: string;
     }>({
-        service: '',
+        // service: '',
         commission: '',
         target: '',
     });
@@ -966,7 +966,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             targetValue: targetValue,
             employeeData: employeeData,
             selectedService: selectedService,
-
         });
 
         // Reset validation errors
@@ -978,11 +977,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             target: ''
         };
 
-        // Validate service selection
-        if (!selectedService?.serviceId) {
-            newErrors.service = 'This field is required';
-            hasErrors = true;
-        }
+        // // Validate service selection
+        // if (!selectedService?.serviceId) {
+        //     newErrors.service = 'This field is required';
+        //     hasErrors = true;
+        // }
 
         // Validate commission
         if (!commissionValue) {
@@ -2626,15 +2625,20 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             .max(25, 'Employee name must be 25 characters')
             .required('This field is required'),
 
+        // employeeEmail: yup
+        //     .string()
+        //     .required('This field is required')
+        //     .matches(
+        //         /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
+        //         'Invalid email format'
+        //     )
+        //     // .email()
+        //     .required('This field is required'),
         employeeEmail: yup
             .string()
-            .required('This field is required')
-            .matches(
-                /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
-                'Invalid email format'
-            )
-            // .email()
-            .required('This field is required'),
+            .email('Invalid email format')   // ✅ Allow any valid email address
+            .nullable()
+            .transform((curr, orig) => (orig === '' ? null : curr)),
 
         employeeJobRole: yup
             .string()
@@ -2646,14 +2650,25 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             .transform((curr, orig) => (orig === '' ? null : curr))
             .required('This field is required'),
 
+        // employeeJoiningDate: yup
+        //     .string()
+        //     .matches(
+        //         /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
+        //         'Date must be in DD/MM/YYYY format'
+        //     )
+        //     .transform((curr, orig) => (orig === '' ? null : curr)),
+        // .required('This field is required'),
+
         employeeJoiningDate: yup
             .string()
+            .nullable()
+            .notRequired()
+            .transform((curr, orig) => (orig === '' ? null : curr))
             .matches(
                 /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
                 'Date must be in DD/MM/YYYY format'
-            )
-            .transform((curr, orig) => (orig === '' ? null : curr))
-            .required('This field is required'),
+            ),
+
 
 
         employeeMobileNumber: yup
@@ -2699,22 +2714,57 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 .transform((curr, orig) => (orig === '' ? null : curr)),
         }),
 
+        // employeeSalaryDetails: yup.object().shape({
+        //     salaryStructure: yup.object().shape({
+        //         employeeSalaryValue: yup
+        //             .string()
+        //             .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
+
+        //             .max(15, 'Salary Value must be up to 15 characters')
+        //             .nullable()
+        //             .transform((curr, orig) => (orig === '' ? null : curr)),
+        //         employeeSalaryTarget: yup
+        //             .string()
+        //             .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
+
+        //             .max(15, 'Salary Target must be up to 15 characters')
+        //             .nullable()
+        //             .transform((curr, orig) => (orig === '' ? null : curr)),
+        //         employeeIncentivePercentage: yup
+        //             .string()
+        //             .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
+        //             .test('is-valid-percentage', 'Invalid percentage', value => {
+        //                 if (value) {
+        //                     const intValue = parseInt(value, 10);
+        //                     return intValue >= 0 && intValue <= 100;
+        //                 }
+        //                 return true;
+        //             })
+        //             .nullable()
+        //             .transform((curr, orig) => (orig === '' ? null : curr)),
+        //     }),
+        // }),
         employeeSalaryDetails: yup.object().shape({
+            type: yup
+                .string()
+                .oneOf(['Fixed', 'Commission', 'Hourly', 'Fixed + Commission'], 'This field is required')
+                .required('Salary type is required'),
+
             salaryStructure: yup.object().shape({
                 employeeSalaryValue: yup
                     .string()
-                    .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
-
+                    .matches(/^\d*\.?\d+$/, 'Salary Value must be a valid number')
                     .max(15, 'Salary Value must be up to 15 characters')
                     .nullable()
                     .transform((curr, orig) => (orig === '' ? null : curr)),
+
                 employeeSalaryTarget: yup
                     .string()
-                    .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
-
+                    .matches(/^\d*\.?\d+$/, 'Salary Target must be a valid number')
                     .max(15, 'Salary Target must be up to 15 characters')
                     .nullable()
                     .transform((curr, orig) => (orig === '' ? null : curr)),
+
                 employeeIncentivePercentage: yup
                     .string()
                     .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
@@ -2728,7 +2778,34 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     .nullable()
                     .transform((curr, orig) => (orig === '' ? null : curr)),
             }),
+
+            salaryType: yup.object().shape({
+                fixedSalary: yup.object().shape({
+                    fixedSalaryValue: yup
+                        .number()
+                        .typeError('Fixed salary value must be a number')
+                        .required('This field is required'),
+                }),
+
+                commissionSalary: yup.object().shape({
+                    commissionValue: yup
+                        .number()
+                        .typeError('Commission percentage must be a number')
+                        .min(0, 'Commission percentage cannot be negative')
+                        .max(100, 'Commission percentage cannot exceed 100')
+                        .required('This field is required'),
+                }),
+
+                hourlySalary: yup.object().shape({
+                    perHourSalary: yup
+                        .number()
+                        .typeError('Per hour salary must be a number')
+                        .nullable()
+                        .transform((curr, orig) => (orig === '' ? null : curr)),
+                }),
+            }),
         }),
+
     });
 
     const data = [
@@ -3063,7 +3140,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             marginLeft: responsiveWidth(3.4),
                             fontSize: responsiveFontSize(1.8),
                             color: '#000',
-                            fontWeight: '500'
+                            fontWeight: '500',
                         }}>
                             Personal Information
                         </Text>
@@ -3172,7 +3249,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 marginLeft: responsiveWidth(3.5),
                                 marginTop: responsiveHeight(1),
                                 marginBottom: responsiveHeight(1)
-                            }}>Email *</Text>
+                            }}>Email</Text>
                             <TextInput
                                 style={{
                                     backgroundColor: '#f5f5f5',
@@ -3186,7 +3263,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     color: '#000',
                                     fontWeight: '400'
                                 }}
-                                placeholder="Email *"
+                                placeholder="Email"
                                 placeholderTextColor={'grey'}
                                 onChangeText={text =>
                                     handleInputChange('employeeEmail', text)
@@ -3223,7 +3300,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     style={{
                                         color: selectedDOB ? 'black' : 'grey',
                                         fontSize: responsiveFontSize(1.7),
-                                        marginLeft: 6,
+                                        // marginLeft: 6,
                                     }}>
                                     {selectedDOB || 'Date of birth'}
                                 </Text>
@@ -3380,7 +3457,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             fontSize: responsiveFontSize(1.8),
                             color: '#000',
                             fontWeight: '500',
-                            marginTop: responsiveHeight(3)
+                            marginTop: responsiveHeight(3),
+                            marginBottom: responsiveHeight(1),
                         }}>
                             Professional Information
                         </Text>
@@ -3437,7 +3515,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 marginLeft: responsiveWidth(3.5),
                                 marginTop: responsiveHeight(1),
                                 marginBottom: responsiveHeight(1)
-                            }}>Joining date *</Text>
+                            }}>Joining date</Text>
                             <TouchableOpacity
                                 style={[styles.inputss2]}
                                 onPress={() => setShowJoiningDatePicker(true)}>
@@ -3445,9 +3523,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     style={{
                                         color: selectedJoiningDate ? 'black' : 'grey',
                                         fontSize: responsiveFontSize(1.7),
-                                        marginLeft: 3,
+                                        // marginLeft: 3,
                                     }}>
-                                    {selectedJoiningDate || 'Date of joining *'}
+                                    {selectedJoiningDate || 'Date of joining'}
                                 </Text>
                                 <Image
                                     source={require('../assets/Icons/inputfieldCalendar.png')}
@@ -4371,7 +4449,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         color: 'red',
                                         fontSize: 10,
                                         marginLeft: responsiveWidth(3.5),
-                                        marginTop: responsiveHeight(1),
+                                        marginTop: responsiveHeight(0),
                                     }}>
                                     {validationErrors.employeeType}
                                 </Text>
@@ -4409,11 +4487,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     }}
                                     itemTextStyle={styles.dropdownItemText}
                                     placeholderStyle={[styles.placeholderStyle, {
-                                        marginLeft: 10,
+                                        // marginLeft: 10,
                                     }]}
                                     selectedTextStyle={[
                                         styles.selectedTextStyle,
-                                        { marginLeft: 10 }
+                                        // { marginLeft: 10 }
                                     ]}
                                     data={salaryTypeData}
                                     maxHeight={300}
@@ -4458,6 +4536,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </View>
                                     )}
                                 />
+                                {validationErrors?.type ? (
+                                    <Text
+                                        style={{
+                                            color: 'red',
+                                            fontSize: 10,
+                                            marginLeft: responsiveWidth(3.5),
+                                            marginBottom: responsiveHeight(1),
+                                        }}>
+                                        {validationErrors.type}
+                                    </Text>
+                                ) : null}
+
 
                             </View>
                         )}
@@ -4508,6 +4598,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }))
                                                 }
                                             />
+                                            {validationErrors?.fixedSalaryValue && (
+                                                <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                    {validationErrors?.fixedSalaryValue}
+                                                </Text>
+                                            )}
+
+
                                         </View>
                                     )}
 
@@ -4543,7 +4640,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             onChangeText={value => {
                                                 const numValue = Number(value);
                                                 if (!isNaN(numValue) && numValue <= 100) {
-                                                    setEmployeeData(prevData => ({
+                                                    setEmployeeData((prevData: { employeeSalaryDetails: { salaryType: { commissionSalary: any; }; }; }) => ({
                                                         ...prevData,
                                                         employeeSalaryDetails: {
                                                             ...prevData.employeeSalaryDetails,
@@ -4558,7 +4655,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }));
                                                     setValidationErrors(prev => ({ ...prev, commission: '' }));
                                                 } else if (value === '') {
-                                                    setEmployeeData(prevData => ({
+                                                    setEmployeeData((prevData: { employeeSalaryDetails: { salaryType: { commissionSalary: any; }; }; }) => ({
                                                         ...prevData,
                                                         employeeSalaryDetails: {
                                                             ...prevData.employeeSalaryDetails,
@@ -4580,16 +4677,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 }
                                             }}
                                         />
-                                        {validationErrors.commission && (
-                                            <Text style={{
-                                                color: 'red',
-                                                fontSize: 10,
-                                                marginLeft: 20,
-                                                marginTop: 4,
-                                            }}>
-                                                {validationErrors.commission}
+                                        {validationErrors?.commissionValue ? (
+                                            <Text
+                                                style={{
+                                                    color: 'red',
+                                                    fontSize: 10,
+                                                    marginLeft: responsiveWidth(3.5),
+                                                    marginBottom: responsiveHeight(1),
+                                                }}>
+                                                {validationErrors?.commissionValue}
                                             </Text>
-                                        )}
+                                        ) : null}
+
                                     </View>
                                 )}
 
@@ -4644,9 +4743,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                             <View style={styles.targetContainer}>
                                                 <View style={styles.questionContainer}>
-                                                    <Text style={styles.InputHeading}>
+                                                    <Text style={{
+                                                        color: '#666',
+                                                        fontSize: responsiveFontSize(1.6),
+                                                        fontWeight: '500',
+                                                        marginLeft: responsiveWidth(3.5),
+                                                        marginTop: responsiveHeight(1),
+                                                    }}>
                                                         {/* Do you want to add target? */}
-                                                        Do you want to give commission on target basis?
+                                                        {/* Do you want to give commission on target basis? */}
+                                                        Want to give commission on targets?
                                                     </Text>
                                                     <View style={styles.radioContainer}>
                                                         <TouchableOpacity
@@ -4746,7 +4852,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             animationOutTiming={300}
                                                             style={{ justifyContent: 'flex-end', alignItems: 'center', margin: 0 }}
                                                         >
-                                                            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent', width: '90%' }}>
+                                                            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent', marginHorizontal: responsiveWidth(4), }}>
                                                                 {/* Gradient Header */}
                                                                 <LinearGradient
                                                                     colors={['#273186', '#E194D3']}
@@ -4761,9 +4867,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 >
                                                                     <Text style={{
                                                                         color: '#fff',
-                                                                        fontSize: 20,
+                                                                        fontSize: responsiveFontSize(2.3),
                                                                         fontWeight: '700',
-                                                                    }}>Add Service Details</Text>
+                                                                    }}>
+                                                                        {/* Add Service Details */}
+                                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes'
+                                                                            ? 'Set Target-Based Commission'
+                                                                            : 'Set Commission Details'}
+                                                                    </Text>
                                                                 </LinearGradient>
                                                                 <View style={{
                                                                     backgroundColor: '#fff',
@@ -4771,12 +4882,12 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     borderBottomRightRadius: 20,
                                                                     paddingTop: 20,
                                                                     paddingBottom: 10,
-                                                                    paddingHorizontal: 20,
+                                                                    paddingHorizontal: responsiveWidth(3.5),
                                                                     alignItems: 'center',
                                                                 }}>
 
                                                                     {/* Newly added */}
-                                                                    <TouchableOpacity
+                                                                    {/* <TouchableOpacity
                                                                         style={[
                                                                             styles.modalDropdown,
                                                                             modalValidationErrors.service ? { borderColor: 'red' } : {},
@@ -4916,83 +5027,113 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 </Text>
                                                                             </View>
                                                                         )}
-                                                                    />
+                                                                    /> */}
 
-                                                                    {/* Commission Input */}
-                                                                    <TextInput
-                                                                        style={{
-                                                                            borderWidth: 1,
-                                                                            borderColor: modalValidationErrors?.commission ? 'red' : '#ddd',
-                                                                            borderRadius: 10,
-                                                                            padding: 10,
-                                                                            marginBottom: 10,
-                                                                            width: '100%',
-                                                                            backgroundColor: '#f5f5f5',
-                                                                        }}
-                                                                        placeholder="Enter commission percentage *"
-                                                                        keyboardType="numeric"
-                                                                        value={commissionValue}
-                                                                        onChangeText={(value) => {
-                                                                            const numValue = Number(value);
-                                                                            if (!isNaN(numValue) && numValue <= 100) {
-                                                                                setCommissionValue(value);
-                                                                                setModalValidationErrors(prev => ({ ...prev, commission: '' }));
-                                                                            } else if (value === '') {
-                                                                                setCommissionValue('');
-                                                                                setModalValidationErrors(prev => ({ ...prev, commission: '' }));
-                                                                            } else {
-                                                                                setModalValidationErrors(prev => ({
-                                                                                    ...prev,
-                                                                                    commission: 'Commission percentage cannot exceed 100%'
-                                                                                }));
-                                                                            }
-                                                                        }}
-                                                                        placeholderTextColor="grey"
-                                                                    />
-                                                                    {modalValidationErrors?.commission && (
-                                                                        <Text style={{
-                                                                            color: 'red',
-                                                                            fontSize: 10,
-                                                                            marginLeft: 5,
-                                                                            marginBottom: 15,
-                                                                            marginTop: responsiveHeight(-0.5),
-                                                                            alignSelf: 'flex-start',
-                                                                        }}>
-                                                                            {modalValidationErrors.commission}
-                                                                        </Text>
-                                                                    )}
                                                                     {/* Target Input (if needed) */}
                                                                     {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
-                                                                        <TextInput
-                                                                            style={{
-                                                                                borderWidth: 1,
-                                                                                borderColor: modalValidationErrors.target ? 'red' : '#ddd',
-                                                                                borderRadius: 10,
-                                                                                padding: 10,
-                                                                                marginBottom: 10,
-                                                                                width: '100%',
-                                                                                backgroundColor: '#f5f5f5',
-                                                                            }}
-                                                                            placeholder="Enter target value"
-                                                                            keyboardType="numeric"
-                                                                            value={targetValue}
-                                                                            onChangeText={(value) => {
-                                                                                setTargetValue(value);
-                                                                                setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
-                                                                            }}
-                                                                            placeholderTextColor="grey"
-                                                                        />
+                                                                        <View style={{
+                                                                            width: '100%',
+                                                                        }}>
+                                                                            <Text style={{
+                                                                                color: '#666',
+                                                                                fontSize: responsiveFontSize(1.6),
+                                                                                fontWeight: '500',
+                                                                                // marginLeft: responsiveWidth(2),
+                                                                                marginTop: responsiveHeight(1),
+                                                                                marginBottom: responsiveHeight(1),
+                                                                            }}>Target value *</Text>
+                                                                            <TextInput
+                                                                                style={{
+                                                                                    backgroundColor: '#f5f5f5',
+                                                                                    borderRadius: responsiveWidth(3),
+                                                                                    paddingHorizontal: responsiveWidth(4),
+                                                                                    height: responsiveHeight(6),
+                                                                                    width: '100%',
+                                                                                    marginBottom: responsiveHeight(1),
+                                                                                    fontSize: responsiveFontSize(1.7),
+                                                                                    borderWidth: 0,
+                                                                                    color: '#000',
+                                                                                    fontWeight: '400'
+                                                                                }}
+                                                                                placeholder="Enter target value"
+                                                                                keyboardType="numeric"
+                                                                                value={targetValue}
+                                                                                onChangeText={(value) => {
+                                                                                    setTargetValue(value);
+                                                                                    setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
+                                                                                }}
+                                                                                placeholderTextColor="grey"
+                                                                            />
+                                                                        </View>
                                                                     )}
                                                                     {modalValidationErrors.target && (
                                                                         <Text style={{
                                                                             color: 'red',
                                                                             fontSize: 10,
-                                                                            marginLeft: 5,
-                                                                            marginBottom: 15,
-                                                                            marginTop: responsiveHeight(-0.5),
+                                                                            // marginLeft: 5,
+                                                                            marginBottom: responsiveHeight(1),
+                                                                            marginTop: responsiveHeight(0.5),
                                                                             alignSelf: 'flex-start',
                                                                         }}>
                                                                             {modalValidationErrors.target}
+                                                                        </Text>
+                                                                    )}
+
+
+                                                                    {/* Commission Input */}
+                                                                    <View style={{
+                                                                        width: '100%'
+                                                                    }}>
+                                                                        <Text style={{
+                                                                            color: '#666',
+                                                                            fontSize: responsiveFontSize(1.6),
+                                                                            fontWeight: '500',
+                                                                            // marginLeft: responsiveWidth(2),
+                                                                            marginTop: responsiveHeight(1),
+                                                                            marginBottom: responsiveHeight(1),
+                                                                        }}>Commission *</Text>
+                                                                        <TextInput
+                                                                            style={{
+                                                                                backgroundColor: '#f5f5f5',
+                                                                                borderRadius: responsiveWidth(3),
+                                                                                paddingHorizontal: responsiveWidth(4),
+                                                                                height: responsiveHeight(6),
+                                                                                marginBottom: responsiveHeight(1),
+                                                                                fontSize: responsiveFontSize(1.7),
+                                                                                borderWidth: 0,
+                                                                                color: '#000',
+                                                                                fontWeight: '400'
+                                                                            }}
+                                                                            placeholder="Enter commission percentage *"
+                                                                            keyboardType="numeric"
+                                                                            value={commissionValue}
+                                                                            onChangeText={(value) => {
+                                                                                const numValue = Number(value);
+                                                                                if (!isNaN(numValue) && numValue <= 100) {
+                                                                                    setCommissionValue(value);
+                                                                                    setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                } else if (value === '') {
+                                                                                    setCommissionValue('');
+                                                                                    setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                } else {
+                                                                                    setModalValidationErrors(prev => ({
+                                                                                        ...prev,
+                                                                                        commission: 'Commission percentage cannot exceed 100%'
+                                                                                    }));
+                                                                                }
+                                                                            }}
+                                                                            placeholderTextColor="grey"
+                                                                        />
+                                                                    </View>
+                                                                    {modalValidationErrors?.commission && (
+                                                                        <Text style={{
+                                                                            color: 'red',
+                                                                            fontSize: 10,
+                                                                            marginBottom: responsiveHeight(1),
+                                                                            marginTop: responsiveHeight(0.5),
+                                                                            alignSelf: 'flex-start',
+                                                                        }}>
+                                                                            {modalValidationErrors.commission}
                                                                         </Text>
                                                                     )}
 
@@ -5104,13 +5245,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         <View style={styles.servicesContainer}>
                                                             {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services.map(
                                                                 (service, index) =>
-                                                                    service.serviceName && (
-                                                                        <View
-                                                                            key={index}
-                                                                            style={styles.serviceListItem}>
-                                                                            <View style={styles.serviceContent}>
-                                                                                {/* Service Name - Always show */}
-                                                                                <View
+                                                                    // service.serviceName && (
+                                                                    <View
+                                                                        key={index}
+                                                                        style={styles.serviceListItem}>
+                                                                        <View style={styles.serviceContent}>
+                                                                            {/* Service Name - Always show */}
+                                                                            {/* <View
                                                                                     style={styles.serviceNameRow}>
                                                                                     <Text
                                                                                         style={
@@ -5124,83 +5265,85 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                         }>
                                                                                         {service.serviceName}
                                                                                     </Text>
-                                                                                </View>
+                                                                                </View> */}
 
-                                                                                {/* Commission - Always show */}
-                                                                                <View
-                                                                                    style={styles.serviceCommRow}>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.serviceListText
-                                                                                        }>
-                                                                                        Commission:{' '}
-                                                                                    </Text>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.serviceListText
-                                                                                        }>
-                                                                                        {service.commissionValue}%
-                                                                                    </Text>
-                                                                                </View>
-
-                                                                                {/* Target - Only show if service has targetValue */}
-                                                                                {service.targetValue && (
-                                                                                    <View
-                                                                                        style={
-                                                                                            styles.serviceTargetRow
-                                                                                        }>
-                                                                                        <Text
-                                                                                            style={
-                                                                                                styles.serviceListText
-                                                                                            }>
-                                                                                            Target:
-                                                                                        </Text>
-                                                                                        <Text
-                                                                                            style={
-                                                                                                styles.serviceListText
-                                                                                            }>
-                                                                                            ₹ {service.targetValue}
-                                                                                        </Text>
-                                                                                    </View>
-                                                                                )}
+                                                                            {/* Commission - Always show */}
+                                                                            <View
+                                                                                style={styles.serviceCommRow}>
+                                                                                <Text
+                                                                                    style={
+                                                                                        styles.serviceListText
+                                                                                    }>
+                                                                                    Commission:{' '}
+                                                                                </Text>
+                                                                                <Text
+                                                                                    style={
+                                                                                        styles.serviceListText
+                                                                                    }>
+                                                                                    {service.commissionValue}%
+                                                                                </Text>
                                                                             </View>
-                                                                            <TouchableOpacity
-                                                                                style={styles.removeServiceButton}
-                                                                                onPress={() => {
-                                                                                    setEmployeeData(prevData => ({
-                                                                                        ...prevData,
-                                                                                        employeeSalaryDetails: {
-                                                                                            ...prevData.employeeSalaryDetails,
-                                                                                            salaryType: {
+
+                                                                            {/* Target - Only show if service has targetValue */}
+                                                                            {/* {service.targetValue && ( */}
+                                                                            {service.targetValue !== undefined && service.targetValue !== null && service.targetValue !== '' && Number(service.targetValue) !== 0 && (
+
+                                                                                <View
+                                                                                    style={
+                                                                                        styles.serviceTargetRow
+                                                                                    }>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        Target:
+                                                                                    </Text>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        {service.targetValue}
+                                                                                    </Text>
+                                                                                </View>
+                                                                            )}
+                                                                        </View>
+                                                                        <TouchableOpacity
+                                                                            style={styles.removeServiceButton}
+                                                                            onPress={() => {
+                                                                                setEmployeeData(prevData => ({
+                                                                                    ...prevData,
+                                                                                    employeeSalaryDetails: {
+                                                                                        ...prevData.employeeSalaryDetails,
+                                                                                        salaryType: {
+                                                                                            ...prevData
+                                                                                                .employeeSalaryDetails
+                                                                                                .salaryType,
+                                                                                            commissionSalary: {
                                                                                                 ...prevData
                                                                                                     .employeeSalaryDetails
-                                                                                                    .salaryType,
-                                                                                                commissionSalary: {
-                                                                                                    ...prevData
-                                                                                                        .employeeSalaryDetails
-                                                                                                        .salaryType
-                                                                                                        .commissionSalary,
-                                                                                                    services:
-                                                                                                        prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
-                                                                                                            (_: any, i: any) =>
-                                                                                                                i !== index,
-                                                                                                        ),
-                                                                                                },
+                                                                                                    .salaryType
+                                                                                                    .commissionSalary,
+                                                                                                services:
+                                                                                                    prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
+                                                                                                        (_: any, i: any) =>
+                                                                                                            i !== index,
+                                                                                                    ),
                                                                                             },
                                                                                         },
-                                                                                    }));
-                                                                                }}>
-                                                                                <View style={styles.crossCircle}>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.removeButtonText
-                                                                                        }>
-                                                                                        ×
-                                                                                    </Text>
-                                                                                </View>
-                                                                            </TouchableOpacity>
-                                                                        </View>
-                                                                    ),
+                                                                                    },
+                                                                                }));
+                                                                            }}>
+                                                                            <View style={styles.crossCircle}>
+                                                                                <Text
+                                                                                    style={
+                                                                                        styles.removeButtonText
+                                                                                    }>
+                                                                                    ×
+                                                                                </Text>
+                                                                            </View>
+                                                                        </TouchableOpacity>
+                                                                    </View>
+                                                                // ),
                                                             )}
                                                         </View>
                                                     )}
@@ -5214,10 +5357,29 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             <>
                                 {employeeData?.employeeSalaryDetails?.type ===
                                     'Hourly' && (
-                                        <View style={styles.inputContainer}>
+                                        <View style={{ marginBottom: responsiveHeight(0) }}>
+                                            <Text style={{
+                                                color: '#666',
+                                                fontSize: responsiveFontSize(1.6),
+                                                fontWeight: '500',
+                                                marginLeft: responsiveWidth(3.5),
+                                                marginTop: responsiveHeight(1),
+                                                marginBottom: responsiveHeight(1)
+                                            }}>Hourly salary *</Text>
                                             <TextInput
-                                                style={styles.input}
-                                                placeholder="Enter hourly amount"
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    marginHorizontal: responsiveWidth(3.5),
+                                                    borderWidth: 0,
+                                                    color: '#000',
+                                                    fontWeight: '400'
+                                                }}
+                                                placeholder="Enter salary amount per hour"
                                                 keyboardType="numeric"
                                                 placeholderTextColor="grey"
                                                 value={String(
@@ -5238,13 +5400,39 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }))
                                                 }
                                             />
+                                            {validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary && (
+      <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+        {validationErrors.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary}
+      </Text>
+    )}
                                         </View>
                                     )}
 
                                 {employeeData?.employeeSalaryDetails?.type === 'Commission' && (
-                                    <View style={styles.inputContainer}>
+                                    <View style={{
+                                        marginBottom: responsiveHeight(0)
+                                    }}>
+                                        <Text style={{
+                                            color: '#666',
+                                            fontSize: responsiveFontSize(1.6),
+                                            fontWeight: '500',
+                                            marginLeft: responsiveWidth(3.5),
+                                            marginTop: responsiveHeight(1),
+                                            marginBottom: responsiveHeight(1)
+                                        }}>Commission percentage *</Text>
                                         <TextInput
-                                            style={styles.input}
+                                            style={{
+                                                backgroundColor: '#f5f5f5',
+                                                borderRadius: responsiveWidth(3),
+                                                paddingHorizontal: responsiveWidth(4),
+                                                height: responsiveHeight(6),
+                                                marginBottom: responsiveHeight(1),
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginHorizontal: responsiveWidth(3.5),
+                                                borderWidth: 0,
+                                                color: '#000',
+                                                fontWeight: '400'
+                                            }}
                                             placeholder="Enter commission percentage *"
                                             keyboardType="numeric"
                                             placeholderTextColor="grey"
@@ -5562,9 +5750,9 @@ const styles = StyleSheet.create({
     },
     InputHeading: {
         color: '#b0b0b0' /* Light gray color */,
-        fontSize: responsiveFontSize(1.8),
+        fontSize: responsiveFontSize(1.6),
         fontWeight: '500',
-        marginLeft: responsiveWidth(7),
+        marginLeft: responsiveWidth(3.5),
         marginTop: responsiveHeight(2),
         marginBottom: responsiveHeight(0.2),
     },
@@ -6362,7 +6550,7 @@ const styles = StyleSheet.create({
         display: 'flex',
         flexDirection: 'row',
         // marginTop: 15,
-        // marginBottom: 10,
+        marginBottom: 10,
         justifyContent: 'space-between',
     },
     radioContainer: {
@@ -6370,7 +6558,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-start',
         marginTop: 8,
         marginLeft: 15,
-        gap: 5,
+        gap: 1,
     },
     radioButton: {
         paddingVertical: 8,
@@ -6472,22 +6660,24 @@ const styles = StyleSheet.create({
         backgroundColor: '#7E57C2',
     },
     serviceListItem: {
-        // backgroundColor: '#f5f5f5',
+        // backgroundColor: 'red',
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: 10,
+        paddingHorizontal: responsiveWidth(3.5),
         // gap: 10,
         borderRadius: 5,
         width: '100%',
+        gap: responsiveWidth(3.5),
+        marginBottom: responsiveHeight(1)
     },
     serviceContent: {
         backgroundColor: '#F9F9F9',
         // borderWidth: 1,
         // borderColor: 'black',
-        width: responsiveWidth(70),
-        marginLeft: responsiveHeight(1.5),
-        borderRadius: 5,
+        width: responsiveWidth(75),
+        // marginLeft: responsiveHeight(1.5),
+        borderRadius: 10,
         // marginTop: responsiveHeight(2),
         padding: 15,
     },
