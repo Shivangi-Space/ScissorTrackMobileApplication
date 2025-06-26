@@ -2801,7 +2801,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .number()
                         .typeError('Per hour salary must be a number')
                         .nullable()
-                        .transform((curr, orig) => (orig === '' ? null : curr)),
+                        .transform((curr, orig) => (orig === '' ? null : curr))
+                        .required('This field is required'),  // ✅ Make it required!
                 }),
             }),
         }),
@@ -5400,11 +5401,12 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }))
                                                 }
                                             />
-                                            {validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary && (
-      <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
-        {validationErrors.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary}
-      </Text>
-    )}
+                                            {validationErrors?.perHourSalary && (
+                                                <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                    {validationErrors.perHourSalary}
+                                                </Text>
+                                            )}
+
                                         </View>
                                     )}
 
@@ -5477,16 +5479,12 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 }
                                             }}
                                         />
-                                        {validationErrors.commission && (
-                                            <Text style={{
-                                                color: 'red',
-                                                fontSize: 10,
-                                                marginLeft: 20,
-                                                marginTop: 4,
-                                            }}>
-                                                {validationErrors.commission}
+                                        {validationErrors?.commissionValue && (
+                                            <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                {validationErrors.commissionValue}
                                             </Text>
                                         )}
+
                                     </View>
                                 )}
                             </>

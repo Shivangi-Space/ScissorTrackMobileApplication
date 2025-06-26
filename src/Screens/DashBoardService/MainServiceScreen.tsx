@@ -3301,7 +3301,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0, // Removed extra padding
 
     marginHorizontal: responsiveWidth(-3.2),
-    marginBottom: responsiveHeight(3),
+    marginBottom: responsiveHeight(2),
   },
   header: {
     flexDirection: 'row',
@@ -3321,7 +3321,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(2),
     marginTop: responsiveHeight(2),
     marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(1),

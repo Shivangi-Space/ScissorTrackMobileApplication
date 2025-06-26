@@ -2880,7 +2880,7 @@ const Employee = ({ }: EmployeeProps) => {
       {isEmployeeFormVisible && (
         <View style={{
           flex: 1,
-          marginBottom: responsiveHeight(8)
+          marginBottom: responsiveHeight(8),
         }}>
           {isLoading && !hasFetchedOnce ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -2969,9 +2969,9 @@ const Employee = ({ }: EmployeeProps) => {
                 }}
                 style={{
                   flex: 1,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: '#ffffff',
                   paddingHorizontal: 0, // Removed extra padding
-                  marginHorizontal: responsiveWidth(-3.1),
+                  marginHorizontal: responsiveWidth(0),
                 }}
               >
                 {filteredEmployees.map((value: any, index: any) => (
@@ -6555,7 +6555,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(8),
+    marginHorizontal: responsiveWidth(5),
     marginTop: responsiveHeight(1),
   },
   employeeCardHeader: {
