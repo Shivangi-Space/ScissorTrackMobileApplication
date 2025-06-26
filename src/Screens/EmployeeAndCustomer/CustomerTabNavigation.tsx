@@ -13,10 +13,12 @@ import CreateInvoice from '../DailySales/CreateInvoice';
 import DashboardServices from '../DashBoardService/MainServiceScreen';
 import MoreScreenModal from '../Modal/MoreScreenModal';
 import HomeIcon from '../../assets/Icons/home.png';
+import CustomerIcon from '../../assets/Icons/businessman.png';
 import ServicesIcon from '../../assets/Icons/hairdryer.png';
 import PeopleIcon from '../../assets/Icons/teamwork.png';
 import ProductIcon from '../../assets/Icons/application.png';
 import InvoiceIcon from '../../assets/Icons/plus.png';
+import Dashboard from '../Dashboard';
 
 const Tab = createBottomTabNavigator();
 const CustomerTabNavigation = () => {
@@ -41,19 +43,20 @@ const CustomerTabNavigation = () => {
   
   const tabs = [
     {
-      id: 1,
-      title: 'Customer',
-      screen: 'Customer',
-      icon: HomeIcon,
-      Component: Customer,
-    },
+        id: 1,
+        title: 'Home',
+        screen: 'Home',
+        icon: HomeIcon,
+        Component: Dashboard,
+      },
     {
       id: 2,
-      title: 'Services',
-      screen: 'MainServiceScreen',
-      icon: ServicesIcon,
-      Component: DashboardServices,
+      title: 'Customer',
+      screen: 'Customer',
+      icon: CustomerIcon,
+      Component: Customer,
     },
+ 
     {
       id: 3,
       title: 'Add Invoice',
@@ -81,6 +84,7 @@ const CustomerTabNavigation = () => {
   return (
     <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
       <Tab.Navigator
+        initialRouteName="Customer"
         screenOptions={{
           headerShown: false,
           tabBarStyle: {

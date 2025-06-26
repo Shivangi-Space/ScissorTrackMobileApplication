@@ -13,13 +13,15 @@ import CreateInvoice from './CreateInvoice';
 import DashboardServices from '../DashBoardService/MainServiceScreen';
 import MoreScreenModal from '../Modal/MoreScreenModal';
 import HomeIcon from '../../assets/Icons/home.png';
+import Invoice from '../../assets/Icons/invoice.png';
 import ServicesIcon from '../../assets/Icons/hairdryer.png';
 import PeopleIcon from '../../assets/Icons/teamwork.png';
 import ProductIcon from '../../assets/Icons/application.png';
 import InvoiceIcon from '../../assets/Icons/plus.png';
+import Dashboard from '../Dashboard';
 
 const Tab = createBottomTabNavigator();
-const InvoicesListTabNavigation = () => {
+const InvoicesListTabNavigation = ( ) => {
 
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
@@ -42,17 +44,17 @@ const InvoicesListTabNavigation = () => {
   const tabs = [
     {
       id: 1,
-      title: 'Invoices',
-      screen: 'InvoicesList',
+      title: 'Home',
+      screen: 'Home',
       icon: HomeIcon,
-      Component: InvoicesList,
+      Component: Dashboard,
     },
     {
       id: 2,
-      title: 'Services',
-      screen: 'MainServiceScreen',
-      icon: ServicesIcon,
-      Component: DashboardServices,
+      title: 'Invoices',
+      screen: 'InvoicesList',
+      icon: Invoice,
+      Component: InvoicesList,
     },
     {
       id: 3,
@@ -81,6 +83,7 @@ const InvoicesListTabNavigation = () => {
   return (
     <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
       <Tab.Navigator
+        initialRouteName="InvoicesList"
         screenOptions={{
           headerShown: false,
           tabBarStyle: {

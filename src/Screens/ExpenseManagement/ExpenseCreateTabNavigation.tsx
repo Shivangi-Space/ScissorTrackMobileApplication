@@ -13,10 +13,12 @@ import CreateInvoice from '../DailySales/CreateInvoice';
 import DashboardServices from '../DashBoardService/MainServiceScreen';
 import MoreScreenModal from '../Modal/MoreScreenModal';
 import HomeIcon from '../../assets/Icons/home.png';
+import ExpenseIcon from '../../assets/Icons/expenses.png';
 import ServicesIcon from '../../assets/Icons/hairdryer.png';
 import PeopleIcon from '../../assets/Icons/teamwork.png';
 import ProductIcon from '../../assets/Icons/application.png';
 import InvoiceIcon from '../../assets/Icons/plus.png';
+import Dashboard from '../Dashboard';
 
 const Tab = createBottomTabNavigator();
 const ExpenseCreateTabNavigation = () => {
@@ -41,19 +43,20 @@ const ExpenseCreateTabNavigation = () => {
   
   const tabs = [
     {
-      id: 1,
-      title: 'Expenses',
-      screen: 'ExpenseCreate',
-      icon: HomeIcon,
-      Component: ExpenseCreate,
-    },
+        id: 1,
+        title: 'Home',
+        screen: 'Home',
+        icon: HomeIcon,
+        Component: Dashboard,
+      },
     {
       id: 2,
-      title: 'Services',
-      screen: 'MainServiceScreen',
-      icon: ServicesIcon,
-      Component: DashboardServices,
+      title: 'Expenses',
+      screen: 'ExpenseCreate',
+      icon: ExpenseIcon,
+      Component: ExpenseCreate,
     },
+ 
     {
       id: 3,
       title: 'Add Invoice',
@@ -81,6 +84,7 @@ const ExpenseCreateTabNavigation = () => {
   return (
     <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
       <Tab.Navigator
+        initialRouteName="ExpenseCreate"
         screenOptions={{
           headerShown: false,
           tabBarStyle: {

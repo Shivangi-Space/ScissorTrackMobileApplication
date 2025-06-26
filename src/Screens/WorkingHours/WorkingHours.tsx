@@ -381,14 +381,11 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
             ))}
           </View>
 
-          <View style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: responsiveHeight(2),
-          }}>
-            <Text style={styles.subtitle}>Salon opening and closing timings</Text>
-
+          {/* Autofill button moved below weekdays */}
+          <View style={styles.autofillContainer}>
+            <View style={styles.defaultTimingsContainer}>
+              <Text style={styles.defaultTimingsText}>Default timing: 9:00 AM - 5:00 PM</Text>
+            </View>
             <TouchableOpacity
               onPress={() => {
                 const newValue = !isAutoFillEnabled;
@@ -400,10 +397,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
                   clearWorkingHours();
                 }
               }}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}
+              style={styles.autofillButton}
             >
               {isAutoFillEnabled ? (
                 <LinearGradient
@@ -411,27 +405,22 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
                   start={{ x: 0.65, y: 0.95 }}
                   end={{ x: 0.41, y: 0.01 }}
                   locations={[0, 1]}
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: 4,
-                    marginRight: 8,
-                  }}
+                  style={styles.autofillGradient}
                 />
               ) : (
-                <View
-                  style={{
-                    width: 20,
-                    height: 20,
-                    borderWidth: 1,
-                    borderColor: '#000000',
-                    borderRadius: 4,
-                    backgroundColor: 'white',
-                    marginRight: 8,
-                  }}
-                />
+                <View style={styles.autofillCheckbox} />
               )}
+              <Text style={styles.autofillText}>Auto Fill</Text>
             </TouchableOpacity>
+          </View>
+
+          <View style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: responsiveHeight(2),
+          }}>
+            <Text style={styles.subtitle}>Salon opening and closing timings</Text>
           </View>
 
           {weekDays.map((day, index) => {
@@ -700,6 +689,51 @@ const styles = StyleSheet.create({
   },
   disabledContainer: {
     opacity: 0.7,
+  },
+  autofillContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(2),
+  
+  },
+  defaultTimingsContainer: {
+    flex: 1,
+  },
+  defaultTimingsText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    fontWeight: '500',
+  },
+  autofillButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f8f8f8',
+    paddingHorizontal: responsiveWidth(3),
+    paddingVertical: responsiveHeight(1),
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  autofillGradient: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    marginRight: 8,
+  },
+  autofillCheckbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 1,
+    borderColor: '#000000',
+    borderRadius: 4,
+    backgroundColor: 'white',
+    marginRight: 8,
+  },
+  autofillText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#333',
+    fontWeight: '500',
   },
 });
 

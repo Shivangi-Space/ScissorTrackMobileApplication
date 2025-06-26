@@ -25,38 +25,25 @@ interface TabButtonProps {
 }
 
 const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}) => {
-  const animatedValues = {
-    translate: useRef(new Animated.Value(0)).current,
-    scale: useRef(new Animated.Value(0)).current,
-  };
-
-  const {translate, scale} = animatedValues;
+  const translate = useRef(new Animated.Value(0)).current;
   const isSelected = accessibilityState?.selected || false;
 
   useEffect(() => {
     handleAnimated();
   }, [isSelected]);
 
-  const handleAnimated = () => {
-    Animated.parallel([
-      Animated.timing(translate, {
-        toValue: isSelected ? 1 : 0,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scale, {
-        toValue: isSelected ? 1 : 0,
-        friction: 4,
-        tension: 120,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  };
-
   const handlePress = (e: GestureResponderEvent) => {
     if (onPress) {
       onPress(e);
     }
+  };
+
+  const handleAnimated = () => {
+    Animated.timing(translate, {
+      toValue: isSelected ? 1 : 0,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
   };
 
   // Center tab (special)
@@ -68,14 +55,8 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
             styles.centerTab,
             {
               transform: [
-                { scale: scale.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) },
                 { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }) },
               ],
-              shadowColor: '#6643b5',
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: 0.25,
-              shadowRadius: 16,
-              elevation: 16,
             },
           ]}
         >
@@ -110,10 +91,19 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
       onPress={handlePress} 
       style={[
         styles.tab,
-        item.id === 2 ? styles.servicesTab : null,
-        item.id === 4 ? styles.employeeTab : null
-      ]} 
+        item.id === 1 ? { paddingHorizontal: responsiveWidth(2) } : null,
+        item.id === 2 ? { 
+          paddingHorizontal: responsiveWidth(2),
+          marginRight: responsiveWidth(2)
+        } : null,
+        item.id === 4 ? { 
+          paddingHorizontal: responsiveWidth(1),
+          marginLeft: responsiveWidth(2)
+        } : null,
+        item.id === 5 ? { paddingHorizontal: responsiveWidth(1) } : null,
+      ]}
       activeOpacity={0.7}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
     >
       <Animated.Image
         source={item.icon}
@@ -122,8 +112,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
           {
             tintColor: isSelected ? '#6643b5' : '#888',
             transform: [
-              { scale: scale.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0.8] }) },
-              { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+              { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) },
             ],
           },
         ]}
@@ -136,32 +125,26 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
 
 const styles = StyleSheet.create({
   tab: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: responsiveHeight(1),
-    marginHorizontal: responsiveWidth(2),
+    paddingVertical: responsiveHeight(2),
    
+    minHeight: responsiveHeight(8),
+    minWidth: responsiveWidth(20),
   },
-  servicesTab: {
-    marginRight: responsiveWidth(10),
-  },
-  employeeTab: {
-    marginLeft: responsiveWidth(10),
-  },
+ 
   icon: {
     width: responsiveWidth(7),
     height: responsiveWidth(7),
-    marginBottom: 2,
+    marginBottom: responsiveHeight(0.5),
   },
-  label: {
+  label:{
     fontSize: responsiveFontSize(1.5),
     fontWeight: '600',
-    marginBottom: responsiveWidth(3),
+    textAlign: 'center',
   },
   // Center tab styles
   centerTabWrapper: {
-    position: 'absolute',
     left: '50%',
     top: Platform.OS === 'ios' ? -32 : -28,
     transform: [{ translateX: -32 }],
@@ -180,11 +163,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 4,
     borderColor: '#fff',
-    shadowColor: '#6643b5',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 1,
-    shadowRadius: responsiveWidth(3),
-    elevation: responsiveWidth(3),
     overflow: 'hidden',
   },
   centerTabTouchable: {
@@ -192,21 +170,18 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    
   },
   centerTabIcon: {
     width: responsiveWidth(7),
     height: responsiveWidth(7),
     tintColor: '#fff',
-    
   },
   centerTabLabel: {
     color: '#6643b5',
     fontSize: responsiveFontSize(1.3),
     fontWeight: '700',
     marginTop: 8,
-    textAlign: 'center',
-    
+    textAlign: 'center', 
   },
 });
 

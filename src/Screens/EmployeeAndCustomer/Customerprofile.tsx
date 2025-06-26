@@ -27,11 +27,8 @@ const validateCustomerName = (name: string): string => {
   if (!/^[A-Za-z\s]*$/.test(name)) {
     return 'Customer name should only contain letters and spaces';
   }
-  if (name.trim().length < 2) {
-    return 'Customer name must be at least 2 characters';
-  }
-  if (name.trim().length > 30) {
-    return 'Customer name must be 30 characters or less';
+  if (name.trim().length > 100) {
+    return 'Customer name must be 100 characters or less';
   }
   return '';
 };
@@ -195,6 +192,7 @@ const CustomerProfileScreen = () => {
 
         const updatedClient = {
           ...response.data,
+          clientName: response.data.clientName || null,
           clientEmail: response.data.clientEmail || null,
           clientGender: response.data.clientGender || '-',
           clientDOB: response.data.clientDOB || '-', // Keep the original format
@@ -348,9 +346,9 @@ const CustomerProfileScreen = () => {
         customerId: client.customerId,
         salonId: client.salonId,
         clientId: client.clientId,
-        clientName: updateFormData.clientName.trim(),
+        clientName: updateFormData.clientName.trim() || '',
         clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''), // Clean phone number before sending
-        clientEmail: updateFormData.clientEmail,
+        clientEmail: updateFormData.clientEmail || '',
         clientGender: updateFormData.clientGender,
         clientDOB: formattedDOB,
         serviceIdToRemove: removedServices.join(','),
@@ -364,15 +362,24 @@ const CustomerProfileScreen = () => {
       const response = await updateClient(updateData);
 
       if (response?.data?.statuscode === 200) {
+        // Update local state immediately with the new values
+        setClient(prev => ({
+          ...prev,
+          clientName: updateFormData.clientName.trim() || '-',
+          clientEmail: updateFormData.clientEmail || '-',
+          clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+          clientGender: updateFormData.clientGender,
+          clientDOB: formattedDOB || '-',
+          services: updateFormData.services,
+        }));
+        
         setUpdateModalVisible(false);
-        await refreshData();
         showToast({
           text1: 'Customer updated successfully',
           type: 'success',
           text1Style: { fontSize: 16 },
           position: 'bottom',
           visibilityTime: 3000,
-
         });
       } else {
         throw new Error(response?.data?.message || 'Update failed');
@@ -720,7 +727,7 @@ const CustomerProfileScreen = () => {
 
                         // Process the text: capitalize first letter and limit length
                         const processedText = filteredText.length > 0
-                          ? filteredText.charAt(0).toUpperCase() + filteredText.slice(1).slice(0, 29)
+                          ? filteredText.charAt(0).toUpperCase() + filteredText.slice(1).slice(0, 99)
                           : filteredText;
 
                         // Update form data
@@ -736,7 +743,7 @@ const CustomerProfileScreen = () => {
                           clientName: error
                         }));
                       }}
-                      maxLength={30}
+                      maxLength={100}
                     />
                     {validationErrors.clientName && (
                       <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
