@@ -4885,7 +4885,7 @@ const SingleService = () => {
                   start={{ x: 0.1, y: 0.1 }}
                   end={{ x: 1, y: 0.5 }}
                   style={{
-                    borderRadius: responsiveWidth(2),
+                    borderRadius: 10,
                     height: responsiveHeight(6),
                     justifyContent: 'center',
                     alignItems: 'center',

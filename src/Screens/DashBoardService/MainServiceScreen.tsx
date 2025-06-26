@@ -2193,10 +2193,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         flexDirection: 'row',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        paddingHorizontal: responsiveWidth(-0.7), // Reduced padding
+                        paddingHorizontal: responsiveWidth(0), // Reduced padding
                         paddingBottom: responsiveHeight(1),
                         marginHorizontal: responsiveWidth(4),
-                        gap: 4.5,
+                        gap: 4,
                         // borderTopWidth: 1,
 
                         backgroundColor: '#fff',
@@ -2213,7 +2213,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                             justifyContent: 'center',
                             alignItems: 'center',
                             marginHorizontal: responsiveWidth(4),
-                            marginRight: -6,
+                            marginRight: 0,
                           }}
                           onPress={() => setShowTimeModal(false)}
                         >
