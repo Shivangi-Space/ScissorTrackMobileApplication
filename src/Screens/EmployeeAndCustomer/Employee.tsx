@@ -6549,7 +6549,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: responsiveWidth(4),
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(1),
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
