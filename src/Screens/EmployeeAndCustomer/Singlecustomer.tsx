@@ -1,17 +1,21 @@
 import React, {useState, useCallback, useEffect} from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator, Linking, Platform, FlatList, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator, Linking, Platform, FlatList, ScrollView, TextInput, ToastAndroid, Alert } from 'react-native';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import {
   responsiveHeight,
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import { getAllClientList, getSingleClient, getSingleInvoice } from '../../Store/Api';
+import { getAllClientList, getSingleClient, getSingleInvoice, updateClient, getAllServiceList, getSingleServiceData } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import Modal from 'react-native-modal';
+import { Dropdown } from 'react-native-element-dropdown';
+import { useInitialData } from '../useInitialData';
+import * as yup from 'yup';
 
 // Define types for route params
 type SingleCustomerRouteParams = {
@@ -44,6 +48,7 @@ const SingleCustomerScreen = () => {
   // Mock data for cards - replace with actual API calls
   const [cardData, setCardData] = useState({
     serviceCount: 0,
+    productCount: 0,
     invoiceCount: 0,
     totalDiscount: 0,
     totalAmount: 0,
@@ -55,11 +60,57 @@ const SingleCustomerScreen = () => {
   const [filteredServiceList, setFilteredServiceList] = useState<any[]>([]);
   const [filteredInvoiceList, setFilteredInvoiceList] = useState<any[]>([]);
 
+  // Product states for Products Taken tab
+  const [productList, setProductList] = useState<any[]>([]);
+  const [uniqueProducts, setUniqueProducts] = useState<string[]>([]);
+  const [filteredProductList, setFilteredProductList] = useState<any[]>([]);
+  const [selectedProductFilter, setSelectedProductFilter] = useState('all');
+
   // Custom date picker states
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
   const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
   const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
   const [customDatePickerType, setCustomDatePickerType] = useState<'start' | 'end' | null>(null);
+
+  // Update Customer Modal States
+  const [updateModalVisible, setUpdateModalVisible] = useState(false);
+  const [updateFormData, setUpdateFormData] = useState<{
+    clientName: string;
+    clientEmail: string;
+    clientPhoneNumber: string;
+    clientGender: string;
+    clientDOB: Date | null;
+    services: any[];
+  }>({
+    clientName: '',
+    clientEmail: '',
+    clientPhoneNumber: '',
+    clientGender: '',
+    clientDOB: null,
+    services: [],
+  });
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
+  const [date, setDate] = useState<Date>(new Date());
+  const [open, setOpen] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({
+    clientName: '',
+    clientPhoneNumber: '',
+    clientEmail: '',
+  });
+
+  const { customerIds: customerId, salonId: idSalon, isLoading: isInitialDataLoading } = useInitialData(); // Use the hook
+
+  // Helper function to show toast messages (works on both Android and iOS)
+  const showToast = (message: string) => {
+    if (Platform.OS === 'android') {
+      ToastAndroid.show(message, ToastAndroid.SHORT);
+    } else {
+      // For iOS, you can use Alert or any other iOS-compatible toast library
+      Alert.alert('', message);
+    }
+  };
 
   const refreshData = async () => {
     try {
@@ -145,12 +196,39 @@ const SingleCustomerScreen = () => {
           updateCardData(updatedClient, dateRange);
         }
         
-        // Update lists
-        setServiceList(updatedClient.services || []);
+        // Update lists with complete service structure
+        const processedServices = (updatedClient.services || []).map((service: any) => ({
+          ...service,
+          // Ensure all required fields are present
+          serviceId: service.serviceId || service.id || `service-${Date.now()}`,
+          serviceName: service.serviceName || 'Unknown Service',
+          serviceAmount: service.serviceAmount || 0,
+          serviceDiscount: service.serviceDiscount || 0,
+          avgProcessingTime: service.avgProcessingTime || 0,
+          serviceCategoryId: service.serviceCategoryId || '',
+          serviceCategoryName: service.serviceCategoryName || '',
+          serviceStatus: service.serviceStatus || 'active',
+          employee: service.employee || [],
+          // Add customer context
+          customerId: updatedClient.customerId,
+          salonId: updatedClient.salonId,
+          clientId: updatedClient.clientId,
+          clientName: updatedClient.clientName,
+          // Add service date
+          serviceDate: service.serviceDate || service.createdAt || service.dateCreated || new Date().toISOString(),
+          // Add any missing fields that SingleService might expect
+          createdAt: service.createdAt || service.dateCreated || new Date().toISOString(),
+          updatedAt: service.updatedAt || new Date().toISOString(),
+        })).filter((service: any) => {
+          // Filter out inactive/deleted services
+          return service.serviceStatus?.toLowerCase() !== 'inactive' && 
+                 service.serviceStatus?.toLowerCase() !== 'deleted';
+        });
+        
+        setServiceList(processedServices);
         
         // Extract unique service names
-        const services = updatedClient.services || [];
-        const serviceNames = services.map((service: any) => {
+        const serviceNames = processedServices.map((service: any) => {
           const name = service.serviceName;
           return typeof name === 'string' ? name : 'Unknown Service';
         });
@@ -158,18 +236,40 @@ const SingleCustomerScreen = () => {
         setUniqueServices(['all', ...uniqueServiceNames]);
         
         // Apply service filter
-        applyServiceFilter(services, selectedServiceFilter);
+        applyServiceFilter(processedServices, selectedServiceFilter);
+
+        // Extract products from invoices
+        const allProducts: any[] = [];
+        if (updatedClient.invoiceHistory && Array.isArray(updatedClient.invoiceHistory)) {
+          updatedClient.invoiceHistory.forEach((invoice: any) => {
+            if (invoice.products && Array.isArray(invoice.products)) {
+              invoice.products.forEach((product: any) => {
+                allProducts.push({
+                  ...product,
+                  invoiceDate: invoice.invoiceDate || invoice.date,
+                  invoiceId: invoice.invoiceId
+                });
+              });
+            }
+          });
+        }
+        
+        setProductList(allProducts);
+        
+        // Extract unique product names
+        const productNames = allProducts.map((product: any) => {
+          const name = product.productName;
+          return typeof name === 'string' ? name : 'Unknown Product';
+        });
+        const uniqueProductNames = [...new Set(productNames)] as string[];
+        setUniqueProducts(['all', ...uniqueProductNames]);
+        
+        // Apply product filter
+        applyProductFilter(allProducts, selectedProductFilter);
       }
     } catch (error) {
       console.error('Error refreshing data:', error);
-      Toast.show({
-        text1: 'Error fetching customer data',
-        text1Style: {fontSize: 16},
-        type: 'error',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      showToast('Error fetching customer data');
     } finally {
       setIsLoading(false);
     }
@@ -198,6 +298,10 @@ const SingleCustomerScreen = () => {
         if (customStartDate && customEndDate) {
           startDate = moment(customStartDate).startOf('day');
           endDate = moment(customEndDate).endOf('day');
+        } else if (customStartDate) {
+          // If only start date is selected, use current date as end date
+          startDate = moment(customStartDate).startOf('day');
+          endDate = now.clone().endOf('day');
         } else {
           // Fallback to last 30 days if no custom dates selected
           startDate = now.clone().subtract(30, 'days');
@@ -217,14 +321,46 @@ const SingleCustomerScreen = () => {
       customEndDate: customEndDate ? moment(customEndDate).format('DD/MM/YYYY') : null
     });
 
-    // Filter services based on date range
+    // Filter services based on date range and ensure complete structure
     const filteredServices = (clientData.services || []).filter((service: any) => {
       // Use dateCreated from employee data or fallback to current date
       const serviceDate = service.employee && service.employee[0] && service.employee[0].dateCreated 
         ? moment(service.employee[0].dateCreated)
-        : moment(); // Fallback to current date if no date available
+        : moment();
       
       return serviceDate.isBetween(startDate, endDate, 'day', '[]');
+    }).filter((service: any) => {
+      // Filter out inactive/deleted services
+      return service.serviceStatus?.toLowerCase() !== 'inactive' && 
+             service.serviceStatus?.toLowerCase() !== 'deleted';
+    }).map((service: any) => ({
+      ...service,
+      // Ensure all required fields are present
+      serviceId: service.serviceId || service.id || `service-${Date.now()}`,
+      serviceName: service.serviceName || 'Unknown Service',
+      serviceAmount: service.serviceAmount || 0,
+      serviceDiscount: service.serviceDiscount || 0,
+      avgProcessingTime: service.avgProcessingTime || 0,
+      serviceCategoryId: service.serviceCategoryId || '',
+      serviceCategoryName: service.serviceCategoryName || '',
+      serviceStatus: service.serviceStatus || 'active',
+      employee: service.employee || [],
+      // Add customer context
+      customerId: clientData.customerId,
+      salonId: clientData.salonId,
+      clientId: clientData.clientId,
+      clientName: clientData.clientName,
+      // Add service date
+      serviceDate: service.serviceDate || service.createdAt || service.dateCreated || new Date().toISOString(),
+      // Add any missing fields that SingleService might expect
+      createdAt: service.createdAt || service.dateCreated || new Date().toISOString(),
+      updatedAt: service.updatedAt || new Date().toISOString(),
+    }));
+
+    // Filter products based on date range
+    const filteredProducts = (productList || []).filter((product: any) => {
+      const productDate = moment(product.invoiceDate, 'DD/MM/YYYY');
+      return productDate.isBetween(startDate, endDate, 'day', '[]');
     });
 
     // Filter invoices based on date range
@@ -260,20 +396,69 @@ const SingleCustomerScreen = () => {
 
     setCardData({
       serviceCount: filteredServices.length,
+      productCount: filteredProducts.length,
       invoiceCount: filteredInvoices.length,
       totalDiscount: totalDiscount,
       totalAmount: totalAmount
     });
+
+    setFilteredInvoiceList(filteredInvoices);
+    setFilteredServiceList(filteredServices);
+    setFilteredProductList(filteredProducts);
   };
 
   const applyServiceFilter = (services: any[], filter: string) => {
+    let filteredServices;
     if (filter === 'all') {
-      setFilteredServiceList(services);
+      filteredServices = services;
     } else {
-      const filtered = services.filter((service: any) => 
+      filteredServices = services.filter((service: any) => 
         service.serviceName === filter
       );
-      setFilteredServiceList(filtered);
+    }
+    
+    // Filter out inactive/deleted services
+    filteredServices = filteredServices.filter((service: any) => {
+      return service.serviceStatus?.toLowerCase() !== 'inactive' && 
+             service.serviceStatus?.toLowerCase() !== 'deleted';
+    });
+    
+    // Ensure complete structure for filtered services
+    const processedFilteredServices = filteredServices.map((service: any) => ({
+      ...service,
+      // Ensure all required fields are present
+      serviceId: service.serviceId || service.id || `service-${Date.now()}`,
+      serviceName: service.serviceName || 'Unknown Service',
+      serviceAmount: service.serviceAmount || 0,
+      serviceDiscount: service.serviceDiscount || 0,
+      avgProcessingTime: service.avgProcessingTime || 0,
+      serviceCategoryId: service.serviceCategoryId || '',
+      serviceCategoryName: service.serviceCategoryName || '',
+      serviceStatus: service.serviceStatus || 'active',
+      employee: service.employee || [],
+      // Add customer context
+      customerId: client.customerId,
+      salonId: client.salonId,
+      clientId: client.clientId,
+      clientName: client.clientName,
+      // Add service date
+      serviceDate: service.serviceDate || service.createdAt || service.dateCreated || new Date().toISOString(),
+      // Add any missing fields that SingleService might expect
+      createdAt: service.createdAt || service.dateCreated || new Date().toISOString(),
+      updatedAt: service.updatedAt || new Date().toISOString(),
+    }));
+    
+    setFilteredServiceList(processedFilteredServices);
+  };
+
+  const applyProductFilter = (products: any[], filter: string) => {
+    if (filter === 'all') {
+      setFilteredProductList(products);
+    } else {
+      const filtered = products.filter((product: any) => 
+        product.productName === filter
+      );
+      setFilteredProductList(filtered);
     }
   };
 
@@ -300,6 +485,10 @@ const SingleCustomerScreen = () => {
         if (customStartDate && customEndDate) {
           startDate = moment(customStartDate).startOf('day');
           endDate = moment(customEndDate).endOf('day');
+        } else if (customStartDate) {
+          // If only start date is selected, use current date as end date
+          startDate = moment(customStartDate).startOf('day');
+          endDate = now.clone().endOf('day');
         } else {
           // Fallback to last 30 days if no custom dates selected
           startDate = now.clone().subtract(30, 'days');
@@ -311,22 +500,55 @@ const SingleCustomerScreen = () => {
         endDate = now.clone().endOf('day');
     }
 
-    // Filter invoice list
-    const filteredInvoices = (invoiceList || []).filter((invoice: any) => {
-      const invoiceDate = moment(invoice.date, 'DD/MM/YYYY');
-      return invoiceDate.isBetween(startDate, endDate, 'day', '[]');
-    });
-
-    // Filter service list
+    // Filter service list and ensure complete structure
     const filteredServices = (serviceList || []).filter((service: any) => {
       const serviceDate = service.employee && service.employee[0] && service.employee[0].dateCreated 
         ? moment(service.employee[0].dateCreated)
         : moment();
       return serviceDate.isBetween(startDate, endDate, 'day', '[]');
+    }).filter((service: any) => {
+      // Filter out inactive/deleted services
+      return service.serviceStatus?.toLowerCase() !== 'inactive' && 
+             service.serviceStatus?.toLowerCase() !== 'deleted';
+    }).map((service: any) => ({
+      ...service,
+      // Ensure all required fields are present
+      serviceId: service.serviceId || service.id || `service-${Date.now()}`,
+      serviceName: service.serviceName || 'Unknown Service',
+      serviceAmount: service.serviceAmount || 0,
+      serviceDiscount: service.serviceDiscount || 0,
+      avgProcessingTime: service.avgProcessingTime || 0,
+      serviceCategoryId: service.serviceCategoryId || '',
+      serviceCategoryName: service.serviceCategoryName || '',
+      serviceStatus: service.serviceStatus || 'active',
+      employee: service.employee || [],
+      // Add customer context
+      customerId: client.customerId,
+      salonId: client.salonId,
+      clientId: client.clientId,
+      clientName: client.clientName,
+      // Add service date
+      serviceDate: service.serviceDate || service.createdAt || service.dateCreated || new Date().toISOString(),
+      // Add any missing fields that SingleService might expect
+      createdAt: service.createdAt || service.dateCreated || new Date().toISOString(),
+      updatedAt: service.updatedAt || new Date().toISOString(),
+    }));
+
+    // Filter product list
+    const filteredProducts = (productList || []).filter((product: any) => {
+      const productDate = moment(product.invoiceDate, 'DD/MM/YYYY');
+      return productDate.isBetween(startDate, endDate, 'day', '[]');
+    });
+
+    // Filter invoices based on date range
+    const filteredInvoices = (invoiceList || []).filter((invoice: any) => {
+      const invoiceDate = moment(invoice.date, 'DD/MM/YYYY');
+      return invoiceDate.isBetween(startDate, endDate, 'day', '[]');
     });
 
     setFilteredInvoiceList(filteredInvoices);
     setFilteredServiceList(filteredServices);
+    setFilteredProductList(filteredProducts);
 
     console.log('List Filtering:', {
       dateRange,
@@ -478,14 +700,7 @@ const SingleCustomerScreen = () => {
           }
         } catch (error) {
           console.error('❌ Error fetching invoice:', error);
-          Toast.show({
-            type: 'error',
-            text1: 'Failed to fetch invoice details',
-            text2: 'Showing basic information',
-            position: 'bottom',
-            visibilityTime: 3000,
-            autoHide: true,
-          });
+          showToast('Failed to fetch invoice details');
           
           // Fallback to list data
           const navigationParams = {
@@ -516,7 +731,9 @@ const SingleCustomerScreen = () => {
           </View>
           <View>
             <Text style={styles.clientName}>
-              {item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)}
+              {item.clientName && item.clientName.trim()
+                ? item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)
+                : '-'}
             </Text>
             <Text style={styles.dateText}>{item.date}</Text>
           </View>
@@ -540,7 +757,81 @@ const SingleCustomerScreen = () => {
   const renderServiceItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       style={styles.invoiceCard}
-      onPress={() => navigation.navigate('SingleService' as never, { service: item } as never)}
+      onPress={async () => {
+        try {
+          // Check if service has valid ID
+          if (!item?.serviceId) {
+            showToast('This service doesn\'t exist');
+            return;
+          }
+
+          // Check service status from current data first
+          if (item?.serviceStatus?.toLowerCase() === 'inactive' ||
+              item?.serviceStatus?.toLowerCase() === 'deleted') {
+            showToast('This service doesn\'t exist');
+            return;
+          }
+
+          // Fetch fresh service data to double-check status
+          const serviceResponse = await getSingleServiceData(
+            client.customerId,
+            client.salonId,
+            item.serviceId
+          );
+
+          if (serviceResponse?.statuscode === 404 || 
+              !serviceResponse?.data ||
+              Object.keys(serviceResponse.data).length === 0 ||
+              serviceResponse.data.serviceStatus?.toLowerCase() === 'deleted' ||
+              serviceResponse.data.serviceStatus?.toLowerCase() === 'inactive') {
+            showToast('This service doesn\'t exist');
+            return;
+          }
+
+          // If service exists and is active, proceed with navigation
+          const completeServiceData = {
+            ...serviceResponse.data,
+            // Ensure all required fields are present
+            serviceId: serviceResponse.data.serviceId || item.id,
+            serviceName: serviceResponse.data.serviceName || 'Unknown Service',
+            serviceAmount: serviceResponse.data.serviceAmount || 0,
+            serviceDiscount: serviceResponse.data.serviceDiscount || 0,
+            avgProcessingTime: serviceResponse.data.avgProcessingTime || 0,
+            serviceCategoryId: serviceResponse.data.serviceCategoryId || '',
+            serviceCategoryName: serviceResponse.data.serviceCategoryName || '',
+            serviceStatus: serviceResponse.data.serviceStatus || 'active',
+            employee: serviceResponse.data.employee || [],
+            // Add customer context
+            customerId: client.customerId,
+            salonId: client.salonId,
+            clientId: client.clientId,
+            clientName: client.clientName,
+            // Add service date
+            serviceDate: serviceResponse.data.serviceDate || serviceResponse.data.createdAt || serviceResponse.data.dateCreated || new Date().toISOString(),
+            // Add any missing fields that SingleService might expect
+            createdAt: serviceResponse.data.createdAt || serviceResponse.data.dateCreated || new Date().toISOString(),
+            updatedAt: serviceResponse.data.updatedAt || new Date().toISOString(),
+          };
+
+          console.log('🔍 Navigating to SingleService with fresh data:', JSON.stringify(completeServiceData, null, 2));
+          
+          navigation.navigate('SingleService' as never, { 
+            service: completeServiceData,
+            onDelete: () => {
+              // Refresh data after deletion
+              refreshData();
+            },
+            onUpdate: () => {
+              // Refresh data after update
+              refreshData();
+            }
+          } as never);
+
+        } catch (error) {
+          console.error('Error checking service status:', error);
+          showToast('This service doesn\'t exist');
+        }
+      }}
     >
       <View style={styles.invoiceHeader}>
         <View style={styles.avatarSection}>
@@ -553,18 +844,54 @@ const SingleCustomerScreen = () => {
           <View>
             <Text style={styles.clientName}>
               {item.serviceName ? 
-                item.serviceName.split(' ')[0].replace(/[^a-zA-Z]/g, '').charAt(0).toUpperCase() + 
-                item.serviceName.split(' ')[0].replace(/[^a-zA-Z]/g, '').slice(1).toLowerCase() 
+                item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1).toLowerCase()
                 : 'Service'}
             </Text>
             <Text style={styles.dateText}>
-              {moment(item.serviceDate || item.createdAt).format('DD/MM/YYYY')}
+              {moment(item.serviceDate || item.createdAt || item.dateCreated).format('DD/MM/YYYY')}
             </Text>
           </View>
         </View>
         <View style={styles.amountContainer}>
           <Text style={styles.amountText}>
             ₹ {formatIndianCurrency(parseFloat(item.serviceAmount) || 0)}
+          </Text>
+          <Image
+            source={require('../../assets/Icons/arrowleft.png')}
+            style={styles.chevronIcon}
+          />
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const renderProductItem = ({ item }: { item: any }) => (
+    <TouchableOpacity
+      style={styles.invoiceCard}
+      onPress={() => navigation.navigate('SingleProduct' as never, { product: item } as never)}
+    >
+      <View style={styles.invoiceHeader}>
+        <View style={styles.avatarSection}>
+          <View style={styles.avatarContainer}>
+            <Image
+              source={require('../../assets/Images/Vector.png')}
+              style={styles.avatarImage}
+            />
+          </View>
+          <View>
+            <Text style={styles.clientName}>
+              {item.productName ? 
+                item.productName.charAt(0).toUpperCase() + item.productName.slice(1).toLowerCase()
+                : 'Product'}
+            </Text>
+            <Text style={styles.dateText}>
+              {moment(item.productDate || item.createdAt).format('DD/MM/YYYY')}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.amountContainer}>
+          <Text style={styles.amountText}>
+            ₹ {formatIndianCurrency(parseFloat(item.productAmount) || 0)}
           </Text>
           <Image
             source={require('../../assets/Icons/arrowleft.png')}
@@ -606,20 +933,51 @@ const SingleCustomerScreen = () => {
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>
-              {capitalizeFirstLetter(client.clientName)}
+              {client.clientName && client.clientName.trim() && client.clientName !== '-'
+                ? capitalizeFirstLetter(client.clientName)
+                : '-'}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {client.clientPhoneNumber}
+              {client.clientPhoneNumber && client.clientPhoneNumber !== '-' 
+                ? client.clientPhoneNumber 
+                : '-'}
             </Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity
-              onPress={() => navigation.navigate('CustomerProfile' as never, { client } as never)}
+              onPress={() => {
+                // Open Update Customer modal directly
+                let initialDate: Date | null = null;
+                if (client.clientDOB && client.clientDOB !== '-') {
+                  const parsedDate = moment(client.clientDOB, ['YYYY-MM-DD', 'DD/MM/YYYY']);
+                  if (parsedDate.isValid()) {
+                    initialDate = parsedDate.toDate();
+                  }
+                }
+
+                const initialServices = client.services || [];
+                const uniqueServices = Array.from(new Map(initialServices.map((s: any) => [s.serviceId, s])).values());
+                
+                // Set the update form data
+                setUpdateFormData({
+                  clientName: client.clientName === '-' ? '' : client.clientName,
+                  clientEmail: (client.clientEmail === '-' || client.clientEmail === 'N/A' || client.clientEmail === 'null' || !client.clientEmail || client.clientEmail.trim() === '') ? '' : client.clientEmail,
+                  clientPhoneNumber: client.clientPhoneNumber === '-' ? '' : client.clientPhoneNumber,
+                  clientGender: client.clientGender === '-' ? '' : client.clientGender,
+                  clientDOB: initialDate || null,
+                  services: uniqueServices,
+                });
+                
+                setSelectedServices(uniqueServices.map((service: any) => service.serviceId));
+                setSelectedServiceNames(uniqueServices.map((service: any) => service.serviceName));
+                setDate(initialDate || new Date());
+                setUpdateModalVisible(true);
+              }}
               style={styles.headerButton}
             >
               <Image
-                source={getAvatarByGender(client.clientGender)}
-                style={styles.profileIcon}
+                source={require('../../assets/Icons/edit.png')}
+                style={styles.editIcon}
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -659,7 +1017,7 @@ const SingleCustomerScreen = () => {
          
           <View style={styles.card}>
             <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Total income generated</Text>
+              <Text style={styles.cardLabel}>Total Income Generated</Text>
               <Text style={styles.cardValue}>
                 {formatToINR(cardData.totalAmount)}
               </Text>
@@ -697,7 +1055,18 @@ const SingleCustomerScreen = () => {
             styles.tabText,
             selectedTab === 'Services' && styles.activeTabText,
           ]}>
-            Services Taken
+            Services
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, selectedTab === 'Products' && styles.activeTab]}
+          onPress={() => setSelectedTab('Products')}
+        >
+          <Text style={[
+            styles.tabText,
+            selectedTab === 'Products' && styles.activeTabText,
+          ]}>
+            Products
           </Text>
         </TouchableOpacity>
       </View>
@@ -734,34 +1103,51 @@ const SingleCustomerScreen = () => {
           {/* Custom Date Picker UI - only show when custom is selected */}
           {dateRange === 'custom' && (
             <View style={styles.customDateContainer}>
-              <View style={styles.customDateRow}>
-                <TouchableOpacity
-                  style={[styles.customDateButton, customStartDate && styles.customDateButtonActive]}
-                  onPress={() => handleCustomDateSelect('start')}
-                >
-                  <Text style={styles.customDateButtonText}>
-                    {customStartDate ? moment(customStartDate).format('DD/MM/YYYY') : 'Start Date'}
-                  </Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity
-                  style={[styles.customDateButton, customEndDate && styles.customDateButtonActive]}
-                  onPress={() => handleCustomDateSelect('end')}
-                >
-                  <Text style={styles.customDateButtonText}>
-                    {customEndDate ? moment(customEndDate).format('DD/MM/YYYY') : 'End Date'}
-                  </Text>
-                </TouchableOpacity>
-                
-                {(customStartDate || customEndDate) && (
-                  <TouchableOpacity
-                    style={styles.clearCustomDateButton}
-                    onPress={clearCustomDates}
-                  >
-                    <MaterialIcons name="clear" size={20} color="#666" />
-                  </TouchableOpacity>
-                )}
-              </View>
+              <TouchableOpacity
+                style={styles.datePickerButton}
+                onPress={() => handleCustomDateSelect('start')}
+              >
+                <Text style={styles.datePickerText}>
+                  {customStartDate ? moment(customStartDate).format('DD/MM/YYYY') : 'Start Date'}
+                </Text>
+                <View style={styles.dateButtonIcons}>
+                  {customStartDate && (
+                    <TouchableOpacity 
+                      onPress={() => setCustomStartDate(null)}
+                      style={styles.clearDateButton}
+                    >
+                      <Text style={styles.clearDateText}>×</Text>
+                    </TouchableOpacity>
+                  )}
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={styles.calendarIcon}
+                  /> 
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.datePickerButton}
+                onPress={() => handleCustomDateSelect('end')}
+              >
+                <Text style={styles.datePickerText}>
+                  {customEndDate ? moment(customEndDate).format('DD/MM/YYYY') : moment().format('DD/MM/YYYY')}
+                </Text>
+                <View style={styles.dateButtonIcons}>
+                  {customEndDate && (
+                    <TouchableOpacity 
+                      onPress={() => setCustomEndDate(null)}
+                      style={styles.clearDateButton}
+                    >
+                      <Text style={styles.clearDateText}>×</Text>
+                    </TouchableOpacity>
+                  )}
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={styles.calendarIcon}
+                  /> 
+                </View>
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -770,7 +1156,11 @@ const SingleCustomerScreen = () => {
       {/* Service Filter - styled like range filter tabs - only show for Services tab */}
       {selectedTab === 'Services' && uniqueServices.length > 1 && (
         <View style={styles.serviceFilterContainer}>
-          <View style={styles.serviceFilterTabContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.serviceFilterTabContainer}
+          >
             {uniqueServices.map((serviceName) => (
               <TouchableOpacity
                 key={serviceName}
@@ -792,7 +1182,40 @@ const SingleCustomerScreen = () => {
                 </Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </ScrollView>
+        </View>
+      )}
+
+      {/* Product Filter - styled like range filter tabs - only show for Products tab */}
+      {selectedTab === 'Products' && uniqueProducts.length > 1 && (
+        <View style={styles.serviceFilterContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.serviceFilterTabContainer}
+          >
+            {uniqueProducts.map((productName) => (
+              <TouchableOpacity
+                key={productName}
+                style={[
+                  styles.serviceFilterTab,
+                  selectedProductFilter === productName && styles.activeServiceFilterTab
+                ]}
+                onPress={() => {
+                  setSelectedProductFilter(productName);
+                  applyProductFilter(productList, productName);
+                }}
+              >
+                <Text style={[
+                  styles.serviceFilterTabText,
+                  selectedProductFilter === productName && styles.activeServiceFilterTabText
+                ]}>
+                  {productName === 'all' ? 'All Products' : 
+                    productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
       )}
 
@@ -801,20 +1224,22 @@ const SingleCustomerScreen = () => {
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#7D3C98" />
           <Text style={styles.loadingText}>
-            Loading {selectedTab === 'Invoices' ? 'invoices' : 'services'}...
+            Loading {selectedTab === 'Invoices' ? 'invoices' : selectedTab === 'Services' ? 'services' : 'products'}...
           </Text>
         </View>
       ) : (
         <FlatList
-          data={selectedTab === 'Invoices' ? filteredInvoiceList : filteredServiceList}
-          keyExtractor={(item, index) => `${selectedTab}-${item.id || item.invoiceId || index}`}
-          renderItem={selectedTab === 'Invoices' ? renderInvoiceItem : renderServiceItem}
+          data={selectedTab === 'Invoices' ? filteredInvoiceList : selectedTab === 'Services' ? filteredServiceList : filteredProductList}
+          keyExtractor={(item, index) => `${selectedTab}-${item.id || item.invoiceId || item.productId || index}`}
+          renderItem={selectedTab === 'Invoices' ? renderInvoiceItem : selectedTab === 'Services' ? renderServiceItem : selectedTab === 'Products' ? renderProductItem : null}
           ListEmptyComponent={() => (
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyText}>
                 {selectedTab === 'Invoices'
                   ? 'No invoices found for this customer'
-                  : 'No services found for this customer'}
+                  : selectedTab === 'Services'
+                  ? 'No services found for this customer'
+                  : 'No products found for this customer'}
               </Text>
             </View>
           )}
@@ -829,10 +1254,520 @@ const SingleCustomerScreen = () => {
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           onChange={handleCustomDateChange}
-          maximumDate={customDatePickerType === 'end' && customStartDate ? customStartDate : new Date()}
-          minimumDate={customDatePickerType === 'start' && customEndDate ? customEndDate : undefined}
+          maximumDate={new Date()}
+          minimumDate={customDatePickerType === 'end' && customStartDate ? customStartDate : undefined}
         />
       )}
+
+      {/* Update Customer Modal */}
+      <Modal
+        isVisible={updateModalVisible}
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        animationInTiming={300}
+        animationOutTiming={300}
+        backdropOpacity={0.3}
+        style={{
+          margin: 0,
+          marginHorizontal: responsiveWidth(4),
+          justifyContent: 'flex-end',
+          marginTop: responsiveHeight(10),
+        }}
+      >
+        <View style={{
+          height: '99%',
+          backgroundColor: '#fff',
+          borderRadius: responsiveWidth(5),
+          overflow: 'hidden',
+        }}>
+          {/* Gradient Header */}
+          <LinearGradient
+            colors={['#273186', '#E194D3']}
+            start={{ x: 0.1, y: 0.1 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{
+              borderTopLeftRadius: responsiveWidth(5),
+              borderTopRightRadius: responsiveWidth(5),
+              paddingVertical: responsiveHeight(3),
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(2.5),
+              fontWeight: '700',
+            }}>Update Customer</Text>
+          </LinearGradient>
+
+          {/* White Box */}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={{
+              backgroundColor: '#fff',
+              borderBottomLeftRadius: responsiveWidth(5),
+              borderBottomRightRadius: responsiveWidth(5),
+              paddingTop: responsiveHeight(2),
+              paddingBottom: 5,
+              shadowColor: '#000',
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              elevation: 5,
+              height: responsiveHeight(80),
+            }}>
+            <ScrollView
+              contentContainerStyle={{
+                paddingHorizontal: responsiveWidth(3.5),
+                paddingBottom: responsiveHeight(12),
+                flexGrow: 1,
+              }}
+            >
+              {/* Customer Name */}
+              <View style={{  }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Customer name</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: validationErrors.clientName ? responsiveHeight(0.5) : responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter customer name"
+                  placeholderTextColor="#888"
+                  value={updateFormData.clientName}
+                  onChangeText={(text) => {
+                    // Filter out non-alphabetic characters (only allow letters and spaces)
+                    const filteredText = text.replace(/[^A-Za-z\s]/g, '');
+                    
+                    // Remove multiple consecutive spaces but keep single spaces
+                    const cleanedText = filteredText.replace(/\s+/g, ' ');
+                    
+                    const processedText = cleanedText.length > 0
+                      ? cleanedText.charAt(0).toUpperCase() + cleanedText.slice(1).slice(0, 99)
+                      : cleanedText;
+
+                    setUpdateFormData(prev => ({
+                      ...prev,
+                      clientName: processedText
+                    }));
+
+                    // Add validation
+                    if (processedText.trim().length > 100) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: 'Customer name can\'t exceed 100 characters',
+                      }));
+                    } else if (processedText.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(processedText)) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: 'Only alphabet characters are allowed with space between names',
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: '',
+                      }));
+                    }
+                  }}
+                  maxLength={100}
+                />
+                {validationErrors.clientName && (
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                    {validationErrors.clientName}
+                  </Text>
+                )}
+              </View>
+
+              {/* Email */}
+              <View style={{  }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Email</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: validationErrors.clientEmail ? responsiveHeight(0.5) : responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter email address"
+                  placeholderTextColor="#888"
+                  value={updateFormData.clientEmail}
+                  onChangeText={(text) => {
+                    const emailValue = text.toLowerCase();
+                    setUpdateFormData(prev => ({ ...prev, clientEmail: emailValue }));
+                    
+                    // Add email validation
+                    if (emailValue && emailValue.trim()) {
+                      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                      if (!emailRegex.test(emailValue)) {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          clientEmail: 'Please enter a valid email address'
+                        }));
+                      } else {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          clientEmail: ''
+                        }));
+                      }
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientEmail: ''
+                      }));
+                    }
+                  }}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                {validationErrors.clientEmail && (
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                    {validationErrors.clientEmail}
+                  </Text>
+                )}
+              </View>
+
+              {/* Phone Number */}
+              <View >
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Phone number *</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: validationErrors.clientPhoneNumber ? responsiveHeight(0.5) : responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter phone number"
+                  placeholderTextColor="#888"
+                  value={updateFormData.clientPhoneNumber}
+                  onChangeText={(text) => {
+                    // Only allow numbers and limit to 10 digits
+                    const numericValue = text.replace(/\D/g, '').slice(0, 10);
+                    setUpdateFormData(prev => ({ ...prev, clientPhoneNumber: numericValue }));
+                    
+                    // Add phone validation
+                    if (!numericValue.trim()) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientPhoneNumber: 'Phone number is required',
+                      }));
+                    } else if (!/^[6-9]\d{9}$/.test(numericValue)) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientPhoneNumber: 'Please enter a valid 10-digit mobile number',
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientPhoneNumber: '',
+                      }));
+                    }
+                  }}
+                  keyboardType="numeric"
+                  maxLength={10}
+                />
+                {validationErrors.clientPhoneNumber && (
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                    {validationErrors.clientPhoneNumber}
+                  </Text>
+                )}
+              </View>
+
+              {/* Date of Birth */}
+              <View style={{  }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Date of birth</Text>
+                <TouchableOpacity
+                  onPress={() => setOpen(true)}
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    marginBottom: responsiveHeight(1),
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{
+                      fontSize: responsiveFontSize(1.7),
+                      color: updateFormData.clientDOB ? '#000' : '#888',
+                    }}>
+                      {updateFormData.clientDOB instanceof Date
+                        ? moment(updateFormData.clientDOB).format('DD/MM/YYYY')
+                        : 'Select date of birth'}
+                    </Text>
+                    <Image
+                      source={require('../../assets/Icons/inputfieldCalendar.png')}
+                      style={{ width: 20, height: 20, opacity: 0.5 }}
+                    />
+                  </View>
+                </TouchableOpacity>
+              </View>
+
+              {open && (
+                <DateTimePicker
+                  value={date}
+                  mode="date"
+                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  onChange={(event, selectedDate) => {
+                    setOpen(false);
+                    if (event.type === 'set' && selectedDate) {
+                      setDate(selectedDate);
+                      setUpdateFormData(prev => ({
+                        ...prev,
+                        clientDOB: selectedDate
+                      }));
+                    }
+                  }}
+                  maximumDate={new Date()}
+                />
+              )}
+
+              {/* Gender */}
+              <View style={{ }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                }}>Gender</Text>
+                <Dropdown
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    borderWidth: 0,
+                  }}
+                  itemTextStyle={{
+                    color: '#000',
+                    fontSize: responsiveFontSize(1.7),
+                    paddingVertical: responsiveHeight(0.5)
+                  }}
+                  placeholderStyle={{
+                    color: '#888',
+                    fontSize: responsiveFontSize(1.7),
+                    paddingVertical: responsiveHeight(0.5)
+                  }}
+                  selectedTextStyle={{
+                    color: '#000',
+                    fontSize: responsiveFontSize(1.7),
+                    paddingVertical: responsiveHeight(0.5)
+                  }}
+                  containerStyle={{
+                    borderRadius: responsiveWidth(2),
+                    marginHorizontal: responsiveWidth(1),
+                    marginVertical: responsiveHeight(0.2),
+                    overflow: 'hidden'
+                  }}
+                  data={[
+                    { label: 'Male', value: 'Male' },
+                    { label: 'Female', value: 'Female' },
+                    { label: 'Other', value: 'Other' },
+                  ]}
+                  maxHeight={responsiveHeight(40)}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select gender"
+                  value={updateFormData.clientGender}
+                  onChange={item => {
+                    setUpdateFormData({ ...updateFormData, clientGender: item.value });
+                  }}
+                  iconStyle={{ tintColor: '#6643b5' }}
+                  renderItem={(item, selected) => (
+                    <View style={{
+                      paddingVertical: responsiveHeight(1),
+                      paddingHorizontal: responsiveWidth(3),
+                      borderRadius: responsiveWidth(2),
+                      backgroundColor: selected ? '#E194D3' : 'transparent'
+                    }}>
+                      <Text style={{
+                        color: selected ? '#000' : '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                        paddingLeft: responsiveWidth(2),
+                      }}>
+                        {item.label}
+                      </Text>
+                    </View>
+                  )}
+                />
+              </View>
+            </ScrollView>
+          </ScrollView>
+        </View>
+        {/* Buttons Row */}
+        <View style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          marginTop: responsiveHeight(-8),
+          marginBottom: responsiveHeight(0),
+          padding: 8,
+          gap: 2,
+        }}>
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: 10,
+              borderWidth: 1.5,
+              borderColor: '#E8E7E7',
+              flex: 1,
+              height: responsiveHeight(6),
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginHorizontal: responsiveWidth(2),
+              marginRight: 6,
+            }}
+            onPress={() => setUpdateModalVisible(false)}
+          >
+            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+            onPress={async () => {
+              // Check for validation errors before proceeding
+              const hasValidationErrors = Object.values(validationErrors).some(error => error !== '');
+              
+              if (hasValidationErrors) {
+                showToast('Please fix validation errors before updating');
+                return;
+              }
+
+              // Additional validation checks
+              if (!updateFormData.clientPhoneNumber.trim()) {
+                setValidationErrors(prev => ({
+                  ...prev,
+                  clientPhoneNumber: 'Phone number is required',
+                }));
+                showToast('Phone number is required');
+                return;
+              }
+
+              if (updateFormData.clientEmail && updateFormData.clientEmail.trim()) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(updateFormData.clientEmail)) {
+                  setValidationErrors(prev => ({
+                    ...prev,
+                    clientEmail: 'Please enter a valid email address',
+                  }));
+                  showToast('Please enter a valid email address');
+                  return;
+                }
+              }
+
+              try {
+                setIsUpdating(true);
+                
+                const formattedDOB = updateFormData.clientDOB instanceof Date
+                  ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
+                  : '';
+
+                const updateData = {
+                  customerId: client.customerId,
+                  salonId: client.salonId,
+                  clientId: client.clientId,
+                  clientName: updateFormData.clientName.trim() || '',
+                  clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+                  clientEmail: updateFormData.clientEmail || '',
+                  clientGender: updateFormData.clientGender,
+                  clientDOB: formattedDOB,
+                  serviceIdToRemove: '',
+                  services: [],
+                  clientStatus: client.clientStatus,
+                  status: client.status,
+                };
+
+                const response = await updateClient(updateData);
+
+                if (response?.data?.statuscode === 200) {
+                  // Update local state immediately with the new values
+                  setClient((prev: any) => ({
+                    ...prev,
+                    clientName: updateFormData.clientName.trim() || '-',
+                    clientEmail: updateFormData.clientEmail || '-',
+                    clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+                    clientGender: updateFormData.clientGender,
+                    clientDOB: formattedDOB || '-',
+                  }));
+                  
+                  setUpdateModalVisible(false);
+                  showToast('Customer updated successfully');
+                } else {
+                  throw new Error(response?.data?.message || 'Update failed');
+                }
+              } catch (error) {
+                console.error('Update error:', error);
+                showToast('Error updating customer');
+              } finally {
+                setIsUpdating(false);
+              }
+            }}
+            disabled={isUpdating}
+          >
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderRadius: responsiveWidth(2),
+                height: responsiveHeight(6),
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                {isUpdating ? 'Updating...' : 'Update'}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -886,11 +1821,12 @@ const styles = StyleSheet.create({
    marginRight: responsiveWidth(3),
    marginTop: responsiveHeight(0.5),
   },
-  profileIcon: {
-    width: responsiveWidth(10),
-    height: responsiveWidth(10),
+  editIcon: {
+    width: responsiveWidth(9),
+    height: responsiveWidth(9),
     borderRadius: 12,
     tintColor: '#fff',
+  
   },
   callIcon: {
     width: responsiveWidth(5),
@@ -1078,12 +2014,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 4,
     marginBottom: responsiveHeight(2),
+    paddingHorizontal: responsiveWidth(2),
   },
   serviceFilterTab: {
-    flex: 1,
     paddingVertical: responsiveHeight(1.5),
+    paddingHorizontal: responsiveWidth(3),
     alignItems: 'center',
     borderRadius: 10,
+    marginHorizontal: responsiveWidth(1),
+    minWidth: responsiveWidth(25),
   },
   activeServiceFilterTab: {
     backgroundColor: '#E194D3',
@@ -1153,33 +2092,46 @@ const styles = StyleSheet.create({
     color: '#FF0000',
   },
   customDateContainer: {
-    padding: responsiveWidth(4),
-    backgroundColor: '#fff',
-    borderRadius: 12,
-  },
-  customDateRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: '5%',
+    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(3),
+  },
+  datePickerButton: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: responsiveWidth(20),
+    justifyContent: 'space-between',
+    backgroundColor: '#F5F5F5',
+    width: '47%',
+    height: responsiveHeight(5),
+    borderRadius: responsiveWidth(2),
+    paddingHorizontal: responsiveWidth(3),
   },
-  customDateButton: {
-    padding: responsiveWidth(2),
-    backgroundColor: '#F4F6F8',
-    borderRadius: 10,
+  datePickerText: {
+    color: '#000',
+    marginLeft: 8,
+    fontSize: 12,
   },
-  customDateButtonActive: {
-    backgroundColor: '#E194D3',
+  dateButtonIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  customDateButtonText: {
-    fontSize: responsiveFontSize(1.6),
-    fontWeight: '500',
+  clearDateButton: {
+    padding: 5,
+    marginRight: 5,
+  },
+  clearDateText: {
+    fontSize: 20,
     color: '#666',
+    fontWeight: 'bold',
   },
-  clearCustomDateButton: {
-    padding: responsiveWidth(2),
-    backgroundColor: '#F4F6F8',
-    borderRadius: 10,
+  calendarIcon: {
+    width: 15,
+    height: 15,
+    marginRight: responsiveWidth(1),
+    alignSelf: 'center',
   },
 });
 

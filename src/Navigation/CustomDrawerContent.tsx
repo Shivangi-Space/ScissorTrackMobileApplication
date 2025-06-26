@@ -116,7 +116,31 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
             <TouchableOpacity
               key={route.key}
               style={[styles.menuItem, isActive && styles.menuItemActive]}
-              onPress={() => props.navigation.navigate(route.name)}
+              onPress={() => {
+                // Close drawer first
+                props.navigation.closeDrawer();
+                // Then navigate to the specific tab within MainTabs
+                setTimeout(() => {
+                  if (route.name === 'MainTabs') {
+                    props.navigation.navigate('MainTabs');
+                  } else if (route.name === 'Services') {
+                    props.navigation.navigate('MainTabs', { screen: 'MainServiceScreen' });
+                  } else if (route.name === 'Employees') {
+                    props.navigation.navigate('MainTabs', { screen: 'Employee' });
+                  } else if (route.name === 'Invoices') {
+                    props.navigation.navigate('MainTabs', { screen: 'InvoicesList' });
+                  } else if (route.name === 'Customers') {
+                    props.navigation.navigate('MainTabs', { screen: 'Customer' });
+                  } else if (route.name === 'Expenses') {
+                    props.navigation.navigate('MainTabs', { screen: 'Expense' });
+                  } else if (route.name === 'Inventory') {
+                    props.navigation.navigate('MainTabs', { screen: 'Inventory' });
+                  } else {
+                    props.navigation.navigate(route.name);
+                  }
+                  console.log(`Navigated to: ${route.name}`);
+                }, 100);
+              }}
               activeOpacity={0.7}
             >
               {icon && icon({ focused: isActive, color: isActive ? '#7B61FF' : '#888', size: 20 })}

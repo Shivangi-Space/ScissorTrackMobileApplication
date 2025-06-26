@@ -30,7 +30,6 @@ import {
   updateClient,
   deleteClient,
   getSingleClient,
-  getAllServiceList
 } from '../../Store/Api';
 import { ActivityIndicator } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -85,13 +84,6 @@ interface ClientFormData {
   clientDateofBirth: string;
   clientEmail: string;
   clientGender: string;
-  // services: string[]; 
-  services: {
-    serviceId: string;
-    avgProcessingTime: string;
-    serviceName: string;
-    serviceAmount: number;
-  }[];
 }
 
 const clientFormSchema = yup.object().shape({
@@ -106,7 +98,10 @@ const clientFormSchema = yup.object().shape({
     .transform((curr, orig) => (orig === '' ? null : curr)),
   clientEmail: yup
     .string()
-    .email('Invalid email format')
+    .matches(
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      'Please enter a valid email address'
+    )
     .nullable()
     .transform((curr, orig) => (orig === '' ? null : curr)),
   clientPhoneNumber: yup
@@ -116,7 +111,6 @@ const clientFormSchema = yup.object().shape({
       'Contact number must be 10 digits',
     )
     .required('Phone number is required'),
-  services: yup.array().of(yup.string()),
 });
 
 const Customer = ({ navigation }: CustomerProps) => {
@@ -137,16 +131,11 @@ const Customer = ({ navigation }: CustomerProps) => {
   const [org, setOrg]: any = useContext(AuthContext);
   // const [idSalon, setIdSalon] = useState<any>();
   const [isAdding, setIsAdding] = useState(false);
-  const [services, setServices] = useState([]);
   const [showDatePicker, setShowDatePicker] = useState<'start' | 'end' | null>(null);
   const [date, setDate] = useState(new Date());
   const [selectedDOB, setSelectedDOB] = useState('');
-  // Added
-  const [servicesList, setServicesList] = useState<any[]>([]);
-  const [selectedServices, setSelectedServices] = useState<any[]>([]);
-  const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
 
-  const { customerIds: customerId, salonId: idSalon, isLoading: isInitialDataLoading } = useInitialData(); // Use the hook
+  const { customerIds: customerId, salonId: idSalon, isLoading: isInitialDataLoading } = useInitialData();
 
   const [open, setOpen] = useState(false);
   const [openUpdate, setOpenUpdate] = useState(false);
@@ -163,7 +152,6 @@ const Customer = ({ navigation }: CustomerProps) => {
     clientDateofBirth: '',
     clientEmail: '',
     clientGender: '',
-    services: [], // Add this line
   });
   const [updateServiceFormData, setUpdateServiceFormData] = useState({
     customerId: customerId ?? '',
@@ -193,10 +181,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       clientPhoneNumber: '',
       clientDateofBirth: '',
       clientGender: '',
-      services: [],
     });
-    setSelectedServices([]);
-    setSelectedServiceNames([]);
     setValidationErrors({
       customerId: '',
       salonId: '',
@@ -302,7 +287,6 @@ const Customer = ({ navigation }: CustomerProps) => {
       clientDateofBirth: '',
       clientEmail: '',
       clientGender: '',
-      services: [], // Add this line
     });
     setValidationErrors({
       customerId: '',
@@ -315,45 +299,29 @@ const Customer = ({ navigation }: CustomerProps) => {
     });
   };
 
-  // Add a function to fetch services
-  useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        if (customerId && idSalon) {
-          const response = await getAllServiceList(customerId, idSalon);
-          if (response && response.data) {
-            // Transform the data for dropdown
-            const formattedServices = response.data.map((service: any) => ({
-              label: service.serviceName,
-              value: service.serviceId,
-              avgProcessingTime: service.avgProcessingTime,
-              serviceAmount: service.serviceAmount,
-              serviceName: service.serviceName
-            }));
-            setServicesList(formattedServices);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching services:', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Failed to fetch services',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-      }
-    };
-
-    fetchServices();
-  }, [customerId, idSalon]);
-
-
-
   const handleInputChange = (key: any, value: any) => {
     if (key === 'clientEmail') {
       value = value.toLowerCase();
+      // Add email validation
+      if (value && value.trim()) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          setValidationErrors(prev => ({
+            ...prev,
+            clientEmail: 'Please enter a valid email address'
+          }));
+        } else {
+          setValidationErrors(prev => ({
+            ...prev,
+            clientEmail: ''
+          }));
+        }
+      } else {
+        setValidationErrors(prev => ({
+          ...prev,
+          clientEmail: ''
+        }));
+      }
     }
     if (key === 'clientGender') {
       setClient({ ...client, [key]: value });
@@ -395,19 +363,22 @@ const Customer = ({ navigation }: CustomerProps) => {
   };
   const handleSubmit = async () => {
     try {
-      setIsAdding(true);
-      
       // Only validate clientName if it's provided
       if (client.clientName && client.clientName.trim().length > 100) {
         setValidationErrors(prev => ({
           ...prev,
           clientName: 'Customer name can\'t exceed 100 characters',
         }));
-        setIsAdding(false);
-        return;
+        return; // Don't close modal, just return
       }
       
       await clientFormSchema.validate(client, { abortEarly: false });
+
+      // Close modal immediately only if validation passes
+      setAddModalVisible(false);
+      
+      // Show global loader
+      setIsAdding(true);
 
       // Get current date in DD/MM/YYYY format
       const currentDate = new Date();
@@ -433,12 +404,6 @@ const Customer = ({ navigation }: CustomerProps) => {
         clientDOB: formattedDOB || '',
         clientStatus: 'active',
         dateCreated: formattedCreationDate, // Add current date
-        services: client.services.map((service: any) => ({
-          serviceId: service.serviceId,
-          avgProcessingTime: service.avgProcessingTime,
-          serviceName: service.serviceName,
-          serviceAmount: service.serviceAmount
-        }))
       };
 
       console.log('Customer Creation Structure:', JSON.stringify(submitData, null, 2));
@@ -455,14 +420,12 @@ const Customer = ({ navigation }: CustomerProps) => {
         clientEmail: client.clientEmail || null,
         clientGender: client.clientGender,
         clientDOB: client.clientDateofBirth,
-        services: client.services // This will contain the array of selected service IDs
       };
 
       const response = await createClient(payload);
 
       if (response && response?.data) {
         await getList(customerId, idSalon);
-        toggle();
         setClient((prev: any) => ({
           ...prev,
           customerId: customerId ?? '',
@@ -482,7 +445,6 @@ const Customer = ({ navigation }: CustomerProps) => {
           autoHide: true,
         });
         resetForm(); // Reset form after successful submission
-        setAddModalVisible(false);
         await getList(customerId, idSalon);
       }
     } catch (error) {
@@ -492,17 +454,12 @@ const Customer = ({ navigation }: CustomerProps) => {
           errors[e.path] = e.message;
         });
         setValidationErrors(errors);
-        // Toast.show({
-        //   text1: 'Form Validation Error',
-        //   text2: 'Please correct the following issues before submitting:',
-        //   text1Style: { fontSize: 18, color: 'red' },
-        //   text2Style: { fontSize: 11, color: 'red' },
-        //   type: 'error',
-        //   position: 'top',
-        //   visibilityTime: 5000,
-        // });
+        // Don't reopen modal - it should stay open
+        // setAddModalVisible(true);
       } else {
         console.error('validation error:', error);
+        // Reopen modal only for API errors, not validation errors
+        setAddModalVisible(true);
       }
     } finally {
       setIsAdding(false);
@@ -809,9 +766,9 @@ const Customer = ({ navigation }: CustomerProps) => {
                   <View style={styles.customerInfo}>
                     <Text style={styles.customerName}>
                       <StringReduce 
-                        text={value.clientName
+                        text={value.clientName && value.clientName.trim()
                           ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
-                          : '---'}
+                          : '-'}
                           maxLength={20}
                       />
                     </Text>
@@ -1020,7 +977,13 @@ const Customer = ({ navigation }: CustomerProps) => {
                   placeholder="Enter customer name"
                   placeholderTextColor="#888"
                   onChangeText={text => {
-                    handleInputChange('clientName', text);
+                    // Filter out non-alphabetic characters (only allow letters and spaces)
+                    const filteredText = text.replace(/[^A-Za-z\s]/g, '');
+                    
+                    // Remove multiple consecutive spaces but keep single spaces
+                    const cleanedText = filteredText.replace(/\s+/g, ' ');
+                    
+                    handleInputChange('clientName', cleanedText);
 
                     if (text.trim().length > 100) {
                       setValidationErrors(prev => ({
@@ -1246,108 +1209,6 @@ const Customer = ({ navigation }: CustomerProps) => {
                   )}
                 />
               </View>
-
-              {/* Services */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-             
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Services</Text>
-                <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    borderWidth: 0,
-                    
-                  }}
-                  itemTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5)
-                  }}
-                  placeholderStyle={{
-                    color: selectedServiceNames.length > 0 ? '#000' : '#888',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5)
-
-                  }}
-                  selectedTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5)
-                  }}
-                  containerStyle={{
-                    borderRadius: responsiveWidth(2),
-                    marginVertical: responsiveHeight(0.2),
-                    overflow: 'hidden',
-                 
-                    
-                  }}
-                  data={servicesList.length > 0 ? servicesList : [{ label: "No services found", value: "no-services", disabled: true }]}
-                  maxHeight={responsiveHeight(40)}
-                  labelField="label"
-                  valueField="value"
-                  placeholder={selectedServiceNames.length > 0 ? selectedServiceNames.join(', ') : "Select services"}
-                  value={selectedServices}
-                  onChange={(item: any) => {
-                    setSelectedServices((prevSelected: any[]) => {
-                      const newSelected = [...prevSelected];
-                      const index = newSelected.indexOf(item.value);
-                      if (index === -1) {
-                        newSelected.push(item.value);
-                        setSelectedServiceNames((prev: string[]) => [...prev, item.label]);
-
-                        // Add the complete service object to client.services
-                        setClient((prev: any) => ({
-                          ...prev,
-                          services: [...prev.services, {
-                            serviceId: item.value,
-                            avgProcessingTime: item.avgProcessingTime,
-                            serviceName: item.serviceName,
-                            serviceAmount: item.serviceAmount
-                          }]
-                        }));
-                      } else {
-                        newSelected.splice(index, 1);
-                        setSelectedServiceNames((prev: string[]) => prev.filter((name: string) => name !== item.label));
-                      }
-                      setClient((prev: any) => ({
-                        ...prev,
-                        services: newSelected
-                      }));
-                      return newSelected;
-                    });
-                  }}
-                  iconStyle={{ tintColor: '#6643b5' }}
-                  renderItem={(item: any) => {
-                    const isSelected = selectedServices.includes(item.value);
-                    return (
-                      <View style={{
-                        paddingVertical: responsiveHeight(1),
-                        paddingHorizontal: responsiveWidth(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: isSelected ? '#E194D3' : 'transparent'
-                      }}>
-                        <Text style={{
-                          color: isSelected ? '#000' : '#000',
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5),
-                          paddingLeft: responsiveWidth(2),
-                        }}>
-                          {item.label}
-                        </Text>
-                      </View>
-                    );
-                  }}
-                />
-              </View>
             </ScrollView>
           </ScrollView>
         </View>
@@ -1569,6 +1430,31 @@ const Customer = ({ navigation }: CustomerProps) => {
           </View>
         </View>
       </Modal>
+
+      {/* Global Loader Overlay */}
+      {isAdding && (
+        <View style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: '#FFFFFF',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 9999,
+        }}>
+          <ActivityIndicator size="large" color="#6C33A3" />
+          <Text style={{
+            marginTop: responsiveHeight(1),
+            fontSize: responsiveFontSize(1.8),
+            color: '#6C33A3',
+          }}>
+            Adding customer...
+          </Text>
+        </View>
+      )}
     </View>
   );
 };

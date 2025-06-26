@@ -92,6 +92,10 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
       style={[
         styles.tab,
         item.id === 1 ? { paddingHorizontal: responsiveWidth(2) } : null,
+        item.id === 2 ? { 
+          paddingHorizontal: responsiveWidth(2),
+          marginRight: responsiveWidth(2)
+        } : null,
         item.id === 4 ? { 
           paddingHorizontal: responsiveWidth(1),
           marginLeft: responsiveWidth(2)
@@ -177,8 +181,7 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.3),
     fontWeight: '700',
     marginTop: 8,
-    textAlign: 'center',
-    
+    textAlign: 'center', 
   },
 });
 

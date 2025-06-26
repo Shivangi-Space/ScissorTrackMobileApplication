@@ -234,7 +234,6 @@ const TabNavigation = () => {
   return (
     <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
       <Tab.Navigator
-        initialRouteName="Home"
         tabBar={props => <CustomScrollableTabBar {...props} />}
         screenOptions={{
           headerShown: false,
@@ -265,11 +264,11 @@ const styles = StyleSheet.create({
     borderTopRightRadius: responsiveWidth(10),
     borderTopLeftRadius: responsiveWidth(10),
     paddingVertical: 8,
-    elevation: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
+    // elevation: 10,
+    // shadowColor: '#000',
+    // shadowOffset: { width: 0, height: 4 },
+    // shadowOpacity: 0.12,
+    // shadowRadius: 12,
     borderTopWidth: 0,
  
     left: 0,
