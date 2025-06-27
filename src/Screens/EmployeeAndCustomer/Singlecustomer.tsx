@@ -1053,7 +1053,6 @@ const SingleCustomerScreen = () => {
                   height: 20,
                   width: 20,
                   tintColor: '#fff'
-
                 }}
               />
             </TouchableOpacity>

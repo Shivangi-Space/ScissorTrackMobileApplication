@@ -308,12 +308,10 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   loadingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flex: 1,
     justifyContent: 'center',
-    padding: 12,
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
   },
   loadingText: {
     marginLeft: 8,

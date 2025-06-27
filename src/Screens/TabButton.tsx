@@ -55,7 +55,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
             styles.centerTab,
             {
               transform: [
-                { translateY: translate.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }) },
+                { translateY: translate.interpolate({ inputRange: [0, 1], outputRange:[0,-18]})},
               ],
             },
           ]}
@@ -153,7 +153,6 @@ const styles = StyleSheet.create({
     elevation: 12,
     width: responsiveWidth(16),
     height: responsiveWidth(16),
-
   },
   centerTab: {
     width: responsiveWidth(16),

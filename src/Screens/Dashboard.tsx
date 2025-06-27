@@ -1965,7 +1965,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   selectedServiceItem: {
-    backgroundColor: '#F3F3F3',
+    backgroundColor: '#ffffff',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 15,

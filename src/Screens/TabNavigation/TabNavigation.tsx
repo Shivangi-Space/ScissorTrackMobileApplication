@@ -220,92 +220,14 @@ const TabNavigation = () => {
         </View>
       </View>
     );
-
-
-    // return (
-    //   <View style={styles.customTabBar}>
-    //     {/* Single scrollable container for all tabs except Add Invoice */}
-    //     <ScrollView
-    //       ref={scrollViewRef}
-    //       horizontal
-    //       showsHorizontalScrollIndicator={false}
-    //       contentContainerStyle={styles.scrollableTabContainer}
-    //       // style={styles.scrollView}
-    //     >
-    //       {state.routes.map((route: any, index: number) => {
-    //         const { options } = descriptors[route.key];
-    //         const isFocused = state.index === index;
-    //         const tabData = allTabs.find(tab => tab.screen === route.name);
-
-    //         const onPress = () => {
-    //           const event = navigation.emit({
-    //             type: 'tabPress',
-    //             target: route.key,
-    //             canPreventDefault: true,
-    //           });
-
-    //           if (!isFocused && !event.defaultPrevented) {
-    //             navigation.navigate(route.name);
-    //           }
-    //         };
-
-    //         if (!tabData) return null;
-
-    //         // Skip the Add Invoice tab (index 2) from scroll view
-    //         if (index === 2) {
-    //           return null;
-    //         }
-
-    //         return (
-    //           <View key={index} style={styles.tabContainer}>
-    //             <TabButton
-    //               item={tabData}
-    //               accessibilityState={{ selected: isFocused }}
-    //               onPress={onPress}
-    //             />
-    //           </View>
-    //         );
-    //       })}
-    //     </ScrollView>
-
-    //     {/* Fixed center button overlay */}
-    //     <View style={styles.centerButtonContainer}>
-    //       {(() => {
-    //         const centerTab = state.routes[2]; // Add Invoice tab
-    //         const { options } = descriptors[centerTab.key];
-    //         const isFocused = state.index === 2;
-    //         const tabData = allTabs.find(tab => tab.screen === centerTab.name);
-
-    //         const onPress = () => {
-    //           const event = navigation.emit({
-    //             type: 'tabPress',
-    //             target: centerTab.key,
-    //             canPreventDefault: true,
-    //           });
-
-    //           if (!isFocused && !event.defaultPrevented) {
-    //             navigation.navigate(centerTab.name);
-    //           }
-    //         };
-
-    //         if (!tabData) return null;
-
-    //         return (
-    //           <TabButton
-    //             item={tabData}
-    //             accessibilityState={{ selected: isFocused }}
-    //             onPress={onPress}
-    //           />
-    //         );
-    //       })()}
-    //     </View>
-    //   </View>
-    // );
+ 
   };
 
   return (
-    <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
+    <View style={{ backgroundColor: '#ffffff', flex: 1 }}>
+      <View style={styles.screenBackground} />
       <Tab.Navigator
+        initialRouteName="Home"
         tabBar={props => <CustomScrollableTabBar {...props} />}
         screenOptions={{
           headerShown: false,
@@ -331,25 +253,34 @@ export default TabNavigation;
 
 const styles = StyleSheet.create({
   customTabBar: {
-    backgroundColor: '#f9f7fa',
+    backgroundColor: '#ffffff',
     height: responsiveHeight(10),
     borderTopRightRadius: responsiveWidth(10),
     borderTopLeftRadius: responsiveWidth(10),
     paddingVertical: 8,
-    // elevation: 10,
-    // shadowColor: '#000',
-    // shadowOffset: { width: 0, height: 4 },
-    // shadowOpacity: 0.12,
-    // shadowRadius: 12,
+    elevation: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
     borderTopWidth: 0,
  
     left: 0,
     right: 0,
     bottom: 0,
+    position: 'absolute',
+  },
+  screenBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: responsiveHeight(10),
+    backgroundColor: '#ffffff',
   },
   scrollView: {
     flex: 1,
-    backgroundColor: 'green',
+    // backgroundColor: 'green',
   },
   scrollableTabContainer: {
  

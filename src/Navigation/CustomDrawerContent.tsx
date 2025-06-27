@@ -25,6 +25,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   const navigation = useNavigation();
   const [org, setOrg]: any = React.useContext(AuthContext);
   const [currentSalonData, setCurrentSalonData] = useState<any>(null);
+  const [activeRoute, setActiveRoute] = useState<string>('');
   const logoSource = currentSalonData?.Logo || currentSalonData?.logo || currentSalonData?.salonLogo ? 
     { uri: currentSalonData?.Logo || currentSalonData?.logo || currentSalonData?.salonLogo } : null;
 
@@ -69,14 +70,42 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   useFocusEffect(
     React.useCallback(() => {
       fetchCurrentSalonData();
-    }, [])
+      
+      // Update active route when drawer is opened
+      const state = props.state;
+      const focusedRoute = state.routeNames[state.index];
+      
+      if (focusedRoute === 'MainTabs') {
+        const mainTabsState = state.routes.find(route => route.name === 'MainTabs')?.state;
+        if (mainTabsState && mainTabsState.routeNames && mainTabsState.index !== undefined) {
+          const activeTabName = mainTabsState.routeNames[mainTabsState.index];
+          
+          // Map tab names to drawer route names
+          const tabToDrawerMap: { [key: string]: string } = {
+            'Home': 'MainTabs',
+            'MainServiceScreen': 'Services',
+            'Employee': 'Employees',
+            'InvoicesList': 'Invoices',
+            'Customer': 'Customers',
+            'Expense': 'Expenses',
+            'Inventory': 'Inventory',
+            'Product': 'MainTabs',
+            'Invoice': 'MainTabs',
+          };
+          
+          setActiveRoute(tabToDrawerMap[activeTabName] || 'MainTabs');
+        } else {
+          setActiveRoute('MainTabs');
+        }
+      } else {
+        setActiveRoute(focusedRoute);
+      }
+    }, [props.state])
   );
 
   // Helper to check if route is focused/selected
   const isRouteActive = (routeName: string) => {
-    const state = props.state;
-    const focusedRoute = state.routeNames[state.index];
-    return focusedRoute === routeName;
+    return activeRoute === routeName;
   };
 
   const handleLogout = () => {
@@ -122,7 +151,8 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
                 // Then navigate to the specific tab within MainTabs
                 setTimeout(() => {
                   if (route.name === 'MainTabs') {
-                    props.navigation.navigate('MainTabs');
+                    console.log('Navigating to Dashboard (Home tab)');
+                    props.navigation.navigate('MainTabs', { screen: 'Home' });
                   } else if (route.name === 'Services') {
                     props.navigation.navigate('MainTabs', { screen: 'MainServiceScreen' });
                   } else if (route.name === 'Employees') {
