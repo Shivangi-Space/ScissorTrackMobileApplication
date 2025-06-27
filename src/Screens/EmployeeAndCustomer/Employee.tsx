@@ -5832,7 +5832,7 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(7), // Adjust as needed for your tab bar height
+    bottom: responsiveHeight(17), // Adjust as needed for your tab bar height
     right: responsiveWidth(10), // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',
@@ -5853,7 +5853,7 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(3.5),
     fontWeight: '400',
     textAlign: 'center',
-    marginTop: -2, // Adjust vertical alignment of the + symbol
+    marginTop: 0, // Adjust vertical alignment of the + symbol
   },
   FirstFlex: {
     marginTop: -5,

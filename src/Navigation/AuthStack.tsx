@@ -285,12 +285,18 @@ const AuthStack = () => {
             <Stack.Screen
               name="InvoicesList"
               component={InvoicesList}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
               name="SalonProfile"
               component={SalonProfile}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
     name="SingleInvoiceDetail"
@@ -307,7 +313,10 @@ const AuthStack = () => {
 <Stack.Screen
               name="InvoiceDetailsScreen"
               component={InvoiceDetailsScreen}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen 
   name="UpdateSalon"
@@ -386,7 +395,10 @@ const AuthStack = () => {
             <Stack.Screen
               name="AddService"
               component={DashboardSerViceTopNavigationssss}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             {/* <Stack.Screen
               name="AddDashboardCategoryAndService"
@@ -401,7 +413,8 @@ const AuthStack = () => {
               name="MainServiceScreen"
               component={DashboardServices}
               options={{
-                headerShown: false
+                headerShown: false,
+                animation: 'fade'
               }}
             />
             <Stack.Screen
@@ -418,12 +431,18 @@ const AuthStack = () => {
             <Stack.Screen
               name="Services"
               component={Services}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
               name="SingleService"
               component={SingleService}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen name="InsideEmployee" component={Header} />
             <Stack.Screen
@@ -431,6 +450,7 @@ const AuthStack = () => {
               component={DailySales}
               options={{
                 headerShown: false,
+                animation: 'fade'
               }}
             />
             <Stack.Screen name="Product" component={Drawer} />
@@ -474,7 +494,10 @@ const AuthStack = () => {
             <Stack.Screen
               name="AddingService"
               component={AddingService}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
               name="AddingProduct"
@@ -524,18 +547,27 @@ const AuthStack = () => {
             <Stack.Screen
               name="EmployeeProfile"
               component={EmployeeProfileScreen}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen
               name="Employee"
               component={Employee}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
 
             <Stack.Screen
               name="SingleEmployee"
               component={SingleEmployeeScreen}
-              options={{headerShown: false}}
+              options={{
+                headerShown: false,
+                animation: 'fade'
+              }}
             />
             <Stack.Screen 
               name="EmployeeSpecializedServices"

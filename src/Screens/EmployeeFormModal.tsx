@@ -570,7 +570,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     fixedSalaryValue: 0,
                 },
                 commissionSalary: {
-                    targetBased: null,
+                            targetBased: null,
                     services: [
                         {
                             serviceId: '',
@@ -2783,8 +2783,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 fixedSalary: yup.object().shape({
                     fixedSalaryValue: yup
                         .number()
-                        .typeError('Fixed salary value must be a number')
-                        .required('This field is required'),
+                        .typeError('Fixed salary value must be a number'),
+                        // .required('This field is required'),
                 }),
 
                 commissionSalary: yup.object().shape({
@@ -2792,8 +2792,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .number()
                         .typeError('Commission percentage must be a number')
                         .min(0, 'Commission percentage cannot be negative')
-                        .max(100, 'Commission percentage cannot exceed 100')
-                        .required('This field is required'),
+                        .max(100, 'Commission percentage cannot exceed 100'),
+                        // .required('This field is required'),
                 }),
 
                 hourlySalary: yup.object().shape({
@@ -2801,8 +2801,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .number()
                         .typeError('Per hour salary must be a number')
                         .nullable()
-                        .transform((curr, orig) => (orig === '' ? null : curr))
-                        .required('This field is required'),  // ✅ Make it required!
+                        .transform((curr, orig) => (orig === '' ? null : curr)),
+                        // .required('This field is required'),  // ✅ Make it required!
                 }),
             }),
         }),

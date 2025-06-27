@@ -1074,9 +1074,16 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         setVailidationErrors(error);
         return;
       }
+      // ✅ Combine for Yup validation
+    const dataToValidate = {
+      ...serviceFormData,
+      customerId: customerIds,
+      salonId: idSalon,
+    };
+
 
       // 🔥 YUP VALIDATION
-      await serviceFormSchema.validate(serviceFormData, { abortEarly: false });
+      await serviceFormSchema.validate(dataToValidate, { abortEarly: false });
 
       console.log('✅ All validation passed, proceeding with API call...');
 
@@ -4138,6 +4145,7 @@ const styles = StyleSheet.create({
     borderRadius: responsiveHeight(3),
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   AddText: {
     color: '#fff',
