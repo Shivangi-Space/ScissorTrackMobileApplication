@@ -82,21 +82,21 @@ const InventoryTabNavigation = () => {
   ];
   
   return (
-    <View style={{ backgroundColor: '#F3F3F3', flex: 1 }}>
+    <View style={{ backgroundColor: '#ffffff', flex: 1 }}>
       <Tab.Navigator
         initialRouteName="Inventory"
         screenOptions={{
           headerShown: false,
           tabBarStyle: {
-            backgroundColor: '#f9f7fa',
+            backgroundColor: '#ffffff',
             height: responsiveHeight(10),
             borderTopRightRadius: responsiveWidth(10),
             borderTopLeftRadius: responsiveWidth(10),
             paddingVertical: 8,
-            elevation: 10,
+            elevation: 15,
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.12,
+            shadowOffset: { width: 0, height: -6 },
+            shadowOpacity: 0.25,
             shadowRadius: 12,
             borderTopWidth: 0,
             position: 'absolute',

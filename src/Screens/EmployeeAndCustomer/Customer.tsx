@@ -879,7 +879,8 @@ const Customer = ({ navigation }: CustomerProps) => {
         />
       )}
 
-      <TouchableOpacity onPress={toggle} style={styles.addButton}>
+
+      <TouchableOpacity  onPress={toggle} style={styles.addButton} >
         <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}

@@ -254,7 +254,7 @@ export default GoogleSignInComponent;
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },

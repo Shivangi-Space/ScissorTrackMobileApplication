@@ -2100,9 +2100,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   loaderContainer: {
-    alignItems: 'center',
+    flex: 1,
     justifyContent: 'center',
-    paddingVertical: responsiveHeight(4),
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
   },
   loadingText: {
     marginTop: responsiveHeight(2),
