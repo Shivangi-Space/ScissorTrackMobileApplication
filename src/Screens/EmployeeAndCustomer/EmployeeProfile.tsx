@@ -4382,7 +4382,8 @@ const EmployeeProfileScreen = () => {
                                 marginTop: responsiveHeight(2),
                                 marginBottom: responsiveHeight(0.2),
                               }}>
-                                Do you want to add target?
+                                {/* Do you want to add target? */}
+                                Do you want to give commission on target basis?
                               </Text>
                               <View style={{
                                 flexDirection: 'row',
@@ -4999,7 +5000,7 @@ const EmployeeProfileScreen = () => {
                                                     fontSize: responsiveFontSize(1.7),
                                                     marginBottom: 3,
                                                   }}>
-                                                  ₹ {service.targetValue}
+                                                  {service.targetValue}
                                                 </Text>
                                               </View>
                                             )}
@@ -5083,15 +5084,15 @@ const EmployeeProfileScreen = () => {
                               shadowRadius: 0, // No shadow radius on iOS
                               shadowOffset: { width: 0, height: 0 },
                             }}
-                            placeholder="Enter Hourly Amount"
+                            placeholder="Enter salary amount per hour"
                             keyboardType="numeric"
                             placeholderTextColor="grey"
                             value={String(
-                              editableData.employeeSalaryDetails.salaryType
-                                .hourlySalary.perHourSalary || '',
+                              editableData?.employeeSalaryDetails?.salaryType
+                                ?.hourlySalary?.perHourSalary || '',
                             )}
                             onChangeText={value =>
-                              setEditableData(prevData => ({
+                              setEditableData((prevData: { employeeSalaryDetails: { salaryType: any; }; }) => ({
                                 ...prevData,
                                 employeeSalaryDetails: {
                                   ...prevData.employeeSalaryDetails,

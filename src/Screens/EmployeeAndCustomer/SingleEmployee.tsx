@@ -157,6 +157,10 @@ const SingleEmployeeScreen = () => {
       </View>
     );
   }
+  const capitalizeFirstLetter = (str: string) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
 
   return (
     <View style={styles.container}>
@@ -167,7 +171,7 @@ const SingleEmployeeScreen = () => {
         end={{ x: 1, y: 0.5 }}
         style={styles.headerGradient}
       >
-        <View style={styles.headerContent}>
+        <View style={styles.header}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={styles.backButton}
@@ -177,13 +181,32 @@ const SingleEmployeeScreen = () => {
               style={styles.backIcon}
             />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Employee Details</Text>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>
+              {capitalizeFirstLetter(employee?.employeeName)}
+            </Text>
+            <Text style={styles.headerSubtitle}>
+              {capitalizeFirstLetter(employee?.employeeJobRole)}
+            </Text>
+          </View>
+          <View style={styles.viewProfileGradient}>
+          <TouchableOpacity
+            style={styles.viewProfileButton}
+            onPress={() => {
+              navigation.navigate('EmployeeProfile', {
+                employeeId: employeeId
+              });
+            }}
+          >
+            <Text style={styles.viewProfileText}>View Profile</Text>
+          </TouchableOpacity>
+          </View>
         </View>
       </LinearGradient>
 
       <View style={styles.contentContainer}>
         {/* Profile Card */}
-        <View style={styles.profileCard}>
+        {/* <View style={styles.profileCard}>
           <View style={styles.profileInfo}>
             <View style={styles.avatarContainer}>
               <Image
@@ -219,7 +242,7 @@ const SingleEmployeeScreen = () => {
               <Text style={styles.viewProfileText}>View Profile</Text>
             </LinearGradient>
           </TouchableOpacity>
-        </View>
+        </View> */}
 
         {/* Navigation Options */}
         <View style={styles.optionsContainer}>
@@ -284,77 +307,88 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
-  headerContent: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(5),
+    justifyContent: 'center', // Center items horizontally
+    paddingHorizontal: responsiveWidth(3),
   },
   backButton: {
-    padding: 5,
+    marginLeft: responsiveWidth(1.8),
   },
   backIcon: {
-    height: responsiveHeight(4),
-    width: responsiveHeight(4),
+    width: 28,
+    height: 28,
+  },
+  headerContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(4),
   },
   headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
     color: '#fff',
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: '600',
-    marginLeft: responsiveWidth(5),
+  },
+  headerSubtitle: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#fff',
+    opacity: 0.8,
+    marginTop: responsiveHeight(0.5),
   },
   contentContainer: {
     flex: 1,
     padding: responsiveWidth(4),
   },
-  profileCard:{
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: responsiveWidth(4),
-    marginBottom: responsiveHeight(3),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  profileInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-  },
-  avatarContainer: {
-    width: responsiveWidth(15),
-    height: responsiveWidth(15),
-    borderRadius: responsiveWidth(7.5),
-    backgroundColor: '#F4F6F8',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarImage: {
-    width: responsiveWidth(10),
-    height: responsiveWidth(10),
-    borderRadius: responsiveWidth(5),
-  },
-  nameContainer: {
-    marginLeft: responsiveWidth(3),
-  },
-  nameText: {
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: '600',
-    color: '#1A1A1A',
-    marginBottom: responsiveHeight(0.5),
-  },
-  roleText: {
-    fontSize: responsiveFontSize(1.8),
-    color: '#666',
-  },
+  // profileCard:{
+  //   backgroundColor: '#fff',
+  //   borderRadius: 15,
+  //   padding: responsiveWidth(4),
+  //   marginBottom: responsiveHeight(3),
+  //   shadowColor: '#000',
+  //   shadowOffset: {
+  //     width: 0,
+  //     height: 2,
+  //   },
+  //   shadowOpacity: 0.1,
+  //   shadowRadius: 3,
+  //   elevation: 3,
+  // },
+  // profileInfo: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   marginBottom: responsiveHeight(2),
+  // },
+  // avatarContainer: {
+  //   width: responsiveWidth(15),
+  //   height: responsiveWidth(15),
+  //   borderRadius: responsiveWidth(7.5),
+  //   backgroundColor: '#F4F6F8',
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  // },
+  // avatarImage: {
+  //   width: responsiveWidth(10),
+  //   height: responsiveWidth(10),
+  //   borderRadius: responsiveWidth(5),
+  // },
+  // nameContainer: {
+  //   marginLeft: responsiveWidth(3),
+  // },
+  // nameText: {
+  //   fontSize: responsiveFontSize(2.2),
+  //   fontWeight: '600',
+  //   color: '#1A1A1A',
+  //   marginBottom: responsiveHeight(0.5),
+  // },
+  // roleText: {
+  //   fontSize: responsiveFontSize(1.8),
+  //   color: '#666',
+  // },
   viewProfileButton: {
     alignSelf: 'flex-start',
     borderRadius: 8,
     overflow: 'hidden',
+    // backgroundColor: 'black'
   },
   viewProfileGradient: {
     paddingHorizontal: responsiveWidth(4),
@@ -362,7 +396,7 @@ const styles = StyleSheet.create({
   },
   viewProfileText: {
     color: '#fff',
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(2),
     fontWeight: '600',
   },
   optionsContainer: {

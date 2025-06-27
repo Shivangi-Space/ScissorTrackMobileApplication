@@ -227,14 +227,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
     const [modalValidationErrors, setModalValidationErrors] = useState<{
-        service: string;
+        // service: string;
         commission: string;
         target: string;
-      }>({
-        service: '',
+    }>({
+        // service: '',
         commission: '',
         target: '',
-      });
+    });
 
     // const [selectedSkills, setSelectedSkills] = useState<
     //   {skillId?: string; skillName: string}[]
@@ -348,111 +348,111 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
     const handleCertificateUpload = async () => {
         try {
-          const result = await DocumentPicker.pick({
-            presentationStyle: 'fullScreen',
-            allowMultiSelection: false,
-            type: [DocumentPicker.types.pdf],  // only allow PDF files
-          });
-      
-          if (result[0]) {
-            const file = result[0];
-            const filePath = file.uri;
-      
-            // Read file as base64
-            const base64Data = await RNFS.readFile(filePath, 'base64');
-            const pdfUrl = `data:application/pdf;base64,${base64Data}`;
-      
-            setEmployeeData(prev => ({
-              ...prev,
-              employeeCertificates: [
-                ...(prev.employeeCertificates || []),
-                {
-                  certificateName: file.name,
-                  certificateURL: pdfUrl,
-                  fileType: 'pdf',
-                },
-              ],
-            }));
-      
-            Toast.show({
-              type: 'success',
-              text1: 'Certificate uploaded successfully',
-              position: 'bottom',
-              visibilityTime: 3000,
-              autoHide: true,
+            const result = await DocumentPicker.pick({
+                presentationStyle: 'fullScreen',
+                allowMultiSelection: false,
+                type: [DocumentPicker.types.pdf],  // only allow PDF files
             });
-          }
-        } catch (error) {
-          if (!DocumentPicker.isCancel(error)) {
-            console.error('Error uploading certificate:', error);
-            Toast.show({
-              type: 'error',
-              text1: 'Error uploading certificate',
-              text2: 'Please try again',
-              position: 'bottom',
-              visibilityTime: 3000,
-              autoHide: true,
-            });
-          }
-        }
-      };
 
-       const handleCertificatePress = async (certificate: any) => {
-          try {
+            if (result[0]) {
+                const file = result[0];
+                const filePath = file.uri;
+
+                // Read file as base64
+                const base64Data = await RNFS.readFile(filePath, 'base64');
+                const pdfUrl = `data:application/pdf;base64,${base64Data}`;
+
+                setEmployeeData(prev => ({
+                    ...prev,
+                    employeeCertificates: [
+                        ...(prev.employeeCertificates || []),
+                        {
+                            certificateName: file.name,
+                            certificateURL: pdfUrl,
+                            fileType: 'pdf',
+                        },
+                    ],
+                }));
+
+                Toast.show({
+                    type: 'success',
+                    text1: 'Certificate uploaded successfully',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+            }
+        } catch (error) {
+            if (!DocumentPicker.isCancel(error)) {
+                console.error('Error uploading certificate:', error);
+                Toast.show({
+                    type: 'error',
+                    text1: 'Error uploading certificate',
+                    text2: 'Please try again',
+                    position: 'bottom',
+                    visibilityTime: 3000,
+                    autoHide: true,
+                });
+            }
+        }
+    };
+
+    const handleCertificatePress = async (certificate: any) => {
+        try {
             Toast.show({
-              type: 'success',
-              text1: 'Opening certificate...',
-              position: 'bottom',
-              visibilityTime: 3000,
-              autoHide: true,
+                type: 'success',
+                text1: 'Opening certificate...',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
             });
-      
+
             if (certificate.certificateURL?.includes('pdf')) {
-              // Extract base64 data
-              const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
-      
-              // Create a temporary file path
-              const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
-      
-              // Write the PDF to temporary file
-              await RNFS.writeFile(tempFilePath, base64Data, 'base64');
-      
-              // Open the PDF file using FileViewer
-              await FileViewer.open(tempFilePath, {
-                showOpenWithDialog: true,
-                displayName: certificate.certificateName,
-                onDismiss: () => {
-                  // Clean up the temporary file after viewing
-                  RNFS.unlink(tempFilePath)
-                    .then(() => console.log('Temp file cleaned up'))
-                    .catch(err => console.error('Error cleaning up temp file:', err));
-                }
-              });
+                // Extract base64 data
+                const base64Data = certificate.certificateURL.replace('data:application/pdf;base64,', '');
+
+                // Create a temporary file path
+                const tempFilePath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
+
+                // Write the PDF to temporary file
+                await RNFS.writeFile(tempFilePath, base64Data, 'base64');
+
+                // Open the PDF file using FileViewer
+                await FileViewer.open(tempFilePath, {
+                    showOpenWithDialog: true,
+                    displayName: certificate.certificateName,
+                    onDismiss: () => {
+                        // Clean up the temporary file after viewing
+                        RNFS.unlink(tempFilePath)
+                            .then(() => console.log('Temp file cleaned up'))
+                            .catch(err => console.error('Error cleaning up temp file:', err));
+                    }
+                });
             } else {
-              // Handle image certificates
-              await RNPrint.print({
-                html: `
+                // Handle image certificates
+                await RNPrint.print({
+                    html: `
                 <div style="text-align: center; padding: 20px;">
                   <h2>${certificate.certificateName}</h2>
                   <img src="${certificate.certificateURL}" style="width: 100%; max-width: 500px;" />
                 </div>
               `,
-              });
+                });
             }
-          } catch (error) {
+        } catch (error) {
             console.error('Error opening certificate:', error);
             Toast.show({
-              type: 'error',
-              text1: 'Failed to open certificate',
-              text2: 'Please try again',
-              position: 'bottom',
-              visibilityTime: 3000,
-              autoHide: true,
+                type: 'error',
+                text1: 'Failed to open certificate',
+                text2: 'Please try again',
+                position: 'bottom',
+                visibilityTime: 3000,
+                autoHide: true,
             });
-          }
-        };
-      
-      
+        }
+    };
+
+
 
     // Optimized base64 compression function
     const compressBase64 = (base64String: string): string => {
@@ -570,7 +570,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     fixedSalaryValue: 0,
                 },
                 commissionSalary: {
-                    targetBased: null,
+                            targetBased: null,
                     services: [
                         {
                             serviceId: '',
@@ -966,7 +966,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             targetValue: targetValue,
             employeeData: employeeData,
             selectedService: selectedService,
-         
         });
 
         // Reset validation errors
@@ -978,11 +977,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             target: ''
         };
 
-        // Validate service selection
-        if (!selectedService?.serviceId) {
-            newErrors.service = 'This field is required';
-            hasErrors = true;
-        }
+        // // Validate service selection
+        // if (!selectedService?.serviceId) {
+        //     newErrors.service = 'This field is required';
+        //     hasErrors = true;
+        // }
 
         // Validate commission
         if (!commissionValue) {
@@ -2626,15 +2625,20 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             .max(25, 'Employee name must be 25 characters')
             .required('This field is required'),
 
+        // employeeEmail: yup
+        //     .string()
+        //     .required('This field is required')
+        //     .matches(
+        //         /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
+        //         'Invalid email format'
+        //     )
+        //     // .email()
+        //     .required('This field is required'),
         employeeEmail: yup
             .string()
-            .required('This field is required')
-            .matches(
-                /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
-                'Invalid email format'
-            )
-            // .email()
-            .required('This field is required'),
+            .email('Invalid email format')   // ✅ Allow any valid email address
+            .nullable()
+            .transform((curr, orig) => (orig === '' ? null : curr)),
 
         employeeJobRole: yup
             .string()
@@ -2646,14 +2650,25 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             .transform((curr, orig) => (orig === '' ? null : curr))
             .required('This field is required'),
 
+        // employeeJoiningDate: yup
+        //     .string()
+        //     .matches(
+        //         /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
+        //         'Date must be in DD/MM/YYYY format'
+        //     )
+        //     .transform((curr, orig) => (orig === '' ? null : curr)),
+        // .required('This field is required'),
+
         employeeJoiningDate: yup
             .string()
+            .nullable()
+            .notRequired()
+            .transform((curr, orig) => (orig === '' ? null : curr))
             .matches(
                 /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
                 'Date must be in DD/MM/YYYY format'
-            )
-            .transform((curr, orig) => (orig === '' ? null : curr))
-            .required('This field is required'),
+            ),
+
 
 
         employeeMobileNumber: yup
@@ -2699,22 +2714,57 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 .transform((curr, orig) => (orig === '' ? null : curr)),
         }),
 
+        // employeeSalaryDetails: yup.object().shape({
+        //     salaryStructure: yup.object().shape({
+        //         employeeSalaryValue: yup
+        //             .string()
+        //             .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
+
+        //             .max(15, 'Salary Value must be up to 15 characters')
+        //             .nullable()
+        //             .transform((curr, orig) => (orig === '' ? null : curr)),
+        //         employeeSalaryTarget: yup
+        //             .string()
+        //             .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
+
+        //             .max(15, 'Salary Target must be up to 15 characters')
+        //             .nullable()
+        //             .transform((curr, orig) => (orig === '' ? null : curr)),
+        //         employeeIncentivePercentage: yup
+        //             .string()
+        //             .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
+        //             .test('is-valid-percentage', 'Invalid percentage', value => {
+        //                 if (value) {
+        //                     const intValue = parseInt(value, 10);
+        //                     return intValue >= 0 && intValue <= 100;
+        //                 }
+        //                 return true;
+        //             })
+        //             .nullable()
+        //             .transform((curr, orig) => (orig === '' ? null : curr)),
+        //     }),
+        // }),
         employeeSalaryDetails: yup.object().shape({
+            type: yup
+                .string()
+                .oneOf(['Fixed', 'Commission', 'Hourly', 'Fixed + Commission'], 'This field is required')
+                .required('Salary type is required'),
+
             salaryStructure: yup.object().shape({
                 employeeSalaryValue: yup
                     .string()
-                    .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
-
+                    .matches(/^\d*\.?\d+$/, 'Salary Value must be a valid number')
                     .max(15, 'Salary Value must be up to 15 characters')
                     .nullable()
                     .transform((curr, orig) => (orig === '' ? null : curr)),
+
                 employeeSalaryTarget: yup
                     .string()
-                    .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
-
+                    .matches(/^\d*\.?\d+$/, 'Salary Target must be a valid number')
                     .max(15, 'Salary Target must be up to 15 characters')
                     .nullable()
                     .transform((curr, orig) => (orig === '' ? null : curr)),
+
                 employeeIncentivePercentage: yup
                     .string()
                     .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
@@ -2728,7 +2778,35 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     .nullable()
                     .transform((curr, orig) => (orig === '' ? null : curr)),
             }),
+
+            salaryType: yup.object().shape({
+                fixedSalary: yup.object().shape({
+                    fixedSalaryValue: yup
+                        .number()
+                        .typeError('Fixed salary value must be a number'),
+                        // .required('This field is required'),
+                }),
+
+                commissionSalary: yup.object().shape({
+                    commissionValue: yup
+                        .number()
+                        .typeError('Commission percentage must be a number')
+                        .min(0, 'Commission percentage cannot be negative')
+                        .max(100, 'Commission percentage cannot exceed 100'),
+                        // .required('This field is required'),
+                }),
+
+                hourlySalary: yup.object().shape({
+                    perHourSalary: yup
+                        .number()
+                        .typeError('Per hour salary must be a number')
+                        .nullable()
+                        .transform((curr, orig) => (orig === '' ? null : curr)),
+                        // .required('This field is required'),  // ✅ Make it required!
+                }),
+            }),
         }),
+
     });
 
     const data = [
@@ -3007,20 +3085,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 setVisible(false);
                 onClose();
             }}
-            onBackdropPress={() => {
-                setVisible(false);
-                onClose();
-            }}
+            // onBackdropPress={() => {
+            //     setVisible(false);
+            //     onClose();
+            // }}
             useNativeDriver={true}
             hideModalContentWhileAnimating={true}
             animationInTiming={300}
             animationOutTiming={300}
             backdropOpacity={0.3}
             style={{
+                marginHorizontal: responsiveWidth(4),
                 marginTop: responsiveHeight(15)
             }}
         >
-            <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent' }}>
+            <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', }}>
                 {/* Gradient Header */}
                 <LinearGradient
                     colors={['#273186', '#E194D3']}
@@ -3044,30 +3123,60 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     borderBottomLeftRadius: responsiveWidth(5),
                     borderBottomRightRadius: responsiveWidth(5),
                     paddingTop: responsiveHeight(2),
-                    paddingBottom: responsiveHeight(20),
+                    // paddingBottom: responsiveHeight(20),
                     shadowColor: '#000',
                     shadowOpacity: 0.08,
                     shadowRadius: 8,
                     elevation: 5,
                     marginBottom: responsiveHeight(6),
-                }}>
+                }}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
                     <ScrollView
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={{ paddingBottom: responsiveHeight(5) }}
-                        style={styles.scrollContainer}>
-                        <View>
-                            {/* <Text style={styles.InputHeading}>Name*</Text> */}
+                        contentContainerStyle={{ paddingBottom: responsiveHeight(5) }}>
+                        <Text style={{
+                            marginLeft: responsiveWidth(3.4),
+                            fontSize: responsiveFontSize(1.8),
+                            color: '#000',
+                            fontWeight: '500',
+                        }}>
+                            Personal Information
+                        </Text>
+
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(2),
+                                marginBottom: responsiveHeight(1)
+                            }}>Employee name *</Text>
                             <TextInput
-                                style={[
-                                    styles.input,
-                                    {
-                                        borderColor: validationErrors.employeeName
-                                            ? 'red'
-                                            : 'white',
-                                    },
-                                ]}
-                                placeholder="Employee name *"
+                                // style={[
+                                //     styles.input,
+                                //     {
+                                //         borderColor: validationErrors.employeeName
+                                //             ? 'red'
+                                //             : 'white',
+                                //     },
+                                // ]}
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
+                                placeholder="Enter employee name"
                                 placeholderTextColor={'grey'}
                                 onChangeText={text =>
                                     handleInputChange('employeeName', text)
@@ -3080,26 +3189,37 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 style={{
                                     color: 'red',
                                     fontSize: 10,
-                                    marginLeft: responsiveWidth(6),
-                                    marginTop: 4,
+                                    marginLeft: responsiveWidth(3.5),
+                                    marginBottom: responsiveHeight(1),
                                 }}>
                                 {validationErrors.employeeName}
                             </Text>
                         ) : null}
 
                         {/* Mobile Number */}
-                        <View>
-                            {/* <Text style={styles.InputHeading}>Mobile Number</Text> */}
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Mobile number *</Text>
                             <TextInput
-                                style={[
-                                    styles.input,
-                                    {
-                                        borderColor: validationErrors.employeeMobileNumber
-                                            ? 'red'
-                                            : 'white',
-                                    },
-                                ]}
-                                placeholder="Mobile number *"
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
+                                placeholder="Enter mobile number"
                                 placeholderTextColor={'grey'}
                                 onChangeText={text =>
                                     handleInputChange('employeeMobileNumber', text)
@@ -3113,26 +3233,38 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 style={{
                                     color: 'red',
                                     fontSize: 10,
-                                    marginLeft: responsiveWidth(6),
-                                    marginTop: 4,
+                                    marginLeft: responsiveWidth(3.5),
+
+                                    marginBottom: responsiveHeight(1),
                                 }}>
                                 {validationErrors.employeeMobileNumber}
                             </Text>
                         )}
 
                         {/* Email */}
-                        <View>
-                            {/* <Text style={styles.InputHeading}>Email</Text> */}
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Email</Text>
                             <TextInput
-                                style={[
-                                    styles.input,
-                                    {
-                                        borderColor: validationErrors.employeeEmail
-                                            ? 'red'
-                                            : 'white',
-                                    },
-                                ]}
-                                placeholder="Email *"
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
+                                placeholder="Email"
                                 placeholderTextColor={'grey'}
                                 onChangeText={text =>
                                     handleInputChange('employeeEmail', text)
@@ -3145,23 +3277,31 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 style={{
                                     color: 'red',
                                     fontSize: 10,
-                                    marginLeft: responsiveWidth(6),
-                                    marginTop: 4,
+                                    marginLeft: responsiveWidth(3.5),
+                                    marginBottom: responsiveHeight(1),
                                 }}>
                                 {validationErrors.employeeEmail}
                             </Text>
                         )}
 
                         {/*  Date of birth */}
-                        <View style={{ position: 'relative', zIndex: 999 }}>
+                        <View style={{ position: 'relative', zIndex: 999, marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Date of birth</Text>
                             <TouchableOpacity
                                 style={[styles.inputss2]}
                                 onPress={() => setShowDatePicker(true)}>
                                 <Text
                                     style={{
                                         color: selectedDOB ? 'black' : 'grey',
-                                        fontSize: responsiveFontSize(1.8),
-                                        marginLeft: 6,
+                                        fontSize: responsiveFontSize(1.7),
+                                        // marginLeft: 6,
                                     }}>
                                     {selectedDOB || 'Date of birth'}
                                 </Text>
@@ -3194,9 +3334,29 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         </View>
 
                         {/* Gender Selection */}
-                        <View>
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Gender</Text>
                             <Dropdown
-                                style={styles.input}
+                                // style={styles.input}
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
                                 itemTextStyle={{ color: 'black' }}
                                 placeholderStyle={styles.placeholderStyle}
                                 selectedTextStyle={styles.selectedTextStyle}
@@ -3211,7 +3371,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 }}
                                 iconStyle={{
                                     tintColor: '#8A2BE2',
-                                    marginRight: responsiveWidth(5),
+                                    marginRight: responsiveWidth(3),
                                 }} // Change the icon color here and applying right margin
 
                                 //added
@@ -3251,10 +3411,28 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         </View>
 
                         {/* Address */}
-                        <View>
-                            {/* <Text style={styles.InputHeading}>Address</Text> */}
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Address</Text>
                             <TextInput
-                                style={styles.input}
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
                                 placeholder="Address"
                                 placeholderTextColor={'grey'}
                                 onChangeText={text =>
@@ -3275,20 +3453,41 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             </Text>
                         ) : null}
 
+                        <Text style={{
+                            marginLeft: responsiveWidth(3.5),
+                            fontSize: responsiveFontSize(1.8),
+                            color: '#000',
+                            fontWeight: '500',
+                            marginTop: responsiveHeight(3),
+                            marginBottom: responsiveHeight(1),
+                        }}>
+                            Professional Information
+                        </Text>
                         {/* Job Role */}
 
-                        <View>
-                            {/* <Text style={styles.InputHeadings}>Designation</Text> */}
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Job role *</Text>
                             <TextInput
-                                style={[
-                                    styles.input,
-                                    {
-                                        borderColor: validationErrors.employeeJobRole
-                                            ? 'red'
-                                            : 'white',
-                                    },
-                                ]}
-                                placeholder="Job role *"
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
+                                placeholder="Enter your job role"
                                 placeholderTextColor={'grey'}
                                 onChangeText={text =>
                                     handleInputChange('employeeJobRole', text)
@@ -3301,25 +3500,33 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 style={{
                                     color: 'red',
                                     fontSize: 10,
-                                    marginLeft: responsiveWidth(6),
-                                    marginTop: 4,
+                                    marginLeft: responsiveWidth(3.5),
+                                    marginBottom: responsiveHeight(1),
                                 }}>
                                 {validationErrors.employeeJobRole}
                             </Text>
                         ) : null}
 
                         {/* Joining Date */}
-                        <View>
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Joining date</Text>
                             <TouchableOpacity
                                 style={[styles.inputss2]}
                                 onPress={() => setShowJoiningDatePicker(true)}>
                                 <Text
                                     style={{
                                         color: selectedJoiningDate ? 'black' : 'grey',
-                                        fontSize: responsiveFontSize(1.8),
-                                        marginLeft: 6,
+                                        fontSize: responsiveFontSize(1.7),
+                                        // marginLeft: 3,
                                     }}>
-                                    {selectedJoiningDate || 'Date of joining *'}
+                                    {selectedJoiningDate || 'Date of joining'}
                                 </Text>
                                 <Image
                                     source={require('../assets/Icons/inputfieldCalendar.png')}
@@ -3332,8 +3539,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     style={{
                                         color: 'red',
                                         fontSize: 10,
-                                        marginLeft: responsiveWidth(6),
-                                        marginTop: 4,
+                                        marginLeft: responsiveWidth(3.5),
+                                        marginBottom: responsiveHeight(1),
                                     }}>
                                     {validationErrors.employeeJoiningDate}
                                 </Text>
@@ -3377,10 +3584,29 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                         {/* Shift Time */}
 
-                        <View style={styles.rowContainer}>
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Add shift time</Text>
 
                             <TouchableOpacity
-                                style={styles.input}
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
                                 onPress={() => {
                                     console.log('employeeData.employeeShiftTime:', employeeData?.employeeShiftTime);
 
@@ -3638,286 +3864,299 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         </View>
 
                         {/* Add Skill */}
-                        <View style={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 32, //Adjust spacing between elements if needed
-                        }}>
-
-                            <Dropdown
-                                style={[styles.inputField, {
-                                    backgroundColor: '#f5f5f5',
-                                    borderColor: '#e5e5e5',
-                                    borderRadius: 8,
-                                    paddingHorizontal: 10,
-                                    height: responsiveHeight(6)
-                                }]}
-                                itemTextStyle={{
-                                    color: '#000',
-                                    fontSize: responsiveFontSize(1.8),
-                                    fontFamily: 'Roboto-Regular',
-                                    fontWeight: '500'
-                                }}
-                                placeholderStyle={{
-                                    color: selectedSkills.length > 0 ? 'black' : 'grey',
-                                    fontSize: responsiveFontSize(1.8),
-                                    fontFamily: 'Roboto-Regular',
-                                    fontWeight: '400'
-                                }}
-                                selectedTextStyle={{
-                                    color: '#000',
-                                    fontSize: responsiveFontSize(1.8),
-                                    fontFamily: 'Roboto-Regular',
-                                    fontWeight: '500'
-                                }}
-                                data={
-                                    skills.length > 0
-                                        ? skills
-                                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                                            .map(skill => ({
-                                                skillId: skill.skillId,
-                                                skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                        <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1),
+                            }}>Add skills</Text>
+                            <View style={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: responsiveWidth(3),  // small gap; adjust if needed
+                            }}>
+                                <Dropdown
+                                    style={{
+                                        backgroundColor: '#f5f5f5',
+                                        borderColor: '#e5e5e5',
+                                        borderRadius: responsiveWidth(3),
+                                        paddingHorizontal: responsiveWidth(4),
+                                        height: responsiveHeight(6),
+                                        width: responsiveWidth(70),
+                                        marginBottom: responsiveHeight(1),
+                                        fontSize: responsiveFontSize(1.7),
+                                        borderWidth: 0,
+                                        color: '#000',
+                                        fontWeight: '400'
+                                    }}
+                                    itemTextStyle={{
+                                        color: '#000',
+                                        fontSize: responsiveFontSize(1.8),
+                                        fontFamily: 'Roboto-Regular',
+                                        fontWeight: '500'
+                                    }}
+                                    placeholderStyle={{
+                                        color: selectedSkills.length > 0 ? 'black' : 'grey',
+                                        fontSize: responsiveFontSize(1.7),
+                                        fontFamily: 'Roboto-Regular',
+                                        fontWeight: '400'
+                                    }}
+                                    selectedTextStyle={{
+                                        color: '#000',
+                                        fontSize: responsiveFontSize(1.8),
+                                        fontFamily: 'Roboto-Regular',
+                                        fontWeight: '500'
+                                    }}
+                                    data={
+                                        skills.length > 0
+                                            ? skills
+                                                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                                                .map(skill => ({
+                                                    skillId: skill.skillId,
+                                                    skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                                                    disabled: false
+                                                }))
+                                            : [{
+                                                skillId: 'no-skill',
+                                                skillName: 'No skills found',
                                                 disabled: false
-                                            }))
-                                        : [{
-                                            skillId: 'no-skill',
-                                            skillName: 'No skills found',
-                                            disabled: false
-                                        }]
-                                }
-                                maxHeight={300}
-                                labelField="skillName"
-                                valueField="skillId"
-                                placeholder={
-                                    skills.length === 0
-                                        ? "Select skills"
-                                        : selectedSkills.length > 0
-                                            ? selectedSkills.length > 3
-                                                ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                                                : selectedSkills.map(skill => skill.skillName).join(', ')
-                                            : "Select skills"
-                                }
-                                value={selectedSkills
-                                    .filter(skill => skill.skillId !== 'no-skill')
-                                    .map(skill => skill.skillId)
-                                }
-                                onChange={(item) => {
-                                    if (item.disabled) return; // Prevent selecting 'No skills found'
-                                    handleSkillSelect(item);
-                                }}
-                                containerStyle={{
-                                    backgroundColor: '#FFFFFF',
-                                    borderRadius: 8,
-                                    borderWidth: 1,
-                                    borderColor: '#e5e5e5',
-                                    marginTop: 5,
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.1,
-                                    shadowRadius: 4,
-                                    elevation: 3
-                                }}
-                                activeColor="#F4F6F8"
-                                search
-                                searchPlaceholder="Search skills..."
-                                searchPlaceholderStyle={{
-                                    color: '#666666',
-                                    fontSize: responsiveFontSize(1.8),
-                                    fontFamily: 'Roboto-Regular'
-                                }}
-                                searchInputStyle={{
-                                    color: '#000',
-                                    fontSize: responsiveFontSize(1.8),
-                                    fontFamily: 'Roboto-Regular',
-                                    borderBottomWidth: 1,
-                                    borderBottomColor: '#e5e5e5',
-                                    paddingVertical: 8
-                                }}
-                                showsVerticalScrollIndicator={true}
-                                dropdownPosition="bottom"
-                                multiple={true}
-                                iconStyle={{
-                                    tintColor: '#8A2BE2',
-                                    marginRight: responsiveWidth(5),
-                                    // display: skills.length === 0 ? 'none' : 'flex'
-                                    display: 'flex'
-                                }}
-                                renderItem={(item, selected) => (
-                                    <View
-                                        style={{
-                                            padding: 15,
-                                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                            borderBottomWidth: 1,
-                                            borderBottomColor: '#e5e5e5',
-                                            opacity: item.disabled ? 0.5 : 1
-                                        }}>
-                                        <Text style={{
-                                            color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
-                                            fontSize: responsiveFontSize(1.8)
-                                        }}>
-                                            {item.skillName}
-                                        </Text>
-                                    </View>
-                                )}
-                                renderSelectedItem={({ item }) => {
-                                    if (item.skillId === 'no-skill') return null;
-                                    return (
-                                        <View style={{ marginRight: 5 }}>
+                                            }]
+                                    }
+                                    maxHeight={300}
+                                    labelField="skillName"
+                                    valueField="skillId"
+                                    placeholder={
+                                        skills.length === 0
+                                            ? "Select skills"
+                                            : selectedSkills.length > 0
+                                                ? selectedSkills.length > 3
+                                                    ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                                                    : selectedSkills.map(skill => skill.skillName).join(', ')
+                                                : "Select skills"
+                                    }
+                                    value={selectedSkills
+                                        .filter(skill => skill.skillId !== 'no-skill')
+                                        .map(skill => skill.skillId)
+                                    }
+                                    onChange={(item) => {
+                                        if (item.disabled) return; // Prevent selecting 'No skills found'
+                                        handleSkillSelect(item);
+                                    }}
+                                    containerStyle={{
+                                        backgroundColor: '#FFFFFF',
+                                        borderRadius: 8,
+                                        borderWidth: 1,
+                                        borderColor: '#e5e5e5',
+                                        marginTop: 5,
+                                        shadowColor: '#000',
+                                        shadowOffset: { width: 0, height: 2 },
+                                        shadowOpacity: 0.1,
+                                        shadowRadius: 4,
+                                        elevation: 3
+                                    }}
+                                    activeColor="#F4F6F8"
+                                    search
+                                    searchPlaceholder="Search skills..."
+                                    searchPlaceholderStyle={{
+                                        color: '#666666',
+                                        fontSize: responsiveFontSize(1.8),
+                                        fontFamily: 'Roboto-Regular'
+                                    }}
+                                    searchInputStyle={{
+                                        color: '#000',
+                                        fontSize: responsiveFontSize(1.8),
+                                        fontFamily: 'Roboto-Regular',
+                                        borderBottomWidth: 1,
+                                        borderBottomColor: '#e5e5e5',
+                                        paddingVertical: 8
+                                    }}
+                                    showsVerticalScrollIndicator={true}
+                                    dropdownPosition="bottom"
+                                    multiple={true}
+                                    iconStyle={{
+                                        tintColor: '#8A2BE2',
+                                        marginRight: responsiveWidth(5),
+                                        // display: skills.length === 0 ? 'none' : 'flex'
+                                        display: 'flex'
+                                    }}
+                                    renderItem={(item, selected) => (
+                                        <View
+                                            style={{
+                                                padding: 15,
+                                                backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                                                borderBottomWidth: 1,
+                                                borderBottomColor: '#e5e5e5',
+                                                opacity: item.disabled ? 0.5 : 1
+                                            }}>
                                             <Text style={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.8),
+                                                color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
+                                                fontSize: responsiveFontSize(1.8)
                                             }}>
                                                 {item.skillName}
                                             </Text>
                                         </View>
-                                    );
-                                }}
-                            />
-
-                            {/* Add button  */}
-                            <TouchableOpacity
-                                onPress={() => setShowAddSkillModal(true)}
-                                style={styles.AddButtonWithInputField}
-                            >
-                                {/* <View style={styles.AddButtonWithInputFieldCircular}>
-                    <Text style={styles.AddBtnTextWithInputField}>+</Text>
-                  </View> */}
-                                <LinearGradient
-                                    colors={['#E194D3', '#273186']}
-                                    start={{ x: 0.65, y: 0.95 }}
-                                    end={{ x: 0.41, y: 0.01 }}
-                                    locations={[0, 1]}
-                                    style={{
-                                        height: responsiveHeight(5),
-                                        width: responsiveHeight(5),
-                                        borderRadius: responsiveHeight(3),
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        overflow: 'hidden',
+                                    )}
+                                    renderSelectedItem={({ item }) => {
+                                        if (item.skillId === 'no-skill') return null;
+                                        return (
+                                            <View style={{ marginRight: 5 }}>
+                                                <Text style={{
+                                                    color: '#000',
+                                                    fontSize: responsiveFontSize(1.8),
+                                                }}>
+                                                    {item.skillName}
+                                                </Text>
+                                            </View>
+                                        );
                                     }}
-                                >
-                                    <Text style={styles.AddText}>+</Text>
-                                </LinearGradient>
-                            </TouchableOpacity>
+                                />
 
-                            {/* Add skill modal */}
-                            <Modal
-                                isVisible={showAddSkillModal}
-                                hideModalContentWhileAnimating={true}
-                                animationInTiming={300}
-                                animationOutTiming={300}
-                                animationIn="slideInUp"
-                                animationOut="slideOutDown"
-                                style={{
-                                    justifyContent: 'flex-end',
-                                    // alignItems: 'center',
-                                    margin: 0
-                                }}
-                            >
-                                <View style={{
-                                    backgroundColor: '#fff',
-                                    borderTopLeftRadius: responsiveWidth(4),
-                                    borderTopRightRadius: responsiveWidth(4),
-                                    overflow: 'hidden',
-                                    maxHeight: responsiveHeight(60),
-                                    width: '100%',
-                                }}>
-                                    {/* Gradient Header */}
+                                {/* Add button  */}
+                                <TouchableOpacity
+                                    onPress={() => setShowAddSkillModal(true)}
+                                    style={[styles.AddButtonWithInputField, {
+                                        marginRight: responsiveWidth(-5)
+                                    }]}
+                                >
                                     <LinearGradient
-                                        colors={['#273186', '#E194D3']}
-                                        start={{ x: 0.1, y: 0.1 }}
-                                        end={{ x: 1, y: 0.5 }}
+                                        colors={['#E194D3', '#273186']}
+                                        start={{ x: 0.65, y: 0.95 }}
+                                        end={{ x: 0.41, y: 0.01 }}
+                                        locations={[0, 1]}
                                         style={{
-                                            paddingVertical: responsiveHeight(2),
-                                            borderTopLeftRadius: responsiveWidth(4),
-                                            borderTopRightRadius: responsiveWidth(4),
-                                            alignItems: 'center',
+                                            height: responsiveHeight(5),
+                                            width: responsiveHeight(5),
+                                            borderRadius: responsiveHeight(3),
                                             justifyContent: 'center',
+                                            alignItems: 'center',
+                                            overflow: 'hidden',
                                         }}
                                     >
-                                        <Text style={{
-                                            color: '#fff',
-                                            fontSize: 20,
-                                            fontWeight: '700',
-                                        }}>Add Skill</Text>
+                                        <Text style={styles.AddText}>+</Text>
                                     </LinearGradient>
+                                </TouchableOpacity>
+
+                                {/* Add skill modal */}
+                                <Modal
+                                    isVisible={showAddSkillModal}
+                                    hideModalContentWhileAnimating={true}
+                                    animationInTiming={300}
+                                    animationOutTiming={300}
+                                    animationIn="slideInUp"
+                                    animationOut="slideOutDown"
+                                    style={{
+                                        justifyContent: 'flex-end',
+                                        // alignItems: 'center',
+                                        margin: 0
+                                    }}
+                                >
                                     <View style={{
                                         backgroundColor: '#fff',
-                                        borderBottomLeftRadius: 20,
-                                        borderBottomRightRadius: 20,
-                                        paddingTop: 20,
-                                        paddingBottom: 10,
-                                        paddingHorizontal: 20,
-                                        alignItems: 'center',
+                                        borderTopLeftRadius: responsiveWidth(4),
+                                        borderTopRightRadius: responsiveWidth(4),
+                                        overflow: 'hidden',
+                                        maxHeight: responsiveHeight(60),
+                                        width: '100%',
                                     }}>
-                                        {/* Input field for new skill */}
-                                        <TextInput
+                                        {/* Gradient Header */}
+                                        <LinearGradient
+                                            colors={['#273186', '#E194D3']}
+                                            start={{ x: 0.1, y: 0.1 }}
+                                            end={{ x: 1, y: 0.5 }}
                                             style={{
-                                                height: 48,
-                                                width: '100%',
-                                                borderRadius: 10,
-                                                backgroundColor: '#f5f5f5',
-                                                color: 'black',
-                                                paddingLeft: 16,
-                                                fontSize: 16,
-                                                marginBottom: 18,
+                                                paddingVertical: responsiveHeight(2),
+                                                borderTopLeftRadius: responsiveWidth(4),
+                                                borderTopRightRadius: responsiveWidth(4),
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
                                             }}
-                                            placeholder="Enter skill name"
-                                            placeholderTextColor={'grey'}
-                                            value={newSkill}
-                                            onChangeText={setNewSkill}
-                                        />
-                                        {/* Buttons */}
-                                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
-                                            <TouchableOpacity
-                                                onPress={() => {
-                                                    setNewSkill('');
-                                                    setShowAddSkillModal(false);
-                                                }}
+                                        >
+                                            <Text style={{
+                                                color: '#fff',
+                                                fontSize: 20,
+                                                fontWeight: '700',
+                                            }}>Add Skill</Text>
+                                        </LinearGradient>
+                                        <View style={{
+                                            backgroundColor: '#fff',
+                                            borderBottomLeftRadius: 20,
+                                            borderBottomRightRadius: 20,
+                                            paddingTop: 20,
+                                            paddingBottom: 10,
+                                            paddingHorizontal: 20,
+                                            alignItems: 'center',
+                                        }}>
+                                            {/* Input field for new skill */}
+                                            <TextInput
                                                 style={{
-                                                    backgroundColor: '#fff',
+                                                    height: 48,
+                                                    width: '100%',
                                                     borderRadius: 10,
-                                                    borderWidth: 1.5,
-                                                    borderColor: '#E8E7E7',
-                                                    flex: 1,
-                                                    height: 44,
-                                                    justifyContent: 'center',
-                                                    alignItems: 'center',
-                                                    marginRight: 8,
+                                                    backgroundColor: '#f5f5f5',
+                                                    color: 'black',
+                                                    paddingLeft: 16,
+                                                    fontSize: 16,
+                                                    marginBottom: 18,
                                                 }}
-                                            >
-                                                <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
-                                            </TouchableOpacity>
-                                            <TouchableOpacity
-                                                onPress={handleAddManualSkill}
-                                                style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
-                                                disabled={!newSkill.trim() || isAdding}
-                                            >
-                                                <LinearGradient
-                                                    colors={['#273186', '#E194D3']}
-                                                    start={{ x: 0.1, y: 0.1 }}
-                                                    end={{ x: 1, y: 0.5 }}
+                                                placeholder="Enter skill name"
+                                                placeholderTextColor={'grey'}
+                                                value={newSkill}
+                                                onChangeText={setNewSkill}
+                                            />
+                                            {/* Buttons */}
+                                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                                                <TouchableOpacity
+                                                    onPress={() => {
+                                                        setNewSkill('');
+                                                        setShowAddSkillModal(false);
+                                                    }}
                                                     style={{
+                                                        backgroundColor: '#fff',
                                                         borderRadius: 10,
+                                                        borderWidth: 1.5,
+                                                        borderColor: '#E8E7E7',
+                                                        flex: 1,
                                                         height: 44,
                                                         justifyContent: 'center',
                                                         alignItems: 'center',
-                                                        opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
+                                                        marginRight: 8,
                                                     }}
                                                 >
-                                                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
-                                                        {isAdding ? 'Adding...' : 'Add'}
-                                                    </Text>
-                                                </LinearGradient>
-                                            </TouchableOpacity>
+                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+                                                </TouchableOpacity>
+                                                <TouchableOpacity
+                                                    onPress={handleAddManualSkill}
+                                                    style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
+                                                    disabled={!newSkill.trim() || isAdding}
+                                                >
+                                                    <LinearGradient
+                                                        colors={['#273186', '#E194D3']}
+                                                        start={{ x: 0.1, y: 0.1 }}
+                                                        end={{ x: 1, y: 0.5 }}
+                                                        style={{
+                                                            borderRadius: 10,
+                                                            height: 44,
+                                                            justifyContent: 'center',
+                                                            alignItems: 'center',
+                                                            opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
+                                                        }}
+                                                    >
+                                                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                                                            {isAdding ? 'Adding...' : 'Add'}
+                                                        </Text>
+                                                    </LinearGradient>
+                                                </TouchableOpacity>
+                                            </View>
                                         </View>
                                     </View>
-                                </View>
-                            </Modal>
+                                </Modal>
 
-                            {/* Display Selected Skills */}
-                            {/* {selectedSkills.length > 0 && (
+                                {/* Display Selected Skills */}
+                                {/* {selectedSkills.length > 0 && (
                   <View style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
@@ -3955,20 +4194,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     ))}
                   </View>
                 )} */}
-                            {selectedSkills.length > 0 && (
-                                <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
-                                    <Text style={{
-                                        fontSize: responsiveFontSize(1.8),
-                                        color: '#000000',
-                                        fontFamily: 'Roboto-Regular',
-                                        fontWeight: '500',
-                                    }}>
-                                        Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
-                                    </Text>
-                                </View>
-                            )}
+                                {selectedSkills.length > 0 && (
+                                    <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
+                                        <Text style={{
+                                            fontSize: responsiveFontSize(1.8),
+                                            color: '#000000',
+                                            fontFamily: 'Roboto-Regular',
+                                            fontWeight: '500',
+                                        }}>
+                                            Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
+                                        </Text>
+                                    </View>
+                                )}
 
 
+                            </View>
                         </View>
 
                         {/* Certificate Upload Section */}
@@ -3997,29 +4237,48 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 
               </View> */}
 
-                        <View style={styles.rowContainer}>
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Upload certificate</Text>
                             <TouchableOpacity onPress={handleCertificateUpload}>
-                                <View style={[styles.input, {
+                                <View style={{
                                     flexDirection: 'row',
                                     alignItems: 'center', // vertically center icon and text
-                                }]}>
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}>
                                     <Ionicons
                                         name="cloud-upload-outline"
                                         size={20}
                                         color="grey"
-                                        style={{ marginRight: 10, marginTop: 10 }}
+                                        style={{ marginRight: responsiveWidth(2), marginTop: responsiveWidth(1) }}
                                     />
                                     <Text
                                         numberOfLines={1}
                                         ellipsizeMode="tail"
-                                        style={[
-                                            styles.inputText,
+                                        style={
                                             {
                                                 color: employeeData?.employeeCertificates?.length > 0 ? 'black' : 'grey',
-                                                marginBottom: 8,
-                                                flexShrink: 1, // Prevent wrapping to next line
+
+                                                flexShrink: 1, // Prevent wrapping to next line,
+                                                fontSize: responsiveFontSize(1.7),
+                                                fontWeight: '400'
                                             }
-                                        ]}
+                                        }
                                     >
                                         {employeeData?.employeeCertificates?.length > 0
                                             ? employeeData.employeeCertificates.map(cert => cert.certificateName).join(', ')
@@ -4117,9 +4376,28 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
                         {/* Employee type Section */}
-                        <View>
+                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>Employee type *</Text>
                             <Dropdown
-                                style={styles.input}
+                                style={{
+                                    backgroundColor: '#f5f5f5',
+                                    borderRadius: responsiveWidth(3),
+                                    paddingHorizontal: responsiveWidth(4),
+                                    height: responsiveHeight(6),
+                                    marginBottom: responsiveHeight(1),
+                                    fontSize: responsiveFontSize(1.7),
+                                    marginHorizontal: responsiveWidth(3.5),
+                                    borderWidth: 0,
+                                    color: '#000',
+                                    fontWeight: '400'
+                                }}
                                 itemTextStyle={{ color: 'black' }}
                                 placeholderStyle={styles.placeholderStyle}
                                 selectedTextStyle={styles.selectedTextStyle}
@@ -4135,7 +4413,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 }}
                                 iconStyle={{
                                     tintColor: '#8A2BE2',
-                                    marginRight: responsiveWidth(5),
+                                    marginRight: responsiveWidth(2),
                                 }} // Change the icon color here and applying right margin
 
                                 //added
@@ -4171,8 +4449,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     style={{
                                         color: 'red',
                                         fontSize: 10,
-                                        marginLeft: responsiveWidth(6),
-                                        marginTop: 4,
+                                        marginLeft: responsiveWidth(3.5),
+                                        marginTop: responsiveHeight(0),
                                     }}>
                                     {validationErrors.employeeType}
                                 </Text>
@@ -4181,80 +4459,127 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                         {/* Salary Type */}
 
-                        <Dropdown
-                            key={salaryTypeData.length}
-                            dropdownPosition="bottom"
-                            style={[
-                                styles.dropdown,
-                                {
-                                    // backgroundColor: '#ffebee', // Light red background when selected
-                                    marginBottom: 5,
-                                    zIndex: 9999, // Add this
-                                }
-                            ]}
-                            itemTextStyle={styles.dropdownItemText}
-                            placeholderStyle={[styles.placeholderStyle, {
-                                marginLeft: 10,
-                            }]}
-                            selectedTextStyle={[
-                                styles.selectedTextStyle,
-                                { marginLeft: 10 }
-                            ]}
-                            data={salaryTypeData}
-                            maxHeight={300}
-                            labelField="label"
-                            valueField="value"
-                            placeholder=" Salary type"
-                            value={employeeData?.employeeSalaryDetails?.type}
+                        {employeeData?.employeeType && (
+                            <View style={{
+                                marginBottom: responsiveHeight(0)
+                            }}>
+                                <Text style={{
+                                    color: '#666',
+                                    fontSize: responsiveFontSize(1.6),
+                                    fontWeight: '500',
+                                    marginLeft: responsiveWidth(3.5),
+                                    marginTop: responsiveHeight(1),
+                                    marginBottom: responsiveHeight(1)
+                                }}>Salary type *</Text>
+                                <Dropdown
+                                    key={salaryTypeData.length}
+                                    dropdownPosition="bottom"
+                                    style={{
+                                        backgroundColor: '#f5f5f5',
+                                        borderRadius: responsiveWidth(3),
+                                        paddingHorizontal: responsiveWidth(4),
+                                        height: responsiveHeight(6),
+                                        marginBottom: responsiveHeight(1),
+                                        fontSize: responsiveFontSize(1.7),
+                                        marginHorizontal: responsiveWidth(3.5),
+                                        borderWidth: 0,
+                                        color: '#000',
+                                        fontWeight: '400'
+                                    }}
+                                    itemTextStyle={styles.dropdownItemText}
+                                    placeholderStyle={[styles.placeholderStyle, {
+                                        // marginLeft: 10,
+                                    }]}
+                                    selectedTextStyle={[
+                                        styles.selectedTextStyle,
+                                        // { marginLeft: 10 }
+                                    ]}
+                                    data={salaryTypeData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder=" Salary type"
+                                    value={employeeData?.employeeSalaryDetails?.type}
 
-                            onChange={item => {
-                                handleSalaryTypeChange(item.value);
-                            }}
-                            iconStyle={{
-                                tintColor: '#8A2BE2',
-                                marginRight: responsiveWidth(3),
-                            }}
+                                    onChange={item => {
+                                        handleSalaryTypeChange(item.value);
+                                    }}
+                                    iconStyle={{
+                                        tintColor: '#8A2BE2',
+                                        marginRight: responsiveWidth(3),
+                                    }}
 
-                            //added
-                            containerStyle={{
-                                borderRadius: 10,
-                                backgroundColor: '#FFFFFF',
-                                // shadowColor: '#000',
-                                // shadowOffset: { width: 0, height: 2 },
-                                // shadowOpacity: 0.1,
-                                // shadowRadius: 4,
-                                // elevation: 3,
-                                marginTop: 2,
-                                zIndex: 9999, // Add this
-                            }}
-                            activeColor="#F4F6F8"
-                            dropdownPosition="bottom"
-                            renderItem={(item, selected) => (
-                                <View style={{
-                                    padding: responsiveHeight(1.5),
-                                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                                }}>
-                                    <Text style={{
-                                        color: selected ? '#8A2BE2' : 'black',
-                                        fontSize: responsiveFontSize(1.8)
-                                    }}>
-                                        {item.label}
+                                    //added
+                                    containerStyle={{
+                                        borderRadius: 10,
+                                        backgroundColor: '#FFFFFF',
+                                        // shadowColor: '#000',
+                                        // shadowOffset: { width: 0, height: 2 },
+                                        // shadowOpacity: 0.1,
+                                        // shadowRadius: 4,
+                                        // elevation: 3,
+                                        marginTop: 2,
+                                        zIndex: 9999, // Add this
+                                    }}
+                                    activeColor="#F4F6F8"
+                                    dropdownPosition="bottom"
+                                    renderItem={(item, selected) => (
+                                        <View style={{
+                                            padding: responsiveHeight(1.5),
+                                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                        }}>
+                                            <Text style={{
+                                                color: selected ? '#8A2BE2' : 'black',
+                                                fontSize: responsiveFontSize(1.8)
+                                            }}>
+                                                {item.label}
+                                            </Text>
+                                        </View>
+                                    )}
+                                />
+                                {validationErrors?.type ? (
+                                    <Text
+                                        style={{
+                                            color: 'red',
+                                            fontSize: 10,
+                                            marginLeft: responsiveWidth(3.5),
+                                            marginBottom: responsiveHeight(1),
+                                        }}>
+                                        {validationErrors.type}
                                     </Text>
-                                </View>
-                            )}
-                        />
+                                ) : null}
 
 
-
+                            </View>
+                        )}
                         {/* New view */}
                         {employeeData?.employeeType === 'Full-time' && (
                             <>
                                 {employeeData?.employeeSalaryDetails?.type ===
                                     'Fixed' && (
-                                        <View style={styles.inputContainer}>
+                                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                                            <Text style={{
+                                                color: '#666',
+                                                fontSize: responsiveFontSize(1.6),
+                                                fontWeight: '500',
+                                                marginLeft: responsiveWidth(3.5),
+                                                marginTop: responsiveHeight(1),
+                                                marginBottom: responsiveHeight(1)
+                                            }}>Fixed salary *</Text>
                                             <TextInput
-                                                style={[styles.input]}
-                                                placeholder="Enter fixed amount"
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    marginHorizontal: responsiveWidth(3.5),
+                                                    borderWidth: 0,
+                                                    color: '#000',
+                                                    fontWeight: '400'
+                                                }}
+                                                placeholder="Enter fixed salary"
                                                 keyboardType="numeric"
                                                 placeholderTextColor="grey"
                                                 value={String(
@@ -4274,13 +4599,39 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }))
                                                 }
                                             />
+                                            {validationErrors?.fixedSalaryValue && (
+                                                <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                    {validationErrors?.fixedSalaryValue}
+                                                </Text>
+                                            )}
+
+
                                         </View>
                                     )}
 
                                 {employeeData?.employeeSalaryDetails?.type === 'Commission' && (
-                                    <View style={styles.inputContainer}>
+                                    <View style={{ marginBottom: responsiveHeight(0), }}>
+                                        <Text style={{
+                                            color: '#666',
+                                            fontSize: responsiveFontSize(1.6),
+                                            fontWeight: '500',
+                                            marginLeft: responsiveWidth(3.5),
+                                            marginTop: responsiveHeight(1),
+                                            marginBottom: responsiveHeight(1)
+                                        }}>Commission percentage *</Text>
                                         <TextInput
-                                            style={styles.input}
+                                            style={{
+                                                backgroundColor: '#f5f5f5',
+                                                borderRadius: responsiveWidth(3),
+                                                paddingHorizontal: responsiveWidth(4),
+                                                height: responsiveHeight(6),
+                                                marginBottom: responsiveHeight(1),
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginHorizontal: responsiveWidth(3.5),
+                                                borderWidth: 0,
+                                                color: '#000',
+                                                fontWeight: '400'
+                                            }}
                                             placeholder="Enter commission percentage *"
                                             keyboardType="numeric"
                                             placeholderTextColor={'grey'}
@@ -4290,7 +4641,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             onChangeText={value => {
                                                 const numValue = Number(value);
                                                 if (!isNaN(numValue) && numValue <= 100) {
-                                                    setEmployeeData(prevData => ({
+                                                    setEmployeeData((prevData: { employeeSalaryDetails: { salaryType: { commissionSalary: any; }; }; }) => ({
                                                         ...prevData,
                                                         employeeSalaryDetails: {
                                                             ...prevData.employeeSalaryDetails,
@@ -4305,7 +4656,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }));
                                                     setValidationErrors(prev => ({ ...prev, commission: '' }));
                                                 } else if (value === '') {
-                                                    setEmployeeData(prevData => ({
+                                                    setEmployeeData((prevData: { employeeSalaryDetails: { salaryType: { commissionSalary: any; }; }; }) => ({
                                                         ...prevData,
                                                         employeeSalaryDetails: {
                                                             ...prevData.employeeSalaryDetails,
@@ -4327,25 +4678,46 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 }
                                             }}
                                         />
-                                        {validationErrors.commission && (
-                                            <Text style={{
-                                                color: 'red',
-                                                fontSize: 10,
-                                                marginLeft: 20,
-                                                marginTop: 4,
-                                            }}>
-                                                {validationErrors.commission}
+                                        {validationErrors?.commissionValue ? (
+                                            <Text
+                                                style={{
+                                                    color: 'red',
+                                                    fontSize: 10,
+                                                    marginLeft: responsiveWidth(3.5),
+                                                    marginBottom: responsiveHeight(1),
+                                                }}>
+                                                {validationErrors?.commissionValue}
                                             </Text>
-                                        )}
+                                        ) : null}
+
                                     </View>
                                 )}
 
                                 {employeeData?.employeeSalaryDetails?.type ===
                                     'Fixed + Commission' && (
-                                        <View style={styles.inputContainer}>
+                                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                                            <Text style={{
+                                                color: '#666',
+                                                fontSize: responsiveFontSize(1.6),
+                                                fontWeight: '500',
+                                                marginLeft: responsiveWidth(3.5),
+                                                marginTop: responsiveHeight(1),
+                                                marginBottom: responsiveHeight(1)
+                                            }}>Fixed salary *</Text>
                                             <TextInput
-                                                style={styles.input}
-                                                placeholder="Enter fixed amount"
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    marginHorizontal: responsiveWidth(3.5),
+                                                    borderWidth: 0,
+                                                    color: '#000',
+                                                    fontWeight: '400'
+                                                }}
+                                                placeholder="Enter fixed salary"
                                                 keyboardType="numeric"
                                                 placeholderTextColor="grey"
                                                 //   value={
@@ -4372,8 +4744,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                             <View style={styles.targetContainer}>
                                                 <View style={styles.questionContainer}>
-                                                    <Text style={styles.InputHeading}>
-                                                        Do you want to add target?
+                                                    <Text style={{
+                                                        color: '#666',
+                                                        fontSize: responsiveFontSize(1.6),
+                                                        fontWeight: '500',
+                                                        marginLeft: responsiveWidth(3.5),
+                                                        marginTop: responsiveHeight(1),
+                                                    }}>
+                                                        {/* Do you want to add target? */}
+                                                        {/* Do you want to give commission on target basis? */}
+                                                        Want to give commission on targets?
                                                     </Text>
                                                     <View style={styles.radioContainer}>
                                                         <TouchableOpacity
@@ -4471,9 +4851,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             hideModalContentWhileAnimating={true}
                                                             animationInTiming={300}
                                                             animationOutTiming={300}
-                                                            style={{ justifyContent: 'center', alignItems: 'center', margin: 0 }}
+                                                            style={{ justifyContent: 'flex-end', alignItems: 'center', margin: 0 }}
                                                         >
-                                                            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent', width: '90%' }}>
+                                                            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent', marginHorizontal: responsiveWidth(4), }}>
                                                                 {/* Gradient Header */}
                                                                 <LinearGradient
                                                                     colors={['#273186', '#E194D3']}
@@ -4488,9 +4868,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 >
                                                                     <Text style={{
                                                                         color: '#fff',
-                                                                        fontSize: 20,
+                                                                        fontSize: responsiveFontSize(2.3),
                                                                         fontWeight: '700',
-                                                                    }}>Add Service Details</Text>
+                                                                    }}>
+                                                                        {/* Add Service Details */}
+                                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes'
+                                                                            ? 'Set Target-Based Commission'
+                                                                            : 'Set Commission Details'}
+                                                                    </Text>
                                                                 </LinearGradient>
                                                                 <View style={{
                                                                     backgroundColor: '#fff',
@@ -4498,12 +4883,12 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     borderBottomRightRadius: 20,
                                                                     paddingTop: 20,
                                                                     paddingBottom: 10,
-                                                                    paddingHorizontal: 20,
+                                                                    paddingHorizontal: responsiveWidth(3.5),
                                                                     alignItems: 'center',
                                                                 }}>
 
                                                                     {/* Newly added */}
-                                                                    <TouchableOpacity
+                                                                    {/* <TouchableOpacity
                                                                         style={[
                                                                             styles.modalDropdown,
                                                                             modalValidationErrors.service ? { borderColor: 'red' } : {},
@@ -4643,83 +5028,113 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 </Text>
                                                                             </View>
                                                                         )}
-                                                                    />
+                                                                    /> */}
 
-                                                                    {/* Commission Input */}
-                                                                    <TextInput
-                                                                        style={{
-                                                                            borderWidth: 1,
-                                                                            borderColor: modalValidationErrors?.commission ? 'red' : '#ddd',
-                                                                            borderRadius: 10,
-                                                                            padding: 10,
-                                                                            marginBottom: 10,
-                                                                            width: '100%',
-                                                                            backgroundColor: '#f5f5f5',
-                                                                        }}
-                                                                        placeholder="Enter commission percentage *"
-                                                                        keyboardType="numeric"
-                                                                        value={commissionValue}
-                                                                        onChangeText={(value) => {
-                                                                            const numValue = Number(value);
-                                                                            if (!isNaN(numValue) && numValue <= 100) {
-                                                                                setCommissionValue(value);
-                                                                                setModalValidationErrors(prev => ({ ...prev, commission: ''  }));
-                                                                            } else if (value === '') {
-                                                                                setCommissionValue('');
-                                                                                setModalValidationErrors(prev => ({ ...prev, commission: '' }));
-                                                                            } else {
-                                                                                setModalValidationErrors(prev => ({
-                                                                                    ...prev,
-                                                                                    commission: 'Commission percentage cannot exceed 100%'
-                                                                                }));
-                                                                            }
-                                                                        }}
-                                                                        placeholderTextColor="grey"
-                                                                    />
-                                                                    {modalValidationErrors?.commission && (
-                                                                        <Text style={{
-                                                                            color: 'red',
-                                                                            fontSize: 10,
-                                                                            marginLeft: 5,
-                                                                            marginBottom: 15,
-                                                                            marginTop: responsiveHeight(-0.5),
-                                                                            alignSelf: 'flex-start',
-                                                                        }}>
-                                                                            {modalValidationErrors.commission}
-                                                                        </Text>
-                                                                    )}
                                                                     {/* Target Input (if needed) */}
                                                                     {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
-                                                                        <TextInput
-                                                                            style={{
-                                                                                borderWidth: 1,
-                                                                                borderColor: modalValidationErrors.target ? 'red' : '#ddd',
-                                                                                borderRadius: 10,
-                                                                                padding: 10,
-                                                                                marginBottom: 10,
-                                                                                width: '100%',
-                                                                                backgroundColor: '#f5f5f5',
-                                                                            }}
-                                                                            placeholder="Enter target value"
-                                                                            keyboardType="numeric"
-                                                                            value={targetValue}
-                                                                            onChangeText={(value) => {
-                                                                                setTargetValue(value);
-                                                                                setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
-                                                                            }}
-                                                                            placeholderTextColor="grey"
-                                                                        />
+                                                                        <View style={{
+                                                                            width: '100%',
+                                                                        }}>
+                                                                            <Text style={{
+                                                                                color: '#666',
+                                                                                fontSize: responsiveFontSize(1.6),
+                                                                                fontWeight: '500',
+                                                                                // marginLeft: responsiveWidth(2),
+                                                                                marginTop: responsiveHeight(1),
+                                                                                marginBottom: responsiveHeight(1),
+                                                                            }}>Target value *</Text>
+                                                                            <TextInput
+                                                                                style={{
+                                                                                    backgroundColor: '#f5f5f5',
+                                                                                    borderRadius: responsiveWidth(3),
+                                                                                    paddingHorizontal: responsiveWidth(4),
+                                                                                    height: responsiveHeight(6),
+                                                                                    width: '100%',
+                                                                                    marginBottom: responsiveHeight(1),
+                                                                                    fontSize: responsiveFontSize(1.7),
+                                                                                    borderWidth: 0,
+                                                                                    color: '#000',
+                                                                                    fontWeight: '400'
+                                                                                }}
+                                                                                placeholder="Enter target value"
+                                                                                keyboardType="numeric"
+                                                                                value={targetValue}
+                                                                                onChangeText={(value) => {
+                                                                                    setTargetValue(value);
+                                                                                    setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
+                                                                                }}
+                                                                                placeholderTextColor="grey"
+                                                                            />
+                                                                        </View>
                                                                     )}
                                                                     {modalValidationErrors.target && (
                                                                         <Text style={{
                                                                             color: 'red',
                                                                             fontSize: 10,
-                                                                            marginLeft: 5,
-                                                                            marginBottom: 15,
-                                                                            marginTop: responsiveHeight(-0.5),
+                                                                            // marginLeft: 5,
+                                                                            marginBottom: responsiveHeight(1),
+                                                                            marginTop: responsiveHeight(0.5),
                                                                             alignSelf: 'flex-start',
                                                                         }}>
                                                                             {modalValidationErrors.target}
+                                                                        </Text>
+                                                                    )}
+
+
+                                                                    {/* Commission Input */}
+                                                                    <View style={{
+                                                                        width: '100%'
+                                                                    }}>
+                                                                        <Text style={{
+                                                                            color: '#666',
+                                                                            fontSize: responsiveFontSize(1.6),
+                                                                            fontWeight: '500',
+                                                                            // marginLeft: responsiveWidth(2),
+                                                                            marginTop: responsiveHeight(1),
+                                                                            marginBottom: responsiveHeight(1),
+                                                                        }}>Commission *</Text>
+                                                                        <TextInput
+                                                                            style={{
+                                                                                backgroundColor: '#f5f5f5',
+                                                                                borderRadius: responsiveWidth(3),
+                                                                                paddingHorizontal: responsiveWidth(4),
+                                                                                height: responsiveHeight(6),
+                                                                                marginBottom: responsiveHeight(1),
+                                                                                fontSize: responsiveFontSize(1.7),
+                                                                                borderWidth: 0,
+                                                                                color: '#000',
+                                                                                fontWeight: '400'
+                                                                            }}
+                                                                            placeholder="Enter commission percentage *"
+                                                                            keyboardType="numeric"
+                                                                            value={commissionValue}
+                                                                            onChangeText={(value) => {
+                                                                                const numValue = Number(value);
+                                                                                if (!isNaN(numValue) && numValue <= 100) {
+                                                                                    setCommissionValue(value);
+                                                                                    setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                } else if (value === '') {
+                                                                                    setCommissionValue('');
+                                                                                    setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                } else {
+                                                                                    setModalValidationErrors(prev => ({
+                                                                                        ...prev,
+                                                                                        commission: 'Commission percentage cannot exceed 100%'
+                                                                                    }));
+                                                                                }
+                                                                            }}
+                                                                            placeholderTextColor="grey"
+                                                                        />
+                                                                    </View>
+                                                                    {modalValidationErrors?.commission && (
+                                                                        <Text style={{
+                                                                            color: 'red',
+                                                                            fontSize: 10,
+                                                                            marginBottom: responsiveHeight(1),
+                                                                            marginTop: responsiveHeight(0.5),
+                                                                            alignSelf: 'flex-start',
+                                                                        }}>
+                                                                            {modalValidationErrors.commission}
                                                                         </Text>
                                                                     )}
 
@@ -4795,7 +5210,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         </TouchableOpacity>
                                                                         <TouchableOpacity
                                                                             style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
-                                                                            onPress={handleAddService } // 👈 add this
+                                                                            onPress={handleAddService} // 👈 add this
 
                                                                         >
                                                                             <LinearGradient
@@ -4831,13 +5246,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         <View style={styles.servicesContainer}>
                                                             {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services.map(
                                                                 (service, index) =>
-                                                                    service.serviceName && (
-                                                                        <View
-                                                                            key={index}
-                                                                            style={styles.serviceListItem}>
-                                                                            <View style={styles.serviceContent}>
-                                                                                {/* Service Name - Always show */}
-                                                                                <View
+                                                                    // service.serviceName && (
+                                                                    <View
+                                                                        key={index}
+                                                                        style={styles.serviceListItem}>
+                                                                        <View style={styles.serviceContent}>
+                                                                            {/* Service Name - Always show */}
+                                                                            {/* <View
                                                                                     style={styles.serviceNameRow}>
                                                                                     <Text
                                                                                         style={
@@ -4851,83 +5266,85 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                         }>
                                                                                         {service.serviceName}
                                                                                     </Text>
-                                                                                </View>
+                                                                                </View> */}
 
-                                                                                {/* Commission - Always show */}
-                                                                                <View
-                                                                                    style={styles.serviceCommRow}>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.serviceListText
-                                                                                        }>
-                                                                                        Commission:{' '}
-                                                                                    </Text>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.serviceListText
-                                                                                        }>
-                                                                                        {service.commissionValue}%
-                                                                                    </Text>
-                                                                                </View>
-
-                                                                                {/* Target - Only show if service has targetValue */}
-                                                                                {service.targetValue && (
-                                                                                    <View
-                                                                                        style={
-                                                                                            styles.serviceTargetRow
-                                                                                        }>
-                                                                                        <Text
-                                                                                            style={
-                                                                                                styles.serviceListText
-                                                                                            }>
-                                                                                            Target:
-                                                                                        </Text>
-                                                                                        <Text
-                                                                                            style={
-                                                                                                styles.serviceListText
-                                                                                            }>
-                                                                                            ₹ {service.targetValue}
-                                                                                        </Text>
-                                                                                    </View>
-                                                                                )}
+                                                                            {/* Commission - Always show */}
+                                                                            <View
+                                                                                style={styles.serviceCommRow}>
+                                                                                <Text
+                                                                                    style={
+                                                                                        styles.serviceListText
+                                                                                    }>
+                                                                                    Commission:{' '}
+                                                                                </Text>
+                                                                                <Text
+                                                                                    style={
+                                                                                        styles.serviceListText
+                                                                                    }>
+                                                                                    {service.commissionValue}%
+                                                                                </Text>
                                                                             </View>
-                                                                            <TouchableOpacity
-                                                                                style={styles.removeServiceButton}
-                                                                                onPress={() => {
-                                                                                    setEmployeeData(prevData => ({
-                                                                                        ...prevData,
-                                                                                        employeeSalaryDetails: {
-                                                                                            ...prevData.employeeSalaryDetails,
-                                                                                            salaryType: {
+
+                                                                            {/* Target - Only show if service has targetValue */}
+                                                                            {/* {service.targetValue && ( */}
+                                                                            {service.targetValue !== undefined && service.targetValue !== null && service.targetValue !== '' && Number(service.targetValue) !== 0 && (
+
+                                                                                <View
+                                                                                    style={
+                                                                                        styles.serviceTargetRow
+                                                                                    }>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        Target:
+                                                                                    </Text>
+                                                                                    <Text
+                                                                                        style={
+                                                                                            styles.serviceListText
+                                                                                        }>
+                                                                                        {service.targetValue}
+                                                                                    </Text>
+                                                                                </View>
+                                                                            )}
+                                                                        </View>
+                                                                        <TouchableOpacity
+                                                                            style={styles.removeServiceButton}
+                                                                            onPress={() => {
+                                                                                setEmployeeData(prevData => ({
+                                                                                    ...prevData,
+                                                                                    employeeSalaryDetails: {
+                                                                                        ...prevData.employeeSalaryDetails,
+                                                                                        salaryType: {
+                                                                                            ...prevData
+                                                                                                .employeeSalaryDetails
+                                                                                                .salaryType,
+                                                                                            commissionSalary: {
                                                                                                 ...prevData
                                                                                                     .employeeSalaryDetails
-                                                                                                    .salaryType,
-                                                                                                commissionSalary: {
-                                                                                                    ...prevData
-                                                                                                        .employeeSalaryDetails
-                                                                                                        .salaryType
-                                                                                                        .commissionSalary,
-                                                                                                    services:
-                                                                                                        prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
-                                                                                                            (_: any, i: any) =>
-                                                                                                                i !== index,
-                                                                                                        ),
-                                                                                                },
+                                                                                                    .salaryType
+                                                                                                    .commissionSalary,
+                                                                                                services:
+                                                                                                    prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
+                                                                                                        (_: any, i: any) =>
+                                                                                                            i !== index,
+                                                                                                    ),
                                                                                             },
                                                                                         },
-                                                                                    }));
-                                                                                }}>
-                                                                                <View style={styles.crossCircle}>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.removeButtonText
-                                                                                        }>
-                                                                                        ×
-                                                                                    </Text>
-                                                                                </View>
-                                                                            </TouchableOpacity>
-                                                                        </View>
-                                                                    ),
+                                                                                    },
+                                                                                }));
+                                                                            }}>
+                                                                            <View style={styles.crossCircle}>
+                                                                                <Text
+                                                                                    style={
+                                                                                        styles.removeButtonText
+                                                                                    }>
+                                                                                    ×
+                                                                                </Text>
+                                                                            </View>
+                                                                        </TouchableOpacity>
+                                                                    </View>
+                                                                // ),
                                                             )}
                                                         </View>
                                                     )}
@@ -4941,10 +5358,29 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             <>
                                 {employeeData?.employeeSalaryDetails?.type ===
                                     'Hourly' && (
-                                        <View style={styles.inputContainer}>
+                                        <View style={{ marginBottom: responsiveHeight(0) }}>
+                                            <Text style={{
+                                                color: '#666',
+                                                fontSize: responsiveFontSize(1.6),
+                                                fontWeight: '500',
+                                                marginLeft: responsiveWidth(3.5),
+                                                marginTop: responsiveHeight(1),
+                                                marginBottom: responsiveHeight(1)
+                                            }}>Hourly salary *</Text>
                                             <TextInput
-                                                style={styles.input}
-                                                placeholder="Enter hourly amount"
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    marginHorizontal: responsiveWidth(3.5),
+                                                    borderWidth: 0,
+                                                    color: '#000',
+                                                    fontWeight: '400'
+                                                }}
+                                                placeholder="Enter salary amount per hour"
                                                 keyboardType="numeric"
                                                 placeholderTextColor="grey"
                                                 value={String(
@@ -4965,13 +5401,40 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }))
                                                 }
                                             />
+                                            {validationErrors?.perHourSalary && (
+                                                <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                    {validationErrors.perHourSalary}
+                                                </Text>
+                                            )}
+
                                         </View>
                                     )}
 
                                 {employeeData?.employeeSalaryDetails?.type === 'Commission' && (
-                                    <View style={styles.inputContainer}>
+                                    <View style={{
+                                        marginBottom: responsiveHeight(0)
+                                    }}>
+                                        <Text style={{
+                                            color: '#666',
+                                            fontSize: responsiveFontSize(1.6),
+                                            fontWeight: '500',
+                                            marginLeft: responsiveWidth(3.5),
+                                            marginTop: responsiveHeight(1),
+                                            marginBottom: responsiveHeight(1)
+                                        }}>Commission percentage *</Text>
                                         <TextInput
-                                            style={styles.input}
+                                            style={{
+                                                backgroundColor: '#f5f5f5',
+                                                borderRadius: responsiveWidth(3),
+                                                paddingHorizontal: responsiveWidth(4),
+                                                height: responsiveHeight(6),
+                                                marginBottom: responsiveHeight(1),
+                                                fontSize: responsiveFontSize(1.7),
+                                                marginHorizontal: responsiveWidth(3.5),
+                                                borderWidth: 0,
+                                                color: '#000',
+                                                fontWeight: '400'
+                                            }}
                                             placeholder="Enter commission percentage *"
                                             keyboardType="numeric"
                                             placeholderTextColor="grey"
@@ -5016,22 +5479,17 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 }
                                             }}
                                         />
-                                        {validationErrors.commission && (
-                                            <Text style={{
-                                                color: 'red',
-                                                fontSize: 10,
-                                                marginLeft: 20,
-                                                marginTop: 4,
-                                            }}>
-                                                {validationErrors.commission}
+                                        {validationErrors?.commissionValue && (
+                                            <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                {validationErrors.commissionValue}
                                             </Text>
                                         )}
+
                                     </View>
                                 )}
                             </>
                         )}
                     </ScrollView>
-
 
                 </ScrollView>
             </View>
@@ -5043,6 +5501,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     onPress={() => {
                         setVisible(false);
                         onClose();
+                        setTimeout(() => {
+                            resetForm();
+                        }, 300);
                     }}
                     style={{
                         backgroundColor: '#fff',
@@ -5225,9 +5686,6 @@ const styles = StyleSheet.create({
         shadowOpacity: 0, // No shadow opacity on iOS
         shadowRadius: 0, // No shadow radius on iOS
         shadowOffset: { width: 0, height: 0 }, // No shadow offset on iOS
-
-
-
     },
     inputss: {
         height: responsiveHeight(5),
@@ -5247,23 +5705,26 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
     },
     inputss2: {
-        height: responsiveHeight(5),
-        width: responsiveWidth(80),
+        height: responsiveHeight(6),
+        // width: responsiveWidth(80),
         flexDirection: 'row', // Align text and icon horizontally
         alignItems: 'center', // Center alignment vertically
         borderWidth: 0,
         borderColor: '#e5e5e5', // Light gray for border
-        borderRadius: responsiveWidth(2),
+        borderRadius: responsiveWidth(3),
         backgroundColor: '#f5f5f5',
-        marginTop: responsiveHeight(2),
-        marginLeft: responsiveHeight(2.5),
-        paddingHorizontal: 15, // Adjust spacing for text and icon
-        fontSize: responsiveFontSize(1.8),
+        // marginTop: responsiveHeight(2),
+        marginHorizontal: responsiveWidth(3.5),
+        marginBottom: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(4),
+        fontSize: responsiveFontSize(1.7),
         elevation: 0,
         shadowOpacity: 0,
         shadowRadius: 0,
         shadowOffset: { width: 0, height: 0 },
         justifyContent: 'space-between',
+        color: '#000',
+        fontWeight: '400'
     },
     InputFlex: {
         display: 'flex',
@@ -5287,9 +5748,9 @@ const styles = StyleSheet.create({
     },
     InputHeading: {
         color: '#b0b0b0' /* Light gray color */,
-        fontSize: responsiveFontSize(1.8),
+        fontSize: responsiveFontSize(1.6),
         fontWeight: '500',
-        marginLeft: responsiveWidth(7),
+        marginLeft: responsiveWidth(3.5),
         marginTop: responsiveHeight(2),
         marginBottom: responsiveHeight(0.2),
     },
@@ -5569,7 +6030,7 @@ const styles = StyleSheet.create({
     placeholderStyle: {
         justifyContent: 'center',
         alignItems: 'center',
-        fontSize: responsiveFontSize(1.8),
+        fontSize: responsiveFontSize(1.7),
         color: '#999999', // Subtle gray placeholder text
         fontFamily: 'Roboto-Regular',
     },
@@ -5859,7 +6320,7 @@ const styles = StyleSheet.create({
         // bottom: responsiveHeight(14),
         alignItems: 'flex-end',
         justifyContent: 'flex-end',
-        marginTop: responsiveHeight(2),
+        // marginTop: responsiveHeight(2),
     },
     AddButtonWithInputFieldCircular: {
         height: responsiveHeight(4), // Adjust size for a circular shape
@@ -6081,12 +6542,12 @@ const styles = StyleSheet.create({
     },
     targetContainer: {
         // marginTop: 15,
-        marginBottom: 10,
+        marginBottom: responsiveHeight(2),
     },
     questionContainer: {
         display: 'flex',
         flexDirection: 'row',
-        marginTop: 15,
+        // marginTop: 15,
         marginBottom: 10,
         justifyContent: 'space-between',
     },
@@ -6095,7 +6556,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-start',
         marginTop: 8,
         marginLeft: 15,
-        gap: 5,
+        gap: 1,
     },
     radioButton: {
         paddingVertical: 8,
@@ -6197,22 +6658,24 @@ const styles = StyleSheet.create({
         backgroundColor: '#7E57C2',
     },
     serviceListItem: {
-        // backgroundColor: '#f5f5f5',
+        // backgroundColor: 'red',
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: 10,
+        paddingHorizontal: responsiveWidth(3.5),
         // gap: 10,
         borderRadius: 5,
         width: '100%',
+        gap: responsiveWidth(3.5),
+        marginBottom: responsiveHeight(1)
     },
     serviceContent: {
         backgroundColor: '#F9F9F9',
         // borderWidth: 1,
         // borderColor: 'black',
-        width: responsiveWidth(70),
-        marginLeft: responsiveHeight(1.5),
-        borderRadius: 5,
+        width: responsiveWidth(75),
+        // marginLeft: responsiveHeight(1.5),
+        borderRadius: 10,
         // marginTop: responsiveHeight(2),
         padding: 15,
     },

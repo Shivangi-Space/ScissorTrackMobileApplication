@@ -124,6 +124,7 @@ const Customer = ({ navigation }: CustomerProps) => {
   const [isLoading, setLoading] = useState(true);
   const [value, setValue] = useState(null);
   const [salonId, setSalonId] = useState<string | null>('');
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   // const [customerId, setcustomerId] = useState<string | null>('');
   const [addModalVisible, setAddModalVisible] = useState(false);
   let customerIdw: any;
@@ -219,11 +220,11 @@ const Customer = ({ navigation }: CustomerProps) => {
 
   const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
     if (!text) return null;
-    
-    const reducedText = text.length > maxLength 
-      ? `${text.substring(0, maxLength)}...` 
+
+    const reducedText = text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
       : text;
-      
+
     return reducedText;
   };
 
@@ -371,12 +372,12 @@ const Customer = ({ navigation }: CustomerProps) => {
         }));
         return; // Don't close modal, just return
       }
-      
+
       await clientFormSchema.validate(client, { abortEarly: false });
 
       // Close modal immediately only if validation passes
       setAddModalVisible(false);
-      
+
       // Show global loader
       setIsAdding(true);
 
@@ -605,11 +606,11 @@ const Customer = ({ navigation }: CustomerProps) => {
 
   const isDateInRange = (dateStr: string) => {
     if (!startDate && !endDate) return true;
-    
+
     const date = new Date(dateStr);
     const start = startDate ? new Date(startDate.setHours(0, 0, 0, 0)) : null;
     const end = endDate ? new Date(endDate.setHours(23, 59, 59, 999)) : null;
-    
+
     if (start && end) {
       return date >= start && date <= end;
     } else if (start) {
@@ -623,17 +624,17 @@ const Customer = ({ navigation }: CustomerProps) => {
   const handleSearch = (text: string) => {
     setSearchText(text);
     setError(null);
-    
+
     try {
       let filteredList = allList;
-      
+
       // Apply date filter if active
       if (isFilterActive && (startDate || endDate)) {
-        filteredList = filteredList.filter((client: any) => 
+        filteredList = filteredList.filter((client: any) =>
           isDateInRange(client.dateCreated)
         );
       }
-      
+
       // Apply search filter
       if (text) {
         filteredList = filteredList.filter(
@@ -644,7 +645,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               client.clientPhoneNumber.includes(text))
         );
       }
-      
+
       setFilteredCustomer(filteredList);
     } catch (err) {
       setError('Error filtering customers. Please try again.');
@@ -662,7 +663,7 @@ const Customer = ({ navigation }: CustomerProps) => {
           {startDate ? moment(startDate).format('DD/MM/YYYY') : 'Start Date'}
         </Text>
       </TouchableOpacity>
-      
+
       <TouchableOpacity
         style={[styles.dateButton, endDate && styles.dateButtonActive]}
         onPress={() => setShowDatePicker('end')}
@@ -671,7 +672,7 @@ const Customer = ({ navigation }: CustomerProps) => {
           {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End Date'}
         </Text>
       </TouchableOpacity>
-      
+
       {(startDate || endDate) && (
         <TouchableOpacity
           style={styles.clearFilterButton}
@@ -688,775 +689,792 @@ const Customer = ({ navigation }: CustomerProps) => {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-        >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={handleMenuPress}
-            style={styles.menuButton}
-          >
-            <MaterialIcons name="menu" size={28} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Customers</Text>
-          </View>
-        </View>
-        </LinearGradient>
-
-      <View style={styles.searchContainer}>
-        <Image
-          source={require('../../assets/Icons/search.png')}
-          style={styles.searchIcon}
-        />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by name or phone number"
-          value={searchText}
-          onChangeText={handleSearch}
-          placeholderTextColor="#7A92A5"
-        />
-      </View>
-
-  
-
-      {filteredCustomer.length > 0 ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollViewContent}
-        >
-          {filteredCustomer.map((value: any, index: any) => (
-            value.clientStatus === 'active' && (
-              <TouchableOpacity
-                key={index}
-                style={styles.customerCard}
-                onPress={() => navigation.navigate('SingleCustomer', { client: value })}
-              >
-                <View style={styles.customerCardHeader}>
-                  <View
-                    style={{
-                      marginLeft: responsiveWidth(3),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      backgroundColor: '#F4F6F8',
-                      borderRadius: 60,
-                      width: 40,
-                      height: 40,
-                    }}>
-                    <Image
-                      source={
-                        value?.clientGender === 'Female'
-                          ? require('../../assets/Icons/femaleAvatar.png')
-                          : value?.clientGender === 'Male'
-                            ? require('../../assets/Icons/maleAvatar.png')
-                            : require('../../assets/Icons/userAvatar.png')
-                      }
-                      style={{
-                        height: 30,
-                        width: 30,
-                        borderRadius: 50,
-                      }}
-                    />
-                  </View>
-                  <View style={styles.customerInfo}>
-                    <Text style={styles.customerName}>
-                      <StringReduce 
-                        text={value.clientName && value.clientName.trim()
-                          ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
-                          : '-'}
-                          maxLength={20}
-                      />
-                    </Text>
-                    <Text style={styles.customerPhone}>
-                      {value.clientPhoneNumber || '---'}
-                    </Text>
-                  </View>
-                  <MaterialIcons name="chevron-right" size={24} color="#666" />
-                </View>
-
-              </TouchableOpacity>
-            )
-          ))}
-        </ScrollView>
-      )  : isLoading ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color="#8A2BE2" />
-          <Text
-            style={{
-              color: '#8A2BE2',
-              fontSize: responsiveFontSize(1.8),
-              fontWeight: '500',
-              marginTop: 5,
-            }}>
-            Loading customers...
-          </Text>
-        </View>
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginBottom: 15,
-          }}>
-          <Image
-            source={require('../../assets/Images/MaskGroup.png')}
-            style={{
-              height: responsiveHeight(20),
-              width: responsiveWidth(43),
-              marginBottom: responsiveHeight(2),
-            }}
-          />
-          {searchText || isFilterActive ? (
-            <>
-              <Text
-                style={{
-                  color: '#000',
-                  fontSize: 15,
-                  fontWeight: '500',
-                  marginBottom: responsiveHeight(1),
-                }}>
-                {searchText ? 'No customer found' : 'No customers in selected date range'}
-              </Text>
-              <Text
-                style={{
-                  color: 'grey',
-                  textAlign: 'center',
-                  lineHeight: 20,
-                  fontSize: responsiveFontSize(1.9)
-                }}>
-                {searchText
-                  ? `We couldn't find any customers matching "${searchText}"\nTry adjusting your search or add a new customer.`
-                  : 'Try selecting a different date range.'}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text
-                style={{
-                  color: '#000',
-                  fontSize: 15,
-                  fontWeight: '500',
-                  marginBottom: responsiveHeight(1),
-                }}>
-                No Customers added yet
-              </Text>
-              <Text
-                style={{
-                  color: 'grey',
-                  textAlign: 'center',
-                  lineHeight: 20,
-                  fontSize: responsiveFontSize(1.9)
-                }}>
-                Looks like you haven't added any customers yet.{'\n'}Tap '+' to add a new customer!
-              </Text>
-            </>
-          )}
-        </View>
-      )}
-
-      {showDatePicker && (
-        <DateTimePicker
-          value={showDatePicker === 'start' ? (startDate || new Date()) : (endDate || new Date())}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={(event, selectedDate) => {
-            if (event.type === 'set' && selectedDate) {
-              handleDateSelect(showDatePicker, selectedDate);
-              setIsFilterActive(true);
-              handleSearch(searchText);
-            } else {
-              setShowDatePicker(null);
-            }
-          }}
-          maximumDate={new Date()}
-          minimumDate={showDatePicker === 'end' && startDate ? startDate : undefined}
-        />
-      )}
-
-
-      <TouchableOpacity  onPress={toggle} style={styles.addButton} >
+    <KeyboardAvoidingView
+      style={{
+        flex: 1,
+      }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <View style={styles.container}>
         <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
           locations={[0, 1]}
-          style={styles.addButtonGradient}
+          style={styles.headerGradient}
         >
-          <Text style={styles.addButtonText}>+</Text>
-        </LinearGradient>
-      </TouchableOpacity>
-
-      <Modal isVisible={addModalVisible}
-        useNativeDriver={true}
-        hideModalContentWhileAnimating={true}
-        animationInTiming={300}
-        animationOutTiming={300}
-        backdropOpacity={0.3}
-        style={{
-          margin: 0,
-          marginHorizontal: responsiveWidth(4),
-          justifyContent: 'flex-end',
-          marginTop: responsiveHeight(10),
-        }}
-      >
-        <View style={{
-          height: '99%',
-          backgroundColor: '#fff',
-          borderRadius: responsiveWidth(5),
-          overflow: 'hidden',
-        }}>
-          {/* Gradient Header */}
-          <LinearGradient
-            colors={['#273186', '#E194D3']}
-            start={{ x: 0.1, y: 0.1 }}
-            end={{ x: 1, y: 0.5 }}
-            style={{
-              borderTopLeftRadius: responsiveWidth(5),
-              borderTopRightRadius: responsiveWidth(5),
-              paddingVertical: responsiveHeight(3),
-              alignItems: 'center',
-            }}
-          >
-            <Text style={{
-              color: '#fff',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-            }}>Add Customer</Text>
-          </LinearGradient>
-
-          {/* White Box */}
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            style={{
-              backgroundColor: '#fff',
-              borderBottomLeftRadius: responsiveWidth(5),
-              borderBottomRightRadius: responsiveWidth(5),
-              paddingTop: responsiveHeight(2),
-              paddingBottom: 5,
-              shadowColor: '#000',
-              shadowOpacity: 0.08,
-              shadowRadius: 8,
-              elevation: 5,
-              height: responsiveHeight(80),
-            }}>
-            <ScrollView
-              contentContainerStyle={{
-                paddingHorizontal: responsiveWidth(3.5),
-                paddingBottom: responsiveHeight(12),
-                flexGrow: 1,
-              }}
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={handleMenuPress}
+              style={styles.menuButton}
             >
-              {/* Customer Name */}
-              <View style={{  }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Customer name</Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: validationErrors.clientName ? responsiveHeight(0.5) : responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  placeholder="Enter customer name"
-                  placeholderTextColor="#888"
-                  onChangeText={text => {
-                    // Filter out non-alphabetic characters (only allow letters and spaces)
-                    const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-                    
-                    // Remove multiple consecutive spaces but keep single spaces
-                    const cleanedText = filteredText.replace(/\s+/g, ' ');
-                    
-                    handleInputChange('clientName', cleanedText);
+              <MaterialIcons name="menu" size={28} color="#fff" />
+            </TouchableOpacity>
+            <View style={styles.headerContent}>
+              <Text style={styles.headerTitle}>Customers</Text>
+            </View>
+          </View>
+        </LinearGradient>
 
-                    if (text.trim().length > 100) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        clientName: 'Customer name can\'t exceed 100 characters',
-                      }));
-                    } else if (text.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(text)) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        clientName: 'Only alphabet characters are allowed with space between names',
-                      }));
-                    } else {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        clientName: '',
-                      }));
-                    }
-                  }}
-                  value={client.clientName}
-                />
-                {validationErrors.clientName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                    {validationErrors.clientName}
-                  </Text>
-                )}
-              </View>
+        <View style={styles.searchContainer}>
+          <Image
+            source={require('../../assets/Icons/search.png')}
+            style={styles.searchIcon}
+          />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by name or phone number"
+            value={searchText}
+            onChangeText={handleSearch}
+            placeholderTextColor="#7A92A5"
+          />
+        </View>
 
-              {/* Email */}
-              <View style={{  }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-            
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Email</Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: validationErrors.clientEmail ? responsiveHeight(0.5) : responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  placeholder="Enter email address"
-                  placeholderTextColor="#888"
-                  keyboardType="email-address"
-                  onChangeText={text => handleInputChange('clientEmail', text)}
-                  value={client.clientEmail}
-                />
-                {validationErrors.clientEmail && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                    {validationErrors.clientEmail}
-                  </Text>
-                )}
-              </View>
 
-              {/* Mobile Number */}
-              <View style={{  }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-          
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Phone number *</Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: validationErrors.clientPhoneNumber ? responsiveHeight(0.5) : responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  placeholder="Enter phone number"
-                  placeholderTextColor="#888"
-                  keyboardType="numeric"
-                  onChangeText={text => handleInputChange('clientPhoneNumber', text)}
-                  value={client.clientPhoneNumber}
-                />
-                {validationErrors.clientPhoneNumber && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                    {validationErrors.clientPhoneNumber}
-                  </Text>
-                )}
-              </View>
 
-              {/* Date of Birth */}
-              <View style={{ }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-               
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Date of birth</Text>
+        {filteredCustomer.length > 0 ? (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollViewContent}
+          >
+            {filteredCustomer.map((value: any, index: any) => (
+              value.clientStatus === 'active' && (
                 <TouchableOpacity
-                  onPress={() => setOpen(true)}
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    justifyContent: 'center',
-                    marginBottom: responsiveHeight(1),
-                  }}
+                  key={index}
+                  style={styles.customerCard}
+                  onPress={() => navigation.navigate('SingleCustomer', { client: value })}
                 >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{
-                      fontSize: responsiveFontSize(1.7),
-                      color: client.clientDateofBirth ? '#000' : '#888',
-                    }}>
-                      {client.clientDateofBirth
-                        ? moment(client.clientDateofBirth, 'YYYY-MM-DD').format('DD/MM/YYYY')
-                        : 'Select date of birth'}
-                    </Text>
-                    <Image
-                      source={require('../../assets/Icons/inputfieldCalendar.png')}
-                      style={{ width: 20, height: 20, opacity: 0.5 }}
-                    />
-                  </View>
-                </TouchableOpacity>
-              </View>
-
-              {open && (
-                <DateTimePicker
-                  value={date || new Date()}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={(event, selectedDate) => {
-                    const { type } = event;
-                    setOpen(false);
-                    if (type === "set" && selectedDate) {
-                      setDate(selectedDate);
-                      const year = selectedDate.getFullYear();
-                      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-                      const day = String(selectedDate.getDate()).padStart(2, '0');
-                      const formattedDate = `${year}-${month}-${day}`;
-                      handleInputChange('clientDateofBirth', formattedDate);
-                    }
-                  }}
-                  maximumDate={new Date()}
-                />
-              )}
-
-              {/* Gender */}
-              <View style={{ }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-            
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Gender</Text>
-                <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    borderWidth: 0,
-                  }}
-                  itemTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5)
-                  }}
-                  placeholderStyle={{
-                    color: '#888',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5)
-                  }}
-                  selectedTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5)
-                  }}
-                  containerStyle={{
-                    borderRadius: responsiveWidth(2),
-                    marginHorizontal: responsiveWidth(1),
-                    marginVertical: responsiveHeight(0.2),
-                    overflow: 'hidden'
-                  }}
-                  data={data}
-                  maxHeight={responsiveHeight(40)}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Select gender"
-                  value={client.clientGender}
-                  onChange={item => {
-                    handleInputChange('clientGender', item.value);
-                  }}
-                  iconStyle={{ tintColor: '#6643b5' }}
-                  renderItem={(item, selected) => (
-                    <View style={{
-                      paddingVertical: responsiveHeight(1),
-                      paddingHorizontal: responsiveWidth(3),
-                      borderRadius: responsiveWidth(2),
-                      backgroundColor: selected ? '#E194D3' : 'transparent'
-                    }}>
-                      <Text style={{
-                        color: selected ? '#000' : '#000',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                        paddingLeft: responsiveWidth(2),
+                  <View style={styles.customerCardHeader}>
+                    <View
+                      style={{
+                        marginLeft: responsiveWidth(3),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: '#F4F6F8',
+                        borderRadius: 60,
+                        width: 40,
+                        height: 40,
                       }}>
-                        {item.label}
+                      <Image
+                        source={
+                          value?.clientGender === 'Female'
+                            ? require('../../assets/Icons/femaleAvatar.png')
+                            : value?.clientGender === 'Male'
+                              ? require('../../assets/Icons/maleAvatar.png')
+                              : require('../../assets/Icons/userAvatar.png')
+                        }
+                        style={{
+                          height: 30,
+                          width: 30,
+                          borderRadius: 50,
+                        }}
+                      />
+                    </View>
+                    <View style={styles.customerInfo}>
+                      <Text style={styles.customerName}>
+                        <StringReduce
+                          text={value.clientName && value.clientName.trim()
+                            ? value.clientName.charAt(0).toUpperCase() + value.clientName.slice(1)
+                            : '-'}
+                          maxLength={20}
+                        />
+                      </Text>
+                      <Text style={styles.customerPhone}>
+                        {value.clientPhoneNumber || '---'}
                       </Text>
                     </View>
-                  )}
-                />
-              </View>
-            </ScrollView>
+                    <MaterialIcons name="chevron-right" size={24} color="#666" />
+                  </View>
+
+                </TouchableOpacity>
+              )
+            ))}
           </ScrollView>
-        </View>
-        {/* Buttons Row */}
-        <View style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: '#fff',
-          marginTop: responsiveHeight(-8),
-          marginBottom: responsiveHeight(0),
-          padding: 8,
-          gap: 2,
-        }}>
-          <TouchableOpacity
+        ) : isLoading ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <ActivityIndicator size="large" color="#8A2BE2" />
+            <Text
+              style={{
+                color: '#8A2BE2',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginTop: 5,
+              }}>
+              Loading customers...
+            </Text>
+          </View>
+        ) : (
+          <View
             style={{
-              backgroundColor: '#fff',
-              borderRadius: 10,
-              borderWidth: 1.5,
-              borderColor: '#E8E7E7',
               flex: 1,
-              height: responsiveHeight(6),
               justifyContent: 'center',
               alignItems: 'center',
-              marginHorizontal: responsiveWidth(2),
-              marginRight: 6,
+              marginBottom: 15,
+            }}>
+            <Image
+              source={require('../../assets/Images/MaskGroup.png')}
+              style={{
+                height: responsiveHeight(20),
+                width: responsiveWidth(43),
+                marginBottom: responsiveHeight(2),
+              }}
+            />
+            {searchText || isFilterActive ? (
+              <>
+                <Text
+                  style={{
+                    color: '#000',
+                    fontSize: 15,
+                    fontWeight: '500',
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  {searchText ? 'No customer found' : 'No customers in selected date range'}
+                </Text>
+                <Text
+                  style={{
+                    color: 'grey',
+                    textAlign: 'center',
+                    lineHeight: 20,
+                    fontSize: responsiveFontSize(1.9)
+                  }}>
+                  {searchText
+                    ? `We couldn't find any customers matching "${searchText}"\nTry adjusting your search or add a new customer.`
+                    : 'Try selecting a different date range.'}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text
+                  style={{
+                    color: '#000',
+                    fontSize: 15,
+                    fontWeight: '500',
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  No Customers added yet
+                </Text>
+                <Text
+                  style={{
+                    color: 'grey',
+                    textAlign: 'center',
+                    lineHeight: 20,
+                    fontSize: responsiveFontSize(1.9)
+                  }}>
+                  Looks like you haven't added any customers yet.{'\n'}Tap '+' to add a new customer!
+                </Text>
+              </>
+            )}
+          </View>
+        )}
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={showDatePicker === 'start' ? (startDate || new Date()) : (endDate || new Date())}
+            mode="date"
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+            onChange={(event, selectedDate) => {
+              if (event.type === 'set' && selectedDate) {
+                handleDateSelect(showDatePicker, selectedDate);
+                setIsFilterActive(true);
+                handleSearch(searchText);
+              } else {
+                setShowDatePicker(null);
+              }
             }}
-            onPress={toggle}
-          >
-            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
-            onPress={() => { debouncedHandleSubmit(); }}
-            disabled={isAdding}
-          >
+            maximumDate={new Date()}
+            minimumDate={showDatePicker === 'end' && startDate ? startDate : undefined}
+          />
+        )}
+
+        <Modal isVisible={addModalVisible}
+          useNativeDriver={true}
+          hideModalContentWhileAnimating={true}
+          animationInTiming={300}
+          animationOutTiming={300}
+          backdropOpacity={0.3}
+          style={{
+            margin: 0,
+            marginHorizontal: responsiveWidth(4),
+            justifyContent: 'flex-end',
+            marginTop: responsiveHeight(10),
+          }}
+        >
+          <View style={{
+            height: '99%',
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(5),
+            overflow: 'hidden',
+          }}>
+            {/* Gradient Header */}
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
               end={{ x: 1, y: 0.5 }}
               style={{
-                borderRadius: responsiveWidth(2),
-                height: responsiveHeight(6),
-                justifyContent: 'center',
+                borderTopLeftRadius: responsiveWidth(5),
+                borderTopRightRadius: responsiveWidth(5),
+                paddingVertical: responsiveHeight(3),
                 alignItems: 'center',
               }}
             >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
-                {isAdding ? 'Adding...' : 'Add'}
-              </Text>
+              <Text style={{
+                color: '#fff',
+                fontSize: responsiveFontSize(2.5),
+                fontWeight: '700',
+              }}>Add Customer</Text>
             </LinearGradient>
-          </TouchableOpacity>
-        </View>
-      </Modal>
 
-      <Modal isVisible={isModalVisible}>
-        <View style={{ borderRadius: 24, overflow: 'hidden', marginHorizontal: 10 }}>
-          {/* Gradient Header */}
-          <LinearGradient
-            colors={['#273186', '#E194D3']}
-            start={{ x: 0.1, y: 0.1 }}
-            end={{ x: 1, y: 0.5 }}
-            style={{
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              paddingVertical: 24,
-              alignItems: 'center',
-            }}
-          >
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Update Customer</Text>
-          </LinearGradient>
-          <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
-            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <TextInput
-                style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
-                placeholder="Customer Name *"
-                value={updateServiceFormData.clientName}
-                onChangeText={text => handleUpdateInputChange('clientName', text)}
-                placeholderTextColor={'#888'}
-              />
-              <TextInput
-                style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
-                placeholder="E-mail*"
-                value={updateServiceFormData.clientEmail}
-                onChangeText={text => handleUpdateInputChange('clientEmail', text)}
-                keyboardType="email-address"
-                placeholderTextColor={'#888'}
-              />
-              <TextInput
-                style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
-                placeholder="Contact Number*"
-                value={updateServiceFormData.clientPhoneNumber}
-                onChangeText={text => handleUpdateInputChange('clientPhoneNumber', text)}
-                keyboardType="numeric"
-                placeholderTextColor={'#888'}
-              />
-              <TouchableOpacity
-                onPress={() => setOpenUpdate(true)}
-                style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, justifyContent: 'center', borderWidth: 0 }}
+            {/* White Box */}
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              style={{
+                backgroundColor: '#fff',
+                borderBottomLeftRadius: responsiveWidth(5),
+                borderBottomRightRadius: responsiveWidth(5),
+                paddingTop: responsiveHeight(2),
+                paddingBottom: 5,
+                shadowColor: '#000',
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+                elevation: 5,
+                height: responsiveHeight(80),
+              }}>
+              <ScrollView
+                contentContainerStyle={{
+                  paddingHorizontal: responsiveWidth(3.5),
+                  paddingBottom: responsiveHeight(12),
+                  flexGrow: 1,
+                }}
               >
-                <Text style={{ color: updateServiceFormData.clientDateofBirth ? '#222' : '#888', fontSize: 16 }}>
-                  {/* {updateServiceFormData.clientDateofBirth || 'Date of birth *'} */}
-                  {client.clientDateofBirth
+                {/* Customer Name */}
+                <View style={{}}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Customer name</Text>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: validationErrors.clientName ? responsiveHeight(0.5) : responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }}
+                    placeholder="Enter customer name"
+                    placeholderTextColor="#888"
+                    onChangeText={text => {
+                      // Filter out non-alphabetic characters (only allow letters and spaces)
+                      const filteredText = text.replace(/[^A-Za-z\s]/g, '');
+
+                      // Remove multiple consecutive spaces but keep single spaces
+                      const cleanedText = filteredText.replace(/\s+/g, ' ');
+
+                      handleInputChange('clientName', cleanedText);
+
+                      if (text.trim().length > 100) {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          clientName: 'Customer name can\'t exceed 100 characters',
+                        }));
+                      } else if (text.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(text)) {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          clientName: 'Only alphabet characters are allowed with space between names',
+                        }));
+                      } else {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          clientName: '',
+                        }));
+                      }
+                    }}
+                    value={client.clientName}
+                  />
+                  {validationErrors.clientName && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.clientName}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Email */}
+                <View style={{}}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Email</Text>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: validationErrors.clientEmail ? responsiveHeight(0.5) : responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }}
+                    placeholder="Enter email address"
+                    placeholderTextColor="#888"
+                    keyboardType="email-address"
+                    onChangeText={text => handleInputChange('clientEmail', text)}
+                    value={client.clientEmail}
+                  />
+                  {validationErrors.clientEmail && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.clientEmail}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Mobile Number */}
+                <View style={{}}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Phone number *</Text>
+                  <TextInput
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: validationErrors.clientPhoneNumber ? responsiveHeight(0.5) : responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }}
+                    placeholder="Enter phone number"
+                    placeholderTextColor="#888"
+                    keyboardType="numeric"
+                    onChangeText={text => handleInputChange('clientPhoneNumber', text)}
+                    value={client.clientPhoneNumber}
+                  />
+                  {validationErrors.clientPhoneNumber && (
+                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                      {validationErrors.clientPhoneNumber}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Date of Birth */}
+                <View style={{}}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Date of birth</Text>
+                  <TouchableOpacity
+                    onPress={() => setOpen(true)}
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      marginBottom: responsiveHeight(1),
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{
+                        fontSize: responsiveFontSize(1.7),
+                        color: client.clientDateofBirth ? '#000' : '#888',
+                      }}>
+                        {client.clientDateofBirth
+                          ? moment(client.clientDateofBirth, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                          : 'Select date of birth'}
+                      </Text>
+                      <Image
+                        source={require('../../assets/Icons/inputfieldCalendar.png')}
+                        style={{ width: 20, height: 20, opacity: 0.5 }}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </View>
+
+                {open && (
+                  <DateTimePicker
+                    value={date || new Date()}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      const { type } = event;
+                      setOpen(false);
+                      if (type === "set" && selectedDate) {
+                        setDate(selectedDate);
+                        const year = selectedDate.getFullYear();
+                        const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                        const day = String(selectedDate.getDate()).padStart(2, '0');
+                        const formattedDate = `${year}-${month}-${day}`;
+                        handleInputChange('clientDateofBirth', formattedDate);
+                      }
+                    }}
+                    maximumDate={new Date()}
+                  />
+                )}
+
+                {/* Gender */}
+                <View style={{}}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Gender</Text>
+                  <Dropdown
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      borderWidth: 0,
+                    }}
+                    itemTextStyle={{
+                      color: '#000',
+                      fontSize: responsiveFontSize(1.7),
+                      paddingVertical: responsiveHeight(0.5)
+                    }}
+                    placeholderStyle={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.7),
+                      paddingVertical: responsiveHeight(0.5)
+                    }}
+                    selectedTextStyle={{
+                      color: '#000',
+                      fontSize: responsiveFontSize(1.7),
+                      paddingVertical: responsiveHeight(0.5)
+                    }}
+                    containerStyle={{
+                      borderRadius: responsiveWidth(2),
+                      marginHorizontal: responsiveWidth(1),
+                      marginVertical: responsiveHeight(0.2),
+                      overflow: 'hidden'
+                    }}
+                    data={data}
+                    maxHeight={responsiveHeight(40)}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Select gender"
+                    value={client.clientGender}
+                    onChange={item => {
+                      handleInputChange('clientGender', item.value);
+                    }}
+                    iconStyle={{ tintColor: '#6643b5' }}
+                    renderItem={(item, selected) => (
+                      <View style={{
+                        paddingVertical: responsiveHeight(1),
+                        paddingHorizontal: responsiveWidth(3),
+                        borderRadius: responsiveWidth(2),
+                        backgroundColor: selected ? '#E194D3' : 'transparent'
+                      }}>
+                        <Text style={{
+                          color: selected ? '#000' : '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5),
+                          paddingLeft: responsiveWidth(2),
+                        }}>
+                          {item.label}
+                        </Text>
+                      </View>
+                    )}
+                  />
+                </View>
+              </ScrollView>
+            </ScrollView>
+          </View>
+          {/* Buttons Row */}
+          <View style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            marginTop: responsiveHeight(-8),
+            marginBottom: responsiveHeight(0),
+            padding: 8,
+            gap: 2,
+          }}>
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#fff',
+                borderRadius: 10,
+                borderWidth: 1.5,
+                borderColor: '#E8E7E7',
+                flex: 1,
+                height: responsiveHeight(6),
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginHorizontal: responsiveWidth(2),
+                marginRight: 6,
+              }}
+              onPress={toggle}
+            >
+              <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+              onPress={() => { debouncedHandleSubmit(); }}
+              disabled={isAdding}
+            >
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderRadius: responsiveWidth(2),
+                  height: responsiveHeight(6),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                  {isAdding ? 'Adding...' : 'Add'}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        </Modal>
+
+        <Modal isVisible={isModalVisible}>
+          <View style={{ borderRadius: 24, overflow: 'hidden', marginHorizontal: 10 }}>
+            {/* Gradient Header */}
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                paddingVertical: 24,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Update Customer</Text>
+            </LinearGradient>
+            <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <TextInput
+                  style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
+                  placeholder="Customer Name *"
+                  value={updateServiceFormData.clientName}
+                  onChangeText={text => handleUpdateInputChange('clientName', text)}
+                  placeholderTextColor={'#888'}
+                />
+                <TextInput
+                  style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
+                  placeholder="E-mail*"
+                  value={updateServiceFormData.clientEmail}
+                  onChangeText={text => handleUpdateInputChange('clientEmail', text)}
+                  keyboardType="email-address"
+                  placeholderTextColor={'#888'}
+                />
+                <TextInput
+                  style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, fontSize: 16, borderWidth: 0, color: '#222' }}
+                  placeholder="Contact Number*"
+                  value={updateServiceFormData.clientPhoneNumber}
+                  onChangeText={text => handleUpdateInputChange('clientPhoneNumber', text)}
+                  keyboardType="numeric"
+                  placeholderTextColor={'#888'}
+                />
+                <TouchableOpacity
+                  onPress={() => setOpenUpdate(true)}
+                  style={{ backgroundColor: '#F5F5F8', borderRadius: 12, paddingHorizontal: 16, height: 48, marginBottom: 16, justifyContent: 'center', borderWidth: 0 }}
+                >
+                  <Text style={{ color: updateServiceFormData.clientDateofBirth ? '#222' : '#888', fontSize: 16 }}>
+                    {/* {updateServiceFormData.clientDateofBirth || 'Date of birth *'} */}
+                    {client.clientDateofBirth
                       ? moment(client.clientDateofBirth, 'YYYY-MM-DD').format('DD/MM/YYYY')
                       : 'Date of birth'}
-                </Text>
-              </TouchableOpacity>
-              {openUpdate && (
-                <DateTimePicker
-                  value={date}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={(event, selectedDate) => {
-                    setOpenUpdate(false);
-                    if (selectedDate) {
-                      setDate(selectedDate);
-                      const formattedDate = selectedDate.toISOString().split('T')[0];
-                      handleUpdateInputChange('clientDateofBirth', formattedDate);
-                    }
-                  }}
-                  maximumDate={new Date()}
-                />
-              )}
+                  </Text>
+                </TouchableOpacity>
+                {openUpdate && (
+                  <DateTimePicker
+                    value={date}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      setOpenUpdate(false);
+                      if (selectedDate) {
+                        setDate(selectedDate);
+                        const formattedDate = selectedDate.toISOString().split('T')[0];
+                        handleUpdateInputChange('clientDateofBirth', formattedDate);
+                      }
+                    }}
+                    maximumDate={new Date()}
+                  />
+                )}
 
-              <View style={{ flexDirection: 'row', marginTop: 24, marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', marginTop: 24, marginBottom: 8 }}>
+                  <TouchableOpacity
+                    style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: '#E8E7E7', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}
+                    onPress={toggleModal}
+                  >
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={{ flex: 1, height: 48, borderRadius: 12, overflow: 'hidden' }}
+                    onPress={() => { debouncedUpdateButton(); }}
+                    disabled={isAdding}
+                  >
+                    <LinearGradient
+                      colors={['#273186', '#E194D3']}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={{ borderRadius: 12, height: 48, justifyContent: 'center', alignItems: 'center' }}
+                    >
+                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{isAdding ? 'Updating...' : 'Update'}</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+        <Modal isVisible={deleteModalVisible}>
+          <View style={{ borderRadius: 24, overflow: 'hidden', marginHorizontal: 10 }}>
+            {/* Gradient Header */}
+            <LinearGradient
+              colors={['#273186', '#E194D3']}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                paddingVertical: 24,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Delete Customer</Text>
+            </LinearGradient>
+            <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
+              <Text style={{ fontSize: 16, color: '#222', textAlign: 'center', marginBottom: 24 }}>
+                Are you sure you want to delete this customer?
+              </Text>
+              <View style={{ flexDirection: 'row' }}>
                 <TouchableOpacity
-                  style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: '#E8E7E7', justifyContent: 'center', alignItems: 'center', marginRight: 8 }}
-                  onPress={toggleModal}
+                  style={{
+                    flex: 1,
+                    height: 48,
+                    borderRadius: 12,
+                    borderWidth: 1.5,
+                    borderColor: '#E8E7E7',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginRight: 8
+                  }}
+                  onPress={() => setDeleteModalVisible(false)}
                 >
                   <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={{ flex: 1, height: 48, borderRadius: 12, overflow: 'hidden' }}
-                  onPress={() => { debouncedUpdateButton(); }}
+                  style={{
+                    flex: 1,
+                    height: 48,
+                    borderRadius: 12,
+                    overflow: 'hidden'
+                  }}
+                  onPress={() => {
+                    debouncedHandleDelete();
+                  }}
                   disabled={isAdding}
                 >
                   <LinearGradient
                     colors={['#273186', '#E194D3']}
                     start={{ x: 0.1, y: 0.1 }}
                     end={{ x: 1, y: 0.5 }}
-                    style={{ borderRadius: 12, height: 48, justifyContent: 'center', alignItems: 'center' }}
+                    style={{
+                      flex: 1,
+                      justifyContent: 'center',
+                      alignItems: 'center'
+                    }}
                   >
-                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{isAdding ? 'Updating...' : 'Update'}</Text>
+                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
+                      {isAdding ? 'Deleting...' : 'Delete'}
+                    </Text>
                   </LinearGradient>
                 </TouchableOpacity>
               </View>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-      <Modal isVisible={deleteModalVisible}>
-        <View style={{ borderRadius: 24, overflow: 'hidden', marginHorizontal: 10 }}>
-          {/* Gradient Header */}
-          <LinearGradient
-            colors={['#273186', '#E194D3']}
-            start={{ x: 0.1, y: 0.1 }}
-            end={{ x: 1, y: 0.5 }}
-            style={{
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              paddingVertical: 24,
-              alignItems: 'center',
-            }}
-          >
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Delete Customer</Text>
-          </LinearGradient>
-          <View style={{ backgroundColor: '#fff', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 20, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 5 }}>
-            <Text style={{ fontSize: 16, color: '#222', textAlign: 'center', marginBottom: 24 }}>
-              Are you sure you want to delete this customer?
-            </Text>
-            <View style={{ flexDirection: 'row' }}>
-              <TouchableOpacity
-                style={{
-                  flex: 1,
-                  height: 48,
-                  borderRadius: 12,
-                  borderWidth: 1.5,
-                  borderColor: '#E8E7E7',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginRight: 8
-                }}
-                onPress={() => setDeleteModalVisible(false)}
-              >
-                <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  flex: 1,
-                  height: 48,
-                  borderRadius: 12,
-                  overflow: 'hidden'
-                }}
-                onPress={() => {
-                  debouncedHandleDelete();
-                }}
-                disabled={isAdding}
-              >
-                <LinearGradient
-                  colors={['#273186', '#E194D3']}
-                  start={{ x: 0.1, y: 0.1 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center'
-                  }}
-                >
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
-                    {isAdding ? 'Deleting...' : 'Delete'}
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
             </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* Global Loader Overlay */}
-      {isAdding && (
-        <View style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: '#FFFFFF',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 9999,
-        }}>
-          <ActivityIndicator size="large" color="#6C33A3" />
-          <Text style={{
-            marginTop: responsiveHeight(1),
-            fontSize: responsiveFontSize(1.8),
-            color: '#6C33A3',
+        {/* Global Loader Overlay */}
+        {isAdding && (
+          <View style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: '#FFFFFF',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 9999,
           }}>
-            Adding customer...
-          </Text>
-        </View>
+            <ActivityIndicator size="large" color="#6C33A3" />
+            <Text style={{
+              marginTop: responsiveHeight(1),
+              fontSize: responsiveFontSize(1.8),
+              color: '#6C33A3',
+            }}>
+              Adding customer...
+            </Text>
+          </View>
+        )}
+
+      </View>
+
+      {!isKeyboardVisible && (
+        <TouchableOpacity onPress={toggle}
+          style={[{
+            display: isKeyboardVisible ? 'none' : 'flex',
+            position: 'absolute',
+            bottom: responsiveHeight(15),
+            right: responsiveWidth(10),
+            alignItems: 'center',
+            justifyContent: 'center',
+          }]}>
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
+            locations={[0, 1]}
+            style={styles.addButtonGradient}
+          >
+            <Text style={styles.addButtonText}>+</Text>
+          </LinearGradient>
+        </TouchableOpacity>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -1887,5 +1905,3 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
 });
-
-
