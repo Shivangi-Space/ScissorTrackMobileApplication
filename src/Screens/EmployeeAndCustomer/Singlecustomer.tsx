@@ -6,7 +6,7 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import { getAllClientList, getSingleClient, getSingleInvoice, updateClient, getAllServiceList, getSingleServiceData } from '../../Store/Api';
+import { getAllClientList, getSingleClient, getSingleInvoice, updateClient, getAllServiceList, getSingleServiceData, deleteClient } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment';
@@ -99,6 +99,10 @@ const SingleCustomerScreen = () => {
     clientPhoneNumber: '',
     clientEmail: '',
   });
+
+  // Delete functionality states
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { customerIds: customerId, salonId: idSalon, isLoading: isInitialDataLoading } = useInitialData(); // Use the hook
 
@@ -614,10 +618,52 @@ const SingleCustomerScreen = () => {
   }, [customStartDate, customEndDate, dateRange]);
 
   const handleCall = () => {
-    const phoneNumber = client.clientPhoneNumber;
-    if (phoneNumber) {
-      Linking.openURL(`tel:${phoneNumber}`);
+    if (client.clientPhoneNumber && client.clientPhoneNumber !== '-') {
+      Linking.openURL(`tel:${client.clientPhoneNumber}`);
     }
+  };
+
+  // Delete functionality
+  const handleDelete = async () => {
+    try {
+      setIsDeleting(true);
+      const deleteData = {
+        customerId: client.customerId,
+        salonId: client.salonId,
+        clientId: client.clientId,
+        clientStatus: 'Inactive',
+      };
+      await deleteClient(deleteData);
+
+      // Show success message
+      Toast.show({
+        text1: 'Customer deleted successfully',
+        type: 'success',
+        text1Style: { fontSize: 16 },
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+
+      // Navigate back to Customer list
+      navigation.goBack();
+
+    } catch (error) {
+      console.error('Error deleting customer:', error);
+      Toast.show({
+        text1: 'Failed to delete customer',
+        type: 'error',
+        text1Style: { fontSize: 16 },
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalVisible(false);
+    }
+  };
+
+  const deleteServicePopUp = () => {
+    setDeleteModalVisible(true);
   };
 
   const formatToINR = (amount: number): string => {
@@ -976,8 +1022,25 @@ const SingleCustomerScreen = () => {
               style={styles.headerButton}
             >
               <Image
-                source={require('../../assets/Icons/edit.png')}
-                style={styles.editIcon}
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={deleteServicePopUp}
+              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+            >
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -985,8 +1048,12 @@ const SingleCustomerScreen = () => {
               style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
             >
               <Image
-                source={require('../../assets/Icons/Phone.png')}
-                style={styles.callIcon}
+                source={require('../../assets/Icons/phone-call.png')}
+                style={{
+                  height: 20,
+                  width: 20,
+                  tintColor: '#fff'
+                }}
               />
             </TouchableOpacity>
           </View>
@@ -1768,6 +1835,43 @@ const SingleCustomerScreen = () => {
           </TouchableOpacity>
         </View>
       </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isVisible={deleteModalVisible}
+        useNativeDriver={true}
+        hideModalContentWhileAnimating={true}
+        onBackdropPress={() => setDeleteModalVisible(false)}
+      >
+        <View style={styles.deleteModalContainer}>
+          <Text style={styles.deleteModalText}>
+            Are you sure you want to delete this customer?
+          </Text>
+          <View style={styles.deleteModalButtons}>
+            <TouchableOpacity
+              style={[styles.deleteModalButton, styles.cancelButton]}
+              onPress={() => setDeleteModalVisible(false)}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.deleteModalButton, styles.yesBtn]}
+              onPress={() => {
+                setDeleteModalVisible(false);
+                setIsDeleting(true);
+                handleDelete();
+              }}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <ActivityIndicator size="small" color="white" />
+              ) : (
+                <Text style={styles.deleteButtonText}>Delete</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -1821,16 +1925,10 @@ const styles = StyleSheet.create({
    marginRight: responsiveWidth(3),
    marginTop: responsiveHeight(0.5),
   },
-  editIcon: {
-    width: responsiveWidth(9),
-    height: responsiveWidth(9),
-    borderRadius: 12,
-    tintColor: '#fff',
-  
-  },
   callIcon: {
-    width: responsiveWidth(5),
-    height: responsiveWidth(7),
+    width: responsiveWidth(6),
+    height: responsiveWidth(6),
+    paddingVertical: responsiveHeight(2),
     tintColor: '#fff',
     marginTop: responsiveHeight(0.5),
   },
@@ -2132,6 +2230,50 @@ const styles = StyleSheet.create({
     height: 15,
     marginRight: responsiveWidth(1),
     alignSelf: 'center',
+  },
+  deleteModalContainer: {
+    backgroundColor: '#fff',
+    borderRadius: responsiveWidth(4),
+    padding: responsiveWidth(6),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteModalText: {
+    fontSize: responsiveFontSize(2),
+    color: '#2D2D2D',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(3),
+    fontWeight: '600',
+  },
+  deleteModalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginTop: responsiveHeight(2),
+  },
+  deleteModalButton: {
+    flex: 1,
+    height: responsiveHeight(5.5),
+    borderRadius: responsiveWidth(2),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: responsiveWidth(1.5),
+  },
+  cancelButton: {
+    backgroundColor: '#f0f0f0',
+  },
+  cancelButtonText: {
+    color: '#888282',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
+  },
+  yesBtn: {
+    backgroundColor: '#E194D3',
+  },
+  deleteButtonText: {
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
   },
 });
 

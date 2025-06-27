@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2),
     paddingVertical: responsiveHeight(0.5),
     borderRadius: 12,
-    alignSelf: 'flex-start', // ensures it doesn’t stretch across
+    alignSelf: 'flex-start', // ensures it doesn't stretch across
     marginTop: responsiveHeight(0.5),
   },
 
@@ -273,6 +273,7 @@ const styles = StyleSheet.create({
   },
   loaderContainer: {
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
   },
   loadingText: {
     marginTop: responsiveHeight(2),
