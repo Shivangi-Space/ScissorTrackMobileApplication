@@ -35,6 +35,7 @@ import {
     getAllEmployeeSkillsList,
     getSingleEmployee,
     getAllServiceList,
+    getSingleSalon,
 } from '../Store/Api';
 import { Avatar } from '@rneui/themed';
 import { ActivityIndicator } from 'react-native';
@@ -76,6 +77,8 @@ import { RadioButton } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
+import JobRoleDropdown from './JobRoleDropdown';
+import { salonJobRoles } from './SalonJobRoles';
 
 interface EmployeeFormModalProps {
     visible: boolean;
@@ -570,7 +573,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     fixedSalaryValue: 0,
                 },
                 commissionSalary: {
-                            targetBased: null,
+                    targetBased: null,
                     services: [
                         {
                             serviceId: '',
@@ -586,6 +589,26 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         },
     });
     // console.log(employeeData);
+    useEffect(() => {
+        const fetchSalonDetails = async () => {
+          try {
+            setLoading(true);
+            // setError(null);
+            
+            const data = await getSingleSalon(customerId, salonId);
+            // setSalonData(data);
+          } catch (err: any) {
+            console.error('Failed to fetch salon details:', err);
+            // setError(err.message || 'Failed to fetch salon details');
+          } finally {
+            setLoading(false);
+          }
+        };
+    
+        if (customerId && salonId) {
+          fetchSalonDetails();
+        }
+      }, [customerId, salonId]);
 
     //EMployee list data
     const employeeListData = [
@@ -2784,7 +2807,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     fixedSalaryValue: yup
                         .number()
                         .typeError('Fixed salary value must be a number'),
-                        // .required('This field is required'),
+                    // .required('This field is required'),
                 }),
 
                 commissionSalary: yup.object().shape({
@@ -2793,7 +2816,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .typeError('Commission percentage must be a number')
                         .min(0, 'Commission percentage cannot be negative')
                         .max(100, 'Commission percentage cannot exceed 100'),
-                        // .required('This field is required'),
+                    // .required('This field is required'),
                 }),
 
                 hourlySalary: yup.object().shape({
@@ -2802,7 +2825,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .typeError('Per hour salary must be a number')
                         .nullable()
                         .transform((curr, orig) => (orig === '' ? null : curr)),
-                        // .required('This field is required'),  // ✅ Make it required!
+                    // .required('This field is required'),  // ✅ Make it required!
                 }),
             }),
         }),
@@ -3128,7 +3151,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     shadowOpacity: 0.08,
                     shadowRadius: 8,
                     elevation: 5,
-                    marginBottom: responsiveHeight(6),
+                    marginBottom: responsiveHeight(5),
                 }}
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
@@ -3136,7 +3159,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     <ScrollView
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={{ paddingBottom: responsiveHeight(5) }}>
+                        contentContainerStyle={{ paddingBottom: responsiveHeight(10) }}>
                         <Text style={{
                             marginLeft: responsiveWidth(3.4),
                             fontSize: responsiveFontSize(1.8),
@@ -3465,7 +3488,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         </Text>
                         {/* Job Role */}
 
-                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                        {/* <View style={{ marginBottom: responsiveHeight(0), }}>
                             <Text style={{
                                 color: '#666',
                                 fontSize: responsiveFontSize(1.6),
@@ -3505,7 +3528,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 }}>
                                 {validationErrors.employeeJobRole}
                             </Text>
-                        ) : null}
+                        ) : null} */}
+                        <JobRoleDropdown 
+    customerId={customerId}
+    salonId={idSalon}
+    selectedJobRole={employeeData.employeeJobRole}
+    onJobRoleSelect={(jobRole: any) => handleInputChange('employeeJobRole', jobRole)}
+    validationError={validationErrors.employeeJobRole}
+/>
 
                         {/* Joining Date */}
                         <View style={{ marginBottom: responsiveHeight(0), }}>
@@ -3639,218 +3669,211 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 useNativeDriver={true}
                                 hideModalContentWhileAnimating={true}  // Add this line
                                 animationInTiming={300}  // Add this line
-                                animationOutTiming={300}>
-                                <View style={styles.shiftModalContainer}>
-                                    <View style={styles.shiftModalContent}>
-                                        <View style={styles.shiftModalHeader}>
-                                            <Text style={styles.shiftModalTitle}>
-                                                Add Shift Time
-                                            </Text>
-                                            <TouchableOpacity
-                                                onPress={() => setShiftTimeModalVisible(false)}
-                                                style={{
-                                                    height: responsiveHeight(3),
-                                                    width: responsiveWidth(6),
-                                                    backgroundColor: '#F4F6F8',
-                                                    borderRadius: 20,
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center', // Added this to center vertically
-                                                    display: 'flex', // Added to ensure proper flexbox behavior
-                                                }}>
-                                                <Text
-                                                    style={{
-                                                        color: 'black',
-                                                        fontWeight: '800',
-                                                        fontSize: responsiveFontSize(1.3),
-                                                    }}>
-                                                    ✕
-                                                </Text>
-                                            </TouchableOpacity>
-                                        </View>
+                                animationOutTiming={300}
+                                style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, }}>
+                                <View style={{
+                                    backgroundColor: '#fff',
+                                    // width: responsiveWidth(92),
+                                    borderTopLeftRadius: responsiveWidth(5),
+                                    borderTopRightRadius: responsiveWidth(5),
+                                    paddingBottom: responsiveHeight(8),
+                                    marginHorizontal: responsiveWidth(4),
+                                }}>
+                                    {/* <View style={styles.shiftModalContent}> */}
+                                    <LinearGradient
+                                        colors={['#273186', '#E194D3']}
+                                        start={{ x: 0.1, y: 0.1 }}
+                                        end={{ x: 1, y: 0.5 }}
+                                        style={{
+                                            borderTopLeftRadius: responsiveWidth(5),
+                                            borderTopRightRadius: responsiveWidth(5),
+                                            paddingVertical: responsiveHeight(3),
+                                            alignItems: 'center',
+                                        }}
+                                    >
+                                        <Text style={{
+                                            color: '#fff',
+                                            fontSize: responsiveFontSize(2.5),
+                                            fontWeight: '700',
+                                        }}>Add Shift Time</Text>
+                                    </LinearGradient>
 
-                                        <ScrollView style={styles.timePickerContainer}>
-                                            {Object.entries(workingHours).map(
-                                                ([day, hours]) => (
-                                                    <View key={day} style={styles.dayRow}>
-                                                        <Text style={styles.dayText}>{day}</Text>
-                                                        <View style={styles.timeInputContainer}>
-                                                            <TouchableOpacity
-                                                                style={styles.timeInput}
-                                                                onPress={() => {
-                                                                    setActiveTimeField({
-                                                                        day,
-                                                                        field: 'start',
-                                                                    });
-                                                                    setTimePickerVisible(true);
+                                    <ScrollView style={styles.timePickerContainer}>
+                                        {Object.entries(workingHours).map(
+                                            ([day, hours]) => (
+                                                <View key={day} style={styles.dayRow}>
+                                                    <Text style={styles.dayText}>{day}</Text>
+                                                    <View style={styles.timeInputContainer}>
+                                                        <TouchableOpacity
+                                                            style={styles.timeInput}
+                                                            onPress={() => {
+                                                                setActiveTimeField({
+                                                                    day,
+                                                                    field: 'start',
+                                                                });
+                                                                setTimePickerVisible(true);
+                                                            }}>
+                                                            <Text
+                                                                style={{
+                                                                    color: 'grey',
                                                                 }}>
-                                                                <Text
-                                                                    style={{
-                                                                        color: 'grey',
-                                                                    }}>
-                                                                    {hours.start || '00:00'}
-                                                                </Text>
-                                                            </TouchableOpacity>
+                                                                {hours.start || '00:00'}
+                                                            </Text>
+                                                        </TouchableOpacity>
 
-                                                            <TouchableOpacity
-                                                                style={styles.periodButton}
-                                                                onPress={() => {
-                                                                    setWorkingHours(prev => ({
-                                                                        ...prev,
-                                                                        [day]: {
-                                                                            ...prev[day],
-                                                                            // period: prev[day].period === 'AM' ? 'PM' : 'AM'
-                                                                            startPeriod:
-                                                                                prev[day].startPeriod === 'AM'
-                                                                                    ? 'PM'
-                                                                                    : 'AM',
-                                                                        },
-                                                                    }));
+                                                        <TouchableOpacity
+                                                            style={styles.periodButton}
+                                                            onPress={() => {
+                                                                setWorkingHours(prev => ({
+                                                                    ...prev,
+                                                                    [day]: {
+                                                                        ...prev[day],
+                                                                        // period: prev[day].period === 'AM' ? 'PM' : 'AM'
+                                                                        startPeriod:
+                                                                            prev[day].startPeriod === 'AM'
+                                                                                ? 'PM'
+                                                                                : 'AM',
+                                                                    },
+                                                                }));
+                                                            }}>
+                                                            <Text style={styles.periodText}>
+                                                                {hours.startPeriod}
+                                                            </Text>
+                                                        </TouchableOpacity>
+
+                                                        <Text style={styles.toText}>to</Text>
+
+                                                        <TouchableOpacity
+                                                            style={styles.timeInput}
+                                                            onPress={() => {
+                                                                setActiveTimeField({
+                                                                    day,
+                                                                    field: 'end',
+                                                                });
+                                                                setTimePickerVisible(true);
+                                                            }}>
+                                                            <Text
+                                                                style={{
+                                                                    color: 'grey',
                                                                 }}>
-                                                                <Text style={styles.periodText}>
-                                                                    {hours.startPeriod}
-                                                                </Text>
-                                                            </TouchableOpacity>
+                                                                {hours.end || '00:00'}
+                                                            </Text>
+                                                        </TouchableOpacity>
 
-                                                            <Text style={styles.toText}>to</Text>
-
-                                                            <TouchableOpacity
-                                                                style={styles.timeInput}
-                                                                onPress={() => {
-                                                                    setActiveTimeField({
-                                                                        day,
-                                                                        field: 'end',
-                                                                    });
-                                                                    setTimePickerVisible(true);
-                                                                }}>
-                                                                <Text
-                                                                    style={{
-                                                                        color: 'grey',
-                                                                    }}>
-                                                                    {hours.end || '00:00'}
-                                                                </Text>
-                                                            </TouchableOpacity>
-
-                                                            <TouchableOpacity
-                                                                style={styles.periodButton}
-                                                                onPress={() => {
-                                                                    setWorkingHours(prev => ({
-                                                                        ...prev,
-                                                                        [day]: {
-                                                                            ...prev[day],
-                                                                            // period: prev[day].period === 'AM' ? 'PM' : 'AM'
-                                                                            endPeriod:
-                                                                                prev[day].endPeriod === 'AM'
-                                                                                    ? 'PM'
-                                                                                    : 'AM',
-                                                                        },
-                                                                    }));
-                                                                }}>
-                                                                <Text style={styles.periodText}>
-                                                                    {hours.endPeriod}
-                                                                </Text>
-                                                            </TouchableOpacity>
-                                                        </View>
+                                                        <TouchableOpacity
+                                                            style={styles.periodButton}
+                                                            onPress={() => {
+                                                                setWorkingHours(prev => ({
+                                                                    ...prev,
+                                                                    [day]: {
+                                                                        ...prev[day],
+                                                                        // period: prev[day].period === 'AM' ? 'PM' : 'AM'
+                                                                        endPeriod:
+                                                                            prev[day].endPeriod === 'AM'
+                                                                                ? 'PM'
+                                                                                : 'AM',
+                                                                    },
+                                                                }));
+                                                            }}>
+                                                            <Text style={styles.periodText}>
+                                                                {hours.endPeriod}
+                                                            </Text>
+                                                        </TouchableOpacity>
                                                     </View>
-                                                ),
-                                            )}
-                                        </ScrollView>
-
-                                        {shiftTimeError !== '' && (
-                                            <Text
-                                                style={{
-                                                    color: 'red',
-                                                    fontSize: responsiveFontSize(1.5),
-                                                    marginLeft: responsiveWidth(5),
-                                                    marginBottom: responsiveHeight(1),
-                                                    textAlign: 'left',
-                                                }}>
-                                                {shiftTimeError}
-                                            </Text>
+                                                </View>
+                                            ),
                                         )}
+                                    </ScrollView>
 
-                                        <View
+                                    {shiftTimeError !== '' && (
+                                        <Text
                                             style={{
-                                                bottom: 0,
-                                                left: 0,
-                                                right: 0,
-                                                display: 'flex',
-                                                flexDirection: 'row',
+                                                color: 'red',
+                                                fontSize: responsiveFontSize(1.5),
+                                                marginLeft: responsiveWidth(5),
+                                                marginBottom: responsiveHeight(1),
+                                                textAlign: 'left',
+                                            }}>
+                                            {shiftTimeError}
+                                        </Text>
+                                    )}
+
+                                    <View
+                                        style={{
+                                            position: 'absolute',
+                                            bottom: 0,
+                                            left: 0,
+                                            right: 0,
+                                            flexDirection: 'row',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            backgroundColor: '#fff',
+                                            marginTop: responsiveHeight(5),
+                                            marginBottom: responsiveHeight(0),
+                                            paddingVertical: 14,
+                                            paddingHorizontal: responsiveWidth(2),
+                                            gap: 2,
+                                        }}>
+                                        <TouchableOpacity
+                                            onPress={() => {
+                                                resetShiftTimes();
+                                                setShiftTimeModalVisible(false);
+                                            }}
+                                            style={{
+                                                backgroundColor: '#fff',
+                                                borderRadius: 10,
+                                                borderWidth: 1.5,
+                                                borderColor: '#E8E7E7',
+                                                flex: 1,
+                                                height: responsiveHeight(6),
                                                 justifyContent: 'center',
                                                 alignItems: 'center',
-                                                gap: 50,
-                                                paddingBottom: responsiveHeight(4),
-                                                height: responsiveHeight(10),
-                                            }}>
-                                            <TouchableOpacity
-                                                onPress={() => {
-                                                    resetShiftTimes();
-                                                    setShiftTimeModalVisible(false);
-                                                }}>
-                                                <View style={{
+                                                marginHorizontal: responsiveWidth(2),
+                                                marginRight: 6,
+                                            }}
+                                        >
+                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity onPress={() => {
+                                            console.log('Shift Times:');
+                                            Object.entries(workingHours).forEach(([day, times]) => {
+                                                console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+                                            });
+
+                                            const isValid = handleSaveShiftTimes();
+                                            if (isValid) {
+                                                resetShiftTimes();
+                                            }
+                                        }}
+                                            style={{
+                                                flex: 1,
+                                                height: responsiveHeight(6),
+                                                borderRadius: 10,
+                                                overflow: 'hidden',
+                                                marginHorizontal: responsiveWidth(2)
+                                            }}
+                                        >
+
+                                            <LinearGradient
+                                                colors={['#273186', '#E194D3']}
+                                                start={{ x: 0.1, y: 0.1 }}
+                                                end={{ x: 1, y: 0.5 }}
+                                                style={{
+                                                    borderRadius: responsiveWidth(2),
                                                     height: responsiveHeight(6),
-                                                    width: responsiveWidth(30),
-                                                    backgroundColor: '#ffffff',
-                                                    marginTop: responsiveHeight(1),
-                                                    borderRadius: responsiveWidth(3),
-                                                    // borderWidth: 2,
                                                     justifyContent: 'center',
-                                                    // borderColor: 'rgba(141, 75, 205, 1)',
-                                                    borderColor: '#E8E7E7',
-                                                    borderWidth: 1.5,
-
-                                                }}>
-                                                    <Text style={styles.CancelText}>Cancel</Text>
-                                                </View>
-                                            </TouchableOpacity>
-
-                                            <TouchableOpacity onPress={() => {
-                                                console.log('Shift Times:');
-                                                Object.entries(workingHours).forEach(([day, times]) => {
-                                                    console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
-                                                });
-
-                                                const isValid = handleSaveShiftTimes();
-                                                if (isValid) {
-                                                    resetShiftTimes();
-                                                }
-                                            }}>
-                                                <View
-                                                    style={{
-                                                        // backgroundColor: '#8D4BCD'
-                                                        height: responsiveHeight(4),
-                                                        width: responsiveWidth(30),
-                                                        backgroundColor: '#ffffff',
-                                                        marginTop: responsiveHeight(1),
-                                                        borderRadius: responsiveWidth(3),
-                                                        // borderWidth: 2,
-                                                        justifyContent: 'center',
-                                                        // borderColor: 'rgba(141, 75, 205, 1)',
-                                                        borderColor: '#E8E7E7',
-                                                    }}>
-                                                    {/* <Text style={styles.AddText2}>
-      {isAdding ? 'Adding...' : 'Add'}
-    </Text> */}
-                                                    <LinearGradient
-                                                        colors={['#273186', '#E194D3']}
-                                                        start={{ x: 0.1, y: 0.1 }}
-                                                        end={{ x: 1, y: 0.5 }}
-                                                        style={{
-                                                            borderRadius: 10,
-                                                            height: 48,
-                                                            justifyContent: 'center',
-                                                            alignItems: 'center',
-                                                        }}
-                                                    >
-                                                        <Text style={styles.AddText2}>
-                                                            {' '}
-                                                            {isAdding ? 'Adding...' : 'Add'}
-                                                        </Text>
-                                                    </LinearGradient>
-                                                </View>
-                                            </TouchableOpacity>
-                                        </View>
+                                                    alignItems: 'center',
+                                                }}
+                                            >
+                                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                                                    {isAdding ? 'Adding...' : 'Add'}
+                                                </Text>
+                                            </LinearGradient>
+                                        </TouchableOpacity>
                                     </View>
                                 </View>
+                                {/* </View> */}
                             </Modal>
 
                             <DateTimePickerModal
@@ -4051,15 +4074,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     style={{
                                         justifyContent: 'flex-end',
                                         // alignItems: 'center',
-                                        margin: 0
+                                        marginHorizontal: responsiveWidth(4),
+                                        marginVertical: responsiveHeight(0)
                                     }}
                                 >
                                     <View style={{
                                         backgroundColor: '#fff',
-                                        borderTopLeftRadius: responsiveWidth(4),
-                                        borderTopRightRadius: responsiveWidth(4),
+                                        borderTopLeftRadius: responsiveWidth(5),
+                                        borderTopRightRadius: responsiveWidth(5),
                                         overflow: 'hidden',
-                                        maxHeight: responsiveHeight(60),
+                                        maxHeight: responsiveHeight(55),
                                         width: '100%',
                                     }}>
                                         {/* Gradient Header */}
@@ -4068,16 +4092,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             start={{ x: 0.1, y: 0.1 }}
                                             end={{ x: 1, y: 0.5 }}
                                             style={{
-                                                paddingVertical: responsiveHeight(2),
-                                                borderTopLeftRadius: responsiveWidth(4),
-                                                borderTopRightRadius: responsiveWidth(4),
+                                                borderTopLeftRadius: responsiveWidth(5),
+                                                borderTopRightRadius: responsiveWidth(5),
+                                                paddingVertical: responsiveHeight(3),
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
                                             }}
                                         >
                                             <Text style={{
                                                 color: '#fff',
-                                                fontSize: 20,
+                                                fontSize: responsiveFontSize(2.5),
                                                 fontWeight: '700',
                                             }}>Add Skill</Text>
                                         </LinearGradient>
@@ -4087,20 +4111,29 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             borderBottomRightRadius: 20,
                                             paddingTop: 20,
                                             paddingBottom: 10,
-                                            paddingHorizontal: 20,
-                                            alignItems: 'center',
+                                            paddingHorizontal: responsiveWidth(3.5),
+                                            // alignItems: 'center',
                                         }}>
+                                            <Text style={{
+                                                color: '#666',
+                                                fontSize: responsiveFontSize(1.6),
+                                                fontWeight: '500',
+                                                // marginTop: responsiveHeight(1),
+                                                marginBottom: responsiveHeight(1),
+                                            }}>Skill name</Text>
                                             {/* Input field for new skill */}
                                             <TextInput
                                                 style={{
-                                                    height: 48,
-                                                    width: '100%',
-                                                    borderRadius: 10,
                                                     backgroundColor: '#f5f5f5',
-                                                    color: 'black',
-                                                    paddingLeft: 16,
-                                                    fontSize: 16,
-                                                    marginBottom: 18,
+                                                    borderColor: '#e5e5e5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    borderWidth: 0,
+                                                    color: '#000',
+                                                    fontWeight: '400'
                                                 }}
                                                 placeholder="Enter skill name"
                                                 placeholderTextColor={'grey'}
@@ -4108,7 +4141,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 onChangeText={setNewSkill}
                                             />
                                             {/* Buttons */}
-                                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                                            <View
+                                                style={{
+                                                    flexDirection: 'row',
+                                                    justifyContent: 'space-between',
+                                                    alignItems: 'center',
+                                                    width: '100%', backgroundColor: '#fff',
+                                                    marginBottom: responsiveHeight(0),
+                                                    paddingTop: 14,
+                                                    marginHorizontal: responsiveWidth(0.5),
+                                                    gap: responsiveWidth(4),
+                                                }}
+                                            >
                                                 <TouchableOpacity
                                                     onPress={() => {
                                                         setNewSkill('');
@@ -4120,17 +4164,22 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         borderWidth: 1.5,
                                                         borderColor: '#E8E7E7',
                                                         flex: 1,
-                                                        height: 44,
+                                                        height: responsiveHeight(6),
                                                         justifyContent: 'center',
                                                         alignItems: 'center',
-                                                        marginRight: 8,
+                                                        // marginRight: 6,
                                                     }}
                                                 >
-                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 16 }}>Cancel</Text>
+                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
                                                     onPress={handleAddManualSkill}
-                                                    style={{ flex: 1, height: 44, borderRadius: 10, overflow: 'hidden', marginLeft: 8 }}
+                                                    style={{
+                                                        flex: 1,
+                                                        height: responsiveHeight(6),
+                                                        borderRadius: 10,
+                                                        overflow: 'hidden',
+                                                    }}
                                                     disabled={!newSkill.trim() || isAdding}
                                                 >
                                                     <LinearGradient
@@ -4138,14 +4187,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         start={{ x: 0.1, y: 0.1 }}
                                                         end={{ x: 1, y: 0.5 }}
                                                         style={{
-                                                            borderRadius: 10,
-                                                            height: 44,
+                                                            borderRadius: responsiveWidth(2),
+                                                            height: responsiveHeight(6),
                                                             justifyContent: 'center',
                                                             alignItems: 'center',
-                                                            opacity: !newSkill.trim() || isAdding ? 0.5 : 1,
                                                         }}
                                                     >
-                                                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+                                                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
                                                             {isAdding ? 'Adding...' : 'Add'}
                                                         </Text>
                                                     </LinearGradient>
@@ -4211,32 +4259,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             </View>
                         </View>
 
-                        {/* Certificate Upload Section */}
-                        {/* <View style={styles.rowContainer}>
-                <TouchableOpacity
-                  onPress={handleCertificateUpload}>
-                  <View style={[styles.input, {
-                    flexDirection: 'row',
-
-                  }]}>
-                    <Ionicons
-                      // name="file-upload" 
-                      name="cloud-upload-outline"
-                      size={20}
-                      color="grey"
-                      style={{ marginRight: 10, marginTop: 10, }}
-                    />
-                    <Text style={[styles.inputText, { color: certificatePreview ? 'black' : 'grey', marginBottom: 8, }]}>
-                      {employeeData?.employeeCertificates?.length > 0
-                        ? employeeData.employeeCertificates[employeeData.employeeCertificates.length - 1].certificateName
-                        : 'Upload certificate'}
-                    </Text>
-
-                  </View>
-                </TouchableOpacity>
-                
-              </View> */}
-
+                        {/* Certificate */}
                         <View style={{ marginBottom: responsiveHeight(0), }}>
                             <Text style={{
                                 color: '#666',
@@ -4436,7 +4459,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     }}>
                                         <Text style={{
                                             color: selected ? '#8A2BE2' : 'black',
-                                            fontSize: responsiveFontSize(1.8)
+                                            fontSize: responsiveFontSize(1.5)
                                         }}>
                                             {item.label}
                                         </Text>
@@ -4853,7 +4876,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             animationOutTiming={300}
                                                             style={{ justifyContent: 'flex-end', alignItems: 'center', margin: 0 }}
                                                         >
-                                                            <View style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: 'transparent', marginHorizontal: responsiveWidth(4), }}>
+                                                            <View style={{
+                                                                borderTopLeftRadius: responsiveWidth(5),
+                                                                borderTopRightRadius: responsiveWidth(5),
+                                                                overflow: 'hidden', backgroundColor: 'transparent', marginHorizontal: responsiveWidth(4),
+                                                            }}>
                                                                 {/* Gradient Header */}
                                                                 <LinearGradient
                                                                     colors={['#273186', '#E194D3']}
@@ -4879,11 +4906,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 </LinearGradient>
                                                                 <View style={{
                                                                     backgroundColor: '#fff',
-                                                                    borderBottomLeftRadius: 20,
-                                                                    borderBottomRightRadius: 20,
                                                                     paddingTop: 20,
                                                                     paddingBottom: 10,
-                                                                    paddingHorizontal: responsiveWidth(3.5),
+                                                                    paddingHorizontal: responsiveWidth(3.6),
                                                                     alignItems: 'center',
                                                                 }}>
 
@@ -5092,7 +5117,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             // marginLeft: responsiveWidth(2),
                                                                             marginTop: responsiveHeight(1),
                                                                             marginBottom: responsiveHeight(1),
-                                                                        }}>Commission *</Text>
+                                                                        }}>Commission Percentage *</Text>
                                                                         <TextInput
                                                                             style={{
                                                                                 backgroundColor: '#f5f5f5',
@@ -5139,7 +5164,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     )}
 
                                                                     {/* Buttons */}
-                                                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10 }}>
+                                                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10, backgroundColor: '#fff' }}>
                                                                         <TouchableOpacity
                                                                             style={{
                                                                                 backgroundColor: '#fff',
@@ -5495,8 +5520,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             </View>
 
             {/* Buttons */}
-            <View
-                style={styles.btnFlex}>
+            <View style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                backgroundColor: '#fff',
+                marginTop: responsiveHeight(5),
+                marginBottom: responsiveHeight(-3),
+                paddingVertical: 14,
+                paddingHorizontal: responsiveWidth(2),
+                gap: 2,
+            }}>
                 <TouchableOpacity
                     onPress={() => {
                         setVisible(false);
@@ -5511,7 +5549,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         borderWidth: 1.5,
                         borderColor: '#E8E7E7',
                         flex: 1,
-                        height: 48,
+                        height: responsiveHeight(6),
                         justifyContent: 'center',
                         alignItems: 'center',
                         marginHorizontal: responsiveWidth(2),
@@ -5522,7 +5560,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 <TouchableOpacity
                     style={{
                         flex: 1,
-                        height: 48,
+                        height: responsiveHeight(6),
                         borderRadius: 10,
                         overflow: 'hidden',
                         marginHorizontal: responsiveWidth(2)
@@ -5551,13 +5589,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         start={{ x: 0.1, y: 0.1 }}
                         end={{ x: 1, y: 0.5 }}
                         style={{
-                            borderRadius: 10,
-                            height: 48,
+                            borderRadius: responsiveWidth(2),
+                            height: responsiveHeight(6),
                             justifyContent: 'center',
                             alignItems: 'center',
                         }}
                     >
-                        <Text style={styles.AddText2}>
+                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
                             {isAdding ? 'Adding...' : 'Add'}
                         </Text>
                     </LinearGradient>
@@ -6468,6 +6506,7 @@ const styles = StyleSheet.create({
     },
     timePickerContainer: {
         padding: 15,
+        paddingTop: responsiveHeight(2)
     },
     dayRow: {
         flexDirection: 'row',
