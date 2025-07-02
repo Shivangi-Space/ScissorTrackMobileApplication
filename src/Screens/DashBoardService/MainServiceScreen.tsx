@@ -4134,7 +4134,7 @@ const styles = StyleSheet.create({
   },
   AddButtonContainer: {
     position: 'absolute',
-    bottom: responsiveHeight(15),
+    bottom: responsiveHeight(25),
     right: responsiveWidth(10),
     alignItems: 'center',
     justifyContent: 'center',
