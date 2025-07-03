@@ -591,24 +591,24 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     // console.log(employeeData);
     useEffect(() => {
         const fetchSalonDetails = async () => {
-          try {
-            setLoading(true);
-            // setError(null);
-            
-            const data = await getSingleSalon(customerId, salonId);
-            // setSalonData(data);
-          } catch (err: any) {
-            console.error('Failed to fetch salon details:', err);
-            // setError(err.message || 'Failed to fetch salon details');
-          } finally {
-            setLoading(false);
-          }
+            try {
+                setLoading(true);
+                // setError(null);
+
+                const data = await getSingleSalon(customerId, salonId);
+                // setSalonData(data);
+            } catch (err: any) {
+                console.error('Failed to fetch salon details:', err);
+                // setError(err.message || 'Failed to fetch salon details');
+            } finally {
+                setLoading(false);
+            }
         };
-    
+
         if (customerId && salonId) {
-          fetchSalonDetails();
+            fetchSalonDetails();
         }
-      }, [customerId, salonId]);
+    }, [customerId, salonId]);
 
     //EMployee list data
     const employeeListData = [
@@ -684,7 +684,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     useEffect(() => {
         const fetchSkills = async () => {
             try {
-                const response = await getAllEmployeeSkillsList(customerId);
+                const response = await getAllEmployeeSkillsList(customerId, salonId);
                 const fetchedSkills = response?.data || [];
                 setSkills(fetchedSkills); // Directly set fetched skills
             } catch (error) {
@@ -3529,13 +3529,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 {validationErrors.employeeJobRole}
                             </Text>
                         ) : null} */}
-                        <JobRoleDropdown 
-    customerId={customerId}
-    salonId={idSalon}
-    selectedJobRole={employeeData.employeeJobRole}
-    onJobRoleSelect={(jobRole: any) => handleInputChange('employeeJobRole', jobRole)}
-    validationError={validationErrors.employeeJobRole}
-/>
+                        <JobRoleDropdown
+                            customerId={customerId}
+                            salonId={idSalon}
+                            selectedJobRole={employeeData.employeeJobRole}
+                            onJobRoleSelect={(jobRole: any) => handleInputChange('employeeJobRole', jobRole)}
+                            validationError={validationErrors.employeeJobRole}
+                        />
 
                         {/* Joining Date */}
                         <View style={{ marginBottom: responsiveHeight(0), }}>

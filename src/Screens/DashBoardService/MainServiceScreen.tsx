@@ -624,82 +624,134 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   //   }
   // };
 
-  const toggleModal = async () => {
-    try {
-      // ✅ First toggle modal visibility (open if closed, close if open)
-      setModalVisible(!isModalVisible);
+  // const toggleModal = async () => {
+  //   try {
+  //     // ✅ First toggle modal visibility (open if closed, close if open)
+  //     setModalVisible(!isModalVisible);
 
-      if (!isModalVisible) {
-        // Clear stored serviceName
-        await AsyncStorage.removeItem('serviceName');
+  //     if (!isModalVisible) {
+  //       // Clear stored serviceName
+  //       await AsyncStorage.removeItem('serviceName');
 
-        // Start loading
-        setIsLoadingEmployees(true);
-        setIsLoadingCategories(true);
+  //       // Start loading
+  //       setIsLoadingEmployees(true);
+  //       setIsLoadingCategories(true);
 
-        // Reset form
-        resetAddServiceForm();
+  //       // Reset form
+  //       resetAddServiceForm();
 
-        // Fetch data
-        const [employeeResponse, categoryResponse] = await Promise.all([
-          getAllEmployeeList(customerIds, idSalon),
-          getAllServiceCategory(customerIds, idSalon)
-        ]);
+  //       // Fetch data
+  //       const [employeeResponse, categoryResponse] = await Promise.all([
+  //         getAllEmployeeList(customerIds, idSalon),
+  //         getAllServiceCategory(customerIds, idSalon)
+  //       ]);
 
-        if (employeeResponse?.data) {
-          const activeEmployees = employeeResponse.data.filter(
-            (d: any) => d.employeeStatus === 'active'
-          );
-          setEmployeeList(activeEmployees);
-          console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
-        }
+  //       if (employeeResponse?.data) {
+  //         const activeEmployees = employeeResponse.data.filter(
+  //           (d: any) => d.employeeStatus === 'active'
+  //         );
+  //         setEmployeeList(activeEmployees);
+  //         console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
+  //       }
 
-        if (categoryResponse?.data) {
-          const activeCategories = categoryResponse.data.filter(
-            (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
-          );
-          setAllCategory(activeCategories);
-        }
+  //       if (categoryResponse?.data) {
+  //         const activeCategories = categoryResponse.data.filter(
+  //           (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
+  //         );
+  //         setAllCategory(activeCategories);
+  //       }
 
-        // Reset selected values
-        setSelectedCategory(null);
+  //       // Reset selected values
+  //       setSelectedCategory(null);
 
-        setVailidationErrors({
-          serviceCategoryId: '',
-          serviceName: '',
-          serviceDescription: '',
-          avgProcessingTime: '',
-          serviceTime: '',
-          selectStaff: [{ employeeId: '' }],
-          serviceAmount: '',
-          defaultServiceCommission: '',
-        });
+  //       setVailidationErrors({
+  //         serviceCategoryId: '',
+  //         serviceName: '',
+  //         serviceDescription: '',
+  //         avgProcessingTime: '',
+  //         serviceTime: '',
+  //         selectStaff: [{ employeeId: '' }],
+  //         serviceAmount: '',
+  //         defaultServiceCommission: '',
+  //       });
 
-        setServiceFormData({
-          customerId: customerIds,
-          salonId: idSalon,
-          serviceCategoryId: '',
-          avgProcessingTime: '',
-          serviceName: '',
-          serviceDescription: '',
-          serviceTime: '',
-          selectStaff: [{ employeeId: '' }],
-          serviceAmount: '',
-          repetitionCount: '',
-          repetitionIntervalDays: '',
-        });
-        setRepeatService('');
+  //       setServiceFormData({
+  //         customerId: customerIds,
+  //         salonId: idSalon,
+  //         serviceCategoryId: '',
+  //         avgProcessingTime: '',
+  //         serviceName: '',
+  //         serviceDescription: '',
+  //         serviceTime: '',
+  //         selectStaff: [{ employeeId: '' }],
+  //         serviceAmount: '',
+  //         repetitionCount: '',
+  //         repetitionIntervalDays: '',
+  //       });
+  //       setRepeatService('');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error loading form data:', error);
+  //     // Optionally close modal if critical error
+  //     // setModalVisible(false);
+  //   } finally {
+  //     setIsLoadingEmployees(false);
+  //     setIsLoadingCategories(false);
+  //   }
+  // };
+
+  // ✅ Updated toggleModal function
+const toggleModal = async () => {
+  try {
+    setModalVisible(!isModalVisible);
+
+    if (!isModalVisible) {
+      // Clear stored serviceName
+      await AsyncStorage.removeItem('serviceName');
+
+      // Start loading
+      setIsLoadingEmployees(true);
+      setIsLoadingCategories(true);
+
+      // ✅ Reset form FIRST
+      resetAddServiceForm();
+
+      // Fetch data
+      const [employeeResponse, categoryResponse] = await Promise.all([
+        getAllEmployeeList(customerIds, idSalon),
+        getAllServiceCategory(customerIds, idSalon)
+      ]);
+
+      if (employeeResponse?.data) {
+        const activeEmployees = employeeResponse.data.filter(
+          (d: any) => d.employeeStatus === 'active'
+        );
+        setEmployeeList(activeEmployees);
+        console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
       }
-    } catch (error) {
-      console.error('Error loading form data:', error);
-      // Optionally close modal if critical error
-      // setModalVisible(false);
-    } finally {
-      setIsLoadingEmployees(false);
-      setIsLoadingCategories(false);
-    }
-  };
 
+      if (categoryResponse?.data) {
+        const activeCategories = categoryResponse.data.filter(
+          (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
+        );
+        setAllCategory(activeCategories);
+      }
+
+      // ✅ Explicitly reset these states again (in case they're separate)
+      setSelectedCategory(null);
+      setRepeatService('');
+      
+      // ✅ If you have separate states for repeat count and interval, reset them too
+      // setRepeatCount('');
+      // setRepeatInterval('');
+    }
+  } catch (error) {
+    console.error('Error loading form data:', error);
+  } finally {
+    setIsLoadingEmployees(false);
+    setIsLoadingCategories(false);
+  }
+};
 
   const toggleUpdateModal = async (value: any) => {
     setServiceId(value.serviceId);
@@ -768,6 +820,27 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         ...prev,
         [key]: ''
       }));
+    }
+
+    // Real-time validation for repetitionIntervalDays
+    if (key === 'repetitionIntervalDays' && value) {
+      const intervalVal = parseInt(value, 10);
+      if (!isNaN(intervalVal) && intervalVal > 90) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionIntervalDays: 'Service should be repeated within 90 days'
+        }));
+      }
+    }
+
+    if(key === 'repetitionCount' && value) {
+      const countVal = parseInt(value, 10);
+      if(!isNaN(countVal) && countVal > 60) {
+        setVailidationErrors(prev => ({
+          ...prev, 
+          repetitionCount: 'Service repeat count should not be more than 60'
+        }));
+      }
     }
   };
 
@@ -1014,7 +1087,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
   const handleSubmit = async () => {
     console.log('handleSubmit called');
-    
+
     try {
       // Clear previous validation errors
       setVailidationErrors({});
@@ -1054,6 +1127,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           const countVal = parseInt(serviceFormData.repetitionCount, 10);
           if (isNaN(countVal) || countVal <= 0) {
             error.repetitionCount = 'Please enter a valid number';
+          } else if (countVal > 60) {
+            error.repetitionCount = 'Service repeat count should not be more than 60';
           }
         }
 
@@ -1075,11 +1150,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         return;
       }
       // ✅ Combine for Yup validation
-    const dataToValidate = {
-      ...serviceFormData,
-      customerId: customerIds,
-      salonId: idSalon,
-    };
+      const dataToValidate = {
+        ...serviceFormData,
+        customerId: customerIds,
+        salonId: idSalon,
+      };
 
 
       // 🔥 YUP VALIDATION
@@ -1154,7 +1229,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           if (e.path) errors[e.path] = e.message;
         });
         setVailidationErrors(errors);
-        
+
         // Don't reopen modal for validation errors - they should be caught before modal closes
         return;
       }
@@ -1285,34 +1360,72 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     }
   }, [serviceFormData]);
 
-  const resetAddServiceForm = () => {
-    setServiceFormData({
-      customerId: '',
-      salonId: '',
-      serviceId: '',
-      serviceCategoryId: '',
-      serviceCategoryName: '',
-      serviceName: '',
-      serviceDescription: '',
-      serviceAmount: '',
-      avgProcessingTime: '',
-      repetitionCount: '',
-      repetitionIntervalDays: '',
-      serviceProviderEmployees: [],
-      defaultServiceCommission: '',
-    });
-    setVailidationErrors({
-      serviceCategoryId: '',
-      serviceName: '',
-      serviceAmount: '',
-      avgProcessingTime: '',
-      serviceProviderEmployees: '',
-      defaultServiceCommission: '',
-      repetitionCount: '',
-      repetitionIntervalDays: '',
-    });
-  };
+  // const resetAddServiceForm = () => {
+  //   setServiceFormData({
+  //     customerId: '',
+  //     salonId: '',
+  //     serviceId: '',
+  //     serviceCategoryId: '',
+  //     serviceCategoryName: '',
+  //     serviceName: '',
+  //     serviceDescription: '',
+  //     serviceAmount: '',
+  //     avgProcessingTime: '',
+  //     repetitionCount: '',
+  //     repetitionIntervalDays: '',
+  //     serviceProviderEmployees: [],
+  //     defaultServiceCommission: '',
+  //   });
+  //   setVailidationErrors({
+  //     serviceCategoryId: '',
+  //     serviceName: '',
+  //     serviceAmount: '',
+  //     avgProcessingTime: '',
+  //     serviceProviderEmployees: '',
+  //     defaultServiceCommission: '',
+  //     repetitionCount: '',
+  //     repetitionIntervalDays: '',
+  //   });
+  // };
 
+  
+// ✅ Updated resetAddServiceForm function
+const resetAddServiceForm = () => {
+  setServiceFormData({
+    customerId: customerIds, // Keep these as they're needed
+    salonId: idSalon,       // Keep these as they're needed
+    serviceId: '',
+    serviceCategoryId: '',
+    serviceCategoryName: '',
+    serviceName: '',
+    serviceDescription: '',
+    serviceAmount: '',
+    avgProcessingTime: '',
+    repetitionCount: '',        // ✅ Make sure this matches your state
+    repetitionIntervalDays: '', // ✅ Make sure this matches your state
+    serviceProviderEmployees: [],
+    defaultServiceCommission: '',
+  });
+  
+  setVailidationErrors({
+    serviceCategoryId: '',
+    serviceCategoryName: '',
+    serviceName: '',
+    serviceDescription: '',
+    serviceTime: '',
+    serviceProviderEmployees: [{ employeeId: '' }],
+    serviceAmount: '',
+    avgProcessingTime: '',
+    repetitionCount: '',        // ✅ Add these validation fields
+    repetitionIntervalDays: '', // ✅ Add these validation fields
+    selectemployees: '',
+    defaultServiceCommission: '',
+  });
+
+  // ✅ Reset any additional states
+  setSelectedCategory(null);
+  setRepeatService(''); // This might be controlling repeat fields
+};
 
   const handleUpdateInputChange = (name: string, value: any) => {
     setUpdateServiceFormData({ ...updateServiceFormData, [name]: value });
@@ -1695,19 +1808,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           />
         </View>
         {(isLoading || isAdding) ? (
-  <View style={styles.loadingContainer}>
-    <ActivityIndicator size="large" color="#8A2BE2" />
-    <Text
-      style={{
-        color: '#8A2BE2',
-        fontSize: responsiveFontSize(1.8),
-        fontWeight: '500',
-        marginTop: 5,
-      }}>
-      {isAdding ? 'Adding service...' : 'Loading services...'}
-    </Text>
-  </View>
-) : filteredServices.length === 0 ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#8A2BE2" />
+            <Text
+              style={{
+                color: '#8A2BE2',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginTop: 5,
+              }}>
+              {isAdding ? 'Adding service...' : 'Loading services...'}
+            </Text>
+          </View>
+        ) : filteredServices.length === 0 ? (
           <View style={[styles.emptyContainer, {
             // backgroundColor: 'red'
           }]}>
@@ -2535,7 +2648,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         marginBottom: responsiveHeight(1),
                       }}>
                         {/* Repetition Interval */}
-                        Service repeat count
+                        Service repeat count *
                       </Text>
                       <TextInput
                         style={{
@@ -2564,7 +2677,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         }}
                       />
                       {vailidationErrors.repetitionCount && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(1) }}>{vailidationErrors.repetitionCount}</Text>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(0.5) }}>{vailidationErrors.repetitionCount}</Text>
                       )}
 
                       <Text style={{
@@ -2575,7 +2688,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         marginBottom: responsiveHeight(1),
                       }}>
                         {/* Repetition Interval */}
-                        Repeat interval (in days)
+                        Repeat interval (in days) *
                       </Text>
                       <TextInput
                         style={{
@@ -2614,7 +2727,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         </Text>
                       )} */}
                       {vailidationErrors.repetitionIntervalDays && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(1) }}>{vailidationErrors.repetitionIntervalDays}</Text>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0), marginTop: responsiveHeight(0.5) }}>{vailidationErrors.repetitionIntervalDays}</Text>
                       )}
                     </View>
                   )}

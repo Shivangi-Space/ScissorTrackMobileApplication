@@ -3818,7 +3818,7 @@ const EmployeeProfileScreen = () => {
                       <View
                         style={{
                           padding: 15,
-                          backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                          backgroundColor: selectedSkills ? '#F4F6F8' : '#FFFFFF',
                           borderBottomWidth: 1,
                           borderBottomColor: '#e5e5e5',
                           opacity: item.disabled ? 0.5 : 1

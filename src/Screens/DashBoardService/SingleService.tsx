@@ -208,7 +208,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: responsiveHeight(2),
-
   },
   listItem: {
     flexDirection: 'row',
@@ -274,6 +273,7 @@ const styles = StyleSheet.create({
   loaderContainer: {
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
+    height: responsiveHeight(55)
   },
   loadingText: {
     marginTop: responsiveHeight(2),
@@ -1710,6 +1710,39 @@ const SingleService = () => {
         [field]: value,
       }));
     }
+
+    if (field === 'repetitionIntervalDays') {
+      const intervalValue = parseInt(value, 10);
+
+      if (!isNaN(intervalValue) && intervalValue > 90) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionIntervalDays: 'Service should be repeated within 90 days',
+        }));
+      } else {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionIntervalDays: '',
+        }));
+      }
+    }
+
+
+    // ✅ Real-time validation for repetitionCount
+    if (field === 'repetitionCount') {
+      const countVal = parseInt(value, 10);
+      if (!isNaN(countVal) && countVal > 60) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionCount: 'Service repeat count should not be more than 60',
+        }));
+      } else {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionCount: '',
+        }));
+      }
+    }
   };
 
   const handlePriceInput = (text: string, isUpdate: boolean = false) => {
@@ -1834,6 +1867,8 @@ const SingleService = () => {
           const countValue = parseInt(count, 10);
           if (isNaN(countValue) || countValue <= 0) {
             errors.repetitionCount = 'Please enter a valid number';
+          } else if (countValue > 60) {
+            errors.repetitionCount = 'Service repeat count should not be more than 60'
           }
         }
 
@@ -3552,7 +3587,13 @@ const SingleService = () => {
                       alignItems: 'center', justifyContent: 'center',
                       marginRight: 5,
                     }}>
-                      {repeatService === 'yes' && (
+                      {/* {repeatService === 'yes' && (
+                        <View style={{
+                          height: 8, width: 8, borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />
+                      )} */}
+                      {repeatService === 'yes' && updateServiceFormData.repetitionCount !== '' && updateServiceFormData.repetitionCount !== '0' && (
                         <View style={{
                           height: 8, width: 8, borderRadius: 6,
                           backgroundColor: '#7E57C2',
@@ -3575,7 +3616,13 @@ const SingleService = () => {
                       alignItems: 'center', justifyContent: 'center',
                       marginRight: 5,
                     }}>
-                      {repeatService === 'no' && (
+                      {/* {repeatService === 'no' && (
+                        <View style={{
+                          height: 8, width: 8, borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />
+                      )} */}
+                      {(repeatService === 'no' || updateServiceFormData.repetitionCount === '' || updateServiceFormData.repetitionCount === '0') && (
                         <View style={{
                           height: 8, width: 8, borderRadius: 6,
                           backgroundColor: '#7E57C2',
@@ -3598,7 +3645,7 @@ const SingleService = () => {
                     marginBottom: responsiveHeight(1),
                   }}>
                     {/* Repetition Interval */}
-                    Service repeat count
+                    Service repeat count *
                   </Text>
                   <TextInput
                     style={[styles.input, {
@@ -3678,7 +3725,7 @@ const SingleService = () => {
                   <Text style={{
                     color: '#888',
                     fontSize: responsiveFontSize(1.4),
-                    marginBottom: responsiveHeight(1),
+                    marginBottom: responsiveHeight(0.5),
                   }}>
                     Repetition interval should be between 1 to 90 days.
                   </Text>
@@ -4275,8 +4322,8 @@ const SingleService = () => {
                   borderRadius: responsiveWidth(3),
                   paddingHorizontal: responsiveWidth(4),
                   height: responsiveHeight(6),
-                  borderWidth: 1,
-                  borderColor: vailidationErrors.defaultServiceCommission ? 'red' : '#f5f5f5',
+                  // borderWidth: 1,
+                  // borderColor: vailidationErrors.defaultServiceCommission ? 'red' : '#f5f5f5',
                 }}>
                   <TextInput
                     style={{
