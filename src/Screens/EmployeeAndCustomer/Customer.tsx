@@ -978,20 +978,22 @@ const Customer = ({ navigation }: CustomerProps) => {
                   placeholder="Enter customer name"
                   placeholderTextColor="#888"
                   onChangeText={text => {
-                    // Filter out non-alphabetic characters (only allow letters and spaces)
-                    const filteredText = text.replace(/[^A-Za-z\s]/g, '');
+                    // Filter out emojis and non-alphabetic characters (only allow letters and spaces)
+                    const filteredText = text
+                      .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '') // Remove emojis
+                      .replace(/[^A-Za-z\s]/g, ''); // Remove other non-alphabetic characters
                     
                     // Remove multiple consecutive spaces but keep single spaces
                     const cleanedText = filteredText.replace(/\s+/g, ' ');
                     
                     handleInputChange('clientName', cleanedText);
 
-                    if (text.trim().length > 100) {
+                    if (cleanedText.trim().length > 100) {
                       setValidationErrors(prev => ({
                         ...prev,
                         clientName: 'Customer name can\'t exceed 100 characters',
                       }));
-                    } else if (text.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(text)) {
+                    } else if (cleanedText.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(cleanedText)) {
                       setValidationErrors(prev => ({
                         ...prev,
                         clientName: 'Only alphabet characters are allowed with space between names',
