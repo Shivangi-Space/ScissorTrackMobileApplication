@@ -208,7 +208,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: responsiveHeight(2),
-
   },
   listItem: {
     flexDirection: 'row',
@@ -274,6 +273,7 @@ const styles = StyleSheet.create({
   loaderContainer: {
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
+    height: responsiveHeight(55)
   },
   loadingText: {
     marginTop: responsiveHeight(2),
@@ -875,49 +875,49 @@ const SingleService = () => {
         });
         return;
       }
-  
+
       console.log('Fetching complete service data with:', {
         customerId: service.customerId,
         salonId: service.salonId,
         serviceId: service.serviceId
       });
-  
+
       setIsLoading(true);
-  
+
       const startTime = Date.now(); // Start timer
-  
+
       const response = await getSingleServiceData(
         service.customerId,
         service.salonId,
         service.serviceId
       );
-  
+
       const endTime = Date.now(); // End timer
       const duration = endTime - startTime; // ms
       console.log(`⏱ API response time: ${duration} ms (${(duration / 1000).toFixed(2)} seconds)`);
-  
+
       console.log('Single Service API Response:', response);
-  
+
       if (response?.data) {
         console.log('Complete service data received:', response.data);
-  
+
         setUpdateServiceFormData(prev => ({
           ...prev,
           defaultServiceCommission: response.data.defaultServiceCommission?.toString() || '',
         }));
         setCurrentServiceData(response.data);
-  
+
         if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
           response.data.serviceProviderEmployees.forEach((emp: any, index: number) => {
             console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Status = ${emp.employeeStatus}`);
           });
           setServiceProviderEmployees(response.data.serviceProviderEmployees);
         }
-  
+
         if (response.data.serviceProviderEmployees || response.data.employeeFromInvoice) {
           const serviceEmployees = response.data.serviceProviderEmployees || [];
           const invoiceEmployees = response.data.employeeFromInvoice || [];
-  
+
           const combined = [
             ...serviceEmployees,
             ...invoiceEmployees.map((emp: any) => ({
@@ -925,18 +925,18 @@ const SingleService = () => {
               employeeStatus: emp.employeeStatus || 'fromInvoice',
             })),
           ];
-  
+
           console.log('Combined Employees:', combined);
           setCombinedEmployees(combined);
         }
-  
+
         if (response.data.serviceProviderEmployees) {
           const employeeIds = response.data.serviceProviderEmployees
             .filter((emp: any) => emp?.employeeId)
             .map((emp: any) => emp.employeeId);
-  
+
           setSelectedEmployeeIds(employeeIds);
-  
+
           const commissionValues: { [key: string]: string } = {};
           response.data.serviceProviderEmployees.forEach((emp: any) => {
             if (emp?.employeeId && emp?.employeeCommission) {
@@ -945,7 +945,7 @@ const SingleService = () => {
           });
           setEmployeeCommissionValues(commissionValues);
         }
-  
+
         if (response.data.customerList && Array.isArray(response.data.customerList)) {
           const formattedCustomers = response.data.customerList.map((customer: any) => ({
             clientId: customer.clientId,
@@ -965,7 +965,7 @@ const SingleService = () => {
           setCustomerList(formattedCustomers);
           setCustomers(formattedCustomers);
         }
-  
+
         if (typeof response.data.repetitionIntervalDays === 'number' && response.data.repetitionIntervalDays > 0) {
           setRepeatService('yes');
           setUpdateServiceFormData(prev => ({
@@ -979,16 +979,16 @@ const SingleService = () => {
             repetitionIntervalDays: '',
           }));
         }
-  
+
       }
-  
+
     } catch (error: any) {
       console.error('Error fetching complete service data:', {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status
       });
-  
+
       Toast.show({
         type: 'error',
         text1: 'Error Loading Service',
@@ -1001,7 +1001,7 @@ const SingleService = () => {
       setIsLoading(false);
     }
   };
-  
+
   // Update useEffect to use the component-level fetchServiceData
   // useEffect(() => {
   //   fetchServiceData();
@@ -1632,7 +1632,6 @@ const SingleService = () => {
 
       Toast.show({
         text1: 'Service deleted successfully',
-        text1Style: { fontSize: 16 },
         type: 'success',
         position: 'bottom',
         visibilityTime: 3000,
@@ -1710,6 +1709,39 @@ const SingleService = () => {
         ...prev,
         [field]: value,
       }));
+    }
+
+    if (field === 'repetitionIntervalDays') {
+      const intervalValue = parseInt(value, 10);
+
+      if (!isNaN(intervalValue) && intervalValue > 90) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionIntervalDays: 'Service should be repeated within 90 days',
+        }));
+      } else {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionIntervalDays: '',
+        }));
+      }
+    }
+
+
+    // ✅ Real-time validation for repetitionCount
+    if (field === 'repetitionCount') {
+      const countVal = parseInt(value, 10);
+      if (!isNaN(countVal) && countVal > 60) {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionCount: 'Service repeat count should not be more than 60',
+        }));
+      } else {
+        setVailidationErrors(prev => ({
+          ...prev,
+          repetitionCount: '',
+        }));
+      }
     }
   };
 
@@ -1835,6 +1867,8 @@ const SingleService = () => {
           const countValue = parseInt(count, 10);
           if (isNaN(countValue) || countValue <= 0) {
             errors.repetitionCount = 'Please enter a valid number';
+          } else if (countValue > 60) {
+            errors.repetitionCount = 'Service repeat count should not be more than 60'
           }
         }
 
@@ -2748,9 +2782,10 @@ const SingleService = () => {
                             .replace(/^./, str => str.toUpperCase())}
                         </Text>
                         <Text style={styles.listItemSubtext}>
-                          {/* {customer?.clientPhoneNumber ? `${customer.clientPhoneNumber}` : ''} */}
-                          {/* {customer?.clientStatus} */}
-                          {(customer?.clientStatus && customer.clientStatus.trim()) || customer?.clientStatus}
+                          {/* {(customer?.clientStatus && customer.clientStatus.trim()) || customer?.clientStatus} */}
+                          {customer?.clientStatus
+                            ? capitalizeFirstLetter(customer.clientStatus.trim())
+                            : ''}
                         </Text>
                       </View>
                     </View>
@@ -3552,7 +3587,13 @@ const SingleService = () => {
                       alignItems: 'center', justifyContent: 'center',
                       marginRight: 5,
                     }}>
-                      {repeatService === 'yes' && (
+                      {/* {repeatService === 'yes' && (
+                        <View style={{
+                          height: 8, width: 8, borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />
+                      )} */}
+                      {repeatService === 'yes' && updateServiceFormData.repetitionCount !== '' && updateServiceFormData.repetitionCount !== '0' && (
                         <View style={{
                           height: 8, width: 8, borderRadius: 6,
                           backgroundColor: '#7E57C2',
@@ -3575,7 +3616,13 @@ const SingleService = () => {
                       alignItems: 'center', justifyContent: 'center',
                       marginRight: 5,
                     }}>
-                      {repeatService === 'no' && (
+                      {/* {repeatService === 'no' && (
+                        <View style={{
+                          height: 8, width: 8, borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />
+                      )} */}
+                      {(repeatService === 'no' || updateServiceFormData.repetitionCount === '' || updateServiceFormData.repetitionCount === '0') && (
                         <View style={{
                           height: 8, width: 8, borderRadius: 6,
                           backgroundColor: '#7E57C2',
@@ -3598,7 +3645,7 @@ const SingleService = () => {
                     marginBottom: responsiveHeight(1),
                   }}>
                     {/* Repetition Interval */}
-                    Service repeat count
+                    Service repeat count *
                   </Text>
                   <TextInput
                     style={[styles.input, {
@@ -3678,7 +3725,7 @@ const SingleService = () => {
                   <Text style={{
                     color: '#888',
                     fontSize: responsiveFontSize(1.4),
-                    marginBottom: responsiveHeight(1),
+                    marginBottom: responsiveHeight(0.5),
                   }}>
                     Repetition interval should be between 1 to 90 days.
                   </Text>
@@ -4275,8 +4322,8 @@ const SingleService = () => {
                   borderRadius: responsiveWidth(3),
                   paddingHorizontal: responsiveWidth(4),
                   height: responsiveHeight(6),
-                  borderWidth: 1,
-                  borderColor: vailidationErrors.defaultServiceCommission ? 'red' : '#f5f5f5',
+                  // borderWidth: 1,
+                  // borderColor: vailidationErrors.defaultServiceCommission ? 'red' : '#f5f5f5',
                 }}>
                   <TextInput
                     style={{
@@ -4887,7 +4934,7 @@ const SingleService = () => {
                   start={{ x: 0.1, y: 0.1 }}
                   end={{ x: 1, y: 0.5 }}
                   style={{
-                    borderRadius: responsiveWidth(2),
+                    borderRadius: 10,
                     height: responsiveHeight(6),
                     justifyContent: 'center',
                     alignItems: 'center',

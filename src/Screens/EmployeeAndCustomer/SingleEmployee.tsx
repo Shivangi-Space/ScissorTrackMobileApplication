@@ -1,6 +1,6 @@
-import React, {useContext, useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet, Platform} from 'react-native';
-import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import React, { useContext, useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, ScrollView, FlatList } from 'react-native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -8,10 +8,10 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import {getSingleEmployee} from '../../Store/Api';
-import {RootStackParamList} from '../../Navigation/AuthStack'; // Adjust import path if needed
-import {ActivityIndicator} from 'react-native-paper';
-import {AuthContext} from '../Context/authContext';
+import { getSingleEmployee } from '../../Store/Api';
+import { RootStackParamList } from '../../Navigation/AuthStack'; // Adjust import path if needed
+import { ActivityIndicator } from 'react-native-paper';
+import { AuthContext } from '../Context/authContext';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -21,7 +21,7 @@ type SingleEmployeeRouteProp = RouteProp<RootStackParamList, 'SingleEmployee'>;
 
 const SingleEmployeeScreen = () => {
   const route = useRoute<SingleEmployeeRouteProp>();
-  const {employeeId} = route.params;
+  const { employeeId } = route.params;
   const navigation = useNavigation<NavigationProp>();
 
   const [org, setOrg]: any = useContext(AuthContext);
@@ -31,10 +31,47 @@ const SingleEmployeeScreen = () => {
   const [salonId, setSalonId] = useState<string | null>('');
   const [customerId, setcustomerId] = useState<string | null>('');
   const [idSalon, setIdSalon] = useState<any>();
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedTab, setSelectedTab] = useState<string>('Services');
   let customerIdw: any;
   let salonIds: any;
 
   const [isMounted, setIsMounted] = useState(true);
+
+  const [cardData, setCardData] = useState({
+    employeeIncome: 0, // Employee Income generated
+    employeeOverallCommission: 0, // Employee Overall commission
+    serviceCount: 0,
+    serviceGeneratedIncome: 0,
+    totalExpensePaid: 0,
+    totalExpenseDue: 0,
+    productSoldCount: 0,
+    totalProductIncome: 0,
+  });
+
+  const [selectedServiceFilter, setSelectedServiceFilter] = useState('all');
+  const [serviceList, setServiceList] = useState<any[]>([]);
+  const [serviceGivenList, setServiceGivenList] = useState<any[]>([]);
+  const [uniqueServices, setUniqueServices] = useState<string[]>([]);
+  const [serviceExpertList, setserviceExpertList] = useState<any[]>([]);
+  const [filteredServiceList, setFilteredServiceList] = useState<any[]>([]);
+  // Services sub-tab state
+  const [selectedServiceSubTab, setSelectedServiceSubTab] = useState<string>('Specialized');
+
+  // Product states for Products Sold tab
+  const [productList, setProductList] = useState<any[]>([]);
+  const [uniqueProducts, setUniqueProducts] = useState<string[]>([]);
+  const [filteredProductList, setFilteredProductList] = useState<any[]>([]);
+  const [selectedProductFilter, setSelectedProductFilter] = useState('all');
+
+  // Expense states for Expenses tab
+  const [uniqueExpenses, setUniqueExpenses] = useState<string[]>(['all', 'paid', 'due']);
+  const [expenseList, setExpenseList] = useState<any[]>([]);
+  const [filteredExpenseList, setfilteredExpenseList] = useState<any[]>([]);
+  const [selectedExpenseFilter, setSelectedExpenseFilter] = useState('all');
+
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
 
   // useEffect(() => {
 
@@ -42,7 +79,7 @@ const SingleEmployeeScreen = () => {
   //     try {
   //       setLoading(true);
   //       const storedCustomerId = await AsyncStorage.getItem('customerId');
-         
+
   //       console.log('Current salonId from context:', org?.salonId);
   //       console.log('CustomerId:', storedCustomerId);
   //       console.log('EmployeeId:', employeeId);
@@ -98,6 +135,39 @@ const SingleEmployeeScreen = () => {
 
         if (isMounted && response?.data) {
           setEmployee(response.data);
+
+          // **YE NAYA CODE ADD KARNA HAI**
+          // Services data set karna
+          const servicesData = response.data.servicesProvided || [];
+          setServiceList(servicesData);
+          setFilteredServiceList(servicesData);
+
+          // Services given data (ye abhi empty hai, but future me API se milega)
+          const servicesGivenData = response.data.servicesFromInvoice || [];
+          setServiceGivenList(servicesGivenData);
+
+          // Unique service categories extract karna
+          const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
+          setUniqueServices(serviceCategories);
+
+          // Products data set karna
+          const productsData = response.data.productsSold || [];
+          setProductList(productsData);
+          setFilteredProductList(productsData);
+
+          // Unique product categories extract karna (assuming products have category field)
+          const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
+          setUniqueProducts(productCategories);
+
+          // Expenses data set karna (paid + due expenses combine)
+          const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
+          const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
+          const allExpenses = [
+            ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
+            ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
+          ];
+          setExpenseList(allExpenses);
+          setFilteredExpenseList(allExpenses);
         }
       } catch (error) {
         console.error('Error:', error);
@@ -157,6 +227,153 @@ const SingleEmployeeScreen = () => {
       </View>
     );
   }
+  const capitalizeFirstLetter = (str: string) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
+  // Service filter function - modified
+  const applyServiceFilter = (services: any[], filterValue: string, subTab: string) => {
+    let baseServices = [];
+
+    if (subTab === 'Specialized') {
+      baseServices = services; // servicesProvided data
+    } else if (subTab === 'Given') {
+      baseServices = serviceGivenList; // services actually given to customers
+    }
+
+    if (filterValue === 'all') {
+      setFilteredServiceList(baseServices);
+    } else {
+      const filtered = baseServices.filter(service => service.serviceCategoryName === filterValue);
+      setFilteredServiceList(filtered);
+    }
+  };
+  // Product filter function
+  const applyProductFilter = (products: any[], filterValue: string) => {
+    if (filterValue === 'all') {
+      setFilteredProductList(products);
+    } else {
+      const filtered = products.filter(product => (product.productCategory || 'General') === filterValue);
+      setFilteredProductList(filtered);
+    }
+  };
+
+  // Expense filter function (if needed)
+  const applyExpenseFilter = (expenses: any[], filterValue: string) => {
+    if (filterValue === 'all') {
+      setfilteredExpenseList(expenses);
+    } else {
+      const filtered = expenses.filter(expense => expense.status === filterValue);
+      setfilteredExpenseList(filtered);
+    }
+  };
+
+  // Services tab content
+  const renderServicesContent = () => {
+    return (
+      <ScrollView>
+        {filteredServiceList.length > 0 ? (
+          filteredServiceList.map((service) => (
+            <View key={service.serviceId} style={styles.serviceCard}>
+              <Text style={styles.serviceName}>{service.serviceName}</Text>
+              <Text style={styles.serviceCategory}>{service.serviceCategoryName}</Text>
+              <Text style={styles.serviceAmount}>₹{service.currentServiceAmount}</Text>
+              <Text style={styles.serviceStatus}>Status: {service.serviceStatus}</Text>
+              {selectedServiceSubTab === 'Specialized' && (
+                <Text style={styles.serviceCount}>Service Count: {service.serviceCount}</Text>
+              )}
+            </View>
+          ))
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+              {selectedServiceSubTab === 'Specialized'
+                ? 'No specialized services found'
+                : 'No services given yet'}
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+    );
+  };
+
+  // Products tab content
+
+  // Updated renderProductsContent function
+  const renderProductsContent = () => {
+    return (
+      <View>
+        {/* Product Filter Tabs */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.serviceFilterTabContainer}
+        >
+          {uniqueProducts.map((productName) => (
+            <TouchableOpacity
+              key={productName}
+              style={[
+                styles.serviceFilterTab,
+                selectedProductFilter === productName && styles.activeServiceFilterTab
+              ]}
+              onPress={() => {
+                setSelectedProductFilter(productName);
+                applyProductFilter(productList, productName);
+              }}
+            >
+              <Text style={[
+                styles.serviceFilterTabText,
+                selectedProductFilter === productName && styles.activeServiceFilterTabText
+              ]}>
+                {productName === 'all' ? 'All Products' :
+                  productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Product List */}
+        <ScrollView>
+          {filteredProductList.length > 0 ? (
+            filteredProductList.map((product, index) => (
+              <View key={index} style={styles.productCard}>
+                <Text style={styles.productName}>{product.productName}</Text>
+                <Text style={styles.productPrice}>₹{product.price}</Text>
+                <Text style={styles.productQuantity}>Qty: {product.quantity}</Text>
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No products found</Text>
+            </View>
+          )}
+        </ScrollView>
+      </View>
+    );
+  };
+
+  // Expenses tab content
+  const renderExpensesContent = () => {
+    return (
+      <ScrollView>
+        {filteredExpenseList.length > 0 ? (
+          filteredExpenseList.map((expense, index) => (
+            <View key={index} style={styles.expenseCard}>
+              <Text style={styles.expenseName}>{expense.expenseName}</Text>
+              <Text style={styles.expenseAmount}>₹{expense.amount}</Text>
+              <Text style={styles.expenseStatus}>Status: {expense.status}</Text>
+            </View>
+          ))
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No expenses found</Text>
+          </View>
+        )}
+      </ScrollView>
+    );
+  };
+
 
   return (
     <View style={styles.container}>
@@ -167,7 +384,7 @@ const SingleEmployeeScreen = () => {
         end={{ x: 1, y: 0.5 }}
         style={styles.headerGradient}
       >
-        <View style={styles.headerContent}>
+        <View style={styles.header}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={styles.backButton}
@@ -177,98 +394,317 @@ const SingleEmployeeScreen = () => {
               style={styles.backIcon}
             />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Employee Details</Text>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>
+              {capitalizeFirstLetter(employee?.employeeName)}
+            </Text>
+            <Text style={styles.headerSubtitle}>
+              {capitalizeFirstLetter(employee?.employeeJobRole)}
+            </Text>
+          </View>
+          <View style={styles.viewProfileGradient}>
+            <TouchableOpacity
+              style={styles.viewProfileButton}
+              onPress={() => {
+                navigation.navigate('EmployeeProfile', {
+                  employeeId: employeeId
+                });
+              }}
+            >
+              <Text style={styles.viewProfileText}>View Profile</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </LinearGradient>
 
-      <View style={styles.contentContainer}>
-        {/* Profile Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.profileInfo}>
-            <View style={styles.avatarContainer}>
-              <Image
-                source={
-                  employee?.employeeGender === 'Female'
-                    ? require('../../assets/Icons/femaleAvatar.png')
-                    : employee?.employeeGender === 'Male'
-                    ? require('../../assets/Icons/maleAvatar.png')
-                    : require('../../assets/Icons/userAvatar.png')
-                }
-                style={styles.avatarImage}
-              />
-            </View>
-            <View style={styles.nameContainer}>
-              <Text style={styles.nameText}>{employee?.employeeName.charAt(0).toUpperCase() + employee?.employeeName.slice(1) || 'N/A'}</Text>
-              <Text style={styles.roleText}>{employee?.employeeJobRole.charAt(0).toUpperCase() + employee?.employeeJobRole.slice(1) || 'N/A'}</Text>  
+      {/* Cards container */}
+      <View style={styles.cardContainer}>
+        {/* First row */}
+        <View style={styles.cardRow}>
+          {/* Employee Income */}
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>
+                Employee Income
+              </Text>
+              <Text style={styles.cardValue}>
+                {/* Employee Income */}
+                2400
+              </Text>
             </View>
           </View>
-          <TouchableOpacity
-            style={styles.viewProfileButton}
-            onPress={() => {
-              navigation.navigate('EmployeeProfile', {
-                employeeId: employeeId
-              });
-            }}
-          >
-            <LinearGradient
-              colors={['#273186', '#E194D3']}
-              start={{ x: 0.1, y: 0.1 }}
-              end={{ x: 1, y: 0.5 }}
-              style={styles.viewProfileGradient}
-            >
-              <Text style={styles.viewProfileText}>View Profile</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+
+          {/* Employee overall commission */}
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>
+                Employee overall commission
+              </Text>
+              <Text style={styles.cardValue}>
+                {/* Employee overall commission */}
+                45
+              </Text>
+            </View>
+          </View>
         </View>
 
-        {/* Navigation Options */}
-        <View style={styles.optionsContainer}>
-          <TouchableOpacity
-            style={styles.optionCard}
-            onPress={() => {
-              navigation.navigate('ServicesGiven', {
-                employeeId: employeeId
-              });
-            }}
-          >
-            <View style={styles.optionContent}>
-              <View style={styles.optionIconContainer}>
-                <Image
-                  source={require('../../assets/Images/Vector.png')}
-                  style={styles.optionIcon}
-                />
-              </View>
-              <Text style={styles.optionText}>Services Given</Text>
+        {/* Second row */}
+        <View style={styles.cardRow}>
+          {/* Service count */}
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>
+                Services given
+              </Text>
+              <Text style={styles.cardValue}>
+                {/* Service count */}
+                5
+              </Text>
             </View>
-            <Image
-              source={require('../../assets/Icons/arrowright.png')}
-              style={styles.arrowIcon}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.optionCard}
-            onPress={() => {
-              navigation.navigate('EmployeeSpecializedServices', {
-                employeeId: employeeId
-              });
-            }}
-          >
-            <View style={styles.optionContent}>
-              <View style={styles.optionIconContainer}>
-                <Image
-                  source={require('../../assets/Images/specializedServices.png')}
-                  style={styles.optionIcon}
-                />
-              </View>
-              <Text style={styles.optionText}>Specialized Services</Text>
+          </View>
+
+          {/* Number of customers attended */}
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>
+                Service generated income
+              </Text>
+              <Text style={styles.cardValue}>
+                {/* Number of customers attended */}
+                3
+              </Text>
             </View>
-            <Image
-              source={require('../../assets/Icons/arrowright.png')}
-              style={styles.arrowIcon}
-            />
-          </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Third row */}
+        <View style={styles.cardRow}>
+          {/* Total paid expense amount */}
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>
+                Expense paid
+              </Text>
+              <Text style={styles.cardValue}>
+                {/* Expense paid */}
+                4500
+              </Text>
+            </View>
+          </View>
+
+          {/* Total due expense amount */}
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>
+                Expense due
+              </Text>
+              <Text style={styles.cardValue}>
+                {/* Expense due */}
+                0
+              </Text>
+            </View>
+          </View>
         </View>
       </View>
+
+      {/* Navigation Options */}
+      {/* <View style={styles.optionsContainer}>
+        <TouchableOpacity
+          style={styles.optionCard}
+          onPress={() => {
+            navigation.navigate('ServicesGiven', {
+              employeeId: employeeId
+            });
+          }}
+        >
+          <View style={styles.optionContent}>
+            <View style={styles.optionIconContainer}>
+              <Image
+                source={require('../../assets/Images/Vector.png')}
+                style={styles.optionIcon}
+              />
+            </View>
+            <Text style={styles.optionText}>Services Given</Text>
+          </View>
+          <Image
+            source={require('../../assets/Icons/arrowright.png')}
+            style={styles.arrowIcon}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.optionCard}
+          onPress={() => {
+            navigation.navigate('EmployeeSpecializedServices', {
+              employeeId: employeeId
+            });
+          }}
+        >
+          <View style={styles.optionContent}>
+            <View style={styles.optionIconContainer}>
+              <Image
+                source={require('../../assets/Images/specializedServices.png')}
+                style={styles.optionIcon}
+              />
+            </View>
+            <Text style={styles.optionText}>Specialized Services</Text>
+          </View>
+          <Image
+            source={require('../../assets/Icons/arrowright.png')}
+            style={styles.arrowIcon}
+          />
+        </TouchableOpacity>
+      </View> */}
+
+      {/* Tab container */}
+      <View style={styles.tabContainer}>
+        {/* Service tab */}
+        <TouchableOpacity
+          style={[styles.tab, selectedTab === 'Services' && styles.activeTab]}
+          onPress={() => setSelectedTab('Services')}
+        >
+          <Text style={[
+            styles.tabText,
+            selectedTab === 'Services' && styles.activeTabText,
+          ]}>
+            Services
+          </Text>
+        </TouchableOpacity>
+
+        {/* Products tab */}
+        <TouchableOpacity
+          style={[styles.tab, selectedTab === 'Products' && styles.activeTab]}
+          onPress={() => setSelectedTab('Products')}
+        >
+          <Text style={[
+            styles.tabText,
+            selectedTab === 'Products' && styles.activeTabText,
+          ]}>
+            Products
+          </Text>
+        </TouchableOpacity>
+
+        {/* Expenses tab */}
+        <TouchableOpacity
+          style={[styles.tab, selectedTab === 'Expenses' && styles.activeTab]}
+          onPress={() => setSelectedTab('Expenses')}
+        >
+          <Text style={[
+            styles.tabText,
+            selectedTab === 'Expenses' && styles.activeTabText,
+          ]}>
+            Expenses
+          </Text>
+        </TouchableOpacity>
+      </View>
+      {/* Tab Content */}
+
+      {selectedTab === 'Services' && (
+        <View style={styles.subTabContainer}>
+          <TouchableOpacity
+            style={[
+              styles.tab,
+              selectedServiceSubTab === 'Specialized' && styles.activeTab
+            ]}
+            onPress={() => {
+              setSelectedServiceSubTab('Specialized');
+              setSelectedServiceFilter('all');
+              applyServiceFilter(serviceList, 'all', 'Specialized');
+            }}
+          >
+            <Text style={[
+              styles.subTabText,
+              selectedServiceSubTab === 'Specialized' && styles.activeSubTabText
+            ]}>
+              Specialized Services
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.subTab,
+              selectedServiceSubTab === 'Given' && styles.activeSubTab
+            ]}
+            onPress={() => {
+              setSelectedServiceSubTab('Given');
+              setSelectedServiceFilter('all');
+              applyServiceFilter(serviceGivenList, 'all', 'Given');
+            }}
+          >
+            <Text style={[
+              styles.subTabText,
+              selectedServiceSubTab === 'Given' && styles.activeSubTabText
+            ]}>
+              Services Given
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      <View style={styles.tabContent}>
+        {selectedTab === 'Services' && renderServicesContent()}
+        {selectedTab === 'Products' && renderProductsContent()}
+        {selectedTab === 'Expenses' && renderExpensesContent()}
+      </View>
+
+      {/* Product Filter - styled like range filter tabs - only show for Products tab */}
+      {/* {selectedTab === 'Products' && (
+        <View style={styles.tabContent}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.serviceFilterTabContainer}
+          >
+            {uniqueProducts.map((productName) => (
+              <TouchableOpacity
+                key={productName}
+                style={[
+                  styles.serviceFilterTab,
+                  selectedProductFilter === productName && styles.activeServiceFilterTab
+                ]}
+                onPress={() => {
+                  setSelectedProductFilter(productName);
+                  applyProductFilter(productList, productName);
+                }}
+              >
+                <Text style={[
+                  styles.serviceFilterTabText,
+                  selectedProductFilter === productName && styles.activeServiceFilterTabText
+                ]}>
+                  {productName === 'all' ? 'All Products' :
+                    productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )} */}
+
+      {/* List */}
+      {/* {isLoading ? (
+              <View style={styles.loaderContainer}>
+                <ActivityIndicator size="large" color="#7D3C98" />
+                <Text style={styles.loadingText}>
+                  Loading {selectedTab === 'Services' ? 'services' : selectedTab === 'Products' ? 'products' : 'expenses'}...
+                </Text>
+              </View>
+            ) : (
+              <FlatList
+                data={selectedTab === 'Services' ? filteredServiceList : selectedTab === 'Products' ? filteredServiceList : filteredProductList}
+                keyExtractor={(item, index) => `${selectedTab}-${item.id || item.serviceId || item.expenseId || index}`}
+                renderItem={selectedTab === 'Services' ? renderInvoiceItem : selectedTab === 'Products' ? renderServiceItem : selectedTab === 'Expenses' ? renderProductItem : null}
+                ListEmptyComponent={() => (
+                  <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>
+                      {selectedTab === 'Services'
+                        ? 'No services given by this employee'
+                        : selectedTab === 'Products'
+                          ? 'No products sold by this employee'
+                          : 'No expenses found for this employee'}
+                    </Text>
+                  </View>
+                )}
+                style={styles.list}
+              />
+            )} */}
     </View>
   );
 };
@@ -278,83 +714,51 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F5F8',
   },
+  // headerGradient: {
+  //   paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
+  //   paddingBottom: responsiveHeight(2),
+  //   borderBottomLeftRadius: 20,
+  //   borderBottomRightRadius: 20,
+  // },
   headerGradient: {
-    paddingTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(2),
-    paddingBottom: responsiveHeight(2),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(3),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
-  headerContent: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(5),
+    justifyContent: 'center', // Center items horizontally
+    paddingHorizontal: responsiveWidth(3),
   },
   backButton: {
-    padding: 5,
+    marginLeft: responsiveWidth(1.8),
   },
   backIcon: {
-    height: responsiveHeight(4),
-    width: responsiveHeight(4),
+    width: 28,
+    height: 28,
+  },
+  headerContent: {
+    flex: 1,
+    marginLeft: responsiveWidth(4),
   },
   headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
     color: '#fff',
-    fontSize: responsiveFontSize(2.5),
-    fontWeight: '600',
-    marginLeft: responsiveWidth(5),
   },
-  contentContainer: {
-    flex: 1,
-    padding: responsiveWidth(4),
-  },
-  profileCard:{
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: responsiveWidth(4),
-    marginBottom: responsiveHeight(3),
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  profileInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: responsiveHeight(2),
-  },
-  avatarContainer: {
-    width: responsiveWidth(15),
-    height: responsiveWidth(15),
-    borderRadius: responsiveWidth(7.5),
-    backgroundColor: '#F4F6F8',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarImage: {
-    width: responsiveWidth(10),
-    height: responsiveWidth(10),
-    borderRadius: responsiveWidth(5),
-  },
-  nameContainer: {
-    marginLeft: responsiveWidth(3),
-  },
-  nameText: {
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: '600',
-    color: '#1A1A1A',
-    marginBottom: responsiveHeight(0.5),
-  },
-  roleText: {
-    fontSize: responsiveFontSize(1.8),
-    color: '#666',
+  headerSubtitle: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#fff',
+    opacity: 0.8,
+    marginTop: responsiveHeight(0.5),
   },
   viewProfileButton: {
     alignSelf: 'flex-start',
     borderRadius: 8,
     overflow: 'hidden',
+    // backgroundColor: 'black'
   },
   viewProfileGradient: {
     paddingHorizontal: responsiveWidth(4),
@@ -362,9 +766,49 @@ const styles = StyleSheet.create({
   },
   viewProfileText: {
     color: '#fff',
-    fontSize: responsiveFontSize(1.6),
+    fontSize: responsiveFontSize(2),
     fontWeight: '600',
   },
+
+  // Cards styling
+  cardContainer: {
+    paddingTop: responsiveWidth(3),
+    marginHorizontal: responsiveWidth(0),
+    marginTop: responsiveHeight(1),
+  },
+  cardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(4.3),
+    gap: responsiveWidth(5)
+  },
+  card: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(0),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  cardContent: {
+    alignItems: 'center',
+  },
+  cardLabel: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#666',
+    marginBottom: 4,
+  },
+  cardValue: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#2D2D2D',
+  },
+
   optionsContainer: {
     marginTop: responsiveHeight(2),
   },
@@ -410,13 +854,224 @@ const styles = StyleSheet.create({
   arrowIcon: {
     width: responsiveWidth(6),
     height: responsiveWidth(6),
-    
+
   },
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
+  },
+
+  // Tab stylings
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    marginHorizontal: responsiveWidth(4),
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: responsiveHeight(2),
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  activeTab: {
+    backgroundColor: '#E194D3',
+  },
+  tabText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    fontWeight: '500',
+  },
+  activeTabText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+
+  tabContent: {
+    flex: 1,
+    padding: 16,
+    // backgroundColor: 'red'
+  },
+
+  serviceCard: {
+    backgroundColor: '#f8f9fa',
+    padding: 16,
+    marginBottom: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e9ecef',
+  },
+
+  serviceName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+
+  serviceCategory: {
+    fontSize: 14,
+    color: '#6c757d',
+    marginBottom: 4,
+  },
+
+  serviceAmount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#28a745',
+    marginBottom: 4,
+  },
+
+  serviceStatus: {
+    fontSize: 12,
+    color: '#6c757d',
+  },
+
+  productCard: {
+    backgroundColor: '#fff3cd',
+    padding: 16,
+    marginBottom: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ffeaa7',
+  },
+
+  productName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+
+  productPrice: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#e67e22',
+    marginBottom: 4,
+  },
+
+  productQuantity: {
+    fontSize: 14,
+    color: '#6c757d',
+  },
+
+  expenseCard: {
+    backgroundColor: '#f8d7da',
+    padding: 16,
+    marginBottom: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#f5c6cb',
+  },
+
+  expenseName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+
+  expenseAmount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#dc3545',
+    marginBottom: 4,
+  },
+
+  expenseStatus: {
+    fontSize: 12,
+    color: '#6c757d',
+  },
+
+  subTabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#f8f9fa',
+    marginHorizontal: 16,
+    // marginTop: 8,
+    borderRadius: 8,
+    padding: 4,
+  },
+
+  subTab: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+
+  activeSubTab: {
+    backgroundColor: '#884EA0',
+  },
+
+  subTabText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#6c757d',
+  },
+
+  activeSubTabText: {
+    color: '#fff',
+  },
+
+  serviceCount: {
+    fontSize: 12,
+    color: '#6c757d',
+    marginTop: 4,
+  },
+
+  emptyContainer: {
+    padding: 32,
+    alignItems: 'center',
+  },
+
+  emptyText: {
+    fontSize: 16,
+    color: '#6c757d',
+    textAlign: 'center',
+  },
+  serviceFilterTabContainer: {
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    marginBottom: 16,
+  },
+  serviceFilterTab: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    marginRight: 8,
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+
+  // Active Filter Tab
+  activeServiceFilterTab: {
+    backgroundColor: '#007bff',
+    borderColor: '#007bff',
+  },
+
+  // Filter Tab Text
+  serviceFilterTabText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#333333',
+    textAlign: 'center',
+  },
+
+  // Active Filter Tab Text
+  activeServiceFilterTabText: {
+    color: '#ffffff',
+    fontWeight: '600',
   },
 });
 

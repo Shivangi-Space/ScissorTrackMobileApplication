@@ -1,4 +1,4 @@
-import React, {useState, useCallback, useEffect} from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator, Linking, Platform, FlatList, ScrollView, TextInput, ToastAndroid, Alert } from 'react-native';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import {
@@ -29,8 +29,8 @@ const SingleCustomerScreen = () => {
   const [selectedTab, setSelectedTab] = useState<string>('Invoices');
   const [dateRange, setDateRange] = useState('today');
   const [selectedServiceFilter, setSelectedServiceFilter] = useState('all');
-  const [client, setClient] = useState(route.params?.client ?? { 
-    clientName: '-', 
+  const [client, setClient] = useState(route.params?.client ?? {
+    clientName: '-',
     clientPhoneNumber: '-',
     clientEmail: '-',
     clientGender: '-',
@@ -141,7 +141,7 @@ const SingleCustomerScreen = () => {
           products: responseData.products || [], // Add products array
           invoiceHistory: responseData.invoiceHistory || []
         };
-        
+
         console.log('Processed Customer Data:', JSON.stringify({
           customerId: updatedClient.customerId,
           salonId: updatedClient.salonId,
@@ -158,13 +158,13 @@ const SingleCustomerScreen = () => {
           status: updatedClient.status,
           invoiceHistory: updatedClient.invoiceHistory
         }, null, 2));
-        
+
         setClient(updatedClient);
-        
+
         // Process invoice data like Customerinvoice.tsx
         if (updatedClient.invoiceHistory && Array.isArray(updatedClient.invoiceHistory)) {
           const uniqueInvoicesMap = new Map();
-          
+
           updatedClient.invoiceHistory.forEach((invoice: any) => {
             if (!uniqueInvoicesMap.has(invoice.invoiceId)) {
               const amount = invoice.totalInvoiceAmount || invoice.totalAmount || 0;
@@ -212,7 +212,7 @@ const SingleCustomerScreen = () => {
               });
             }
           });
-        
+
           const invoiceData = Array.from(uniqueInvoicesMap.values());
           
           // Sort by date, handling invalid dates
@@ -226,10 +226,10 @@ const SingleCustomerScreen = () => {
               return 0;
             }
           });
-        
+
           console.log('Processed Unique Invoice Data:', JSON.stringify(invoiceData, null, 2));
           setInvoiceList(invoiceData);
-          
+
           // Update card data after processing invoice list
           updateCardData(updatedClient, dateRange);
         } else {
@@ -262,12 +262,12 @@ const SingleCustomerScreen = () => {
           updatedAt: service.updatedAt || new Date().toISOString(),
         })).filter((service: any) => {
           // Filter out inactive/deleted services
-          return service.serviceStatus?.toLowerCase() !== 'inactive' && 
-                 service.serviceStatus?.toLowerCase() !== 'deleted';
+          return service.serviceStatus?.toLowerCase() !== 'inactive' &&
+            service.serviceStatus?.toLowerCase() !== 'deleted';
         });
-        
+
         setServiceList(processedServices);
-        
+
         // Extract unique service names
         const serviceNames = processedServices.map((service: any) => {
           const name = service.serviceName;
@@ -275,7 +275,7 @@ const SingleCustomerScreen = () => {
         });
         const uniqueServiceNames = [...new Set(serviceNames)] as string[];
         setUniqueServices(['all', ...uniqueServiceNames]);
-        
+
         // Apply service filter
         applyServiceFilter(processedServices, selectedServiceFilter);
 
@@ -320,7 +320,7 @@ const SingleCustomerScreen = () => {
         })));
         
         setProductList(allProducts);
-        
+
         // Extract unique product names
         const productNames = allProducts.map((product: any) => {
           const name = product.productName;
@@ -328,7 +328,7 @@ const SingleCustomerScreen = () => {
         });
         const uniqueProductNames = [...new Set(productNames)] as string[];
         setUniqueProducts(['all', ...uniqueProductNames]);
-        
+
         // Apply product filter
         applyProductFilter(allProducts, selectedProductFilter);
       }
@@ -343,7 +343,7 @@ const SingleCustomerScreen = () => {
   const updateCardData = (clientData: any, range: string) => {
     let startDate, endDate;
     const now = moment();
-    
+
     switch (range) {
       case 'today':
         startDate = now.clone().startOf('day');
@@ -482,7 +482,7 @@ const SingleCustomerScreen = () => {
     });
 
     // Calculate totals using the filtered data
-    const totalAmount = filteredInvoices.reduce((sum: number, invoice: any) => 
+    const totalAmount = filteredInvoices.reduce((sum: number, invoice: any) =>
       sum + (parseFloat(invoice.amount) || 0), 0);
     
     // Calculate total discount from all services and products
@@ -574,17 +574,17 @@ const SingleCustomerScreen = () => {
     if (filter === 'all') {
       filteredServices = services;
     } else {
-      filteredServices = services.filter((service: any) => 
+      filteredServices = services.filter((service: any) =>
         service.serviceName === filter
       );
     }
-    
+
     // Filter out inactive/deleted services
     filteredServices = filteredServices.filter((service: any) => {
-      return service.serviceStatus?.toLowerCase() !== 'inactive' && 
-             service.serviceStatus?.toLowerCase() !== 'deleted';
+      return service.serviceStatus?.toLowerCase() !== 'inactive' &&
+        service.serviceStatus?.toLowerCase() !== 'deleted';
     });
-    
+
     // Ensure complete structure for filtered services
     const processedFilteredServices = filteredServices.map((service: any) => ({
       ...service,
@@ -609,7 +609,7 @@ const SingleCustomerScreen = () => {
       createdAt: service.createdAt || service.dateCreated || new Date().toISOString(),
       updatedAt: service.updatedAt || new Date().toISOString(),
     }));
-    
+
     setFilteredServiceList(processedFilteredServices);
   };
 
@@ -617,7 +617,7 @@ const SingleCustomerScreen = () => {
     if (filter === 'all') {
       setFilteredProductList(products);
     } else {
-      const filtered = products.filter((product: any) => 
+      const filtered = products.filter((product: any) =>
         product.productName === filter
       );
       setFilteredProductList(filtered);
@@ -627,7 +627,7 @@ const SingleCustomerScreen = () => {
   const applyDateRangeFilter = () => {
     let startDate, endDate;
     const now = moment();
-    
+
     switch (dateRange) {
       case 'today':
         startDate = now.clone().startOf('day');
@@ -759,7 +759,7 @@ const SingleCustomerScreen = () => {
 
   const handleCustomDateChange = (event: any, selectedDate?: Date) => {
     setShowCustomDatePicker(false);
-    
+
     if (event.type === 'set' && selectedDate) {
       setIsCustomDateFiltering(true);
       
@@ -780,7 +780,7 @@ const SingleCustomerScreen = () => {
         setIsCustomDateFiltering(false);
       }, 100);
     }
-    
+
     setCustomDatePickerType(null);
   };
 
@@ -929,7 +929,7 @@ const SingleCustomerScreen = () => {
               invoiceData: response.data,
               serviceData: client?.services || [] // Pass service data
             };
-            
+
             console.log('✅ Navigating with fetched data:', navigationParams);
             navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
           } else {
@@ -948,7 +948,7 @@ const SingleCustomerScreen = () => {
         } catch (error) {
           console.error('❌ Error fetching invoice:', error);
           showToast('Failed to fetch invoice details');
-          
+
           // Fallback to list data
           const navigationParams = {
             customerId: item.clientId || '',
@@ -970,8 +970,8 @@ const SingleCustomerScreen = () => {
                 item.clientGender === 'Female'
                   ? require('../../assets/Icons/femaleAvatar.png')
                   : item.clientGender === 'Male'
-                  ? require('../../assets/Icons/maleAvatar.png')
-                  : require('../../assets/Icons/userAvatar.png')
+                    ? require('../../assets/Icons/maleAvatar.png')
+                    : require('../../assets/Icons/userAvatar.png')
               }
               style={styles.avatarImagee}
             />
@@ -1042,7 +1042,7 @@ const SingleCustomerScreen = () => {
 
           // Check service status from current data first
           if (item?.serviceStatus?.toLowerCase() === 'inactive' ||
-              item?.serviceStatus?.toLowerCase() === 'deleted') {
+            item?.serviceStatus?.toLowerCase() === 'deleted') {
             showToast('This service doesn\'t exist');
             return;
           }
@@ -1054,11 +1054,11 @@ const SingleCustomerScreen = () => {
             item.serviceId
           );
 
-          if (serviceResponse?.statuscode === 404 || 
-              !serviceResponse?.data ||
-              Object.keys(serviceResponse.data).length === 0 ||
-              serviceResponse.data.serviceStatus?.toLowerCase() === 'deleted' ||
-              serviceResponse.data.serviceStatus?.toLowerCase() === 'inactive') {
+          if (serviceResponse?.statuscode === 404 ||
+            !serviceResponse?.data ||
+            Object.keys(serviceResponse.data).length === 0 ||
+            serviceResponse.data.serviceStatus?.toLowerCase() === 'deleted' ||
+            serviceResponse.data.serviceStatus?.toLowerCase() === 'inactive') {
             showToast('This service doesn\'t exist');
             return;
           }
@@ -1089,8 +1089,8 @@ const SingleCustomerScreen = () => {
           };
 
           console.log('🔍 Navigating to SingleService with fresh data:', JSON.stringify(completeServiceData, null, 2));
-          
-          navigation.navigate('SingleService' as never, { 
+
+          navigation.navigate('SingleService' as never, {
             service: completeServiceData,
             onDelete: () => {
               // Refresh data after deletion
@@ -1118,7 +1118,7 @@ const SingleCustomerScreen = () => {
           </View>
           <View>
             <Text style={styles.clientName}>
-              {item.serviceName ? 
+              {item.serviceName ?
                 item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1).toLowerCase()
                 : 'Service'}
             </Text>
@@ -1173,7 +1173,7 @@ const SingleCustomerScreen = () => {
           </View>
           <View>
             <Text style={styles.clientName}>
-              {item.productName ? 
+              {item.productName ?
                 item.productName.charAt(0).toUpperCase() + item.productName.slice(1).toLowerCase()
                 : 'Product'}
             </Text>
@@ -1249,8 +1249,8 @@ const SingleCustomerScreen = () => {
                 : '-'}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {client.clientPhoneNumber && client.clientPhoneNumber !== '-' 
-                ? client.clientPhoneNumber 
+              {client.clientPhoneNumber && client.clientPhoneNumber !== '-'
+                ? client.clientPhoneNumber
                 : '-'}
             </Text>
           </View>
@@ -1268,7 +1268,7 @@ const SingleCustomerScreen = () => {
 
                 const initialServices = client.services || [];
                 const uniqueServices = Array.from(new Map(initialServices.map((s: any) => [s.serviceId, s])).values());
-                
+
                 // Set the update form data
                 setUpdateFormData({
                   clientName: client.clientName === '-' ? '' : client.clientName,
@@ -1278,7 +1278,7 @@ const SingleCustomerScreen = () => {
                   clientDOB: initialDate || null,
                   services: uniqueServices,
                 });
-                
+
                 setSelectedServices(uniqueServices.map((service: any) => service.serviceId));
                 setSelectedServiceNames(uniqueServices.map((service: any) => service.serviceName));
                 setDate(initialDate || new Date());
@@ -1354,7 +1354,7 @@ const SingleCustomerScreen = () => {
           </View>
         </View>
         <View style={styles.cardRow}>
-         
+
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Total Income Generated</Text>
@@ -1363,7 +1363,7 @@ const SingleCustomerScreen = () => {
               </Text>
             </View>
           </View>
-           <View style={styles.card}>
+          <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Total Discount Given</Text>
               <Text style={styles.cardValue}>
@@ -1439,7 +1439,7 @@ const SingleCustomerScreen = () => {
               </TouchableOpacity>
             ))}
           </View>
-          
+
           {/* Custom Date Picker UI - only show when custom is selected */}
           {dateRange === 'custom' && (
             <View style={styles.customDateContainer}>
@@ -1452,7 +1452,7 @@ const SingleCustomerScreen = () => {
                 </Text>
                 <View style={styles.dateButtonIcons}>
                   {customStartDate && (
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       onPress={() => setCustomStartDate(null)}
                       style={styles.clearDateButton}
                     >
@@ -1462,7 +1462,7 @@ const SingleCustomerScreen = () => {
                   <Image
                     source={require('../../assets/Icons/inputfieldCalendar.png')}
                     style={styles.calendarIcon}
-                  /> 
+                  />
                 </View>
               </TouchableOpacity>
 
@@ -1475,7 +1475,7 @@ const SingleCustomerScreen = () => {
                 </Text>
                 <View style={styles.dateButtonIcons}>
                   {customEndDate && (
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       onPress={() => setCustomEndDate(null)}
                       style={styles.clearDateButton}
                     >
@@ -1485,7 +1485,7 @@ const SingleCustomerScreen = () => {
                   <Image
                     source={require('../../assets/Icons/inputfieldCalendar.png')}
                     style={styles.calendarIcon}
-                  /> 
+                  />
                 </View>
               </TouchableOpacity>
             </View>
@@ -1517,7 +1517,7 @@ const SingleCustomerScreen = () => {
                   styles.serviceFilterTabText,
                   selectedServiceFilter === serviceName && styles.activeServiceFilterTabText
                 ]}>
-                  {serviceName === 'all' ? 'All Services' : 
+                  {serviceName === 'all' ? 'All Services' :
                     serviceName.charAt(0).toUpperCase() + serviceName.slice(1).toLowerCase()}
                 </Text>
               </TouchableOpacity>
@@ -1550,7 +1550,7 @@ const SingleCustomerScreen = () => {
                   styles.serviceFilterTabText,
                   selectedProductFilter === productName && styles.activeServiceFilterTabText
                 ]}>
-                  {productName === 'all' ? 'All Products' : 
+                  {productName === 'all' ? 'All Products' :
                     productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
                 </Text>
               </TouchableOpacity>
@@ -1582,8 +1582,8 @@ const SingleCustomerScreen = () => {
                     ? 'No invoices found for selected date range'
                     : 'No invoices found for this customer'
                   : selectedTab === 'Services'
-                  ? 'No services found for this customer'
-                  : 'No products found for this customer'}
+                    ? 'No services found for this customer'
+                    : 'No products found for this customer'}
               </Text>
             </View>
           )}
@@ -1667,7 +1667,7 @@ const SingleCustomerScreen = () => {
               }}
             >
               {/* Customer Name */}
-              <View style={{  }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1693,10 +1693,10 @@ const SingleCustomerScreen = () => {
                   onChangeText={(text) => {
                     // Filter out non-alphabetic characters (only allow letters and spaces)
                     const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-                    
+
                     // Remove multiple consecutive spaces but keep single spaces
                     const cleanedText = filteredText.replace(/\s+/g, ' ');
-                    
+
                     const processedText = cleanedText.length > 0
                       ? cleanedText.charAt(0).toUpperCase() + cleanedText.slice(1).slice(0, 99)
                       : cleanedText;
@@ -1734,7 +1734,7 @@ const SingleCustomerScreen = () => {
               </View>
 
               {/* Email */}
-              <View style={{  }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1760,7 +1760,7 @@ const SingleCustomerScreen = () => {
                   onChangeText={(text) => {
                     const emailValue = text.toLowerCase();
                     setUpdateFormData(prev => ({ ...prev, clientEmail: emailValue }));
-                    
+
                     // Add email validation
                     if (emailValue && emailValue.trim()) {
                       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1821,7 +1821,7 @@ const SingleCustomerScreen = () => {
                     // Only allow numbers and limit to 10 digits
                     const numericValue = text.replace(/\D/g, '').slice(0, 10);
                     setUpdateFormData(prev => ({ ...prev, clientPhoneNumber: numericValue }));
-                    
+
                     // Add phone validation
                     if (!numericValue.trim()) {
                       setValidationErrors(prev => ({
@@ -1851,7 +1851,7 @@ const SingleCustomerScreen = () => {
               </View>
 
               {/* Date of Birth */}
-              <View style={{  }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1907,7 +1907,7 @@ const SingleCustomerScreen = () => {
               )}
 
               {/* Gender */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2048,7 +2048,7 @@ const SingleCustomerScreen = () => {
 
               try {
                 setIsUpdating(true);
-                
+
                 const formattedDOB = updateFormData.clientDOB instanceof Date
                   ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
                   : '';
@@ -2080,7 +2080,7 @@ const SingleCustomerScreen = () => {
                     clientGender: updateFormData.clientGender || '-',
                     clientDOB: formattedDOB || '-',
                   }));
-                  
+
                   setUpdateModalVisible(false);
                   showToast('Customer updated successfully');
                 } else {
@@ -2169,16 +2169,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingHorizontal: responsiveWidth(3),
- 
+
   },
   backButton: {
     marginLeft: responsiveWidth(1.8),
-   
+
   },
   backIcon: {
     width: 28,
     height: 28,
-  
+
   },
   headerContent: {
     flex: 1,
@@ -2200,8 +2200,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   headerButton: {
-   marginRight: responsiveWidth(3),
-   marginTop: responsiveHeight(0.5),
+    marginRight: responsiveWidth(3),
+    marginTop: responsiveHeight(0.5),
   },
   callIcon: {
     width: responsiveWidth(6),
@@ -2242,6 +2242,7 @@ const styles = StyleSheet.create({
   cardContainer: {
     padding: responsiveWidth(3),
     marginTop: responsiveHeight(1),
+    // backgroundColor: ''
   },
   cardRow: {
     flexDirection: 'row',

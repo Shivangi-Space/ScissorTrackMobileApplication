@@ -2880,7 +2880,7 @@ const Employee = ({ }: EmployeeProps) => {
       {isEmployeeFormVisible && (
         <View style={{
           flex: 1,
-          marginBottom: responsiveHeight(8)
+          marginBottom: responsiveHeight(8),
         }}>
           {isLoading && !hasFetchedOnce ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -2969,9 +2969,9 @@ const Employee = ({ }: EmployeeProps) => {
                 }}
                 style={{
                   flex: 1,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: '#ffffff',
                   paddingHorizontal: 0, // Removed extra padding
-                  marginHorizontal: responsiveWidth(-3.1),
+                  marginHorizontal: responsiveWidth(0),
                 }}
               >
                 {filteredEmployees.map((value: any, index: any) => (
@@ -5832,7 +5832,7 @@ const styles = StyleSheet.create({
 
   AddButton: {
     position: 'absolute',
-    bottom: responsiveHeight(7), // Adjust as needed for your tab bar height
+    bottom: responsiveHeight(17), // Adjust as needed for your tab bar height
     right: responsiveWidth(10), // Adjust as needed for your screen
     alignItems: 'center',
     justifyContent: 'center',
@@ -5853,7 +5853,7 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(3.5),
     fontWeight: '400',
     textAlign: 'center',
-    marginTop: -2, // Adjust vertical alignment of the + symbol
+    marginTop: 0, // Adjust vertical alignment of the + symbol
   },
   FirstFlex: {
     marginTop: -5,
@@ -6549,13 +6549,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: responsiveWidth(4),
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(1),
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    marginHorizontal: responsiveWidth(8),
+    marginHorizontal: responsiveWidth(5),
     marginTop: responsiveHeight(1),
   },
   employeeCardHeader: {
