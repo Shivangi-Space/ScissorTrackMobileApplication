@@ -1964,7 +1964,7 @@ const styles = StyleSheet.create({
   cardContainer: {
     padding: responsiveWidth(3),
     marginTop: responsiveHeight(1),
-    backgroundColor: 'red'
+    // backgroundColor: ''
   },
   cardRow: {
     flexDirection: 'row',

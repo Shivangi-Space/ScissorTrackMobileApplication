@@ -684,7 +684,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     useEffect(() => {
         const fetchSkills = async () => {
             try {
-                const response = await getAllEmployeeSkillsList(customerId);
+                const response = await getAllEmployeeSkillsList(customerId, salonId);
                 const fetchedSkills = response?.data || [];
                 setSkills(fetchedSkills); // Directly set fetched skills
             } catch (error) {
