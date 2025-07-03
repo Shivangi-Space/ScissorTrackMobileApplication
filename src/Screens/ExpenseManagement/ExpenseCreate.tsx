@@ -27,6 +27,7 @@ import {
   getAllExpensesList,
   createExpenseCategory,
   getExpenseCategories,
+  getAllEmployeeList,
 } from '../../Store/Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
@@ -60,6 +61,9 @@ interface ExpenseData {
   paymentMode: string;
   expensePaidBy: string;
   receiptFileName?: string; // Add this line
+  amountSettled: string; // Add new field for amount settled
+  settlementMode: string; // Add new field for settlement mode
+  settlementDate: string; // Add new field for settlement date
 }
 
 type SalonData = {
@@ -225,6 +229,7 @@ const ExpenseCreate = () => {
   const [searchText, setSearchText] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showSettlementDatePicker, setShowSettlementDatePicker] = useState(false);
 
   // Date filter stages
   const [startDate, setStartDate] = useState<Date | null>(null);
@@ -370,7 +375,6 @@ const ExpenseCreate = () => {
     const reducedText = text.length > maxLength
       ? `${text.substring(0, maxLength)}...`
       : text;
-
     return reducedText;
   };
 
@@ -471,7 +475,10 @@ const ExpenseCreate = () => {
     expenseCreatedDate: formatDate(new Date().toISOString().split('T')[0]),
     paymentStatus: '',
     paymentMode: '',
-    expensePaidBy: 'Self', // Added missing field
+    expensePaidBy: '', // Changed from 'Self' to empty string
+    amountSettled: '', // Add new field for amount settled
+    settlementMode: '', // Add new field for settlement mode
+    settlementDate: '', // Add new field for settlement date
   });
 
   const [validationErrors, setValidationErrors] = useState({
@@ -486,6 +493,9 @@ const ExpenseCreate = () => {
     paymentStatus: '',
     paymentMode: '',
     expensePaidBy: '',
+    amountSettled: '', // Add validation for amount settled
+    settlementMode: '', // Add validation for settlement mode
+    settlementDate: '', // Add validation for settlement date
   });
 
   const PaymentModeData = [
@@ -571,7 +581,7 @@ const ExpenseCreate = () => {
   useEffect(() => {
     const loadCategories = async () => {
       try {
-        setIsLoadingCategories(true);
+        setIsLoadingCategories(true); 
         const storedCustomerId = await AsyncStorage.getItem('customerId');
         // const storedSalonId = await AsyncStorage.getItem('salonId');
 
@@ -637,7 +647,7 @@ const ExpenseCreate = () => {
         return;
       }
 
-      await categoryFieldSchema.validate({ expenseCategoryName: newCategory.trim() });
+      await categoryFieldSchema.validate({ expenseCategoryName: newCategory.trim()});
 
       setCategoryError(''); // Clear error when attempting to add
       setIsAdding(true);
@@ -909,7 +919,7 @@ const ExpenseCreate = () => {
       customerId: customerId,
       salonId: idSalon,
       expenseName: '',
-      expenseCategoryName: categoryName,
+      expenseCategoryName: '',
       expenseAmount: '',
       expenseReceipt: '',
       expenseDescription: '',
@@ -917,13 +927,13 @@ const ExpenseCreate = () => {
       expenseCreatedDate: formatDate(new Date().toISOString().split('T')[0]),
       paymentStatus: '',
       paymentMode: '',
-      expensePaidBy: 'Self', // Added missing field
+      expensePaidBy: '', // Changed from 'Self' to empty string
     });
     setValidationErrors({
-      customerId: customerId,
-      salonId: idSalon,
+      customerId: '',
+      salonId: '',
       expenseName: '',
-      expenseCategoryName: categoryName,
+      expenseCategoryName: '',
       expenseAmount: '',
       expenseReceipt: '',
       expenseDescription: '',
@@ -944,6 +954,35 @@ const ExpenseCreate = () => {
         errors.expenseCategoryName = 'Please select a category';
       }
 
+      if (!expenseData.expenseName?.trim()) {
+        errors.expenseName = 'This field is required';
+      }
+
+      if (!expenseData.expenseAmount) {
+        errors.expenseAmount = 'This field is required';
+      }
+
+      // Validate Amount Settled
+      if (!expenseData.amountSettled) {
+        errors.amountSettled = 'Please select whether amount is settled';
+      }
+
+      // Validate Settlement Mode if Amount Settled is YES
+      if (expenseData.amountSettled === 'yes' && !expenseData.settlementMode) {
+        errors.settlementMode = 'Please select settlement mode';
+      }
+
+      // Validate Settlement Date if Amount Settled is YES
+      if (expenseData.amountSettled === 'yes' && !expenseData.settlementDate) {
+        errors.settlementDate = 'Please select settlement date';
+      }
+
+      if (Object.keys(errors).length > 0) {
+        setValidationErrors(errors);
+        setIsAdding(false);
+        return;
+      }
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = org?.salonId;
 
@@ -960,31 +999,33 @@ const ExpenseCreate = () => {
         return;
       }
 
-      // const createdExpenseData = {
-      //   ...expenseData,
-      //   customerId: storedCustomerId,
-      //   salonId: storedSalonId,
-      //   expenseReceipt: receiptBase64 || '',
-      //   expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
-      //   // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [], // Correct structure
-      //   // categoryIds: selectedCategory?.categoryId ? [selectedCategory.categoryId] : [],
-      //   categoryIds: [selectedCategory?.categoryId],
-      //   expenseStatus: 'active',
-      //   paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
-      //   paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
-      // };
+      // Set current date as default if no date is provided
+      let finalExpenseCreatedDate = expenseData.expenseCreatedDate;
+      if (!finalExpenseCreatedDate || finalExpenseCreatedDate.trim() === '') {
+        const today = new Date();
+        finalExpenseCreatedDate = moment(today).format('DD/MM/YYYY');
+      }
+
+      // Set default "Paid by" if not selected
+      let finalExpensePaidBy = expenseData.expensePaidBy;
+      if (!finalExpensePaidBy || finalExpensePaidBy.trim() === '') {
+        finalExpensePaidBy = 'Self';
+      }
 
       const createdExpenseData = {
         ...expenseData,
         customerId: storedCustomerId,
         salonId: storedSalonId,
         expenseReceipt: receiptBase64 || '',
-        expensePaidBy: expenseData.expensePaidBy?.trim() || 'Self',
+        expensePaidBy: finalExpensePaidBy,
         expenseStatus: 'active',
         paymentStatus: expenseData.paymentStatus?.toLowerCase() || null,
         paymentMode: expenseData.paymentStatus?.toLowerCase() === 'paid' ? expenseData.paymentMode : '',
-        expenseCreatedDate: expenseData.expenseCreatedDate,
+        expenseCreatedDate: finalExpenseCreatedDate,
         categoryId: selectedCategory?.categoryId || '',
+        amountSettled: expenseData.amountSettled,
+        settlementMode: expenseData.settlementMode,
+        settlementDate: expenseData.settlementDate,
       };
       
       console.log('Expense Data Before Validation:', createdExpenseData);
@@ -1014,13 +1055,15 @@ const ExpenseCreate = () => {
         paymentStatus: '',
         paymentMode: '',
         expensePaidBy: 'Self',
+        amountSettled: '',
+        settlementMode: '',
       });
 
       if (response?.data) {
         const newExpense = {
           ...response.data,
           expenseStatus: 'active',
-          expenseCreatedDate: expenseData.expenseCreatedDate,
+          expenseCreatedDate: finalExpenseCreatedDate,
           expenseName: createdExpenseData.expenseName,
           expenseAmount: createdExpenseData.expenseAmount,
           expenseCategoryName: createdExpenseData.expenseCategoryName,
@@ -1106,14 +1149,18 @@ const ExpenseCreate = () => {
   const handleSearch = (text: string) => {
     setSearchText(text);
     if (!text.trim()) {
-      setExpenseList(allList);
+      // If no search text, show the date-filtered list
+      updateCardData(expenseList, dateRange);
       return;
     }
 
     const searchLower = text.toLowerCase();
     const searchNumber = text.replace(/[₹,\s]/g, ''); // Remove ₹, commas, spaces
 
-    const filtered = allList.filter((expense: any) => {
+    // First apply date filtering, then search filtering
+    const dateFilteredExpenses = updateCardData(expenseList, dateRange);
+    
+    const filtered = dateFilteredExpenses.filter((expense: any) => {
       const expenseAmountStr = String(expense.expenseAmount).replace(/[₹,\s]/g, '');
 
       return (
@@ -1124,7 +1171,7 @@ const ExpenseCreate = () => {
       );
     });
 
-    setExpenseList(filtered);
+    setFilteredAllExpenseList(filtered);
   };
 
 
@@ -1161,7 +1208,10 @@ const ExpenseCreate = () => {
       expenseCreatedDate: '',
       paymentStatus: '',
       paymentMode: '',
-      expensePaidBy: 'Self',
+      expensePaidBy: '',
+      amountSettled: '',
+      settlementMode: '',
+      settlementDate: '',
     });
     // Reset additional states
     setReceiptPreview(null);
@@ -1169,7 +1219,23 @@ const ExpenseCreate = () => {
     // setExpenseCreatedDate(formatDate(new Date().toISOString().split('T')[0]));
     setExpenseCreatedDate('');
     setSelectedCategory(null);
-    setValidationErrors({});
+    setSelectedPaidByEmployee(null);
+    setValidationErrors({
+      customerId: '',
+      salonId: '',
+      expenseName: '',
+      expenseCategoryName: '',
+      expenseAmount: '',
+      expenseReceipt: '',
+      expenseDescription: '',
+      expenseCreatedDate: '',
+      paymentStatus: '',
+      paymentMode: '',
+      expensePaidBy: '',
+      amountSettled: '',
+      settlementMode: '',
+      settlementDate: '',
+    });
   };
   // Replace the existing handleImageUpload function with this implementation
   const handleImageUpload = async () => {
@@ -1249,7 +1315,219 @@ const ExpenseCreate = () => {
   const today = new Date();
   today.setHours(23, 59, 59, 999); // Set to end of current day
 
+  // Add employee list state
+  const [employeeList, setEmployeeList] = useState<any[]>([]);
+  const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
+  const [selectedPaidByEmployee, setSelectedPaidByEmployee] = useState<any>(null);
+
+  // Add date range state variables
+  const [dateRange, setDateRange] = useState('today');
+  const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+  const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
+  const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
+  const [customDatePickerType, setCustomDatePickerType] = useState<'start' | 'end' | null>(null);
+
+  // Add card data state
+  const [cardData, setCardData] = useState({
+    totalExpenseAmount: 0,
+    totalDueAmount: 0,
+    inventoryExpense: 0,
+    totalPaidAmount: 0,
+  });
+  const [isCardDataLoading, setIsCardDataLoading] = useState(false);
+
+  // Add this function to fetch employees
+  const fetchEmployees = async () => {
+    try {
+      setIsLoadingEmployees(true);
+      const response = await getAllEmployeeList(customerIds, salonId);
+      if (response?.data) {
+        const activeEmployees = response.data.filter(
+          (employee: any) => employee.employeeStatus === 'active'
+        );
+        setEmployeeList(activeEmployees);
+      }
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+    } finally {
+      setIsLoadingEmployees(false);
+    }
+  };
+
+  // Add useEffect to fetch employees when component mounts
+  useEffect(() => {
+    if (customerIds && salonId) {
+      fetchEmployees();
+    }
+  }, [customerIds, salonId]);
+
+  // Add useEffect to update card data when expense list changes
+  useEffect(() => {
+    console.log('🔄 useEffect triggered - expenseList length:', expenseList.length, 'dateRange:', dateRange);
+    if (expenseList.length > 0) {
+      console.log('Updating card data with date range:', dateRange);
+      updateCardData(expenseList, dateRange);
+    } else {
+      console.log('No expenses found, resetting card data');
+      setCardData({
+        totalExpenseAmount: 0,
+        totalDueAmount: 0,
+        inventoryExpense: 0,
+        totalPaidAmount: 0,
+      });
+    }
+  }, [expenseList, dateRange, customStartDate, customEndDate]);
+
+  // Initialize card data when component mounts
+  useEffect(() => {
+    console.log('🚀 Component mounted, initializing card data');
+    if (expenseList.length > 0) {
+      updateCardData(expenseList, dateRange);
+    }
+  }, []); // Empty dependency array - runs only once on mount
+
+  // Add date range handling functions
+  const handleCustomDateSelect = (type: 'start' | 'end') => {
+    setCustomDatePickerType(type);
+    setShowCustomDatePicker(true);
+  };
+
+  const handleCustomDateChange = (event: any, selectedDate?: Date) => {
+    setShowCustomDatePicker(false);
+    
+    if (event.type === 'set' && selectedDate) {
+      if (customDatePickerType === 'start') {
+        setCustomStartDate(selectedDate);
+        if (customEndDate && selectedDate > customEndDate) {
+          setCustomEndDate(null);
+        }
+      } else if (customDatePickerType === 'end') {
+        setCustomEndDate(selectedDate);
+      }
+    }
+    
+    setCustomDatePickerType(null);
+  };
+
+  const updateCardData = (expenseList: any[], range: string) => {
+    console.log('🔄 updateCardData called with:', { range, expenseListLength: expenseList.length });
+    
+    setIsCardDataLoading(true);
+    
+    let startDate, endDate;
+    const now = moment();
+    
+    switch (range) {
+      case 'today':
+        startDate = now.clone().startOf('day');
+        endDate = now.clone().endOf('day');
+        break;
+      case 'week':
+        startDate = now.clone().subtract(6, 'days').startOf('day');
+        endDate = now.clone().endOf('day');
+        break;
+      case 'month':
+        startDate = now.clone().startOf('month');
+        endDate = now.clone().endOf('month');
+        break;
+      case 'custom':
+        if (customStartDate && customEndDate) {
+          startDate = moment(customStartDate).startOf('day');
+          endDate = moment(customEndDate).endOf('day');
+        } else if (customStartDate) {
+          startDate = moment(customStartDate).startOf('day');
+          endDate = now.clone().endOf('day');
+        } else {
+          startDate = now.clone().subtract(30, 'days');
+          endDate = now.clone();
+        }
+        break;
+      default:
+        startDate = now.clone().startOf('day');
+        endDate = now.clone().endOf('day');
+    }
+
+    console.log('📅 Date range:', { 
+      range, 
+      startDate: startDate.format('DD/MM/YYYY'), 
+      endDate: endDate.format('DD/MM/YYYY') 
+    });
+
+    const filteredExpenses = expenseList.filter((expense: any) => {
+      if (!expense.expenseCreatedDate) {
+        console.log('⚠️ Expense without date:', expense);
+        return false;
+      }
+      
+      const expenseDate = moment(expense.expenseCreatedDate, 'DD/MM/YYYY');
+      const isInRange = expenseDate.isBetween(startDate, endDate, 'day', '[]');
+      
+      if (isInRange) {
+        console.log('✅ Expense in range:', {
+          name: expense.expenseName,
+          amount: expense.expenseAmount,
+          date: expense.expenseCreatedDate,
+          status: expense.paymentStatus
+        });
+      }
+      
+      return isInRange;
+    });
+
+    console.log('📊 Filtered expenses count:', filteredExpenses.length);
+
+    // Update the filtered expense list that's displayed
+    setFilteredAllExpenseList(filteredExpenses);
+
+    const totalExpenseAmount = filteredExpenses.reduce((sum: number, expense: any) => {
+      const amount = parseFloat(expense.expenseAmount) || 0;
+      console.log('💰 Adding to total:', { name: expense.expenseName, amount });
+      return sum + amount;
+    }, 0);
+    
+    const totalDueAmount = filteredExpenses
+      .filter((expense: any) => expense.paymentStatus?.toLowerCase() === 'due')
+      .reduce((sum: number, expense: any) => {
+        const amount = parseFloat(expense.expenseAmount) || 0;
+        console.log('💳 Adding to due:', { name: expense.expenseName, amount });
+        return sum + amount;
+      }, 0);
+    
+    const totalPaidAmount = filteredExpenses
+      .filter((expense: any) => expense.paymentStatus?.toLowerCase() === 'paid')
+      .reduce((sum: number, expense: any) => {
+        const amount = parseFloat(expense.expenseAmount) || 0;
+        console.log('✅ Adding to paid:', { name: expense.expenseName, amount });
+        return sum + amount;
+      }, 0);
+    
+    const inventoryExpense = filteredExpenses
+      .filter((expense: any) => expense.expenseCategoryName?.toLowerCase().includes('inventory'))
+      .reduce((sum: number, expense: any) => {
+        const amount = parseFloat(expense.expenseAmount) || 0;
+        console.log('📦 Adding to inventory:', { name: expense.expenseName, amount });
+        return sum + amount;
+      }, 0);
+
+    const newCardData = {
+      totalExpenseAmount,
+      totalDueAmount,
+      inventoryExpense,
+      totalPaidAmount,
+    };
+
+    console.log('🎯 Final card data:', newCardData);
+    setCardData(newCardData);
+    setIsCardDataLoading(false);
+
+    return filteredExpenses;
+  };
+
   return (
+    <KeyboardAvoidingView
+      style={{ flex: 1, paddingBottom: responsiveHeight(-5) }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
     <View style={styles.container}>
       <LinearGradient
         colors={['#E194D3', '#273186']}
@@ -1260,7 +1538,7 @@ const ExpenseCreate = () => {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
-            <MaterialIcons name="menu" size={28} color="#fff" />
+            <MaterialIcons name="menu" size={28} color="#fff"/>
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Expense</Text>
@@ -1282,209 +1560,271 @@ const ExpenseCreate = () => {
         />
       </View>
 
-      <View>
-        {/* Search Input */}
-        <View>
-          {/* Date filter section */}
-          <View style={styles.dateRangeContainer}>
+      {/* Cards Container */}
+      <View style={styles.cardContainer}>
+        <View style={styles.cardRow}>
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>Total Expense Amount</Text>
+              {isCardDataLoading ? (
+                <ActivityIndicator size="small" color="#8A2BE2" />
+              ) : (
+                <Text style={styles.cardValue}>
+                  {formatIndianCurrency(cardData.totalExpenseAmount)}
+                </Text>
+              )}
+            </View>
+          </View>
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>Total Due Amount</Text>
+              {isCardDataLoading ? (
+                <ActivityIndicator size="small" color="#8A2BE2" />
+              ) : (
+                <Text style={styles.cardValue}>
+                  {formatIndianCurrency(cardData.totalDueAmount)}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+        <View style={styles.cardRow}>
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>Inventory Expense</Text>
+              {isCardDataLoading ? (
+                <ActivityIndicator size="small" color="#8A2BE2" />
+              ) : (
+                <Text style={styles.cardValue}>
+                  {formatIndianCurrency(cardData.inventoryExpense)}
+                </Text>
+              )}
+            </View>
+          </View>
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardLabel}>Total Paid Amount</Text>
+              {isCardDataLoading ? (
+                <ActivityIndicator size="small" color="#8A2BE2" />
+              ) : (
+                <Text style={styles.cardValue}>
+                  {formatIndianCurrency(cardData.totalPaidAmount)}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Date Range Container */}
+      <View style={styles.dateRangeContainer}>
+        <View style={styles.dateRangeTabContainer}>
+          {['today', 'week', 'month', 'custom'].map((range) => (
             <TouchableOpacity
-              style={styles.dateInput}
-              onPress={() => setShowStartPicker(true)}
+              key={range}
+              style={[
+                styles.dateRangeTab,
+                dateRange === range && styles.activeDateRangeTab
+              ]}
+              onPress={() => {
+                console.log('Date range pressed:', range);
+                setDateRange(range);
+                // Immediately update card data
+                updateCardData(expenseList, range);
+              }}
             >
-              <Text style={[styles.dateInputLabel, !startDate && styles.placeholderText]}>
-                {startDate ? moment(startDate).format('DD/MM/YYYY') : 'Start date'}
+              <Text style={[
+                styles.dateRangeTabText,
+                dateRange === range && styles.activeDateRangeTabText
+              ]}>
+                {range.charAt(0).toUpperCase() + range.slice(1)}
               </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {startDate && (
-                  <TouchableOpacity
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      clearStartDate();
-                    }}
-                    style={{ padding: 5, marginRight: 5 }}
+            </TouchableOpacity>
+          ))}
+        </View>
+        
+        {/* Custom Date Picker UI */}
+        {dateRange === 'custom' && (
+          <View style={styles.customDateContainer}>
+            <TouchableOpacity
+              style={styles.datePickerButton}
+              onPress={() => handleCustomDateSelect('start')}
+            >
+              <Text style={styles.datePickerText}>
+                {customStartDate ? moment(customStartDate).format('DD/MM/YYYY') : 'Start Date'}
+              </Text>
+              <View style={styles.dateButtonIcons}>
+                {customStartDate && (
+                  <TouchableOpacity 
+                    onPress={() => setCustomStartDate(null)}
+                    style={styles.clearDateButton}
                   >
-                    <MaterialIcons name="close" size={18} color="#666" />
+                    <Text style={styles.clearDateText}>×</Text>
                   </TouchableOpacity>
                 )}
                 <Image
                   source={require('../../assets/Icons/inputfieldCalendar.png')}
                   style={styles.calendarIcon}
-                />
+                /> 
               </View>
             </TouchableOpacity>
+
             <TouchableOpacity
-              style={styles.dateInput}
-              onPress={() => setShowEndPicker(true)}
+              style={styles.datePickerButton}
+              onPress={() => handleCustomDateSelect('end')}
             >
-              <Text style={[styles.dateInputLabel, !endDate && styles.placeholderText]}>
-                {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End date'}
+              <Text style={styles.datePickerText}>
+                {customEndDate ? moment(customEndDate).format('DD/MM/YYYY') : moment().format('DD/MM/YYYY')}
               </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {endDate && (
-                  <TouchableOpacity
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      clearEndDate();
-                    }}
-                    style={{ padding: 5, marginRight: 5 }}
+              <View style={styles.dateButtonIcons}>
+                {customEndDate && (
+                  <TouchableOpacity 
+                    onPress={() => setCustomEndDate(null)}
+                    style={styles.clearDateButton}
                   >
-                    <MaterialIcons name="close" size={18} color="#666" />
+                    <Text style={styles.clearDateText}>×</Text>
                   </TouchableOpacity>
                 )}
                 <Image
                   source={require('../../assets/Icons/inputfieldCalendar.png')}
                   style={styles.calendarIcon}
-                />
+                /> 
               </View>
             </TouchableOpacity>
           </View>
-
-          {showStartPicker && (
-            <DateTimePicker
-              value={startDate || new Date()}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              maximumDate={today}  // Add maximum date restriction
-              onChange={(event, selectedDate) => {
-                setShowStartPicker(false);
-                if (event.type === 'set' && selectedDate) {
-                  setStartDate(selectedDate);
-                  // Only set datesSelected if both dates are selected
-                  if (endDate) {
-                    setDatesSelected(true);
-                  }
-                }
-              }}
-            />
-          )}
-          {showEndPicker && (
-            <DateTimePicker
-              value={endDate || new Date()}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              maximumDate={today}  // Add maximum date restriction
-              onChange={(event, selectedDate) => {
-                setShowEndPicker(false);
-                if (event.type === 'set' && selectedDate) {
-                  // Ensure end date is not before start date
-                  if (startDate && selectedDate < startDate) {
-                    Toast.show({
-                      type: 'error',
-                      text1: 'End date cannot be before start date',
-                      position: 'bottom'
-                    });
-                    return;
-                  }
-                  setEndDate(selectedDate);
-                  // Only set datesSelected if both dates are selected
-                  if (startDate) {
-                    setDatesSelected(true);
-                  }
-                }
-              }}
-            />
-          )}
+        )}
+      </View>
 
           {/* Expense list */}
-          {isExpenseListVisible &&
-            (
-              <View
-                style={{
-                  // flex: 1,
-                  marginBottom: responsiveHeight(-15),
-                  height: responsiveHeight(70), // Adjust height to fit the screen
-                }}>
-
-                {isLoading ? (
+        {(isLoading || isAdding) ? (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="large" color="#8A2BE2" />
                     <Text style={styles.loadingText}>
-                      Loading Expenses...
+              {isAdding ? 'Adding expense...' : 'Loading expenses...'}
                     </Text>
                   </View>
-                ) : expenseList.length === 0 ? (
-                  <View style={styles.emptyStateContainer}>
+        ) : filteredAllExpenseList.length === 0 ? (
+          <View style={styles.emptyContainer}>
                     <Image
                       source={require('../../assets/Images/MaskGroup.png')}
-                      style={styles.emptyStateImage}
-                    />
-                    <Text style={styles.emptyStateTitle}>
-                      {searchText
-                        ? 'No expense found'
-                        : datesSelected
-                          ? 'No expenses found for selected dates'
-                          : 'No Expense added yet'}
+              style={styles.emptyImage}
+            />
+            {searchText ? (
+              <>
+                <Text style={styles.emptyTitle}>
+                  No expenses found
                     </Text>
-                    {/* <Text style={styles.emptyStateSubtitle}>
-                      {searchText
-                        ? 'No expenses found matching your search.\nTry a different search term!'
-                        : datesSelected
-                          ? 'No expenses found between selected dates.\nTry a different date range!'
-                          : "Looks like you haven't added any expenses yet.\nTap '+' to add an expense!"}
-                    </Text> */}
-                    <Text
-  style={{
-    color: 'grey',
-    textAlign: 'center',
-    lineHeight: 20,
-    fontSize: responsiveFontSize(1.9),
-  }}>
-  {searchText
-    ? `No results found for your search`
-    : datesSelected
-    ? `No expenses found between selected dates.\nTry a different date range!`
-    : `Looks like you haven't added any expenses yet.\nTap '+' to add a new expense!`}
+                <Text style={styles.emptySubtitle}>
+                  We couldn't find any expenses matching "{searchText}"{'\n'}
+                  Try adjusting your search or add a new expense
 </Text>
-
-                  </View>
-                ) : filteredExpenseList.length === 0 ? (
-                  <View style={styles.emptyStateContainer}>
-                    <Image
-                      source={require('../../assets/Images/MaskGroup.png')}
-                      style={styles.emptyStateImage}
-                    />
-                    <Text style={styles.emptyStateTitle}>
-                      No expense found
+              </>
+            ) : dateRange === 'custom' && (customStartDate || customEndDate) ? (
+              <>
+                <Text style={styles.emptyTitle}>
+                  No expenses found for custom date range
                     </Text>
-                    <Text style={styles.emptyStateSubtitle}>
-                      No expenses found matching your search.\nTry a different search term!
+                <Text style={styles.emptySubtitle}>
+                  {customStartDate && customEndDate 
+                    ? `No expenses found between ${moment(customStartDate).format('DD/MM/YYYY')} and ${moment(customEndDate).format('DD/MM/YYYY')}`
+                    : customStartDate 
+                    ? `No expenses found from ${moment(customStartDate).format('DD/MM/YYYY')} onwards`
+                    : `No expenses found until ${moment(customEndDate).format('DD/MM/YYYY')}`
+                  }{'\n'}
                     </Text>
+              </>
+            ) : dateRange === 'today' ? (
+              <>
+                <Text style={styles.emptyTitle}>
+                  No expenses for today
+                    </Text>
+                <Text style={styles.emptySubtitle}>
+                  No expenses found for today ({moment().format('DD/MM/YYYY')}){'\n'}
+                  Tap '+' to add today's expense!
+                    </Text>
+              </>
+            ) : dateRange === 'week' ? (
+              <>
+                <Text style={styles.emptyTitle}>
+                  No expenses this week
+                    </Text>
+                <Text style={styles.emptySubtitle}>
+                  No expenses found for the last 7 days{'\n'}
+                  Tap '+' to add a new expense!
+                    </Text>
+              </>
+            ) : dateRange === 'month' ? (
+              <>
+                <Text style={styles.emptyTitle}>
+                  No expenses this month
+                    </Text>
+                <Text style={styles.emptySubtitle}>
+                  No expenses found for {moment().format('MMMM YYYY')}{'\n'}
+                  Tap '+' to add a new expense!
+                    </Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.emptyTitle}>
+                  No Expenses added yet
+                </Text>
+                <Text style={styles.emptySubtitle}>
+                  Looks like you haven't added any expenses yet.{'\n'}
+                  Tap '+' to add a new expense!
+                </Text>
+              </>
+            )}
                   </View>
                 ) : (
-                  // ✅ Show the list of filtered expenses
                   <ScrollView
-                    style={{ flex: 1 }}
+            style={styles.container}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ marginBottom: responsiveHeight(45), }}>
-                    {filteredExpenseList.map((expense: any, index: number) => (
+            contentContainerStyle={{ paddingBottom: responsiveHeight(15) }}
+          >
+                    {filteredAllExpenseList.map((expense: any, index: number) => (
                       <TouchableOpacity
                         key={index}
                         style={styles.expenseCard}
-                        onPress={() => navigation.navigate('SingleExpense', { expense: expense })}>
-                        <View style={styles.expenseCardHeader}>
-                          <View style={styles.expenseIconCircle}>
-                            <Image
-                              source={require('../../assets/Icons/Expence.png')}
-                              style={styles.expenseIcon}
-                            />
-                          </View>
-                          <View style={styles.expenseInfo}>
+                onPress={() => navigation.navigate('SingleExpense', { expense: expense })}
+              >
+                <View style={styles.expenseHeader}>
                             <Text style={styles.expenseName}>
                               <StringReduce
                                 text={expense.expenseName.charAt(0).toUpperCase() + expense.expenseName.slice(1)}
                                 maxLength={20}
                               />
                             </Text>
-                            <Text style={styles.expenseDate}>
-                              {/* {expense.expenseCreatedDate} */}
+                  <View style={styles.paymentStatusBadge}>
+                    <Text style={styles.paymentStatusText}>
+                      {expense.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1) : 'Pending'}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.categoryTag}>
+                  <Text style={styles.categoryTagText}>
+                    {expense.expenseCategoryName ? 
+                      expense.expenseCategoryName.charAt(0).toUpperCase() + expense.expenseCategoryName.slice(1) : 
+                      'No Category'
+                    }
+                  </Text>
+                </View>
+
+                <View style={styles.expenseFooter}>
+                  <View style={styles.dateContainer}>
+                    <Image
+                      source={require('../../assets/Icons/clock.png')}
+                      style={styles.dateIcon}
+                    />
+                    <Text style={styles.dateText}>
                               {moment(expense.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")}
                             </Text>
                           </View>
-                          <View style={styles.expenseAmountContainer}>
-                            <Text style={styles.expenseAmount}>
+
+                  <View style={styles.priceContainer}>
+                    <Text style={styles.priceText}>
                               {formatIndianCurrency(expense.expenseAmount)}
                             </Text>
-                            <MaterialIcons name="chevron-right" size={24} color="#666" />
                           </View>
                         </View>
                       </TouchableOpacity>
@@ -1492,584 +1832,773 @@ const ExpenseCreate = () => {
                   </ScrollView>
                 )}
 
-              </View>
-            )}
+        {/* Add button */}
+        <TouchableOpacity onPress={toggleModal} style={styles.AddButtonContainer}>
+          <LinearGradient
+            colors={['#E194D3', '#273186']}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
+            locations={[0, 1]}
+            style={styles.AddButtonCircular}
+          >
+            <Text style={styles.AddText}>+</Text>
+          </LinearGradient>
+        </TouchableOpacity>
 
+        {/* Add Expense Modal */}
+        {!isExpenseVisible && (
+          <Modal
+            isVisible={addModalVisible}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+            useNativeDriver={true}
+            hideModalContentWhileAnimating={true}
+            animationInTiming={300}
+            animationOutTiming={300}
+            backdropOpacity={0.3}
+            style={{
+              margin: 0,
+              marginHorizontal: responsiveWidth(4),
+              justifyContent: 'flex-end',
+              marginTop: responsiveHeight(10),
+            }}
+          >
+            <View style={{
+              height: '99%',
+              backgroundColor: '#fff',
+              borderRadius: responsiveWidth(5),
+              overflow: 'hidden',
+            }}>
+              {/* Gradient Header */}
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  borderTopLeftRadius: responsiveWidth(5),
+                  borderTopRightRadius: responsiveWidth(5),
+                  paddingVertical: responsiveHeight(3),
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{
+                  color: '#fff',
+                  fontSize: responsiveFontSize(2.5),
+                  fontWeight: '700',
+                }}>Add Expense</Text>
+              </LinearGradient>
 
-          {isExpenseVisible ? null : (
-            <Modal isVisible={addModalVisible}
-              animationIn="slideInUp"
-              animationOut="slideOutDown"
-              useNativeDriver={true}
-              hideModalContentWhileAnimating={true}
-              animationInTiming={300}
-              animationOutTiming={300}
-              style={{
-                margin: 0,
-                marginHorizontal: responsiveWidth(4),
-                justifyContent: 'flex-end',
-                height: responsiveHeight(80)
-              }}>
-              <KeyboardAvoidingView behavior="padding"
-                keyboardVerticalOffset={0}
-                style={{ maxHeight: '99%' }}>
-                <View style={{ borderRadius: 24, overflow: 'hidden', marginHorizontal: 10 }}>
-                  {/* Gradient Header */}
-                  <LinearGradient
-                    colors={['#273186', '#E194D3']}
-                    start={{ x: 0.1, y: 0.1 }}
-                    end={{ x: 1, y: 0.5 }}
-                    style={{
-                      borderTopLeftRadius: 24,
-                      borderTopRightRadius: 24,
-                      paddingVertical: 24,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 22, textAlign: 'center' }}>Add Expense</Text>
-                  </LinearGradient>
-
-                  <View style={{
-                    backgroundColor: '#fff',
-                    borderBottomLeftRadius: responsiveWidth(5),
-                    borderBottomRightRadius: responsiveWidth(5),
-                    paddingTop: responsiveHeight(2),
-                    paddingBottom: 0,
-                    shadowColor: '#000',
-                    shadowOpacity: 0.08,
-                    shadowRadius: 8,
-                    elevation: 5,
-                    height: responsiveHeight(80),
-                  }}>
-                    <ScrollView
-                      contentContainerStyle={{
-                        paddingHorizontal: responsiveWidth(5), // Restore modal padding
-                        paddingBottom: responsiveHeight(15),
-                        flexGrow: 1,
-                      }}
-                      showsVerticalScrollIndicator={false}
-                      keyboardShouldPersistTaps="handled"
-                    >
-                      {/* Add Category */}
-                      <View>
-                        {/* Expense Category Dropdown */}
-                        <View style={styles.rowContainer}>
-                          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
-
-                            <Dropdown
-                              style={[
-                                {
-                                  backgroundColor: '#F5F5F8',
-                                  borderRadius: 12,
-                                  paddingHorizontal: 16,
-                                  height: 48,
-                                  marginBottom: responsiveHeight(1),
-                                  fontSize: 16,
-                                  borderWidth: 0,
-                                  color: '#222',
-                                  borderColor: validationErrors.expenseCategoryName ? 'red' : 'transparent',
-                                  flex: 1,
-                                }
-                              ]}
-                              itemTextStyle={{ color: '#222', fontSize: 16 }}
-                              placeholderStyle={[
-                                { fontSize: 16, marginLeft: 0 },
-                                { color: '#888' }
-                              ]}
-                              selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
-                              data={categories.length > 0
-                                ? categories.map(category => ({
-                                  categoryId: category.categoryId,
-                                  categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
-                                  disabled: false
-                                }))
-                                : [{
-                                  categoryId: 'no-categories',
-                                  categoryName: 'No categories found',
-                                  disabled: true
-                                }]
-                              }
-                              maxHeight={300}
-                              labelField="categoryName"
-                              valueField="categoryId"
-                              placeholder="Select category *"
-                              search
-                              searchPlaceholder='Search category'
-                              value={selectedCategory?.categoryId}
-                              onFocus={() => setShowDropdown(true)}
-                              onBlur={() => setShowDropdown(false)}
-                              // onChange={item => {
-                              //   if (!item.disabled) {
-                              //     handleCategorySelect(item);
-                              //   }
-                              // }}
-                              onChange={item => {
-                                if (!item.disabled) {
-                                  handleCategorySelect(item);
-                            
-                                  // ✅ Clear the validation error
-                                  setValidationErrors(prevErrors => ({
-                                    ...prevErrors,
-                                    expenseCategoryName: '',
-                                  }));
-                                }
-                              }}
-                              disable={isLoadingCategories}
-                              iconStyle={{
-                                tintColor: '#8A2BE2',
-                                marginRight: responsiveWidth(5),
-                              }}
-                              containerStyle={{
-                                borderRadius: 10,
-                                backgroundColor: '#FFFFFF',
-                                marginTop: 2
-                              }}
-                              activeColor="#F4F6F8"
-                              dropdownPosition="bottom"
-                              renderItem={(item, selected) => (
-                                <View style={{
-                                  padding: responsiveHeight(1.5),
-                                  backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                  opacity: item.disabled ? 0.5 : 1, // ✅ dim disabled items
-                                }}>
-                                  <Text style={{
-                                    color: item.disabled ? '#888' : (selected ? '#8A2BE2' : 'black'),
-                                    fontSize: responsiveFontSize(1.5)
-                                  }}>
-                                    {item.categoryName}
-                                  </Text>
-                                </View>
-                              )}
-                            />
-
-
-                            {/* Add Category Button */}
-                            <TouchableOpacity
-                              onPress={() => setShowAddCategoryModal(true)}
-                              style={{
-                                marginLeft: responsiveWidth(3),
-                                height: responsiveHeight(5),
-                                width: responsiveHeight(5),
-                                borderRadius: responsiveHeight(2.5),
-                                overflow: 'hidden',
-                                zIndex: 1,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                marginBottom: responsiveHeight(1),
-                              }}>
-                              <LinearGradient
-                                colors={['#273186', '#E194D3']}
-                                start={{ x: 0.1, y: 0.1 }}
-                                end={{ x: 1, y: 0.5 }}
-                                style={{
-                                  height: 40,
-                                  width: 40,
-                                  borderRadius: 150,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}>
-                                <Text style={{
-                                  color: '#fff',
-                                  fontSize: 24,
-                                  fontWeight: '600',
-                                  textAlign: 'center',
-                                }}>
-                                  +
-                                </Text>
-                              </LinearGradient>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                        {validationErrors.expenseCategoryName && (
-                          <Text style={{
-                            color: 'red',
-                            marginLeft: responsiveWidth(2),
-                            marginTop: -8,
-                            marginBottom: responsiveHeight(2),
-                            fontSize: 12,
-                          }}>
-                            {validationErrors.expenseCategoryName}
-                          </Text>
-                        )}
-                        {categoryError && <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontSize: 12, }}>{categoryError}</Text>}
-                      </View>
-
-                      <TextInput
-                        style={[
-                          {
-                            backgroundColor: '#F5F5F8',
-                            borderRadius: 12,
-                            paddingHorizontal: 16,
-                            height: 48,
-                            marginBottom: validationErrors.expenseName ? 8 : 16,
-                            fontSize: 16,
-                            borderWidth: 0,
-                            color: '#222',
-                            borderColor: validationErrors.expenseName ? 'red' : 'transparent'
-                          }
-                        ]}
-                        placeholder="Expense name *"
-                        placeholderTextColor={'#888'}
-                        onChangeText={text => handleInputChange('expenseName', text)}
-                        value={expenseData.expenseName}
-                      // maxLength={50}
-                      />
-                      {validationErrors.expenseName && (
-                        <Text style={{
-                          color: 'red',
-                          fontSize: 12,
-                          marginBottom: 16,
-                          marginLeft: 4
-                        }}>
-                          {validationErrors.expenseName}
-                        </Text>
-                      )}
-
-                      <TextInput
-                        style={[
-                          {
-                            backgroundColor: '#F5F5F8',
-                            borderRadius: 12,
-                            paddingHorizontal: 16,
-                            height: 48,
-                            marginBottom: validationErrors.expenseAmount ? 8 : 16,
-                            fontSize: 16,
-                            borderWidth: 0,
-                            color: '#222',
-                            borderColor: validationErrors.expenseAmount ? 'red' : 'transparent'
-                          }
-                        ]}
-                        placeholder="Expense amount *"
-                        keyboardType="numeric"
-                        placeholderTextColor={'#888'}
-                        onChangeText={text => {
-                          // const regex = /^\d*\.?\d{0,2}$/;
-                          const regex = /^\d*$/; // Only digits allowed
-                          if (regex.test(text) || text === '') {
-                            handleInputChange('expenseAmount', text);
-                          }
-                        }}
-                        value={expenseData.expenseAmount}
-                      />
-                      {validationErrors.expenseAmount && (
-                        <Text style={{
-                          color: 'red',
-                          fontSize: 12,
-                          marginBottom: 16,
-                          marginLeft: 4
-                        }}>
-                          {validationErrors.expenseAmount}
-                        </Text>
-                      )}
-
-                      <TouchableOpacity
-                        style={[
-                          {
-                            backgroundColor: '#F5F5F8',
-                            borderRadius: 12,
-                            paddingHorizontal: 16,
-                            height: 48,
-                            marginBottom: validationErrors.expenseCreatedDate ? 8 : 16,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            borderWidth: 0,
-                            borderColor: validationErrors.expenseCreatedDate ? 'red' : 'transparent',
-                          }
-                        ]}
-                        onPress={() => {
-
-                          setShowDatePicker(true);
-                          setValidationErrors(prev => ({
-                            ...prev,
-                            expenseCreatedDate: ''
-                          }));
-
-                        }}>
-                        <Text style={{
-                          color: expenseData.expenseCreatedDate ? '#222' : '#888',
-                          fontSize: 16
-                        }}>
-                          {/* {expenseData.expenseCreatedDate || 'Expense created date *'} */}
-
-                          {moment(expenseData.expenseCreatedDate, "DD/MM/YYYY").isValid()
-  ? moment(expenseData.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")
-  : 'Expense created date *'}
-
-
-                          {/* {expenseData.expenseCreatedDate || 'Expense created date *'} */}
-                        </Text>
-                        <Image
-                          source={require('../../assets/Icons/inputfieldCalendar.png')}
-                          style={{ width: 20, height: 20, opacity: 0.5 }}
-                        />
-                      </TouchableOpacity>
-                      {validationErrors.expenseCreatedDate && (
-                        <Text style={{
-                          color: 'red',
-                          fontSize: 12,
-                          marginBottom: 16,
-                          marginLeft: 4
-                        }}>
-                          {validationErrors.expenseCreatedDate}
-                        </Text>
-                      )}
-
+              {/* White Box */}
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                style={{
+                  backgroundColor: '#fff',
+                  borderBottomLeftRadius: responsiveWidth(5),
+                  borderBottomRightRadius: responsiveWidth(5),
+                  paddingTop: responsiveHeight(2),
+                  paddingBottom: 5,
+                  shadowColor: '#000',
+                  shadowOpacity: 0.08,
+                  shadowRadius: 8,
+                  elevation: 5,
+                  height: responsiveHeight(80),
+                }}>
+                <ScrollView
+                  contentContainerStyle={{
+                    paddingHorizontal: responsiveWidth(3.5),
+                    paddingBottom: responsiveHeight(12),
+                    flexGrow: 1,
+                  }}
+                >
+                  {/* Expense Category */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Expense category *</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: validationErrors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1) }}>
                       <Dropdown
-                        style={[
-                          {
-                            backgroundColor: '#F5F5F8',
-                            borderRadius: 12,
-                            paddingHorizontal: 16,
-                            height: 48,
-                            marginBottom: 16,
-                            fontSize: 16,
-                            borderWidth: 0,
-                            color: '#222'
-                          }
-                        ]}
-                        itemTextStyle={{ color: '#222', fontSize: 16 }}
-                        placeholderStyle={{ color: '#888', fontSize: 16, marginLeft: 0 }}
-                        selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
-                        data={PaymentStatus}
-                        labelField="label"
-                        valueField="value"
-                        placeholder="Payment status"
-                        value={expenseData.paymentStatus}
-                        onChange={item => {
-                          handleInputChange('paymentStatus', item.value);
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          marginBottom: responsiveHeight(1),
+                          borderWidth: 0,
+                          flex: 1,
                         }}
-                        iconStyle={{
-                          tintColor: '#8A2BE2',
-                          marginRight: responsiveWidth(5),
+                        itemTextStyle={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        placeholderStyle={{
+                          color: '#888',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        selectedTextStyle={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5)
                         }}
                         containerStyle={{
-                          borderRadius: 10,
-                          backgroundColor: '#FFFFFF',
-                          marginTop: 2
+                          borderRadius: responsiveWidth(2),
+                          marginHorizontal: responsiveWidth(1),
+                          marginVertical: responsiveHeight(0.2),
+                          overflow: 'hidden'
                         }}
-                        activeColor="#F4F6F8"
-                        dropdownPosition="bottom"
+                        data={categories.length > 0
+                          ? categories.map(category => ({
+                            categoryId: category.categoryId,
+                            categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
+                            disabled: false
+                          }))
+                          : [{
+                            categoryId: 'no-categories',
+                            categoryName: 'No categories found',
+                            disabled: true
+                          }]
+                        }
+                        maxHeight={responsiveHeight(40)}
+                        labelField="categoryName"
+                        valueField="categoryId"
+                        placeholder="Select category"
+                        search
+                        searchPlaceholder='Search category'
+                        value={selectedCategory?.categoryId}
+                        onFocus={() => setShowDropdown(true)}
+                        onBlur={() => setShowDropdown(false)}
+                        onChange={item => {
+                          if (!item.disabled) {
+                            handleCategorySelect(item);
+                            setValidationErrors(prevErrors => ({
+                              ...prevErrors,
+                              expenseCategoryName: '',
+                            }));
+                          }
+                        }}
+                        disable={isLoadingCategories}
+                        iconStyle={{ tintColor: '#6643b5' }}
                         renderItem={(item, selected) => (
                           <View style={{
-                            padding: responsiveHeight(1.5),
-                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                            paddingVertical: responsiveHeight(1),
+                            paddingHorizontal: responsiveWidth(3),
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: selected ? '#E194D3' : 'transparent'
                           }}>
                             <Text style={{
-                              color: selected ? '#8A2BE2' : 'black',
-                              fontSize: responsiveFontSize(1.5)
+                              color: selected ? '#000' : '#000',
+                              fontSize: responsiveFontSize(1.7),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
                             }}>
-                              {item.label}
+                              {item.categoryName}
                             </Text>
                           </View>
                         )}
                       />
 
-                      {expenseData.paymentStatus === 'paid' && (
-                        <Dropdown
-                          style={[
-                            {
-                              backgroundColor: '#F5F5F8',
-                              borderRadius: 12,
-                              paddingHorizontal: 16,
-                              height: 48,
-                              marginBottom: 16,
-                              fontSize: 16,
-                              borderWidth: 0,
-                              color: '#222'
-                            }
-                          ]}
-                          itemTextStyle={{ color: '#222', fontSize: 16 }}
-                          placeholderStyle={{ color: '#888', fontSize: 16, marginLeft: 0 }}
-                          selectedTextStyle={{ color: '#222', fontSize: 16, marginLeft: 0 }}
-                          data={PaymentModeData}
-                          labelField="label"
-                          valueField="value"
-                          placeholder="Payment mode"
-                          value={expenseData.paymentMode}
-                          onChange={item => {
-                            handleInputChange('paymentMode', item.value);
-                          }}
-                          iconStyle={{
-                            tintColor: '#8A2BE2',
-                            marginRight: responsiveWidth(5),
-                          }}
-                          containerStyle={{
-                            borderRadius: 10,
-                            backgroundColor: '#FFFFFF',
-                            marginTop: 2
-                          }}
-                          activeColor="#F4F6F8"
-                          dropdownPosition="bottom"
-                          renderItem={(item, selected) => (
-                            <View style={{
-                              padding: responsiveHeight(1.5),
-                              backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                            }}>
-                              <Text style={{
-                                color: selected ? '#8A2BE2' : 'black',
-                                fontSize: responsiveFontSize(1.5)
-                              }}>
-                                {item.label}
-                              </Text>
-                            </View>
-                          )}
-                        />
-                      )}
-
-                      <TextInput
-                        style={[
-                          {
-                            backgroundColor: '#F5F5F8',
-                            borderRadius: 12,
-                            paddingHorizontal: 16,
-                            height: 48,
-                            marginBottom: 16,
-                            fontSize: 16,
-                            borderWidth: 0,
-                            color: '#222'
-                          }
-                        ]}
-                        placeholder="Description"
-                        placeholderTextColor={'#888'}
-                        onChangeText={text => handleInputChange('expenseDescription', text)}
-                        value={expenseData.expenseDescription}
-                      />
-
+                      {/* Add Category Button */}
                       <TouchableOpacity
-                        onPress={handleImageUpload}
-                        style={[
-                          {
-                            flexDirection: 'row',
-                            backgroundColor: '#F5F5F8',
-                            borderRadius: 12,
-                            paddingHorizontal: 16,
-                            height: 48,
-                            marginBottom: 16,
-                            fontSize: 16,
-                            borderWidth: 0,
-                            color: '#222'
-                          }
-                        ]}>
-                        <Ionicons
-                          // name="file-upload" 
-                          name="cloud-upload-outline"
-                          size={20}
-                          color="grey"
-                          style={{ marginRight: 10, marginTop: 12, }}
-                        />
-                        <Text style={{ color: receiptPreview ? '#222' : '#888', fontSize: 16, alignItems: 'center', marginTop: 10, }}>
-                          {expenseData.receiptFileName || 'Upload receipt'}
-                        </Text>
-                      </TouchableOpacity>
-
-                      {receiptPreview && (
-                        <View style={{
-                          marginBottom: responsiveHeight(2),
-                          borderRadius: responsiveWidth(3),
+                        onPress={() => setShowAddCategoryModal(true)}
+                        style={{
+                          marginLeft: responsiveWidth(3),
+                          height: responsiveHeight(5),
+                          width: responsiveHeight(5),
+                          borderRadius: responsiveHeight(2.5),
                           overflow: 'hidden',
-                        }}>
-                          <Image
-                            source={{ uri: receiptPreview }}
-                            style={{
-                              width: '100%',
-                              height: responsiveHeight(20),
-                              borderRadius: responsiveWidth(3),
-                            }}
-                            resizeMode="contain"
-                          />
-                          <TouchableOpacity
-                            onPress={() => {
-                              setReceiptPreview(null);
-                              setReceiptBase64(null);
-                              setExpenseData(prev => ({
-                                ...prev,
-                                expenseReceipt: '',
-                                receiptFileName: ''
-                              }));
-                            }}
-                            style={{
-                              position: 'absolute',
-                              top: responsiveHeight(1),
-                              right: responsiveWidth(2),
-                              backgroundColor: 'rgba(0,0,0,0.5)',
-                              borderRadius: responsiveWidth(2),
-                              padding: responsiveWidth(1),
-                            }}>
-                            <MaterialIcons name="close" size={20} color="#fff" />
-                          </TouchableOpacity>
-                        </View>
-                      )}
-
-
-                    </ScrollView>
-                    <View style={{
-                      flexDirection: 'row', marginTop: 2, marginBottom: 15,
-                      marginHorizontal: responsiveWidth(5)
-                    }}>
-                      <TouchableOpacity
-                        style={{
-                          flex: 1,
-                          height: 48,
-                          borderRadius: 12,
-                          borderWidth: 1.5,
-                          borderColor: '#E8E7E7',
-                          justifyContent: 'center',
+                          zIndex: 1,
                           alignItems: 'center',
-                          marginRight: 8
+                          justifyContent: 'center',
+                          marginBottom: responsiveHeight(1),
                         }}
-                        onPress={toggleModal}
-                      >
-                        <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={{
-                          flex: 1,
-                          height: 48,
-                          borderRadius: 12,
-                          overflow: 'hidden'
-                        }}
-                        onPress={() => { debouncedHandleSubmit(); }}
-                        disabled={isAdding}
                       >
                         <LinearGradient
                           colors={['#273186', '#E194D3']}
                           start={{ x: 0.1, y: 0.1 }}
                           end={{ x: 1, y: 0.5 }}
                           style={{
-                            flex: 1,
+                            height: 40,
+                            width: 40,
+                            borderRadius: 150,
                             justifyContent: 'center',
-                            alignItems: 'center'
+                            alignItems: 'center',
                           }}
                         >
-                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>
-                            {isAdding ? 'Adding...' : 'Add'}
+                          <Text style={{
+                            color: '#fff',
+                            fontSize: 24,
+                            fontWeight: '600',
+                            textAlign: 'center',
+                          }}>
+                            +
                           </Text>
                         </LinearGradient>
                       </TouchableOpacity>
                     </View>
+                    {validationErrors.expenseCategoryName && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        {validationErrors.expenseCategoryName}
+                      </Text>
+                    )}
+                    {categoryError && <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontSize: 12 }}>{categoryError}</Text>}
                   </View>
-                </View>
-              </KeyboardAvoidingView>
-            </Modal>
-          )}
-        </View>
-      </View>
 
+                  {/* Expense Name */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Expense name *</Text>
+                    <TextInput
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: validationErrors.expenseName ? responsiveHeight(0.5) : responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }}
+                      placeholder="Enter expense name"
+                      placeholderTextColor="#888"
+                      onChangeText={text => handleInputChange('expenseName', text)}
+                      value={expenseData.expenseName}
+                    />
+                    {validationErrors.expenseName && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        {validationErrors.expenseName}
+                      </Text>
+                    )}
+                  </View>
 
-      {/* Add button */}
-      <TouchableOpacity onPress={toggleModal} style={styles.AddButton}>
-        <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.AddButtonGradient}>
-          <View style={styles.AddButtonCircular}>
-            <Text style={styles.AddText}>+</Text>
-          </View>
-        </LinearGradient>
-      </TouchableOpacity>
+                  {/* Expense Amount */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Expense amount *</Text>
+                    <TextInput
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: validationErrors.expenseAmount ? responsiveHeight(0.5) : responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }}
+                      placeholder="Enter expense amount"
+                      keyboardType="numeric"
+                      placeholderTextColor="#888"
+                      onChangeText={text => {
+                        const regex = /^\d*$/;
+                        if (regex.test(text) || text === '') {
+                          handleInputChange('expenseAmount', text);
+                        }
+                      }}
+                      value={expenseData.expenseAmount}
+                    />
+                    {validationErrors.expenseAmount && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        {validationErrors.expenseAmount}
+                      </Text>
+                    )}
+                  </View>
+
+                  {/* Expense Created Date */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Expense created date *</Text>
+                    <TouchableOpacity
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                        marginBottom: validationErrors.expenseCreatedDate ? responsiveHeight(0.5) : responsiveHeight(1),
+                      }}
+                      onPress={() => {
+                        console.log('Date picker button pressed');
+                        setShowDatePicker(true);
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          expenseCreatedDate: ''
+                        }));
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={{
+                          fontSize: responsiveFontSize(1.7),
+                          color: expenseData.expenseCreatedDate ? '#000' : '#888',
+                        }}>
+                          {moment(expenseData.expenseCreatedDate, "DD/MM/YYYY").isValid()
+                            ? moment(expenseData.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")
+                            : 'Select date'
+                          }
+                        </Text>
+                        <Image
+                          source={require('../../assets/Icons/inputfieldCalendar.png')}
+                          style={{ width: 20, height: 20, opacity: 0.5 }}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    {validationErrors.expenseCreatedDate && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        {validationErrors.expenseCreatedDate}
+                      </Text>
+                    )}
+                  </View>
+
+                  {/* Paid by dropdown */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Paid by</Text>
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                        borderWidth: 0,
+                      }}
+                      itemTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      placeholderStyle={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      selectedTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5)
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(1),
+                        marginVertical: responsiveHeight(0.2),
+                        overflow: 'hidden'
+                      }}
+                      data={employeeList.length > 0
+                        ? employeeList.map(employee => ({
+                            label: employee.employeeName,
+                            value: employee.employeeId,
+                          }))
+                        : [{
+                            label: 'No employees found',
+                            value: 'no-employees',
+                            disabled: true
+                          }]
+                      }
+                      maxHeight={responsiveHeight(40)}
+                      labelField="label"
+                      valueField="value"
+                      search
+                      searchPlaceholder="Search employee"
+                      value={selectedPaidByEmployee?.value}
+                      placeholder="Select employee"
+                      onChange={item => {
+                        if (!item.disabled) {
+                          setSelectedPaidByEmployee(item);
+                          handleInputChange('expensePaidBy', item.label);
+                          setValidationErrors(prev => ({
+                            ...prev,
+                            expensePaidBy: '',
+                          }));
+                        }
+                      }}
+                      disable={isLoadingEmployees}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                      renderItem={(item, selected) => (
+                        <View style={{
+                          paddingVertical: responsiveHeight(1),
+                          paddingHorizontal: responsiveWidth(3),
+                          borderRadius: responsiveWidth(2),
+                          backgroundColor: selected ? '#E194D3' : 'transparent'
+                        }}>
+                          <Text style={{
+                            color: selected ? '#000' : '#000',
+                            fontSize: responsiveFontSize(1.7),
+                            paddingVertical: responsiveHeight(0.5),
+                            paddingLeft: responsiveWidth(2),
+                          }}>
+                            {item.label}
+                          </Text>
+                        </View>
+                      )}
+                    />
+                    {validationErrors.expensePaidBy && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        {validationErrors.expensePaidBy}
+                      </Text>
+                    )}
+                  </View>
+
+                  {/* Amount Settled */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Amount Settled?</Text>
+                    
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                      <TouchableOpacity 
+                        onPress={() => {
+                          handleInputChange('amountSettled', 'yes');
+                          setValidationErrors(prev => ({
+                            ...prev,
+                            amountSettled: '',
+                          }));
+                        }} 
+                        style={{ flexDirection: 'row', alignItems: 'center', marginRight: responsiveWidth(8) }}
+                      >
+                        <View style={{
+                          height: 16,
+                          width: 16,
+                          borderRadius: 8,
+                          borderWidth: 1.5,
+                          borderColor: '#8A2BE2',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginRight: 8,
+                        }}>
+                          {expenseData.amountSettled === 'yes' && (
+                            <View style={{
+                              height: 8,
+                              width: 8,
+                              borderRadius: 4,
+                              backgroundColor: '#8A2BE2',
+                            }} />
+                          )}
+                        </View>
+                        <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>YES</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity 
+                        onPress={() => {
+                          handleInputChange('amountSettled', 'no');
+                          handleInputChange('settlementMode', ''); // Clear settlement mode when No is selected
+                          setValidationErrors(prev => ({
+                            ...prev,
+                            amountSettled: '',
+                            settlementMode: '',
+                          }));
+                        }} 
+                        style={{ flexDirection: 'row', alignItems: 'center' }}
+                      >
+                        <View style={{
+                          height: 16,
+                          width: 16,
+                          borderRadius: 8,
+                          borderWidth: 1.5,
+                          borderColor: '#8A2BE2',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginRight: 8,
+                        }}>
+                          {expenseData.amountSettled === 'no' && (
+                            <View style={{
+                              height: 8,
+                              width: 8,
+                              borderRadius: 4,
+                              backgroundColor: '#8A2BE2',
+                            }} />
+                          )}
+                        </View>
+                        <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>NO</Text>
+                      </TouchableOpacity>
+                    </View>
+                    
+                    {validationErrors.amountSettled && (
+                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        {validationErrors.amountSettled}
+                      </Text>
+                    )}
+                  </View>
+
+                  {/* Settlement Mode - Only show if Amount Settled is YES */}
+                  {expenseData.amountSettled === 'yes' && (
+                    <View style={{ }}>
+                      <Text style={{
+                        color: '#666',
+                        fontSize: responsiveFontSize(1.6),
+                        fontWeight: '500',
+                        marginTop: responsiveHeight(1),
+                        marginBottom: responsiveHeight(1),
+                      }}>Settlement mode</Text>
+                      <Dropdown
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          marginBottom: responsiveHeight(1),
+                          borderWidth: 0,
+                        }}
+                        itemTextStyle={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        placeholderStyle={{
+                          color: '#888',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        selectedTextStyle={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5)
+                        }}
+                        containerStyle={{
+                          borderRadius: responsiveWidth(2),
+                          marginHorizontal: responsiveWidth(1),
+                          marginVertical: responsiveHeight(0.2),
+                          overflow: 'hidden'
+                        }}
+                        data={[
+                          { label: 'Cash', value: 'cash' },
+                          { label: 'Online', value: 'online' }
+                        ]}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select settlement mode"
+                        value={expenseData.settlementMode}
+                        onChange={item => {
+                          handleInputChange('settlementMode', item.value);
+                          setValidationErrors(prev => ({
+                            ...prev,
+                            settlementMode: '',
+                          }));
+                        }}
+                        iconStyle={{ tintColor: '#6643b5' }}
+                        renderItem={(item, selected) => (
+                          <View style={{
+                            paddingVertical: responsiveHeight(1),
+                            paddingHorizontal: responsiveWidth(3),
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: selected ? '#E194D3' : 'transparent'
+                          }}>
+                            <Text style={{
+                              color: selected ? '#000' : '#000',
+                              fontSize: responsiveFontSize(1.7),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              {item.label}
+                            </Text>
+                          </View>
+                        )}
+                      />
+                      {validationErrors.settlementMode && (
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                          {validationErrors.settlementMode}
+                        </Text>
+                      )}
+                    </View>
+                  )}
+
+                  {/* Settlement Date - Only show if Amount Settled is YES */}
+                  {expenseData.amountSettled === 'yes' && (
+                    <View style={{ }}>
+                      <Text style={{
+                        color: '#666',
+                        fontSize: responsiveFontSize(1.6),
+                        fontWeight: '500',
+                        marginTop: responsiveHeight(1),
+                        marginBottom: responsiveHeight(1),
+                      }}>Settlement date</Text>
+                      <TouchableOpacity
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          justifyContent: 'center',
+                          marginBottom: validationErrors.settlementDate ? responsiveHeight(0.5) : responsiveHeight(1),
+                        }}
+                        onPress={() => {
+                          setShowSettlementDatePicker(true);
+                          setValidationErrors(prev => ({
+                            ...prev,
+                            settlementDate: ''
+                          }));
+                        }}
+                      >
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Text style={{
+                            fontSize: responsiveFontSize(1.7),
+                            color: expenseData.settlementDate ? '#000' : '#888',
+                          }}>
+                            {expenseData.settlementDate || 'Select settlement date'}
+                          </Text>
+                          <Image
+                            source={require('../../assets/Icons/inputfieldCalendar.png')}
+                            style={{ width: 20, height: 20, opacity: 0.5 }}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                      {validationErrors.settlementDate && (
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                          {validationErrors.settlementDate}
+                        </Text>
+                      )}
+                    </View>
+                  )}
+
+                  {/* Description */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Description</Text>
+                    <TextInput
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }}
+                      placeholder="Enter description"
+                      placeholderTextColor="#888"
+                      onChangeText={text => handleInputChange('expenseDescription', text)}
+                      value={expenseData.expenseDescription}
+                    />
+                  </View>
+
+                  {/* Receipt Upload */}
+                  <View style={{ }}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>Receipt</Text>
+                    <TouchableOpacity
+                      onPress={handleImageUpload}
+                      style={{
+                        flexDirection: 'row',
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                        alignItems: 'center'
+                      }}
+                    >
+                      <Ionicons
+                        name="cloud-upload-outline"
+                        size={20}
+                        color="grey"
+                        style={{ marginRight: 10 }}
+                      />
+                      <Text style={{ color: receiptPreview ? '#000' : '#888', fontSize: responsiveFontSize(1.7) }}>
+                        {expenseData.receiptFileName || 'Upload receipt'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </ScrollView>
+              </ScrollView>
+            </View>
+            {/* Buttons Row */}
+            <View style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              backgroundColor: '#fff',
+              marginTop: responsiveHeight(-8),
+              marginBottom: responsiveHeight(0),
+              padding: 8,
+              gap: 2,
+            }}>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: '#fff',
+                  borderRadius: 10,
+                  borderWidth: 1.5,
+                  borderColor: '#E8E7E7',
+                  flex: 1,
+                  height: responsiveHeight(6),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: responsiveWidth(2),
+                  marginRight: 6,
+                }}
+                onPress={toggleModal}
+              >
+                <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+                onPress={() => { debouncedHandleSubmit(); }}
+                disabled={isAdding}
+              >
+                <LinearGradient
+                  colors={['#273186', '#E194D3']}
+                  start={{ x: 0.1, y: 0.1 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={{
+                    borderRadius: responsiveWidth(2),
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                    {isAdding ? 'Adding...' : 'Add'}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          </Modal>
+        )}
 
       {/* Add Category Modal */}
       <Modal
@@ -2108,7 +2637,6 @@ const ExpenseCreate = () => {
               borderTopRightRadius: responsiveWidth(4),
               alignItems: 'center',
               justifyContent: 'center',
-              // marginTop: -8,
             }}
           >
             <Text style={{ color: '#fff', fontSize: responsiveFontSize(2), fontWeight: '600' }}>
@@ -2149,7 +2677,10 @@ const ExpenseCreate = () => {
             )}
 
             <View style={{
-              flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2)
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: responsiveHeight(2)
             }}>
               <TouchableOpacity
                 style={{
@@ -2165,8 +2696,8 @@ const ExpenseCreate = () => {
                   alignItems: 'center',
                 }}
                 onPress={() => {
-                  resetCategoryModal();       // clear error first
-                  setShowAddCategoryModal(false);  // then close modal
+                    resetCategoryModal();
+                    setShowAddCategoryModal(false);
                 }}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
@@ -2240,7 +2771,7 @@ const ExpenseCreate = () => {
                 `${expenseData.expenseCreatedDate.split('/')[2]}-${expenseData.expenseCreatedDate.split('/')[1]}-${expenseData.expenseCreatedDate.split('/')[0]}` :
                 '']: { selected: true }
             }}
-            maxDate={today.toISOString().split('T')[0]}  // Add maximum date restriction
+              maxDate={today.toISOString().split('T')[0]}
             theme={{
               backgroundColor: '#ffffff',
               calendarBackground: '#ffffff',
@@ -2266,14 +2797,15 @@ const ExpenseCreate = () => {
         </View>
       </Modal>
 
-      {/* Keep the DateTimePicker for native date selection */}
+      {/* Keep the DateTimePicker for native date selection - moved outside modal */}
       {showDatePicker && (
         <DateTimePicker
           value={selectedDate || new Date()}
           mode="date"
           display="default"
-          maximumDate={today}  // Add maximum date restriction
+          maximumDate={today}
           onChange={(event, date) => {
+            console.log('DateTimePicker onChange triggered:', event.type, date);
             setShowDatePicker(false);
             if (event.type === 'set' && date) {
               setSelectedDate(date);
@@ -2282,7 +2814,6 @@ const ExpenseCreate = () => {
                 ...prev,
                 expenseCreatedDate: formattedDate
               }));
-              // Clear date error if it exists
               if (validationErrors.expenseCreatedDate) {
                 setValidationErrors(prev => ({
                   ...prev,
@@ -2293,7 +2824,46 @@ const ExpenseCreate = () => {
           }}
         />
       )}
+
+      {/* Settlement Date Picker */}
+      {showSettlementDatePicker && (
+        <DateTimePicker
+          value={selectedDate || new Date()}
+          mode="date"
+          display="default"
+          maximumDate={today}
+          onChange={(event, date) => {
+            setShowSettlementDatePicker(false);
+            if (event.type === 'set' && date) {
+              const formattedDate = moment(date).format('DD/MM/YYYY');
+              setExpenseData(prev => ({
+                ...prev,
+                settlementDate: formattedDate
+              }));
+              if (validationErrors.settlementDate) {
+                setValidationErrors(prev => ({
+                  ...prev,
+                  settlementDate: ''
+                }));
+              }
+            }
+          }}
+        />
+      )}
+
+      {/* Custom Date Picker Modal */}
+      {showCustomDatePicker && (
+        <DateTimePicker
+          value={customDatePickerType === 'start' ? (customStartDate || new Date()) : (customEndDate || new Date())}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={handleCustomDateChange}
+          maximumDate={new Date()}
+          minimumDate={customDatePickerType === 'end' && customStartDate ? customStartDate : undefined}
+        />
+      )}
     </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -2307,6 +2877,7 @@ const styles = StyleSheet.create({
     paddingBottom: responsiveHeight(3),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -2315,11 +2886,8 @@ const styles = StyleSheet.create({
   menuButton: {
     marginLeft: responsiveWidth(4),
     position: 'absolute',
-  },
-  backButton: {
-    marginLeft: responsiveWidth(4),
-    position: 'absolute',
-    zIndex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerContent: {
     flex: 1,
@@ -2330,16 +2898,19 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(2.4),
     fontWeight: 'bold',
     color: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
   },
   searchContainer: {
     height: responsiveHeight(5.5),
     backgroundColor: '#F5F5F8',
-    borderRadius: 16,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
-    marginTop: responsiveHeight(4),
-    marginHorizontal: responsiveWidth(8),
+    paddingHorizontal: responsiveWidth(2),
+    marginTop: responsiveHeight(2),
+    marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -2348,10 +2919,10 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   searchIcon: {
-    width: 20,
-    height: 20,
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
     tintColor: '#7A92A5',
-    marginRight: 10,
+    marginHorizontal: responsiveWidth(2),
     resizeMode: 'contain',
     opacity: 0.7
   },
@@ -2361,36 +2932,30 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    height: responsiveHeight(5.5),
   },
-  AddButton: {
+  AddButtonContainer: {
     position: 'absolute',
-    bottom: responsiveHeight(13),
-    right: responsiveWidth(8),
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-  },
-  AddButtonGradient: {
-    borderRadius: responsiveHeight(3.5),
-    overflow: 'hidden',
+    bottom: responsiveHeight(15),
+    right: responsiveWidth(10),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   AddButtonCircular: {
     height: responsiveHeight(6),
     width: responsiveHeight(6),
-    justifyContent: 'center',
+    borderRadius: responsiveHeight(3),
     alignItems: 'center',
-    borderRadius: responsiveHeight(3.5),
+    justifyContent: 'center',
   },
   AddText: {
-    color: 'white',
+    color: '#fff',
     fontSize: responsiveFontSize(3.5),
-    fontWeight: '600',
-    textAlign: 'center',
-    marginTop: -2, // Slight adjustment to center the + vertically
+    fontWeight: '400',
   },
   expenseItem: {
     backgroundColor: '#f9f9f9',
@@ -2707,13 +3272,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   categoryTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#e0e0e0',
-    padding: 8,
-    borderRadius: 8,
-    marginRight: 5,
-    marginBottom: 5,
+    backgroundColor: '#F3EEFF',
+    paddingHorizontal: responsiveWidth(3),
+    paddingVertical: responsiveHeight(0.5),
+    borderRadius: 16,
+    alignSelf: 'flex-start',
+    marginBottom: responsiveHeight(1),
   },
   expenseNameStyle: {
     fontSize: responsiveFontSize(1.9),
@@ -2767,6 +3331,35 @@ const styles = StyleSheet.create({
 
   // Date filter:
   dateRangeContainer: {
+    paddingHorizontal: responsiveWidth(4),
+    paddingVertical: responsiveHeight(2),
+  },
+  dateRangeTabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: responsiveHeight(2),
+  },
+  dateRangeTab: {
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  activeDateRangeTab: {
+    backgroundColor: '#E194D3',
+  },
+  dateRangeTabText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    fontWeight: '500',
+  },
+  activeDateRangeTabText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  customDateContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: '5%',
@@ -2774,7 +3367,7 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(2),
     marginHorizontal: responsiveWidth(3),
   },
-  dateInput: {
+  datePickerButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -2784,12 +3377,23 @@ const styles = StyleSheet.create({
     borderRadius: responsiveWidth(2),
     paddingHorizontal: responsiveWidth(3),
   },
-  dateInputLabel: {
-    fontSize: responsiveFontSize(1.5),
-    color: 'black',
+  datePickerText: {
+    color: '#000',
+    marginLeft: 8,
+    fontSize: 12,
   },
-  placeholderText: {
-    color: 'grey',
+  dateButtonIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  clearDateButton: {
+    padding: 5,
+    marginRight: 5,
+  },
+  clearDateText: {
+    fontSize: 20,
+    color: '#666',
+    fontWeight: 'bold',
   },
   centerContainer: {
     flex: 1,
@@ -2800,19 +3404,22 @@ const styles = StyleSheet.create({
   expenseCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: responsiveWidth(4),
-    marginBottom: responsiveHeight(2),
+    padding: responsiveWidth(2),
+    paddingHorizontal: responsiveWidth(3.2),
+    marginBottom: responsiveHeight(1),
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginHorizontal: responsiveWidth(8),
+    marginTop: responsiveHeight(1),
   },
   expenseCardHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(1),
   },
   expenseIconCircle: {
     width: responsiveWidth(10),
@@ -2833,7 +3440,7 @@ const styles = StyleSheet.create({
     marginLeft: responsiveWidth(3),
   },
   expenseName: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(2),
     fontWeight: '600',
     color: '#1A1A1A',
   },
@@ -2856,55 +3463,130 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    height: responsiveHeight(40),
+    paddingTop: responsiveHeight(5),
   },
   loadingText: {
     color: '#8A2BE2',
-    fontSize: 15,
+    fontSize: responsiveFontSize(1.6),
     fontWeight: '500',
     marginTop: 5,
   },
-  emptyStateContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  emptyContainer: {
+    justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(8),
-    marginTop: responsiveHeight(-10), // Adjust this value to move content up/down
+    marginBottom: responsiveHeight(3),
+    paddingHorizontal: responsiveWidth(4),
+    paddingTop: responsiveHeight(2),
+    paddingBottom: responsiveHeight(2),
   },
-  emptyStateImage: {
-    height: responsiveHeight(20),
-    width: responsiveWidth(43),
-    marginBottom: responsiveHeight(2),
+  emptyImage: {
+    height: responsiveHeight(12),
+    width: responsiveWidth(25),
+    marginBottom: responsiveHeight(1.5),
   },
-  emptyStateTitle: {
-    fontSize: 15,
-    fontWeight: '600',
+  emptyTitle: {
     color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+    textAlign: 'center',
+    marginBottom: responsiveHeight(0.5),
+  },
+  emptySubtitle: {
+    color: 'grey',
+    textAlign: 'center',
+    lineHeight: 18,
+    fontSize: responsiveFontSize(1.5),
+    paddingHorizontal: responsiveWidth(2),
+  },
+  expenseHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: responsiveHeight(1),
+  },
+  paymentStatusBadge: {
+    backgroundColor: '#E8F5E9',
+    paddingHorizontal: responsiveWidth(2),
+    paddingVertical: responsiveHeight(0.5),
+    borderRadius: 12,
+  },
+  paymentStatusText: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#4CAF50',
+    fontWeight: '500',
+  },
+  categoryTagText: {
+    color: '#6643B5',
+    fontSize: responsiveFontSize(1.4),
+    fontWeight: '500',
+  },
+  expenseFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dateIcon: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    tintColor: '#6643B5',
+    marginRight: responsiveWidth(2),
+  },
+  dateText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+  },
+  priceContainer: {
+    marginLeft: 'auto',
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+  },
+  priceText: {
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginRight: responsiveWidth(2),
+  },
+  cardContainer: {
+    padding: responsiveWidth(3),
+    marginTop: responsiveHeight(0.5),
+  },
+  cardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: responsiveHeight(1.5),
+  },
+  card: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  cardContent: {
+    alignItems: 'center',
+  },
+  cardLabel: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#666',
+    marginBottom: 4,
     textAlign: 'center',
   },
-  emptyStateSubtitle: {
-    fontSize: responsiveFontSize(1.9),
-    color: '#666',
+  cardValue: {
+    fontSize: responsiveFontSize(2.2),
+    fontWeight: 'bold',
+    color: '#2D2D2D',
     textAlign: 'center',
-    lineHeight: responsiveHeight(2.5),
   },
 });
 
-export default ExpenseCreate; function toggleModal() {
-  throw new Error('Function not implemented.');
-}
-function convertToBase64(image: any) {
-  throw new Error('Function not implemented.');
-}
-function setSalonCurrency(currency: any) {
-  throw new Error('Function not implemented.');
-}
-
-function setSalonLocale(locale: any) {
-  throw new Error('Function not implemented.');
-}
-
-function setCategoryError(arg0: string) {
-  throw new Error('Function not implemented.');
-}
+export default ExpenseCreate;

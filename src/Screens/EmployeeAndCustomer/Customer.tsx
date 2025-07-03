@@ -924,87 +924,89 @@ const Customer = ({ navigation }: CustomerProps) => {
               }}>Add Customer</Text>
             </LinearGradient>
 
-            {/* White Box */}
+          {/* White Box */}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={{
+              backgroundColor: '#fff',
+              borderBottomLeftRadius: responsiveWidth(5),
+              borderBottomRightRadius: responsiveWidth(5),
+              paddingTop: responsiveHeight(2),
+              paddingBottom: 5,
+              shadowColor: '#000',
+              shadowOpacity: 0.08,
+              shadowRadius: 8,
+              elevation: 5,
+              height: responsiveHeight(80),
+            }}>
             <ScrollView
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              style={{
-                backgroundColor: '#fff',
-                borderBottomLeftRadius: responsiveWidth(5),
-                borderBottomRightRadius: responsiveWidth(5),
-                paddingTop: responsiveHeight(2),
-                paddingBottom: 5,
-                shadowColor: '#000',
-                shadowOpacity: 0.08,
-                shadowRadius: 8,
-                elevation: 5,
-                height: responsiveHeight(80),
-              }}>
-              <ScrollView
-                contentContainerStyle={{
-                  paddingHorizontal: responsiveWidth(3.5),
-                  paddingBottom: responsiveHeight(12),
-                  flexGrow: 1,
-                }}
-              >
-                {/* Customer Name */}
-                <View style={{}}>
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
+              contentContainerStyle={{
+                paddingHorizontal: responsiveWidth(3.5),
+                paddingBottom: responsiveHeight(12),
+                flexGrow: 1,
+              }}
+            >
+              {/* Customer Name */}
+              <View style={{  }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Customer name</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: validationErrors.clientName ? responsiveHeight(0.5) : responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter customer name"
+                  placeholderTextColor="#888"
+                  onChangeText={text => {
+                    // Filter out emojis and non-alphabetic characters (only allow letters and spaces)
+                    const filteredText = text
+                      .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '') // Remove emojis
+                      .replace(/[^A-Za-z\s]/g, ''); // Remove other non-alphabetic characters
+                    
+                    // Remove multiple consecutive spaces but keep single spaces
+                    const cleanedText = filteredText.replace(/\s+/g, ' ');
+                    
+                    handleInputChange('clientName', cleanedText);
 
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1),
-                  }}>Customer name</Text>
-                  <TextInput
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: validationErrors.clientName ? responsiveHeight(0.5) : responsiveHeight(1),
-                      fontSize: responsiveFontSize(1.7),
-                      borderWidth: 0,
-                      color: '#000',
-                      fontWeight: '400'
-                    }}
-                    placeholder="Enter customer name"
-                    placeholderTextColor="#888"
-                    onChangeText={text => {
-                      // Filter out non-alphabetic characters (only allow letters and spaces)
-                      const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-
-                      // Remove multiple consecutive spaces but keep single spaces
-                      const cleanedText = filteredText.replace(/\s+/g, ' ');
-
-                      handleInputChange('clientName', cleanedText);
-
-                      if (text.trim().length > 100) {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          clientName: 'Customer name can\'t exceed 100 characters',
-                        }));
-                      } else if (text.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(text)) {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          clientName: 'Only alphabet characters are allowed with space between names',
-                        }));
-                      } else {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          clientName: '',
-                        }));
-                      }
-                    }}
-                    value={client.clientName}
-                  />
-                  {validationErrors.clientName && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                      {validationErrors.clientName}
-                    </Text>
-                  )}
-                </View>
+                    if (cleanedText.trim().length > 100) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: 'Customer name can\'t exceed 100 characters',
+                      }));
+                    } else if (cleanedText.trim() && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(cleanedText)) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: 'Only alphabet characters are allowed with space between names',
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        clientName: '',
+                      }));
+                    }
+                  }}
+                  value={client.clientName}
+                />
+                {validationErrors.clientName && (
+                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                    {validationErrors.clientName}
+                  </Text>
+                )}
+              </View>
 
                 {/* Email */}
                 <View style={{}}>
