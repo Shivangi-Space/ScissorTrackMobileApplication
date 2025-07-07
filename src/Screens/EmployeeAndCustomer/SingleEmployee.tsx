@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, ScrollView, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, ScrollView, FlatList, ToastAndroid, Alert } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -8,12 +8,14 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import { getSingleEmployee } from '../../Store/Api';
+import { getSingleEmployee, getSingleServiceData } from '../../Store/Api';
 import { RootStackParamList } from '../../Navigation/AuthStack'; // Adjust import path if needed
 import { ActivityIndicator } from 'react-native-paper';
 import { AuthContext } from '../Context/authContext';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { showToast } from '../../utils/toast';
+import { object } from 'yup';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -133,6 +135,8 @@ const SingleEmployeeScreen = () => {
           employeeId,
         );
 
+        console.log('Raw API Response:', JSON.stringify(response, null, 2));
+
         if (isMounted && response?.data) {
           setEmployee(response.data);
 
@@ -232,6 +236,44 @@ const SingleEmployeeScreen = () => {
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+
+    const reducedText = text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
+      : text;
+
+    return reducedText;
+  };
+
+  const formatIndianNumber = (amount: number | string) => {
+    if (!amount || isNaN(Number(amount))) return '0';
+
+    const [integerPart, decimalPart] = amount.toString().split('.');
+
+    // Format only the integer part using Intl
+    const formattedInteger = Number(integerPart).toLocaleString('en-IN');
+
+    // Attach decimal part (limit to 2 digits if present)
+    return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
+  };
+
+  const stringReduceNumber = (num: string | number, maxDigits: number = 7): string => {
+    const str = String(num);
+    if (str.length <= maxDigits) return str;
+    return str.slice(0, maxDigits) + '...';
+  };
+
+  // Helper function to show toast messages (works on both Android and iOS)
+  const showToast = (message: string) => {
+    if (Platform.OS === 'android') {
+      ToastAndroid.show(message, ToastAndroid.SHORT);
+    } else {
+      // For iOS, you can use Alert or any other iOS-compatible toast library
+      Alert.alert('', message);
+    }
+  };
+
   // Service filter function - modified
   const applyServiceFilter = (services: any[], filterValue: string, subTab: string) => {
     let baseServices = [];
@@ -265,9 +307,21 @@ const SingleEmployeeScreen = () => {
       setfilteredExpenseList(expenses);
     } else {
       const filtered = expenses.filter(expense => expense.status === filterValue);
-      setfilteredExpenseList(filtered);
+      setfilteredExpenseList(filtered); // ✅ Correct
+
     }
   };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'No date';
+
+    const parts = dateString.split('/'); // [YYYY, MM, DD]
+    if (parts.length !== 3) return dateString;
+
+    const [year, month, day] = parts;
+    return `${day}/${month}/${year}`;
+  };
+
 
   // Services tab content
   const renderServicesContent = () => {
@@ -275,15 +329,112 @@ const SingleEmployeeScreen = () => {
       <ScrollView>
         {filteredServiceList.length > 0 ? (
           filteredServiceList.map((service) => (
-            <View key={service.serviceId} style={styles.serviceCard}>
-              <Text style={styles.serviceName}>{service.serviceName}</Text>
-              <Text style={styles.serviceCategory}>{service.serviceCategoryName}</Text>
-              <Text style={styles.serviceAmount}>₹{service.currentServiceAmount}</Text>
-              <Text style={styles.serviceStatus}>Status: {service.serviceStatus}</Text>
-              {selectedServiceSubTab === 'Specialized' && (
-                <Text style={styles.serviceCount}>Service Count: {service.serviceCount}</Text>
-              )}
-            </View>
+            <TouchableOpacity
+              key={service.serviceId}
+              style={styles.serviceCard}
+              onPress={async () => {
+                try {
+                  if (!service?.serviceId) {
+                    showToast("This service doesn't exist");
+                    return;
+                  }
+
+                  if (
+                    service?.serviceStatus?.toLowerCase() === 'inactive' ||
+                    service?.serviceStatus?.toLowerCase() === 'deleted'
+                  ) {
+                    showToast('This service doesn\'t exist');
+                    return;
+                  }
+
+                  const serviceResponse = await getSingleServiceData(
+                    org.customerId,
+                    org.salonId,
+                    service.serviceId
+                  );
+
+                  if (
+                    serviceResponse?.statuscode === 404 ||
+                    !serviceResponse?.data ||
+                    Object.keys(serviceResponse.data).length === 0 ||
+                    ['deleted', 'inactive'].includes(serviceResponse.data.serviceStatus?.toLowerCase())
+                  ) {
+                    showToast("This service doesn't exist");
+                    return;
+                  }
+
+                  const completeServiceData = {
+                    ...serviceResponse.data,
+                    serviceId: serviceResponse.data.serviceId || service.id,
+                    serviceName: serviceResponse.data.serviceName || 'Unknown Service',
+                    serviceAmount: serviceResponse.data.serviceAmount || 0,
+                    serviceDiscount: serviceResponse.data.serviceDiscount || 0,
+                    avgProcessingTime: serviceResponse.data.avgProcessingTime || 0,
+                    serviceCategoryId: serviceResponse.data.serviceCategoryId || '',
+                    serviceCategoryName: serviceResponse.data.serviceCategoryName || '',
+                    serviceStatus: serviceResponse.data.serviceStatus || 'active',
+                    employee: serviceResponse.data.employee || [],
+                    customerId: employee.customerId,
+                    salonId: employee.salonId,
+                    employeeId: employee.employeeId,
+                    employeeName: employee.employeeName,
+                    serviceDate:
+                      serviceResponse.data.serviceDate ||
+                      serviceResponse.data.createdAt ||
+                      serviceResponse.data.dateCreated ||
+                      new Date().toISOString(),
+                    createdAt: serviceResponse.data.createdAt || new Date().toISOString(),
+                    updatedAt: serviceResponse.data.updatedAt || new Date().toISOString(),
+                  };
+
+                  navigation.navigate('SingleService' as never, {
+                    service: completeServiceData,
+                  } as never);
+                } catch (error) {
+                  console.error('Error fetching service data:', error);
+                  showToast('This service doesn\'t exist');
+                }
+              }}
+            >
+              <View style={styles.cardListContent}>
+                <View style={styles.avatarSection}>
+                  <View style={styles.avatarContainer}>
+                    <Image
+                      source={require('../../assets/Images/Vector.png')}
+                      style={styles.avatarImage}
+                    />
+                  </View>
+
+                  <View>
+                    <Text style={styles.serviceName}>
+                      {StringReduce({ text: capitalizeFirstLetter(service.serviceName) })}
+                    </Text>
+                    <Text style={styles.serviceCategory}>
+                      {selectedServiceSubTab === 'Specialized'
+                        ? StringReduce({ text: capitalizeFirstLetter(service.serviceCategoryName) })
+                        : formatDate(service.serviceDate)}
+                    </Text>
+
+                  </View>
+                </View>
+                <View style={styles.amountContainer}>
+                  <Text style={styles.amountText}>
+                    ₹
+                    {stringReduceNumber(
+                      formatIndianNumber(
+                        selectedServiceSubTab === 'Specialized'
+                          ? service.currentServiceAmount
+                          : service.serviceAmount
+                      )
+                    )}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/arrowleft.png')}
+                    style={styles.chevronIcon}
+                  />
+                </View>
+              </View>
+            </TouchableOpacity>
           ))
         ) : (
           <View style={styles.emptyContainer}>
@@ -298,49 +449,57 @@ const SingleEmployeeScreen = () => {
     );
   };
 
+
   // Products tab content
 
   // Updated renderProductsContent function
   const renderProductsContent = () => {
     return (
       <View>
-        {/* Product Filter Tabs */}
+        {/* Product Filter Tabs (without "All") */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.serviceFilterTabContainer}
         >
-          {uniqueProducts.map((productName) => (
-            <TouchableOpacity
-              key={productName}
-              style={[
-                styles.serviceFilterTab,
-                selectedProductFilter === productName && styles.activeServiceFilterTab
-              ]}
-              onPress={() => {
-                setSelectedProductFilter(productName);
-                applyProductFilter(productList, productName);
-              }}
-            >
-              <Text style={[
-                styles.serviceFilterTabText,
-                selectedProductFilter === productName && styles.activeServiceFilterTabText
-              ]}>
-                {productName === 'all' ? 'All Products' :
-                  productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {uniqueProducts
+            .filter((productName) => productName.toLowerCase() !== 'all') // remove "All"
+            .map((productName) => (
+              <TouchableOpacity
+                key={productName}
+                style={[
+                  styles.serviceFilterTab,
+                  selectedProductFilter === productName && styles.activeServiceFilterTab
+                ]}
+                onPress={() => {
+                  setSelectedProductFilter(productName);
+                  applyProductFilter(productList, productName);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.serviceFilterTabText,
+                    selectedProductFilter === productName && styles.activeServiceFilterTabText
+                  ]}
+                >
+                  {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
+                </Text>
+              </TouchableOpacity>
+            ))}
         </ScrollView>
 
-        {/* Product List */}
+        {/* Product List - only Name and Amount */}
         <ScrollView>
           {filteredProductList.length > 0 ? (
             filteredProductList.map((product, index) => (
               <View key={index} style={styles.productCard}>
-                <Text style={styles.productName}>{product.productName}</Text>
-                <Text style={styles.productPrice}>₹{product.price}</Text>
-                <Text style={styles.productQuantity}>Qty: {product.quantity}</Text>
+                <Text style={styles.productName}>
+                  {/* {product.productName} */}
+                  Loreal Professional
+                  </Text>
+                <Text style={styles.serviceAmount}>
+                  ₹{product.productAmount}
+                  </Text>
               </View>
             ))
           ) : (
@@ -352,6 +511,7 @@ const SingleEmployeeScreen = () => {
       </View>
     );
   };
+
 
   // Expenses tab content
   const renderExpensesContent = () => {
@@ -422,17 +582,25 @@ const SingleEmployeeScreen = () => {
         {/* First row */}
         <View style={styles.cardRow}>
           {/* Employee Income */}
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>
-                Employee Income
-              </Text>
-              <Text style={styles.cardValue}>
-                {/* Employee Income */}
-                2400
-              </Text>
+          {employee?.employeeSalaryDetails?.type === 'Fixed' || employee?.employeeSalaryDetails?.type === 'FixedAndCommission' ? (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Salary Amount</Text>
+                <Text style={styles.cardValue}>
+                  ₹{employee?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || 0}
+                </Text>
+              </View>
             </View>
-          </View>
+          ) : employee?.employeeSalaryDetails?.type === 'Commission' ? (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Salary Commission</Text>
+                <Text style={styles.cardValue}>
+                  {employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '0%'}
+                </Text>
+              </View>
+            </View>
+          ) : null}
 
           {/* Employee overall commission */}
           <View style={styles.card}>
@@ -442,7 +610,7 @@ const SingleEmployeeScreen = () => {
               </Text>
               <Text style={styles.cardValue}>
                 {/* Employee overall commission */}
-                45
+                {employee?.totalCommissionPercentage || 0}
               </Text>
             </View>
           </View>
@@ -450,61 +618,75 @@ const SingleEmployeeScreen = () => {
 
         {/* Second row */}
         <View style={styles.cardRow}>
-          {/* Service count */}
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>
-                Services given
-              </Text>
-              <Text style={styles.cardValue}>
-                {/* Service count */}
-                5
-              </Text>
-            </View>
-          </View>
+          {selectedTab === 'Services' && (
+            <>
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Service given count</Text>
+                  <Text style={styles.cardValue}>
+                    {employee?.servicesFromInvoice?.length || 0}
+                  </Text>
+                </View>
+              </View>
 
-          {/* Number of customers attended */}
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>
-                Service generated income
-              </Text>
-              <Text style={styles.cardValue}>
-                {/* Number of customers attended */}
-                3
-              </Text>
-            </View>
-          </View>
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Customers served</Text>
+                  <Text style={styles.cardValue}>
+                    {
+                      new Set(employee?.servicesFromInvoice?.map(s => s.invoiceId)).size || 0
+                    }
+                  </Text>
+                </View>
+              </View>
+            </>
+          )}
+
+          {selectedTab === 'Products' && (
+            <>
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Products count</Text>
+                  <Text style={styles.cardValue}>
+                    {employee?.totalProductCount || 0}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Product income</Text>
+                  <Text style={styles.cardValue}>
+                    ₹{employee?.totalProductIncome || 0}
+                  </Text>
+                </View>
+              </View>
+            </>
+          )}
+
+          {selectedTab === 'Expenses' && (
+            <>
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Expense paid amount</Text>
+                  <Text style={styles.cardValue}>
+                    ₹{employee?.expenseDetails?.totalPaidAmount || 0}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Expense due amount</Text>
+                  <Text style={styles.cardValue}>
+                    ₹{employee?.expenseDetails?.totalDueAmount || 0}
+                  </Text>
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
-        {/* Third row */}
-        <View style={styles.cardRow}>
-          {/* Total paid expense amount */}
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>
-                Expense paid
-              </Text>
-              <Text style={styles.cardValue}>
-                {/* Expense paid */}
-                4500
-              </Text>
-            </View>
-          </View>
-
-          {/* Total due expense amount */}
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>
-                Expense due
-              </Text>
-              <Text style={styles.cardValue}>
-                {/* Expense due */}
-                0
-              </Text>
-            </View>
-          </View>
-        </View>
       </View>
 
       {/* Navigation Options */}
@@ -622,7 +804,7 @@ const SingleEmployeeScreen = () => {
           <TouchableOpacity
             style={[
               styles.subTab,
-              selectedServiceSubTab === 'Given' && styles.activeSubTab
+              selectedServiceSubTab === 'Given' && styles.activeTab
             ]}
             onPress={() => {
               setSelectedServiceSubTab('Given');
@@ -893,36 +1075,80 @@ const styles = StyleSheet.create({
 
   tabContent: {
     flex: 1,
-    padding: 16,
-    // backgroundColor: 'red'
+    paddingVertical: 16,
+    backgroundColor: '#fff',
+    marginTop: responsiveHeight(2),
   },
 
   serviceCard: {
-    backgroundColor: '#f8f9fa',
-    padding: 16,
-    marginBottom: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#e9ecef',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: responsiveWidth(2),
+    marginBottom: responsiveHeight(2),
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    marginHorizontal: responsiveWidth(5),
+    marginTop: responsiveHeight(1),
+  },
+  cardListContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: responsiveHeight(0.5),
+  },
+  avatarSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatarContainer: {
+    marginRight: responsiveWidth(3),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F4F6F8',
+    borderRadius: 60,
+    width: responsiveWidth(10),
+    height: responsiveWidth(10),
+  },
+  avatarImage: {
+    height: responsiveWidth(5),
+    width: responsiveWidth(5),
+    borderRadius: 50,
+  },
+  avatarImagee: {
+    height: responsiveWidth(8),
+    width: responsiveWidth(8),
+    borderRadius: 50,
+  },
+  amountContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  chevronIcon: {
+    width: responsiveWidth(5),
+    height: responsiveWidth(5),
+    transform: [{ rotate: '180deg' }],
   },
 
   serviceName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 4,
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#1A1A1A',
+    marginBottom: 2,
   },
 
   serviceCategory: {
-    fontSize: 14,
-    color: '#6c757d',
-    marginBottom: 4,
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
   },
 
-  serviceAmount: {
-    fontSize: 14,
+  amountText: {
+    fontSize: responsiveFontSize(1.8),
     fontWeight: '600',
-    color: '#28a745',
-    marginBottom: 4,
+    color: '#1A1A1A',
+    marginRight: responsiveWidth(2),
   },
 
   serviceStatus: {
@@ -986,7 +1212,7 @@ const styles = StyleSheet.create({
 
   subTabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#fff',
     marginHorizontal: 16,
     // marginTop: 8,
     borderRadius: 8,
@@ -999,6 +1225,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 6,
     alignItems: 'center',
+    justifyContent: 'center'
   },
 
   activeSubTab: {

@@ -1857,7 +1857,8 @@ const resetAddServiceForm = () => {
           </View>
         ) : (
           <ScrollView style={[styles.containerr, {
-            // backgroundColor: 'cyan'
+            // backgroundColor: 'cyan',
+            maxHeight: responsiveHeight(74),
           }]}
             showsHorizontalScrollIndicator={false}>
             {Object.entries(
@@ -1874,7 +1875,8 @@ const resetAddServiceForm = () => {
                 {} as Record<string, any[]>,
               ),
             ).map(([_categoryId, services], categoryIndex) => (
-              <View key={`category-${_categoryId}-${categoryIndex}`} style={{}}>
+              <View key={`category-${_categoryId}-${categoryIndex}`} 
+              >
                 {/* Services List */}
                 {services
                   .sort((a, b) => {
@@ -1883,8 +1885,9 @@ const resetAddServiceForm = () => {
                     return dateB - dateA; // Sort in descending order (newest to oldest)
                   })
                   .map((value, serviceIndex) => (
-                    <View key={`service-${value.serviceId}-${serviceIndex}`}>
-                      <ScrollView>
+                    <View key={`service-${value.serviceId}-${serviceIndex}`}
+                    >
+                      <ScrollView style={{ }}>
                         <TouchableOpacity
                           style={styles.serviceCard}
                           onPress={() => singleService(value)}>
@@ -3590,7 +3593,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0, // Removed extra padding
 
     marginHorizontal: responsiveWidth(-3.2),
-    marginBottom: responsiveHeight(8),
+    // marginBottom: responsiveHeight(8),
   },
   header: {
     flexDirection: 'row',
