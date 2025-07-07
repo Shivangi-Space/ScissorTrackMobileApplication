@@ -544,6 +544,52 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             },
         },
     });
+    // const [employeeData, setEmployeeData] = useState<any>({
+    //     userCustomerId: '',
+    //     customerId: customerId,
+    //     salonId: idSalon,
+    //     employeeName: '',
+    //     employeeEmail: '',
+    //     employeeGender: '',
+    //     employeeMobileNumber: '',
+    //     employeeAddress: '',
+    //     employeeDOB: '',
+    //     employeeJobRole: '',
+    //     employeeJoiningDate: '',
+    //     employeeShiftTime: [],
+    //     employeeType: '', //added
+    //     employeeSkills: [], //added
+    //     employeeCertificates: [], //added
+    //     employeeStatus: '',
+    //     // employeeBankDetails: {
+    //     //   employeeBankName: '',
+    //     //   employeeAccountNo: '',
+    //     //   employeeIfsceCode: '',
+    //     // },
+    //     employeeSalaryDetails: {
+    //         type: '',
+    //         salaryType: {
+    //             fixedSalary: {
+    //                 fixedSalaryValue: 0,
+    //             },
+    //             commissionSalary: {
+    //                 targetBased: null,
+    //                 services: [
+    //                     {
+    //                         serviceId: '',
+    //                         commissionValue: 0,
+    //                         targetValue: 0,
+    //                     },
+    //                 ],
+    //             },
+    //             hourlySalary: {
+    //                 perHourSalary: 0,
+    //             },
+    //         },
+    //     },
+    // });
+    // console.log(employeeData);
+
     const [employeeData, setEmployeeData] = useState<any>({
         userCustomerId: '',
         customerId: customerId,
@@ -574,13 +620,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 },
                 commissionSalary: {
                     targetBased: null,
-                    services: [
-                        {
-                            serviceId: '',
-                            commissionValue: 0,
-                            targetValue: 0,
-                        },
-                    ],
+                    commissionValue: 0,  // ✅ Added this property
+                    targetValue: 0,      // ✅ Added this property
+                    // Remove the services array since your handleSubmit doesn't use it
                 },
                 hourlySalary: {
                     perHourSalary: 0,
@@ -588,7 +630,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             },
         },
     });
-    // console.log(employeeData);
+
     useEffect(() => {
         const fetchSalonDetails = async () => {
             try {
@@ -982,9 +1024,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     // };
 
     const handleAddService = () => {
-        console.log('Selected Service:', {
-            serviceName: selectedService?.serviceName,
-            serviceId: selectedService?.serviceId,
+        console.log('Target set or not:', {
             commissionValue: commissionValue,
             targetValue: targetValue,
             employeeData: employeeData,
@@ -999,12 +1039,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             commission: '',
             target: ''
         };
-
-        // // Validate service selection
-        // if (!selectedService?.serviceId) {
-        //     newErrors.service = 'This field is required';
-        //     hasErrors = true;
-        // }
 
         // Validate commission
         if (!commissionValue) {
@@ -1021,12 +1055,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         setModalValidationErrors(newErrors);
 
         if (!hasErrors) {
-            const newService = {
-                serviceId: selectedService?.serviceId,
-                serviceName: selectedService?.serviceName,
-                commissionValue: commissionValue,
-                targetValue: targetValue || '0',
-            };
+            const targetBased = employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No';
 
             setEmployeeData((prevData: any) => {
                 const updatedData = {
@@ -1037,10 +1066,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             ...(prevData?.employeeSalaryDetails?.salaryType || {}),
                             commissionSalary: {
                                 ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
-                                services: [
-                                    ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services || []),
-                                    newService
-                                ],
+                                commissionValue: parseFloat(commissionValue) || 0, // Convert to number and set the entered commission value
+                                targetValue: targetBased === 'Yes' ? (parseFloat(targetValue) || 0) : 0, // Only set target if targetBased is 'Yes'
                             },
                         },
                     },
@@ -2250,73 +2277,182 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             employeeData.employeeEmail = trimmedEmail;
 
             // Adjust salary details based on salary type
+            // if (employeeData.employeeType === 'Full-time') {
+            //     if (employeeData.employeeSalaryDetails.type === 'Fixed') {
+            //         employeeData.employeeSalaryDetails.salaryType = {
+            //             fixedSalary: {
+            //                 fixedSalaryValue:
+            //                     employeeData.employeeSalaryDetails.salaryType.fixedSalary
+            //                         .fixedSalaryValue || 0,
+            //             },
+            //             commissionSalary: { targetBased: 'No', services: [] },
+            //             hourlySalary: { perHourSalary: 0 },
+            //         };
+            //     } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+            //         employeeData.employeeSalaryDetails.salaryType = {
+            //             fixedSalary: { fixedSalaryValue: 0 },
+            //             commissionSalary: {
+            //                 targetBased: 'No',
+            //                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+            //             },
+            //             hourlySalary: { perHourSalary: 0 },
+            //         };
+            //     } else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
+            //         employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
+            //             employeeData.employeeSalaryDetails.salaryType.fixedSalary
+            //                 .fixedSalaryValue || 0;
+
+            //         employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
+            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary
+            //                 .targetBased || 'No';
+
+            //         if (
+            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary
+            //                 .targetBased === 'Yes'
+            //         ) {
+            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+            //                 employeeData.employeeSalaryDetails.salaryType.commissionSalary
+            //                     .services || [
+            //                     { serviceId: '', commissionValue: 0, targetValue: 0 },
+            //                 ];
+            //         } else {
+            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
+            //                 employeeData.employeeSalaryDetails.salaryType.commissionSalary
+            //                     .services || [{ serviceId: '', commissionValue: 0 }];
+            //         }
+            //     }
+            // } else if (employeeData.employeeType === 'Freelance') {
+            //     if (employeeData.employeeSalaryDetails.type === 'Hourly') {
+            //         employeeData.employeeSalaryDetails.salaryType = {
+            //             fixedSalary: { fixedSalaryValue: 0 },
+            //             commissionSalary: { targetBased: 'No', services: [] },
+            //             hourlySalary: {
+            //                 perHourSalary:
+            //                     employeeData.employeeSalaryDetails.salaryType.hourlySalary
+            //                         .perHourSalary || 0,
+            //             },
+            //         };
+            //     } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+            //         employeeData.employeeSalaryDetails.salaryType = {
+            //             fixedSalary: { fixedSalaryValue: 0 },
+            //             commissionSalary: {
+            //                 targetBased: 'No',
+            //                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+            //                 commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
+            //             },
+            //             hourlySalary: { perHourSalary: 0 },
+            //         };
+            //     }
+            // }
             if (employeeData.employeeType === 'Full-time') {
                 if (employeeData.employeeSalaryDetails.type === 'Fixed') {
                     employeeData.employeeSalaryDetails.salaryType = {
                         fixedSalary: {
-                            fixedSalaryValue:
-                                employeeData.employeeSalaryDetails.salaryType.fixedSalary
-                                    .fixedSalaryValue || 0,
+                            fixedSalaryValue: employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || 0,
                         },
-                        commissionSalary: { targetBased: 'No', services: [] },
-                        hourlySalary: { perHourSalary: 0 },
-                    };
-                } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-                    employeeData.employeeSalaryDetails.salaryType = {
-                        fixedSalary: { fixedSalaryValue: 0 },
                         commissionSalary: {
-                            targetBased: 'No',
-                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
+                            targetBased: null,
+                            commissionValue: 0,
+                            targetValue: 0,
                         },
-                        hourlySalary: { perHourSalary: 0 },
-                    };
-                } else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
-                    employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
-                        employeeData.employeeSalaryDetails.salaryType.fixedSalary
-                            .fixedSalaryValue || 0;
-
-                    employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
-                        employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                            .targetBased || 'No';
-
-                    if (
-                        employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                            .targetBased === 'Yes'
-                    ) {
-                        employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-                            employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                                .services || [
-                                { serviceId: '', commissionValue: 0, targetValue: 0 },
-                            ];
-                    } else {
-                        employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-                            employeeData.employeeSalaryDetails.salaryType.commissionSalary
-                                .services || [{ serviceId: '', commissionValue: 0 }];
-                    }
-                }
-            } else if (employeeData.employeeType === 'Freelance') {
-                if (employeeData.employeeSalaryDetails.type === 'Hourly') {
-                    employeeData.employeeSalaryDetails.salaryType = {
-                        fixedSalary: { fixedSalaryValue: 0 },
-                        commissionSalary: { targetBased: 'No', services: [] },
                         hourlySalary: {
-                            perHourSalary:
-                                employeeData.employeeSalaryDetails.salaryType.hourlySalary
-                                    .perHourSalary || 0,
+                            perHourSalary: 0,
                         },
                     };
-                } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+                }
+                else if (employeeData.employeeSalaryDetails.type === 'Commission') {
                     employeeData.employeeSalaryDetails.salaryType = {
-                        fixedSalary: { fixedSalaryValue: 0 },
-                        commissionSalary: {
-                            targetBased: 'No',
-                            services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-                            commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
+                        fixedSalary: {
+                            fixedSalaryValue: 0,
                         },
-                        hourlySalary: { perHourSalary: 0 },
+                        commissionSalary: {
+                            targetBased: null, // Not used for pure commission
+                            commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0,
+                            targetValue: 0, // Not used for pure commission
+                        },
+                        hourlySalary: {
+                            perHourSalary: 0,
+                        },
+                    };
+                }
+                //             else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
+                //     const targetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
+
+                //     employeeData.employeeSalaryDetails.salaryType = {
+                //         fixedSalary: {
+                //             fixedSalaryValue: employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || 0,
+                //         },
+                //         commissionSalary: {
+                //             targetBased: targetBased, // 'Yes' or 'No'
+                //             commissionValue: targetBased === 'Yes' 
+                //                 ? (employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0)
+                //                 : (employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0), // Keep the entered value for both cases
+                //             targetValue: targetBased === 'Yes' 
+                //                 ? (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue || 0)
+                //                 : 0, // Only send targetValue if targetBased is 'Yes'
+                //         },
+                //         hourlySalary: {
+                //             perHourSalary: 0,
+                //         },
+                //     };
+                // }
+                else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
+                    const targetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
+
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: {
+                            fixedSalaryValue: employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || 0,
+                        },
+                        commissionSalary: {
+                            targetBased: targetBased, // 'Yes' or 'No'
+                            commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0, // Always preserve the entered value
+                            targetValue: targetBased === 'Yes'
+                                ? (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue || 0)
+                                : 0, // Only send targetValue if targetBased is 'Yes'
+                        },
+                        hourlySalary: {
+                            perHourSalary: 0,
+                        },
                     };
                 }
             }
+            else if (employeeData.employeeType === 'Freelance') {
+                if (employeeData.employeeSalaryDetails.type === 'Hourly') {
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: {
+                            fixedSalaryValue: 0,
+                        },
+                        commissionSalary: {
+                            targetBased: null,
+                            commissionValue: 0,
+                            targetValue: 0,
+                        },
+                        hourlySalary: {
+                            perHourSalary: employeeData.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || 0,
+                        },
+                    };
+                }
+                else if (employeeData.employeeSalaryDetails.type === 'Commission') {
+                    employeeData.employeeSalaryDetails.salaryType = {
+                        fixedSalary: {
+                            fixedSalaryValue: 0,
+                        },
+                        commissionSalary: {
+                            targetBased: null, // Not used for pure commission
+                            commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0,
+                            targetValue: 0, // Not used for pure commission
+                        },
+                        hourlySalary: {
+                            perHourSalary: 0,
+                        },
+                    };
+                }
+            }
+
+            employeeData.employeeSkills = employeeData.employeeSkills.map((skill: any) => ({
+                skillName: skill.skillName
+            }));
+
 
             // API call
             const response = await createEmployee(employeeData);
@@ -2806,8 +2942,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 fixedSalary: yup.object().shape({
                     fixedSalaryValue: yup
                         .number()
-                        .typeError('Fixed salary value must be a number'),
-                    // .required('This field is required'),
+                        .typeError('Fixed salary value must be a number')
+                    .required('This field is required'),
                 }),
 
                 commissionSalary: yup.object().shape({
@@ -2815,8 +2951,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .number()
                         .typeError('Commission percentage must be a number')
                         .min(0, 'Commission percentage cannot be negative')
-                        .max(100, 'Commission percentage cannot exceed 100'),
-                    // .required('This field is required'),
+                        .max(100, 'Commission percentage cannot exceed 100')
+                    .required('This field is required'),
                 }),
 
                 hourlySalary: yup.object().shape({
@@ -2824,8 +2960,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         .number()
                         .typeError('Per hour salary must be a number')
                         .nullable()
-                        .transform((curr, orig) => (orig === '' ? null : curr)),
-                    // .required('This field is required'),  // ✅ Make it required!
+                        .transform((curr, orig) => (orig === '' ? null : curr))
+                    .required('This field is required'),  // ✅ Make it required!
                 }),
             }),
         }),
@@ -3902,141 +4038,162 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 alignItems: 'center',
                                 gap: responsiveWidth(3),  // small gap; adjust if needed
                             }}>
-                                <Dropdown
-                                    style={{
-                                        backgroundColor: '#f5f5f5',
-                                        borderColor: '#e5e5e5',
-                                        borderRadius: responsiveWidth(3),
-                                        paddingHorizontal: responsiveWidth(4),
-                                        height: responsiveHeight(6),
-                                        width: responsiveWidth(70),
-                                        marginBottom: responsiveHeight(1),
-                                        fontSize: responsiveFontSize(1.7),
-                                        borderWidth: 0,
-                                        color: '#000',
-                                        fontWeight: '400'
-                                    }}
-                                    itemTextStyle={{
-                                        color: '#000',
-                                        fontSize: responsiveFontSize(1.8),
-                                        fontFamily: 'Roboto-Regular',
-                                        fontWeight: '500'
-                                    }}
-                                    placeholderStyle={{
-                                        color: selectedSkills.length > 0 ? 'black' : 'grey',
-                                        fontSize: responsiveFontSize(1.7),
-                                        fontFamily: 'Roboto-Regular',
-                                        fontWeight: '400'
-                                    }}
-                                    selectedTextStyle={{
-                                        color: '#000',
-                                        fontSize: responsiveFontSize(1.8),
-                                        fontFamily: 'Roboto-Regular',
-                                        fontWeight: '500'
-                                    }}
-                                    data={
-                                        skills.length > 0
-                                            ? skills
-                                                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                                                .map(skill => ({
-                                                    skillId: skill.skillId,
-                                                    skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
-                                                    disabled: false
-                                                }))
-                                            : [{
-                                                skillId: 'no-skill',
-                                                skillName: 'No skills found',
+                                {/* Conditional rendering based on skills availability */}
+                                {skills.length === 0 ? (
+                                    // Show "No skills found" placeholder when no skills available
+                                    <View
+                                        style={{
+                                            backgroundColor: '#f5f5f5',
+                                            borderRadius: responsiveWidth(3),
+                                            paddingHorizontal: responsiveWidth(4),
+                                            height: responsiveHeight(6),
+                                            width: responsiveWidth(70),
+                                            justifyContent: 'center',
+                                            marginBottom: responsiveHeight(1)
+                                        }}>
+                                        <Text
+                                            style={{
+                                                color: '#888',
+                                                fontSize: responsiveFontSize(1.7),
+                                            }}>
+                                            No skills found
+                                        </Text>
+                                    </View>
+                                ) : (
+                                    // Show functional dropdown when skills are available
+                                    <Dropdown
+                                        style={{
+                                            backgroundColor: '#f5f5f5',
+                                            borderColor: '#e5e5e5',
+                                            borderRadius: responsiveWidth(3),
+                                            paddingHorizontal: responsiveWidth(4),
+                                            height: responsiveHeight(6),
+                                            width: responsiveWidth(70),
+                                            marginBottom: responsiveHeight(1),
+                                            fontSize: responsiveFontSize(1.7),
+                                            borderWidth: 0,
+                                            color: '#000',
+                                            fontWeight: '400'
+                                        }}
+                                        itemTextStyle={{
+                                            color: '#000',
+                                            fontSize: responsiveFontSize(1.8),
+                                            fontFamily: 'Roboto-Regular',
+                                            fontWeight: '500'
+                                        }}
+                                        placeholderStyle={{
+                                            color: selectedSkills.length > 0 ? '#000' : '#888',
+                                            fontSize: responsiveFontSize(1.7),
+                                            fontFamily: 'Roboto-Regular',
+                                            fontWeight: '400'
+                                        }}
+                                        selectedTextStyle={{
+                                            color: '#000',
+                                            fontSize: responsiveFontSize(1.8),
+                                            fontFamily: 'Roboto-Regular',
+                                            fontWeight: '500'
+                                        }}
+                                        data={skills
+                                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                                            .map(skill => ({
+                                                skillId: skill.skillId,
+                                                skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
                                                 disabled: false
-                                            }]
-                                    }
-                                    maxHeight={300}
-                                    labelField="skillName"
-                                    valueField="skillId"
-                                    placeholder={
-                                        skills.length === 0
-                                            ? "Select skills"
-                                            : selectedSkills.length > 0
-                                                ? selectedSkills.length > 3
+                                            }))
+                                        }
+                                        maxHeight={300}
+                                        labelField="skillName"
+                                        valueField="skillId"
+                                        // placeholder={
+                                        //     selectedSkills.length > 0
+                                        //         ? selectedSkills.length > 3
+                                        //             ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                                        //             : selectedSkills.map(skill => skill.skillName).join(', ')
+                                        //         : "Select skills"
+                                        // }
+                                        placeholder={
+                                            selectedSkills.length === 0
+                                                ? "Select skills"
+                                                : selectedSkills.length > 3
                                                     ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
                                                     : selectedSkills.map(skill => skill.skillName).join(', ')
-                                                : "Select skills"
-                                    }
-                                    value={selectedSkills
-                                        .filter(skill => skill.skillId !== 'no-skill')
-                                        .map(skill => skill.skillId)
-                                    }
-                                    onChange={(item) => {
-                                        if (item.disabled) return; // Prevent selecting 'No skills found'
-                                        handleSkillSelect(item);
-                                    }}
-                                    containerStyle={{
-                                        backgroundColor: '#FFFFFF',
-                                        borderRadius: 8,
-                                        borderWidth: 1,
-                                        borderColor: '#e5e5e5',
-                                        marginTop: 5,
-                                        shadowColor: '#000',
-                                        shadowOffset: { width: 0, height: 2 },
-                                        shadowOpacity: 0.1,
-                                        shadowRadius: 4,
-                                        elevation: 3
-                                    }}
-                                    activeColor="#F4F6F8"
-                                    search
-                                    searchPlaceholder="Search skills..."
-                                    searchPlaceholderStyle={{
-                                        color: '#666666',
-                                        fontSize: responsiveFontSize(1.8),
-                                        fontFamily: 'Roboto-Regular'
-                                    }}
-                                    searchInputStyle={{
-                                        color: '#000',
-                                        fontSize: responsiveFontSize(1.8),
-                                        fontFamily: 'Roboto-Regular',
-                                        borderBottomWidth: 1,
-                                        borderBottomColor: '#e5e5e5',
-                                        paddingVertical: 8
-                                    }}
-                                    showsVerticalScrollIndicator={true}
-                                    dropdownPosition="bottom"
-                                    multiple={true}
-                                    iconStyle={{
-                                        tintColor: '#8A2BE2',
-                                        marginRight: responsiveWidth(5),
-                                        // display: skills.length === 0 ? 'none' : 'flex'
-                                        display: 'flex'
-                                    }}
-                                    renderItem={(item, selected) => (
-                                        <View
-                                            style={{
-                                                padding: 15,
-                                                backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                                borderBottomWidth: 1,
-                                                borderBottomColor: '#e5e5e5',
-                                                opacity: item.disabled ? 0.5 : 1
-                                            }}>
-                                            <Text style={{
-                                                color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
-                                                fontSize: responsiveFontSize(1.8)
-                                            }}>
-                                                {item.skillName}
-                                            </Text>
-                                        </View>
-                                    )}
-                                    renderSelectedItem={({ item }) => {
-                                        if (item.skillId === 'no-skill') return null;
-                                        return (
-                                            <View style={{ marginRight: 5 }}>
+                                        }
+                                        value={selectedSkills
+                                            .filter(skill => skill.skillId !== 'no-skill')
+                                            .map(skill => skill.skillId)
+                                        }
+                                        onChange={(item) => {
+                                            if (item.disabled) return;
+                                            handleSkillSelect(item);
+                                        }}
+                                        containerStyle={{
+                                            backgroundColor: '#FFFFFF',
+                                            borderRadius: 8,
+                                            borderWidth: 1,
+                                            borderColor: '#e5e5e5',
+                                            marginTop: 5,
+                                            shadowColor: '#000',
+                                            shadowOffset: { width: 0, height: 2 },
+                                            shadowOpacity: 0.1,
+                                            shadowRadius: 4,
+                                            elevation: 3
+                                        }}
+                                        activeColor="#F4F6F8"
+                                        search
+                                        searchPlaceholder="Search skills..."
+                                        searchPlaceholderStyle={{
+                                            color: '#666666',
+                                            fontSize: responsiveFontSize(1.8),
+                                            fontFamily: 'Roboto-Regular'
+                                        }}
+                                        searchInputStyle={{
+                                            color: '#000',
+                                            fontSize: responsiveFontSize(1.8),
+                                            fontFamily: 'Roboto-Regular',
+                                            borderBottomWidth: 1,
+                                            borderBottomColor: '#e5e5e5',
+                                            paddingVertical: 8
+                                        }}
+                                        showsVerticalScrollIndicator={true}
+                                        dropdownPosition="bottom"
+                                        multiple={true}
+                                        iconStyle={{
+                                            tintColor: '#8A2BE2',
+                                            marginRight: responsiveWidth(5),
+                                            display: 'flex'
+                                        }}
+                                        renderItem={(item, selected) => (
+                                            <View
+                                                style={{
+                                                    padding: 15,
+                                                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
+                                                    borderBottomWidth: 1,
+                                                    borderBottomColor: '#e5e5e5',
+                                                    opacity: item.disabled ? 0.5 : 1
+                                                }}>
                                                 <Text style={{
-                                                    color: '#000',
-                                                    fontSize: responsiveFontSize(1.8),
+                                                    color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
+                                                    fontSize: responsiveFontSize(1.8)
                                                 }}>
                                                     {item.skillName}
                                                 </Text>
                                             </View>
-                                        );
-                                    }}
-                                />
+                                        )}
+                                        renderSelectedItem={({ item }) => {
+                                            if (item.skillId === 'no-skill') return null;
+                                            return (
+                                                <View style={{ marginRight: 5 }}>
+                                                    <Text style={{
+                                                        color: '#000',
+                                                        fontSize: responsiveFontSize(1.8),
+                                                    }}>
+                                                        {item.skillName}
+                                                    </Text>
+                                                </View>
+                                            );
+                                        }}
+                                    />
+                                )}
 
                                 {/* Add button  */}
                                 <TouchableOpacity
@@ -4242,7 +4399,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     ))}
                   </View>
                 )} */}
-                                {selectedSkills.length > 0 && (
+                                {/* {selectedSkills.length > 0 && (
                                     <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
                                         <Text style={{
                                             fontSize: responsiveFontSize(1.8),
@@ -4253,7 +4410,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
                                         </Text>
                                     </View>
-                                )}
+                                )} */}
 
 
                             </View>
@@ -4764,6 +4921,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }))
                                                 }
                                             />
+                                            {validationErrors?.fixedSalaryValue && (
+                                                <Text style={{ color: 'red', fontSize: 10, marginLeft: 15 }}>
+                                                    {validationErrors?.fixedSalaryValue}
+                                                </Text>
+                                            )}
 
                                             <View style={styles.targetContainer}>
                                                 <View style={styles.questionContainer}>
@@ -5264,36 +5426,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                                 {/* Display added services */}
 
-                                                {employeeData?.employeeSalaryDetails?.salaryType
+                                                {/* {employeeData?.employeeSalaryDetails?.salaryType
                                                     ?.commissionSalary?.services &&
                                                     employeeData?.employeeSalaryDetails?.salaryType
                                                         ?.commissionSalary?.services.length > 0 && (
                                                         <View style={styles.servicesContainer}>
                                                             {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.services.map(
                                                                 (service, index) =>
-                                                                    // service.serviceName && (
+                                                                    
                                                                     <View
                                                                         key={index}
                                                                         style={styles.serviceListItem}>
                                                                         <View style={styles.serviceContent}>
-                                                                            {/* Service Name - Always show */}
-                                                                            {/* <View
-                                                                                    style={styles.serviceNameRow}>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.serviceListText
-                                                                                        }>
-                                                                                        Service:
-                                                                                    </Text>
-                                                                                    <Text
-                                                                                        style={
-                                                                                            styles.serviceListText
-                                                                                        }>
-                                                                                        {service.serviceName}
-                                                                                    </Text>
-                                                                                </View> */}
-
-                                                                            {/* Commission - Always show */}
                                                                             <View
                                                                                 style={styles.serviceCommRow}>
                                                                                 <Text
@@ -5310,8 +5454,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 </Text>
                                                                             </View>
 
-                                                                            {/* Target - Only show if service has targetValue */}
-                                                                            {/* {service.targetValue && ( */}
                                                                             {service.targetValue !== undefined && service.targetValue !== null && service.targetValue !== '' && Number(service.targetValue) !== 0 && (
 
                                                                                 <View
@@ -5369,8 +5511,66 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             </View>
                                                                         </TouchableOpacity>
                                                                     </View>
-                                                                // ),
+                                                                
                                                             )}
+                                                        </View>
+                                                    )} */}
+
+                                                {/* Display commission values directly (not from services array) */}
+                                                {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
+                                                    employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue > 0 && (
+                                                        <View style={styles.servicesContainer}>
+                                                            <View style={styles.serviceListItem}>
+                                                                <View style={styles.serviceContent}>
+                                                                    {/* Commission - Always show */}
+                                                                    <View style={styles.serviceCommRow}>
+                                                                        <Text style={styles.serviceListText}>
+                                                                            Commission:{' '}
+                                                                        </Text>
+                                                                        <Text style={styles.serviceListText}>
+                                                                            {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue}%
+                                                                        </Text>
+                                                                    </View>
+
+                                                                    {/* Target - Only show if targetValue exists and targetBased is 'Yes' */}
+                                                                    {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
+                                                                        employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
+                                                                        Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue) > 0 && (
+                                                                            <View style={styles.serviceTargetRow}>
+                                                                                <Text style={styles.serviceListText}>
+                                                                                    Target:
+                                                                                </Text>
+                                                                                <Text style={styles.serviceListText}>
+                                                                                    {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue}
+                                                                                </Text>
+                                                                            </View>
+                                                                        )}
+                                                                </View>
+                                                                <TouchableOpacity
+                                                                    style={styles.removeServiceButton}
+                                                                    onPress={() => {
+                                                                        setEmployeeData(prevData => ({
+                                                                            ...prevData,
+                                                                            employeeSalaryDetails: {
+                                                                                ...prevData.employeeSalaryDetails,
+                                                                                salaryType: {
+                                                                                    ...prevData.employeeSalaryDetails.salaryType,
+                                                                                    commissionSalary: {
+                                                                                        ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                                        commissionValue: 0,
+                                                                                        targetValue: 0,
+                                                                                    },
+                                                                                },
+                                                                            },
+                                                                        }));
+                                                                    }}>
+                                                                    <View style={styles.crossCircle}>
+                                                                        <Text style={styles.removeButtonText}>
+                                                                            ×
+                                                                        </Text>
+                                                                    </View>
+                                                                </TouchableOpacity>
+                                                            </View>
                                                         </View>
                                                     )}
                                             </View>

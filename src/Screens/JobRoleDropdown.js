@@ -275,7 +275,7 @@ const JobRoleDropdown = ({
                 </TouchableOpacity>
                 
                 {/* Debug information */}
-                {__DEV__ && salonDetails && (
+                {/* {__DEV__ && salonDetails && (
                     <View style={{
                         backgroundColor: '#f0f0f0',
                         padding: responsiveWidth(2),
@@ -303,7 +303,7 @@ const JobRoleDropdown = ({
                             Expected salon types: {salonJobRoles.map(s => s.salonTypeName).join(', ')}
                         </Text>
                     </View>
-                )}
+                )} */}
             </View>
         );
     }

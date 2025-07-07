@@ -157,8 +157,9 @@ interface EmployeeData {
       };
       commissionSalary: {
         targetBased: string;
-        services: Service[];
+        // services: Service[];
         commissionValue: string;
+        targetValue: string;
       };
       hourlySalary: {
         perHourSalary: string;
@@ -484,21 +485,63 @@ const EmployeeProfileScreen = () => {
   //   }
   // });
 
-  const [editableData, setEditableData] = useState({
-    ...employee,
+  // const [editableData, setEditableData] = useState({
+  //   ...employee,
+  //   employeeSalaryDetails: {
+  //     type: '',
+  //     salaryType: {
+  //       fixedSalary: { fixedSalaryValue: '' },
+  //       commissionSalary: {
+  //         targetBased: 'No',
+  //         services: [],
+  //         commissionValue: ''
+  //       },
+  //       hourlySalary: { perHourSalary: '' }
+  //     }
+  //   }
+  // });
+
+  const [editableData, setEditableData] = useState<EmployeeData>({
+    employeeId: '',
+    employeeName: '',
+    employeeEmail: '',
+    employeeMobileNumber: '',
+    employeeAddress: '',
+    employeeGender: '',
+    employeeJobRole: '',
+    employeeDOB: '',
+    employeeJoiningDate: '',
+    employeeType: {} as EmployeeType,
+    employeeSkills: [],
+    employeeCertificates: [],
+    employeeShiftTime: [],
+    // employeeSalaryDetails: {
+    //   type: '',
+    //   salaryType: {
+    //     fixedSalary: { fixedSalaryValue: '' },
+    //     commissionSalary: {
+    //       targetBased: 'No',
+    //       services: [],
+    //       commissionValue: ''
+    //     },
+    //     hourlySalary: { perHourSalary: '' }
+    //   }
+    // },
     employeeSalaryDetails: {
       type: '',
       salaryType: {
         fixedSalary: { fixedSalaryValue: '' },
         commissionSalary: {
           targetBased: 'No',
-          services: [],
-          commissionValue: ''
+          // services: [],
+          commissionValue: '',
+          targetValue: '',
         },
         hourlySalary: { perHourSalary: '' }
       }
-    }
+    },
   });
+
   const [validationErrors, setValidationErrors] = useState({
     employeeName: '',
     employeeEmail: '',
@@ -507,6 +550,32 @@ const EmployeeProfileScreen = () => {
     employeeJoiningDate: '',
     employeeType: '',
   });
+
+  // Update editableData when employee data is loaded
+  useEffect(() => {
+    if (employee) {
+      setEditableData({
+        ...employee,
+        employeeSalaryDetails: {
+          type: employee.employeeSalaryDetails?.type || '',
+          salaryType: {
+            fixedSalary: {
+              fixedSalaryValue: employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || ''
+            },
+            commissionSalary: {
+              targetBased: employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
+              services: employee.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
+              commissionValue: employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || ''
+            },
+            hourlySalary: {
+              perHourSalary: employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary || ''
+            }
+          }
+        }
+      });
+    }
+  }, [employee]);
+
 
   const resetUpdateForm = () => {
     setEditableData({
@@ -1483,19 +1552,78 @@ const EmployeeProfileScreen = () => {
   //     ...prev,
   //     [key]: value,
   //   }));
-  // };
 
+  //   // Clear the respective error when the user starts typing
+  //   if (validationErrors[key]) {
+  //     setValidationErrors(prev => ({
+  //       ...prev,
+  //       [key]: null, // Or '' if your default is empty string
+  //     }));
+  //   }
+  // };
   const handleInputChange = (key: string, value: any) => {
-    setEditableData(prev => ({
-      ...prev,
-      [key]: value,
-    }));
+    let updatedSalaryDetails = { ...editableData.employeeSalaryDetails };
+
+    if (key === 'employeeSalaryType') {
+      // Update salary type and reset relevant salary details
+      updatedSalaryDetails.type = value;
+      updatedSalaryDetails.salaryType = {
+        fixedSalary: { fixedSalaryValue: '' },
+        commissionSalary: { targetBased: 'No', services: [], commissionValue: '' },
+        hourlySalary: { perHourSalary: '' },
+      };
+
+      setEditableData({
+        ...editableData,
+        employeeSalaryDetails: updatedSalaryDetails,
+      });
+    } else if (key === 'fixedSalaryValue') {
+      updatedSalaryDetails.salaryType.fixedSalary.fixedSalaryValue = value;
+      setEditableData({
+        ...editableData,
+        employeeSalaryDetails: updatedSalaryDetails,
+      });
+    } else if (key === 'commissionPercentage') {
+      if (updatedSalaryDetails.salaryType.commissionSalary.services.length === 0) {
+        updatedSalaryDetails.salaryType.commissionSalary.services.push({
+          commissionValue: value
+        } as Service);
+      } else {
+        updatedSalaryDetails.salaryType.commissionSalary.services[0].commissionValue = value;
+      }
+      setEditableData({
+        ...editableData,
+        employeeSalaryDetails: updatedSalaryDetails,
+      });
+    } else if (key === 'perHourSalary') {
+      updatedSalaryDetails.salaryType.hourlySalary.perHourSalary = value;
+      setEditableData({
+        ...editableData,
+        employeeSalaryDetails: updatedSalaryDetails,
+      });
+    } else if (key === 'targetBased') {
+      updatedSalaryDetails.salaryType.commissionSalary.targetBased = value;
+      setEditableData({
+        ...editableData,
+        employeeSalaryDetails: updatedSalaryDetails,
+      });
+    } else if (key === 'employeeEmail') {
+      setEditableData({
+        ...editableData,
+        employeeEmail: value.toLowerCase()
+      });
+    } else {
+      setEditableData({
+        ...editableData,
+        [key]: value
+      });
+    }
 
     // Clear the respective error when the user starts typing
-    if (validationErrors[key]) {
+    if (validationErrors[key as keyof typeof validationErrors]) {
       setValidationErrors(prev => ({
         ...prev,
-        [key]: null, // Or '' if your default is empty string
+        [key]: '',
       }));
     }
   };
@@ -1796,7 +1924,7 @@ const EmployeeProfileScreen = () => {
       salonIds = await AsyncStorage.getItem('salonId');
       console.log('customerIdw: ', customerIdw);
       console.log('salonIds: ', salonIds);
-      setSalonId(idSalon);
+      setSalonId(salonIds);
       setCustomerId(customerIdw);
     } catch (error) {
       console.log('error: ', error);
@@ -2033,80 +2161,143 @@ const EmployeeProfileScreen = () => {
   //   }
   // };
 
+  // const handleAddService = () => {
+  //   console.log('Selected Service:', {
+  //     serviceName: selectedService?.serviceName,
+  //     serviceId: selectedService?.serviceId,
+  //     commissionValue: commissionValue,
+  //   });
+
+  //   // Reset validation errors
+  //   setModalValidationErrors({});
+  //   let hasErrors = false;
+  //   const newErrors = { service: '', commission: '', target: '' };
+
+  //   // Validate service selection
+  //   if (!selectedService?.serviceId) {
+  //     newErrors.service = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   // Validate commission
+  //   if (!commissionValue) {
+  //     newErrors.commission = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   // Validate target if targetBased is 'Yes'
+  //   if (
+  //     editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
+  //     !targetValue
+  //   ) {
+  //     newErrors.target = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   // Set all errors at once
+  //   setModalValidationErrors(newErrors);
+
+  //   if (!hasErrors) {
+  //     const newService = {
+  //       serviceId: selectedService?.serviceId,
+  //       serviceName: selectedService?.serviceName,
+  //       commissionValue: commissionValue,
+  //       targetValue:
+  //         editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes'
+  //           ? targetValue
+  //           : null,
+  //     };
+
+  //     console.log('New Service being added:', newService);
+
+  //     setEditableData(prevData => ({
+  //       ...prevData,
+  //       employeeSalaryDetails: {
+  //         ...prevData.employeeSalaryDetails,
+  //         salaryType: {
+  //           ...prevData.employeeSalaryDetails.salaryType,
+  //           commissionSalary: {
+  //             ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+  //             services: [
+  //               ...(prevData.employeeSalaryDetails.salaryType.commissionSalary.services || []),
+  //               newService,
+  //             ],
+  //           },
+  //         },
+  //       },
+  //     }));
+
+  //     // Clear the form and close modal
+  //     setSelectedService(null);
+  //     setCommissionValue('');
+  //     setTargetValue('');
+  //     setIsServiceModalVisible(false);
+  //     setModalValidationErrors({ service: '', commission: '', target: '' });
+  //   }
+  // };
+
   const handleAddService = () => {
-    console.log('Selected Service:', {
-      serviceName: selectedService?.serviceName,
-      serviceId: selectedService?.serviceId,
-      commissionValue: commissionValue,
-    });
+  console.log('Target set or not:', {
+    commissionValue: commissionValue,
+    targetValue: targetValue,
+    editableData: editableData,
+    selectedService: selectedService,
+  });
 
-    // Reset validation errors
-    setModalValidationErrors({});
-    let hasErrors = false;
-    const newErrors = { service: '', commission: '', target: '' };
+  // Reset validation errors
+  setModalValidationErrors({ service: '', commission: '', target: '' });
+  let hasErrors = false;
+  const newErrors = {
+    service: '',
+    commission: '',
+    target: ''
+  };
 
-    // Validate service selection
-    if (!selectedService?.serviceId) {
-      newErrors.service = 'This field is required';
-      hasErrors = true;
-    }
+  // Validate commission
+  if (!commissionValue) {
+    newErrors.commission = 'This field is required';
+    hasErrors = true;
+  }
 
-    // Validate commission
-    if (!commissionValue) {
-      newErrors.commission = 'This field is required';
-      hasErrors = true;
-    }
+  // Validate target if targetBased is 'Yes'
+  if (
+    editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
+    !targetValue
+  ) {
+    newErrors.target = 'This field is required';
+    hasErrors = true;
+  }
 
-    // Validate target if targetBased is 'Yes'
-    if (
-      editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
-      !targetValue
-    ) {
-      newErrors.target = 'This field is required';
-      hasErrors = true;
-    }
+  setModalValidationErrors(newErrors);
 
-    // Set all errors at once
-    setModalValidationErrors(newErrors);
+  if (!hasErrors) {
+    const targetBased = editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No';
 
-    if (!hasErrors) {
-      const newService = {
-        serviceId: selectedService?.serviceId,
-        serviceName: selectedService?.serviceName,
-        commissionValue: commissionValue,
-        targetValue:
-          editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes'
-            ? targetValue
-            : null,
-      };
-
-      console.log('New Service being added:', newService);
-
-      setEditableData(prevData => ({
+    setEditableData((prevData: any) => {
+      return {
         ...prevData,
         employeeSalaryDetails: {
-          ...prevData.employeeSalaryDetails,
+          ...(prevData?.employeeSalaryDetails || {}),
           salaryType: {
-            ...prevData.employeeSalaryDetails.salaryType,
+            ...(prevData?.employeeSalaryDetails?.salaryType || {}),
             commissionSalary: {
-              ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-              services: [
-                ...(prevData.employeeSalaryDetails.salaryType.commissionSalary.services || []),
-                newService,
-              ],
+              ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
+              commissionValue: parseFloat(commissionValue) || 0,
+              targetValue: targetBased === 'Yes' ? (parseFloat(targetValue) || 0) : 0,
             },
           },
         },
-      }));
+      };
+    });
 
-      // Clear the form and close modal
-      setSelectedService(null);
-      setCommissionValue('');
-      setTargetValue('');
-      setIsServiceModalVisible(false);
-      setModalValidationErrors({ service: '', commission: '', target: '' });
-    }
-  };
+    // Reset modal state
+    setIsServiceModalVisible(false);
+    setSelectedService(null);
+    setCommissionValue('');
+    setTargetValue('');
+    setModalValidationErrors({ service: '', commission: '', target: '' });
+  }
+};
 
 
   const fetchServices = async () => {
@@ -3228,13 +3419,13 @@ const EmployeeProfileScreen = () => {
               </Text>
 
               {/* Job Role */}
-              <JobRoleDropdown 
-    customerId={customerId}
-    salonId={idSalon}
-    selectedJobRole={editableData.employeeJobRole}
-    onJobRoleSelect={(jobRole: any) => handleInputChange('employeeJobRole', jobRole)}
-    validationError={validationErrors.employeeJobRole}
-/>
+              <JobRoleDropdown
+                customerId={customerId}
+                salonId={salonId}  // ← Use the state variable you're setting
+                selectedJobRole={editableData.employeeJobRole}
+                onJobRoleSelect={(jobRole: any) => handleInputChange('employeeJobRole', jobRole)}
+                validationError={validationErrors.employeeJobRole}
+              />
 
               {/* Joining Date */}
               {/* <View>
@@ -3730,139 +3921,158 @@ const EmployeeProfileScreen = () => {
                   alignItems: 'center',
                   gap: responsiveWidth(3),  // small gap; adjust if needed
                 }}>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderColor: '#e5e5e5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      width: responsiveWidth(70),
-                      // marginBottom: responsiveHeight(1),
-                      fontSize: responsiveFontSize(1.7),
-                      borderWidth: 0,
-                      color: '#000',
-                      fontWeight: '400'
-                    }}
-                    itemTextStyle={{
-                      color: '#000000',
-                      fontSize: responsiveFontSize(1.8),
-                      fontFamily: 'Roboto-Regular',
-                      fontWeight: '500'
-                    }}
-                    placeholderStyle={[
-                      {
-                        // color: '#666666',
+                  {skills.length === 0 ? (
+                    <View
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        width: responsiveWidth(70),
+                        justifyContent: 'center',
+                        marginBottom: responsiveHeight(1)
+                      }}>
+                      <Text
+                        style={{
+                          color: '#888',
+                          fontSize: responsiveFontSize(1.7),
+                        }}>
+                        No skills found
+                      </Text>
+                    </View>
+                  ) : (
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderColor: '#e5e5e5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        width: responsiveWidth(70),
+                        // marginBottom: responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }}
+                      itemTextStyle={{
+                        color: '#000000',
                         fontSize: responsiveFontSize(1.8),
                         fontFamily: 'Roboto-Regular',
-                        fontWeight: '400'
-                      },
-                      { color: selectedSkills.length > 0 ? 'black' : 'grey' }
-                    ]}
-                    selectedTextStyle={{
-                      color: '#000000',
-                      fontSize: responsiveFontSize(1.8),
-                      fontFamily: 'Roboto-Regular',
-                      fontWeight: '500'
-                    }}
+                        fontWeight: '500'
+                      }}
+                      placeholderStyle={[
+                        {
+                          // color: '#666666',
+                          fontSize: responsiveFontSize(1.8),
+                          fontFamily: 'Roboto-Regular',
+                          fontWeight: '400'
+                        },
+                        { color: selectedSkills.length > 0 ? 'black' : 'grey' }
+                      ]}
+                      selectedTextStyle={{
+                        color: '#000000',
+                        fontSize: responsiveFontSize(1.8),
+                        fontFamily: 'Roboto-Regular',
+                        fontWeight: '500'
+                      }}
 
-                    // data={
-                    //   skills.length === 0
-                    //     ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
-                    //     : skills
-                    // }
-                    data={
-                      skills.length > 0
-                        ? skills
-                          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                          .map(skill => ({
-                            skillId: skill.skillId,
-                            skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                      // data={
+                      //   skills.length === 0
+                      //     ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
+                      //     : skills
+                      // }
+                      data={
+                        skills.length > 0
+                          ? skills
+                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                            .map(skill => ({
+                              skillId: skill.skillId,
+                              skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                              disabled: false
+                            }))
+                          : [{
+                            skillId: 'no-skill',
+                            skillName: 'No skills found',
                             disabled: false
-                          }))
-                        : [{
-                          skillId: 'no-skill',
-                          skillName: 'No skills found',
-                          disabled: false
-                        }]
-                    }
-                    maxHeight={300}
-                    labelField="skillName"
-                    valueField="skillId"
-                    // placeholder={
-                    //   selectedSkills.length > 0
-                    //     ? selectedSkills.map(skill => skill.skillName).join(', ')
-                    //     : isLoadingSkills
-                    //       ? "Loading skills..."
-                    //       : "Select skills"
-                    // }
-                    placeholder={
-                      skills.length === 0
-                        ? "Select skills"
-                        : selectedSkills.length > 0
-                          ? selectedSkills.length > 3
-                            ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                            : selectedSkills.map(skill => skill.skillName).join(', ')
-                          : "Select skills"
-                    }
-                    // value={selectedSkills.map(skill => skill.skillId)}
-                    value={selectedSkills
-                      .filter(skill => skill.skillId !== 'no-skill')
-                      .map(skill => skill.skillId)
-                    }
-                    search
-                    searchPlaceholder="Search skills..."
-                    multi={true}
-                    disable={isLoadingSkills}
-                    renderItem={item => (
-                      <View
-                        style={{
-                          padding: 15,
-                          backgroundColor: selectedSkills ? '#F4F6F8' : '#FFFFFF',
-                          borderBottomWidth: 1,
-                          borderBottomColor: '#e5e5e5',
-                          opacity: item.disabled ? 0.5 : 1
-                        }}>
-                        <Text style={[
-                          {
-                            fontSize: responsiveFontSize(1.8),
-                            color: 'grey',
-                            fontFamily: 'Roboto-Regular',
-                          },
-                          { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#8A2BE2' : 'black' }
-                        ]}> {item.skillName}</Text>
-                      </View>
-                    )}
-                    renderSelectedItem={() => (
-                      <View style={[styles.selectedItem, { width: '100%' }]}>
-                        <Text
-                          style={[
-                            styles.selectedTextStyle,
+                          }]
+                      }
+                      maxHeight={300}
+                      labelField="skillName"
+                      valueField="skillId"
+                      // placeholder={
+                      //   selectedSkills.length > 0
+                      //     ? selectedSkills.map(skill => skill.skillName).join(', ')
+                      //     : isLoadingSkills
+                      //       ? "Loading skills..."
+                      //       : "Select skills"
+                      // }
+                      placeholder={
+                        skills.length === 0
+                          ? "Select skills"
+                            : selectedSkills.length > 3
+                              ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                              : selectedSkills.map(skill => skill.skillName).join(', ')
+                      }
+                      // value={selectedSkills.map(skill => skill.skillId)}
+                      value={selectedSkills
+                        .filter(skill => skill.skillId !== 'no-skill')
+                        .map(skill => skill.skillId)
+                      }
+                      search
+                      searchPlaceholder="Search skills..."
+                      multi={true}
+                      disable={isLoadingSkills}
+                      renderItem={item => (
+                        <View
+                          style={{
+                            padding: 15,
+                            backgroundColor: selectedSkills ? '#F4F6F8' : '#FFFFFF',
+                            borderBottomWidth: 1,
+                            borderBottomColor: '#e5e5e5',
+                            opacity: item.disabled ? 0.5 : 1
+                          }}>
+                          <Text style={[
                             {
-                              overflow: 'hidden',
-                              width: '100%',
+                              fontSize: responsiveFontSize(1.8),
+                              color: 'grey',
+                              fontFamily: 'Roboto-Regular',
                             },
-                          ]}
-                          numberOfLines={1}
-                          ellipsizeMode="tail">
-                          {selectedSkills.map(skill => skill.skillName).join(', ')}
-                        </Text>
-                      </View>
-                    )}
-                    onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
-                    // iconStyle={{
-                    //   tintColor: '#8A2BE2',
-                    //   marginRight: responsiveWidth(5),
-                    // }}
-                    iconStyle={{
-                      tintColor: '#8A2BE2',
-                      marginRight: responsiveWidth(5),
-                      // display: skills.length === 0 ? 'none' : 'flex'
-                      display: 'flex'
-                    }}
-                  />
+                            { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#8A2BE2' : 'black' }
+                          ]}> {item.skillName}</Text>
+                        </View>
+                      )}
+                      renderSelectedItem={() => (
+                        <View style={[styles.selectedItem, { width: '100%' }]}>
+                          <Text
+                            style={[
+                              styles.selectedTextStyle,
+                              {
+                                overflow: 'hidden',
+                                width: '100%',
+                              },
+                            ]}
+                            numberOfLines={1}
+                            ellipsizeMode="tail">
+                            {selectedSkills.map(skill => skill.skillName).join(', ')}
+                          </Text>
+                        </View>
+                      )}
+                      onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
+                      // iconStyle={{
+                      //   tintColor: '#8A2BE2',
+                      //   marginRight: responsiveWidth(5),
+                      // }}
+                      iconStyle={{
+                        tintColor: '#8A2BE2',
+                        marginRight: responsiveWidth(5),
+                        // display: skills.length === 0 ? 'none' : 'flex'
+                        display: 'flex'
+                      }}
+                    />
 
 
+                  )}
 
                   {/* Add Skill Button */}
                   <TouchableOpacity
@@ -3905,7 +4115,7 @@ const EmployeeProfileScreen = () => {
                     animationOutTiming={300}
                     animationIn="slideInUp"
                     animationOut="slideOutDown"
-                    
+
                     style={{
                       justifyContent: 'flex-end',
                       // backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -5136,7 +5346,7 @@ const EmployeeProfileScreen = () => {
                                             // marginTop: responsiveHeight(2),
                                             padding: 15,
                                           }}>
-                                            {/* Service Name - Always show */}
+                                            
                                             <View
                                               style={{
                                                 flexDirection: 'row',
@@ -5160,7 +5370,7 @@ const EmployeeProfileScreen = () => {
                                               </Text>
                                             </View>
 
-                                            {/* Commission - Always show */}
+                                           
                                             <View
                                               style={{
                                                 flexDirection: 'row',
@@ -5184,8 +5394,6 @@ const EmployeeProfileScreen = () => {
                                               </Text>
                                             </View>
 
-                                            {/* Target - Only show if service has targetValue */}
-                                            {/* {service.targetValue && ( */}
                                             {service.targetValue !== undefined && service.targetValue !== null && service.targetValue !== '' && Number(service.targetValue) !== 0 && (
                                               <View
                                                 style={{
