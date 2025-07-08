@@ -48,6 +48,7 @@ type ServicesScreenProps = {
       salonName: string;
       salonId: string;
       salonData: {
+        businessHours: never[];
         salonId: string;
         salonName: string;
         salonType: string;
@@ -75,19 +76,12 @@ type ServicesScreenProps = {
         }>;
       }>;
       closedDays: string[];
-      // workingHours: Record<string, {
-      //   from: string;
-      //   to: string;
-      //   fromPeriod: 'AM' | 'PM';
-      //   toPeriod: 'AM' | 'PM';
-      //   start: string;
-      //   end: string;
-      // }>;
-      // businessHours: {
-      //   start: string;
-      //   end: string;
-      // }; 
-
+      businessHours: Array<{
+        day: string;
+        start: string;
+        end: string;
+      }>;
+      
       customerId: string;
     };
   };
@@ -123,16 +117,6 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   // Error state management
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  // const handleMainServiceSelect = (categoryId: string) => {
-  //   setSelectedMainServices(prevSelected => {
-  //     if (prevSelected.includes(categoryId)) {
-  //       return prevSelected.filter(id => id !== categoryId);
-  //     } else {
-  //       return [...prevSelected, categoryId];
-  //     }
-  //   });
-  // };
 
   const handleMainServiceSelect = (categoryId: string) => {
     setSelectedMainServices(prevSelected => {
@@ -218,10 +202,11 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         salonLogo: salonData.salonLogo || '',
         closedDays: closedDays || [],
         serviceCategories: transformedCategories, // ✅ stays as array of strings
-        businessHours: {
-          start: salonData.businessHours?.start || '',
-          end: salonData.businessHours?.end || '',
-        },
+        // businessHours: {
+        //   start: salonData.businessHours?.start || '',
+        //   end: salonData.businessHours?.end || '',
+        // },
+        businessHours: salonData.businessHours || [], // ✅ use the full array directly
 
       };
 
@@ -268,10 +253,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
           salonId,
           serviceCategories: transformedCategories,
           closedDays: closedDays || [],
-          businessHours: {
-            start: salonData.businessHours?.start || '',
-            end: salonData.businessHours?.end || '',
-          },
+          businessHours: salonData.businessHours || [],
         })
       );
 
@@ -300,10 +282,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         serviceCategories: selectedMainServices, // ✅ renamed key in navigationData too
         savedSelections,
         closedDays: closedDays || [],
-        businessHours: {
-          start: salonData.businessHours?.start || '',
-          end: salonData.businessHours?.end || '',
-        },
+        businessHours: salonData.businessHours || [],
 
       };
 
@@ -424,8 +403,8 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
 
       Toast.show({
         text1: 'Category added successfully',
-        text1Style: { fontSize: 16 },
-        type: 'success',
+        text1Style: { fontSize: 12 },
+        type: 'success',  
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,

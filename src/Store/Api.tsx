@@ -156,12 +156,13 @@ export async function createOrganization(formData: any) {
       serviceCategories: Array.isArray(formData.serviceCategories)
         ? formData.serviceCategories
         : [],
-      businessHours: [
-        {
-          start: formData.businessHours?.start || '',
-          end: formData.businessHours?.end || '',
-        },
-      ],
+      // businessHours: [
+      //   {
+      //     start: formData.businessHours?.start || '',
+      //     end: formData.businessHours?.end || '',
+      //   },
+      // ],
+      businessHours: formData.businessHours || [], // ✅ Send full array here
     };
 
     console.log('🚀 Ordered Payload to API:', JSON.stringify(payload, null, 2));
@@ -173,7 +174,7 @@ export async function createOrganization(formData: any) {
       },
     });
 
-    console.log('✅ Full API Response:', JSON.stringify(response.data, null, 2));
+    console.log('✅ Create Salon API Response', JSON.stringify(response.data, null, 2));
 
     if (response.data?.serviceCategories) {
       console.log('📦 Returned serviceCategories:', JSON.stringify(response.data.serviceCategories, null, 2));

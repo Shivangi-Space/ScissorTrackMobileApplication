@@ -33,7 +33,8 @@ import {
   getAllEmployeeList,
   UpdateEmployee,
   getAllEmployeeSkillsList,
-  getAllServiceList
+  getAllServiceList,
+  getSingleSalon
 } from '../../Store/Api';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DateTimePickerModal from "react-native-modal-datetime-picker";
@@ -435,13 +436,16 @@ const EmployeeProfileScreen = () => {
   const [isShowShiftTimeModalVisible, setIsShowShiftTimeModalVisible] =
     useState(false);
   const [isAutoFillEnabled, setIsAutoFillEnabled] = useState(false);
+  const [autoFilledDays, setAutoFilledDays] = useState<string[]>([]);
 
   const [employee, setEmployee] = useState<any>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [salonId, setSalonId] = useState<string | null>('');
-  const [customerId, setCustomerId] = useState<string | null>('');
+  // const [salonId, setSalonId] = useState<string | null>('');
+  // const [customerId, setCustomerId] = useState<string | null>('');
+  const [salonId, setSalonId] = useState<string | null>(null);
+  const [customerId, setCustomerId] = useState<string | null>(null);
   const [certificates, setCertificates] = useState<any[]>([]);
   const [showJoiningDatePicker, setShowJoiningDatePicker] = useState(false);
 
@@ -939,149 +943,14 @@ const EmployeeProfileScreen = () => {
       Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
     });
     setShiftTimeError('');
+    setIsAutoFillEnabled(false);        // ✅ reset auto fill checkbox
+  setAutoFilledDays([]);              // ✅ clear auto-filled state
   };
 
 
   let customerIdw: any;
   let salonIds: any;
-
-  // useEffect(() => {
-  //   const fetchEmployeeProfile = async () => {
-  //     try {
-  //       if (!employeeId || !org?.customerId || !org?.salonId) return;
-
-  //       setLoading(true);  // Start loading immediately
-
-  //       const response = await getSingleEmployee(
-  //         org.customerId,
-  //         org.salonId,
-  //         employeeId,
-  //       );
-
-  //       console.log('API Response:', response);  // Log the entire response
-  //       console.log('Salary details: ', employee?.employeeSalaryDetails);
-  //       console.log('Employee DOB: ', employee?.employeeDOB);
-  //       console.log('Employee: ', employee);
-
-  //       // Add the employee's skills to the skills array if they don't exist
-  //       if (response.data.employeeSkills && Array.isArray(response.data.employeeSkills)) {
-  //         setSkills(prevSkills => {
-  //           const existingSkillIds = new Set(prevSkills.map(skill => skill.skillId));
-  //           const newSkills = response.data.employeeSkills.filter(
-  //             skill => !existingSkillIds.has(skill.skillId)
-  //           );
-  //           return [...prevSkills, ...newSkills];
-  //         });
-  //         setSelectedSkills(response.data.employeeSkills);
-  //       }
-
-  //       // Set employee data first
-  //       if (response?.data) {
-  //         setEmployee(response.data);
-  //         // setEditableData(response);
-  //         setEditableData({
-  //           ...response.data, // Spread the fetched employee data
-  //           employeeSalaryDetails: response.data.employeeSalaryDetails || { // Ensure salary details exist
-  //             type: '',
-  //             salaryType: {
-  //               fixedSalary: { fixedSalaryValue: '' },
-  //               commissionSalary: { targetBased: 'No', services: [], commissionValue: '' },
-  //               hourlySalary: { perHourSalary: '' }
-  //             }
-  //           },
-  //           employeeSkills: response.data.employeeSkills || [] // Ensure skills array exists
-  //         });
-  //       }
-
-
-  //       // Handle certificates
-  //       if (response?.employeeCertificates?.length > 0) {
-  //         setCertificates(response.employeeCertificates);
-  //         // Process each certificate
-  //         response.employeeCertificates.forEach((certificate, index) => {
-  //           if (certificate?.certificateURL) {
-  //             if (certificate.certificateURL.includes('pdf')) {
-  //               setCertificatePreview('pdf');
-  //             } else {
-  //               setCertificatePreview(certificate.certificateURL);
-  //             }
-  //           }
-  //         });
-  //       } else {
-  //         console.warn('No certificates found for the employee.');
-  //         setCertificates([]);
-  //         setCertificatePreview(null);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching employee profile:', error);
-  //     } finally {
-  //       if (isMounted) {
-  //         setLoading(false);  // End loading once data is fetched
-  //       }
-  //     }
-  //   };
-
-  //   fetchEmployeeProfile();
-
-  //   return () => {
-  //     setIsMounted(false);
-  //   };
-  // }, [employeeId, org?.customerId, org?.salonId]);
-
-
-  // useEffect(() => {
-  //   const fetchIdsAndEmployee = async () => {
-  //     try {
-  //       setLoading(true);
-
-  //       // Retrieve customerId and salonId from AsyncStorage
-  //       const storedCustomerId = await AsyncStorage.getItem('customerId');
-  //       // const storedSalonId = await AsyncStorage.getItem('salonId');
-  //       // const storedSalonId = org?.salonId;
-  //       const storedSalonId = await AsyncStorage.getItem('salonId');
-  //       console.log('Debug values:', {
-  //         storedCustomerId,
-  //         storedSalonId,
-  //         employeeId,
-  //         routeParams: route.params,
-  //       });
-
-  //       if (!storedCustomerId || !storedSalonId || !employeeId) {
-  //         console.error('Missing required data:', {
-  //           customerId: storedCustomerId,
-  //           salonId: storedSalonId,
-  //           employeeId: employeeId,
-  //         });
-  //         return;
-  //       }
-
-  //       setCustomerId(storedCustomerId);
-  //       setSalonId(storedSalonId);
-
-  //       // Fetch employee details
-  //       const response = await getSingleEmployee(
-  //         storedCustomerId,
-  //         storedSalonId,
-  //         employeeId,
-  //       );
-  //       console.log(
-  //         'Employee Response Structure:',
-  //         JSON.stringify(response?.data, null, 2),
-  //       );
-  //       if (response?.data) {
-  //         setEmployee(response?.data); // Set the employee data only if available
-  //       } else {
-  //         console.error('Employee data is not available');
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching employee details: ', error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchIdsAndEmployee();
-  // }, [employeeId]);
+  const [salonBusinessHours, setSalonBusinessHours] = useState([]);
 
   useEffect(() => {
     let isMounted = true; // to avoid memory leaks
@@ -1941,20 +1810,38 @@ const EmployeeProfileScreen = () => {
   };
 
   // const handleSaveShiftTimes = () => {
-  //   // Check for incomplete entries
-  //   const hasInvalidShift = Object.entries(workingHours).some(
-  //     ([_, times]) =>
-  //       (times.start !== '00:00' && times.end === '00:00') ||
-  //       (times.start === '00:00' && times.end !== '00:00')
-  //   );
+  //   // Check if there is at least one valid shift time
+  //   const hasValidShift = Object.values(workingHours).some(times => {
+  //     const isStartFilled = times.start !== '' && times.start !== '00:00';
+  //     const isEndFilled = times.end !== '' && times.end !== '00:00';
+  //     return isStartFilled && isEndFilled;
+  //   });
 
-  //   if (hasInvalidShift) {
-  //     setShiftTimeError('Please complete both start and end time for each selected day.');
-  //     return false; // Return false for validation error
+  //   // If there are no valid shift times, show error and return false
+  //   if (!hasValidShift) {
+  //     setShiftTimeError('Please select both start and end times for at least one day.');
+  //     return false;
   //   }
 
+  //   // Check for partial (invalid) entries
+  //   const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
+  //     const isStartEmpty = times.start === '' || times.start === '00:00';
+  //     const isEndEmpty = times.end === '' || times.end === '00:00';
+  //     return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
+  //   });
+
+  //   if (hasInvalidShift) {
+  //     setShiftTimeError('Please select both start and end times for at least one day.');
+  //     return false;
+  //   }
+
+  //   // Valid shift times, build the list
   //   const shiftTimes = Object.entries(workingHours)
-  //     .filter(([_, times]) => times.start !== '00:00' && times.end !== '00:00')
+  //     .filter(([_, times]) => {
+  //       const isStartFilled = times.start !== '' && times.start !== '00:00';
+  //       const isEndFilled = times.end !== '' && times.end !== '00:00';
+  //       return isStartFilled && isEndFilled;
+  //     })
   //     .map(([day, times]) => ({
   //       day,
   //       startTime: times.start,
@@ -1962,43 +1849,41 @@ const EmployeeProfileScreen = () => {
   //       period: times.period,
   //     }));
 
+  //   // Save to editable data
   //   setEditableData(prev => ({
   //     ...prev,
   //     employeeShiftTime: shiftTimes,
   //   }));
 
-  //   setShiftTimeError(''); // Clear error
+  //   // Clear error and close modal
+  //   setShiftTimeError('');
   //   setShiftTimeModalVisible(false);
-  //   return true; // Return true for successful save
+  //   return true;
   // };
 
   const handleSaveShiftTimes = () => {
-    // Check if there is at least one valid shift time
     const hasValidShift = Object.values(workingHours).some(times => {
       const isStartFilled = times.start !== '' && times.start !== '00:00';
       const isEndFilled = times.end !== '' && times.end !== '00:00';
       return isStartFilled && isEndFilled;
     });
-
-    // If there are no valid shift times, show error and return false
+  
     if (!hasValidShift) {
       setShiftTimeError('Please select both start and end times for at least one day.');
       return false;
     }
-
-    // Check for partial (invalid) entries
+  
     const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
       const isStartEmpty = times.start === '' || times.start === '00:00';
       const isEndEmpty = times.end === '' || times.end === '00:00';
       return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
     });
-
+  
     if (hasInvalidShift) {
       setShiftTimeError('Please select both start and end times for at least one day.');
       return false;
     }
-
-    // Valid shift times, build the list
+  
     const shiftTimes = Object.entries(workingHours)
       .filter(([_, times]) => {
         const isStartFilled = times.start !== '' && times.start !== '00:00';
@@ -2007,38 +1892,56 @@ const EmployeeProfileScreen = () => {
       })
       .map(([day, times]) => ({
         day,
-        startTime: times.start,
-        endTime: times.end,
-        period: times.period,
+        start: times.start,
+        end: times.end,
+        startPeriod: times.startPeriod || 'AM',
+        endPeriod: times.endPeriod || 'PM',
       }));
-
-    // Save to editable data
+  
     setEditableData(prev => ({
       ...prev,
       employeeShiftTime: shiftTimes,
     }));
-
-    // Clear error and close modal
+  
     setShiftTimeError('');
     setShiftTimeModalVisible(false);
     return true;
   };
+  
+
+  // const populateWorkingHoursFromEditableData = () => {
+  //   if (editableData?.employeeShiftTime && Array.isArray(editableData.employeeShiftTime)) {
+  //     const updatedWorkingHours = { ...workingHours };
+  //     editableData.employeeShiftTime.forEach(shift => {
+  //       const { day, startTime, endTime } = shift;
+  //       if (day && startTime && endTime) {
+  //         // Extract period (AM/PM) from time
+  //         const startMatch = startTime.match(/(AM|PM)/i);
+  //         const endMatch = endTime.match(/(AM|PM)/i);
+  //         updatedWorkingHours[day] = {
+  //           start: startTime.replace(/(AM|PM)/i, '').trim(),
+  //           startPeriod: startMatch ? startMatch[0] : 'AM',
+  //           end: endTime.replace(/(AM|PM)/i, '').trim(),
+  //           endPeriod: endMatch ? endMatch[0] : 'AM',
+  //           period: startMatch ? startMatch[0] : 'AM', // fallback
+  //         };
+  //       }
+  //     });
+  //     setWorkingHours(updatedWorkingHours);
+  //   }
+  // };
 
   const populateWorkingHoursFromEditableData = () => {
     if (editableData?.employeeShiftTime && Array.isArray(editableData.employeeShiftTime)) {
       const updatedWorkingHours = { ...workingHours };
       editableData.employeeShiftTime.forEach(shift => {
-        const { day, startTime, endTime } = shift;
-        if (day && startTime && endTime) {
-          // Extract period (AM/PM) from time
-          const startMatch = startTime.match(/(AM|PM)/i);
-          const endMatch = endTime.match(/(AM|PM)/i);
+        const { day, start, startPeriod, end, endPeriod } = shift;
+        if (day && start && end) {
           updatedWorkingHours[day] = {
-            start: startTime.replace(/(AM|PM)/i, '').trim(),
-            startPeriod: startMatch ? startMatch[0] : 'AM',
-            end: endTime.replace(/(AM|PM)/i, '').trim(),
-            endPeriod: endMatch ? endMatch[0] : 'AM',
-            period: startMatch ? startMatch[0] : 'AM', // fallback
+            start,
+            startPeriod: startPeriod || 'AM',
+            end,
+            endPeriod: endPeriod || 'PM',
           };
         }
       });
@@ -2046,6 +1949,64 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+  // const populateWorkingHoursFromEmployeeData = () => {
+  //   if (editableData && editableData.employeeShiftTime) {
+  //     const newWorkingHours = {
+  //       Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //       Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+  //     };
+
+  //     editableData.employeeShiftTime.forEach(shift => {
+  //       if (shift.day && newWorkingHours.hasOwnProperty(shift.day)) {
+  //         newWorkingHours[shift.day] = {
+  //           start: shift.start || '00:00',
+  //           end: shift.end || '00:00',
+  //           startPeriod: shift.startPeriod || 'AM',
+  //           endPeriod: shift.endPeriod || 'PM',
+  //         };
+  //       }
+  //     });
+
+  //     setWorkingHours(newWorkingHours);
+  //   }
+  // };
+
+
+  useEffect(() => {
+    console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
+
+    const fetchSalonDetails = async () => {
+      try {
+        setLoading(true);
+        const response = await getSingleSalon(customerId, salonId);
+        console.log('Salon details fetched:', response);
+
+        const businessHours = response?.data?.businessHours;
+        if (Array.isArray(businessHours)) {
+          setSalonBusinessHours(businessHours);
+          businessHours.forEach((slot: any, index: number) => {
+            console.log(`Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`);
+          });
+        } else {
+          console.warn('No valid business hours found in salon details.');
+          setSalonBusinessHours([]);
+        }
+      } catch (error: any) {
+        console.error('Failed to fetch salon details:', error?.message || error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (customerId && salonId) {
+      fetchSalonDetails();
+    }
+  }, [customerId, salonId]);
 
   const handleTimeSelect = (day, field, time) => {
     setWorkingHours(prev => ({
@@ -2067,6 +2028,37 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+  const convertBusinessHoursToWorkingHours = (businessHours: any[]) => {
+    const mapped: any = {};
+
+    businessHours.forEach((slot: any) => {
+      const dayKey = slot.day?.slice(0, 3)?.toUpperCase(); // e.g., 'mon' → 'MON'
+      const dayMap: any = {
+        MON: 'Mon',
+        TUE: 'Tue',
+        WED: 'Wed',
+        THU: 'Thu',
+        FRI: 'Fri',
+        SAT: 'Sat',
+        SUN: 'Sun',
+      };
+
+      const mappedDay = dayMap[dayKey?.toUpperCase()];
+      if (!mappedDay) return;
+
+      const [startTime, startPeriod] = slot.start.split(' ');
+      const [endTime, endPeriod] = slot.end.split(' ');
+
+      mapped[mappedDay] = {
+        start: startTime,
+        end: endTime,
+        startPeriod: startPeriod,
+        endPeriod: endPeriod,
+      };
+    });
+
+    return mapped;
+  };
 
   const handleUpdate = async () => {
     try {
@@ -3902,7 +3894,8 @@ const EmployeeProfileScreen = () => {
                     console.log('editableData.employeeShiftTime:', editableData?.employeeShiftTime);
                     populateWorkingHoursFromEditableData(); // ✅ populate existing shift times
                     setShiftTimeModalVisible(true);
-                  }}>
+                  }}
+                  >
                   <Text
                     style={[
                       {
@@ -3991,7 +3984,45 @@ const EmployeeProfileScreen = () => {
                             borderWidth: 1,
                             borderColor: '#ddd',
                           }}
-                        // onPress={()}
+                          // onPress={()}
+                          onPress={() => {
+                            if (!isAutoFillEnabled) {
+                              // Auto Fill ON → from salon
+                              const mappedWorkingHours = convertBusinessHoursToWorkingHours(salonBusinessHours);
+                          
+                              setWorkingHours(prev => ({
+                                ...prev,
+                                ...mappedWorkingHours,
+                              }));
+                          
+                              setAutoFilledDays(Object.keys(mappedWorkingHours)); // track filled days
+                            } else {
+                              // Auto Fill OFF → revert to original employeeShiftTime
+                              const editableShiftMap: any = {};
+                              editableData?.employeeShiftTime?.forEach(shift => {
+                                const { day, start, end, startPeriod = 'AM', endPeriod = 'PM' } = shift;
+                                if (day) {
+                                  editableShiftMap[day] = { start, end, startPeriod, endPeriod };
+                                }
+                              });
+                          
+                              const reverted = { ...workingHours };
+                              autoFilledDays.forEach(day => {
+                                reverted[day] = editableShiftMap[day] || {
+                                  start: '00:00',
+                                  end: '00:00',
+                                  startPeriod: 'AM',
+                                  endPeriod: 'PM',
+                                };
+                              });
+                          
+                              setWorkingHours(reverted);
+                              setAutoFilledDays([]);
+                            }
+                          
+                            setIsAutoFillEnabled(prev => !prev);
+                          }}
+                          
                         >
                           {isAutoFillEnabled ? (
                             <LinearGradient
@@ -4223,7 +4254,8 @@ const EmployeeProfileScreen = () => {
 
                             const isValid = handleSaveShiftTimes();
                             if (isValid) {
-                              resetShiftTimes();
+                              // resetShiftTimes();
+                              setShiftTimeModalVisible(false); // Close the modal only
                             }
                           }}>
                           <LinearGradient
@@ -5507,7 +5539,7 @@ const EmployeeProfileScreen = () => {
                                               }}>
                                                 {/* Target value * */}
                                                 Target to achieve *
-                                                </Text>
+                                              </Text>
                                               <TextInput
                                                 style={{
                                                   backgroundColor: '#f5f5f5',
