@@ -86,8 +86,8 @@ type ServicesScreenProps = {
       // businessHours: {
       //   start: string;
       //   end: string;
-      // };
-      
+      // }; 
+
       customerId: string;
     };
   };
@@ -133,7 +133,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   //     }
   //   });
   // };
-  
+
   const handleMainServiceSelect = (categoryId: string) => {
     setSelectedMainServices(prevSelected => {
       const updated = prevSelected.includes(categoryId)
@@ -191,14 +191,14 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
     setLoading(true);
     setHasError(false);
     setErrorMessage('');
-    
+
     try {
       console.log("🖼️ Logo before sending:", salonData.salonLogo);
 
       const transformedCategories = selectedMainServices.map((cat: any) =>
         typeof cat === 'string' ? cat : cat?.categoryId
       );
-      
+
 
       console.log('🧩 selectedMainServices transformed:', transformedCategories);
 
@@ -222,14 +222,14 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
           start: salonData.businessHours?.start || '',
           end: salonData.businessHours?.end || '',
         },
-        
+
       };
-      
+
       console.log('📤 Sending ordered payload to createOrganization:', JSON.stringify(payload));
       console.log("✅ Final serviceCategories array & types:");
-transformedCategories.forEach((id, index) =>
-  console.log(`  [${index}]`, id, '-', typeof id)
-);
+      transformedCategories.forEach((id, index) =>
+        console.log(`  [${index}]`, id, '-', typeof id)
+      );
 
 
       const response = await createOrganization(payload);
@@ -274,7 +274,7 @@ transformedCategories.forEach((id, index) =>
           },
         })
       );
-      
+
 
       const navigationData = {
         selectedMainServices,
@@ -304,7 +304,7 @@ transformedCategories.forEach((id, index) =>
           start: salonData.businessHours?.start || '',
           end: salonData.businessHours?.end || '',
         },
-        
+
       };
 
       console.log('🚀 Navigating to Dashboard with data:', navigationData);
@@ -331,7 +331,7 @@ transformedCategories.forEach((id, index) =>
       });
 
       setHasError(true);
-      
+
       // Determine error message based on error type
       if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
         setErrorMessage('Network connection failed. Please check your internet connection.');
@@ -432,10 +432,10 @@ transformedCategories.forEach((id, index) =>
       });
     } catch (error: any) {
       console.error('❌ Error adding category:', error);
-      
+
       // Determine error message based on error type
       let errorMsg = 'Failed to add category';
-      
+
       if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
         errorMsg = 'Network connection failed. Please check your internet connection.';
       } else if (error.response?.status === 404) {
@@ -675,7 +675,7 @@ transformedCategories.forEach((id, index) =>
           </View>
         </View>
       </Modal>
-      
+
       {/* Toast Component */}
       <Toast />
     </View>

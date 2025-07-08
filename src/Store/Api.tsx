@@ -156,10 +156,12 @@ export async function createOrganization(formData: any) {
       serviceCategories: Array.isArray(formData.serviceCategories)
         ? formData.serviceCategories
         : [],
-      businessHours: {
-        start: formData.businessHours?.start || '',
-        end: formData.businessHours?.end || '',
-      },
+      businessHours: [
+        {
+          start: formData.businessHours?.start || '',
+          end: formData.businessHours?.end || '',
+        },
+      ],
     };
 
     console.log('🚀 Ordered Payload to API:', JSON.stringify(payload, null, 2));

@@ -3,13 +3,16 @@ import { View, Text, TouchableOpacity, FlatList, TextInput, Modal } from 'react-
 import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import { salonJobRoles } from './SalonJobRoles';
 import { getSingleSalon } from '../Store/Api';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
+import { Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
 
-const JobRoleDropdown = ({ 
+const JobRoleDropdown = ({
     customerId,
     salonId,
-    selectedJobRole, 
-    onJobRoleSelect, 
-    validationError 
+    selectedJobRole,
+    onJobRoleSelect,
+    validationError
 }) => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [jobRoles, setJobRoles] = useState([]);
@@ -18,13 +21,15 @@ const JobRoleDropdown = ({
     const [salonDetails, setSalonDetails] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [isAdding, setIsAdding] = useState(false);
+    const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
     // Function to fetch salon details using the existing getSingleSalon function
     const fetchSalonDetails = async (customerId, salonId) => {
         try {
             setLoading(true);
             setError(null);
-            
+
             const data = await getSingleSalon(customerId, salonId);
             console.log('🏪 Fetched Salon Details:', data);
             setSalonDetails(data);
@@ -44,32 +49,32 @@ const JobRoleDropdown = ({
             console.log('❌ No salon type provided');
             return [];
         }
-        
+
         console.log('🔍 Looking for salon type:', salonType);
         console.log('📋 Available salon types:', salonJobRoles.map(s => s.salonTypeName));
-        
+
         // Try exact match first
         let selectedSalon = salonJobRoles.find(
-            salon => salon.salonTypeName === salonType || 
-                     salon.salonTypeId === salonType
+            salon => salon.salonTypeName === salonType ||
+                salon.salonTypeId === salonType
         );
-        
+
         // If no exact match, try case-insensitive match
         if (!selectedSalon) {
             selectedSalon = salonJobRoles.find(
                 salon => salon.salonTypeName.toLowerCase() === salonType.toLowerCase() ||
-                         salon.salonTypeId.toLowerCase() === salonType.toLowerCase()
+                    salon.salonTypeId.toLowerCase() === salonType.toLowerCase()
             );
         }
-        
+
         // If still no match, try partial match
         if (!selectedSalon) {
             selectedSalon = salonJobRoles.find(
                 salon => salon.salonTypeName.toLowerCase().includes(salonType.toLowerCase()) ||
-                         salonType.toLowerCase().includes(salon.salonTypeName.toLowerCase())
+                    salonType.toLowerCase().includes(salon.salonTypeName.toLowerCase())
             );
         }
-        
+
         if (selectedSalon) {
             console.log('✅ Found matching salon:', selectedSalon.salonTypeName);
             console.log('📝 Job roles:', selectedSalon.jobRole.map(r => r.jobRoleName));
@@ -93,11 +98,11 @@ const JobRoleDropdown = ({
     useEffect(() => {
         if (salonDetails) {
             console.log('🏪 Processing Salon Details:', salonDetails);
-            
+
             // Extract the actual salon data from the response
             const actualSalonData = salonDetails.data || salonDetails;
             console.log('📊 Actual Salon Data:', actualSalonData);
-            
+
             // Check different possible property names for salon type
             const possibleSalonTypes = [
                 actualSalonData.salonType,
@@ -109,17 +114,17 @@ const JobRoleDropdown = ({
                 actualSalonData.businessType,
                 actualSalonData.serviceType
             ];
-            
+
             console.log('🔍 Checking possible salon types:', possibleSalonTypes);
-            
+
             let salonType = possibleSalonTypes.find(type => type && type.trim() !== '');
-            
+
             if (salonType) {
                 console.log('📍 Using salon type:', salonType);
                 const roles = getJobRolesBySalonType(salonType);
                 setJobRoles(roles);
                 setFilteredJobRoles(roles);
-                
+
                 if (roles.length === 0) {
                     console.log('⚠️ No job roles found for salon type:', salonType);
                     setError(`No job roles found for salon type: ${salonType}`);
@@ -129,7 +134,7 @@ const JobRoleDropdown = ({
                 console.log('Available properties in main object:', Object.keys(salonDetails));
                 console.log('Available properties in data object:', Object.keys(actualSalonData));
                 setError('Salon type not found in salon details');
-                
+
                 // Fallback: show all available salon types for debugging
                 console.log('🔧 Available salon types in data:', salonJobRoles.map(s => s.salonTypeName));
             }
@@ -148,6 +153,15 @@ const JobRoleDropdown = ({
         }
     }, [searchText, jobRoles]);
 
+    useEffect(() => {
+        const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+        const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+        return () => {
+            showSub.remove();
+            hideSub.remove();
+        };
+    }, []);
+
     const handleJobRoleSelect = (jobRole) => {
         onJobRoleSelect(jobRole.jobRoleName);
         setIsDropdownOpen(false);
@@ -155,7 +169,7 @@ const JobRoleDropdown = ({
     };
 
     const handleCustomJobRole = () => {
-        if (searchText.trim() && !jobRoles.some(role => 
+        if (searchText.trim() && !jobRoles.some(role =>
             role.jobRoleName.toLowerCase() === searchText.toLowerCase()
         )) {
             onJobRoleSelect(searchText.trim());
@@ -198,7 +212,7 @@ const JobRoleDropdown = ({
                 }}>
                     Job role *
                 </Text>
-                
+
                 <View style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
@@ -235,7 +249,7 @@ const JobRoleDropdown = ({
                 }}>
                     Job role *
                 </Text>
-                
+
                 <View style={{
                     backgroundColor: '#ffe6e6',
                     borderRadius: responsiveWidth(3),
@@ -253,7 +267,7 @@ const JobRoleDropdown = ({
                         {error}
                     </Text>
                 </View>
-                
+
                 <TouchableOpacity
                     style={{
                         backgroundColor: '#007bff',
@@ -273,7 +287,7 @@ const JobRoleDropdown = ({
                         Retry
                     </Text>
                 </TouchableOpacity>
-                
+
                 {/* Debug information */}
                 {/* {__DEV__ && salonDetails && (
                     <View style={{
@@ -344,14 +358,17 @@ const JobRoleDropdown = ({
                     fontWeight: '400',
                     flex: 1
                 }}>
-                    {selectedJobRole || 
-                     (!salonDetails ? 'Loading...' : 
-                      jobRoles.length === 0 ? 'No job roles available' : 
-                      'Select job role')}
+                    {selectedJobRole ||
+                        (!salonDetails ? 'Loading...' :
+                            jobRoles.length === 0 ? 'No job roles available' :
+                                'Select job role')}
                 </Text>
-                <Text style={{ color: '#666', fontSize: responsiveFontSize(2) }}>
-                    ▼
-                </Text>
+                {/* <Ionicons
+                    name="chevron-down"
+                    size={responsiveFontSize(2.3)}
+                    color="#8A2BE2" // match dropdown icon color
+                    style={{ marginLeft: responsiveWidth(2) }}
+                /> */}
             </TouchableOpacity>
 
             {validationError ? (
@@ -368,131 +385,218 @@ const JobRoleDropdown = ({
             <Modal
                 visible={isDropdownOpen}
                 transparent={true}
-                animationType="fade"
+                // animationType="fade"
+                animationType="slide"
                 onRequestClose={() => setIsDropdownOpen(false)}
+                style={{
+                    backgroundColor: 'red'
+                }}
             >
-                <TouchableOpacity
+                <View
                     style={{
                         flex: 1,
                         backgroundColor: 'rgba(0,0,0,0.5)',
-                        justifyContent: 'center',
-                        alignItems: 'center'
+                        justifyContent: 'flex-end',
+                        alignItems: 'center',
+                        paddingHorizontal: responsiveWidth(4),
                     }}
-                    onPress={() => setIsDropdownOpen(false)}
+                // onPress={() => setIsDropdownOpen(false)}
                 >
-                    <View style={{
-                        backgroundColor: 'white',
-                        borderRadius: responsiveWidth(3),
-                        width: '90%',
-                        maxHeight: '70%',
-                        padding: responsiveWidth(4)
-                    }}
-                    onStartShouldSetResponder={() => true}
+                    <KeyboardAvoidingView
+                        behavior={Platform.OS === 'ios' ? padding : undefined}
+                        style={{
+                            height: isKeyboardVisible ? 'auto' : 'auto',
+                            marginBottom: isKeyboardVisible ? responsiveHeight(0) : responsiveHeight(0),
+                        }}
                     >
-                        <Text style={{
-                            fontSize: responsiveFontSize(2),
-                            fontWeight: '600',
-                            marginBottom: responsiveHeight(2),
-                            textAlign: 'center',
-                            color: '#333'
-                        }}>
-                            Select Job Role
-                            {salonDetails && salonDetails.data && (
-                                <Text style={{
-                                    fontSize: responsiveFontSize(1.4),
-                                    fontWeight: '400',
-                                    color: '#666'
-                                }}>
-                                    {'\n'}for {salonDetails.data.salonType || salonDetails.data.salonTypeName || 'your salon'}
-                                </Text>
-                            )}
-                        </Text>
-
-                        <TextInput
-                            style={{
-                                backgroundColor: '#f0f0f0',
-                                borderRadius: responsiveWidth(2),
-                                paddingHorizontal: responsiveWidth(3),
-                                height: responsiveHeight(5),
-                                marginBottom: responsiveHeight(2),
-                                fontSize: responsiveFontSize(1.6),
-                                borderWidth: 1,
-                                borderColor: '#e0e0e0'
-                            }}
-                            placeholder="Search or enter custom job role"
-                            placeholderTextColor={'grey'}
-                            value={searchText}
-                            onChangeText={setSearchText}
-                        />
-
-                        {searchText && !filteredJobRoles.some(role => 
-                            role.jobRoleName.toLowerCase() === searchText.toLowerCase()
-                        ) && (
-                            <TouchableOpacity
+                        <View style={{
+                            backgroundColor: 'white',
+                            borderTopLeftRadius: responsiveWidth(5),
+                            borderTopRightRadius: responsiveWidth(5),
+                            width: '100%',
+                            // maxHeight: '70%',
+                            // padding: responsiveWidth(4),
+                        }}
+                            onStartShouldSetResponder={() => true}
+                        >
+                            <LinearGradient
+                                colors={['#273186', '#E194D3']}
+                                start={{ x: 0.1, y: 0.1 }}
+                                end={{ x: 1, y: 0.5 }}
                                 style={{
-                                    backgroundColor: '#007bff',
-                                    paddingVertical: responsiveHeight(1.5),
-                                    paddingHorizontal: responsiveWidth(4),
-                                    borderRadius: responsiveWidth(2),
-                                    marginBottom: responsiveHeight(1),
+                                    borderTopLeftRadius: responsiveWidth(5),
+                                    borderTopRightRadius: responsiveWidth(5),
+                                    paddingVertical: responsiveHeight(3),
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
                                 }}
-                                onPress={handleCustomJobRole}
                             >
                                 <Text style={{
-                                    color: 'white',
-                                    fontSize: responsiveFontSize(1.7),
-                                    fontWeight: '500',
-                                    textAlign: 'center'
+                                    color: '#fff',
+                                    fontSize: responsiveFontSize(2.5),
+                                    fontWeight: '700',
                                 }}>
-                                    Add "{searchText}" as custom job role
+                                    Job Role
                                 </Text>
-                            </TouchableOpacity>
-                        )}
+                            </LinearGradient>
 
-                        <FlatList
-                            data={filteredJobRoles}
-                            renderItem={renderJobRoleItem}
-                            keyExtractor={(item) => item.jobRoleId}
-                            style={{
-                                maxHeight: responsiveHeight(40),
-                                borderWidth: 1,
-                                borderColor: '#e0e0e0',
-                                borderRadius: responsiveWidth(2)
-                            }}
-                            showsVerticalScrollIndicator={false}
-                            ListEmptyComponent={
-                                <Text style={{
-                                    textAlign: 'center',
-                                    color: '#666',
-                                    fontSize: responsiveFontSize(1.6),
-                                    paddingVertical: responsiveHeight(2)
-                                }}>
-                                    {jobRoles.length === 0 ? 
-                                        'No job roles available for this salon type' : 
-                                        'No job roles found'
-                                    }
-                                </Text>
-                            }
-                        />
-
-                        <TouchableOpacity
-                            style={{
-                                marginTop: responsiveHeight(2),
-                                paddingVertical: responsiveHeight(1),
-                                alignItems: 'center'
-                            }}
-                            onPress={() => setIsDropdownOpen(false)}
-                        >
-                            <Text style={{
-                                color: '#666',
-                                fontSize: responsiveFontSize(1.6),
-                                fontWeight: '500'
+                            <View style={{
+                                paddingHorizontal: responsiveWidth(3.5),
                             }}>
-                                Close
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                </TouchableOpacity>
+                                <TextInput
+                                    style={{
+                                        backgroundColor: '#f5f5f5',
+                                        borderRadius: responsiveWidth(2),
+                                        paddingHorizontal: responsiveWidth(3),
+                                        height: responsiveHeight(6),
+                                        marginTop: responsiveHeight(2),
+                                        marginBottom: responsiveHeight(2),
+                                        fontSize: responsiveFontSize(1.7),
+                                        
+                                    }}
+                                    placeholder="Search or enter custom job role"
+                                    placeholderTextColor={'grey'}
+                                    value={searchText}
+                                    onChangeText={setSearchText}
+                                />
+
+                                {/* {searchText && !filteredJobRoles.some(role =>
+                                role.jobRoleName.toLowerCase() === searchText.toLowerCase()
+                            ) && (
+                                    <TouchableOpacity
+                                        style={{
+                                            backgroundColor: '#007bff',
+                                            paddingVertical: responsiveHeight(1.5),
+                                            paddingHorizontal: responsiveWidth(4),
+                                            borderRadius: responsiveWidth(2),
+                                            marginBottom: responsiveHeight(1),
+                                        }}
+                                        onPress={handleCustomJobRole}
+                                    >
+                                        <Text style={{
+                                            color: 'white',
+                                            fontSize: responsiveFontSize(1.7),
+                                            fontWeight: '500',
+                                            textAlign: 'center'
+                                        }}>
+                                            Add "{searchText}" as custom job role
+                                        </Text>
+                                    </TouchableOpacity>
+                                )} */}
+
+                                {/* <FlatList
+                                data={filteredJobRoles}
+                                renderItem={renderJobRoleItem}
+                                keyExtractor={(item) => item.jobRoleId}
+                                style={{
+                                    maxHeight: responsiveHeight(40),
+                                    borderWidth: 1,
+                                    borderColor: '#e0e0e0',
+                                    borderRadius: responsiveWidth(2)
+                                }}
+                                showsVerticalScrollIndicator={false}
+                                ListEmptyComponent={
+                                    <Text style={{
+                                        textAlign: 'center',
+                                        color: '#666',
+                                        fontSize: responsiveFontSize(1.6),
+                                        paddingVertical: responsiveHeight(2)
+                                    }}>
+                                        {jobRoles.length === 0 ?
+                                            'No job roles available for this salon type' :
+                                            'No job roles found'
+                                        }
+                                    </Text>
+                                }
+                            /> */}
+
+                                {filteredJobRoles.length > 0 ? (
+                                    <FlatList
+                                        data={filteredJobRoles}
+                                        renderItem={renderJobRoleItem}
+                                        keyExtractor={(item) => item.jobRoleId}
+                                        style={{
+                                            maxHeight: responsiveHeight(35),
+                                            borderWidth: 1,
+                                            borderColor: '#e0e0e0',
+                                            borderRadius: responsiveWidth(2),
+                                        }}
+                                        showsVerticalScrollIndicator={false}
+                                    />
+                                ) : (
+                                    <Text
+                                        style={{
+                                            textAlign: 'center',
+                                            color: '#666',
+                                            fontSize: responsiveFontSize(1.6),
+                                            paddingVertical: responsiveHeight(2),
+                                        }}
+                                    >
+                                        {jobRoles.length === 0
+                                            ? 'No job roles available for this salon type'
+                                            : 'No job roles found'}
+                                    </Text>
+                                )}
+
+                                <View
+                                    style={{
+                                        flexDirection: 'row',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        width: '100%', backgroundColor: '#fff',
+                                        marginBottom: responsiveHeight(1.2),
+                                        paddingTop: 14,
+                                        marginHorizontal: responsiveWidth(0.5),
+                                        gap: responsiveWidth(4),
+                                    }}
+                                >
+                                    <TouchableOpacity
+                                        style={{
+                                            backgroundColor: '#fff',
+                                            borderRadius: 10,
+                                            borderWidth: 1.5,
+                                            borderColor: '#E8E7E7',
+                                            flex: 1,
+                                            height: responsiveHeight(6),
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            // marginRight: 6,
+                                        }}
+                                        onPress={() => setIsDropdownOpen(false)}
+                                    >
+                                        <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                                    </TouchableOpacity>
+
+                                    <TouchableOpacity
+                                        style={{
+                                            flex: 1,
+                                            height: responsiveHeight(6),
+                                            borderRadius: 10,
+                                            overflow: 'hidden',
+                                        }}
+                                        onPress={handleCustomJobRole}
+                                    >
+                                        <LinearGradient
+                                            colors={['#273186', '#E194D3']}
+                                            start={{ x: 0.1, y: 0.1 }}
+                                            end={{ x: 1, y: 0.5 }}
+                                            style={{
+                                                borderRadius: responsiveWidth(2),
+                                                height: responsiveHeight(6),
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            }}
+                                        >
+                                            <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                                                {isAdding ? 'Adding...' : 'Add'}
+                                            </Text>
+                                        </LinearGradient>
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+                        </View>
+                    </KeyboardAvoidingView>
+                </View>
             </Modal>
         </View>
     );
