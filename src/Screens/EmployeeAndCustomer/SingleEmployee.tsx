@@ -207,22 +207,22 @@ const SingleEmployeeScreen = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color="#884EA0" />
-        <Text style={{
-          color: '#884EA0',
-          fontSize: 15,
-          fontWeight: '500',
-          marginTop: 10,
-          textAlign: 'center'
-        }}>
-          Loading Employee Details...
-        </Text>
-      </View>
-    );
-  }
+  if (loading || !employee?.employeeId) {
+      return (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size={30} color="#884EA0" />
+          <Text style={{
+            color: '#884EA0',
+            fontSize: 15,
+            fontWeight: '500',
+            marginTop: 10,
+            textAlign: 'center'
+          }}>
+            Loading Employee Details...
+          </Text>
+        </View>
+      );
+    }
   const capitalizeFirstLetter = (str: string) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();

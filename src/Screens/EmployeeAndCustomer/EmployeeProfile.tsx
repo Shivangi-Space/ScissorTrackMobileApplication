@@ -766,7 +766,7 @@ const EmployeeProfileScreen = () => {
     }
   };
 
-
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
   );
@@ -3011,7 +3011,11 @@ const EmployeeProfileScreen = () => {
   //   throw new Error('Function not implemented.');
   // }
 
-  if (loading) {
+
+  const fourteenYearsAgo = new Date();
+  fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
+
+  if (loading || !employee?.employeeId) {
     return (
       <View style={styles.loaderContainer}>
         <ActivityIndicator size="large" color="#884EA0" />
@@ -3028,8 +3032,6 @@ const EmployeeProfileScreen = () => {
     );
   }
 
-  const fourteenYearsAgo = new Date();
-  fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
 
   return (
     <View style={styles.container}>
@@ -5477,6 +5479,19 @@ const EmployeeProfileScreen = () => {
                                           )}
                                         /> */}
 
+                                        {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
+                                          <Text style={{
+                                            color: '#666',
+                                            fontSize: responsiveFontSize(1.5),
+                                            // fontStyle: 'italic',
+                                            marginTop: responsiveHeight(-0.5),
+                                            marginBottom: responsiveHeight(1),
+                                            alignSelf: 'flex-start'
+                                          }}>
+                                            After completing the target, the employee will earn the specified commission.
+                                          </Text>
+                                        )}
+
                                         {editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' && (
                                           <>
                                             <View style={{
@@ -5489,7 +5504,10 @@ const EmployeeProfileScreen = () => {
                                                 // marginLeft: responsiveWidth(2),
                                                 marginTop: responsiveHeight(1),
                                                 marginBottom: responsiveHeight(1),
-                                              }}>Target value *</Text>
+                                              }}>
+                                                {/* Target value * */}
+                                                Target to achieve *
+                                                </Text>
                                               <TextInput
                                                 style={{
                                                   backgroundColor: '#f5f5f5',
@@ -5540,7 +5558,7 @@ const EmployeeProfileScreen = () => {
                                             // marginLeft: responsiveWidth(2),
                                             marginTop: responsiveHeight(1),
                                             marginBottom: responsiveHeight(1),
-                                          }}>Commission Percentage *</Text>
+                                          }}>Commission percentage *</Text>
 
                                           <TextInput
                                             style={{
@@ -6318,8 +6336,6 @@ const EmployeeProfileScreen = () => {
         </View>
       </Modal>
     </View>
-    // </View>
-    // </View>
   );
 };
 

@@ -5250,6 +5250,20 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         )}
                                                                     /> */}
 
+                                                                    {/* ✅ Helper Text when targetBased is Yes */}
+                                                                    {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
+                                                                        <Text style={{
+                                                                            color: '#666',
+                                                                            fontSize: responsiveFontSize(1.5),
+                                                                            // fontStyle: 'italic',
+                                                                            marginTop: responsiveHeight(-0.5),
+                                                                            marginBottom: responsiveHeight(1),
+                                                                            alignSelf: 'flex-start'
+                                                                        }}>
+                                                                            After completing the target, the employee will earn the specified commission.
+                                                                        </Text>
+                                                                    )}
+
                                                                     {/* Target Input (if needed) */}
                                                                     {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
                                                                         <View style={{
@@ -5262,7 +5276,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 // marginLeft: responsiveWidth(2),
                                                                                 marginTop: responsiveHeight(1),
                                                                                 marginBottom: responsiveHeight(1),
-                                                                            }}>Target value *</Text>
+                                                                            }}>
+                                                                                {/* Target value * */}
+                                                                                Target to achieve *
+                                                                            </Text>
                                                                             <TextInput
                                                                                 style={{
                                                                                     backgroundColor: '#f5f5f5',
@@ -5312,7 +5329,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             // marginLeft: responsiveWidth(2),
                                                                             marginTop: responsiveHeight(1),
                                                                             marginBottom: responsiveHeight(1),
-                                                                        }}>Commission Percentage *</Text>
+                                                                        }}>Commission percentage *</Text>
                                                                         <TextInput
                                                                             style={{
                                                                                 backgroundColor: '#f5f5f5',
@@ -5357,6 +5374,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             {modalValidationErrors.commission}
                                                                         </Text>
                                                                     )}
+
+
 
                                                                     {/* Buttons */}
                                                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: 10, backgroundColor: '#fff' }}>
