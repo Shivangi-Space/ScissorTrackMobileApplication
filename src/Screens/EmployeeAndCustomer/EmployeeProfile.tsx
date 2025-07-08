@@ -770,6 +770,7 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+  
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
@@ -803,6 +804,8 @@ const EmployeeProfileScreen = () => {
   const [joiningCalendarVisible, setJoiningCalendarVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
+  const [shiftModalKey, setShiftModalKey] = useState(0);
+
   const [isTimePickerVisible, setTimePickerVisible] = useState(false);
   const [activeTimeField, setActiveTimeField] = useState<{
     day: string;
@@ -869,6 +872,49 @@ const EmployeeProfileScreen = () => {
       setIsLoadingSkills(false);
     }
   };
+  type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
+type WorkingHours = {
+  [key in DayOfWeek]?: {
+    start: string;
+    end: string;
+    startPeriod: 'AM' | 'PM';
+    endPeriod: 'AM' | 'PM';
+  };
+};
+const freshWorkingHours: any = {};
+
+// ✅ Then this
+useEffect(() => {
+  if (shiftTimeModalVisible && editableData?.employeeShiftTime?.length > 0) {
+    console.log('Modal opened, syncing workingHours with editableData');
+
+    const freshWorkingHours: any = {};
+
+    editableData.employeeShiftTime.forEach(shift => {
+      const {
+        day,
+        startTime = '00:00',
+        endTime = '00:00',
+        period = 'AM',
+      } = shift;
+
+      if (day) {
+        freshWorkingHours[day] = {
+          start: startTime,
+          end: endTime,
+          startPeriod: period || 'AM',
+          endPeriod: period || 'PM', // fallback default — if needed you can split it differently
+        };
+      }
+    });
+
+    console.log('This is shift Timings', freshWorkingHours);
+
+    setWorkingHours(freshWorkingHours);
+    setAutoFilledDays([]);
+    setIsAutoFillEnabled(false);
+  }
+}, [shiftTimeModalVisible]);
 
   // useEffect(() => {
   //   if (employee?.employeeShiftTime) {
@@ -1907,6 +1953,29 @@ const EmployeeProfileScreen = () => {
     setShiftTimeModalVisible(false);
     return true;
   };
+  useEffect(() => {
+    if (shiftTimeModalVisible) {
+      const mapped = convertBusinessHoursToWorkingHours(salonBusinessHours);
+  
+      const matchedDays = Object.entries(mapped).filter(([day, salon]) => {
+        const current = workingHours[day];
+        return (
+          current &&
+          salon &&
+          current.start === salon.start &&
+          current.end === salon.end &&
+          current.startPeriod === salon.startPeriod &&
+          current.endPeriod === salon.endPeriod
+        );
+      });
+  
+      const isFullyMatched = matchedDays.length === Object.keys(mapped).length;
+  
+      setIsAutoFillEnabled(isFullyMatched);
+      setAutoFilledDays(isFullyMatched ? Object.keys(mapped) : []);
+    }
+  }, [shiftTimeModalVisible]);
+  
   
 
   // const populateWorkingHoursFromEditableData = () => {
@@ -3893,6 +3962,7 @@ const EmployeeProfileScreen = () => {
                   onPress={() => {
                     console.log('editableData.employeeShiftTime:', editableData?.employeeShiftTime);
                     populateWorkingHoursFromEditableData(); // ✅ populate existing shift times
+                    setShiftModalKey(prev => prev + 1);
                     setShiftTimeModalVisible(true);
                   }}
                   >
@@ -3917,6 +3987,7 @@ const EmployeeProfileScreen = () => {
                 </TouchableOpacity>
 
                 <Modal
+                key={shiftModalKey}
                   isVisible={shiftTimeModalVisible}
                   // transparent={true}
                   animationType="slide"
