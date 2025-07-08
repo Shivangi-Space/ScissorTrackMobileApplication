@@ -191,7 +191,7 @@ const SingleEmployeeScreen = () => {
       setfilteredExpenseList([...expenseList]);
     }
   }, [selectedTab, selectedExpenseFilter, expenseList]);
-  
+
 
   const getSingleEmployeeDataFunc = async (customerId: string) => {
     try {
@@ -445,121 +445,121 @@ const SingleEmployeeScreen = () => {
   // Products tab content
 
   // Updated renderProductsContent function
- // Render Products Content
- const renderProductsContent = () => {
-  const hasProducts = filteredProductList.length > 0 && productList.length > 0;
+  // Render Products Content
+  const renderProductsContent = () => {
+    const hasProducts = filteredProductList.length > 0 && productList.length > 0;
 
-  return (
-    <View>
-      {hasProducts && (
-        <View style={styles.subTabContainer}>
-          {uniqueProducts
-            .filter(productName => productName.toLowerCase() !== 'all')
-            .map(productName => (
-              <TouchableOpacity
-                key={productName}
-                style={[
-                  styles.subTab,
-                  selectedProductFilter === productName && styles.activeTab
-                ]}
-                onPress={() => {
-                  setSelectedProductFilter(productName);
-                  applyProductFilter(productList, productName);
-                }}
-              >
-                <Text
+    return (
+      <View>
+        {hasProducts && (
+          <View style={styles.subTabContainer}>
+            {uniqueProducts
+              .filter(productName => productName.toLowerCase() !== 'all')
+              .map(productName => (
+                <TouchableOpacity
+                  key={productName}
                   style={[
-                    styles.subTabText,
-                    selectedProductFilter === productName && styles.activeSubTabText
+                    styles.subTab,
+                    selectedProductFilter === productName && styles.activeTab
                   ]}
+                  onPress={() => {
+                    setSelectedProductFilter(productName);
+                    applyProductFilter(productList, productName);
+                  }}
                 >
-                  {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
-                </Text>
-              </TouchableOpacity>
-            ))}
-        </View>
-      )}
-
-      <ScrollView>
-        {filteredProductList.length > 0 ? (
-          filteredProductList.map((product, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.serviceCard}
-              onPress={async () => {
-                try {
-                  if (!product?.productId) {
-                    showToast("This product doesn't exist");
-                    return;
-                  }
-
-                  const response = await getSingleProductData(
-                    org.customerId,
-                    org.salonId,
-                    product.productId
-                  );
-
-                  if (
-                    response?.statuscode === 404 ||
-                    !response?.data ||
-                    Object.keys(response.data).length === 0 ||
-                    ['deleted', 'inactive'].includes(response.data.status?.toLowerCase())
-                  ) {
-                    showToast("This product doesn't exist");
-                    return;
-                  }
-
-                  navigation.navigate('SingleProduct' as never, {
-                    product: {
-                      ...response.data,
-                      productId: response.data.productId || product.productId,
-                    },
-                  } as never);
-                } catch (err) {
-                  console.error('Error fetching product:', err);
-                  showToast("This product doesn't exist");
-                }
-              }}
-            >
-              <View style={styles.cardListContent}>
-                <View style={styles.avatarSection}>
-                  <View style={styles.avatarContainer}>
-                    <MaterialCommunityIcons
-                      name="cart-outline"
-                      size={24}
-                      color="#555"
-                    />
-                  </View>
-                  <View>
-                    <Text style={styles.serviceName}>
-                      {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
-                    </Text>
-                    <Text style={styles.serviceCategory}>
-                      ₹{product.productAmount || 0}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.amountContainer}>
-                  <Text style={styles.amountText}>
-                    {formatDate(product.productCreatedDate || product.createdAt)}
+                  <Text
+                    style={[
+                      styles.subTabText,
+                      selectedProductFilter === productName && styles.activeSubTabText
+                    ]}
+                  >
+                    {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
                   </Text>
-                  <Image
-                    source={require('../../assets/Icons/arrowleft.png')}
-                    style={styles.chevronIcon}
-                  />
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))
-        ) : (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No products found</Text>
+                </TouchableOpacity>
+              ))}
           </View>
         )}
-      </ScrollView>
-    </View>
-  );
-};
+
+        <ScrollView>
+          {filteredProductList.length > 0 ? (
+            filteredProductList.map((product, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.serviceCard}
+                onPress={async () => {
+                  try {
+                    if (!product?.productId) {
+                      showToast("This product doesn't exist");
+                      return;
+                    }
+
+                    const response = await getSingleProductData(
+                      org.customerId,
+                      org.salonId,
+                      product.productId
+                    );
+
+                    if (
+                      response?.statuscode === 404 ||
+                      !response?.data ||
+                      Object.keys(response.data).length === 0 ||
+                      ['deleted', 'inactive'].includes(response.data.status?.toLowerCase())
+                    ) {
+                      showToast("This product doesn't exist");
+                      return;
+                    }
+
+                    navigation.navigate('SingleProduct' as never, {
+                      product: {
+                        ...response.data,
+                        productId: response.data.productId || product.productId,
+                      },
+                    } as never);
+                  } catch (err) {
+                    console.error('Error fetching product:', err);
+                    showToast("This product doesn't exist");
+                  }
+                }}
+              >
+                <View style={styles.cardListContent}>
+                  <View style={styles.avatarSection}>
+                    <View style={styles.avatarContainer}>
+                      <MaterialCommunityIcons
+                        name="cart-outline"
+                        size={24}
+                        color="#555"
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.serviceName}>
+                        {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
+                      </Text>
+                      <Text style={styles.serviceCategory}>
+                        ₹{product.productAmount || 0}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.amountContainer}>
+                    <Text style={styles.amountText}>
+                      {formatDate(product.productCreatedDate || product.createdAt)}
+                    </Text>
+                    <Image
+                      source={require('../../assets/Icons/arrowleft.png')}
+                      style={styles.chevronIcon}
+                    />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No products found</Text>
+            </View>
+          )}
+        </ScrollView>
+      </View>
+    );
+  };
 
   // Expenses tab content
   const renderExpensesContent = () => {
@@ -576,16 +576,16 @@ const SingleEmployeeScreen = () => {
                     showToast("This expense doesn't exist");
                     return;
                   }
-              
+
                   const response = await getSingleExpense(
                     org.customerId,
                     org.salonId,
                     expense.expenseId,
                     expense.expenseCreatedDate
                   );
-              
+
                   const expenseData = response?.data;
-              
+
                   if (
                     !expenseData ||
                     !expenseData.expenseId ||
@@ -594,7 +594,7 @@ const SingleEmployeeScreen = () => {
                     showToast("This expense doesn't exist");
                     return;
                   }
-              
+
                   const completeExpenseData = {
                     ...expenseData,
                     expenseId: expenseData.expenseId || expense.expenseId,
@@ -612,7 +612,7 @@ const SingleEmployeeScreen = () => {
                     employeeId: employee.employeeId,
                     employeeName: employee.employeeName,
                   };
-              
+
                   navigation.navigate('SingleExpense' as never, {
                     expense: completeExpenseData,
                   } as never);
@@ -621,7 +621,7 @@ const SingleEmployeeScreen = () => {
                   showToast("This expense doesn't exist");
                 }
               }}
-              
+
             >
               <View style={styles.cardListContent}>
                 <View style={styles.avatarSection}>
@@ -631,7 +631,7 @@ const SingleEmployeeScreen = () => {
                       style={styles.avatarImage}
                     />
                   </View>
-  
+
                   <View>
                     <Text style={styles.serviceName}>
                       {capitalizeFirstLetter(expense.expenseName)}
@@ -642,10 +642,10 @@ const SingleEmployeeScreen = () => {
                     </Text>
                   </View>
                 </View>
-  
+
                 <View style={styles.amountContainer}>
                   <Text style={styles.amountText}>
-                  ₹{expense.expenseAmount}
+                    ₹{expense.expenseAmount}
                   </Text>
                   <Image
                     source={require('../../assets/Icons/arrowleft.png')}
@@ -663,7 +663,7 @@ const SingleEmployeeScreen = () => {
       </ScrollView>
     );
   };
-  
+
   return (
     <View style={styles.container}>
       {/* Gradient Header */}
@@ -711,7 +711,7 @@ const SingleEmployeeScreen = () => {
         {/* First row */}
         <View style={styles.cardRow}>
           {/* Employee Income */}
-          {employee?.employeeSalaryDetails?.type === 'Fixed' || employee?.employeeSalaryDetails?.type === 'FixedAndCommission' ? (
+          {/* {employee?.employeeSalaryDetails?.type === 'Fixed' || employee?.employeeSalaryDetails?.type === 'FixedAndCommission' ? (
             <View style={styles.card}>
               <View style={styles.cardContent}>
                 <Text style={styles.cardLabel}>Salary Amount</Text>
@@ -729,7 +729,31 @@ const SingleEmployeeScreen = () => {
                 </Text>
               </View>
             </View>
-          ) : null}
+          ) : null} */}
+          {(employee?.employeeSalaryDetails?.type === 'Fixed' ||
+            employee?.employeeSalaryDetails?.type === 'Fixed + Commission' ||
+            employee?.employeeSalaryDetails?.type === 'FixedAndCommission') && (
+              <View style={styles.card}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardLabel}>Salary Amount</Text>
+                  <Text style={styles.cardValue}>
+                    ₹ {employee?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '0'}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+          {employee?.employeeSalaryDetails?.type === 'Commission' && (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Salary Commission</Text>
+                <Text style={styles.cardValue}>
+                  {employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '0'}%
+                </Text>
+              </View>
+            </View>
+          )}
+
 
           {/* Employee overall commission */}
           <View style={styles.card}>
@@ -903,70 +927,70 @@ const SingleEmployeeScreen = () => {
         </View>
       )}
 
-       {/* Product Filter - styled like range filter tabs - only show for Products tab */}
-       {selectedTab === 'Products' && filteredProductList.length > 0 && (
-  <View style={styles.subTabContainer}>
-    {uniqueProducts
-      .filter(productName => productName.toLowerCase() !== 'all')
-      .map(productName => (
-        <TouchableOpacity
-          key={productName}
-          style={[
-            styles.subTab,
-            selectedProductFilter === productName && styles.activeTab
-          ]}
-          onPress={() => {
-            setSelectedProductFilter(productName);
-            applyProductFilter(productList, productName);
-          }}
-        >
-          <Text
-            style={[
-              styles.subTabText,
-              selectedProductFilter === productName && styles.activeSubTabText
-            ]}
-          >
-            {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
-          </Text>
-        </TouchableOpacity>
-      ))}
-  </View>
-)}
+      {/* Product Filter - styled like range filter tabs - only show for Products tab */}
+      {selectedTab === 'Products' && filteredProductList.length > 0 && (
+        <View style={styles.subTabContainer}>
+          {uniqueProducts
+            .filter(productName => productName.toLowerCase() !== 'all')
+            .map(productName => (
+              <TouchableOpacity
+                key={productName}
+                style={[
+                  styles.subTab,
+                  selectedProductFilter === productName && styles.activeTab
+                ]}
+                onPress={() => {
+                  setSelectedProductFilter(productName);
+                  applyProductFilter(productList, productName);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.subTabText,
+                    selectedProductFilter === productName && styles.activeSubTabText
+                  ]}
+                >
+                  {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
+                </Text>
+              </TouchableOpacity>
+            ))}
+        </View>
+      )}
 
 
-{selectedTab === 'Expenses' && expenseList.length > 0 && (
-  <View style={styles.subTabContainer}>
-    {uniqueExpenses.map((status) => (
-      <TouchableOpacity
-        key={status}
-        style={[
-          styles.subTab, // same style used for service tabs
-          selectedExpenseFilter === status && styles.activeTab
-        ]}
-        onPress={() => {
-          setSelectedExpenseFilter(status);
-          if (status === 'all') {
-            setfilteredExpenseList([...expenseList]);
-          } else {
-            const filtered = expenseList.filter(exp => exp.status === status);
-            setfilteredExpenseList(filtered);
-          }
-        }}
-      >
-        <Text
-          style={[
-            styles.subTabText,
-            selectedExpenseFilter === status && styles.activeSubTabText
-          ]}
-        >
-          {status === 'all'
-            ? 'All Expenses'
-            : status.charAt(0).toUpperCase() + status.slice(1)}
-        </Text>
-      </TouchableOpacity>
-    ))}
-  </View>
-)}
+      {selectedTab === 'Expenses' && expenseList.length > 0 && (
+        <View style={styles.subTabContainer}>
+          {uniqueExpenses.map((status) => (
+            <TouchableOpacity
+              key={status}
+              style={[
+                styles.subTab, // same style used for service tabs
+                selectedExpenseFilter === status && styles.activeTab
+              ]}
+              onPress={() => {
+                setSelectedExpenseFilter(status);
+                if (status === 'all') {
+                  setfilteredExpenseList([...expenseList]);
+                } else {
+                  const filtered = expenseList.filter(exp => exp.status === status);
+                  setfilteredExpenseList(filtered);
+                }
+              }}
+            >
+              <Text
+                style={[
+                  styles.subTabText,
+                  selectedExpenseFilter === status && styles.activeSubTabText
+                ]}
+              >
+                {status === 'all'
+                  ? 'All Expenses'
+                  : status.charAt(0).toUpperCase() + status.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
 
 
       <View style={styles.tabContent}>

@@ -3264,6 +3264,36 @@ const EmployeeProfileScreen = () => {
                         ?.fixedSalaryValue || ''}
                     </Text>
                   </View>
+
+                  {/* Commission */}
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Commission</Text>
+                    <Text
+                      style={{
+                        fontSize: responsiveFontSize(1.8),
+                        color: '#333',
+                        flex: 2,
+                        textAlign: 'right',
+                      }}>
+                      {employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '0'}%
+                    </Text>
+                  </View>
+
+                  {/* Target Value (Only if targetBased is "Yes") */}
+                  {employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Target Value</Text>
+                      <Text
+                        style={{
+                          fontSize: responsiveFontSize(1.8),
+                          color: '#333',
+                          flex: 2,
+                          textAlign: 'right',
+                        }}>
+                        {employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue || '0'}
+                      </Text>
+                    </View>
+                  )}
                 </>
               )}
 
