@@ -770,7 +770,7 @@ const EmployeeProfileScreen = () => {
     }
   };
 
-  
+
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedDate, setSelectedDate] = useState(
     employee?.employeeJoiningDate || null,
@@ -873,48 +873,50 @@ const EmployeeProfileScreen = () => {
     }
   };
   type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
-type WorkingHours = {
-  [key in DayOfWeek]?: {
-    start: string;
-    end: string;
-    startPeriod: 'AM' | 'PM';
-    endPeriod: 'AM' | 'PM';
+  type WorkingHours = {
+    [key in DayOfWeek]?: {
+      start: string;
+      end: string;
+      startPeriod: 'AM' | 'PM';
+      endPeriod: 'AM' | 'PM';
+    };
   };
-};
-const freshWorkingHours: any = {};
+  const freshWorkingHours: any = {};
 
-// ✅ Then this
-useEffect(() => {
-  if (shiftTimeModalVisible && editableData?.employeeShiftTime?.length > 0) {
-    console.log('Modal opened, syncing workingHours with editableData');
-
-    const freshWorkingHours: any = {};
-
-    editableData.employeeShiftTime.forEach(shift => {
-      const {
-        day,
-        startTime = '00:00',
-        endTime = '00:00',
-        period = 'AM',
-      } = shift;
-
-      if (day) {
-        freshWorkingHours[day] = {
-          start: startTime,
-          end: endTime,
-          startPeriod: period || 'AM',
-          endPeriod: period || 'PM', // fallback default — if needed you can split it differently
-        };
-      }
-    });
-
-    console.log('This is shift Timings', freshWorkingHours);
-
-    setWorkingHours(freshWorkingHours);
-    setAutoFilledDays([]);
-    setIsAutoFillEnabled(false);
-  }
-}, [shiftTimeModalVisible]);
+  // ✅ Then this
+  useEffect(() => {
+    if (shiftTimeModalVisible && editableData?.employeeShiftTime?.length > 0) {
+      console.log('Modal opened, syncing workingHours with editableData');
+  
+      const freshWorkingHours: any = {};
+  
+      editableData.employeeShiftTime.forEach(shift => {
+        const {
+          day,
+          start = '00:00',
+          end = '00:00',
+          startPeriod = 'AM',
+          endPeriod = 'PM',
+        } = shift;
+  
+        if (day) {
+          freshWorkingHours[day] = {
+            start,
+            end,
+            startPeriod,
+            endPeriod,
+          };
+        }
+      });
+  
+      console.log('This is shift Timings', freshWorkingHours);
+  
+      setWorkingHours(freshWorkingHours);
+      setAutoFilledDays([]);
+      setIsAutoFillEnabled(false);
+    }
+  }, [shiftTimeModalVisible]);
+  
 
   // useEffect(() => {
   //   if (employee?.employeeShiftTime) {
@@ -990,7 +992,7 @@ useEffect(() => {
     });
     setShiftTimeError('');
     setIsAutoFillEnabled(false);        // ✅ reset auto fill checkbox
-  setAutoFilledDays([]);              // ✅ clear auto-filled state
+    setAutoFilledDays([]);              // ✅ clear auto-filled state
   };
 
 
@@ -1913,23 +1915,23 @@ useEffect(() => {
       const isEndFilled = times.end !== '' && times.end !== '00:00';
       return isStartFilled && isEndFilled;
     });
-  
+
     if (!hasValidShift) {
       setShiftTimeError('Please select both start and end times for at least one day.');
       return false;
     }
-  
+
     const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
       const isStartEmpty = times.start === '' || times.start === '00:00';
       const isEndEmpty = times.end === '' || times.end === '00:00';
       return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
     });
-  
+
     if (hasInvalidShift) {
       setShiftTimeError('Please select both start and end times for at least one day.');
       return false;
     }
-  
+
     const shiftTimes = Object.entries(workingHours)
       .filter(([_, times]) => {
         const isStartFilled = times.start !== '' && times.start !== '00:00';
@@ -1943,12 +1945,12 @@ useEffect(() => {
         startPeriod: times.startPeriod || 'AM',
         endPeriod: times.endPeriod || 'PM',
       }));
-  
+
     setEditableData(prev => ({
       ...prev,
       employeeShiftTime: shiftTimes,
     }));
-  
+
     setShiftTimeError('');
     setShiftTimeModalVisible(false);
     return true;
@@ -1956,7 +1958,7 @@ useEffect(() => {
   useEffect(() => {
     if (shiftTimeModalVisible) {
       const mapped = convertBusinessHoursToWorkingHours(salonBusinessHours);
-  
+
       const matchedDays = Object.entries(mapped).filter(([day, salon]) => {
         const current = workingHours[day];
         return (
@@ -1968,15 +1970,15 @@ useEffect(() => {
           current.endPeriod === salon.endPeriod
         );
       });
-  
+
       const isFullyMatched = matchedDays.length === Object.keys(mapped).length;
-  
+
       setIsAutoFillEnabled(isFullyMatched);
       setAutoFilledDays(isFullyMatched ? Object.keys(mapped) : []);
     }
   }, [shiftTimeModalVisible]);
-  
-  
+
+
 
   // const populateWorkingHoursFromEditableData = () => {
   //   if (editableData?.employeeShiftTime && Array.isArray(editableData.employeeShiftTime)) {
@@ -3953,11 +3955,9 @@ useEffect(() => {
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
                     marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
                     marginHorizontal: responsiveWidth(3.5),
                     borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
+                    justifyContent: 'center', // ensure inner content is centered vertically
                   }}
                   onPress={() => {
                     console.log('editableData.employeeShiftTime:', editableData?.employeeShiftTime);
@@ -3965,29 +3965,36 @@ useEffect(() => {
                     setShiftModalKey(prev => prev + 1);
                     setShiftTimeModalVisible(true);
                   }}
-                  >
-                  <Text
-                    style={[
-                      {
-                        fontSize: responsiveFontSize(1.8),
-                        color: '#999999',
-                        fontFamily: 'Roboto-Regular',
-                        marginTop: responsiveHeight(1.5),
-                      },
-                      {
-                        color: editableData?.employeeShiftTime?.length
-                          ? 'black'
-                          : 'grey',
-                      },
-                    ]}>
-                    {editableData?.employeeShiftTime?.length
-                      ? 'View shift time'
-                      : 'Add shift time '}
-                  </Text>
+                >
+                  <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center', // 👈 this ensures icon & text align vertically
+                    justifyContent: 'space-between',
+                  }}>
+                    <Text
+                      style={[
+                        {
+                          fontSize: responsiveFontSize(1.8),
+                          color: '#999999',
+                          fontFamily: 'Roboto-Regular',
+                          // marginTop: responsiveHeight(1.5),
+                        },
+                        {
+                          color: editableData?.employeeShiftTime?.length
+                            ? 'black'
+                            : 'grey',
+                        },
+                      ]}>
+                      {editableData?.employeeShiftTime?.length
+                        ? 'View shift time'
+                        : 'Add shift time '}
+                    </Text>
+                    <Ionicons name="time-outline" size={18} color="#888" style={{ justifyContent: 'center', alignItems: 'center' }} />
+                  </View>
                 </TouchableOpacity>
 
                 <Modal
-                key={shiftModalKey}
+                  key={shiftModalKey}
                   isVisible={shiftTimeModalVisible}
                   // transparent={true}
                   animationType="slide"
@@ -4022,7 +4029,12 @@ useEffect(() => {
                           color: '#fff',
                           fontSize: responsiveFontSize(2.5),
                           fontWeight: '700',
-                        }}>Add Shift Time</Text>
+                        }}>
+                          {/* Add Shift Time */}
+                          {Array.isArray(editableData?.employeeShiftTime) && editableData.employeeShiftTime.length > 0
+                            ? 'Update Shift Time'
+                            : 'Add Shift Time'}
+                        </Text>
                       </LinearGradient>
 
                       <View style={{
@@ -4060,12 +4072,12 @@ useEffect(() => {
                             if (!isAutoFillEnabled) {
                               // Auto Fill ON → from salon
                               const mappedWorkingHours = convertBusinessHoursToWorkingHours(salonBusinessHours);
-                          
+
                               setWorkingHours(prev => ({
                                 ...prev,
                                 ...mappedWorkingHours,
                               }));
-                          
+
                               setAutoFilledDays(Object.keys(mappedWorkingHours)); // track filled days
                             } else {
                               // Auto Fill OFF → revert to original employeeShiftTime
@@ -4076,7 +4088,7 @@ useEffect(() => {
                                   editableShiftMap[day] = { start, end, startPeriod, endPeriod };
                                 }
                               });
-                          
+
                               const reverted = { ...workingHours };
                               autoFilledDays.forEach(day => {
                                 reverted[day] = editableShiftMap[day] || {
@@ -4086,14 +4098,14 @@ useEffect(() => {
                                   endPeriod: 'PM',
                                 };
                               });
-                          
+
                               setWorkingHours(reverted);
                               setAutoFilledDays([]);
                             }
-                          
+
                             setIsAutoFillEnabled(prev => !prev);
                           }}
-                          
+
                         >
                           {isAutoFillEnabled ? (
                             <LinearGradient
@@ -4763,24 +4775,20 @@ useEffect(() => {
                 <TouchableOpacity onPress={handleCertificateUpload}>
                   <View style={{
                     flexDirection: 'row',
-                    alignItems: 'center', // vertically center icon and text
+                    alignItems: 'center', // this ensures vertical centering
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
                     marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
                     marginHorizontal: responsiveWidth(3.5),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
                   }}>
                     <Ionicons
                       // name="file-upload" 
                       name="cloud-upload-outline"
                       size={20}
                       color="grey"
-                      style={{ marginRight: responsiveWidth(2), marginTop: responsiveWidth(1) }}
+                      style={{ marginRight: responsiveWidth(2), }}
                     />
 
                     <Text
@@ -4790,7 +4798,7 @@ useEffect(() => {
                         fontSize: responsiveFontSize(1.7),
                         color: editableData?.employeeCertificates?.length > 0 ? 'black' : 'grey',
                         fontFamily: 'Roboto-Regular',
-                        marginTop: responsiveHeight(1.5),
+                        // marginTop: responsiveHeight(1.5),
                         flexShrink: 1, // This is important to prevent wrapping!
                       }]}
                     >

@@ -143,7 +143,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     // const [salonId, setSalonId] = useState<string | null>('');
     // const [customerId, setcustomerId] = useState<string | null>('');
     const [salonId, setSalonId] = useState<string | null>(null);
-const [customerId, setCustomerId] = useState<string | null>(null);
+    const [customerId, setCustomerId] = useState<string | null>(null);
     const [employeeId, setEmployeeId] = useState<any>('');
     let customerIdw: any;
     let salonIds: any;
@@ -395,36 +395,36 @@ const [customerId, setCustomerId] = useState<string | null>(null);
 
     const convertBusinessHoursToWorkingHours = (businessHours: any[]) => {
         const mapped: any = {};
-      
+
         businessHours.forEach((slot: any) => {
-          const dayKey = slot.day?.slice(0, 3)?.toUpperCase();
-          const dayMap: any = {
-            MON: 'Mon',
-            TUE: 'Tue',
-            WED: 'Wed',
-            THU: 'Thu',
-            FRI: 'Fri',
-            SAT: 'Sat',
-            SUN: 'Sun',
-          };
-      
-          const mappedDay = dayMap[dayKey];
-          if (!mappedDay) return;
-      
-          const [startTime, startPeriod] = slot.start.split(' ');
-          const [endTime, endPeriod] = slot.end.split(' ');
-      
-          mapped[mappedDay] = {
-            start: startTime,
-            end: endTime,
-            startPeriod,
-            endPeriod,
-          };
+            const dayKey = slot.day?.slice(0, 3)?.toUpperCase();
+            const dayMap: any = {
+                MON: 'Mon',
+                TUE: 'Tue',
+                WED: 'Wed',
+                THU: 'Thu',
+                FRI: 'Fri',
+                SAT: 'Sat',
+                SUN: 'Sun',
+            };
+
+            const mappedDay = dayMap[dayKey];
+            if (!mappedDay) return;
+
+            const [startTime, startPeriod] = slot.start.split(' ');
+            const [endTime, endPeriod] = slot.end.split(' ');
+
+            mapped[mappedDay] = {
+                start: startTime,
+                end: endTime,
+                startPeriod,
+                endPeriod,
+            };
         });
-      
+
         return mapped;
-      };
-      
+    };
+
     // Optimized base64 compression function
     const compressBase64 = (base64String: string): string => {
         // Remove padding characters
@@ -647,15 +647,15 @@ const [customerId, setCustomerId] = useState<string | null>(null);
     //     const fetchSalonDetails = async () => {
     //         try {
     //             setLoading(true);
-    
+
     //             const response = await getSingleSalon(customerId, salonId);
     //             console.log('Salon details fetched:', response);
-    
+
     //             const businessHours = response?.data?.businessHours;
-    
+
     //             if (Array.isArray(businessHours)) {
     //                 setSalonBusinessHours(businessHours);
-    
+
     //                 console.log('Business Hours:');
     //                 businessHours.forEach((slot: any, index: number) => {
     //                     console.log(
@@ -666,52 +666,52 @@ const [customerId, setCustomerId] = useState<string | null>(null);
     //                 console.warn('No valid business hours found in salon details.');
     //                 setSalonBusinessHours([]);
     //             }
-    
+
     //         } catch (error: any) {
     //             console.error('Failed to fetch salon details:', error?.message || error);
     //         } finally {
     //             setLoading(false);
     //         }
     //     };
-    
+
     //     if (customerId && salonId) {
     //         fetchSalonDetails();
     //     }
     // }, [customerId, salonId]);
-    
+
     //EMployee list data
-   useEffect(() => {
-  console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
+    useEffect(() => {
+        console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
 
-  const fetchSalonDetails = async () => {
-    try {
-      setLoading(true);
-      const response = await getSingleSalon(customerId, salonId);
-      console.log('Salon details fetched:', response);
+        const fetchSalonDetails = async () => {
+            try {
+                setLoading(true);
+                const response = await getSingleSalon(customerId, salonId);
+                console.log('Salon details fetched:', response);
 
-      const businessHours = response?.data?.businessHours;
-      if (Array.isArray(businessHours)) {
-        setSalonBusinessHours(businessHours);
-        businessHours.forEach((slot: any, index: number) => {
-          console.log(
-            `Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`
-          );
-        });
-      } else {
-        console.warn('No valid business hours found in salon details.');
-        setSalonBusinessHours([]);
-      }
-    } catch (error: any) {
-      console.error('Failed to fetch salon details:', error?.message || error);
-    } finally {
-      setLoading(false);
-    }
-  };
+                const businessHours = response?.data?.businessHours;
+                if (Array.isArray(businessHours)) {
+                    setSalonBusinessHours(businessHours);
+                    businessHours.forEach((slot: any, index: number) => {
+                        console.log(
+                            `Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`
+                        );
+                    });
+                } else {
+                    console.warn('No valid business hours found in salon details.');
+                    setSalonBusinessHours([]);
+                }
+            } catch (error: any) {
+                console.error('Failed to fetch salon details:', error?.message || error);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-  if (customerId && salonId) {
-    fetchSalonDetails();
-  }
-}, [customerId, salonId]);
+        if (customerId && salonId) {
+            fetchSalonDetails();
+        }
+    }, [customerId, salonId]);
 
 
     const employeeListData = [
@@ -1471,21 +1471,21 @@ const [customerId, setCustomerId] = useState<string | null>(null);
     // }, []);
     useEffect(() => {
         const getSalonIdFromLocalStorage = async () => {
-          try {
-            const customerIdValue = await AsyncStorage.getItem('customerId');
-            const salonIdValue = await AsyncStorage.getItem('salonId');
-      
-            console.log('Retrieved from AsyncStorage:', { customerIdValue, salonIdValue });
-      
-            setCustomerId(customerIdValue);
-            setSalonId(salonIdValue);
-          } catch (err) {
-            console.error('Failed to fetch from AsyncStorage:', err);
-          }
+            try {
+                const customerIdValue = await AsyncStorage.getItem('customerId');
+                const salonIdValue = await AsyncStorage.getItem('salonId');
+
+                console.log('Retrieved from AsyncStorage:', { customerIdValue, salonIdValue });
+
+                setCustomerId(customerIdValue);
+                setSalonId(salonIdValue);
+            } catch (err) {
+                console.error('Failed to fetch from AsyncStorage:', err);
+            }
         };
-      
+
         getSalonIdFromLocalStorage();
-      }, []);
+    }, []);
     useEffect(() => {
         setEmployeeData({
             ...employeeData,
@@ -1623,40 +1623,40 @@ const [customerId, setCustomerId] = useState<string | null>(null);
 
     const resetForm = () => {
         setEmployeeData({
-          userCustomerId: '',
-          customerId: customerId,
-          salonId: idSalon,
-          employeeName: '',
-          employeeEmail: '',
-          employeeGender: '',
-          employeeMobileNumber: '',
-          employeeAddress: '',
-          employeeDOB: '',
-          employeeJobRole: '',
-          employeeJoiningDate: '',
-          employeeShiftTime: [],
-          employeeType: '',
-          employeeSkills: [],
-          employeeCertificates: [],
-          employeeStatus: '',
-          employeeSalaryDetails: {
-            type: '',
-            salaryType: {
-              fixedSalary: {
-                fixedSalaryValue: 0,
-              },
-              commissionSalary: {
-                targetBased: null,
-                commissionValue: 0,
-                targetValue: 0,
-              },
-              hourlySalary: {
-                perHourSalary: 0,
-              },
+            userCustomerId: '',
+            customerId: customerId,
+            salonId: idSalon,
+            employeeName: '',
+            employeeEmail: '',
+            employeeGender: '',
+            employeeMobileNumber: '',
+            employeeAddress: '',
+            employeeDOB: '',
+            employeeJobRole: '',
+            employeeJoiningDate: '',
+            employeeShiftTime: [],
+            employeeType: '',
+            employeeSkills: [],
+            employeeCertificates: [],
+            employeeStatus: '',
+            employeeSalaryDetails: {
+                type: '',
+                salaryType: {
+                    fixedSalary: {
+                        fixedSalaryValue: 0,
+                    },
+                    commissionSalary: {
+                        targetBased: null,
+                        commissionValue: 0,
+                        targetValue: 0,
+                    },
+                    hourlySalary: {
+                        perHourSalary: 0,
+                    },
+                },
             },
-          },
         });
-      
+
         setSelectedSkills([]);
         setSelectedJoiningDate(null);
         setSelectedDOB(null);
@@ -1668,20 +1668,20 @@ const [customerId, setCustomerId] = useState<string | null>(null);
         setSelectedService(null);
         setSelectedServiceDetails(null);
         setWorkingHours({
-          Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-          Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-          Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-          Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-          Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-          Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-          Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
+            Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
         });
-      
+
         // ✅ Reset autofill toggle and state
         setIsAutoFillEnabled(false);
         setAutoFilledDays([]);
-      };
-      
+    };
+
 
     const toogle = () => {
         console.log('🔄 toogle called');
@@ -3160,7 +3160,7 @@ const [customerId, setCustomerId] = useState<string | null>(null);
             // If Auto Fill is enabled, reset only error — keep times as-is
             setShiftTimeError('');
             return;
-          }
+        }
         setWorkingHours({
             Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
             Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
@@ -3172,7 +3172,7 @@ const [customerId, setCustomerId] = useState<string | null>(null);
         });
         setShiftTimeError('');
         setIsAutoFillEnabled(false);
-  setAutoFilledDays([]);
+        setAutoFilledDays([]);
     };
     const handleTimeChange = (time: Date) => {
         const hours = time.getHours();
@@ -3825,11 +3825,9 @@ const [customerId, setCustomerId] = useState<string | null>(null);
                                     paddingHorizontal: responsiveWidth(4),
                                     height: responsiveHeight(6),
                                     marginBottom: responsiveHeight(1),
-                                    fontSize: responsiveFontSize(1.7),
                                     marginHorizontal: responsiveWidth(3.5),
                                     borderWidth: 0,
-                                    color: '#000',
-                                    fontWeight: '400'
+                                    justifyContent: 'center', // ensure inner content is centered vertically
                                 }}
                                 // onPress={() => {
                                 //     console.log('employeeData.employeeShiftTime:', employeeData?.employeeShiftTime);
@@ -3852,20 +3850,28 @@ const [customerId, setCustomerId] = useState<string | null>(null);
                                 }}
 
                             >
-                                <Text
-                                    style={[
-                                        styles.inputText,
-                                        {
-                                            color: employeeData?.employeeShiftTime?.length
-                                                ? 'black'
-                                                : 'grey',
-                                        },
-                                    ]}
-                                >
-                                    {employeeData?.employeeShiftTime?.length
-                                        ? 'View shift time'
-                                        : 'Add shift time'}
-                                </Text>
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center', // 👈 this ensures icon & text align vertically
+                                    justifyContent: 'space-between',
+                                }}>
+                                    <Text
+                                        style={[
+                                            styles.inputText,
+                                            {
+                                                color: employeeData?.employeeShiftTime?.length
+                                                    ? 'black'
+                                                    : 'grey',
+                                            },
+                                        ]}
+                                    >
+                                        {employeeData?.employeeShiftTime?.length
+                                            ? 'View shift time'
+                                            : 'Add shift time'}
+                                    </Text>
+
+                                    <Ionicons name="time-outline" size={18} color="#888" style={{ justifyContent: 'center', alignItems: 'center' }} />
+                                </View>
                             </TouchableOpacity>
 
 
@@ -3938,37 +3944,37 @@ const [customerId, setCustomerId] = useState<string | null>(null);
                                                 borderWidth: 1,
                                                 borderColor: '#ddd',
                                             }}
-                                        // onPress={()}
-                                        onPress={() => {
-                                            if (!isAutoFillEnabled) {
-                                              // Auto Fill ON → from salon
-                                              const mappedWorkingHours = convertBusinessHoursToWorkingHours(salonBusinessHours);
-                                          
-                                              setWorkingHours(prev => ({
-                                                ...prev,
-                                                ...mappedWorkingHours,
-                                              }));
-                                          
-                                              setAutoFilledDays(Object.keys(mappedWorkingHours));
-                                              setIsAutoFillEnabled(true);
-                                            } else {
-                                              // Auto Fill OFF → clear only the auto-filled days
-                                              const cleared = { ...workingHours };
-                                              autoFilledDays.forEach(day => {
-                                                cleared[day] = {
-                                                  start: '00:00',
-                                                  end: '00:00',
-                                                  startPeriod: 'AM',
-                                                  endPeriod: 'PM',
-                                                };
-                                              });
-                                          
-                                              setWorkingHours(cleared);
-                                              setAutoFilledDays([]);
-                                              setIsAutoFillEnabled(false);
-                                            }
-                                          }}
-                                          
+                                            // onPress={()}
+                                            onPress={() => {
+                                                if (!isAutoFillEnabled) {
+                                                    // Auto Fill ON → from salon
+                                                    const mappedWorkingHours = convertBusinessHoursToWorkingHours(salonBusinessHours);
+
+                                                    setWorkingHours(prev => ({
+                                                        ...prev,
+                                                        ...mappedWorkingHours,
+                                                    }));
+
+                                                    setAutoFilledDays(Object.keys(mappedWorkingHours));
+                                                    setIsAutoFillEnabled(true);
+                                                } else {
+                                                    // Auto Fill OFF → clear only the auto-filled days
+                                                    const cleared = { ...workingHours };
+                                                    autoFilledDays.forEach(day => {
+                                                        cleared[day] = {
+                                                            start: '00:00',
+                                                            end: '00:00',
+                                                            startPeriod: 'AM',
+                                                            endPeriod: 'PM',
+                                                        };
+                                                    });
+
+                                                    setWorkingHours(cleared);
+                                                    setAutoFilledDays([]);
+                                                    setIsAutoFillEnabled(false);
+                                                }
+                                            }}
+
                                         >
                                             {isAutoFillEnabled ? (
                                                 <LinearGradient
