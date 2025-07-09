@@ -2877,33 +2877,36 @@ const Employee = ({ }: EmployeeProps) => {
       </View>
 
       {/* Employees list */}
-      {isEmployeeFormVisible && (
-        <View style={{
-          flex: 1,
-          marginBottom: responsiveHeight(8),
+      {/* FULLSCREEN LOADER LIKE SERVICES SCREEN */}
+    {(isLoading || isAdding) ? (
+      <View style={{
+        flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(15),
+    height: responsiveHeight(80),
+      }}>
+        <ActivityIndicator size="large" color="#8A2BE2" />
+        <Text style={{
+          color: '#8A2BE2',
+          fontSize: responsiveFontSize(1.8),
+          fontWeight: '500',
+          marginTop: 5,
         }}>
-          {isLoading && !hasFetchedOnce ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <ActivityIndicator size="large" color="#8A2BE2" />
-              <Text
-                style={{
-                  color: '#8A2BE2',
-                  fontSize: responsiveFontSize(1.8),
-                  fontWeight: '500',
-                  marginTop: 5,
-                }}>
-                Loading employees...
-              </Text>
-            </View>
-          ) : filteredEmployees.length === 0 ? (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginBottom: responsiveHeight(7),
-                paddingHorizontal: responsiveWidth(4),
-              }}>
+          {isAdding ? 'Adding employee...' : 'Loading employees...'}
+        </Text>
+      </View>
+    ) : (
+      isEmployeeFormVisible && (
+        <View style={{ flex: 1, marginBottom: responsiveHeight(8) }}>
+          {filteredEmployees.length === 0 && !isLoading ? (
+            <View style={{
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: responsiveHeight(7),
+              paddingHorizontal: responsiveWidth(4),
+            }}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={{
@@ -2914,138 +2917,125 @@ const Employee = ({ }: EmployeeProps) => {
               />
               {searchText ? (
                 <>
-                  <Text
-                    style={{
-                      color: '#000',
-                      fontSize: 15,
-                      fontWeight: '500',
-                      textAlign: 'center',
-                      marginBottom: responsiveHeight(1),
-                    }}>
+                  <Text style={{
+                    color: '#000',
+                    fontSize: 15,
+                    fontWeight: '500',
+                    textAlign: 'center',
+                    marginBottom: responsiveHeight(1),
+                  }}>
                     No employees found
                   </Text>
-                  <Text
-                    style={{
-                      color: 'grey',
-                      textAlign: 'center',
-                      lineHeight: 20,
-                      fontSize: responsiveFontSize(1.9)
-                    }}>
+                  <Text style={{
+                    color: 'grey',
+                    textAlign: 'center',
+                    lineHeight: 20,
+                    fontSize: responsiveFontSize(1.9)
+                  }}>
                     We couldn't find any employees matching "{searchText}"
                     {'\n'}Try adjusting your search or add a new employee.
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text
-                    style={{
-                      color: '#000',
-                      fontSize: 15,
-                      fontWeight: '500',
-                      marginBottom: responsiveHeight(1),
-                    }}>
+                  <Text style={{
+                    color: '#000',
+                    fontSize: 15,
+                    fontWeight: '500',
+                    marginBottom: responsiveHeight(1),
+                  }}>
                     No Employees added yet
                   </Text>
-                  <Text
-                    style={{
-                      color: 'grey',
-                      textAlign: 'center',
-                      lineHeight: 20,
-                      fontSize: responsiveFontSize(1.9)
-                    }}>
+                  <Text style={{
+                    color: 'grey',
+                    textAlign: 'center',
+                    lineHeight: 20,
+                    fontSize: responsiveFontSize(1.9)
+                  }}>
                     Looks like you haven't added any employees yet.
                     {'\n'} Tap '+' to add a new employee!
                   </Text>
                 </>
               )}
             </View>
-          ) :
-            (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{
-                  // paddingBottom: responsiveHeight(15),
-                  // backgroundColor: 'red',
-                }}
-                style={{
-                  flex: 1,
-                  backgroundColor: '#ffffff',
-                  paddingHorizontal: 0, // Removed extra padding
-                  marginHorizontal: responsiveWidth(0),
-                }}
-              >
-                {filteredEmployees.map((value: any, index: any) => (
-                  <TouchableOpacity
-                    key={value.employeeId || index}
-                    onPress={() => navigation.navigate('SingleEmployee', {
-                      employeeId: value.employeeId,
-                    })}
-                    style={styles.employeeCard}
-                  >
-                    <View style={styles.employeeCardHeader}>
-                      <View style={{
-                        width: responsiveWidth(12),
-                        height: responsiveWidth(12),
-                        borderRadius: responsiveWidth(6),
-                        backgroundColor: '#F4F6F8',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginRight: responsiveWidth(2),
-                      }}>
-                        {/* <Text style={styles.avatarInitials}>
-                          {value.employeeName ? value.employeeName.charAt(0).toUpperCase() : 'E'}
-                        </Text> */}
-
-                        <Image
-                          source={value?.employeeGender?.toLowerCase() === 'male'
-                            ? require('../../assets/Icons/maleAvatar.png')
-                            : value?.employeeGender?.toLowerCase() === 'female'
-                              ? require('../../assets/Icons/femaleAvatar.png')
-                              : require('../../assets/Icons/userAvatar.png')
-                          }
-                          style={{
-                            width: responsiveWidth(8),
-                            height: responsiveWidth(8),
-                          }}
+          ) : (
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={{
+                flex: 1,
+                backgroundColor: '#ffffff',
+                paddingHorizontal: 0,
+                marginHorizontal: responsiveWidth(0),
+              }}
+            >
+              {filteredEmployees.map((value: any, index: any) => (
+                <TouchableOpacity
+                  key={value.employeeId || index}
+                  onPress={() => navigation.navigate('SingleEmployee', {
+                    employeeId: value.employeeId,
+                  })}
+                  style={styles.employeeCard}
+                >
+                  {/* Employee Card */}
+                  <View style={styles.employeeCardHeader}>
+                    <View style={{
+                      width: responsiveWidth(12),
+                      height: responsiveWidth(12),
+                      borderRadius: responsiveWidth(6),
+                      backgroundColor: '#F4F6F8',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginRight: responsiveWidth(2),
+                    }}>
+                      <Image
+                        source={value?.employeeGender?.toLowerCase() === 'male'
+                          ? require('../../assets/Icons/maleAvatar.png')
+                          : value?.employeeGender?.toLowerCase() === 'female'
+                            ? require('../../assets/Icons/femaleAvatar.png')
+                            : require('../../assets/Icons/userAvatar.png')
+                        }
+                        style={{
+                          width: responsiveWidth(8),
+                          height: responsiveWidth(8),
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.employeeCardName}>
+                        <StringReduce
+                          text={value.employeeName ? value.employeeName.charAt(0).toUpperCase() + value.employeeName.slice(1) : ''}
+                          maxLength={20}
                         />
-                      </View>
-                      <View>
-                        <Text style={styles.employeeCardName}>
-                          <StringReduce
-                            text={value.employeeName ? value.employeeName.charAt(0).toUpperCase() + value.employeeName.slice(1) : ''}
-                            maxLength={20}
-                          />
-                        </Text>
-                        <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
-                      </View>
+                      </Text>
+                      <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
                     </View>
-                    <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
-                    <View style={styles.employeeCardSpecializationsRow}>
-                      {(value.employeeSkills && value.employeeSkills.length > 0) ? (
-                        value.employeeSkills.map((skill: any, idx: number) => (
-                          <View key={idx} style={styles.employeeCardPill}>
-                            <Text style={styles.employeeCardPillText}>{skill.skillName}</Text>
-                          </View>
-                        ))
-                      ) : (
-                        <Text style={{ color: '#B0AFC2', fontSize: 13 }}>No specializations</Text>
-                      )}
-                    </View>
-                    <View style={styles.employeeCardContactRow}>
-                      <MaterialIcons name="email" size={16} color="#888" style={{ marginRight: 4 }} />
-                      <Text style={styles.employeeCardContactText}>{value.employeeEmail}</Text>
-                    </View>
-                    <View style={styles.employeeCardContactRow}>
-                      <MaterialIcons name="phone" size={16} color="#888" style={{ marginRight: 4 }} />
-                      <Text style={styles.employeeCardContactText}>{value.employeeMobileNumber}</Text>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
+                  </View>
+                  <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
+                  <View style={styles.employeeCardSpecializationsRow}>
+                    {(value.employeeSkills && value.employeeSkills.length > 0) ? (
+                      value.employeeSkills.map((skill: any, idx: number) => (
+                        <View key={idx} style={styles.employeeCardPill}>
+                          <Text style={styles.employeeCardPillText}>{skill.skillName}</Text>
+                        </View>
+                      ))
+                    ) : (
+                      <Text style={{ color: '#B0AFC2', fontSize: 13 }}>No specializations</Text>
+                    )}
+                  </View>
+                  <View style={styles.employeeCardContactRow}>
+                    <MaterialIcons name="email" size={16} color="#888" style={{ marginRight: 4 }} />
+                    <Text style={styles.employeeCardContactText}>{value.employeeEmail}</Text>
+                  </View>
+                  <View style={styles.employeeCardContactRow}>
+                    <MaterialIcons name="phone" size={16} color="#888" style={{ marginRight: 4 }} />
+                    <Text style={styles.employeeCardContactText}>{value.employeeMobileNumber}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
 
           <TouchableOpacity
-            //  onPress={toogle} 
             onPress={() => setShowEmployeeModal(true)}
             style={styles.AddButton}>
             <LinearGradient
@@ -3059,8 +3049,9 @@ const Employee = ({ }: EmployeeProps) => {
             </LinearGradient>
           </TouchableOpacity>
         </View>
-      )}
-      <EmployeeFormModal
+      )
+    )}
+      {/* <EmployeeFormModal
         visible={showEmployeeModal}
         setVisible={setShowEmployeeModal}
         onClose={() => {
@@ -3080,10 +3071,28 @@ const Employee = ({ }: EmployeeProps) => {
 
           } catch (error) {
             console.error('Error handling new employee:', error);
-          }
+          } 
         }}
-      />
+      /> */}
 
+<EmployeeFormModal
+  visible={showEmployeeModal}
+  setVisible={setShowEmployeeModal}
+  onClose={() => {
+    setShowEmployeeModal(false); // ✅ no getList here
+  }}
+  onSubmit={async () => {
+    try {
+      // setLoading(true);              // ✅ trigger full-screen loader
+      await getList(customerId, idSalon); // ✅ wait for updated list
+    } catch (error) {
+      console.error('Error refreshing list:', error);
+    } finally {
+      setLoading(false);             // ✅ hide loader
+      setShowEmployeeModal(false);  // ✅ close modal AFTER data is ready
+    }
+  }}
+/>
 
       {/* This scrollview is included */}
 
@@ -5339,6 +5348,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     // backgroundColor: 'yellow',
+    position: 'relative' 
 
 
   },

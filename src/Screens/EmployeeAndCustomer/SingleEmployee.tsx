@@ -316,6 +316,9 @@ const SingleEmployeeScreen = () => {
 
   // Services tab content
   const renderServicesContent = () => {
+    const isAllServicesEmpty =
+    serviceList.length === 0 && serviceGivenList.length === 0;
+    
     return (
       <ScrollView>
         {filteredServiceList.length > 0 ? (
@@ -429,11 +432,13 @@ const SingleEmployeeScreen = () => {
           ))
         ) : (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
-              {selectedServiceSubTab === 'Specialized'
-                ? 'No specialized services found'
-                : 'No services given yet'}
-            </Text>
+             <Text style={styles.emptyText}>
+            {isAllServicesEmpty
+              ? 'No services found'
+              : selectedServiceSubTab === 'Specialized'
+              ? 'No specialized services found'
+              : 'No services given yet'}
+          </Text>
           </View>
         )}
       </ScrollView>
@@ -812,7 +817,7 @@ const SingleEmployeeScreen = () => {
             <>
               <View style={styles.card}>
                 <View style={styles.cardContent}>
-                  <Text style={styles.cardLabel}>Products count</Text>
+                  <Text style={styles.cardLabel}>Product sold count</Text>
                   <Text style={styles.cardValue}>
                     {employee?.totalProductCount || 0}
                   </Text>
@@ -898,7 +903,7 @@ const SingleEmployeeScreen = () => {
       </View>
       {/* Tab Content */}
 
-      {selectedTab === 'Services' && filteredServiceList.length > 0 && (
+      {/* {selectedTab === 'Services' && filteredServiceList.length > 0 && (
         <View style={styles.subTabContainer}>
           <TouchableOpacity
             style={[
@@ -938,7 +943,54 @@ const SingleEmployeeScreen = () => {
             </Text>
           </TouchableOpacity>
         </View>
-      )}
+      )} */}
+      {selectedTab === 'Services' &&
+  (serviceList.length > 0 || serviceGivenList.length > 0) && (
+    <View style={styles.subTabContainer}>
+      <TouchableOpacity
+        style={[
+          styles.tab,
+          selectedServiceSubTab === 'Specialized' && styles.activeTab,
+        ]}
+        onPress={() => {
+          setSelectedServiceSubTab('Specialized');
+          setSelectedServiceFilter('all');
+          applyServiceFilter(serviceList, 'all', 'Specialized');
+        }}
+      >
+        <Text
+          style={[
+            styles.subTabText,
+            selectedServiceSubTab === 'Specialized' && styles.activeSubTabText,
+          ]}
+        >
+          Specialized Services
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.subTab,
+          selectedServiceSubTab === 'Given' && styles.activeTab,
+        ]}
+        onPress={() => {
+          setSelectedServiceSubTab('Given');
+          setSelectedServiceFilter('all');
+          applyServiceFilter(serviceGivenList, 'all', 'Given');
+        }}
+      >
+        <Text
+          style={[
+            styles.subTabText,
+            selectedServiceSubTab === 'Given' && styles.activeSubTabText,
+          ]}
+        >
+          Services Given
+        </Text>
+      </TouchableOpacity>
+    </View>
+  )}
+
 
       {selectedTab === 'Products' && filteredProductList.length > 0 && (
         <View style={styles.subTabContainer}>
