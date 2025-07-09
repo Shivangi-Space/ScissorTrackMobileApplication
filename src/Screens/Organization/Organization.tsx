@@ -382,7 +382,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
       setIsAdding(false);
     }
   };
-  console.log('Form Data:', formData);
+  // console.log('Form Data:', formData);
   const sendOTP = async () => {
     // Prevent multiple OTP requests
     if (isOtpRequestInProgress) {

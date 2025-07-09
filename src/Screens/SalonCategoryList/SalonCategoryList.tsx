@@ -27,16 +27,16 @@ const { width } = Dimensions.get("window");
 const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any }) => {
   // const { salonData, closedDays, workingHours, customerId } = route.params || {};
   const { salonData } = route.params || {};
-const { closedDays, workingHours, customerId } = salonData || {};
+const { closedDays, businessHours, customerId } = salonData || {};
 
-const businessHours = (() => {
-  if (!workingHours || workingHours.length === 0) return { start: '', end: '' };
-  const firstOpenDay = workingHours.find((day: any) => !day.isClosed);
-  return {
-    start: firstOpenDay?.openTime || '',
-    end: firstOpenDay?.closeTime || '',
-  };
-})();
+// const businessHours = (() => {
+//   if (!workingHours || workingHours.length === 0) return { start: '', end: '' };
+//   const firstOpenDay = workingHours.find((day: any) => !day.isClosed);
+//   return {
+//     start: firstOpenDay?.openTime || '',
+//     end: firstOpenDay?.closeTime || '',
+//   };
+// })();
 
   interface Salon {
     id: string;
@@ -90,7 +90,7 @@ const businessHours = (() => {
   useEffect(() => {
     console.log("🏪 Received Salon Data:", salonData);
     console.log("📅 Closed Days:", closedDays);
-    console.log("🕒 Working Hours:", workingHours);
+    console.log("🕒 Business Hours:", businessHours);
     console.log("👤 Customer ID:", customerId);
     fetchSalonType();
   }, []);
@@ -102,7 +102,8 @@ const businessHours = (() => {
         salonData: {
           ...salonData,
           salonType: selectedSalon.name,
-          salonTypeId: selectedSalon.id
+          salonTypeId: selectedSalon.id,
+          businessHours, // ✅ already formatted as array with day/start/end
         },
         closedDays,
         // workingHours,
@@ -133,7 +134,7 @@ const businessHours = (() => {
           // businessHours: { ...businessHours }, // ✅ overwrite properly
         },
         closedDays,
-        // businessHours, // ✅ Now sending this
+        businessHours, // ✅ Now sending this
         customerId,
       });
 

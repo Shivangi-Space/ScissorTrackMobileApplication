@@ -48,6 +48,7 @@ type ServicesScreenProps = {
       salonName: string;
       salonId: string;
       salonData: {
+        businessHours: never[];
         salonId: string;
         salonName: string;
         salonType: string;
@@ -75,18 +76,11 @@ type ServicesScreenProps = {
         }>;
       }>;
       closedDays: string[];
-      // workingHours: Record<string, {
-      //   from: string;
-      //   to: string;
-      //   fromPeriod: 'AM' | 'PM';
-      //   toPeriod: 'AM' | 'PM';
-      //   start: string;
-      //   end: string;
-      // }>;
-      // businessHours: {
-      //   start: string;
-      //   end: string;
-      // };
+      businessHours: Array<{
+        day: string;
+        start: string;
+        end: string;
+      }>;
       
       customerId: string;
     };
@@ -124,16 +118,6 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // const handleMainServiceSelect = (categoryId: string) => {
-  //   setSelectedMainServices(prevSelected => {
-  //     if (prevSelected.includes(categoryId)) {
-  //       return prevSelected.filter(id => id !== categoryId);
-  //     } else {
-  //       return [...prevSelected, categoryId];
-  //     }
-  //   });
-  // };
-  
   const handleMainServiceSelect = (categoryId: string) => {
     setSelectedMainServices(prevSelected => {
       const updated = prevSelected.includes(categoryId)
@@ -191,14 +175,14 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
     setLoading(true);
     setHasError(false);
     setErrorMessage('');
-    
+
     try {
       console.log("🖼️ Logo before sending:", salonData.salonLogo);
 
       const transformedCategories = selectedMainServices.map((cat: any) =>
         typeof cat === 'string' ? cat : cat?.categoryId
       );
-      
+
 
       console.log('🧩 selectedMainServices transformed:', transformedCategories);
 
@@ -218,18 +202,19 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         salonLogo: salonData.salonLogo || '',
         closedDays: closedDays || [],
         serviceCategories: transformedCategories, // ✅ stays as array of strings
-        businessHours: {
-          start: salonData.businessHours?.start || '',
-          end: salonData.businessHours?.end || '',
-        },
-        
+        // businessHours: {
+        //   start: salonData.businessHours?.start || '',
+        //   end: salonData.businessHours?.end || '',
+        // },
+        businessHours: salonData.businessHours || [], // ✅ use the full array directly
+
       };
-      
+
       console.log('📤 Sending ordered payload to createOrganization:', JSON.stringify(payload));
       console.log("✅ Final serviceCategories array & types:");
-transformedCategories.forEach((id, index) =>
-  console.log(`  [${index}]`, id, '-', typeof id)
-);
+      transformedCategories.forEach((id, index) =>
+        console.log(`  [${index}]`, id, '-', typeof id)
+      );
 
 
       const response = await createOrganization(payload);
@@ -268,13 +253,10 @@ transformedCategories.forEach((id, index) =>
           salonId,
           serviceCategories: transformedCategories,
           closedDays: closedDays || [],
-          businessHours: {
-            start: salonData.businessHours?.start || '',
-            end: salonData.businessHours?.end || '',
-          },
+          businessHours: salonData.businessHours || [],
         })
       );
-      
+
 
       const navigationData = {
         selectedMainServices,
@@ -300,11 +282,8 @@ transformedCategories.forEach((id, index) =>
         serviceCategories: selectedMainServices, // ✅ renamed key in navigationData too
         savedSelections,
         closedDays: closedDays || [],
-        businessHours: {
-          start: salonData.businessHours?.start || '',
-          end: salonData.businessHours?.end || '',
-        },
-        
+        businessHours: salonData.businessHours || [],
+
       };
 
       console.log('🚀 Navigating to Dashboard with data:', navigationData);
@@ -331,7 +310,7 @@ transformedCategories.forEach((id, index) =>
       });
 
       setHasError(true);
-      
+
       // Determine error message based on error type
       if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
         setErrorMessage('Network connection failed. Please check your internet connection.');
@@ -424,18 +403,18 @@ transformedCategories.forEach((id, index) =>
 
       Toast.show({
         text1: 'Category added successfully',
-        text1Style: { fontSize: 16 },
-        type: 'success',
+        text1Style: { fontSize: 12 },
+        type: 'success',  
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
     } catch (error: any) {
       console.error('❌ Error adding category:', error);
-      
+
       // Determine error message based on error type
       let errorMsg = 'Failed to add category';
-      
+
       if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
         errorMsg = 'Network connection failed. Please check your internet connection.';
       } else if (error.response?.status === 404) {
@@ -675,7 +654,7 @@ transformedCategories.forEach((id, index) =>
           </View>
         </View>
       </Modal>
-      
+
       {/* Toast Component */}
       <Toast />
     </View>
