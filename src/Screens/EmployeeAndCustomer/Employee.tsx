@@ -1513,23 +1513,52 @@ const Employee = ({ }: EmployeeProps) => {
     }
   }, [openAddEmployeeModal]);
 
+  // const handleSearch = (text: string) => {
+  //   setSearchText(text);
+  //   if (text) {
+  //     const filtered = allList.filter(
+  //       (employee: any) =>
+  //         employee.employeeStatus === 'active' &&
+  //         employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
+  //         employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
+  //     );
+  //     setFilteredEmployees(filtered);
+  //   } else {
+  //     const activeEmployees = allList.filter(
+  //       (employee: any) => employee.employeeStatus !== 'delete',
+  //     );
+  //     setFilteredEmployees(activeEmployees);
+  //   }
+  // };
+
   const handleSearch = (text: string) => {
     setSearchText(text);
+  
     if (text) {
-      const filtered = allList.filter(
-        (employee: any) =>
-          employee.employeeStatus === 'active' &&
-          employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
-          employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
-      );
+      const lowerText = text.toLowerCase();
+  
+      const filtered = allList.filter((employee: any) => {
+        const isActive = employee.employeeStatus === 'active';
+        const nameMatch = employee.employeeName?.toLowerCase().includes(lowerText);
+        const roleMatch = employee.employeeJobRole?.toLowerCase().includes(lowerText);
+        const phoneMatch = employee.employeeMobileNumber?.includes(lowerText);
+        const skillMatch = employee.employeeSkills?.some((skill: any) =>
+          skill?.skillName?.toLowerCase().includes(lowerText)
+        );
+  
+        return isActive && (nameMatch || roleMatch || phoneMatch || skillMatch);
+      });
+  
       setFilteredEmployees(filtered);
     } else {
+      // If search is cleared, reset to all active employees
       const activeEmployees = allList.filter(
         (employee: any) => employee.employeeStatus !== 'delete',
       );
       setFilteredEmployees(activeEmployees);
     }
   };
+  
 
   const toggleModal = (data: any) => {
     setEmployeeData(data);
@@ -2975,7 +3004,7 @@ const Employee = ({ }: EmployeeProps) => {
                     <Text style={styles.employeeCardContactText}>{value.employeeEmail}</Text>
                   </View>
                   <View style={styles.employeeCardContactRow}>
-                    <MaterialIcons name="phone" size={16} color="#888" style={{ marginRight: 4 }} />
+                    <MaterialIcons name="phone" size={14} color="#888" style={{ marginRight: 4 }} />
                     <Text style={styles.employeeCardContactText}>{value.employeeMobileNumber}</Text>
                   </View>
                 </TouchableOpacity>

@@ -17,6 +17,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
+import PhoneInput from 'react-native-phone-number-input';
 import {
     responsiveHeight,
     responsiveWidth,
@@ -26,6 +27,7 @@ import {
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import RNFS from 'react-native-fs';
 import DocumentPicker from 'react-native-document-picker';
+import { Country } from 'country-state-city';
 
 import {
     createEmployee,
@@ -86,6 +88,12 @@ interface EmployeeFormModalProps {
     onClose: () => void;
     onSubmit: (employeeData: any) => void;
     serviceName?: string; // <-- ADDING THIS LINE
+}
+
+// Add type for country item
+interface CountryItem {
+    label: string;
+    value: string;
 }
 
 interface Skill {
@@ -155,6 +163,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     const dropdownRef = useRef(null);
 
     const [refreshing, setRefreshing] = useState(false);
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [formattedValue, setFormattedValue] = useState('');
+    const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
+    const phoneInput = useRef(null);
+    const [countryList, setCountryList] = useState<CountryItem[]>([]);
+
+
 
     // console.log(org);
 
@@ -165,6 +180,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     }, [org]);
 
     const [modalVisible, setModalVisible] = useState(false); //added
+    const [skillError, setSkillError] = useState('');
+
     //   const [visible, setvisible] = useState(false);
     const [searchText, setSearchText] = useState('');
     const [filteredEmployees, setFilteredEmployees] = useState([]);
@@ -392,6 +409,34 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             });
         }
     };
+
+    const processCountries = async () => {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                const countriess = Country.getAllCountries().map(country => ({
+                    label: country.name,
+                    value: country.isoCode,
+                }));
+                resolve(countriess);
+            }, 0);
+        });
+    };
+
+    useEffect(() => {
+        const fetchCountries = async () => {
+            const result: any = await processCountries();
+            const formattedCountries = result.map((country: any) => {
+                const fullCountry = Country.getCountryByCode(country.value);
+                return {
+                    label: `${country.label} (+${fullCountry?.phonecode})`,
+                    value: `+${fullCountry?.phonecode}`,
+                };
+            });
+            setCountryList(formattedCountries);
+        };
+        fetchCountries();
+    }, []);
+
 
     const convertBusinessHoursToWorkingHours = (businessHours: any[]) => {
         const mapped: any = {};
@@ -1182,7 +1227,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
     const handleAddManualSkill = () => {
         if (!newSkill.trim()) {
-            Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
+            setSkillError('This field is required'); // show error
             return;
         }
 
@@ -2285,7 +2330,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
             employeeData.employeeEmail = trimmedEmail;
 
-            
+
             if (employeeData.employeeType === 'Full-time') {
                 if (employeeData.employeeSalaryDetails.type === 'Fixed') {
                     employeeData.employeeSalaryDetails.salaryType = {
@@ -2318,7 +2363,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         },
                     };
                 }
-               
+
                 else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
                     // const targetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
                     const rawTargetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased;
@@ -3327,7 +3372,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         ) : null}
 
                         {/* Mobile Number */}
-                        <View style={{ marginBottom: responsiveHeight(0), }}>
+                        {/* <View style={{ marginBottom: responsiveHeight(0), }}>
                             <Text style={{
                                 color: '#666',
                                 fontSize: responsiveFontSize(1.6),
@@ -3369,8 +3414,122 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 }}>
                                 {validationErrors.employeeMobileNumber}
                             </Text>
-                        )}
+                        )} */}
+                        <View style={{ marginBottom: responsiveHeight(0) }}>
+                            <Text style={{
+                                color: '#666',
+                                fontSize: responsiveFontSize(1.6),
+                                fontWeight: '500',
+                                marginLeft: responsiveWidth(3.5),
+                                marginTop: responsiveHeight(1),
+                                marginBottom: responsiveHeight(1)
+                            }}>
+                                Mobile number *
+                            </Text>
 
+                            <View style={{
+                                flexDirection: 'row',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                marginHorizontal: responsiveWidth(3.5),
+                                backgroundColor: '#f5f5f5',
+                                borderRadius: responsiveWidth(3),
+                                height: responsiveHeight(6),
+                                paddingHorizontal: responsiveWidth(2),
+                            }}>
+                                {/* Country Picker with Flag */}
+                                <PhoneInput
+                                    ref={phoneInput}
+                                    defaultCode="IN"
+                                    layout="first"
+                                    disableArrowIcon={false}
+                                    disableShadow
+                                    disableAutoFocus
+                                    withDarkTheme={false}
+                                    onChangeCountry={(country) => {
+                                        setSelectedCountryCode(`+${country.callingCode[0]}`);
+                                    }}
+                                    containerStyle={{
+                                        backgroundColor: '#f5f5f5',
+                                        borderRadius: 10,
+                                        width: responsiveWidth(34), // Increased from 28 to allow longer codes
+                                        height: responsiveHeight(5.8),
+                                        flexDirection: 'row',
+                                      }}
+                                      
+                                    flagButtonStyle={{
+                                        height: responsiveHeight(6),
+                                        width: responsiveWidth(16),
+                                    }}
+
+                                    codeTextStyle={{
+                                        color: '#000',
+                                        fontSize: responsiveFontSize(1.8),
+                                        backgroundColor: '#f5f5f5',
+                                        borderRadius: 10,
+                                        height: responsiveHeight(5.8),
+                                        // width: responsiveWidth(14),
+                                        marginRight: responsiveWidth(1),
+                                        marginLeft: responsiveWidth(-3),
+                                        paddingVertical: responsiveHeight(1.8),
+                                        justifyContent: 'center', alignItems: 'center',
+                                        textAlign: 'center',
+                                        maxWidth: responsiveWidth(20)
+                                    }}
+                                    textContainerStyle={{
+                                        backgroundColor: '#f5f5f5',
+                                        borderRadius: 10,
+                                        marginRight: responsiveWidth(0)
+
+                                    }}
+                                    textInputProps={{
+                                        editable: false,
+                                        style: {
+                                            display: 'none',
+                                          },
+                                    }}
+                                />
+
+                                {/* Divider */}
+                                <View style={{
+                                    height: '70%',
+                                    width: 1,
+                                    backgroundColor: '#ccc',
+                                    marginRight: responsiveWidth(1),
+                                    marginLeft: responsiveWidth(-5)
+                                }} />
+
+                                {/* Phone Number Input */}
+                                <TextInput
+                                    style={{
+                                        flex: 1,
+                                        fontSize: responsiveFontSize(1.7),
+                                        color: '#000',
+                                        fontWeight: '400',
+                                    }}
+                                    placeholder="Enter mobile number"
+                                    placeholderTextColor="grey"
+                                    keyboardType="phone-pad"
+                                    onChangeText={(text) => {
+                                        setPhoneNumber(text);
+                                        handleInputChange('employeeMobileNumber', text);
+                                    }}
+                                    value={phoneNumber}
+                                />
+                            </View>
+
+                            {/* Validation error */}
+                            {validationErrors.employeeMobileNumber && (
+                                <Text style={{
+                                    color: 'red',
+                                    fontSize: 10,
+                                    marginLeft: responsiveWidth(3.5),
+                                    marginTop: responsiveHeight(0.5),
+                                }}>
+                                    {validationErrors.employeeMobileNumber}
+                                </Text>
+                            )}
+                        </View>
                         {/* Email */}
                         <View style={{ marginBottom: responsiveHeight(0), }}>
                             <Text style={{
@@ -4252,7 +4411,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 <TouchableOpacity
                                     onPress={() => setShowAddSkillModal(true)}
                                     style={[styles.AddButtonWithInputField, {
-                                        marginRight: responsiveWidth(-5)
+                                        marginRight: responsiveWidth(-5),
+                                        // backgroundColor: 'red',
+                                        marginBottom: responsiveHeight(1.1)
                                     }]}
                                 >
                                     <LinearGradient
@@ -4348,8 +4509,23 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 placeholder="Enter skill name"
                                                 placeholderTextColor={'grey'}
                                                 value={newSkill}
-                                                onChangeText={setNewSkill}
+                                                // onChangeText={setNewSkill}
+                                                onChangeText={(text) => {
+                                                    setNewSkill(text);
+                                                    if (text.trim()) setSkillError('');
+                                                }}
                                             />
+                                            {skillError ? (
+                                                <Text style={{
+                                                    color: 'red',
+                                                    fontSize: 10,
+                                                    marginLeft: responsiveWidth(0),
+                                                    marginBottom: responsiveHeight(1),
+                                                }}>
+                                                    {skillError}
+                                                </Text>
+                                            ) : null}
+
                                             {/* Buttons */}
                                             <View
                                                 style={{
@@ -4366,6 +4542,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 <TouchableOpacity
                                                     onPress={() => {
                                                         setNewSkill('');
+                                                        setSkillError(''); // ✅ clear validation error
                                                         setShowAddSkillModal(false);
                                                     }}
                                                     style={{
@@ -4390,7 +4567,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         borderRadius: 10,
                                                         overflow: 'hidden',
                                                     }}
-                                                    disabled={!newSkill.trim() || isAdding}
+                                                    // disabled={!newSkill.trim() || isAdding}
+                                                    disabled={isAdding}
+
                                                 >
                                                     <LinearGradient
                                                         colors={['#273186', '#E194D3']}
@@ -5766,63 +5945,63 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     onPress={async () => {
                         console.log('Going to handle submit');
                         try {
-                          // 1️⃣ Try only validation first
-                          await employeeFormSchema.validate(employeeData, {
-                            abortEarly: false,
-                            context: { type: employeeData.employeeSalaryDetails.type },
-                          });
-                    
-                          // 2️⃣ Close modal immediately
-                          setVisible(false);
-                          onClose(); // ✅ This will trigger full-screen loader
-                    
-                          // 3️⃣ Set full-screen loader active
-                          setLoading(true);
-                          setHasFetchedOnce(false);
-                    
-                          // 4️⃣ Submit employee
-                          const result = await handleSubmit();
-                    
-                          console.log('Handle submit result:', result);
-                    
-                          // 5️⃣ Loader will auto-stop after getList completes inside onClose/onSubmit
+                            // 1️⃣ Try only validation first
+                            await employeeFormSchema.validate(employeeData, {
+                                abortEarly: false,
+                                context: { type: employeeData.employeeSalaryDetails.type },
+                            });
+
+                            // 2️⃣ Close modal immediately
+                            setVisible(false);
+                            onClose(); // ✅ This will trigger full-screen loader
+
+                            // 3️⃣ Set full-screen loader active
+                            setLoading(true);
+                            setHasFetchedOnce(false);
+
+                            // 4️⃣ Submit employee
+                            const result = await handleSubmit();
+
+                            console.log('Handle submit result:', result);
+
+                            // 5️⃣ Loader will auto-stop after getList completes inside onClose/onSubmit
                         } catch (error) {
-                          console.error('Error submitting employee:', error);
-                    
-                          // ✅ If validation fails, don’t close modal, show errors
-                          if (error instanceof yup.ValidationError) {
-                            const errors: any = {};
-                            error.inner.forEach((e: any) => {
-                              if (e.path) {
-                                if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
-                                  errors.fixedSalaryValue = e.message;
-                                } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
-                                  errors.commissionValue = e.message;
-                                } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
-                                  errors.perHourSalary = e.message;
-                                } else if (e.path.includes('employeeSalaryDetails.type')) {
-                                  errors.salaryType = e.message;
-                                } else {
-                                  const fieldName = e.path.split('.').pop();
-                                  errors[fieldName] = e.message;
-                                }
-                              }
-                            });
-                            setValidationErrors(errors);
-                          } else {
-                            Toast.show({
-                              text1: 'Failed to create employee',
-                              text2: 'Please try again',
-                              type: 'error',
-                              position: 'bottom',
-                              visibilityTime: 3000,
-                              autoHide: true,
-                            });
-                          }
+                            console.error('Error submitting employee:', error);
+
+                            // ✅ If validation fails, don’t close modal, show errors
+                            if (error instanceof yup.ValidationError) {
+                                const errors: any = {};
+                                error.inner.forEach((e: any) => {
+                                    if (e.path) {
+                                        if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
+                                            errors.fixedSalaryValue = e.message;
+                                        } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
+                                            errors.commissionValue = e.message;
+                                        } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
+                                            errors.perHourSalary = e.message;
+                                        } else if (e.path.includes('employeeSalaryDetails.type')) {
+                                            errors.salaryType = e.message;
+                                        } else {
+                                            const fieldName = e.path.split('.').pop();
+                                            errors[fieldName] = e.message;
+                                        }
+                                    }
+                                });
+                                setValidationErrors(errors);
+                            } else {
+                                Toast.show({
+                                    text1: 'Failed to create employee',
+                                    text2: 'Please try again',
+                                    type: 'error',
+                                    position: 'bottom',
+                                    visibilityTime: 3000,
+                                    autoHide: true,
+                                });
+                            }
                         }
-                      }}
-                      disabled={isAdding}
-                    >
+                    }}
+                    disabled={isAdding}
+                >
                     <LinearGradient
                         colors={['#273186', '#E194D3']}
                         start={{ x: 0.1, y: 0.1 }}

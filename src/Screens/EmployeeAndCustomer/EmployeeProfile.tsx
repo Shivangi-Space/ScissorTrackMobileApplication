@@ -49,7 +49,7 @@ import * as ImagePicker from 'react-native-image-picker';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BASE_URL } from '../../config';
 import LinearGradient from 'react-native-linear-gradient';
-
+import { Country } from 'country-state-city';
 
 //To print
 import RNPrint from 'react-native-print';
@@ -61,6 +61,7 @@ import DocumentPicker from 'react-native-document-picker';
 import { SlideInUp } from 'react-native-reanimated';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import JobRoleDropdown from '../JobRoleDropdown';
+import PhoneInput from 'react-native-phone-number-input';
 
 // import RNFetchBlob from 'react-native-blob-util';
 
@@ -88,6 +89,12 @@ interface ValidationErrors {
   employeeGender?: string;
   employeeDOB?: string;
   employeeJoiningDate?: string;
+}
+
+// Add type for country item
+interface CountryItem {
+  label: string;
+  value: string;
 }
 
 
@@ -448,7 +455,7 @@ const EmployeeProfileScreen = () => {
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [certificates, setCertificates] = useState<any[]>([]);
   const [showJoiningDatePicker, setShowJoiningDatePicker] = useState(false);
-
+  const [skillError, setSkillError] = useState('');
 
   //Edit Certificate
   const [showAddCertificateModal, setShowAddCertificateModal] = useState(false);
@@ -475,6 +482,11 @@ const EmployeeProfileScreen = () => {
 
   //Edit states
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [formattedValue, setFormattedValue] = useState('');
+  const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
+  const phoneInput = useRef(null);
+  const [countryList, setCountryList] = useState<CountryItem[]>([]);
 
   // const [editableData, setEditableData] = useState(employee || {});
   // const [editableData, setEditableData] = useState({
@@ -550,6 +562,8 @@ const EmployeeProfileScreen = () => {
       }
     },
   });
+  const [hasChangedEmployeeType, setHasChangedEmployeeType] = useState(false);
+  const [hasSelectedSalaryType, setHasSelectedSalaryType] = useState(false);
 
   useEffect(() => {
     console.log('Current editableData:', JSON.stringify(editableData, null, 2));
@@ -596,60 +610,32 @@ const EmployeeProfileScreen = () => {
     },
   });
 
-  // Update editableData when employee data is loaded
-  // useEffect(() => {
-  //   if (employee) {
-  //     setEditableData({
-  //       ...employee,
-  //       employeeSalaryDetails: {
-  //         type: employee.employeeSalaryDetails?.type || '',
-  //         salaryType: {
-  //           fixedSalary: {
-  //             fixedSalaryValue: employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || ''
-  //           },
-  //           commissionSalary: {
-  //             targetBased: employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-  //             services: employee.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
-  //             commissionValue: employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || ''
-  //           },
-  //           hourlySalary: {
-  //             perHourSalary: employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary || ''
-  //           }
-  //         }
-  //       }
-  //     });
-  //   }
-  // }, [employee]);
+  const processCountries = async () => {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        const countriess = Country.getAllCountries().map(country => ({
+          label: country.name,
+          value: country.isoCode,
+        }));
+        resolve(countriess);
+      }, 0);
+    });
+  };
 
-  // useEffect(() => {
-  //   if (employee) {
-  //     setEditableData({
-  //       ...employee,
-  //       employeeSalaryDetails: {
-  //         type: employee.employeeSalaryDetails?.type || '',
-  //         salaryType: {
-  //           fixedSalary: {
-  //             fixedSalaryValue:
-  //               employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
-  //           },
-  //           commissionSalary: {
-  //             targetBased:
-  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-  //             commissionValue:
-  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-  //             targetValue:
-  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-  //           },
-  //           hourlySalary: {
-  //             perHourSalary:
-  //               employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
-  //           },
-  //         },
-  //       },
-  //     });
-  //   }
-  // }, [employee]);
-
+  useEffect(() => {
+    const fetchCountries = async () => {
+      const result: any = await processCountries();
+      const formattedCountries = result.map((country: any) => {
+        const fullCountry = Country.getCountryByCode(country.value);
+        return {
+          label: `${country.label} (+${fullCountry?.phonecode})`,
+          value: `+${fullCountry?.phonecode}`,
+        };
+      });
+      setCountryList(formattedCountries);
+    };
+    fetchCountries();
+  }, []);
 
   useEffect(() => {
     if (!employee || !employee.employeeSalaryDetails || !employee.employeeSalaryDetails.salaryType) return;
@@ -1050,6 +1036,8 @@ const EmployeeProfileScreen = () => {
   const [isMounted, setIsMounted] = useState(true);
   const [idSalon, setIdSalon] = useState<any>();
   const [shiftTimeError, setShiftTimeError] = useState('');
+  const [refreshEmployeeDetailsTrigger, setRefreshEmployeeDetailsTrigger] = useState(0);
+
 
   const resetShiftTimes = () => {
     setWorkingHours({
@@ -1278,9 +1266,8 @@ const EmployeeProfileScreen = () => {
       } catch (error) {
         console.error('Error fetching employee profile:', error);
       } finally {
-        if (isMounted) {
+        if (isMounted) 
           setLoading(false);
-        }
       }
     };
 
@@ -1289,7 +1276,7 @@ const EmployeeProfileScreen = () => {
     return () => {
       isMounted = false;
     };
-  }, [employeeId, org?.customerId, org?.salonId]);
+  }, [employeeId, org?.customerId, org?.salonId,  refreshEmployeeDetailsTrigger]);
 
 
   useEffect(() => {
@@ -1446,6 +1433,10 @@ const EmployeeProfileScreen = () => {
   };
 
   const handleAddManualSkill = () => {
+    if (!newSkill.trim()) {
+      setSkillError('This field is required');
+      return;
+    }
     if (newSkill.trim()) {
       const newSkillItem = {
         skillId: `manual_${Date.now()}`,
@@ -1734,7 +1725,7 @@ const EmployeeProfileScreen = () => {
               otherwise: (schema) => schema.notRequired(),
             }),
         }),
-      
+
         commissionSalary: yup.object().shape({
           commissionValue: yup
             .number()
@@ -1748,7 +1739,7 @@ const EmployeeProfileScreen = () => {
               then: (schema) => schema.required('This field is required'),
               otherwise: (schema) => schema.notRequired(),
             }),
-      
+
           targetValue: yup
             .number()
             .transform((value, originalValue) =>
@@ -1761,7 +1752,7 @@ const EmployeeProfileScreen = () => {
               otherwise: (schema) => schema.notRequired(),
             }),
         }),
-      
+
         hourlySalary: yup.object().shape({
           perHourSalary: yup
             .number()
@@ -1775,7 +1766,7 @@ const EmployeeProfileScreen = () => {
             }),
         }),
       }),
-      
+
     })
   });
 
@@ -1885,14 +1876,15 @@ const EmployeeProfileScreen = () => {
   //   }));
   // };
   const handleSalaryTypeChange = (selectedSalaryType: string) => {
+    setHasSelectedSalaryType(true); // Mark that selection has happened
     setEditableData(prevData => {
       const prevSalaryType = prevData.employeeSalaryDetails.salaryType || {};
       const prevType = prevData.employeeSalaryDetails.type;
 
-    // Determine whether to retain or reset commissionValue
-    const shouldResetCommissionValue =
-    (prevType === 'Commission' && selectedSalaryType === 'Fixed + Commission') ||
-    (prevType === 'Fixed + Commission' && selectedSalaryType === 'Commission');
+      // Determine whether to retain or reset commissionValue
+      const shouldResetCommissionValue =
+        (prevType === 'Commission' && selectedSalaryType === 'Fixed + Commission') ||
+        (prevType === 'Fixed + Commission' && selectedSalaryType === 'Commission');
 
       return {
         ...prevData,
@@ -1911,8 +1903,8 @@ const EmployeeProfileScreen = () => {
                   : '',
                 // commissionValue: prevSalaryType.commissionSalary?.commissionValue ?? '',
                 commissionValue: shouldResetCommissionValue
-                ? '' // ✅ Reset if switching Commission <-> Fixed + Commission
-                : prevSalaryType.commissionSalary?.commissionValue ?? '',
+                  ? '' // ✅ Reset if switching Commission <-> Fixed + Commission
+                  : prevSalaryType.commissionSalary?.commissionValue ?? '',
                 targetValue: prevSalaryType.commissionSalary?.targetValue ?? '',
               }
               : {
@@ -2612,21 +2604,21 @@ const EmployeeProfileScreen = () => {
   const handleUpdate = async () => {
     try {
       setIsUpdating(true);
-  
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
-  
+
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
       }
-  
+
       // Clean inputs
       editableData.employeeEmail = editableData.employeeEmail?.trim().toLowerCase() || '';
       editableData.employeeMobileNumber = editableData.employeeMobileNumber?.trim();
-  
+
       const { employeeType, employeeSalaryDetails } = editableData;
       const { type, salaryType } = employeeSalaryDetails;
-  
+
       // Structure salary data based on employee type and salary type
       if (employeeType === 'Full-time') {
         if (type === 'Fixed') {
@@ -2648,7 +2640,7 @@ const EmployeeProfileScreen = () => {
         } else if (type === 'Fixed + Commission') {
           const rawTargetBased = salaryType.commissionSalary.targetBased;
           const targetBased = rawTargetBased === 'Yes' || rawTargetBased === 'No' ? rawTargetBased : '';
-  
+
           employeeSalaryDetails.salaryType = {
             fixedSalary: { fixedSalaryValue: salaryType.fixedSalary.fixedSalaryValue },
             commissionSalary: {
@@ -2678,7 +2670,7 @@ const EmployeeProfileScreen = () => {
           };
         }
       }
-  
+
       // ✅ Run Yup validation using context type
       await updateFormSchema.validate(editableData, {
         abortEarly: false,
@@ -2687,10 +2679,13 @@ const EmployeeProfileScreen = () => {
           targetBased: editableData.employeeSalaryDetails.salaryType?.commissionSalary?.targetBased,
         },
       });
-      
-  
+
+
       setValidationErrors({}); // Clear old errors
-  
+      setIsEditModalVisible(false); // 👈 Close modal
+setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect to reload data & control loader
+
+
       // ✅ Parse salary numbers after validation
       const parsedSalaryType = {
         fixedSalary: {
@@ -2705,7 +2700,7 @@ const EmployeeProfileScreen = () => {
           perHourSalary: Number(employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || 0),
         },
       };
-  
+
       const updateData = {
         customerId: storedCustomerId,
         salonId: storedSalonId,
@@ -2730,18 +2725,18 @@ const EmployeeProfileScreen = () => {
         },
         employeeStatus: 'active',
       };
-  
+
       console.log('📤 Payload sent to UpdateEmployee API:', JSON.stringify(updateData, null, 2));
-  
+
       const response = await UpdateEmployee(updateData);
       console.log('✅ API response:', response);
-  
+
       // if (response?.status === 200) {
       //   const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId);
       //   if (refreshedData?.data) {
       //     setEmployee(refreshedData.data);
       //   }
-  
+
       //   Toast.show({
       //     type: 'success',
       //     text1: 'Employee updated successfully',
@@ -2749,26 +2744,26 @@ const EmployeeProfileScreen = () => {
       //     visibilityTime: 3000,
       //     autoHide: true,
       //   });
-  
+
       //   setIsEditModalVisible(false);
-  
+
       //   if (route.params?.refreshEmployeeList) {
       //     await route.params.refreshEmployeeList();
       //   }
       // } 
       if (response?.status === 200) {
         setIsEditModalVisible(false); // ✅ CLOSE MODAL FIRST
-      
+
         setIsRefetching(true); // Loader starts now
-      
+
         const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId);
-      
+
         if (refreshedData?.data) {
           setEmployee(refreshedData.data);
         }
-      
+
         setIsRefetching(false); // Stop loader
-      
+
         Toast.show({
           type: 'success',
           text1: 'Employee updated successfully',
@@ -2776,30 +2771,30 @@ const EmployeeProfileScreen = () => {
           visibilityTime: 3000,
           autoHide: true,
         });
-      
+
         if (route.params?.refreshEmployeeList) {
           await route.params.refreshEmployeeList();
         }
       }
-      
+
       else {
         throw new Error(response?.message || 'Failed to update employee');
       }
     } catch (error) {
       console.error('❌ Error updating employee:', error);
-  
+
       if (error instanceof yup.ValidationError) {
         const errors: any = {};
-  
+
         console.log('❌ Validation failed. Details:');
         error.inner.forEach((e: any, index: number) => {
           console.log(`Error ${index + 1}:`);
           console.log(`  → Path: ${e.path}`);
           console.log(`  → Message: ${e.message}`);
-  
+
           if (e.path) {
             const pathSegments = e.path.split('.');
-  
+
             // Build nested error object
             let currentLevel = errors;
             pathSegments.forEach((segment: string, i: number) => {
@@ -2812,7 +2807,7 @@ const EmployeeProfileScreen = () => {
             });
           }
         });
-  
+
         console.log('📋 Final nested validationErrors:', JSON.stringify(errors, null, 2));
         setValidationErrors(errors);
       } else {
@@ -2829,7 +2824,7 @@ const EmployeeProfileScreen = () => {
       setIsUpdating(false);
     }
   };
-  
+
   const getSalonIdFromLocalStorage = async () => {
     try {
       customerIdw = await AsyncStorage.getItem('customerId');
@@ -2863,9 +2858,17 @@ const EmployeeProfileScreen = () => {
 
   // Function to handle Employee Type change
   const handleEmployeeTypeChange = (value: EmployeeType) => {
+     // Compare with original value
+  if (value !== editableData.employeeType) {
+    setHasChangedEmployeeType(true); // only mark true if it actually changed
+  } else {
+    setHasChangedEmployeeType(false); // reset if it’s same as original
+  }
+
     handleInputChange('employeeType', value); // Update employee type
     setSalaryTypeData(salaryOptions[value]); // Update salary type options based on employee type
     handleInputChange('employeeSalaryType', ''); // Reset salary type when employee type changes
+    setHasSelectedSalaryType(false); // reset this flag too when employee type changes
 
     console.log('Updated salary type data: ', salaryOptions[value]);
   };
@@ -4042,27 +4045,108 @@ const EmployeeProfileScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Mobile number *</Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    marginHorizontal: responsiveWidth(3.5),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  placeholder="Enter mobile number"
-                  placeholderTextColor={'grey'}
-                  value={editableData.employeeMobileNumber}
-                  onChangeText={text =>
-                    handleInputChange('employeeMobileNumber', text)
-                  }
-                  keyboardType="numeric"
-                />
+
+                <View style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: responsiveWidth(3.5),
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  height: responsiveHeight(6),
+                  paddingHorizontal: responsiveWidth(2),
+                }}>
+
+                  {/* Country Picker with Flag */}
+                  <PhoneInput
+                    ref={phoneInput}
+                    defaultCode="IN"
+                    layout="first"
+                    disableArrowIcon={false}
+                    disableShadow
+                    disableAutoFocus
+                    withDarkTheme={false}
+                    onChangeCountry={(country) => {
+                      setSelectedCountryCode(`+${country.callingCode[0]}`);
+                    }}
+                    containerStyle={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: 10,
+                      width: responsiveWidth(34), // Increased from 28 to allow longer codes
+                      height: responsiveHeight(5.8),
+                      flexDirection: 'row',
+                    }}
+
+                    flagButtonStyle={{
+                      height: responsiveHeight(6),
+                      width: responsiveWidth(16),
+                    }}
+
+                    codeTextStyle={{
+                      color: '#000',
+                      fontSize: responsiveFontSize(1.8),
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: 10,
+                      height: responsiveHeight(5.8),
+                      // width: responsiveWidth(14),
+                      marginRight: responsiveWidth(1),
+                      marginLeft: responsiveWidth(-3),
+                      paddingVertical: responsiveHeight(1.8),
+                      justifyContent: 'center', alignItems: 'center',
+                      textAlign: 'center',
+                      maxWidth: responsiveWidth(20)
+                    }}
+                    textContainerStyle={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: 10,
+                      marginRight: responsiveWidth(0)
+
+                    }}
+                    textInputProps={{
+                      editable: false,
+                      style: {
+                        display: 'none',
+                      },
+                    }}
+                  />
+
+                  {/* Divider */}
+                  <View style={{
+                    height: '70%',
+                    width: 1,
+                    backgroundColor: '#ccc',
+                    marginRight: responsiveWidth(1),
+                    marginLeft: responsiveWidth(-5)
+                  }} />
+                  <TextInput
+                    // style={{
+                    //   backgroundColor: '#f5f5f5',
+                    //   borderRadius: responsiveWidth(3),
+                    //   paddingHorizontal: responsiveWidth(4),
+                    //   height: responsiveHeight(6),
+                    //   marginBottom: responsiveHeight(1),
+                    //   fontSize: responsiveFontSize(1.7),
+                    //   marginHorizontal: responsiveWidth(3.5),
+                    //   borderWidth: 0,
+                    //   color: '#000',
+                    //   fontWeight: '400'
+                    // }}
+                    style={{
+                      flex: 1,
+                      fontSize: responsiveFontSize(1.7),
+                      color: '#000',
+                      fontWeight: '400',
+                    }}
+                    placeholder="Enter mobile number"
+                    placeholderTextColor={'grey'}
+                    value={editableData.employeeMobileNumber}
+                    onChangeText={text =>
+                      handleInputChange('employeeMobileNumber', text)
+                    }
+                    keyboardType="numeric"
+
+                  />
+                </View>
                 {validationErrors.employeeMobileNumber ? (
                   <Text
                     style={{
@@ -5140,6 +5224,17 @@ const EmployeeProfileScreen = () => {
                             value={newSkill}
                             onChangeText={setNewSkill}
                           />
+                          {skillError ? (
+                            <Text style={{
+                              color: 'red',
+                              fontSize: 10,
+                              marginLeft: responsiveWidth(0),
+                              marginBottom: responsiveHeight(1),
+                            }}>
+                              {skillError}
+                            </Text>
+                          ) : null}
+
                         </View>
 
                         <View style={{
@@ -5147,7 +5242,7 @@ const EmployeeProfileScreen = () => {
                           justifyContent: 'space-between',
                           alignItems: 'center',
                           width: '100%', backgroundColor: '#fff',
-                          marginBottom: responsiveHeight(0),
+                          marginBottom: responsiveHeight(1.3),
                           paddingTop: 14,
                           marginHorizontal: responsiveWidth(3.5),
                           gap: responsiveWidth(4),
@@ -5155,6 +5250,7 @@ const EmployeeProfileScreen = () => {
                           <TouchableOpacity
                             onPress={() => {
                               setNewSkill('');
+                              setSkillError(''); // ✅ clear validation error
                               setShowAddSkillModal(false);
                             }}
                             style={{
@@ -5179,7 +5275,8 @@ const EmployeeProfileScreen = () => {
                               overflow: 'hidden',
                               marginRight: responsiveWidth(3.5)
                             }}
-                            disabled={!newSkill.trim() || isAdding}>
+                          // disabled={!newSkill.trim() || isAdding}
+                          >
 
                             <LinearGradient
                               colors={['#273186', '#E194D3']}
@@ -5493,7 +5590,11 @@ const EmployeeProfileScreen = () => {
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
+                      // marginBottom: responsiveHeight(1),
+                      marginBottom:
+                      hasChangedEmployeeType && !hasSelectedSalaryType
+                        ? responsiveHeight(4)
+                        : responsiveHeight(1), // ✅ Clean condition here
                       fontSize: responsiveFontSize(1.7),
                       marginHorizontal: responsiveWidth(3.5),
                       borderWidth: 0,
@@ -6604,7 +6705,7 @@ const EmployeeProfileScreen = () => {
                                 borderRadius: responsiveWidth(3),
                                 paddingHorizontal: responsiveWidth(4),
                                 height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(1),
+                                marginBottom: responsiveHeight(3),
                                 fontSize: responsiveFontSize(1.7),
                                 marginHorizontal: responsiveWidth(3.5),
                                 borderWidth: 0,

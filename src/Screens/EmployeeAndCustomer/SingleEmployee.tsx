@@ -142,10 +142,10 @@ const SingleEmployeeScreen = () => {
   useFocusEffect(
     useCallback(() => {
       let isMounted = true;
-  
+
       const fetchEmployeeDetails = async () => {
         if (!employeeId || !org?.customerId || !org?.salonId) return;
-  
+
         try {
           setLoading(true);
           const response = await getSingleEmployee(
@@ -153,29 +153,29 @@ const SingleEmployeeScreen = () => {
             org.salonId,
             employeeId
           );
-  
+
           console.log('Raw API Response:', JSON.stringify(response, null, 2));
-  
+
           if (isMounted && response?.data) {
             setEmployee(response.data);
-  
+
             const servicesData = response.data.servicesProvided || [];
             setServiceList(servicesData);
             setFilteredServiceList(servicesData);
-  
+
             const servicesGivenData = response.data.servicesFromInvoice || [];
             setServiceGivenList(servicesGivenData);
-  
+
             const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
             setUniqueServices(serviceCategories);
-  
+
             const productsData = response.data.productsSold || [];
             setProductList(productsData);
             setFilteredProductList(productsData);
-  
+
             const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
             setUniqueProducts(productCategories);
-  
+
             const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
             const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
             const allExpenses = [
@@ -191,9 +191,9 @@ const SingleEmployeeScreen = () => {
           if (isMounted) setLoading(false);
         }
       };
-  
+
       fetchEmployeeDetails();
-  
+
       return () => {
         isMounted = false;
       };
@@ -221,7 +221,7 @@ const SingleEmployeeScreen = () => {
     }
   };
 
-  
+
   const capitalizeFirstLetter = (str: string) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -317,8 +317,8 @@ const SingleEmployeeScreen = () => {
   // Services tab content
   const renderServicesContent = () => {
     const isAllServicesEmpty =
-    serviceList.length === 0 && serviceGivenList.length === 0;
-    
+      serviceList.length === 0 && serviceGivenList.length === 0;
+
     return (
       <ScrollView>
         {filteredServiceList.length > 0 ? (
@@ -432,13 +432,13 @@ const SingleEmployeeScreen = () => {
           ))
         ) : (
           <View style={styles.emptyContainer}>
-             <Text style={styles.emptyText}>
-            {isAllServicesEmpty
-              ? 'No services found'
-              : selectedServiceSubTab === 'Specialized'
-              ? 'No specialized services found'
-              : 'No services given yet'}
-          </Text>
+            <Text style={styles.emptyText}>
+              {isAllServicesEmpty
+                ? 'No services found'
+                : selectedServiceSubTab === 'Specialized'
+                  ? 'No specialized services found'
+                  : 'No services given yet'}
+            </Text>
           </View>
         )}
       </ScrollView>
@@ -698,7 +698,10 @@ const SingleEmployeeScreen = () => {
           >
             <Image
               source={require('../../assets/Icons/arrowleft.png')}
-              style={styles.backIcon}
+              style={{
+                height: 28,
+                width: 28,
+              }}
             />
           </TouchableOpacity>
           <View style={styles.headerContent}>
@@ -945,51 +948,51 @@ const SingleEmployeeScreen = () => {
         </View>
       )} */}
       {selectedTab === 'Services' &&
-  (serviceList.length > 0 || serviceGivenList.length > 0) && (
-    <View style={styles.subTabContainer}>
-      <TouchableOpacity
-        style={[
-          styles.tab,
-          selectedServiceSubTab === 'Specialized' && styles.activeTab,
-        ]}
-        onPress={() => {
-          setSelectedServiceSubTab('Specialized');
-          setSelectedServiceFilter('all');
-          applyServiceFilter(serviceList, 'all', 'Specialized');
-        }}
-      >
-        <Text
-          style={[
-            styles.subTabText,
-            selectedServiceSubTab === 'Specialized' && styles.activeSubTabText,
-          ]}
-        >
-          Specialized Services
-        </Text>
-      </TouchableOpacity>
+        (serviceList.length > 0 || serviceGivenList.length > 0) && (
+          <View style={styles.subTabContainer}>
+            <TouchableOpacity
+              style={[
+                styles.tab,
+                selectedServiceSubTab === 'Specialized' && styles.activeTab,
+              ]}
+              onPress={() => {
+                setSelectedServiceSubTab('Specialized');
+                setSelectedServiceFilter('all');
+                applyServiceFilter(serviceList, 'all', 'Specialized');
+              }}
+            >
+              <Text
+                style={[
+                  styles.subTabText,
+                  selectedServiceSubTab === 'Specialized' && styles.activeSubTabText,
+                ]}
+              >
+                Specialized Services
+              </Text>
+            </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[
-          styles.subTab,
-          selectedServiceSubTab === 'Given' && styles.activeTab,
-        ]}
-        onPress={() => {
-          setSelectedServiceSubTab('Given');
-          setSelectedServiceFilter('all');
-          applyServiceFilter(serviceGivenList, 'all', 'Given');
-        }}
-      >
-        <Text
-          style={[
-            styles.subTabText,
-            selectedServiceSubTab === 'Given' && styles.activeSubTabText,
-          ]}
-        >
-          Services Given
-        </Text>
-      </TouchableOpacity>
-    </View>
-  )}
+            <TouchableOpacity
+              style={[
+                styles.subTab,
+                selectedServiceSubTab === 'Given' && styles.activeTab,
+              ]}
+              onPress={() => {
+                setSelectedServiceSubTab('Given');
+                setSelectedServiceFilter('all');
+                applyServiceFilter(serviceGivenList, 'all', 'Given');
+              }}
+            >
+              <Text
+                style={[
+                  styles.subTabText,
+                  selectedServiceSubTab === 'Given' && styles.activeSubTabText,
+                ]}
+              >
+                Services Given
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
 
       {selectedTab === 'Products' && filteredProductList.length > 0 && (
@@ -1085,8 +1088,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center', // Center items horizontally
+    alignItems: 'flex-start',
     paddingHorizontal: responsiveWidth(3),
   },
   backButton: {
