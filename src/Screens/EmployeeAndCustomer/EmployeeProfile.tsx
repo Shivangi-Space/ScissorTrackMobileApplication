@@ -887,9 +887,9 @@ const EmployeeProfileScreen = () => {
   useEffect(() => {
     if (shiftTimeModalVisible && editableData?.employeeShiftTime?.length > 0) {
       console.log('Modal opened, syncing workingHours with editableData');
-  
+
       const freshWorkingHours: any = {};
-  
+
       editableData.employeeShiftTime.forEach(shift => {
         const {
           day,
@@ -898,7 +898,7 @@ const EmployeeProfileScreen = () => {
           startPeriod = 'AM',
           endPeriod = 'PM',
         } = shift;
-  
+
         if (day) {
           freshWorkingHours[day] = {
             start,
@@ -908,15 +908,15 @@ const EmployeeProfileScreen = () => {
           };
         }
       });
-  
+
       console.log('This is shift Timings', freshWorkingHours);
-  
+
       setWorkingHours(freshWorkingHours);
       setAutoFilledDays([]);
       setIsAutoFillEnabled(false);
     }
   }, [shiftTimeModalVisible]);
-  
+
 
   // useEffect(() => {
   //   if (employee?.employeeShiftTime) {
@@ -1005,6 +1005,8 @@ const EmployeeProfileScreen = () => {
 
     const fetchEmployeeProfile = async () => {
       try {
+        console.log('🔍 Checking dependencies:', { employeeId, customerId: org?.customerId, salonId: org?.salonId });
+
         if (!employeeId || !org?.customerId || !org?.salonId) return;
 
         setLoading(true);
@@ -1033,22 +1035,99 @@ const EmployeeProfileScreen = () => {
           // Update employee
           setEmployee(response.data);
 
-          // Prepare editable data
           // setEditableData({
-          //   ...response.data,
-          //   employeeSalaryDetails: response.data.employeeSalaryDetails || {
-          //     type: '',
+          //   employeeId: response.data.employeeId || '',
+          //   employeeName: response.data.employeeName || '',
+          //   employeeEmail: response.data.employeeEmail || '',
+          //   employeeMobileNumber: response.data.employeeMobileNumber || '',
+          //   employeeAddress: response.data.employeeAddress || '',
+          //   employeeGender: response.data.employeeGender || '',
+          //   employeeJobRole: response.data.employeeJobRole || '',
+          //   employeeDOB: response.data.employeeDOB || '',
+          //   employeeJoiningDate: response.data.employeeJoiningDate || '',
+          //   employeeType: response.data.employeeType || {},
+          //   employeeSkills: response.data.employeeSkills || [],
+          //   employeeCertificates: response.data.employeeCertificates || [],
+          //   employeeShiftTime: response.data.employeeShiftTime || [],
+          //   employeeSalaryDetails: {
+          //     type: response.data.employeeSalaryDetails?.type || '',
           //     salaryType: {
-          //       fixedSalary: { fixedSalaryValue: '' },
-          //       commissionSalary: {
-          //         targetBased: 'No',
-          //         services: [],
-          //         commissionValue: '',
+          //       fixedSalary: {
+          //         fixedSalaryValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
           //       },
-          //       hourlySalary: { perHourSalary: '' },
+          //       // commissionSalary: {
+          //       //   targetBased:
+          //       //     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || '',
+          //       //   commissionValue:
+          //       //     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
+          //       //   targetValue:
+          //       //     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
+          //       // },
+          //       commissionSalary: {
+          //         targetBased:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes'
+          //             ? 'Yes'
+          //             : response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'No'
+          //             ? 'No'
+          //             : '',
+          //         commissionValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
+          //         targetValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
+          //       },
+                
+
+          //       hourlySalary: {
+          //         perHourSalary:
+          //           response.data.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
+          //       },
           //     },
           //   },
+          // });
+          // setEditableData({
+          //   employeeId: response.data.employeeId || '',
+          //   employeeName: response.data.employeeName || '',
+          //   employeeEmail: response.data.employeeEmail || '',
+          //   employeeMobileNumber: response.data.employeeMobileNumber || '',
+          //   employeeAddress: response.data.employeeAddress || '',
+          //   employeeGender: response.data.employeeGender || '',
+          //   employeeJobRole: response.data.employeeJobRole || '',
+          //   employeeDOB: response.data.employeeDOB || '',
+          //   employeeJoiningDate: response.data.employeeJoiningDate || '',
+          //   employeeType: response.data.employeeType || {},
           //   employeeSkills: response.data.employeeSkills || [],
+          //   employeeCertificates: response.data.employeeCertificates || [],
+          //   employeeShiftTime: response.data.employeeShiftTime || [],
+          //   employeeSalaryDetails: {
+          //     type: response.data.employeeSalaryDetails?.type || '',
+          //     salaryType: {
+          //       fixedSalary: {
+          //         fixedSalaryValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
+          //       },
+          //       commissionSalary: {
+          //         // targetBased:
+          //         //   response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes'
+          //         //     ? 'Yes'
+          //         //     : response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'No'
+          //         //     ? 'No'
+          //         //     : '',
+          //         targetBased: (() => {
+          //           const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
+          //           return val === 'Yes' || val === 'No' ? val : '';
+          //         })(),
+          //         commissionValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
+          //         targetValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
+          //       },
+          //       hourlySalary: {
+          //         perHourSalary:
+          //           response.data.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
+          //       },
+          //     },
+          //   },
           // });
           setEditableData({
             employeeId: response.data.employeeId || '',
@@ -1060,7 +1139,7 @@ const EmployeeProfileScreen = () => {
             employeeJobRole: response.data.employeeJobRole || '',
             employeeDOB: response.data.employeeDOB || '',
             employeeJoiningDate: response.data.employeeJoiningDate || '',
-            employeeType: response.data.employeeType || {},
+            employeeType: response.data.employeeType || {} as EmployeeType,
             employeeSkills: response.data.employeeSkills || [],
             employeeCertificates: response.data.employeeCertificates || [],
             employeeShiftTime: response.data.employeeShiftTime || [],
@@ -1072,8 +1151,10 @@ const EmployeeProfileScreen = () => {
                     response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
                 },
                 commissionSalary: {
-                  targetBased:
-                    response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || '',
+                  targetBased: (() => {
+                    const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
+                    return val === 'Yes' || val === 'No' ? val : '';
+                  })(),
                   commissionValue:
                     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
                   targetValue:
@@ -1086,7 +1167,12 @@ const EmployeeProfileScreen = () => {
               },
             },
           });
-
+          console.log('✅ Final editableData set with targetBased =', response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased);
+          console.log('✅ Normalized targetBased =', (() => {
+            const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
+            return val === 'Yes' || val === 'No' ? val : '';
+          })());
+                    
 
           // Update skills
           if (response.data.employeeSkills && Array.isArray(response.data.employeeSkills)) {
@@ -1654,7 +1740,11 @@ const EmployeeProfileScreen = () => {
           commissionSalary: selectedSalaryType.includes('Commission')
             ? prevData.employeeSalaryDetails.salaryType.commissionSalary
             : {
-              targetBased: 'No',
+              // targetBased: 'No',
+              targetBased: (() => {
+                const value = prevData.employeeSalaryDetails.salaryType.commissionSalary.targetBased;
+                return value === 'Yes' || value === 'No' ? value : '';
+              })(),
               commissionValue: '',
               targetValue: '', // ✅ ADD THIS
             },
@@ -2142,6 +2232,75 @@ const EmployeeProfileScreen = () => {
         throw new Error('Missing required customer ID or salon ID');
       }
 
+      // --- Format salary structure based on logic --- (MOVE THIS BLOCK UP)
+if (editableData.employeeType === 'Full-time') {
+  if (editableData.employeeSalaryDetails.type === 'Fixed') {
+    editableData.employeeSalaryDetails.salaryType = {
+      fixedSalary: {
+        fixedSalaryValue: editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || '0',
+      },
+      commissionSalary: {
+        targetBased: null,
+        commissionValue: '0',
+        targetValue: '0',
+      },
+      hourlySalary: {
+        perHourSalary: '0',
+      },
+    };
+  } else if (editableData.employeeSalaryDetails.type === 'Commission') {
+    editableData.employeeSalaryDetails.salaryType = {
+      fixedSalary: { fixedSalaryValue: '0' },
+      commissionSalary: {
+        targetBased: null,
+        commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
+        targetValue: '0',
+      },
+      hourlySalary: { perHourSalary: '0' },
+    };
+  } else if (editableData.employeeSalaryDetails.type === 'Fixed + Commission') {
+    const targetBased = editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
+    editableData.employeeSalaryDetails.salaryType = {
+      fixedSalary: {
+        fixedSalaryValue: editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || '0',
+      },
+      commissionSalary: {
+        targetBased: targetBased,
+        commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
+        targetValue: targetBased === 'Yes'
+          ? (editableData.employeeSalaryDetails.salaryType.commissionSalary.targetValue || '0')
+          : '0',
+      },
+      hourlySalary: { perHourSalary: '0' },
+    };
+  }
+} else if (editableData.employeeType === 'Freelance') {
+  if (editableData.employeeSalaryDetails.type === 'Hourly') {
+    editableData.employeeSalaryDetails.salaryType = {
+      fixedSalary: { fixedSalaryValue: '0' },
+      commissionSalary: {
+        targetBased: null,
+        commissionValue: '0',
+        targetValue: '0',
+      },
+      hourlySalary: {
+        perHourSalary: editableData.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || '0',
+      },
+    };
+  } else if (editableData.employeeSalaryDetails.type === 'Commission') {
+    editableData.employeeSalaryDetails.salaryType = {
+      fixedSalary: { fixedSalaryValue: '0' },
+      commissionSalary: {
+        targetBased: null,
+        commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
+        targetValue: '0',
+      },
+      hourlySalary: { perHourSalary: '0' },
+    };
+  }
+}
+
+
       // Validate with Yup using context (based on salary type)
       await updateFormSchema.validate(editableData, {
         abortEarly: false,
@@ -2151,73 +2310,91 @@ const EmployeeProfileScreen = () => {
       setValidationErrors({}); // Clear old errors
 
       // --- Format salary structure based on logic ---
-      if (editableData.employeeType === 'Full-time') {
-        if (editableData.employeeSalaryDetails.type === 'Fixed') {
-          editableData.employeeSalaryDetails.salaryType = {
-            fixedSalary: {
-              fixedSalaryValue: editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || '0',
-            },
-            commissionSalary: {
-              targetBased: null,
-              commissionValue: '0',
-              targetValue: '0',
-            },
-            hourlySalary: {
-              perHourSalary: '0',
-            },
-          };
-        } else if (editableData.employeeSalaryDetails.type === 'Commission') {
-          editableData.employeeSalaryDetails.salaryType = {
-            fixedSalary: { fixedSalaryValue: '0' },
-            commissionSalary: {
-              targetBased: null,
-              commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
-              targetValue: '0',
-            },
-            hourlySalary: { perHourSalary: '0' },
-          };
-        } else if (editableData.employeeSalaryDetails.type === 'Fixed + Commission') {
-          const targetBased = editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
+      // if (editableData.employeeType === 'Full-time') {
+      //   if (editableData.employeeSalaryDetails.type === 'Fixed') {
+      //     editableData.employeeSalaryDetails.salaryType = {
+      //       fixedSalary: {
+      //         fixedSalaryValue: editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || '0',
+      //       },
+      //       commissionSalary: {
+      //         targetBased: null,
+      //         commissionValue: '0',
+      //         targetValue: '0',
+      //       },
+      //       hourlySalary: {
+      //         perHourSalary: '0',
+      //       },
+      //     };
+      //   } else if (editableData.employeeSalaryDetails.type === 'Commission') {
+      //     editableData.employeeSalaryDetails.salaryType = {
+      //       fixedSalary: { fixedSalaryValue: '0' },
+      //       commissionSalary: {
+      //         targetBased: null,
+      //         commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
+      //         targetValue: '0',
+      //       },
+      //       hourlySalary: { perHourSalary: '0' },
+      //     };
+      //   } else if (editableData.employeeSalaryDetails.type === 'Fixed + Commission') {
+      //     const targetBased = editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
 
-          editableData.employeeSalaryDetails.salaryType = {
-            fixedSalary: {
-              fixedSalaryValue: editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || '0',
-            },
-            commissionSalary: {
-              targetBased: targetBased, //Yes or No
-              commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
-              targetValue: targetBased === 'Yes'
-                ? (editableData.employeeSalaryDetails.salaryType.commissionSalary.targetValue || '0')
-                : '0',
-            },
-            hourlySalary: { perHourSalary: '0' },
-          };
-        }
-      } else if (editableData.employeeType === 'Freelance') {
-        if (editableData.employeeSalaryDetails.type === 'Hourly') {
-          editableData.employeeSalaryDetails.salaryType = {
-            fixedSalary: { fixedSalaryValue: '0' },
-            commissionSalary: {
-              targetBased: null,
-              commissionValue: '0',
-              targetValue: '0',
-            },
-            hourlySalary: {
-              perHourSalary: editableData.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || '0',
-            },
-          };
-        } else if (editableData.employeeSalaryDetails.type === 'Commission') {
-          editableData.employeeSalaryDetails.salaryType = {
-            fixedSalary: { fixedSalaryValue: '0' },
-            commissionSalary: {
-              targetBased: null,
-              commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
-              targetValue: '0',
-            },
-            hourlySalary: { perHourSalary: '0' },
-          };
-        }
-      }
+      //     editableData.employeeSalaryDetails.salaryType = {
+      //       fixedSalary: {
+      //         fixedSalaryValue: editableData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || '0',
+      //       },
+      //       commissionSalary: {
+      //         targetBased: targetBased, //Yes or No
+      //         commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
+      //         targetValue: targetBased === 'Yes'
+      //           ? (editableData.employeeSalaryDetails.salaryType.commissionSalary.targetValue || '0')
+      //           : '0',
+      //       },
+      //       hourlySalary: { perHourSalary: '0' },
+      //     };
+      //   }
+      // } else if (editableData.employeeType === 'Freelance') {
+      //   if (editableData.employeeSalaryDetails.type === 'Hourly') {
+      //     editableData.employeeSalaryDetails.salaryType = {
+      //       fixedSalary: { fixedSalaryValue: '0' },
+      //       commissionSalary: {
+      //         targetBased: null,
+      //         commissionValue: '0',
+      //         targetValue: '0',
+      //       },
+      //       hourlySalary: {
+      //         perHourSalary: editableData.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || '0',
+      //       },
+      //     };
+      //   } else if (editableData.employeeSalaryDetails.type === 'Commission') {
+      //     editableData.employeeSalaryDetails.salaryType = {
+      //       fixedSalary: { fixedSalaryValue: '0' },
+      //       commissionSalary: {
+      //         targetBased: null,
+      //         commissionValue: editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || '0',
+      //         targetValue: '0',
+      //       },
+      //       hourlySalary: { perHourSalary: '0' },
+      //     };
+      //   }
+      // }
+
+      // Before calling UpdateEmployee(updateData), do this:
+
+const salaryType = editableData.employeeSalaryDetails.salaryType;
+
+const parsedSalaryType = {
+  fixedSalary: {
+    fixedSalaryValue: Number(salaryType.fixedSalary.fixedSalaryValue || 0),
+  },
+  commissionSalary: {
+    targetBased: salaryType.commissionSalary.targetBased || null,
+    commissionValue: Number(salaryType.commissionSalary.commissionValue || 0),
+    targetValue: Number(salaryType.commissionSalary.targetValue || 0),
+  },
+  hourlySalary: {
+    perHourSalary: Number(salaryType.hourlySalary.perHourSalary || 0),
+  }
+};
 
       // Prepare update payload
       const updateData = {
@@ -2238,7 +2415,11 @@ const EmployeeProfileScreen = () => {
         })),
         employeeCertificates: editableData.employeeCertificates || [],
         employeeShiftTime: editableData.employeeShiftTime || [],
-        employeeSalaryDetails: editableData.employeeSalaryDetails,
+        // employeeSalaryDetails: editableData.employeeSalaryDetails,
+        employeeSalaryDetails: {
+          type: editableData.employeeSalaryDetails.type,
+          salaryType: parsedSalaryType,
+        },
         employeeStatus: 'active',
       };
 
