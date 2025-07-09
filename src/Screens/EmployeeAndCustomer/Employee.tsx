@@ -14,6 +14,7 @@ import {
   FlatList,
   Button,
   Platform,
+  Keyboard,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -133,6 +134,7 @@ const Employee = ({ }: EmployeeProps) => {
   const [idSalon, setIdSalon] = useState<any>();
   const [isAdding, setIsAdding] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   const dropdownRef = useRef(null);
 
@@ -257,74 +259,19 @@ const Employee = ({ }: EmployeeProps) => {
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
 
-  // const handleCertificateUpload = async () => {
-  //   try {
-  //     const result = await DocumentPicker.pick({
-  //       type: [DocumentPicker.types.pdf],
-  //     });
-
-  //     if (!result || !result[0] || !result[0].uri) {
-  //       console.error('No file selected or invalid file');
-  //       return;
-  //     }
-
-  //     const file = result[0];
-  //     const filePath = file.uri;
-
-  //     // Check file size (5MB limit)
-  //     if (file.size && file.size > MAX_FILE_SIZE) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'File too large',
-  //         text2: 'Please select a file under 5MB',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-
-  //     // Read file as base64 in chunks
-  //     const base64Data = await RNFS.readFile(filePath, 'base64');
-
-  //     // Create a compressed version for storage
-  //     const compressedBase64 = compressBase64(base64Data);
-
-  //     // Create a short preview URL for display
-  //     const previewUrl = `data:application/pdf;base64,${base64Data.substring(0, 50)}...`;
-
-  //     // Update employee data with compressed version
-  //     setEmployeeData(prev => ({
-  //       ...prev,
-  //       employeeCertificates: [
-  //         ...(Array.isArray(prev?.employeeCertificates) ? prev.employeeCertificates : []),
-  //         {
-  //           certificateName: file.name || 'Certificate',
-  //           certificateURL: compressedBase64,
-  //           previewURL: previewUrl // Store a short preview version
-  //         }
-  //       ]
-  //     }));
-
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Certificate uploaded successfully',
-  //       position: 'top',
-  //     });
-
-  //   } catch (err) {
-  //     if (DocumentPicker.isCancel(err)) {
-  //       return;
-  //     }
-
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error uploading certificate',
-  //       text2: 'Please try again',
-  //       position: 'top',
-  //     });
-  //     console.error('Certificate upload error:', err);
-  //   }
-  // };
-
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardVisible(true);
+    });
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardVisible(false);
+    });
+  
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
   const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
     if (!text) return null;
 
@@ -2904,7 +2851,8 @@ const Employee = ({ }: EmployeeProps) => {
               flex: 1,
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: responsiveHeight(7),
+              // marginBottom: responsiveHeight(7),
+              marginBottom: isKeyboardVisible ? responsiveHeight(20) : responsiveHeight(7),
               paddingHorizontal: responsiveWidth(4),
             }}>
               <Image

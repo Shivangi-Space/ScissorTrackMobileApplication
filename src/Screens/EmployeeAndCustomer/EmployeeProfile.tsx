@@ -6556,7 +6556,7 @@ const EmployeeProfileScreen = () => {
                                 borderRadius: responsiveWidth(3),
                                 paddingHorizontal: responsiveWidth(4),
                                 height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(1),
+                                marginBottom: responsiveHeight(3),
                                 fontSize: responsiveFontSize(1.7),
                                 marginHorizontal: responsiveWidth(3.5),
                                 borderWidth: 0,
