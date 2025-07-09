@@ -3857,7 +3857,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 }}>
                                     <Text
                                         style={[
-                                            styles.inputText,
+                                            // styles.inputText,
+                                            {
+                                                fontSize: responsiveFontSize(1.8),
+                                                color: '#999999', // Subtle gray placeholder text
+                                                fontFamily: 'Roboto-Regular',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            },
                                             {
                                                 color: employeeData?.employeeShiftTime?.length
                                                     ? 'black'

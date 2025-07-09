@@ -620,36 +620,75 @@ const EmployeeProfileScreen = () => {
   //   }
   // }, [employee]);
 
+  // useEffect(() => {
+  //   if (employee) {
+  //     setEditableData({
+  //       ...employee,
+  //       employeeSalaryDetails: {
+  //         type: employee.employeeSalaryDetails?.type || '',
+  //         salaryType: {
+  //           fixedSalary: {
+  //             fixedSalaryValue:
+  //               employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
+  //           },
+  //           commissionSalary: {
+  //             targetBased:
+  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
+  //             commissionValue:
+  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
+  //             targetValue:
+  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
+  //           },
+  //           hourlySalary: {
+  //             perHourSalary:
+  //               employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
+  //           },
+  //         },
+  //       },
+  //     });
+  //   }
+  // }, [employee]);
+
+
   useEffect(() => {
-    if (employee) {
-      setEditableData({
-        ...employee,
-        employeeSalaryDetails: {
-          type: employee.employeeSalaryDetails?.type || '',
-          salaryType: {
-            fixedSalary: {
-              fixedSalaryValue:
-                employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
-            },
-            commissionSalary: {
-              targetBased:
-                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-              commissionValue:
-                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-              targetValue:
-                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-            },
-            hourlySalary: {
-              perHourSalary:
-                employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
-            },
+    if (!employee || !employee.employeeSalaryDetails || !employee.employeeSalaryDetails.salaryType) return;
+  
+    const rawTargetBased = employee.employeeSalaryDetails.salaryType.commissionSalary?.targetBased;
+    console.log('🟡 Raw targetBased:', rawTargetBased);
+  
+    const normalizedTargetBased =
+      rawTargetBased === 'Yes'
+        ? 'Yes'
+        : rawTargetBased === 'No'
+        ? 'No'
+        : ''; // Handles null / undefined
+        console.log('✅ Going into editableData targetBased:', normalizedTargetBased);
+  
+    setEditableData({
+      ...employee,
+      employeeSalaryDetails: {
+        type: employee.employeeSalaryDetails.type || '',
+        salaryType: {
+          fixedSalary: {
+            fixedSalaryValue:
+              employee.employeeSalaryDetails.salaryType.fixedSalary?.fixedSalaryValue?.toString?.() || '',
+          },
+          commissionSalary: {
+            targetBased: normalizedTargetBased,
+            commissionValue:
+              employee.employeeSalaryDetails.salaryType.commissionSalary?.commissionValue?.toString?.() || '',
+            targetValue:
+              employee.employeeSalaryDetails.salaryType.commissionSalary?.targetValue?.toString?.() || '',
+          },
+          hourlySalary: {
+            perHourSalary:
+              employee.employeeSalaryDetails.salaryType.hourlySalary?.perHourSalary?.toString?.() || '',
           },
         },
-      });
-    }
+      },
+    });
   }, [employee]);
-
-
+  
   const resetUpdateForm = () => {
     setEditableData({
       userCustomerId: '',
@@ -769,6 +808,37 @@ const EmployeeProfileScreen = () => {
       setValidationErrors({});
     }
   };
+  function normalizeEmployeeData(employee: any) {
+    const rawTargetBased = employee?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
+  
+    const normalizedTargetBased =
+      rawTargetBased === 'Yes'
+        ? 'Yes'
+        : rawTargetBased === 'No'
+        ? 'No'
+        : '';
+  
+    return {
+      ...employee,
+      employeeSalaryDetails: {
+        ...employee.employeeSalaryDetails,
+        salaryType: {
+          fixedSalary: {
+            fixedSalaryValue: employee.employeeSalaryDetails.salaryType.fixedSalary?.fixedSalaryValue?.toString?.() || '',
+          },
+          commissionSalary: {
+            targetBased: normalizedTargetBased,
+            commissionValue: employee.employeeSalaryDetails.salaryType.commissionSalary?.commissionValue?.toString?.() || '',
+            targetValue: employee.employeeSalaryDetails.salaryType.commissionSalary?.targetValue?.toString?.() || '',
+          },
+          hourlySalary: {
+            perHourSalary: employee.employeeSalaryDetails.salaryType.hourlySalary?.perHourSalary?.toString?.() || '',
+          },
+        },
+      },
+    };
+  }
+  
 
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -1249,7 +1319,7 @@ const EmployeeProfileScreen = () => {
             console.error('Employee data is not available');
           }
         } else {
-          console.warn('Missing customerId, salonId, or employeeId');
+          // console.warn('Missing customerId, salonId, or employeeId');
         }
       } catch (error) {
         console.error('Error fetching employee details:', error);
@@ -1260,6 +1330,7 @@ const EmployeeProfileScreen = () => {
 
     fetchIdsAndEmployee();
   }, [employeeId]);
+
   useEffect(() => {
     if (employee) {
       setEditableData({
@@ -1608,153 +1679,76 @@ const EmployeeProfileScreen = () => {
     setIsEditModalVisible(true);
   };
 
-  // const handleEditPress = () => {
-  //   try {
-  //     if (!employee) {
-  //       console.error('Employee data is undefined or null');
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Error',
-  //         text2: 'Employee data not found!',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-
-  //     const defaultSalaryDetails = {
-  //       type: '',
-  //       salaryType: {
-  //         fixedSalary: { fixedSalaryValue: '' },
-  //         commissionSalary: {
-  //           targetBased: 'No',
-  //           services: [],
-  //           commissionValue: ''
-  //         },
-  //         hourlySalary: { perHourSalary: '' }
-  //       }
-  //     };
-
-  //     const defaultWorkingHours = {
-  //       Mon: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Tue: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Wed: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Thu: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Fri: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sat: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sun: { start: '', end: '', startPeriod: 'AM', endPeriod: 'PM' }
-  //     };
-
-  //     const updatedData = {
-  //       employeeName: employee?.employeeName || '',
-  //       employeeEmail: employee?.employeeEmail || '',
-  //       employeeMobileNumber: employee?.employeeMobileNumber || '',
-  //       employeeAddress: employee?.employeeAddress || '',
-  //       employeeGender: employee?.employeeGender || '',
-  //       employeeJobRole: employee?.employeeJobRole || '',
-  //       employeeDOB: employee?.employeeDOB || '',
-  //       employeeJoiningDate: employee?.employeeJoiningDate || '',
-  //       employeeType: employee?.employeeType || '',
-  //       employeeSkills: Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : [],
-  //       employeeCertificates: employee?.employeeCertificates || [],
-  //       employeeSalaryDetails:
-  //         employee?.employeeSalaryDetails && typeof employee.employeeSalaryDetails === 'object'
-  //           ? employee.employeeSalaryDetails
-  //           : defaultSalaryDetails,
-  //       employeeShiftTime: employee?.employeeShiftTime || []
-  //     };
-
-  //     console.log('Updated Data:', updatedData);
-  //     setEditableData(updatedData);
-
-  //     // Set selected skills safely
-  //     setSelectedSkills(Array.isArray(employee?.employeeSkills) ? employee.employeeSkills : []);
-
-  //     // Set salary type dropdown options
-  //     if (employee?.employeeType) {
-  //       setSalaryTypeData(salaryOptions[employee.employeeType] || []);
-  //     }
-
-  //     // Format working hours safely
-  //     const formattedHours = Array.isArray(employee?.employeeShiftTime)
-  //       ? employee.employeeShiftTime.reduce(
-  //           (acc, shift) => ({
-  //             ...acc,
-  //             [shift.day]: {
-  //               start: shift.start || '',
-  //               end: shift.end || '',
-  //               startPeriod: shift.startPeriod || 'AM',
-  //               endPeriod: shift.endPeriod || 'PM'
-  //             },
-  //           }),
-  //           defaultWorkingHours
-  //         )
-  //       : defaultWorkingHours;
-
-  //     setWorkingHours(formattedHours);
-
-  //     // Set dates safely
-  //     if (employee?.employeeJoiningDate) {
-  //       setSelectedDate(employee.employeeJoiningDate);
-  //     }
-  //     if (employee?.employeeDOB) {
-  //       setSelectedDOB(employee.employeeDOB);
-  //     }
-
-  //     setIsEditModalVisible(true);
-  //   } catch (error) {
-  //     console.error('Error in handleEditPress:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Failed to open edit form',
-  //       position: 'top',
-  //     });
-  //   }
-  // };
-
-
-  // const handleSalaryTypeChange = (selectedSalaryType: any) => {
-  //   setEditableData((prevData: {employeeSalaryDetails: any}) => ({
+  // const handleSalaryTypeChange = (selectedSalaryType: string) => {
+  //   setEditableData(prevData => ({
   //     ...prevData,
   //     employeeSalaryDetails: {
   //       ...prevData.employeeSalaryDetails,
   //       type: selectedSalaryType,
-  //     },
+  //       salaryType: {
+  //         ...prevData.employeeSalaryDetails.salaryType,
+  //         fixedSalary: selectedSalaryType.includes('Fixed')
+  //           ? prevData.employeeSalaryDetails.salaryType.fixedSalary
+  //           : { fixedSalaryValue: '' },
+  //         // commissionSalary: selectedSalaryType.includes('Commission')
+  //         //   ? prevData.employeeSalaryDetails.salaryType.commissionSalary
+  //         //   : { targetBased: 'No', services: [], commissionValue: '' },
+  //         commissionSalary: selectedSalaryType.includes('Commission')
+  //           ? prevData.employeeSalaryDetails.salaryType.commissionSalary
+  //           : {
+  //             // targetBased: 'No',
+  //             targetBased: (() => {
+  //               const value = prevData.employeeSalaryDetails.salaryType.commissionSalary.targetBased;
+  //               return value === 'Yes' || value === 'No' ? value : '';
+  //             })(),
+  //             commissionValue: '',
+  //             targetValue: '', // ✅ ADD THIS
+  //           },
+  //         hourlySalary: selectedSalaryType === 'Hourly'
+  //           ? prevData.employeeSalaryDetails.salaryType.hourlySalary
+  //           : { perHourSalary: '' }
+  //       }
+  //     }
   //   }));
   // };
-
   const handleSalaryTypeChange = (selectedSalaryType: string) => {
-    setEditableData(prevData => ({
-      ...prevData,
-      employeeSalaryDetails: {
-        ...prevData.employeeSalaryDetails,
-        type: selectedSalaryType,
-        salaryType: {
-          ...prevData.employeeSalaryDetails.salaryType,
-          fixedSalary: selectedSalaryType.includes('Fixed')
-            ? prevData.employeeSalaryDetails.salaryType.fixedSalary
-            : { fixedSalaryValue: '' },
-          // commissionSalary: selectedSalaryType.includes('Commission')
-          //   ? prevData.employeeSalaryDetails.salaryType.commissionSalary
-          //   : { targetBased: 'No', services: [], commissionValue: '' },
-          commissionSalary: selectedSalaryType.includes('Commission')
-            ? prevData.employeeSalaryDetails.salaryType.commissionSalary
-            : {
-              // targetBased: 'No',
-              targetBased: (() => {
-                const value = prevData.employeeSalaryDetails.salaryType.commissionSalary.targetBased;
-                return value === 'Yes' || value === 'No' ? value : '';
-              })(),
-              commissionValue: '',
-              targetValue: '', // ✅ ADD THIS
-            },
-          hourlySalary: selectedSalaryType === 'Hourly'
-            ? prevData.employeeSalaryDetails.salaryType.hourlySalary
-            : { perHourSalary: '' }
+    setEditableData(prevData => {
+      const prevSalaryType = prevData.employeeSalaryDetails.salaryType || {};
+  
+      return {
+        ...prevData,
+        employeeSalaryDetails: {
+          ...prevData.employeeSalaryDetails,
+          type: selectedSalaryType,
+          salaryType: {
+            fixedSalary: selectedSalaryType.includes('Fixed')
+              ? prevSalaryType.fixedSalary ?? { fixedSalaryValue: '' }
+              : { fixedSalaryValue: '' },
+  
+            commissionSalary: selectedSalaryType.includes('Commission')
+              ? {
+                  targetBased: ['Yes', 'No'].includes(prevSalaryType.commissionSalary?.targetBased)
+                    ? prevSalaryType.commissionSalary.targetBased
+                    : '',
+                  commissionValue: prevSalaryType.commissionSalary?.commissionValue ?? '',
+                  targetValue: prevSalaryType.commissionSalary?.targetValue ?? '',
+                }
+              : {
+                  targetBased: '',
+                  commissionValue: '',
+                  targetValue: '',
+                },
+  
+            hourlySalary: selectedSalaryType === 'Hourly'
+              ? prevSalaryType.hourlySalary ?? { perHourSalary: '' }
+              : { perHourSalary: '' },
+          }
         }
-      }
-    }));
+      };
+    });
   };
+  
+  
 
   const toggleCalendar = () => {
     setCalendarVisible(!calendarVisible);
@@ -3310,7 +3304,11 @@ const parsedSalaryType = {
           <View style={styles.headerActions}>
             <TouchableOpacity
               style={styles.headerButton}
-              onPress={() => setIsEditModalVisible(true)}
+              // onPress={() => setIsEditModalVisible(true)}
+              onPress={() => {
+                setEditableData(normalizeEmployeeData(employee)); // ← ✅ Normalize employee data before modal opens
+                setIsEditModalVisible(true);
+              }}
             >
               <Image
                 source={require('../../assets/Icons/commonEdit.png')}
@@ -5205,16 +5203,13 @@ const parsedSalaryType = {
                       fontSize: responsiveFontSize(1.8),
                       color: '#999999', // Subtle gray placeholder text
                       fontFamily: 'Roboto-Regular',
-                    }, {
-                      marginLeft: 10,
-                    }]}
+                    }, ]}
                     selectedTextStyle={[
                       {
                         fontSize: responsiveFontSize(1.6),
                         color: 'black',
                         fontFamily: 'Roboto-Medium',
-                      },
-                      { marginLeft: 10 }
+                      }
                     ]}
                     data={salaryTypeData}
                     maxHeight={300}
@@ -5226,16 +5221,20 @@ const parsedSalaryType = {
                     // onChange={item => {
                     //   handleSalaryTypeChange(item.value);
                     // }}
+                    // onChange={item => {
+                    //   handleSalaryTypeChange(item.value);
+                    //   setEditableData(prev => ({
+                    //     ...prev,
+                    //     employeeSalaryDetails: {
+                    //       ...prev.employeeSalaryDetails,
+                    //       type: item.value
+                    //     }
+                    //   }));
+                    // }}
                     onChange={item => {
-                      handleSalaryTypeChange(item.value);
-                      setEditableData(prev => ({
-                        ...prev,
-                        employeeSalaryDetails: {
-                          ...prev.employeeSalaryDetails,
-                          type: item.value
-                        }
-                      }));
+                      handleSalaryTypeChange(item.value); // this sets everything — no need to call setEditableData again!
                     }}
+                    
                     iconStyle={{
                       tintColor: '#8A2BE2',
                       marginRight: responsiveWidth(3),
@@ -5343,7 +5342,7 @@ const parsedSalaryType = {
                                 borderRadius: responsiveWidth(3),
                                 paddingHorizontal: responsiveWidth(4),
                                 height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(1),
+                                marginBottom: responsiveHeight(2),
                                 fontSize: responsiveFontSize(1.7),
                                 marginHorizontal: responsiveWidth(3.5),
                                 borderWidth: 0,
@@ -5643,133 +5642,7 @@ const parsedSalaryType = {
                                       }}>
 
                                         {/* Service */}
-                                        {/* <TouchableOpacity
-                                          style={[
-                                            {
-                                              borderWidth: 1,
-                                              borderColor: '#ddd',
-                                              borderRadius: 5,
-                                              marginBottom: 10,
-                                              padding: 10,
-                                              backgroundColor: '#f5f5f5',
-                                            },
-                                            modalValidationErrors.service ? { borderColor: 'red' } : {},
-                                            {
-                                              justifyContent: 'space-between',
-                                              flexDirection: 'row',
-                                              alignItems: 'center',
-                                            },
-                                          ]}
-                                          onPress={() => {
-                                            if (!isLoadingServices) {
-                                              if (dropdownRef.current) {
-                                                dropdownRef.current.open();
-                                              }
-                                            }
-                                          }}
-                                        >
-                                          <Text style={{ color: 'grey' }}>
-                                            {selectedService?.serviceName || 'Select service *'}
-                                          </Text>
-                                          <MaterialIcons
-                                            name="arrow-drop-down"
-                                            size={24}
-                                            color="#8A2BE2"
-                                          />
-                                        </TouchableOpacity>
-                                        {modalValidationErrors.service && (
-                                          <Text style={{
-                                            color: 'red',
-                                            fontSize: 10,
-                                            marginLeft: 5,
-                                            marginBottom: 15,
-                                            marginTop: responsiveHeight(-0.5),
-                                            alignSelf: 'flex-start',
-                                          }}>{modalValidationErrors.service}</Text>
-                                        )}
 
-                                        <Dropdown
-                                          ref={dropdownRef}
-                                          style={[
-                                            {
-                                              borderWidth: 1,
-                                              borderColor: '#ddd',
-                                              borderRadius: 5,
-                                              marginBottom: 5,
-                                              padding: 10,
-                                            },
-                                            {
-                                              position: 'absolute',
-                                              top: 0,
-                                              opacity: 0,
-                                              marginLeft: 20,
-                                              width: '100%',
-                                              marginTop: responsiveHeight(7),
-                                              height: 20,
-                                              maxHeight: 100,
-                                            },
-                                          ]}
-                                          itemTextStyle={{ color: 'black' }}
-                                          placeholderStyle={[{
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            fontSize: responsiveFontSize(1.8),
-                                            color: '#999999', // Subtle gray placeholder text
-                                            fontFamily: 'Roboto-Regular',
-                                          }, { color: 'grey' }]}
-                                          selectedTextStyle={{
-                                            fontSize: responsiveFontSize(1.6),
-                                            color: 'black',
-                                            fontFamily: 'Roboto-Medium',
-                                          }}
-                                          maxHeight={300}
-                                          data={serviceList} // Make sure serviceList is being populated
-                                          labelField="label"
-                                          valueField="value"
-                                          placeholder={selectedService?.serviceName || 'Select service'}
-                                          value={selectedService?.serviceId}
-                                          onChange={item => {
-                                            if (item) {
-                                              setSelectedService({
-                                                serviceId: item.value,
-                                                serviceName: item.label
-                                              });
-                                              setSelectedServiceDetails({
-                                                serviceId: item.value,
-                                                label: item.label,
-                                                serviceAmount: item.serviceAmount
-                                              });
-                                              setModalValidationErrors(prev => ({ ...prev, service: '' }));
-                                            }
-                                          }}
-                                          disable={isLoadingServices}
-                                          search
-                                          searchPlaceholder="Search for a service..."
-                                          iconStyle={{
-                                            tintColor: '#8A2BE2',
-                                            marginRight: responsiveWidth(5),
-                                          }}
-                                          containerStyle={{
-                                            borderRadius: 10,
-                                            backgroundColor: '#FFFFFF',
-                                            marginTop: 2
-                                          }}
-                                          activeColor="#F4F6F8"
-                                          dropdownPosition="bottom"
-                                          renderItem={(item, selected) => (
-                                            <View style={{
-                                              padding: responsiveHeight(1.5),
-                                              backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                                            }}>
-                                              <Text style={{
-                                                color: selected ? '#8A2BE2' : 'black',
-                                                fontSize: responsiveFontSize(1.5)
-                                              }}>
-                                                {item.label}
-                                              </Text>
-                                            </View>
-                                          )}
-                                        /> */}
 
                                         {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
                                           <Text style={{
@@ -6511,7 +6384,8 @@ const parsedSalaryType = {
           <TouchableOpacity
             onPress={() => {
               toggleUpdateForm(false);  // closes modal
-              setEditableData(employee); // resets editableData back to original employee data
+              // setEditableData(employee); // resets editableData back to original employee data
+              setEditableData(normalizeEmployeeData(employee));
             }}
             style={{
               backgroundColor: '#fff',
