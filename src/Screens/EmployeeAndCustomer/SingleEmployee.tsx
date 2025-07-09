@@ -1,4 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, ScrollView, FlatList, ToastAndroid, Alert } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import axios from 'axios';
@@ -76,40 +77,57 @@ const SingleEmployeeScreen = () => {
   const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
 
   // useEffect(() => {
-
   //   const fetchEmployeeDetails = async () => {
+  //     if (!employeeId || !org?.customerId || !org?.salonId) return;
+
   //     try {
   //       setLoading(true);
-  //       const storedCustomerId = await AsyncStorage.getItem('customerId');
-
-  //       console.log('Current salonId from context:', org?.salonId);
-  //       console.log('CustomerId:', storedCustomerId);
-  //       console.log('EmployeeId:', employeeId);
-
-  //       if (!storedCustomerId || !org?.salonId || !employeeId) {
-  //         console.error('Missing required IDs:', {
-  //           customerId: storedCustomerId,
-  //           salonId: org?.salonId,
-  //           employeeId: employeeId,
-  //         });
-  //         return;
-  //       }
-
   //       const response = await getSingleEmployee(
-  //         storedCustomerId,
-  //         org.salonId, // Use salonId from context
+  //         org.customerId,
+  //         org.salonId,
   //         employeeId,
   //       );
 
-  //       console.log('API Response:', response);
+  //       console.log('Raw API Response:', JSON.stringify(response, null, 2));
 
   //       if (isMounted && response?.data) {
   //         setEmployee(response.data);
-  //       } else {
-  //         console.error('No employee data in response');
+
+  //         // **YE NAYA CODE ADD KARNA HAI**
+  //         // Services data set karna
+  //         const servicesData = response.data.servicesProvided || [];
+  //         setServiceList(servicesData);
+  //         setFilteredServiceList(servicesData);
+
+  //         // Services given data (ye abhi empty hai, but future me API se milega)
+  //         const servicesGivenData = response.data.servicesFromInvoice || [];
+  //         setServiceGivenList(servicesGivenData);
+
+  //         // Unique service categories extract karna
+  //         const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
+  //         setUniqueServices(serviceCategories);
+
+  //         // Products data set karna
+  //         const productsData = response.data.productsSold || [];
+  //         setProductList(productsData);
+  //         setFilteredProductList(productsData);
+
+  //         // Unique product categories extract karna (assuming products have category field)
+  //         const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
+  //         setUniqueProducts(productCategories);
+
+  //         // Expenses data set karna (paid + due expenses combine)
+  //         const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
+  //         const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
+  //         const allExpenses = [
+  //           ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
+  //           ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
+  //         ];
+  //         setExpenseList(allExpenses);
+  //         setfilteredExpenseList(allExpenses);
   //       }
   //     } catch (error) {
-  //       console.error('Error fetching employee details:', error);
+  //       console.error('Error:', error);
   //     } finally {
   //       if (isMounted) {
   //         setLoading(false);
@@ -118,73 +136,69 @@ const SingleEmployeeScreen = () => {
   //   };
 
   //   fetchEmployeeDetails();
-  //   return () => {
-  //     setIsMounted(false);
-  //   };
+  //   return () => setIsMounted(false);
   // }, [employeeId, org?.customerId, org?.salonId]);
 
-  useEffect(() => {
-    const fetchEmployeeDetails = async () => {
-      if (!employeeId || !org?.customerId || !org?.salonId) return;
-
-      try {
-        setLoading(true);
-        const response = await getSingleEmployee(
-          org.customerId,
-          org.salonId,
-          employeeId,
-        );
-
-        console.log('Raw API Response:', JSON.stringify(response, null, 2));
-
-        if (isMounted && response?.data) {
-          setEmployee(response.data);
-
-          // **YE NAYA CODE ADD KARNA HAI**
-          // Services data set karna
-          const servicesData = response.data.servicesProvided || [];
-          setServiceList(servicesData);
-          setFilteredServiceList(servicesData);
-
-          // Services given data (ye abhi empty hai, but future me API se milega)
-          const servicesGivenData = response.data.servicesFromInvoice || [];
-          setServiceGivenList(servicesGivenData);
-
-          // Unique service categories extract karna
-          const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
-          setUniqueServices(serviceCategories);
-
-          // Products data set karna
-          const productsData = response.data.productsSold || [];
-          setProductList(productsData);
-          setFilteredProductList(productsData);
-
-          // Unique product categories extract karna (assuming products have category field)
-          const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
-          setUniqueProducts(productCategories);
-
-          // Expenses data set karna (paid + due expenses combine)
-          const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
-          const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
-          const allExpenses = [
-            ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
-            ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
-          ];
-          setExpenseList(allExpenses);
-          setfilteredExpenseList(allExpenses);
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
+  
+      const fetchEmployeeDetails = async () => {
+        if (!employeeId || !org?.customerId || !org?.salonId) return;
+  
+        try {
+          setLoading(true);
+          const response = await getSingleEmployee(
+            org.customerId,
+            org.salonId,
+            employeeId
+          );
+  
+          console.log('Raw API Response:', JSON.stringify(response, null, 2));
+  
+          if (isMounted && response?.data) {
+            setEmployee(response.data);
+  
+            const servicesData = response.data.servicesProvided || [];
+            setServiceList(servicesData);
+            setFilteredServiceList(servicesData);
+  
+            const servicesGivenData = response.data.servicesFromInvoice || [];
+            setServiceGivenList(servicesGivenData);
+  
+            const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
+            setUniqueServices(serviceCategories);
+  
+            const productsData = response.data.productsSold || [];
+            setProductList(productsData);
+            setFilteredProductList(productsData);
+  
+            const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
+            setUniqueProducts(productCategories);
+  
+            const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
+            const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
+            const allExpenses = [
+              ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
+              ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
+            ];
+            setExpenseList(allExpenses);
+            setfilteredExpenseList(allExpenses);
+          }
+        } catch (error) {
+          console.error('Error fetching employee details:', error);
+        } finally {
+          if (isMounted) setLoading(false);
         }
-      } catch (error) {
-        console.error('Error:', error);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchEmployeeDetails();
-    return () => setIsMounted(false);
-  }, [employeeId, org?.customerId, org?.salonId]);
+      };
+  
+      fetchEmployeeDetails();
+  
+      return () => {
+        isMounted = false;
+      };
+    }, [employeeId, org?.customerId, org?.salonId])
+  );
 
   useEffect(() => {
     if (selectedTab === 'Expenses' && selectedExpenseFilter === 'all') {
@@ -207,22 +221,7 @@ const SingleEmployeeScreen = () => {
     }
   };
 
-  if (loading || !employee?.employeeId) {
-      return (
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size={30} color="#884EA0" />
-          <Text style={{
-            color: '#884EA0',
-            fontSize: 15,
-            fontWeight: '500',
-            marginTop: 10,
-            textAlign: 'center'
-          }}>
-            Loading Employee Details...
-          </Text>
-        </View>
-      );
-    }
+  
   const capitalizeFirstLetter = (str: string) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -444,8 +443,6 @@ const SingleEmployeeScreen = () => {
 
   // Products tab content
 
-  // Updated renderProductsContent function
-  // Render Products Content
   const renderProductsContent = () => {
     const hasProducts = filteredProductList.length > 0 && productList.length > 0;
 
@@ -663,6 +660,22 @@ const SingleEmployeeScreen = () => {
       </ScrollView>
     );
   };
+  if (loading || !employee?.employeeId) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ActivityIndicator size={30} color="#884EA0" />
+        <Text style={{
+          color: '#884EA0',
+          fontSize: 15,
+          fontWeight: '500',
+          marginTop: 10,
+          textAlign: 'center'
+        }}>
+          Loading Employee Details...
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -927,7 +940,6 @@ const SingleEmployeeScreen = () => {
         </View>
       )}
 
-      {/* Product Filter - styled like range filter tabs - only show for Products tab */}
       {selectedTab === 'Products' && filteredProductList.length > 0 && (
         <View style={styles.subTabContainer}>
           {uniqueProducts
@@ -956,7 +968,6 @@ const SingleEmployeeScreen = () => {
             ))}
         </View>
       )}
-
 
       {selectedTab === 'Expenses' && expenseList.length > 0 && (
         <View style={styles.subTabContainer}>
@@ -999,34 +1010,6 @@ const SingleEmployeeScreen = () => {
         {selectedTab === 'Expenses' && renderExpensesContent()}
       </View>
 
-
-      {/* List */}
-      {/* {isLoading ? (
-              <View style={styles.loaderContainer}>
-                <ActivityIndicator size="large" color="#7D3C98" />
-                <Text style={styles.loadingText}>
-                  Loading {selectedTab === 'Services' ? 'services' : selectedTab === 'Products' ? 'products' : 'expenses'}...
-                </Text>
-              </View>
-            ) : (
-              <FlatList
-                data={selectedTab === 'Services' ? filteredServiceList : selectedTab === 'Products' ? filteredServiceList : filteredProductList}
-                keyExtractor={(item, index) => `${selectedTab}-${item.id || item.serviceId || item.expenseId || index}`}
-                renderItem={selectedTab === 'Services' ? renderInvoiceItem : selectedTab === 'Products' ? renderServiceItem : selectedTab === 'Expenses' ? renderProductItem : null}
-                ListEmptyComponent={() => (
-                  <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText}>
-                      {selectedTab === 'Services'
-                        ? 'No services given by this employee'
-                        : selectedTab === 'Products'
-                          ? 'No products sold by this employee'
-                          : 'No expenses found for this employee'}
-                    </Text>
-                  </View>
-                )}
-                style={styles.list}
-              />
-            )} */}
     </View>
   );
 };
