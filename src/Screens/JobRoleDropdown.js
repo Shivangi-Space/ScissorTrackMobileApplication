@@ -454,7 +454,7 @@ const JobRoleDropdown = ({
                                         fontSize: responsiveFontSize(1.7),
                                         
                                     }}
-                                    placeholder="Search or enter custom job role"
+                                    placeholder="Search or add custom job role"
                                     placeholderTextColor={'grey'}
                                     value={searchText}
                                     onChangeText={setSearchText}
@@ -511,18 +511,37 @@ const JobRoleDropdown = ({
                             /> */}
 
                                 {filteredJobRoles.length > 0 ? (
+                                    // <FlatList
+                                    //     data={filteredJobRoles}
+                                    //     renderItem={renderJobRoleItem}
+                                    //     keyExtractor={(item) => item.jobRoleId}
+                                    //     style={{
+                                    //         maxHeight: responsiveHeight(35),
+                                    //         borderWidth: 1,
+                                    //         borderColor: '#e0e0e0',
+                                    //         borderRadius: responsiveWidth(2),
+                                    //     }}
+                                    //     showsVerticalScrollIndicator={false}
+                                    // />
+                                    <View
+                                    style={{
+                                      height: Math.min(
+                                        filteredJobRoles.length * responsiveHeight(6.8), // 🔁 Adjust per-item height
+                                        responsiveHeight(35) // 🔒 Maximum height cap
+                                      ),
+                                      borderWidth: 1,
+                                      borderColor: '#e0e0e0',
+                                      borderRadius: responsiveWidth(2),
+                                      overflow: 'hidden',
+                                    }}
+                                  >
                                     <FlatList
-                                        data={filteredJobRoles}
-                                        renderItem={renderJobRoleItem}
-                                        keyExtractor={(item) => item.jobRoleId}
-                                        style={{
-                                            maxHeight: responsiveHeight(35),
-                                            borderWidth: 1,
-                                            borderColor: '#e0e0e0',
-                                            borderRadius: responsiveWidth(2),
-                                        }}
-                                        showsVerticalScrollIndicator={false}
+                                      data={filteredJobRoles}
+                                      renderItem={renderJobRoleItem}
+                                      keyExtractor={(item) => item.jobRoleId}
+                                      showsVerticalScrollIndicator={false}
                                     />
+                                  </View>
                                 ) : (
                                     <Text
                                         style={{

@@ -2285,74 +2285,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
             employeeData.employeeEmail = trimmedEmail;
 
-            // Adjust salary details based on salary type
-            // if (employeeData.employeeType === 'Full-time') {
-            //     if (employeeData.employeeSalaryDetails.type === 'Fixed') {
-            //         employeeData.employeeSalaryDetails.salaryType = {
-            //             fixedSalary: {
-            //                 fixedSalaryValue:
-            //                     employeeData.employeeSalaryDetails.salaryType.fixedSalary
-            //                         .fixedSalaryValue || 0,
-            //             },
-            //             commissionSalary: { targetBased: 'No', services: [] },
-            //             hourlySalary: { perHourSalary: 0 },
-            //         };
-            //     } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-            //         employeeData.employeeSalaryDetails.salaryType = {
-            //             fixedSalary: { fixedSalaryValue: 0 },
-            //             commissionSalary: {
-            //                 targetBased: 'No',
-            //                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-            //             },
-            //             hourlySalary: { perHourSalary: 0 },
-            //         };
-            //     } else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
-            //         employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
-            //             employeeData.employeeSalaryDetails.salaryType.fixedSalary
-            //                 .fixedSalaryValue || 0;
-
-            //         employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
-            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-            //                 .targetBased || 'No';
-
-            //         if (
-            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-            //                 .targetBased === 'Yes'
-            //         ) {
-            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-            //                 employeeData.employeeSalaryDetails.salaryType.commissionSalary
-            //                     .services || [
-            //                     { serviceId: '', commissionValue: 0, targetValue: 0 },
-            //                 ];
-            //         } else {
-            //             employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-            //                 employeeData.employeeSalaryDetails.salaryType.commissionSalary
-            //                     .services || [{ serviceId: '', commissionValue: 0 }];
-            //         }
-            //     }
-            // } else if (employeeData.employeeType === 'Freelance') {
-            //     if (employeeData.employeeSalaryDetails.type === 'Hourly') {
-            //         employeeData.employeeSalaryDetails.salaryType = {
-            //             fixedSalary: { fixedSalaryValue: 0 },
-            //             commissionSalary: { targetBased: 'No', services: [] },
-            //             hourlySalary: {
-            //                 perHourSalary:
-            //                     employeeData.employeeSalaryDetails.salaryType.hourlySalary
-            //                         .perHourSalary || 0,
-            //             },
-            //         };
-            //     } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-            //         employeeData.employeeSalaryDetails.salaryType = {
-            //             fixedSalary: { fixedSalaryValue: 0 },
-            //             commissionSalary: {
-            //                 targetBased: 'No',
-            //                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-            //                 commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
-            //             },
-            //             hourlySalary: { perHourSalary: 0 },
-            //         };
-            //     }
-            // }
+            
             if (employeeData.employeeType === 'Full-time') {
                 if (employeeData.employeeSalaryDetails.type === 'Fixed') {
                     employeeData.employeeSalaryDetails.salaryType = {
@@ -2385,27 +2318,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         },
                     };
                 }
-                //             else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
-                //     const targetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
-
-                //     employeeData.employeeSalaryDetails.salaryType = {
-                //         fixedSalary: {
-                //             fixedSalaryValue: employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || 0,
-                //         },
-                //         commissionSalary: {
-                //             targetBased: targetBased, // 'Yes' or 'No'
-                //             commissionValue: targetBased === 'Yes' 
-                //                 ? (employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0)
-                //                 : (employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0), // Keep the entered value for both cases
-                //             targetValue: targetBased === 'Yes' 
-                //                 ? (employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue || 0)
-                //                 : 0, // Only send targetValue if targetBased is 'Yes'
-                //         },
-                //         hourlySalary: {
-                //             perHourSalary: 0,
-                //         },
-                //     };
-                // }
+               
                 else if (employeeData.employeeSalaryDetails.type === 'Fixed + Commission') {
                     // const targetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased || 'No';
                     const rawTargetBased = employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased;
@@ -2476,8 +2389,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             // ✅ SUCCESS CASE
             if (response?.data?.statusCode && response.data.statusCode === 200) {
                 // Update the employee list
-                await getList(customerId, idSalon);
-                await refreshInBackground();
+                // await getList(customerId, idSalon);
+                // await refreshInBackground();
 
                 // Call onSubmit callback
                 onSubmit(response.data);
@@ -2485,7 +2398,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // Show success toast
                 Toast.show({
                     text1: 'Employee created successfully',
-                    text1Style: { fontSize: 16 },
+                    text1Style: { fontSize: 12 },
                     type: 'success',
                     position: 'bottom',
                     visibilityTime: 3000,
@@ -3681,48 +3594,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             Professional Information
                         </Text>
                         {/* Job Role */}
-
-                        {/* <View style={{ marginBottom: responsiveHeight(0), }}>
-                            <Text style={{
-                                color: '#666',
-                                fontSize: responsiveFontSize(1.6),
-                                fontWeight: '500',
-                                marginLeft: responsiveWidth(3.5),
-                                marginTop: responsiveHeight(1),
-                                marginBottom: responsiveHeight(1)
-                            }}>Job role *</Text>
-                            <TextInput
-                                style={{
-                                    backgroundColor: '#f5f5f5',
-                                    borderRadius: responsiveWidth(3),
-                                    paddingHorizontal: responsiveWidth(4),
-                                    height: responsiveHeight(6),
-                                    marginBottom: responsiveHeight(1),
-                                    fontSize: responsiveFontSize(1.7),
-                                    marginHorizontal: responsiveWidth(3.5),
-                                    borderWidth: 0,
-                                    color: '#000',
-                                    fontWeight: '400'
-                                }}
-                                placeholder="Enter your job role"
-                                placeholderTextColor={'grey'}
-                                onChangeText={text =>
-                                    handleInputChange('employeeJobRole', text)
-                                }
-                                value={employeeData.employeeJobRole}
-                            />
-                        </View>
-                        {validationErrors.employeeJobRole ? (
-                            <Text
-                                style={{
-                                    color: 'red',
-                                    fontSize: 10,
-                                    marginLeft: responsiveWidth(3.5),
-                                    marginBottom: responsiveHeight(1),
-                                }}>
-                                {validationErrors.employeeJobRole}
-                            </Text>
-                        ) : null} */}
                         <JobRoleDropdown
                             customerId={customerId}
                             salonId={idSalon}
@@ -5875,25 +5746,83 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         overflow: 'hidden',
                         marginHorizontal: responsiveWidth(2)
                     }}
+                    // onPress={async () => {
+                    //     console.log('Going to handle submit');
+                    //     try {
+                    //         const isSuccess = await handleSubmit();
+                    //         console.log('Handle submit result:', isSuccess);
+
+                    //         // ✅ Only close modal if successful
+                    //         if (isSuccess === true) {
+                    //             setVisible(false);
+                    //             onClose();
+                    //             console.log('Modal closed successfully');
+                    //         }
+                    //     } catch (error) {
+                    //         console.error('Error submitting employee:', error);
+                    //         // Modal will stay open on error
+                    //     }
+                    // }}
                     onPress={async () => {
                         console.log('Going to handle submit');
                         try {
-                            const isSuccess = await handleSubmit();
-                            console.log('Handle submit result:', isSuccess);
-
-                            // ✅ Only close modal if successful
-                            if (isSuccess === true) {
-                                setVisible(false);
-                                onClose();
-                                console.log('Modal closed successfully');
-                            }
+                          // 1️⃣ Try only validation first
+                          await employeeFormSchema.validate(employeeData, {
+                            abortEarly: false,
+                            context: { type: employeeData.employeeSalaryDetails.type },
+                          });
+                    
+                          // 2️⃣ Close modal immediately
+                          setVisible(false);
+                          onClose(); // ✅ This will trigger full-screen loader
+                    
+                          // 3️⃣ Set full-screen loader active
+                          setLoading(true);
+                          setHasFetchedOnce(false);
+                    
+                          // 4️⃣ Submit employee
+                          const result = await handleSubmit();
+                    
+                          console.log('Handle submit result:', result);
+                    
+                          // 5️⃣ Loader will auto-stop after getList completes inside onClose/onSubmit
                         } catch (error) {
-                            console.error('Error submitting employee:', error);
-                            // Modal will stay open on error
+                          console.error('Error submitting employee:', error);
+                    
+                          // ✅ If validation fails, don’t close modal, show errors
+                          if (error instanceof yup.ValidationError) {
+                            const errors: any = {};
+                            error.inner.forEach((e: any) => {
+                              if (e.path) {
+                                if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
+                                  errors.fixedSalaryValue = e.message;
+                                } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
+                                  errors.commissionValue = e.message;
+                                } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
+                                  errors.perHourSalary = e.message;
+                                } else if (e.path.includes('employeeSalaryDetails.type')) {
+                                  errors.salaryType = e.message;
+                                } else {
+                                  const fieldName = e.path.split('.').pop();
+                                  errors[fieldName] = e.message;
+                                }
+                              }
+                            });
+                            setValidationErrors(errors);
+                          } else {
+                            Toast.show({
+                              text1: 'Failed to create employee',
+                              text2: 'Please try again',
+                              type: 'error',
+                              position: 'bottom',
+                              visibilityTime: 3000,
+                              autoHide: true,
+                            });
+                          }
                         }
-                    }}
-
-                    disabled={isAdding}>
+                      }}
+                      disabled={isAdding}
+                    >
                     <LinearGradient
                         colors={['#273186', '#E194D3']}
                         start={{ x: 0.1, y: 0.1 }}
