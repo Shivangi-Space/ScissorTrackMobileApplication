@@ -454,7 +454,7 @@ const JobRoleDropdown = ({
                                         fontSize: responsiveFontSize(1.7),
                                         
                                     }}
-                                    placeholder="Search or enter custom job role"
+                                    placeholder="Search or add custom job role"
                                     placeholderTextColor={'grey'}
                                     value={searchText}
                                     onChangeText={setSearchText}
