@@ -624,8 +624,25 @@ const EmployeeProfileScreen = () => {
     });
   };
 
+  // useEffect(() => {
+  //   const fetchCountries = async () => {
+  //     const result: any = await processCountries();
+  //     const formattedCountries = result.map((country: any) => {
+  //       const fullCountry = Country.getCountryByCode(country.value);
+  //       return {
+  //         label: `${country.label} (+${fullCountry?.phonecode})`,
+  //         value: `+${fullCountry?.phonecode}`,
+  //       };
+  //     });
+  //     setCountryList(formattedCountries);
+  //   };
+  //   fetchCountries();
+  // }, []);
+
   useEffect(() => {
     const fetchCountries = async () => {
+      const allCountries = Country.getAllCountries();
+  
       const result: any = await processCountries();
       const formattedCountries = result.map((country: any) => {
         const fullCountry = Country.getCountryByCode(country.value);
@@ -635,9 +652,21 @@ const EmployeeProfileScreen = () => {
         };
       });
       setCountryList(formattedCountries);
+  
+      // 🔁 Convert phone code like "+91" to ISO code like "IN"
+      if (editableData?.countryCode) {
+        const matchingCountry = allCountries.find(
+          c => `+${c.phonecode}` === editableData.countryCode
+        );
+        if (matchingCountry) {
+          setDefaultCountryISOCode(matchingCountry.isoCode);
+        }
+      }
     };
+  
     fetchCountries();
-  }, []);
+  }, [editableData?.countryCode]);
+  
 
   useEffect(() => {
     if (!employee || !employee.employeeSalaryDetails || !employee.employeeSalaryDetails.salaryType) return;
@@ -869,6 +898,7 @@ const EmployeeProfileScreen = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
   const [shiftModalKey, setShiftModalKey] = useState(0);
+  const [defaultCountryISOCode, setDefaultCountryISOCode] = useState('IN');
 
   const [isTimePickerVisible, setTimePickerVisible] = useState(false);
   const [activeTimeField, setActiveTimeField] = useState<{
@@ -2699,6 +2729,7 @@ const EmployeeProfileScreen = () => {
         employeeJoiningDate: editableData.employeeJoiningDate,
         employeeGender: editableData.employeeGender,
         employeeType: editableData.employeeType,
+        countryCode: selectedCountryCode, // ✅ Add this line 
         employeeSkills: editableData.employeeSkills.map((skill: any) => ({
           skillName: skill.skillName,
         })),
@@ -4071,7 +4102,8 @@ const EmployeeProfileScreen = () => {
                   {/* Country Picker with Flag */}
                   <PhoneInput
                     ref={phoneInput}
-                    defaultCode="IN"
+                    // defaultCode="IN"
+                    defaultCode={defaultCountryISOCode} // ✅ Dynamic ISO code
                     layout="first"
                     disableArrowIcon={false}
                     disableShadow

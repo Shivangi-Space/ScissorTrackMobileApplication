@@ -119,7 +119,7 @@ const Employee = ({ }: EmployeeProps) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  console.log('Navigation: ', useNavigation); // Log the navigation object to check if it's available
+  // console.log('Navigation: ', useNavigation); // Log the navigation object to check if it's available
   const route = useRoute();
 
   const [date, setDate] = useState(new Date());
@@ -1104,44 +1104,77 @@ const Employee = ({ }: EmployeeProps) => {
     BackHandler.exitApp();
   };
 
+  const latestRequestId = useRef(0);
+
   // Log when modal opens
   useEffect(() => {
     console.log(`EmployeeFormModal is ${showEmployeeModal ? 'opened' : 'closed'}`);
   }, [showEmployeeModal]);
+  if (!isInitialLoad && !refreshKey) return;
 
-  const getList = async (customerId: any, idSalon: any) => {
+
+  // const getList = async (customerId: any, idSalon: any) => {
+  //   const requestId = ++latestRequestId.current;
+  //   try {
+  //     if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
+  //     setLoading(true); // Start loading
+  //     setSearchText(''); // Reset search text when refreshing data
+
+  //     const response = await getAllEmployeeList(customerId, idSalon);
+  //     // ⛔ Ignore old responses if a newer one has started
+  //   if (requestId !== latestRequestId.current) return;
+
+  //     if (response?.data?.length > 0) {
+  //       const sortedEmployees = response.data
+  //         .filter((employee: any) => employee.employeeStatus !== 'delete')
+  //         .sort((a: any, b: any) => {
+  //           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  //         });
+
+  //       setAllList(sortedEmployees);
+  //       setFilteredEmployees(sortedEmployees);
+  //     } else {
+  //       setAllList([]);
+  //       setFilteredEmployees([]);
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error fetching employees:', error);
+  //   } finally {
+  //     if (requestId === latestRequestId.current) {
+  //       setLoading(false);
+  //     }
+  //   }
+  // };
+
+  const getList = async (customerId: any, idSalon: any, skipCheck = false) => {
+    const requestId = ++latestRequestId.current;
     try {
-      if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
-      setLoading(true); // Start loading
-      setSearchText(''); // Reset search text when refreshing data
-
+      if (!skipCheck && !isInitialLoad && !refreshKey) return;
+  
+      setLoading(true);
+      setSearchText('');
+  
       const response = await getAllEmployeeList(customerId, idSalon);
-
-      if (response?.data?.length > 0) {
-        const sortedEmployees = response.data
-          .filter((employee: any) => employee.employeeStatus !== 'delete')
-          .sort((a: any, b: any) => {
-            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-          });
-
-        setAllList(sortedEmployees);
-        setFilteredEmployees(sortedEmployees);
-      } else {
-        setAllList([]);
-        setFilteredEmployees([]);
-      }
-    } catch (error: any) {
+      if (requestId !== latestRequestId.current) return;
+  
+      const filteredData = response?.data?.filter((emp: any) => emp.employeeStatus !== 'delete') || [];
+  
+      const sorted = filteredData.sort((a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+  
+      setAllList(sorted);
+      setFilteredEmployees(sorted);
+    } catch (error) {
       console.error('Error fetching employees:', error);
     } finally {
-      setLoading(false);
+      if (requestId === latestRequestId.current) {
+        setLoading(false);
+      }
     }
   };
-  // Trigger getList when refreshKey changes
-  useEffect(() => {
-    getList(customerId, idSalon);
-  }, [refreshKey, customerId, idSalon]);
+  
 
-  // Background refresh function
   const refreshInBackground = async () => {
     try {
       const response = await getAllEmployeeList(customerId, idSalon);
@@ -1169,21 +1202,21 @@ const Employee = ({ }: EmployeeProps) => {
     refreshInBackground().finally(() => setRefreshing(false));
   }, [customerId, idSalon]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (customerId && idSalon) {
-        refreshInBackground();
-      }
-      return () => {
-        setIsInitialLoad(true);
-      };
-    }, [customerId, idSalon]),
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (customerId && idSalon) {
+  //       refreshInBackground();
+  //     }
+  //     return () => {
+  //       setIsInitialLoad(true);
+  //     };
+  //   }, [customerId, idSalon]),
+  // );
 
   useFocusEffect(
     React.useCallback(() => {
       if (customerId && idSalon) {
-        getList(customerId, idSalon);
+        getList(customerId, idSalon, true);
       }
       return () => {
         // Cleanup
@@ -2784,7 +2817,7 @@ const Employee = ({ }: EmployeeProps) => {
 
       {/* Employees list */}
       {/* FULLSCREEN LOADER LIKE SERVICES SCREEN */}
-      {(isLoading || isAdding) ? (
+      {(isLoading) ? (
         <View style={{
           flex: 1,
           justifyContent: 'center',
