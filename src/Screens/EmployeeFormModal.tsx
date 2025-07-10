@@ -139,7 +139,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     const navigation =
         useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-    console.log('Navigation: ', useNavigation); // Log the navigation object to check if it's available
+    // console.log('Navigation: ', useNavigation); // Log the navigation object to check if it's available
     const route = useRoute();
 
     const [isAutoFillEnabled, setIsAutoFillEnabled] = useState(false);
