@@ -3455,8 +3455,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         width: responsiveWidth(34), // Increased from 28 to allow longer codes
                                         height: responsiveHeight(5.8),
                                         flexDirection: 'row',
-                                      }}
-                                      
+                                    }}
+
                                     flagButtonStyle={{
                                         height: responsiveHeight(6),
                                         width: responsiveWidth(16),
@@ -3486,7 +3486,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         editable: false,
                                         style: {
                                             display: 'none',
-                                          },
+                                        },
                                     }}
                                 />
 
@@ -3665,20 +3665,26 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                 //added
                                 containerStyle={{
-                                    borderRadius: 10,
-                                    backgroundColor: '#FFFFFF',
-                                    marginTop: 2
+                                    borderRadius: responsiveWidth(2),
+                                    marginHorizontal: responsiveWidth(0.5),
+                                    marginVertical: responsiveHeight(0.2),
                                 }}
-                                activeColor="#F4F6F8"
+                                activeColor="#E194D3"
                                 dropdownPosition="bottom"
                                 renderItem={(item, selected) => (
                                     <View style={{
-                                        padding: responsiveHeight(1.5),
-                                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                        paddingVertical: responsiveHeight(1),
+                                        paddingHorizontal: responsiveWidth(3),
+                                        borderRadius: responsiveWidth(2),
+                                        backgroundColor: selected ? '#E194D3' : 'transparent',
+                                        
+
                                     }}>
                                         <Text style={{
-                                            color: selected ? '#8A2BE2' : 'black',
-                                            fontSize: responsiveFontSize(1.8)
+                                            color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                            paddingLeft: responsiveWidth(2),
                                         }}>
                                             {item.label}
                                         </Text>
@@ -4289,21 +4295,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         }}
                                         itemTextStyle={{
                                             color: '#000',
-                                            fontSize: responsiveFontSize(1.8),
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '500'
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
                                         }}
                                         placeholderStyle={{
                                             color: selectedSkills.length > 0 ? '#000' : '#888',
                                             fontSize: responsiveFontSize(1.7),
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '400'
+
                                         }}
                                         selectedTextStyle={{
                                             color: '#000',
-                                            fontSize: responsiveFontSize(1.8),
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '500'
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
                                         }}
                                         data={skills
                                             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -4339,18 +4342,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             handleSkillSelect(item);
                                         }}
                                         containerStyle={{
+                                            borderRadius: responsiveWidth(3),
                                             backgroundColor: '#FFFFFF',
-                                            borderRadius: 8,
-                                            borderWidth: 1,
-                                            borderColor: '#e5e5e5',
-                                            marginTop: 5,
+                                            marginTop: 2,
+                                            elevation: 5,
                                             shadowColor: '#000',
                                             shadowOffset: { width: 0, height: 2 },
                                             shadowOpacity: 0.1,
                                             shadowRadius: 4,
-                                            elevation: 3
                                         }}
-                                        activeColor="#F4F6F8"
+                                        activeColor="#E194D3"
                                         search
                                         searchPlaceholder="Search skills..."
                                         searchPlaceholderStyle={{
@@ -4364,8 +4365,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             fontFamily: 'Roboto-Regular',
                                             borderBottomWidth: 1,
                                             borderBottomColor: '#e5e5e5',
-                                            paddingVertical: 8
+                                            paddingVertical: 8,
+
                                         }}
+
                                         showsVerticalScrollIndicator={true}
                                         dropdownPosition="bottom"
                                         multiple={true}
@@ -4374,23 +4377,51 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             marginRight: responsiveWidth(5),
                                             display: 'flex'
                                         }}
-                                        renderItem={(item, selected) => (
-                                            <View
-                                                style={{
-                                                    padding: 15,
-                                                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                                    borderBottomWidth: 1,
-                                                    borderBottomColor: '#e5e5e5',
-                                                    opacity: item.disabled ? 0.5 : 1
-                                                }}>
-                                                <Text style={{
-                                                    color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
-                                                    fontSize: responsiveFontSize(1.8)
-                                                }}>
-                                                    {item.skillName}
-                                                </Text>
-                                            </View>
-                                        )}
+                                        // renderItem={(item, selected) => (
+                                        //     <View
+                                        //         style={{
+                                        //             paddingVertical: responsiveHeight(1), // ye line me change kiya h
+                                        //             paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
+                                        //             borderRadius: responsiveWidth(2), // ye line me change kiya h
+                                        //             backgroundColor: selected ? '#E194D3' : 'transparent', // ye line me change kiya h
+                                        //         }}>
+                                        //         <Text style={{
+                                        //             // color: isSelected ? '#6643b5' : '#000',
+                                        //             color: '#000',
+                                        //             fontSize: responsiveFontSize(1.7),
+                                        //             paddingVertical: responsiveHeight(0.5),
+                                        //             paddingLeft: responsiveWidth(2),
+                                        //         }}>
+                                        //             {item.skillName}
+                                        //         </Text>
+                                        //     </View>
+                                        // )}
+                                        renderItem={(item) => {
+                                            const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                                            return (
+                                                <View
+                                                    style={{
+                                                        paddingVertical: responsiveHeight(1),
+                                                        paddingHorizontal: responsiveWidth(3),
+                                                        borderRadius: responsiveWidth(2),
+                                                        backgroundColor: isSelected ? '#E194D3' : 'transparent',
+                                                    }}
+                                                >
+                                                    <Text
+                                                        style={{
+                                                            color: isSelected ? '#fff' : '#000',
+                                                            fontSize: responsiveFontSize(1.7),
+                                                            paddingVertical: responsiveHeight(0.5),
+                                                            paddingLeft: responsiveWidth(2),
+                                                            fontWeight: isSelected ? '600' : '400',
+                                                        }}
+                                                    >
+                                                        {item.skillName}
+                                                    </Text>
+                                                </View>
+                                            );
+                                        }}
+
                                         renderSelectedItem={({ item }) => {
                                             if (item.skillId === 'no-skill') return null;
                                             return (
@@ -4830,25 +4861,31 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                 //added
                                 containerStyle={{
-                                    borderRadius: 10,
+                                    borderRadius: responsiveWidth(3),
                                     backgroundColor: '#FFFFFF',
+                                    marginTop: 2,
                                     // shadowColor: '#000',
                                     // shadowOffset: { width: 0, height: 2 },
                                     // shadowOpacity: 0.1,
                                     // shadowRadius: 4,
                                     // elevation: 3,
-                                    marginTop: 2
+
                                 }}
-                                activeColor="#F4F6F8"
+                                activeColor="#E194D3"
                                 dropdownPosition="bottom"
                                 renderItem={(item, selected) => (
                                     <View style={{
-                                        padding: responsiveHeight(1.5),
-                                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                        paddingVertical: responsiveHeight(1),
+                                        paddingHorizontal: responsiveWidth(3),
+                                        borderRadius: responsiveWidth(2),
+                                        backgroundColor: selected ? '#E194D3' : 'transparent',
                                     }}>
                                         <Text style={{
-                                            color: selected ? '#8A2BE2' : 'black',
-                                            fontSize: responsiveFontSize(1.5)
+                                            color: selected ? '#fff' : '#000',
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                            paddingLeft: responsiveWidth(2),
+                                            fontWeight: selected ? '600' : '400',
                                         }}>
                                             {item.label}
                                         </Text>
@@ -4933,16 +4970,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         marginTop: 2,
                                         zIndex: 9999, // Add this
                                     }}
-                                    activeColor="#F4F6F8"
+                                    activeColor="#E194D3"
                                     dropdownPosition="bottom"
                                     renderItem={(item, selected) => (
                                         <View style={{
-                                            padding: responsiveHeight(1.5),
-                                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                            paddingVertical: responsiveHeight(1),
+                                            paddingHorizontal: responsiveWidth(3),
+                                            borderRadius: responsiveWidth(2),
+                                            backgroundColor: selected ? '#E194D3' : 'transparent'
                                         }}>
                                             <Text style={{
-                                                color: selected ? '#8A2BE2' : 'black',
-                                                fontSize: responsiveFontSize(1.8)
+                                                color: selected ? '#fff' : '#000',
+                                                fontSize: responsiveFontSize(1.7),
+                                                paddingVertical: responsiveHeight(0.5),
+                                                paddingLeft: responsiveWidth(2),
+                                                fontWeight: selected ? '600' : '400',
                                             }}>
                                                 {item.label}
                                             </Text>
@@ -5903,6 +5945,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             resetForm();
                         }, 300);
                     }}
+                    disabled={isAdding} // ✅ disable Cancel while submitting
                     style={{
                         backgroundColor: '#fff',
                         borderRadius: 10,
@@ -5914,6 +5957,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         alignItems: 'center',
                         marginHorizontal: responsiveWidth(2),
                         marginRight: 6,
+                        opacity: isAdding ? 0.5 : 1, // ✅ make button look disabled
                     }}>
                     <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                 </TouchableOpacity>
