@@ -1047,7 +1047,7 @@ const EmployeeProfileScreen = () => {
     prevSalaryTypeRef.current = editableData.employeeSalaryDetails.type || '';
   }, [editableData.employeeSalaryDetails.type]);
 
-
+const hasStartedUpdatingRef = useRef(false);
 
   const resetShiftTimes = () => {
     setWorkingHours({
@@ -1288,6 +1288,12 @@ const EmployeeProfileScreen = () => {
     };
   }, [employeeId, org?.customerId, org?.salonId, refreshEmployeeDetailsTrigger]);
 
+  useEffect(() => {
+    if (isEditModalVisible) {
+      hasStartedUpdatingRef.current = false; // ✅ Reset when modal is freshly opened
+    }
+  }, [isEditModalVisible]);
+  
 
   useEffect(() => {
     const fetchIdsAndEmployee = async () => {
@@ -1330,7 +1336,7 @@ const EmployeeProfileScreen = () => {
   }, [employeeId]);
 
   useEffect(() => {
-    if (employee) {
+    if (employee && !hasStartedUpdatingRef.current) {
       setEditableData({
         ...employee,
         employeeSalaryDetails: {
@@ -1892,6 +1898,9 @@ const EmployeeProfileScreen = () => {
 
 
   const handleSalaryTypeChange = (selectedSalaryType: string) => {
+
+    hasStartedUpdatingRef.current=true;
+
     setHasSelectedSalaryType(true); // Mark that selection has happened
     setEditableData(prevData => {
       const prevSalaryType = prevData.employeeSalaryDetails.salaryType || {};
@@ -2167,57 +2176,6 @@ const EmployeeProfileScreen = () => {
     setTimePickerVisible(false);
   };
 
-  // const handleSaveShiftTimes = () => {
-  //   // Check if there is at least one valid shift time
-  //   const hasValidShift = Object.values(workingHours).some(times => {
-  //     const isStartFilled = times.start !== '' && times.start !== '00:00';
-  //     const isEndFilled = times.end !== '' && times.end !== '00:00';
-  //     return isStartFilled && isEndFilled;
-  //   });
-
-  //   // If there are no valid shift times, show error and return false
-  //   if (!hasValidShift) {
-  //     setShiftTimeError('Please select both start and end times for at least one day.');
-  //     return false;
-  //   }
-
-  //   // Check for partial (invalid) entries
-  //   const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
-  //     const isStartEmpty = times.start === '' || times.start === '00:00';
-  //     const isEndEmpty = times.end === '' || times.end === '00:00';
-  //     return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
-  //   });
-
-  //   if (hasInvalidShift) {
-  //     setShiftTimeError('Please select both start and end times for at least one day.');
-  //     return false;
-  //   }
-
-  //   // Valid shift times, build the list
-  //   const shiftTimes = Object.entries(workingHours)
-  //     .filter(([_, times]) => {
-  //       const isStartFilled = times.start !== '' && times.start !== '00:00';
-  //       const isEndFilled = times.end !== '' && times.end !== '00:00';
-  //       return isStartFilled && isEndFilled;
-  //     })
-  //     .map(([day, times]) => ({
-  //       day,
-  //       startTime: times.start,
-  //       endTime: times.end,
-  //       period: times.period,
-  //     }));
-
-  //   // Save to editable data
-  //   setEditableData(prev => ({
-  //     ...prev,
-  //     employeeShiftTime: shiftTimes,
-  //   }));
-
-  //   // Clear error and close modal
-  //   setShiftTimeError('');
-  //   setShiftTimeModalVisible(false);
-  //   return true;
-  // };
 
   const handleSaveShiftTimes = () => {
     const hasValidShift = Object.values(workingHours).some(times => {
@@ -2329,34 +2287,6 @@ const EmployeeProfileScreen = () => {
       setWorkingHours(updatedWorkingHours);
     }
   };
-
-  // const populateWorkingHoursFromEmployeeData = () => {
-  //   if (editableData && editableData.employeeShiftTime) {
-  //     const newWorkingHours = {
-  //       Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //     };
-
-  //     editableData.employeeShiftTime.forEach(shift => {
-  //       if (shift.day && newWorkingHours.hasOwnProperty(shift.day)) {
-  //         newWorkingHours[shift.day] = {
-  //           start: shift.start || '00:00',
-  //           end: shift.end || '00:00',
-  //           startPeriod: shift.startPeriod || 'AM',
-  //           endPeriod: shift.endPeriod || 'PM',
-  //         };
-  //       }
-  //     });
-
-  //     setWorkingHours(newWorkingHours);
-  //   }
-  // };
-
 
   useEffect(() => {
     console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
@@ -2910,6 +2840,9 @@ const EmployeeProfileScreen = () => {
 
   // Function to handle Employee Type change
   const handleEmployeeTypeChange = (value: EmployeeType) => {
+
+    hasStartedUpdatingRef.current=true;
+
     const prevSalaryType = prevSalaryTypeRef.current;
     if (value !== editableData.employeeType) {
       setHasChangedEmployeeType(true); // only mark true if it actually changed
@@ -5800,19 +5733,32 @@ const EmployeeProfileScreen = () => {
                               value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue)}
 
 
+                              // onChangeText={value =>
+                              //   setEmployee((prevData: any) => ({
+                              //     ...prevData,
+                              //     employeeSalaryDetails: {
+                              //       ...prevData.employeeSalaryDetails,
+                              //       salaryType: {
+                              //         ...prevData.employeeSalaryDetails
+                              //           .salaryType,
+                              //         fixedSalary: { fixedSalaryValue: value },
+                              //       },
+                              //     },
+                              //   }))
+                              // }
                               onChangeText={value =>
-                                setEmployee((prevData: any) => ({
+                                setEditableData((prevData: any) => ({
                                   ...prevData,
                                   employeeSalaryDetails: {
                                     ...prevData.employeeSalaryDetails,
                                     salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
+                                      ...prevData.employeeSalaryDetails.salaryType,
                                       fixedSalary: { fixedSalaryValue: value },
                                     },
                                   },
                                 }))
                               }
+                              
                             />
                             {validationErrors?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue && (
                               <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
