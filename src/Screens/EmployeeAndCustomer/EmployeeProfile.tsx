@@ -147,6 +147,7 @@ interface EmployeeData {
   employeeId: string;
   employeeName: string;
   employeeEmail: string;
+  countryCode: string;
   employeeMobileNumber: string;
   employeeAddress: string;
   employeeGender: string;
@@ -525,6 +526,7 @@ const EmployeeProfileScreen = () => {
     employeeName: '',
     employeeEmail: '',
     employeeMobileNumber: '',
+    countryCode: '', // ✅ Add this line
     employeeAddress: '',
     employeeGender: '',
     employeeJobRole: '',
@@ -1047,7 +1049,7 @@ const EmployeeProfileScreen = () => {
     prevSalaryTypeRef.current = editableData.employeeSalaryDetails.type || '';
   }, [editableData.employeeSalaryDetails.type]);
 
-const hasStartedUpdatingRef = useRef(false);
+  const hasStartedUpdatingRef = useRef(false);
 
   const resetShiftTimes = () => {
     setWorkingHours({
@@ -1203,6 +1205,7 @@ const hasStartedUpdatingRef = useRef(false);
             employeeName: response.data.employeeName || '',
             employeeEmail: response.data.employeeEmail || '',
             employeeMobileNumber: response.data.employeeMobileNumber || '',
+            countryCode: response.data || '',
             employeeAddress: response.data.employeeAddress || '',
             employeeGender: response.data.employeeGender || '',
             employeeJobRole: response.data.employeeJobRole || '',
@@ -1293,7 +1296,7 @@ const hasStartedUpdatingRef = useRef(false);
       hasStartedUpdatingRef.current = false; // ✅ Reset when modal is freshly opened
     }
   }, [isEditModalVisible]);
-  
+
 
   useEffect(() => {
     const fetchIdsAndEmployee = async () => {
@@ -1899,7 +1902,7 @@ const hasStartedUpdatingRef = useRef(false);
 
   const handleSalaryTypeChange = (selectedSalaryType: string) => {
 
-    hasStartedUpdatingRef.current=true;
+    hasStartedUpdatingRef.current = true;
 
     setHasSelectedSalaryType(true); // Mark that selection has happened
     setEditableData(prevData => {
@@ -2841,7 +2844,7 @@ const hasStartedUpdatingRef = useRef(false);
   // Function to handle Employee Type change
   const handleEmployeeTypeChange = (value: EmployeeType) => {
 
-    hasStartedUpdatingRef.current=true;
+    hasStartedUpdatingRef.current = true;
 
     const prevSalaryType = prevSalaryTypeRef.current;
     if (value !== editableData.employeeType) {
@@ -3710,7 +3713,12 @@ const hasStartedUpdatingRef = useRef(false);
                 <Text style={styles.sectionTitle}>Personal Information</Text>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Mobile Number</Text>
-                  <Text style={styles.detailValue}>{employee?.employeeMobileNumber || '-'}</Text>
+                  <Text style={styles.detailValue}>
+                    {/* {employee?.employeeMobileNumber || '-'} */}
+                    {employee?.employeeMobileNumber
+                      ? `${employee?.countryCode || ''}-${employee?.employeeMobileNumber}`
+                      : '-'}
+                  </Text>
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Email</Text>
@@ -5081,7 +5089,7 @@ const hasStartedUpdatingRef = useRef(false);
                               fontSize: responsiveFontSize(1.7),
                               paddingVertical: responsiveHeight(0.5),
                               paddingLeft: responsiveWidth(2),
-                             
+
                             },
                             { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#fff' : 'black' }
                           ]}> {item.skillName}</Text>
@@ -5551,18 +5559,18 @@ const hasStartedUpdatingRef = useRef(false);
                   activeColor="#E194D3"
                   dropdownPosition="bottom"
                   renderItem={(item, selected) => (
-                    <View  style={{
-                                                            paddingVertical: responsiveHeight(1),
-                                                            paddingHorizontal: responsiveWidth(3),
-                                                            borderRadius: responsiveWidth(2),
-                                                            backgroundColor: selected ? '#E194D3' : 'transparent',
-                                                        }}>
+                    <View style={{
+                      paddingVertical: responsiveHeight(1),
+                      paddingHorizontal: responsiveWidth(3),
+                      borderRadius: responsiveWidth(2),
+                      backgroundColor: selected ? '#E194D3' : 'transparent',
+                    }}>
                       <Text style={{
                         color: selected ? '#fff' : '#000',
-                                                                    fontSize: responsiveFontSize(1.7),
-                                                                    paddingVertical: responsiveHeight(0.5),
-                                                                    paddingLeft: responsiveWidth(2),
-                                                                    fontWeight: selected ? '600' : '400',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                        paddingLeft: responsiveWidth(2),
+                        fontWeight: selected ? '600' : '400',
                       }}>
                         {item.label}
                       </Text>
@@ -5679,17 +5687,17 @@ const hasStartedUpdatingRef = useRef(false);
                     dropdownPosition="bottom"
                     renderItem={(item, selected) => (
                       <View style={{
-                          paddingVertical: responsiveHeight(1),
-                                                                    paddingHorizontal: responsiveWidth(3),
-                                                                    borderRadius: responsiveWidth(2),
-                                                                    backgroundColor: selected ? '#E194D3' : 'transparent'
+                        paddingVertical: responsiveHeight(1),
+                        paddingHorizontal: responsiveWidth(3),
+                        borderRadius: responsiveWidth(2),
+                        backgroundColor: selected ? '#E194D3' : 'transparent'
                       }}>
                         <Text style={{
                           color: selected ? '#fff' : '#000',
-                                                                          fontSize: responsiveFontSize(1.7),
-                                                                          paddingVertical: responsiveHeight(0.5),
-                                                                          paddingLeft: responsiveWidth(2),
-                                                                          fontWeight: selected ? '600' : '400',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5),
+                          paddingLeft: responsiveWidth(2),
+                          fontWeight: selected ? '600' : '400',
                         }}>
                           {item.label}
                         </Text>
@@ -5758,7 +5766,7 @@ const hasStartedUpdatingRef = useRef(false);
                                   },
                                 }))
                               }
-                              
+
                             />
                             {validationErrors?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue && (
                               <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
