@@ -169,8 +169,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     const phoneInput = useRef(null);
     const [countryList, setCountryList] = useState<CountryItem[]>([]);
 
-
-
     // console.log(org);
 
     useEffect(() => {
@@ -653,6 +651,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         employeeName: '',
         employeeEmail: '',
         employeeGender: '',
+        countryCode: '', // ✅ Add this line
         employeeMobileNumber: '',
         employeeAddress: '',
         employeeDOB: '',
@@ -1674,6 +1673,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             employeeName: '',
             employeeEmail: '',
             employeeGender: '',
+            countryCode: '',
             employeeMobileNumber: '',
             employeeAddress: '',
             employeeDOB: '',
@@ -1701,6 +1701,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 },
             },
         });
+
+        setPhoneNumber('');
+setSelectedCountryCode('+91'); // or your default
 
         setSelectedSkills([]);
         setSelectedJoiningDate(null);
@@ -2009,292 +2012,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     }, [visible]);
 
 
-    //     const handleSubmit = async () => {
-    //         try {
-    //             setIsAdding(true);
-    //             await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For Joining Date
-    //             // employeeData.employeeJoiningDate = selectedDate;
-    //             employeeData.employeeJoiningDate = selectedJoiningDate;
-    //             await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For DOB
-    //             employeeData.employeeDOB = selectedDOB;
-    //             // Set employee status as active for new employees
-    //             employeeData.employeeStatus = 'active';
-    //             // const trimmedEmail = employeeData.employeeEmail.trim();
-    //             // Check for duplicate phone number
-    //             const trimmedPhone = employeeData.employeeMobileNumber.trim();
-
-    //             const isDuplicatePhone = allList.some(
-    //                 (item: { employeeMobileNumber: string; employeeStatus: string }) =>
-    //                     item.employeeMobileNumber.trim() === trimmedPhone &&
-    //                     item.employeeStatus !== 'delete',
-    //             );
-
-    //             if (isDuplicatePhone) {
-    //                 setValidationErrors(prevErrors => ({
-    //                     ...prevErrors,
-    //                     employeeMobileNumber: 'Employee with this phone number already exists...',
-    //                 }));
-
-    //                 return;
-    //             }
-
-
-    //             // Convert email to lowercase but don't check for duplicates
-    //             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
-    // employeeData.employeeEmail = trimmedEmail;
-
-
-    //             // Adjust salary details based on salary type
-    //             if (employeeData.employeeType === 'Full-time') {
-    //                 if (employeeData.employeeSalaryDetails.type === 'Fixed') {
-    //                     // Fixed Salary: Only Fixed Amount Field
-    //                     employeeData.employeeSalaryDetails.salaryType = {
-    //                         fixedSalary: {
-    //                             fixedSalaryValue:
-    //                                 employeeData.employeeSalaryDetails.salaryType.fixedSalary
-    //                                     .fixedSalaryValue || 0,
-    //                         },
-    //                         commissionSalary: { targetBased: 'No', services: [] },
-    //                         hourlySalary: { perHourSalary: 0 },
-    //                     };
-    //                 } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-    //                     // Commission Salary: Only Commission Percentage Field
-    //                     employeeData.employeeSalaryDetails.salaryType = {
-    //                         fixedSalary: { fixedSalaryValue: 0 },
-    //                         commissionSalary: {
-    //                             targetBased: 'No',
-    //                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-    //                         },
-    //                         hourlySalary: { perHourSalary: 0 },
-    //                     };
-    //                 } else if (
-    //                     employeeData.employeeSalaryDetails.type === 'Fixed + Commission'
-    //                 ) {
-    //                     // Fixed + Commission: Fixed Amount + Optional Target-based Commission
-    //                     employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
-    //                         employeeData.employeeSalaryDetails.salaryType.fixedSalary
-    //                             .fixedSalaryValue || 0;
-
-    //                     employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
-    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
-    //                             .targetBased || 'No';
-
-    //                     // If target-based commission is "Yes", services array should be available
-    //                     if (
-    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary
-    //                             .targetBased === 'Yes'
-    //                     ) {
-    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-    //                             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-    //                                 .services || [
-    //                                 { serviceId: '', commissionValue: 0, targetValue: 0 },
-    //                             ];
-    //                     } else {
-    //                         employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-    //                             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-    //                                 .services || [{ serviceId: '', commissionValue: 0 }];
-    //                     }
-    //                 }
-    //             } else if (employeeData.employeeType === 'Freelance') {
-    //                 if (employeeData.employeeSalaryDetails.type === 'Hourly') {
-    //                     // Hourly Salary: Only Per Hour Amount Field
-    //                     employeeData.employeeSalaryDetails.salaryType = {
-    //                         fixedSalary: { fixedSalaryValue: 0 },
-    //                         commissionSalary: { targetBased: 'No', services: [] },
-    //                         hourlySalary: {
-    //                             perHourSalary:
-    //                                 employeeData.employeeSalaryDetails.salaryType.hourlySalary
-    //                                     .perHourSalary || 0,
-    //                         },
-    //                     };
-    //                 } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-    //                     // Commission Salary: Only Commission Percentage Field
-    //                     employeeData.employeeSalaryDetails.salaryType = {
-    //                         fixedSalary: { fixedSalaryValue: 0 },
-    //                         commissionSalary: {
-    //                             targetBased: 'No',
-    //                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-    //                             commissionValue: employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
-    //                         },
-    //                         hourlySalary: { perHourSalary: 0 },
-    //                     };
-    //                 }
-    //             }
-
-    //             const handleServiceSelection = (selectedItem: any) => {
-    //                 if (selectedItem) {
-    //                     console.log('Service selected:', selectedItem);
-    //                     setSelectedService(selectedItem.value);
-    //                     setSelectedServiceDetails({
-    //                         serviceId: selectedItem.value,
-    //                         label: selectedItem.label,
-    //                         serviceAmount: selectedItem.serviceAmount,
-    //                     });
-    //                 }
-    //             };
-
-    //             const response = await createEmployee(employeeData);
-    //             console.log('Creating employee thoroughly', response);
-
-    //             // if (response?.data?.success) {
-    //                 if (response?.data?.statusCode && response.data.statusCode === 200) {
-    //                 // 1. Update the employee list and wait for it
-    //                 await getList(customerId, idSalon);
-
-    //                 // 2. Refresh background data if needed
-    //                 await refreshInBackground();
-
-    //                 // 3. Call onSubmit with the new employee data
-    //                 onSubmit(response.data);
-
-    //                 // // 4. Close the modal using the provided setVisible prop
-    //                 setVisible(false);
-    //                 onClose();
-
-    //                 // 5. Show success toast
-    //                 Toast.show({
-    //                     text1: 'Employee created successfully',
-    //                     text1Style: { fontSize: 16 },
-    //                     type: 'success',
-    //                     position: 'bottom',
-    //                     visibilityTime: 3000,
-    //                     autoHide: true,
-    //                 });
-
-    //                 // 6. Reset form data
-    //                 setEmployeeData({
-    //                     userCustomerId: '',
-    //                     customerId: customerId,
-    //                     salonId: salonId,
-    //                     employeeName: '',
-    //                     employeeEmail: '',
-    //                     employeeGender: '',
-    //                     employeeMobileNumber: '',
-    //                     employeeAddress: '',
-    //                     employeeDOB: '',
-    //                     employeeJobRole: '',
-    //                     employeeJoiningDate: '',
-    //                     employeeShiftTime: [],
-    //                     employeeType: '',
-    //                     employeeSkills: [],
-    //                     employeeCertificates: [],
-    //                     employeeStatus: '',
-    //                     employeeSalaryDetails: {
-    //                         type: '',
-    //                         salaryType: {
-    //                             fixedSalary: { fixedSalaryValue: 0 },
-    //                             commissionSalary: {
-    //                                 targetBased: 'No',
-    //                                 services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-    //                             },
-    //                             hourlySalary: { perHourSalary: 0 },
-    //                         },
-    //                     },
-    //                 });
-
-    //                 setSelectedJoiningDate(null);
-    //                 setSelectedDate(null);
-    //                 setIsAdding(false);
-    //                 return response?.data;
-    //             }
-    //             else if (response?.data?.statusCode === 204) {
-    //                 Toast.show({
-    //                     text1: 'Employee already exists',
-    //                     text2: 'Please use a different email address',
-    //                     type: 'error',
-    //                     position: 'bottom',
-    //                     visibilityTime: 3000,
-    //                     autoHide: true,
-    //                 });
-    //                 return;
-    //             }
-
-    //             //   await getList(customerId, idSalon);
-    //             //   await refreshInBackground();
-
-    //             //   toogle();
-    //             //   resetEmployeeData();
-
-    //             setEmployeeData({
-    //                 userCustomerId: '',
-    //                 customerId: customerId,
-    //                 salonId: salonId,
-    //                 employeeName: '',
-    //                 employeeEmail: '',
-    //                 employeeGender: '',
-    //                 employeeMobileNumber: '',
-    //                 employeeAddress: '',
-    //                 employeeDOB: '',
-    //                 employeeJobRole: '',
-    //                 employeeJoiningDate: '',
-    //                 employeeShiftTime: [],
-    //                 employeeType: '',
-    //                 employeeSkills: [],
-    //                 employeeCertificates: [],
-    //                 employeeStatus: '',
-    //                 employeeSalaryDetails: {
-    //                     type: '',
-    //                     salaryType: {
-    //                         fixedSalary: { fixedSalaryValue: 0 },
-    //                         commissionSalary: {
-    //                             targetBased: 'No',
-    //                             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-    //                         },
-    //                         hourlySalary: { perHourSalary: 0 },
-    //                     },
-    //                 },
-    //             });
-
-    //             setSelectedJoiningDate(null);
-    //             setSelectedDate(null);
-    //             Toast.show({
-    //                 text1: 'Employee created successfully',
-    //                 text1Style: { fontSize: 16 },
-    //                 type: 'success',
-    //                 position: 'bottom',
-    //                 visibilityTime: 3000,
-    //                 autoHide: true,
-    //             });
-    //             //   refreshInBackground();
-    //         } catch (error) {
-    //             console.error('Error creating employee:', error);
-    //             if (error instanceof yup.ValidationError) {
-    //                 const errors: any = {};
-    //                 error.inner.forEach((e: any) => {
-    //                     errors[e.path.split('.').pop()] = e.message;
-    //                 });
-    //                 setValidationErrors(errors);
-
-    //                 // Snackbar
-    //                 // const errorMessages = error.inner.map((e: any) => e.message).join('\n');
-    //                 // Toast.show({
-    //                 //   text1: 'Form Validation Error',
-    //                 //   text2: errorMessages,
-    //                 //   type: 'error',
-    //                 //   position: 'top',
-    //                 //   visibilityTime: 5000,
-    //                 //   autoHide: true,
-    //                 //   topOffset: 30,
-    //                 //   bottomOffset: 40,
-    //                 // });
-
-    //             } else {
-    //                 console.error('validation error:', error);
-    //                 Toast.show({
-    //                     text1: 'Failed to create employee',
-    //                     text2: 'Please try again',
-    //                     type: 'error',
-    //                     position: 'bottom',
-    //                     visibilityTime: 3000,
-    //                     autoHide: true,
-    //                 });
-    //             }
-    //         } finally {
-    //             setIsAdding(false);
-    //         }
-    //     };
-
-
     const handleSubmit = async () => {
         try {
             setIsAdding(true);
@@ -2309,6 +2026,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             employeeData.employeeJoiningDate = selectedJoiningDate;
             employeeData.employeeDOB = selectedDOB;
             employeeData.employeeStatus = 'active';
+            employeeData.countryCode = selectedCountryCode; // ✅ Attach countryCode
 
             // Check for duplicate phone number
             const trimmedPhone = employeeData.employeeMobileNumber.trim();
@@ -2426,6 +2144,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 skillName: skill.skillName
             }));
 
+            employeeData.countryCode = selectedCountryCode;
 
             // API call
             const response = await createEmployee(employeeData);
@@ -3446,17 +3165,26 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     disableShadow
                                     disableAutoFocus
                                     withDarkTheme={false}
+                                    // onChangeCountry={(country) => {
+                                    //     setSelectedCountryCode(`+${country.callingCode[0]}`);
+                                        
+                                    // }}
                                     onChangeCountry={(country) => {
-                                        setSelectedCountryCode(`+${country.callingCode[0]}`);
-                                    }}
+                                        const code = `+${country.callingCode[0]}`;
+                                        setSelectedCountryCode(code);
+                                        setEmployeeData((prev: any) => ({
+                                          ...prev,
+                                          countryCode: code, // ✅ always store separately
+                                        }));
+                                      }}
                                     containerStyle={{
                                         backgroundColor: '#f5f5f5',
                                         borderRadius: 10,
                                         width: responsiveWidth(34), // Increased from 28 to allow longer codes
                                         height: responsiveHeight(5.8),
                                         flexDirection: 'row',
-                                      }}
-                                      
+                                    }}
+
                                     flagButtonStyle={{
                                         height: responsiveHeight(6),
                                         width: responsiveWidth(16),
@@ -3486,7 +3214,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         editable: false,
                                         style: {
                                             display: 'none',
-                                          },
+                                        },
                                     }}
                                 />
 
@@ -3665,20 +3393,26 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                 //added
                                 containerStyle={{
-                                    borderRadius: 10,
-                                    backgroundColor: '#FFFFFF',
-                                    marginTop: 2
+                                    borderRadius: responsiveWidth(2),
+                                    marginHorizontal: responsiveWidth(0.5),
+                                    marginVertical: responsiveHeight(0.2),
                                 }}
-                                activeColor="#F4F6F8"
+                                activeColor="#E194D3"
                                 dropdownPosition="bottom"
                                 renderItem={(item, selected) => (
                                     <View style={{
-                                        padding: responsiveHeight(1.5),
-                                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                        paddingVertical: responsiveHeight(1),
+                                        paddingHorizontal: responsiveWidth(3),
+                                        borderRadius: responsiveWidth(2),
+                                        backgroundColor: selected ? '#E194D3' : 'transparent',
+
+
                                     }}>
                                         <Text style={{
-                                            color: selected ? '#8A2BE2' : 'black',
-                                            fontSize: responsiveFontSize(1.8)
+                                            color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                            paddingLeft: responsiveWidth(2),
                                         }}>
                                             {item.label}
                                         </Text>
@@ -4289,21 +4023,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         }}
                                         itemTextStyle={{
                                             color: '#000',
-                                            fontSize: responsiveFontSize(1.8),
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '500'
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
                                         }}
                                         placeholderStyle={{
                                             color: selectedSkills.length > 0 ? '#000' : '#888',
                                             fontSize: responsiveFontSize(1.7),
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '400'
+
                                         }}
                                         selectedTextStyle={{
                                             color: '#000',
-                                            fontSize: responsiveFontSize(1.8),
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '500'
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
                                         }}
                                         data={skills
                                             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -4339,18 +4070,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             handleSkillSelect(item);
                                         }}
                                         containerStyle={{
+                                            borderRadius: responsiveWidth(3),
                                             backgroundColor: '#FFFFFF',
-                                            borderRadius: 8,
-                                            borderWidth: 1,
-                                            borderColor: '#e5e5e5',
-                                            marginTop: 5,
+                                            marginTop: 2,
+                                            elevation: 5,
                                             shadowColor: '#000',
                                             shadowOffset: { width: 0, height: 2 },
                                             shadowOpacity: 0.1,
                                             shadowRadius: 4,
-                                            elevation: 3
                                         }}
-                                        activeColor="#F4F6F8"
+                                        activeColor="#E194D3"
                                         search
                                         searchPlaceholder="Search skills..."
                                         searchPlaceholderStyle={{
@@ -4364,8 +4093,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             fontFamily: 'Roboto-Regular',
                                             borderBottomWidth: 1,
                                             borderBottomColor: '#e5e5e5',
-                                            paddingVertical: 8
+                                            paddingVertical: 8,
+
                                         }}
+
                                         showsVerticalScrollIndicator={true}
                                         dropdownPosition="bottom"
                                         multiple={true}
@@ -4374,23 +4105,51 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             marginRight: responsiveWidth(5),
                                             display: 'flex'
                                         }}
-                                        renderItem={(item, selected) => (
-                                            <View
-                                                style={{
-                                                    padding: 15,
-                                                    backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                                    borderBottomWidth: 1,
-                                                    borderBottomColor: '#e5e5e5',
-                                                    opacity: item.disabled ? 0.5 : 1
-                                                }}>
-                                                <Text style={{
-                                                    color: item.disabled ? '#888' : (selected ? '#8A2BE2' : '#000'),
-                                                    fontSize: responsiveFontSize(1.8)
-                                                }}>
-                                                    {item.skillName}
-                                                </Text>
-                                            </View>
-                                        )}
+                                        // renderItem={(item, selected) => (
+                                        //     <View
+                                        //         style={{
+                                        //             paddingVertical: responsiveHeight(1), // ye line me change kiya h
+                                        //             paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
+                                        //             borderRadius: responsiveWidth(2), // ye line me change kiya h
+                                        //             backgroundColor: selected ? '#E194D3' : 'transparent', // ye line me change kiya h
+                                        //         }}>
+                                        //         <Text style={{
+                                        //             // color: isSelected ? '#6643b5' : '#000',
+                                        //             color: '#000',
+                                        //             fontSize: responsiveFontSize(1.7),
+                                        //             paddingVertical: responsiveHeight(0.5),
+                                        //             paddingLeft: responsiveWidth(2),
+                                        //         }}>
+                                        //             {item.skillName}
+                                        //         </Text>
+                                        //     </View>
+                                        // )}
+                                        renderItem={(item) => {
+                                            const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                                            return (
+                                                <View
+                                                    style={{
+                                                        paddingVertical: responsiveHeight(1),
+                                                        paddingHorizontal: responsiveWidth(3),
+                                                        borderRadius: responsiveWidth(2),
+                                                        backgroundColor: isSelected ? '#E194D3' : 'transparent',
+                                                    }}
+                                                >
+                                                    <Text
+                                                        style={{
+                                                            color: isSelected ? '#fff' : '#000',
+                                                            fontSize: responsiveFontSize(1.7),
+                                                            paddingVertical: responsiveHeight(0.5),
+                                                            paddingLeft: responsiveWidth(2),
+                                                            fontWeight: isSelected ? '600' : '400',
+                                                        }}
+                                                    >
+                                                        {item.skillName}
+                                                    </Text>
+                                                </View>
+                                            );
+                                        }}
+
                                         renderSelectedItem={({ item }) => {
                                             if (item.skillId === 'no-skill') return null;
                                             return (
@@ -4830,25 +4589,31 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                 //added
                                 containerStyle={{
-                                    borderRadius: 10,
+                                    borderRadius: responsiveWidth(3),
                                     backgroundColor: '#FFFFFF',
+                                    marginTop: 2,
                                     // shadowColor: '#000',
                                     // shadowOffset: { width: 0, height: 2 },
                                     // shadowOpacity: 0.1,
                                     // shadowRadius: 4,
                                     // elevation: 3,
-                                    marginTop: 2
+
                                 }}
-                                activeColor="#F4F6F8"
+                                activeColor="#E194D3"
                                 dropdownPosition="bottom"
                                 renderItem={(item, selected) => (
                                     <View style={{
-                                        padding: responsiveHeight(1.5),
-                                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                        paddingVertical: responsiveHeight(1),
+                                        paddingHorizontal: responsiveWidth(3),
+                                        borderRadius: responsiveWidth(2),
+                                        backgroundColor: selected ? '#E194D3' : 'transparent',
                                     }}>
                                         <Text style={{
-                                            color: selected ? '#8A2BE2' : 'black',
-                                            fontSize: responsiveFontSize(1.5)
+                                            color: selected ? '#fff' : '#000',
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                            paddingLeft: responsiveWidth(2),
+                                            fontWeight: selected ? '600' : '400',
                                         }}>
                                             {item.label}
                                         </Text>
@@ -4933,16 +4698,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         marginTop: 2,
                                         zIndex: 9999, // Add this
                                     }}
-                                    activeColor="#F4F6F8"
+                                    activeColor="#E194D3"
                                     dropdownPosition="bottom"
                                     renderItem={(item, selected) => (
                                         <View style={{
-                                            padding: responsiveHeight(1.5),
-                                            backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                                            paddingVertical: responsiveHeight(1),
+                                            paddingHorizontal: responsiveWidth(3),
+                                            borderRadius: responsiveWidth(2),
+                                            backgroundColor: selected ? '#E194D3' : 'transparent'
                                         }}>
                                             <Text style={{
-                                                color: selected ? '#8A2BE2' : 'black',
-                                                fontSize: responsiveFontSize(1.8)
+                                                color: selected ? '#fff' : '#000',
+                                                fontSize: responsiveFontSize(1.7),
+                                                paddingVertical: responsiveHeight(0.5),
+                                                paddingLeft: responsiveWidth(2),
+                                                fontWeight: selected ? '600' : '400',
                                             }}>
                                                 {item.label}
                                             </Text>
@@ -5903,6 +5673,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             resetForm();
                         }, 300);
                     }}
+                    disabled={isAdding} // ✅ disable Cancel while submitting
                     style={{
                         backgroundColor: '#fff',
                         borderRadius: 10,
@@ -5914,6 +5685,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         alignItems: 'center',
                         marginHorizontal: responsiveWidth(2),
                         marginRight: 6,
+                        opacity: isAdding ? 0.5 : 1, // ✅ make button look disabled
                     }}>
                     <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                 </TouchableOpacity>

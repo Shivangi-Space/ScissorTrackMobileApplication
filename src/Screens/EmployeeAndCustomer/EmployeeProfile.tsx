@@ -728,6 +728,11 @@ const EmployeeProfileScreen = () => {
     });
   };
 
+  const displayIfNotZero = (value: any) => {
+    return value === 0 || value === '0' ? '' : value || '';
+  };
+
+
   // const toggleUpdateForm = (open: boolean) => {
   //   setShowDatePicker(false);
   //   setCalendarVisible(false);
@@ -1037,7 +1042,12 @@ const EmployeeProfileScreen = () => {
   const [idSalon, setIdSalon] = useState<any>();
   const [shiftTimeError, setShiftTimeError] = useState('');
   const [refreshEmployeeDetailsTrigger, setRefreshEmployeeDetailsTrigger] = useState(0);
+  const prevSalaryTypeRef = useRef<string>(editableData.employeeSalaryDetails.type || '');
+  useEffect(() => {
+    prevSalaryTypeRef.current = editableData.employeeSalaryDetails.type || '';
+  }, [editableData.employeeSalaryDetails.type]);
 
+const hasStartedUpdatingRef = useRef(false);
 
   const resetShiftTimes = () => {
     setWorkingHours({
@@ -1266,7 +1276,7 @@ const EmployeeProfileScreen = () => {
       } catch (error) {
         console.error('Error fetching employee profile:', error);
       } finally {
-        if (isMounted) 
+        if (isMounted)
           setLoading(false);
       }
     };
@@ -1276,8 +1286,14 @@ const EmployeeProfileScreen = () => {
     return () => {
       isMounted = false;
     };
-  }, [employeeId, org?.customerId, org?.salonId,  refreshEmployeeDetailsTrigger]);
+  }, [employeeId, org?.customerId, org?.salonId, refreshEmployeeDetailsTrigger]);
 
+  useEffect(() => {
+    if (isEditModalVisible) {
+      hasStartedUpdatingRef.current = false; // ✅ Reset when modal is freshly opened
+    }
+  }, [isEditModalVisible]);
+  
 
   useEffect(() => {
     const fetchIdsAndEmployee = async () => {
@@ -1320,7 +1336,7 @@ const EmployeeProfileScreen = () => {
   }, [employeeId]);
 
   useEffect(() => {
-    if (employee) {
+    if (employee && !hasStartedUpdatingRef.current) {
       setEditableData({
         ...employee,
         employeeSalaryDetails: {
@@ -1875,17 +1891,61 @@ const EmployeeProfileScreen = () => {
   //     }
   //   }));
   // };
+
+  const isSalaryTypeSelected = !!editableData?.employeeSalaryDetails?.type;
+  console.log('👀 hasChangedEmployeeType:', hasChangedEmployeeType);
+  console.log('👀 salaryType:', editableData?.employeeSalaryDetails?.type);
+
+
   const handleSalaryTypeChange = (selectedSalaryType: string) => {
+
+    hasStartedUpdatingRef.current=true;
+
     setHasSelectedSalaryType(true); // Mark that selection has happened
     setEditableData(prevData => {
       const prevSalaryType = prevData.employeeSalaryDetails.salaryType || {};
       const prevType = prevData.employeeSalaryDetails.type;
 
+      // Retain fixedSalaryValue only if switching from Fixed → Fixed + Commission
+      const retainFixedSalary = prevType === 'Fixed' && selectedSalaryType === 'Fixed + Commission';
       // Determine whether to retain or reset commissionValue
       const shouldResetCommissionValue =
         (prevType === 'Commission' && selectedSalaryType === 'Fixed + Commission') ||
         (prevType === 'Fixed + Commission' && selectedSalaryType === 'Commission');
 
+      // return {
+      //   ...prevData,
+      //   employeeSalaryDetails: {
+      //     ...prevData.employeeSalaryDetails,
+      //     type: selectedSalaryType,
+      //     salaryType: {
+      //       fixedSalary: selectedSalaryType.includes('Fixed')
+      //         ? prevSalaryType.fixedSalary ?? { fixedSalaryValue: '' }
+      //         : { fixedSalaryValue: '' },
+
+      //       commissionSalary: selectedSalaryType.includes('Commission')
+      //         ? {
+      //           targetBased: ['Yes', 'No'].includes(prevSalaryType.commissionSalary?.targetBased)
+      //             ? prevSalaryType.commissionSalary.targetBased
+      //             : '',
+      //           // commissionValue: prevSalaryType.commissionSalary?.commissionValue ?? '',
+      //           commissionValue: shouldResetCommissionValue
+      //             ? '' // ✅ Reset if switching Commission <-> Fixed + Commission
+      //             : prevSalaryType.commissionSalary?.commissionValue ?? '',
+      //           targetValue: prevSalaryType.commissionSalary?.targetValue ?? '',
+      //         }
+      //         : {
+      //           targetBased: '',
+      //           commissionValue: '',
+      //           targetValue: '',
+      //         },
+
+      //       hourlySalary: selectedSalaryType === 'Hourly'
+      //         ? prevSalaryType.hourlySalary ?? { perHourSalary: '' }
+      //         : { perHourSalary: '' },
+      //     }
+      //   }
+      // };
       return {
         ...prevData,
         employeeSalaryDetails: {
@@ -1893,7 +1953,9 @@ const EmployeeProfileScreen = () => {
           type: selectedSalaryType,
           salaryType: {
             fixedSalary: selectedSalaryType.includes('Fixed')
-              ? prevSalaryType.fixedSalary ?? { fixedSalaryValue: '' }
+              ? retainFixedSalary
+                ? prevSalaryType.fixedSalary ?? { fixedSalaryValue: '' }
+                : { fixedSalaryValue: '' }
               : { fixedSalaryValue: '' },
 
             commissionSalary: selectedSalaryType.includes('Commission')
@@ -1901,9 +1963,8 @@ const EmployeeProfileScreen = () => {
                 targetBased: ['Yes', 'No'].includes(prevSalaryType.commissionSalary?.targetBased)
                   ? prevSalaryType.commissionSalary.targetBased
                   : '',
-                // commissionValue: prevSalaryType.commissionSalary?.commissionValue ?? '',
                 commissionValue: shouldResetCommissionValue
-                  ? '' // ✅ Reset if switching Commission <-> Fixed + Commission
+                  ? ''
                   : prevSalaryType.commissionSalary?.commissionValue ?? '',
                 targetValue: prevSalaryType.commissionSalary?.targetValue ?? '',
               }
@@ -1916,8 +1977,8 @@ const EmployeeProfileScreen = () => {
             hourlySalary: selectedSalaryType === 'Hourly'
               ? prevSalaryType.hourlySalary ?? { perHourSalary: '' }
               : { perHourSalary: '' },
-          }
-        }
+          },
+        },
       };
     });
   };
@@ -2115,57 +2176,6 @@ const EmployeeProfileScreen = () => {
     setTimePickerVisible(false);
   };
 
-  // const handleSaveShiftTimes = () => {
-  //   // Check if there is at least one valid shift time
-  //   const hasValidShift = Object.values(workingHours).some(times => {
-  //     const isStartFilled = times.start !== '' && times.start !== '00:00';
-  //     const isEndFilled = times.end !== '' && times.end !== '00:00';
-  //     return isStartFilled && isEndFilled;
-  //   });
-
-  //   // If there are no valid shift times, show error and return false
-  //   if (!hasValidShift) {
-  //     setShiftTimeError('Please select both start and end times for at least one day.');
-  //     return false;
-  //   }
-
-  //   // Check for partial (invalid) entries
-  //   const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
-  //     const isStartEmpty = times.start === '' || times.start === '00:00';
-  //     const isEndEmpty = times.end === '' || times.end === '00:00';
-  //     return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
-  //   });
-
-  //   if (hasInvalidShift) {
-  //     setShiftTimeError('Please select both start and end times for at least one day.');
-  //     return false;
-  //   }
-
-  //   // Valid shift times, build the list
-  //   const shiftTimes = Object.entries(workingHours)
-  //     .filter(([_, times]) => {
-  //       const isStartFilled = times.start !== '' && times.start !== '00:00';
-  //       const isEndFilled = times.end !== '' && times.end !== '00:00';
-  //       return isStartFilled && isEndFilled;
-  //     })
-  //     .map(([day, times]) => ({
-  //       day,
-  //       startTime: times.start,
-  //       endTime: times.end,
-  //       period: times.period,
-  //     }));
-
-  //   // Save to editable data
-  //   setEditableData(prev => ({
-  //     ...prev,
-  //     employeeShiftTime: shiftTimes,
-  //   }));
-
-  //   // Clear error and close modal
-  //   setShiftTimeError('');
-  //   setShiftTimeModalVisible(false);
-  //   return true;
-  // };
 
   const handleSaveShiftTimes = () => {
     const hasValidShift = Object.values(workingHours).some(times => {
@@ -2277,34 +2287,6 @@ const EmployeeProfileScreen = () => {
       setWorkingHours(updatedWorkingHours);
     }
   };
-
-  // const populateWorkingHoursFromEmployeeData = () => {
-  //   if (editableData && editableData.employeeShiftTime) {
-  //     const newWorkingHours = {
-  //       Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //       Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-  //     };
-
-  //     editableData.employeeShiftTime.forEach(shift => {
-  //       if (shift.day && newWorkingHours.hasOwnProperty(shift.day)) {
-  //         newWorkingHours[shift.day] = {
-  //           start: shift.start || '00:00',
-  //           end: shift.end || '00:00',
-  //           startPeriod: shift.startPeriod || 'AM',
-  //           endPeriod: shift.endPeriod || 'PM',
-  //         };
-  //       }
-  //     });
-
-  //     setWorkingHours(newWorkingHours);
-  //   }
-  // };
-
 
   useEffect(() => {
     console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
@@ -2683,7 +2665,7 @@ const EmployeeProfileScreen = () => {
 
       setValidationErrors({}); // Clear old errors
       setIsEditModalVisible(false); // 👈 Close modal
-setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect to reload data & control loader
+      setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect to reload data & control loader
 
 
       // ✅ Parse salary numbers after validation
@@ -2858,16 +2840,37 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
 
   // Function to handle Employee Type change
   const handleEmployeeTypeChange = (value: EmployeeType) => {
-     // Compare with original value
-  if (value !== editableData.employeeType) {
-    setHasChangedEmployeeType(true); // only mark true if it actually changed
-  } else {
-    setHasChangedEmployeeType(false); // reset if it’s same as original
-  }
 
-    handleInputChange('employeeType', value); // Update employee type
-    setSalaryTypeData(salaryOptions[value]); // Update salary type options based on employee type
-    handleInputChange('employeeSalaryType', ''); // Reset salary type when employee type changes
+    hasStartedUpdatingRef.current=true;
+
+    const prevSalaryType = prevSalaryTypeRef.current;
+    if (value !== editableData.employeeType) {
+      setHasChangedEmployeeType(true); // only mark true if it actually changed
+    } else {
+      setHasChangedEmployeeType(false); // reset if it’s same as original
+    }
+
+    // Set updated salary options (Fixed / Commission / etc.)
+    setSalaryTypeData(salaryOptions[value]);
+    // Check if previous salary type was Commission
+    const shouldResetSalaryType = prevSalaryType === 'Commission';
+
+    // 👇 Fully reset employeeSalaryDetails when employeeType changes
+    setEditableData(prev => ({
+      ...prev,
+      employeeType: value,
+      employeeSalaryDetails: {
+        ...prev.employeeSalaryDetails,
+        // type: '', // Clear selected salary type
+        type: shouldResetSalaryType ? '' : prev.employeeSalaryDetails.type,
+        salaryType: {
+          fixedSalary: { fixedSalaryValue: '' },
+          commissionSalary: { commissionValue: '', targetBased: '', targetValue: '' },
+          hourlySalary: { perHourSalary: '' },
+        },
+      },
+    }));
+
     setHasSelectedSalaryType(false); // reset this flag too when employee type changes
 
     console.log('Updated salary type data: ', salaryOptions[value]);
@@ -3946,7 +3949,7 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
         }}>
         {/* <View style={styles.container2}> */}
         <KeyboardAvoidingView>
-          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'fff', marginBottom: responsiveHeight(7), }}>
+          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'fff', marginBottom: responsiveHeight(7), paddingBottom: responsiveHeight(3) }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
@@ -4339,24 +4342,28 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                   iconStyle={{
                     tintColor: '#8A2BE2',
                     marginRight: responsiveWidth(5),
-                  }} // Change the icon color here and applying right margin
+                  }} // Change the icFon color here and applying right margin
 
                   //added
                   containerStyle={{
-                    borderRadius: 10,
-                    backgroundColor: '#FFFFFF',
-                    marginTop: 2
+                    borderRadius: responsiveWidth(2),
+                    marginHorizontal: responsiveWidth(0.5),
+                    marginVertical: responsiveHeight(0.2),
                   }}
-                  activeColor="#F4F6F8"
+                  activeColor="#E194D3"
                   dropdownPosition="bottom"
                   renderItem={(item, selected) => (
                     <View style={{
-                      padding: responsiveHeight(1.5),
-                      backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                      paddingVertical: responsiveHeight(1),
+                      paddingHorizontal: responsiveWidth(3),
+                      borderRadius: responsiveWidth(2),
+                      backgroundColor: selected ? '#E194D3' : 'transparent'
                     }}>
                       <Text style={{
-                        color: selected ? '#8A2BE2' : 'black',
-                        fontSize: responsiveFontSize(1.8)
+                        color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                        paddingLeft: responsiveWidth(2),
                       }}>
                         {item.label}
                       </Text>
@@ -5063,19 +5070,20 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                       renderItem={item => (
                         <View
                           style={{
-                            padding: 15,
-                            backgroundColor: selectedSkills ? '#F4F6F8' : '#FFFFFF',
-                            borderBottomWidth: 1,
-                            borderBottomColor: '#e5e5e5',
-                            opacity: item.disabled ? 0.5 : 1
+                            backgroundColor: selectedSkills ? '#E194D3' : 'transparent',
+                            paddingVertical: responsiveHeight(1),
+                            // marginBottom: responsiveHeight(1),
+                            paddingHorizontal: responsiveWidth(3),
+                            borderRadius: responsiveWidth(2),
                           }}>
                           <Text style={[
                             {
-                              fontSize: responsiveFontSize(1.8),
-                              color: 'grey',
-                              fontFamily: 'Roboto-Regular',
+                              fontSize: responsiveFontSize(1.7),
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                             
                             },
-                            { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#8A2BE2' : 'black' }
+                            { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#fff' : 'black' }
                           ]}> {item.skillName}</Text>
                         </View>
                       )}
@@ -5364,7 +5372,7 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
+                    marginBottom: responsiveHeight(0),
                     marginHorizontal: responsiveWidth(3.5),
                   }}>
                     <Ionicons
@@ -5540,16 +5548,21 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                     // elevation: 3,
                     marginTop: 2
                   }}
-                  activeColor="#F4F6F8"
+                  activeColor="#E194D3"
                   dropdownPosition="bottom"
                   renderItem={(item, selected) => (
-                    <View style={{
-                      padding: responsiveHeight(1.5),
-                      backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
-                    }}>
+                    <View  style={{
+                                                            paddingVertical: responsiveHeight(1),
+                                                            paddingHorizontal: responsiveWidth(3),
+                                                            borderRadius: responsiveWidth(2),
+                                                            backgroundColor: selected ? '#E194D3' : 'transparent',
+                                                        }}>
                       <Text style={{
-                        color: selected ? '#8A2BE2' : 'black',
-                        fontSize: responsiveFontSize(1.5)
+                        color: selected ? '#fff' : '#000',
+                                                                    fontSize: responsiveFontSize(1.7),
+                                                                    paddingVertical: responsiveHeight(0.5),
+                                                                    paddingLeft: responsiveWidth(2),
+                                                                    fontWeight: selected ? '600' : '400',
                       }}>
                         {item.label}
                       </Text>
@@ -5592,9 +5605,10 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                       height: responsiveHeight(6),
                       // marginBottom: responsiveHeight(1),
                       marginBottom:
-                      hasChangedEmployeeType && !hasSelectedSalaryType
-                        ? responsiveHeight(4)
-                        : responsiveHeight(1), // ✅ Clean condition here
+                        hasChangedEmployeeType && !isSalaryTypeSelected
+                          ? responsiveHeight(1)
+                          : responsiveHeight(1),
+
                       fontSize: responsiveFontSize(1.7),
                       marginHorizontal: responsiveWidth(3.5),
                       borderWidth: 0,
@@ -5661,16 +5675,21 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                       marginTop: 2,
                       zIndex: 9999, // Add this
                     }}
-                    activeColor="#F4F6F8"
+                    activeColor="#E194D3"
                     dropdownPosition="bottom"
                     renderItem={(item, selected) => (
                       <View style={{
-                        padding: responsiveHeight(1.5),
-                        backgroundColor: selected ? '#F4F6F8' : '#FFFFFF'
+                          paddingVertical: responsiveHeight(1),
+                                                                    paddingHorizontal: responsiveWidth(3),
+                                                                    borderRadius: responsiveWidth(2),
+                                                                    backgroundColor: selected ? '#E194D3' : 'transparent'
                       }}>
                         <Text style={{
-                          color: selected ? '#8A2BE2' : 'black',
-                          fontSize: responsiveFontSize(1.8)
+                          color: selected ? '#fff' : '#000',
+                                                                          fontSize: responsiveFontSize(1.7),
+                                                                          paddingVertical: responsiveHeight(0.5),
+                                                                          paddingLeft: responsiveWidth(2),
+                                                                          fontWeight: selected ? '600' : '400',
                         }}>
                           {item.label}
                         </Text>
@@ -5698,7 +5717,7 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                                 borderRadius: responsiveWidth(3),
                                 paddingHorizontal: responsiveWidth(4),
                                 height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(1),
+                                marginBottom: responsiveHeight(-3),
                                 fontSize: responsiveFontSize(1.7),
                                 marginHorizontal: responsiveWidth(3.5),
                                 borderWidth: 0,
@@ -5708,22 +5727,38 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                               placeholder="Enter fixed salary"
                               keyboardType="numeric"
                               placeholderTextColor="grey"
-                              value={String(
-                                editableData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
-                              )}
+                              // value={String(
+                              //   editableData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
+                              // )}
+                              value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue)}
+
+
+                              // onChangeText={value =>
+                              //   setEmployee((prevData: any) => ({
+                              //     ...prevData,
+                              //     employeeSalaryDetails: {
+                              //       ...prevData.employeeSalaryDetails,
+                              //       salaryType: {
+                              //         ...prevData.employeeSalaryDetails
+                              //           .salaryType,
+                              //         fixedSalary: { fixedSalaryValue: value },
+                              //       },
+                              //     },
+                              //   }))
+                              // }
                               onChangeText={value =>
-                                setEmployee((prevData: any) => ({
+                                setEditableData((prevData: any) => ({
                                   ...prevData,
                                   employeeSalaryDetails: {
                                     ...prevData.employeeSalaryDetails,
                                     salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
+                                      ...prevData.employeeSalaryDetails.salaryType,
                                       fixedSalary: { fixedSalaryValue: value },
                                     },
                                   },
                                 }))
                               }
+                              
                             />
                             {validationErrors?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue && (
                               <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
@@ -5762,10 +5797,12 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                               placeholder="Enter Commission Percentage"
                               keyboardType="numeric"
                               placeholderTextColor="grey"
-                              value={String(
-                                editableData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.commissionValue || '',
-                              )}
+                              // value={String(
+                              //   editableData.employeeSalaryDetails.salaryType
+                              //     .commissionSalary.commissionValue || '',
+                              // )}
+                              value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue)}
+
                               onChangeText={value =>
                                 setEditableData(prevData => ({
                                   ...prevData,
@@ -6657,7 +6694,7 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                                 borderRadius: responsiveWidth(3),
                                 paddingHorizontal: responsiveWidth(4),
                                 height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(3),
+                                marginBottom: responsiveHeight(0),
                                 fontSize: responsiveFontSize(1.7),
                                 marginHorizontal: responsiveWidth(3.5),
                                 borderWidth: 0,
@@ -6667,10 +6704,12 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                               placeholder="Enter salary amount per hour"
                               keyboardType="numeric"
                               placeholderTextColor="grey"
-                              value={String(
-                                editableData?.employeeSalaryDetails?.salaryType
-                                  ?.hourlySalary?.perHourSalary || '',
-                              )}
+                              // value={String(
+                              //   editableData?.employeeSalaryDetails?.salaryType
+                              //     ?.hourlySalary?.perHourSalary || '',
+                              // )}
+                              value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary)}
+
                               onChangeText={value =>
                                 setEditableData((prevData: { employeeSalaryDetails: { salaryType: any; }; }) => ({
                                   ...prevData,
@@ -6715,10 +6754,12 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
                               placeholder="Enter commission percentage"
                               keyboardType="numeric"
                               placeholderTextColor="grey"
-                              value={
-                                editableData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.commissionValue
-                              }
+                              // value={
+                              //   editableData.employeeSalaryDetails.salaryType
+                              //     .commissionSalary.commissionValue
+                              // }
+                              value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue)}
+
                               onChangeText={value =>
                                 setEditableData(prevData => ({
                                   ...prevData,
@@ -6766,37 +6807,14 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
           paddingHorizontal: responsiveWidth(2),
           gap: 2,
         }}>
-          {/* <TouchableOpacity
-            // onPress={() => {
-            //   // resetUpdateForm();
-            //   toggleUpdateForm();
-            //   setIsEditModalVisible(false);
-            // }}
-            onPress={() => toggleUpdateForm(false)}
 
-            style={{
-              backgroundColor: '#fff',
-              borderRadius: responsiveWidth(2),
-              borderWidth: 1,
-              borderColor: '#E8E7E7',
-              marginVertical: responsiveWidth(2),
-              marginHorizontal: responsiveWidth(2),
-              height: responsiveHeight(6),
-              paddingHorizontal: responsiveWidth(5),
-              justifyContent: 'center',
-              alignItems: 'center',
-              width: responsiveWidth(40),
-            }}
-          // onPress={() => setIsEditModalVisible(false)}
-          >
-            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
-          </TouchableOpacity> */}
           <TouchableOpacity
             onPress={() => {
               toggleUpdateForm(false);  // closes modal
               // setEditableData(employee); // resets editableData back to original employee data
               setEditableData(normalizeEmployeeData(employee));
             }}
+            disabled={isUpdating} // ✅ Disable during update
             style={{
               backgroundColor: '#fff',
               borderRadius: 10,
@@ -6808,6 +6826,7 @@ setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect t
               alignItems: 'center',
               marginHorizontal: responsiveWidth(2),
               marginRight: 6,
+              opacity: isUpdating ? 0.5 : 1, // ✅ Visual feedback when disabled
             }}>
             <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
           </TouchableOpacity>

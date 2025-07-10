@@ -23,6 +23,8 @@ const JobRoleDropdown = ({
     const [error, setError] = useState(null);
     const [isAdding, setIsAdding] = useState(false);
     const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+    const [selectedJobRoleId, setSelectedJobRoleId] = useState(null);
+
 
     // Function to fetch salon details using the existing getSingleSalon function
     const fetchSalonDetails = async (customerId, salonId) => {
@@ -163,6 +165,7 @@ const JobRoleDropdown = ({
     }, []);
 
     const handleJobRoleSelect = (jobRole) => {
+        setSelectedJobRoleId(jobRole.jobRoleId); // ⬅️ Save selected job role
         onJobRoleSelect(jobRole.jobRoleName);
         setIsDropdownOpen(false);
         setSearchText('');
@@ -178,26 +181,54 @@ const JobRoleDropdown = ({
         }
     };
 
-    const renderJobRoleItem = ({ item }) => (
-        <TouchableOpacity
+    // const renderJobRoleItem = ({ item }) => (
+    //     <TouchableOpacity
+    //         style={{
+    //             paddingVertical: responsiveHeight(1.5),
+    //             paddingHorizontal: responsiveWidth(4),
+    //             borderBottomWidth: 0.5,
+    //             borderBottomColor: '#e0e0e0',
+    //             backgroundColor: isSelected ? 'cyan' : '#fff', // Highlight selected
+    //         }}
+    //         onPress={() => handleJobRoleSelect(item)}
+    //     >
+    //         <Text style={{
+    //             fontSize: responsiveFontSize(1.7),
+    //             color: isSelected ? '#fff' : '#333', // White text if selected
+    //             fontWeight: '400'
+    //         }}>
+    //             {item.jobRoleName}
+    //         </Text>
+    //     </TouchableOpacity>
+    // );
+
+    const renderJobRoleItem = ({ item }) => {
+        const isSelected = item.jobRoleId === selectedJobRoleId; // ✅ define this
+      
+        return (
+          <TouchableOpacity
             style={{
-                paddingVertical: responsiveHeight(1.5),
-                paddingHorizontal: responsiveWidth(4),
-                borderBottomWidth: 0.5,
-                borderBottomColor: '#e0e0e0',
+              paddingVertical: responsiveHeight(1.5),
+              paddingHorizontal: responsiveWidth(4),
+              borderBottomWidth: 0.5,
+              borderBottomColor: '#e0e0e0',
+              backgroundColor: isSelected ? '#E194D3' : 'transparent', // ✅ highlight selected item
             }}
             onPress={() => handleJobRoleSelect(item)}
-        >
-            <Text style={{
+          >
+            <Text
+              style={{
                 fontSize: responsiveFontSize(1.7),
-                color: '#333',
-                fontWeight: '400'
-            }}>
-                {item.jobRoleName}
+                color: isSelected ? '#fff' : '#333', // ✅ white text if selected
+                // fontWeight: '500',
+              }}
+            >
+              {item.jobRoleName}
             </Text>
-        </TouchableOpacity>
-    );
-
+          </TouchableOpacity>
+        );
+      };
+      
     // Show loading state
     if (loading) {
         return (
@@ -511,18 +542,6 @@ const JobRoleDropdown = ({
                             /> */}
 
                                 {filteredJobRoles.length > 0 ? (
-                                    // <FlatList
-                                    //     data={filteredJobRoles}
-                                    //     renderItem={renderJobRoleItem}
-                                    //     keyExtractor={(item) => item.jobRoleId}
-                                    //     style={{
-                                    //         maxHeight: responsiveHeight(35),
-                                    //         borderWidth: 1,
-                                    //         borderColor: '#e0e0e0',
-                                    //         borderRadius: responsiveWidth(2),
-                                    //     }}
-                                    //     showsVerticalScrollIndicator={false}
-                                    // />
                                     <View
                                     style={{
                                       height: Math.min(
