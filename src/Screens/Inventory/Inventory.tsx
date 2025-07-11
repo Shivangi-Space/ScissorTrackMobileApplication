@@ -1010,7 +1010,7 @@ const Inventory = () => {
                   marginLeft: responsiveWidth(3.5),
                   marginTop: responsiveHeight(2),
                   marginBottom: responsiveHeight(1)
-                }}>Product name *</Text>
+                }}>Inventory name *</Text>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1024,7 +1024,7 @@ const Inventory = () => {
                     color: '#000',
                     fontWeight: '400'
                   }}
-                  placeholder="Enter product name"
+                  placeholder="Enter inventory name"
                   placeholderTextColor="grey"
                   value={productFormData.name}
                   onChangeText={(value) => handleInputChange('name', value)}
