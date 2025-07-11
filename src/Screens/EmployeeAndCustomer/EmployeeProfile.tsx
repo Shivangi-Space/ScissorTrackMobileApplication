@@ -2320,6 +2320,17 @@ const EmployeeProfileScreen = () => {
       setWorkingHours(updatedWorkingHours);
     }
   };
+  const [closedDays, setClosedDays] = useState<string[]>([]);
+  const orderedDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const fullDayMap: Record<string, string> = {
+    Mon: 'Monday',
+    Tue: 'Tuesday',
+    Wed: 'Wednesday',
+    Thu: 'Thursday',
+    Fri: 'Friday',
+    Sat: 'Saturday',
+    Sun: 'Sunday',
+  };
 
   useEffect(() => {
     console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
@@ -2331,6 +2342,10 @@ const EmployeeProfileScreen = () => {
         console.log('Salon details fetched:', response);
 
         const businessHours = response?.data?.businessHours;
+        const closed = response?.data?.closedDays || [];
+        if (Array.isArray(closed)) {
+          setClosedDays(closed.map(day => day.toLowerCase())); // ✅ normalize to lowercase
+        }
         if (Array.isArray(businessHours)) {
           setSalonBusinessHours(businessHours);
           businessHours.forEach((slot: any, index: number) => {
@@ -4757,7 +4772,7 @@ const EmployeeProfileScreen = () => {
                         </TouchableOpacity>
                       </View>
 
-                      <ScrollView
+                      {/* <ScrollView
                         style={{
                           padding: 15,
                         }}>
@@ -4882,7 +4897,154 @@ const EmployeeProfileScreen = () => {
                             </View>
                           </View>
                         ))}
-                      </ScrollView>
+                      </ScrollView> */}
+                      
+                      <ScrollView style={{ padding: 15 }}>
+  {orderedDays.map(day => {
+    const fullDayName = fullDayMap[day];
+    const isClosed = closedDays.includes(fullDayName.toLowerCase());
+    const hours = workingHours[day] || {
+      start: '00:00',
+      end: '00:00',
+      startPeriod: 'AM',
+      endPeriod: 'PM',
+    };
+
+    return (
+      <View
+        key={day}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginBottom: 15,
+          opacity: isClosed ? 0.4 : 1,
+        }}>
+        <Text
+          style={{
+            width: 40,
+            fontSize: 12,
+            color: isClosed ? 'grey' : '#000',
+          }}>
+          {day}
+        </Text>
+
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
+          <TouchableOpacity
+            style={{
+              borderWidth: 1,
+              borderColor: '#ddd',
+              borderRadius: 5,
+              padding: 5,
+              width: 50,
+              height: 30,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            disabled={isClosed}
+            onPress={() => {
+              if (!isClosed) {
+                setActiveTimeField({ day, field: 'start' });
+                setTimePickerVisible(true);
+              }
+            }}>
+            <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+              {hours.start}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#f0f0f0',
+              padding: 5,
+              borderRadius: 5,
+              width: 30,
+              height: 30,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            disabled={isClosed}
+            onPress={() => {
+              if (!isClosed) {
+                setWorkingHours(prev => ({
+                  ...prev,
+                  [day]: {
+                    ...prev[day],
+                    startPeriod:
+                      prev[day]?.startPeriod === 'AM' ? 'PM' : 'AM',
+                  },
+                }));
+              }
+            }}>
+            <Text style={{ color: '#000', fontSize: 10 }}>
+              {hours.startPeriod}
+            </Text>
+          </TouchableOpacity>
+
+          <Text style={{ marginHorizontal: 10, color: isClosed ? 'grey' : '#000' }}>
+            to
+          </Text>
+
+          <TouchableOpacity
+            style={{
+              borderWidth: 1,
+              borderColor: '#ddd',
+              borderRadius: 5,
+              padding: 5,
+              width: 50,
+              height: 30,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            disabled={isClosed}
+            onPress={() => {
+              if (!isClosed) {
+                setActiveTimeField({ day, field: 'end' });
+                setTimePickerVisible(true);
+              }
+            }}>
+            <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+              {hours.end}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#f0f0f0',
+              padding: 5,
+              borderRadius: 5,
+              width: 30,
+              height: 30,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            disabled={isClosed}
+            onPress={() => {
+              if (!isClosed) {
+                setWorkingHours(prev => ({
+                  ...prev,
+                  [day]: {
+                    ...prev[day],
+                    endPeriod:
+                      prev[day]?.endPeriod === 'AM' ? 'PM' : 'AM',
+                  },
+                }));
+              }
+            }}>
+            <Text style={{ color: '#000', fontSize: 10 }}>
+              {hours.endPeriod}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  })}
+</ScrollView>
 
                       {shiftTimeError !== '' && (
                         <Text
