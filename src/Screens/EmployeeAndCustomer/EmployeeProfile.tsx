@@ -995,14 +995,14 @@ const EmployeeProfileScreen = () => {
       setIsLoadingSkills(false);
     }
   };
-  useEffect(() => {
-    if (editableData?.employeeSkills?.length && skills.length) {
-      const matchedSkills = skills.filter(s =>
-        editableData.employeeSkills.some(sel => sel.skillId === s.skillId)
-      );
-      setSelectedSkills(matchedSkills);
-    }
-  }, [editableData.employeeSkills, skills]);
+useEffect(() => {
+  if (editableData?.employeeSkills && skills.length) {
+    const matchedSkills = skills.filter(skill =>
+      editableData.employeeSkills.some(s => s.skillId === skill.skillId)
+    );
+    setSelectedSkills(matchedSkills); // selectedSkills used in dropdown
+  }
+}, [editableData?.employeeSkills, skills]);
 
 
   type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
