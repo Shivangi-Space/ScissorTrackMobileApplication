@@ -725,17 +725,17 @@ const SingleProduct = () => {
         });
         return;
       }
-  
+
       // Determine the brandId to use
       const brandIdToUse =
         selectedBrand?.brandId || productDetails?.brand?.brandId || null;
-  
+
       // Determine the categoryId to use
       const categoryIdToUse =
         selectedProductCategory?.categoryId ||
         productDetails?.category?.productCategoryId ||
         null;
-  
+
       // Build error object
       const errors = {
         name: !updateFormData.name ? 'This field is required' : '',
@@ -744,12 +744,12 @@ const SingleProduct = () => {
         stock: !updateFormData.stock ? 'This field is required' : '',
         category: !categoryIdToUse ? 'This field is required' : '',
       };
-  
+
       // Log missing fields
       const missingFields = Object.entries(errors)
         .filter(([_, errorMsg]) => errorMsg !== '')
         .map(([field, _]) => field);
-  
+
       if (missingFields.length > 0) {
         console.log('❌ Missing required fields:', missingFields);
         Toast.show({
@@ -763,17 +763,17 @@ const SingleProduct = () => {
           visibilityTime: 3000,
           autoHide: true,
         });
-  
+
         setFormErrors(errors);
         return;
       }
-  
+
       // Determine the SKU to use: send null if empty or no value
       const skuToUse =
         updateFormData.sku && updateFormData.sku.trim() !== ''
           ? updateFormData.sku.trim()
           : null;
-  
+
       // Build the payload
       const payload = {
         customerId: customerId.trim(),
@@ -795,14 +795,14 @@ const SingleProduct = () => {
         },
         productCategoryId: categoryIdToUse,
       };
-  
+
       // Final payload log
       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
-  
+
       // API Call
       const response = await updateProduct(payload);
       console.log('✅ Product Update Response:', response);
-  
+
       // Check API response for missing fields
       if (
         response?.statuscode === 6001 &&
@@ -852,7 +852,7 @@ const SingleProduct = () => {
         });
         return;
       }
-  
+
       if (response) {
         Toast.show({
           type: 'success',
@@ -876,7 +876,7 @@ const SingleProduct = () => {
       });
     }
   };
-  
+
 
   const resetUpdateForm = () => {
     setUpdateFormData({
@@ -1060,16 +1060,13 @@ const SingleProduct = () => {
             <Image
               source={require('../../assets/Icons/arrowleft.png')}
               style={{
-                height: responsiveHeight(4.2),
-                width: responsiveWidth(9),
+                height: 28,
+                width: 28,
               }}
             />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>{product?.productName}</Text>
-            {/* <Text style={styles.headerSubtitle}>
-              {productCategories.find(cat => cat.categoryId === product?.categoryId)?.categoryName || 'N/A'}
-            </Text> */}
             <Text style={styles.headerSubtitle}>
               {product?.category?.categoryName.charAt(0).toUpperCase() + product?.category?.categoryName.slice(1) || 'N/A'}
             </Text>
@@ -1091,7 +1088,7 @@ const SingleProduct = () => {
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setDeleteModalVisible(true)}
-              style={[styles.headerButton, { marginLeft: responsiveWidth(4) }]}
+              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
             >
               <Image
                 source={require('../../assets/Icons/commonDelete.png')}
@@ -1106,7 +1103,7 @@ const SingleProduct = () => {
               isVisible={isDeleteModalVisible}
               useNativeDriver={true}
               hideModalContentWhileAnimating={true}
-              onBackdropPress={() => setDeleteModalVisible(false)}
+              // onBackdropPress={() => setDeleteModalVisible(false)}
               backdropOpacity={0.3}
               style={{ margin: 20 }}
             >
@@ -1162,14 +1159,14 @@ const SingleProduct = () => {
             </View>
           </View>
         </View>
-        
+
         {/* Second row */}
         <View style={styles.cardRow}>
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Current Stock</Text>
               <Text style={styles.cardValue}>
-                {productDetails?.stockDetails?.currentStock || product?.stockDetails?.currentStock || 0}  
+                {productDetails?.stockDetails?.currentStock || product?.stockDetails?.currentStock || 0}
               </Text>
             </View>
           </View>
@@ -1301,7 +1298,7 @@ const SingleProduct = () => {
             return `${item.employeeId}-${index}`;
           }
           return `${index}`;
-        }}item
+        }} item
         renderItem={({ item }) => {
           if (!item) return null;
 
@@ -1358,581 +1355,683 @@ const SingleProduct = () => {
         )}
         style={styles.list}
       />
-      {/* Delete Modal */}
 
-      {/* Update Modal */}
-      {/* Add your update modal here similar to SingleService.tsx */}
-
-      <Modal
-        isVisible={isUpdateModalVisible}
-        animationIn="slideInUp"
-        animationOut="slideOutDown"
-        onBackdropPress={() => {
-          setUpdateModalVisible(false);
-          resetUpdateForm();
-        }}
-        onShow={() => resetUpdateForm()}
-        useNativeDriver={true}
-        hideModalContentWhileAnimating={true}
-        animationInTiming={300}
-        animationOutTiming={300}
-        backdropOpacity={0.3}
-        style={{
-          marginTop: responsiveHeight(20),
-          justifyContent: 'flex-end'
-        }}
+   <Modal
+  isVisible={isUpdateModalVisible}
+  animationIn="slideInUp"
+  animationOut="slideOutDown"
+  // onBackdropPress={() => {
+  //   setUpdateModalVisible(false);
+  //   resetUpdateForm();
+  // }}
+  onShow={() => resetUpdateForm()}
+  useNativeDriver={true}
+  hideModalContentWhileAnimating={true}
+  animationInTiming={300}
+  animationOutTiming={300}
+  backdropOpacity={0.3}
+  style={{
+    marginTop: responsiveHeight(15),
+    justifyContent: 'flex-end',
+    marginHorizontal: responsiveWidth(4.5),
+  }}
+>
+  <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+    <View style={{ 
+      borderTopLeftRadius: responsiveWidth(5), 
+      borderTopRightRadius: responsiveWidth(5), 
+      overflow: 'hidden', 
+      backgroundColor: 'transparent',
+      flex: 1,
+      marginBottom: responsiveHeight(-3)
+    }}>
+      <LinearGradient
+        colors={['#273186', '#E194D3']}
+        start={{ x: 0.1, y: 0.1 }}
+        end={{ x: 1, y: 0.5 }}
+        style={[styles.modalHeader]}
       >
-        <KeyboardAvoidingView>
-          <View style={{ borderRadius: responsiveWidth(5), backgroundColor: 'transparent' }}>
-            <LinearGradient
-              colors={['#273186', '#E194D3']}
-              start={{ x: 0.1, y: 0.1 }}
-              end={{ x: 1, y: 0.5 }}
-              style={[styles.modalHeader]}
-            >
-              <Text style={styles.modalTitle}>Update Product</Text>
-            </LinearGradient>
+        <Text style={styles.modalTitle}>Update Inventory</Text>
+      </LinearGradient>
 
-            {/* <View style={[ {
-                  backgroundColor: '#fff',
-                  paddingHorizontal: responsiveWidth(5),
-                  paddingVertical: responsiveHeight(2),
-                  borderRadius: responsiveWidth(5),
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.2,
-                  paddingBottom: responsiveHeight(8),
-                }]}> */}
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[styles.scrollContent, {
-                backgroundColor: '#fff',
-                paddingHorizontal: responsiveWidth(5),
-                paddingVertical: responsiveHeight(2),
-                // borderRadius: responsiveWidth(3),
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.2,
-                paddingBottom: responsiveHeight(8),
-              }]}
-            >
-              <View style={{ marginBottom: responsiveHeight(2) }}>
-                <TextInput
-                  style={[styles.input, formErrors.name && styles.inputError]}
-                  placeholder="Product name *"
-                  placeholderTextColor="grey"
-                  value={updateFormData.name}
-                  onChangeText={(value) => handleUpdateInputChange('name', value)}
-                />
-                {formErrors.name && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(0),
-                    marginLeft: responsiveWidth(1),
-                  }}>{formErrors.name}</Text>
-                )}
-              </View>
+      <View style={{ 
+        flex: 1,
+        backgroundColor: '#fff',
+        shadowColor: '#000',
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+        elevation: 5,
+      }}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            paddingTop: responsiveHeight(1),
+            paddingBottom: responsiveHeight(10), // Extra padding for absolute buttons
+            paddingHorizontal: responsiveWidth(3.5),
+            shadowColor: '#000',
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+          }}
+        >
+          <View style={{ marginBottom: responsiveHeight(1) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(2),
+              marginBottom: responsiveHeight(1)
+            }}>Product name *</Text>
+            <TextInput
+              style={[{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(1),
+                fontSize: responsiveFontSize(1.7),
+                borderWidth: 0,
+                color: '#000',
+                fontWeight: '400'
+              }, formErrors.name && styles.inputError]}
+              placeholder="Enter product name"
+              placeholderTextColor="grey"
+              value={updateFormData.name}
+              onChangeText={(value) => handleUpdateInputChange('name', value)}
+            />
+            {formErrors.name && (
+              <Text style={{
+                color: 'red',
+                fontSize: 10,
+                marginBottom: responsiveHeight(1),
+              }}>{formErrors.name}</Text>
+            )}
+          </View>
 
-              <View style={{ marginBottom: responsiveHeight(0) }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                  <Dropdown
-                    style={[styles.dropdown, formErrors.brand && styles.dropdownError,]}
-                    itemTextStyle={styles.dropdownItemText}
-                    placeholderStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.8),
-                    }}
-                    selectedTextStyle={{
-                      color: 'black',
-                      fontSize: responsiveFontSize(1.8),
-                    }}
-                    containerStyle={styles.dropdownContainer}
-                    showsVerticalScrollIndicator={true}
-                    activeColor="#F4F6F8"
-                    data={brandList}
-                    maxHeight={responsiveHeight(40)}
-                    labelField="brandName"
-                    valueField="brandId"
-                    placeholder={productDetails?.brand?.brandName || "Select brand *"}
-                    search
-                    searchPlaceholder="Search brand"
-                    value={selectedBrand?.brandId || updateFormData.brand}
-                    onFocus={() => setShowBrandDropdown(true)}
-                    onBlur={() => setShowBrandDropdown(false)}
-                    onChange={(item) => {
-                      handleBrandSelect(item);
-                      setFormErrors({ ...formErrors, brand: '' });
-                    }}
-                    disable={isLoadingBrands}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                  />
-                  <TouchableOpacity
-                    onPress={() => setIsAddBrandModalVisible(true)}
-                    style={styles.addButton}
-                  >
-                    <LinearGradient
-                      colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
-                      locations={[0, 1]}
-                      style={styles.addButtonGradient}
-                    >
-                      <Text style={styles.addButtonText}>+</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-                {formErrors.brand && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(0),
-                    marginLeft: responsiveWidth(1),
-                  }}>{formErrors.brand}</Text>
-                )}
-              </View>
-
-              {/* Add Brand Modal */}
-              <Modal
-                isVisible={isAddBrandModalVisible}
-                animationIn="slideInUp"
-                animationOut="slideOutDown"
-                onBackdropPress={toggleAddBrand}
-                useNativeDriver={true}
-                hideModalContentWhileAnimating={true}
-                animationInTiming={300}
-                animationOutTiming={300}
-                backdropOpacity={0.3}
-                style={{
-                  margin: 0,
-                  justifyContent: 'flex-end',
+          <View style={{ marginBottom: responsiveHeight(0) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(1),
+              marginBottom: responsiveHeight(1),
+            }}>Brand name *</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
+              <Dropdown
+                style={[{
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  flex: 1,
+                  borderWidth: 0,
+                }, formErrors.brand && styles.dropdownError,]}
+                itemTextStyle={styles.dropdownItemText}
+                placeholderStyle={{
+                  color: '#000',
+                  fontSize: responsiveFontSize(1.8),
                 }}
-              >
-                <View style={styles.container2}>
-                  <LinearGradient
-                    colors={['#273186', '#E194D3']}
-                    start={{ x: 0.1, y: 0.1 }}
-                    end={{ x: 1, y: 0.5 }}
-                    style={styles.modalHeader}
-                  >
-                    <Text style={styles.modalHeaderText}>Add Brand</Text>
-                  </LinearGradient>
-
-                  <View style={styles.AddServiceBox}>
-                    <TextInput
-                      style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(2),
-                        marginHorizontal: responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
-                        borderWidth: 0,
-                        color: '#000',
-                        marginTop: responsiveHeight(2),
-                      }}
-                      placeholder="Enter brand name *"
-                      value={brandName}
-                      onChangeText={text => {
-                        setBrandName(text);
-                        setBrandNameError('');
-                      }}
-                    />
-                    {brandNameError ? (
-                      <Text style={{
-                        color: 'red',
-                        fontSize: responsiveFontSize(1.4),
-                        marginTop: responsiveHeight(-1),
-                        marginBottom: responsiveHeight(2),
-                        marginLeft: responsiveWidth(4),
-                      }}>{brandNameError}</Text>
-                    ) : null}
-
-                    <View style={styles.btnFlex}>
-                      <TouchableOpacity
-                        style={{
-                          backgroundColor: '#fff',
-                          borderRadius: responsiveWidth(2),
-                          borderWidth: 1,
-                          borderColor: '#E8E7E7',
-                          flex: 1,
-                          marginRight: responsiveWidth(2),
-                          height: responsiveHeight(6),
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
-                        onPress={toggleAddBrand}
-                      >
-                        <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={{ flex: 1, height: responsiveHeight(6) }}
-                        onPress={handleAddBrand}
-                      >
-                        <LinearGradient
-                          colors={['#273186', '#E194D3']}
-                          start={{ x: 0.1, y: 0.1 }}
-                          end={{ x: 1, y: 0.5 }}
-                          locations={[0, 1]}
-                          style={{
-                            borderRadius: responsiveWidth(2),
-                            height: responsiveHeight(6),
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Text style={styles.UpdateText}>Add</Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </View>
-              </Modal>
-
-
-              <View style={{ marginBottom: responsiveHeight(2) }}>
-                <TextInput
-                  style={[styles.input, formErrors.price && styles.inputError]}
-                  placeholder="Price *"
-                  placeholderTextColor="grey"
-                  keyboardType="numeric"
-                  value={updateFormData.price}
-                  onChangeText={(value) => handleUpdateInputChange('price', value)}
-                />
-                {formErrors.price && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(0),
-                    marginLeft: responsiveWidth(1),
-                  }}>{formErrors.price}</Text>
-                )}
-              </View>
-
-              <View style={{ marginBottom: responsiveHeight(2) }}>
-                <TextInput
-                  style={[styles.input, formErrors.stock && styles.inputError]}
-                  placeholder="Stock Quantitiy *"
-                  placeholderTextColor="grey"
-                  keyboardType="numeric"
-                  // value={updateFormData.stock}
-                  value={updateFormData?.stockDetails?.stockQuantity || updateFormData?.stock || 0}
-                  onChangeText={(value) => handleUpdateInputChange('stock', value)}
-                />
-                {formErrors.stock && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(0),
-                    marginLeft: responsiveWidth(1),
-                  }}>{formErrors.stock}</Text>
-                )}
-              </View>
-
-              {/* <View style={{ marginBottom: responsiveHeight(2) }}>
-                <TextInput
-                  style={[
-                    styles.input,
-                    formErrors.minimumStock && styles.inputError,
-                    {
-                      color:
-                        updateFormData.currentStock === '' ||
-                          updateFormData.currentStock === null ||
-                          updateFormData.currentStock === '0'
-                          ? 'grey'
-                          : 'black',
-                    },
-                  ]}
-                  placeholder="Current Stock"
-                  placeholderTextColor="grey"
-                  keyboardType="numeric"
-                  value={
-                    updateFormData.currentStock === '' ||
-                      updateFormData.currentStock === null ||
-                      updateFormData.currentStock === '0'
-                      ? ''
-                      : updateFormData.currentStock.toString()
-                  }
-                  onChangeText={(value) => handleUpdateInputChange('currentStock', value)}
-                />
-              </View> */}
-
-              {/* Minimum stock */}
-              <View style={{ marginBottom: responsiveHeight(2) }}>
-                <TextInput
-                  style={[
-                    styles.input,
-                    formErrors.minimumStock && styles.inputError,
-                    {
-                      color:
-                        !updateFormData.minimumStock || updateFormData.minimumStock === '0'
-                          ? 'grey'
-                          : 'black',
-                    },
-                  ]}
-                  placeholder="Minimum Stock "
-                  placeholderTextColor="grey"
-                  keyboardType="numeric"
-                  value={
-                    !updateFormData.minimumStock || updateFormData.minimumStock === '0'
-                      ? ''
-                      : updateFormData.minimumStock
-                  }
-                  onChangeText={(value) => handleUpdateInputChange('minimumStock', value)}
-                />
-                {/* {formErrors.minimumStock && (
-    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )} */}
-              </View>
-
-              <View style={{ marginBottom: responsiveHeight(2) }}>
-                <TextInput
-                  style={[
-                    styles.input,
-                    // formErrors.minimumStock && styles.inputError,
-                    {
-                      color:
-                        !updateFormData.sku || updateFormData.sku === '0'
-                          ? 'grey'
-                          : 'black',
-                    },
-                  ]}
-                  placeholder="Stock keeping unit (SKU)"
-                  placeholderTextColor="grey"
-                  // keyboardType="numeric"
-                  value={
-                    !updateFormData.sku || updateFormData.sku === '0'
-                      ? ''
-                      : updateFormData.sku
-                  }
-                  onChangeText={(value) => handleUpdateInputChange('sku', value)}
-                />
-                {/* {formErrors.minimumStock && (
-    <Text style={styles.errorMessage}>{formErrors.minimumStock}</Text>
-  )} */}
-              </View>
-
-              <View style={{ marginBottom: responsiveHeight(2) }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                  <Dropdown
-                    style={[styles.dropdown, formErrors.category && styles.dropdownError]}
-                    itemTextStyle={styles.dropdownItemText}
-                    placeholderStyle={{
-                      color: 'black',
-                      fontSize: responsiveFontSize(1.8),
-                    }}
-                    selectedTextStyle={{
-                      color: 'black',
-                      fontSize: responsiveFontSize(1.8),
-                    }}
-                    containerStyle={styles.dropdownContainer}
-                    showsVerticalScrollIndicator={true}
-                    activeColor="#F4F6F8"
-                    data={productCategories}
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    placeholder={productDetails?.category?.categoryName || "Select category *"}
-                    search
-                    searchPlaceholder="Search category"
-                    value={selectedProductCategory?.categoryId || updateFormData.category}
-                    onFocus={() => setShowProductCategoryDropdown(true)}
-                    onBlur={() => setShowProductCategoryDropdown(false)}
-                    onChange={(item) => {
-                      handleProductCategorySelect(item);
-                      setFormErrors({ ...formErrors, category: '' });
-                    }}
-                    disable={isLoadingProductCategories}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                  />
-                  <TouchableOpacity
-                    onPress={() => setIsAddProductCategoryModalVisible(true)}
-                    style={styles.addButton}
-                  >
-                    <LinearGradient
-                      colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
-                      locations={[0, 1]}
-                      style={styles.addButtonGradient}
-                    >
-                      <Text style={styles.addButtonText}>+</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-                {formErrors.category && (
-                  <Text style={styles.errorMessage}>{formErrors.category}</Text>
-                )}
-              </View>
-
-              {/* Add category modal */}
-              <Modal
-                isVisible={isAddProductCategoryModalVisible}
-                animationIn="slideInUp"
-                animationOut="slideOutDown"
-                onBackdropPress={cancelAddCategory}
-                useNativeDriver={true}
-                hideModalContentWhileAnimating={true}
-                animationInTiming={300}
-                animationOutTiming={300}
-                backdropOpacity={0.3}
-                style={{
-                  margin: 0,
-                  justifyContent: 'flex-end',
+                selectedTextStyle={{
+                  color: 'black',
+                  fontSize: responsiveFontSize(1.8),
                 }}
+                containerStyle={styles.dropdownContainer}
+                showsVerticalScrollIndicator={true}
+                activeColor="#F4F6F8"
+                data={brandList}
+                maxHeight={responsiveHeight(40)}
+                labelField="brandName"
+                valueField="brandId"
+                placeholder={productDetails?.brand?.brandName || "Select brand *"}
+                search
+                searchPlaceholder="Search brand"
+                value={selectedBrand?.brandId || updateFormData.brand}
+                onFocus={() => setShowBrandDropdown(true)}
+                onBlur={() => setShowBrandDropdown(false)}
+                onChange={(item) => {
+                  handleBrandSelect(item);
+                  setFormErrors({ ...formErrors, brand: '' });
+                }}
+                disable={isLoadingBrands}
+                iconStyle={{ tintColor: '#6643b5' }}
+              />
+              <TouchableOpacity
+                onPress={() => setIsAddBrandModalVisible(true)}
+                style={styles.addButton}
               >
-                <View style={styles.container2}>
-                  <LinearGradient
-                    colors={['#273186', '#E194D3']}
-                    start={{ x: 0.1, y: 0.1 }}
-                    end={{ x: 1, y: 0.5 }}
-                    // style={styles.modalHeader}
-                    style={{
-                      paddingVertical: responsiveHeight(2),
-                      borderTopLeftRadius: responsiveWidth(4),
-                      borderTopRightRadius: responsiveWidth(4),
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Text style={styles.modalHeaderText}>Add Category</Text>
-                  </LinearGradient>
-
-                  <View style={styles.AddServiceBox}>
-                    <TextInput
-                      style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(2),
-                        marginHorizontal: responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
-                        borderWidth: 0,
-                        color: '#000',
-                        marginTop: responsiveHeight(2),
-                      }}
-                      placeholder="Enter category name *"
-                      value={productCategoryName}
-                      onChangeText={text => {
-                        setProductCategoryName(text);
-                        setProductCategoryNameError('');
-                      }}
-                    />
-                    {productCategoryNameError ? (
-                      <Text style={{
-                        color: 'red',
-                        fontSize: responsiveFontSize(1.4),
-                        marginTop: responsiveHeight(-1),
-                        marginBottom: responsiveHeight(2),
-                        marginLeft: responsiveWidth(4),
-                      }}>{productCategoryNameError}</Text>
-                    ) : null}
-
-                    <View style={styles.btnFlex}>
-                      <TouchableOpacity
-                        // style={styles.CancalBtn}
-                        style={{
-                          backgroundColor: '#fff',
-                          borderRadius: responsiveWidth(2),
-                          borderWidth: 1,
-                          borderColor: '#E8E7E7',
-                          flex: 1,
-                          marginRight: responsiveWidth(2),
-                          height: responsiveHeight(6),
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
-                        // onPress={handleAddCategory}
-                        onPress={cancelAddCategory}
-                      >
-                        <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        // style={styles.UpdateBtn}
-                        style={{ flex: 1, height: responsiveHeight(6) }}
-                        onPress={handleAddCategory}
-                      >
-                        <LinearGradient
-                          colors={['#273186', '#E194D3']}
-                          start={{ x: 0.1, y: 0.1 }}
-                          end={{ x: 1, y: 0.5 }}
-                          locations={[0, 1]}
-                          style={{
-                            borderRadius: responsiveWidth(2),
-                            height: responsiveHeight(6),
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </View>
-              </Modal>
-
-
-              <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: '#fff',
-                    borderRadius: responsiveWidth(2),
-                    borderWidth: 1,
-                    borderColor: '#E8E7E7',
-                    flex: 1,
-                    marginRight: responsiveWidth(2),
-                    height: responsiveHeight(6),
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                  onPress={() => setUpdateModalVisible(false)}
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
+                  locations={[0, 1]}
+                  style={styles.addButtonGradient}
                 >
+                  <Text style={styles.addButtonText}>+</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+            {formErrors.brand && (
+              <Text style={{
+                color: 'red',
+                fontSize: responsiveFontSize(1.4),
+                marginTop: responsiveHeight(1),
+                marginBottom: responsiveHeight(0),
+              }}>{formErrors.brand}</Text>
+            )}
+          </View>
+
+          {/* Add Brand Modal */}
+          <Modal
+            isVisible={isAddBrandModalVisible}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+            // onBackdropPress={toggleAddBrand}
+            useNativeDriver={true}
+            hideModalContentWhileAnimating={true}
+            animationInTiming={300}
+            animationOutTiming={300}
+            backdropOpacity={0.3}
+            style={{
+              margin: 0,
+              justifyContent: 'flex-end',
+              marginHorizontal: responsiveWidth(4),
+            }}
+          >
+            <View style={styles.container2}>
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={styles.modalHeader}
+              >
+                <Text style={styles.modalHeaderText}>Add Brand</Text>
+              </LinearGradient>
+
+              <View style={styles.AddServiceBox}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(0),
+                }}>Brand name *</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    marginTop: responsiveHeight(1),
+                  }}
+                  placeholder="Enter brand name"
+                  value={brandName}
+                  onChangeText={text => {
+                    setBrandName(text);
+                    setBrandNameError('');
+                  }}
+                />
+                {brandNameError ? (
                   <Text style={{
-                    color: '#888282',
-                    fontWeight: '700',
-                    fontSize: responsiveFontSize(2),
-                  }}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{
-                    flex: 1,
-                    height: responsiveHeight(6),
-                  }}
-                  onPress={handleUpdateProduct}
-                >
-                  <LinearGradient
-                    colors={['#E194D3', '#273186']}
-                    start={{ x: 0.65, y: 0.95 }}
-                    end={{ x: 0.41, y: 0.01 }}
-                    locations={[0, 1]}
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(0),
+                    marginBottom: responsiveHeight(1),
+                  }}>{brandNameError}</Text>
+                ) : null}
+
+                <View style={styles.btnFlex}>
+                  <TouchableOpacity
                     style={{
-                      borderRadius: responsiveWidth(2),
+                      backgroundColor: '#fff',
+                      borderRadius: 10,
+                      borderWidth: 1.5,
+                      borderColor: '#E8E7E7',
+                      flex: 1,
+                      marginRight: responsiveWidth(2),
                       height: responsiveHeight(6),
                       justifyContent: 'center',
                       alignItems: 'center',
                     }}
+                    onPress={toggleAddBrand}
                   >
-                    <Text style={{
-                      color: '#fff',
-                      fontWeight: '700',
-                      fontSize: responsiveFontSize(2),
-                    }}>Update</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={{
+                      flex: 1,
+                      height: responsiveHeight(6),
+                      borderRadius: 10,
+                      overflow: 'hidden',
+                    }}
+                    onPress={handleAddBrand}
+                  >
+                    <LinearGradient
+                      colors={['#273186', '#E194D3']}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
+                      locations={[0, 1]}
+                      style={{
+                        borderRadius: responsiveWidth(2),
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text style={styles.UpdateText}>Add</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </ScrollView>
-            {/* </View> */}
+            </View>
+          </Modal>
+
+          <View style={{ marginBottom: responsiveHeight(0) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(2),
+              marginBottom: responsiveHeight(1)
+            }}>Price *</Text>
+            <TextInput
+              style={[{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(1),
+                fontSize: responsiveFontSize(1.7),
+                borderWidth: 0,
+                color: '#000',
+                fontWeight: '400'
+              }, formErrors.price && styles.inputError]}
+              placeholder="Enter inventory price"
+              placeholderTextColor="grey"
+              keyboardType="numeric"
+              value={updateFormData.price}
+              onChangeText={(value) => handleUpdateInputChange('price', value)}
+            />
+            {formErrors.price && (
+              <Text style={{
+                color: 'red',
+                fontSize: 10,
+                marginBottom: responsiveHeight(1),
+              }}>{formErrors.price}</Text>
+            )}
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+
+          <View style={{ marginBottom: responsiveHeight(0) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(2),
+              marginBottom: responsiveHeight(1)
+            }}>Stock quantity *</Text>
+            <TextInput
+              style={[{
+                backgroundColor: '#f5f5f5',
+                borderRadius: responsiveWidth(3),
+                paddingHorizontal: responsiveWidth(4),
+                height: responsiveHeight(6),
+                marginBottom: responsiveHeight(1),
+                fontSize: responsiveFontSize(1.7),
+                borderWidth: 0,
+                color: '#000',
+                fontWeight: '400'
+              }, formErrors.stock && styles.inputError]}
+              placeholder="Enter stock quantity"
+              placeholderTextColor="grey"
+              keyboardType="numeric"
+              value={updateFormData?.stockDetails?.stockQuantity || updateFormData?.stock || 0}
+              onChangeText={(value) => handleUpdateInputChange('stock', value)}
+            />
+            {formErrors.stock && (
+              <Text style={{
+                color: 'red',
+                fontSize: 10,
+                marginBottom: responsiveHeight(1),
+              }}>{formErrors.stock}</Text>
+            )}
+          </View>
+
+          {/* Minimum stock */}
+          <View style={{ marginBottom: responsiveHeight(0) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(2),
+              marginBottom: responsiveHeight(1)
+            }}>Minimum stock</Text>
+            <TextInput
+              style={[
+                {
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  marginBottom: responsiveHeight(1),
+                  fontSize: responsiveFontSize(1.7),
+                  borderWidth: 0,
+                  color: '#000',
+                  fontWeight: '400'
+                },
+                formErrors.minimumStock && styles.inputError,
+                {
+                  color:
+                    !updateFormData.minimumStock || updateFormData.minimumStock === '0'
+                      ? 'grey'
+                      : 'black',
+                },
+              ]}
+              placeholder="Enter minimum Stock "
+              placeholderTextColor="grey"
+              keyboardType="numeric"
+              value={
+                !updateFormData.minimumStock || updateFormData.minimumStock === '0'
+                  ? ''
+                  : updateFormData.minimumStock
+              }
+              onChangeText={(value) => handleUpdateInputChange('minimumStock', value)}
+            />
+          </View>
+
+          <View style={{ marginBottom: responsiveHeight(0) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(2),
+              marginBottom: responsiveHeight(1)
+            }}>Stock keeping unit (SKU)</Text>
+            <TextInput
+              style={[
+                {
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  marginBottom: responsiveHeight(1),
+                  fontSize: responsiveFontSize(1.7),
+                  borderWidth: 0,
+                  color: '#000',
+                  fontWeight: '400'
+                },
+                {
+                  color:
+                    !updateFormData.sku || updateFormData.sku === '0'
+                      ? 'grey'
+                      : 'black',
+                },
+              ]}
+              placeholder="Enter sku"
+              placeholderTextColor="grey"
+              value={
+                !updateFormData.sku || updateFormData.sku === '0'
+                  ? ''
+                  : updateFormData.sku
+              }
+              onChangeText={(value) => handleUpdateInputChange('sku', value)}
+            />
+          </View>
+
+          <View style={{ marginBottom: responsiveHeight(0) }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginTop: responsiveHeight(1),
+              marginBottom: responsiveHeight(1),
+            }}>Select inventory category *</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+              <Dropdown
+                style={[{
+                  backgroundColor: '#f5f5f5',
+                  borderColor: '#e5e5e5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  width: responsiveWidth(70),
+                  borderWidth: 0,
+                  color: '#000',
+                  fontWeight: '400'
+                }, formErrors.category && styles.dropdownError]}
+                itemTextStyle={styles.dropdownItemText}
+                placeholderStyle={{
+                  color: 'black',
+                  fontSize: responsiveFontSize(1.8),
+                }}
+                selectedTextStyle={{
+                  color: 'black',
+                  fontSize: responsiveFontSize(1.8),
+                }}
+                containerStyle={styles.dropdownContainer}
+                showsVerticalScrollIndicator={true}
+                activeColor="#F4F6F8"
+                data={productCategories}
+                maxHeight={responsiveHeight(40)}
+                labelField="categoryName"
+                valueField="categoryId"
+                placeholder={productDetails?.category?.categoryName || "Select category *"}
+                search
+                searchPlaceholder="Search category"
+                value={selectedProductCategory?.categoryId || updateFormData.category}
+                onFocus={() => setShowProductCategoryDropdown(true)}
+                onBlur={() => setShowProductCategoryDropdown(false)}
+                onChange={(item) => {
+                  handleProductCategorySelect(item);
+                  setFormErrors({ ...formErrors, category: '' });
+                }}
+                disable={isLoadingProductCategories}
+                iconStyle={{ tintColor: '#6643b5' }}
+              />
+              <TouchableOpacity
+                onPress={() => setIsAddProductCategoryModalVisible(true)}
+                style={styles.addButton}
+              >
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
+                  locations={[0, 1]}
+                  style={styles.addButtonGradient}
+                >
+                  <Text style={styles.addButtonText}>+</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+            {formErrors.category && (
+              <Text style={styles.errorMessage}>{formErrors.category}</Text>
+            )}
+          </View>
+
+          {/* Add category modal */}
+          <Modal
+            isVisible={isAddProductCategoryModalVisible}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+            // onBackdropPress={cancelAddCategory}
+            useNativeDriver={true}
+            hideModalContentWhileAnimating={true}
+            animationInTiming={300}
+            animationOutTiming={300}
+            backdropOpacity={0.3}
+            style={{
+              margin: 0,
+              justifyContent: 'flex-end',
+              marginHorizontal: responsiveWidth(4),
+            }}
+          >
+            <View style={styles.container2}>
+              <LinearGradient
+                colors={['#273186', '#E194D3']}
+                start={{ x: 0.1, y: 0.1 }}
+                end={{ x: 1, y: 0.5 }}
+                style={{
+                  paddingVertical: responsiveHeight(2),
+                  borderTopLeftRadius: responsiveWidth(4),
+                  borderTopRightRadius: responsiveWidth(4),
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={styles.modalHeaderText}>Add Category</Text>
+              </LinearGradient>
+
+              <View style={styles.AddServiceBox}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(0),
+                }}>Category name *</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    marginTop: responsiveHeight(1),
+                  }}
+                  placeholder="Enter category name"
+                  value={productCategoryName}
+                  onChangeText={text => {
+                    setProductCategoryName(text);
+                    setProductCategoryNameError('');
+                  }}
+                />
+                {productCategoryNameError ? (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(0),
+                    marginBottom: responsiveHeight(1),
+                  }}>{productCategoryNameError}</Text>
+                ) : null}
+
+                <View style={styles.btnFlex}>
+                  <TouchableOpacity
+                    style={{
+                      backgroundColor: '#fff',
+                      borderRadius: 10,
+                      borderWidth: 1.5,
+                      borderColor: '#E8E7E7',
+                      flex: 1,
+                      marginRight: responsiveWidth(2),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                    onPress={cancelAddCategory}
+                  >
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={{  
+                      flex: 1,
+                      height: responsiveHeight(6),
+                      borderRadius: 10,
+                      overflow: 'hidden', 
+                    }}
+                    onPress={handleAddCategory}
+                  >
+                    <LinearGradient
+                      colors={['#273186', '#E194D3']}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
+                      locations={[0, 1]}
+                      style={{
+                        borderRadius: responsiveWidth(2),
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text style={{ 
+                        color: '#fff',
+                        fontWeight: '700',
+                        fontSize: responsiveFontSize(2),
+                      }}>Add</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
+        </ScrollView>
+
+        {/* Absolute positioned buttons */}
+        <View style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: '#fff',
+          padding: responsiveWidth(4),
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          gap: responsiveWidth(2),
+        }}>
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: 10,
+              borderWidth: 1.5,
+              borderColor: '#E8E7E7',
+              flex: 1,
+              marginRight: responsiveWidth(2),
+              height: responsiveHeight(6),
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={() => setUpdateModalVisible(false)}
+          >
+            <Text style={{
+              color: '#888282',
+              fontWeight: '700',
+              fontSize: responsiveFontSize(2),
+            }}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{
+              flex: 1,
+              height: responsiveHeight(6),
+              borderRadius: 10,
+              overflow: 'hidden',
+            }}
+            onPress={handleUpdateProduct}
+          >
+            <LinearGradient
+              colors={['#E194D3', '#273186']}
+              start={{ x: 0.65, y: 0.95 }}
+              end={{ x: 0.41, y: 0.01 }}
+              locations={[0, 1]}
+              style={{
+                height: responsiveHeight(6),
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{
+                color: '#fff',
+                fontWeight: '700',
+                fontSize: responsiveFontSize(2),
+              }}>Update</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  </KeyboardAvoidingView>
+</Modal>
     </View>
   );
 };
@@ -1943,7 +2042,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2),
+    paddingTop: responsiveHeight(1),
     paddingBottom: responsiveHeight(3),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
@@ -1951,31 +2050,33 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
+    paddingHorizontal: responsiveWidth(3),
+    marginTop: responsiveHeight(1)
   },
   backButton: {
-    padding: responsiveWidth(2),
+    marginLeft: responsiveWidth(1.8),
   },
   headerContent: {
     flex: 1,
-    marginLeft: responsiveWidth(2),
+    marginLeft: responsiveWidth(4),
   },
   headerTitle: {
+    fontSize: responsiveFontSize(2.4),
+    fontWeight: 'bold',
     color: '#fff',
-    fontSize: responsiveFontSize(2.2),
-    fontWeight: '700',
   },
   headerSubtitle: {
+    fontSize: responsiveFontSize(1.6),
     color: '#fff',
-    fontSize: responsiveFontSize(1.8),
     opacity: 0.8,
   },
   headerActions: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   headerButton: {
-    padding: responsiveWidth(2),
+    marginRight: responsiveWidth(3),
+    marginTop: responsiveHeight(0.5),
   },
   cardContainer: {
     padding: responsiveWidth(4),
@@ -2148,6 +2249,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: responsiveWidth(5),
     paddingVertical: responsiveHeight(3),
     alignItems: 'center',
+    justifyContent: 'center',
   },
   modalHeaderText: {
     color: '#fff',
@@ -2182,20 +2284,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   UpdateText: {
-    color: 'white',
-    fontSize: responsiveFontSize(1.9),
-    fontWeight: '800',
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: responsiveFontSize(2),
     textAlign: 'center',
   },
   btnFlex: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: responsiveWidth(2),
-    paddingVertical: responsiveHeight(1.5),
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    alignItems: 'center',
+    width: '100%',
     backgroundColor: '#fff',
-    marginTop: responsiveHeight(1),
+    marginBottom: responsiveHeight(0),
+    paddingTop: 14,
+    marginHorizontal: responsiveWidth(0.5),
+    gap: responsiveWidth(2),
   },
   emptyContainer: {
     flex: 1,
@@ -2210,8 +2313,11 @@ const styles = StyleSheet.create({
   },
   AddServiceBox: {
     backgroundColor: '#fff',
-    padding: responsiveWidth(3),
-    paddingBottom: 0,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    paddingTop: 20,
+    paddingBottom: 10,
+    paddingHorizontal: responsiveWidth(3.5),
   },
   deleteBtn: {
     backgroundColor: '#FF4444',
@@ -2227,7 +2333,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     color: '#fff',
     fontSize: responsiveFontSize(2.2),
-    fontWeight: '600',
+    fontWeight: '700',
   },
   modalContent: {
     padding: responsiveWidth(4),
@@ -2248,9 +2354,11 @@ const styles = StyleSheet.create({
     borderColor: 'red',
   },
   errorMessage: {
-    color: 'red',
-    fontSize: responsiveFontSize(1.6),
-    marginTop: responsiveHeight(0.5),
+     color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginTop: responsiveHeight(-0.5),
+                        marginBottom: responsiveHeight(0),
+                        marginLeft: responsiveWidth(1),
   },
   dropdown: {
     backgroundColor: '#f5f5f5',
@@ -2314,7 +2422,13 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: responsiveHeight(2),
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(3.5),
+    paddingVertical: 10,
+    marginTop: responsiveHeight(-2),
+    marginBottom: responsiveHeight(0),
+    gap: responsiveWidth(2),
   },
   cancelButton: {
     flex: 1,

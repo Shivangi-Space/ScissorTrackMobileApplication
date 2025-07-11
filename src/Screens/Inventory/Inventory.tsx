@@ -732,7 +732,7 @@ const Inventory = () => {
         borderWidth: 1,
         shadowOpacity: 0.2,
       }]}>
-        <Icon
+        {/* <Icon
           name="search"
           size={responsiveWidth(5)}
           color="#7A92A5"
@@ -740,18 +740,29 @@ const Inventory = () => {
             marginHorizontal: responsiveWidth(2),
             opacity: 0.7
           }}
+        /> */}
+        <Image
+          source={require('../../assets/Icons/search.png')}
+          style={{
+            width: responsiveWidth(5),
+            height: responsiveWidth(5),
+            tintColor: '#7A92A5',
+            marginRight: responsiveWidth(2),
+            resizeMode: 'contain',
+            opacity: 0.7
+          }}
         />
         <TextInput
           style={styles.searchInput}
           placeholder="Search products..."
-          placeholderTextColor="#999"
+          placeholderTextColor="#7A92A5"
           value={searchText}
           onChangeText={handleSearch}
         />
       </View>
 
-      <View style={{ marginTop: responsiveHeight(3), }}>
-        <View style={{ marginTop: responsiveHeight(1), }}>
+      <View style={{ marginTop: responsiveHeight(2), }}>
+        <View style={{ marginTop: responsiveHeight(0), }}>
           {/* Categories */}
           <ScrollView
             horizontal
@@ -794,7 +805,7 @@ const Inventory = () => {
           </ScrollView>
         </View>
 
-        <View style={{ marginTop: responsiveHeight(3), }}>
+        <View style={{ marginTop: responsiveHeight(1.5), }}>
           {/* Products List */}
           {filteredProducts.length > 0 ? (
             <ScrollView style={[styles.productsList, { maxHeight: responsiveHeight(65) }]}
@@ -838,20 +849,20 @@ const Inventory = () => {
                           alignItems: 'center',
                         }}>
                           <View style={{
-  width: responsiveWidth(10),
-  height: responsiveWidth(10),
-  borderRadius: responsiveWidth(5),
-  backgroundColor: '#F3EEFF',
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginRight: responsiveWidth(2),
-}}>
-  <MaterialCommunityIcons
-    name="cube-outline"
-    size={responsiveFontSize(2.5)} // Slightly larger size for visibility
-    color="#6643B5"
-  />
-</View>
+                            width: responsiveWidth(10),
+                            height: responsiveWidth(10),
+                            borderRadius: responsiveWidth(5),
+                            backgroundColor: '#F3EEFF',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            marginRight: responsiveWidth(2),
+                          }}>
+                            <MaterialCommunityIcons
+                              name="cube-outline"
+                              size={responsiveFontSize(2.5)} // Slightly larger size for visibility
+                              color="#6643B5"
+                            />
+                          </View>
 
                           <Text style={styles.productName}>
                             <StringReduce
@@ -883,22 +894,8 @@ const Inventory = () => {
                         </View>
                       </View>
 
-                      {/* <View style={styles.stockContainer}>
-                      <Text style={styles.stockLabel}>Stock Quantity: {product.stockQuantity}</Text>
-                      <View style={styles.stockBarContainer}>
-                        <View
-                          style={[
-                            styles.stockBar,
-                            { width: `${(product.stockLevel / 30) * 100}%` },
-                            product.stockLevel < 10 ? styles.lowStock : styles.goodStock
-                          ]}
-                        />
-                      </View>
-                      <Text style={styles.stockValue}>{product.stockLevel} units</Text>
-                    </View> */}
-
                       <View style={styles.productFooter}>
-                      
+
                         <Text style={styles.productId}>{product.sku}</Text>
                         <Text style={styles.price}>₹ {product.price}</Text>
                       </View>
@@ -961,63 +958,96 @@ const Inventory = () => {
         animationIn="slideInUp"
         animationOut="slideOutDown"
         // onBackdropPress={() => setIsModalVisible(false)}
-        onBackdropPress={toggleAddProductModal}
+        // onBackdropPress={toggleAddProductModal}
         useNativeDriver={true}
         hideModalContentWhileAnimating={true}
         animationInTiming={300}
         animationOutTiming={300}
         backdropOpacity={0.3}
-        // style={{
-        //   marginTop: responsiveHeight(25),
-        //   justifyContent: 'flex-end'
-        // }}
         style={{
+          marginTop: responsiveHeight(25),
           justifyContent: 'flex-end',
-          // alignItems: 'center',
-          marginTop: responsiveHeight(26)
+          marginHorizontal: responsiveWidth(4.1),
         }}
+
       >
         <KeyboardAvoidingView>
-          <View style={{ borderRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', }}>
+          <View style={{ borderTopLeftRadius: responsiveWidth(5), borderTopRightRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
               end={{ x: 1, y: 0.5 }}
               style={styles.modalHeader}
             >
-              <Text style={styles.modalTitle}>Add Product</Text>
+              <Text style={styles.modalTitle}>
+                {/* Add Product */}
+                Add Inventory
+              </Text>
             </LinearGradient>
 
             {/* <View style={styles.modalContent}> */}
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[styles.scrollContent, {
+              style={{
                 backgroundColor: '#fff',
-                paddingHorizontal: responsiveWidth(5),
-                paddingVertical: responsiveHeight(2),
-                // borderRadius: responsiveWidth(5),
+                borderBottomLeftRadius: responsiveWidth(5),
+                borderBottomRightRadius: responsiveWidth(5),
+                paddingTop: responsiveHeight(1),
+                paddingBottom: responsiveHeight(2),
                 shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.2,
-                paddingBottom: responsiveHeight(8),
-              }]}
+                shadowOpacity: 0.08,
+                shadowRadius: 8,
+                elevation: 5,
+                // marginBottom: responsiveHeight(5),
+              }}
             >
               <View style={{ marginBottom: responsiveHeight(1) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(2),
+                  marginBottom: responsiveHeight(1)
+                }}>Product name *</Text>
                 <TextInput
-                  style={styles.input}
-                  placeholder="Product name *"
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    marginHorizontal: responsiveWidth(3.5),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter product name"
                   placeholderTextColor="grey"
                   value={productFormData.name}
                   onChangeText={(value) => handleInputChange('name', value)}
                 />
                 {formErrors.name && (
-                  <Text style={styles.errorMessage}>{formErrors.name}</Text>
+                  <Text style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(3.5),
+                    marginBottom: responsiveHeight(1),
+                  }}>{formErrors.name}</Text>
                 )}
               </View>
 
-              <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
+              <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Brand name *</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
                   <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -1031,11 +1061,12 @@ const Inventory = () => {
                     placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
                     selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
                     containerStyle={{
-                      borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF',
-                      marginTop: 2, maxHeight: responsiveHeight(30)
+                      borderRadius: responsiveWidth(2),
+                      marginHorizontal: responsiveWidth(0.5),
+                      marginVertical: responsiveHeight(0.2),
                     }}
                     showsVerticalScrollIndicator={true}
-                    activeColor="#F4F6F8"
+                    activeColor="#E194D3"
                     data={
                       brands.length > 0
                         ? brands.map(brand => ({
@@ -1081,14 +1112,22 @@ const Inventory = () => {
                         </Text>
                       </View>
                     )}
-                    renderItem={(item) => (
+                    inputSearchStyle={{
+                      borderRadius: responsiveWidth(2)
+                    }}
+                    renderItem={(item, selected) => (
                       <View style={{
-                        padding: responsiveHeight(1.5),
-                        paddingHorizontal: responsiveWidth(4),
-                        backgroundColor: item.brandId === 'no_brands' ? '#F4F6F8 ' : '#fff'
+                        paddingVertical: responsiveHeight(1),
+                        paddingHorizontal: responsiveWidth(3),
+                        borderRadius: responsiveWidth(2),
+                        backgroundColor: item.brandId === 'no_brands' ? '#E194D3 ' : 'transparent'
                       }}>
                         <Text style={{
-                          color: item.brandId === 'no_brands' ? '#999' : '#000',
+                          color: item.brandId === 'no_brands'
+                            ? '#666' // Grey for "no brands" message
+                            : selected
+                              ? '#fff' // White for selected item
+                              : '#000', // Black for unselected items
                           fontSize: responsiveFontSize(1.8)
                         }}>
                           {item.brandName}
@@ -1147,7 +1186,7 @@ const Inventory = () => {
                 isVisible={isAddBrandModalVisible}
                 animationIn="slideInUp"
                 animationOut="slideOutDown"
-                onBackdropPress={toggleAddBrand}
+                // onBackdropPress={toggleAddBrand}
                 useNativeDriver={true}
                 hideModalContentWhileAnimating={true}
                 animationInTiming={300}
@@ -1156,6 +1195,7 @@ const Inventory = () => {
                 style={{
                   margin: 0,
                   justifyContent: 'flex-end',
+                  marginHorizontal: responsiveWidth(4),
                 }}
               >
                 <View style={styles.container2}>
@@ -1169,19 +1209,26 @@ const Inventory = () => {
                   </LinearGradient>
 
                   <View style={styles.AddServiceBox}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      // marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(0),
+                    }}>Brand name *</Text>
                     <TextInput
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(2),
-                        fontSize: responsiveFontSize(1.8),
+                        marginBottom: responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
                         borderWidth: 0,
                         color: '#000',
-                        marginTop: responsiveHeight(2),
+                        marginTop: responsiveHeight(1),
                       }}
-                      placeholder="Enter brand name *"
+                      placeholder="Enter brand name"
                       placeholderTextColor={'grey'}
                       value={brandName}
                       onChangeText={text => {
@@ -1190,7 +1237,12 @@ const Inventory = () => {
                       }}
                     />
                     {brandNameError ? (
-                      <Text style={styles.errorText}>{brandNameError}</Text>
+                      <Text style={{
+                        color: 'red',
+                        fontSize: 10,
+                        marginLeft: responsiveWidth(0),
+                        marginBottom: responsiveHeight(1),
+                      }}>{brandNameError}</Text>
                     ) : null}
 
                     <View style={styles.btnFlex}>
@@ -1219,10 +1271,29 @@ const Inventory = () => {
                 </View>
               </Modal>
 
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(2),
+                  marginBottom: responsiveHeight(1)
+                }}>Price *</Text>
                 <TextInput
-                  style={styles.input}
-                  placeholder="Price *"
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    marginHorizontal: responsiveWidth(3.5),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter inventory price"
                   placeholderTextColor="grey"
                   keyboardType="numeric"
                   value={productFormData.price}
@@ -1231,18 +1302,36 @@ const Inventory = () => {
                 {formErrors.price && (
                   <Text style={{
                     color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(0),
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(3.5),
                     marginBottom: responsiveHeight(1),
-                    marginLeft: responsiveWidth(1),
                   }}>{formErrors.price}</Text>
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(2),
+                  marginBottom: responsiveHeight(1)
+                }}>Stock quantity *</Text>
                 <TextInput
-                  style={styles.input}
-                  placeholder="Stock quantity *"
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    marginHorizontal: responsiveWidth(3.5),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter stock quantity"
                   placeholderTextColor="grey"
                   keyboardType="numeric"
                   value={productFormData.stock}
@@ -1251,34 +1340,64 @@ const Inventory = () => {
                 {formErrors.stock && (
                   <Text style={{
                     color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(0),
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(3.5),
                     marginBottom: responsiveHeight(1),
-                    marginLeft: responsiveWidth(1),
                   }}>{formErrors.stock}</Text>
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(2),
+                  marginBottom: responsiveHeight(1)
+                }}>Stock keeping unit (SKU)</Text>
                 <TextInput
-                  style={styles.input}
-                  placeholder="Stock keeping unit (SKU)"
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    marginHorizontal: responsiveWidth(3.5),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter sku"
                   placeholderTextColor="grey"
                   value={productFormData.sku}
                   onChangeText={(value) => handleInputChange('sku', value)}
                 />
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(2) }}>
+              <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Select inventory category *</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
                   <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
+                      borderColor: '#e5e5e5',
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      flex: 1,
+                      width: responsiveWidth(70),
+                      // marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
                       borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
                     }}
                     itemTextStyle={{
                       color: '#000',
@@ -1295,15 +1414,11 @@ const Inventory = () => {
                       fontSize: responsiveFontSize(1.8),
                       paddingVertical: responsiveHeight(0.5),
                     }}
+                    activeColor="#E194D3"
                     containerStyle={{
-                      borderRadius: responsiveWidth(3),
-                      backgroundColor: '#FFFFFF',
-                      marginTop: 2,
-                      elevation: 5,
-                      shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.1,
-                      shadowRadius: 4,
+                      borderRadius: responsiveWidth(2),
+                      marginHorizontal: responsiveWidth(0.5),
+                      marginVertical: responsiveHeight(0.2),
                     }}
                     data={
                       productCategories.length > 0
@@ -1322,7 +1437,7 @@ const Inventory = () => {
                     maxHeight={responsiveHeight(40)}
                     labelField="categoryName"
                     valueField="categoryId"
-                    placeholder="Select category *"
+                    placeholder="Select category"
                     search
                     searchPlaceholder="Search category"
                     value={selectedProductCategory?.categoryId}
@@ -1334,21 +1449,24 @@ const Inventory = () => {
                         setFormErrors({ ...formErrors, category: '' });
                       }
                     }}
+                    inputSearchStyle={{
+                      borderRadius: responsiveWidth(2)
+                    }}
                     disable={isLoadingProductCategories}
                     iconStyle={{ tintColor: '#6643b5' }}
                     renderItem={(item, selected) => (
                       <View
                         style={{
-                          padding: responsiveHeight(1.5),
-                          borderBottomWidth: 1,
-                          borderBottomColor: '#f0f0f0',
-                          backgroundColor: selected ? '#F4F6F8' : 'transparent',
-                          opacity: item.disabled ? 0.5 : 1,
+                          paddingVertical: responsiveHeight(1),
+                          paddingHorizontal: responsiveWidth(3),
+                          borderRadius: responsiveWidth(2),
+                          backgroundColor: selected ? '#E194D3' : 'transparent',
+
                         }}
                       >
                         <Text
                           style={{
-                            color: item.disabled ? '#888' : (selected ? '#6643b5' : '#000'),
+                            color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
                             fontSize: responsiveFontSize(1.8),
                             paddingVertical: responsiveHeight(0.5),
                             paddingLeft: responsiveWidth(2),
@@ -1413,7 +1531,7 @@ const Inventory = () => {
                 isVisible={isAddProductCategoryModalVisible}
                 animationIn="slideInUp"
                 animationOut="slideOutDown"
-                onBackdropPress={toggleAddProductCategory}
+                // onBackdropPress={toggleAddProductCategory}
                 useNativeDriver={true}
                 hideModalContentWhileAnimating={true}
                 animationInTiming={300}
@@ -1422,6 +1540,7 @@ const Inventory = () => {
                 style={{
                   margin: 0,
                   justifyContent: 'flex-end',
+                  marginHorizontal: responsiveWidth(4),
                 }}
               >
                 <View style={styles.container2}>
@@ -1435,19 +1554,26 @@ const Inventory = () => {
                   </LinearGradient>
 
                   <View style={styles.AddServiceBox}>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      // marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(0),
+                    }}>Category name *</Text>
                     <TextInput
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(2),
-                        fontSize: responsiveFontSize(1.8),
+                        marginBottom: responsiveHeight(1),
+                        fontSize: responsiveFontSize(1.7),
                         borderWidth: 0,
                         color: '#000',
-                        marginTop: responsiveHeight(2),
+                        marginTop: responsiveHeight(1),
                       }}
-                      placeholder="Enter category name *"
+                      placeholder="Enter category name"
                       placeholderTextColor={'grey'}
                       value={productCategoryName}
                       onChangeText={text => {
@@ -1456,7 +1582,12 @@ const Inventory = () => {
                       }}
                     />
                     {productCategoryNameError ? (
-                      <Text style={styles.errorText}>{productCategoryNameError}</Text>
+                      <Text style={{
+                        color: 'red',
+                        fontSize: 10,
+                        marginLeft: responsiveWidth(0),
+                        marginBottom: responsiveHeight(1),
+                      }}>{productCategoryNameError}</Text>
                     ) : null}
 
                     <View style={styles.btnFlex}>
@@ -1564,39 +1695,39 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   headerGradient: {
-    paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(0.4),
+    paddingTop: responsiveHeight(0.8),
+    paddingBottom: responsiveHeight(1.6),
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    marginBottom: responsiveHeight(4),
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(4),
   },
   menuButton: {
     padding: responsiveWidth(2),
+    marginLeft: responsiveWidth(2),
   },
   headerContent: {
     flex: 1,
-    marginLeft: responsiveWidth(2),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     color: '#fff',
     fontSize: responsiveFontSize(2.4),
-    fontWeight: '700',
+    fontWeight: 'bold',
     textAlign: 'center'
   },
   searchContainer: {
     height: responsiveHeight(5.5),
     backgroundColor: '#F5F5F8',
-    borderRadius: 16,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
     marginTop: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(8),
+    marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(0),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -1610,14 +1741,19 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
     fontWeight: '400',
     paddingVertical: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: 0,
+    marginBottom: 0,
     height: responsiveHeight(5.5),
   },
   categoriesContainer: {
     flexDirection: 'row',
     // marginTop: responsiveHeight(1),
-    marginRight: responsiveWidth(4),
-    paddingHorizontal: responsiveWidth(4),
-    marginBottom: responsiveHeight(1.5),
+    marginHorizontal: responsiveWidth(4.5),
+    // paddingHorizontal: responsiveWidth(4),
+    marginBottom: responsiveHeight(0),
+    backgroundColor: '#fff'
   },
   categoryButton: {
     paddingHorizontal: responsiveWidth(3),
@@ -1638,22 +1774,20 @@ const styles = StyleSheet.create({
     color: '#FFF',
   },
   productsList: {
-    paddingHorizontal: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(3.5),
   },
   productCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    padding: responsiveWidth(3),
-    marginBottom: responsiveHeight(2.5),
-    // elevation: 2,
+    padding: responsiveWidth(4),
+    marginBottom: responsiveHeight(1),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
     borderWidth: 1,
     borderColor: '#F5F5F8',
-    // shadowColor: '#000',
-    // shadowOffset: { width: 0, height: 2 },
-    // shadowOpacity: 0.1,
-    // shadowRadius: 4,
     marginHorizontal: responsiveWidth(1.5),
-    // marginTop: responsiveHeight(2),
   },
   productInfo: {
     flexDirection: 'row',
@@ -1724,7 +1858,7 @@ const styles = StyleSheet.create({
   },
   AddButtonContainer: {
     position: 'absolute',
-    bottom: responsiveHeight(10),
+    bottom: responsiveHeight(25),
     right: responsiveWidth(10),
     alignItems: 'center',
     justifyContent: 'center',
@@ -1751,6 +1885,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: responsiveWidth(5),
     paddingVertical: responsiveHeight(3),
     alignItems: 'center',
+    justifyContent: 'center',
   },
   modalTitle: {
     color: '#fff',
@@ -1780,32 +1915,35 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(1),
     fontSize: responsiveFontSize(1.8),
     borderWidth: 0,
-    color: '#000'
+    color: '#000',
   },
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     backgroundColor: '#fff',
     alignItems: 'center',
-    paddingHorizontal: responsiveWidth(5),
-    paddingBottom: responsiveHeight(2),
+    paddingHorizontal: responsiveWidth(3.5),
+    paddingVertical: 10,
     marginTop: responsiveHeight(-2),
+    marginBottom: responsiveHeight(0),
+    gap: responsiveWidth(4),
   },
   cancelButton: {
     backgroundColor: '#fff',
-    borderRadius: responsiveWidth(2),
-    borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 1.5,
     borderColor: '#E8E7E7',
     flex: 1,
-    marginRight: responsiveWidth(2),
+    // marginRight: responsiveWidth(2),
     height: responsiveHeight(6),
     justifyContent: 'center',
     alignItems: 'center',
+
   },
   cancelButtonText: {
     color: '#888282',
     fontWeight: '700',
-    fontSize: responsiveFontSize(2),
+    fontSize: responsiveFontSize(2)
   },
   addButton2: {
     flex: 1,
@@ -1869,7 +2007,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   AddServiceBox: {
-    padding: responsiveWidth(5),
+    backgroundColor: '#fff',
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    paddingTop: 20,
+    paddingBottom: 10,
+    paddingHorizontal: responsiveWidth(3.5),
   },
   errorText: {
     color: 'red',
@@ -1881,12 +2024,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: responsiveHeight(2),
+    width: '100%',
+    backgroundColor: '#fff',
+    marginBottom: responsiveHeight(0),
+    paddingTop: 14,
+    marginHorizontal: responsiveWidth(0.5),
+    gap: responsiveWidth(2),
   },
   CancalBtn: {
     backgroundColor: '#fff',
-    borderRadius: responsiveWidth(2),
-    borderWidth: 1,
+    borderRadius: 10,
+    borderWidth: 1.5,
     borderColor: '#E8E7E7',
     flex: 1,
     marginRight: responsiveWidth(2),
@@ -1902,6 +2050,8 @@ const styles = StyleSheet.create({
   UpdateBtn: {
     flex: 1,
     height: responsiveHeight(6),
+    borderRadius: 10,
+    overflow: 'hidden',
   },
   updateBtnGradient: {
     borderRadius: responsiveWidth(2),

@@ -642,7 +642,7 @@ const EmployeeProfileScreen = () => {
   useEffect(() => {
     const fetchCountries = async () => {
       const allCountries = Country.getAllCountries();
-  
+
       const result: any = await processCountries();
       const formattedCountries = result.map((country: any) => {
         const fullCountry = Country.getCountryByCode(country.value);
@@ -652,7 +652,7 @@ const EmployeeProfileScreen = () => {
         };
       });
       setCountryList(formattedCountries);
-  
+
       // 🔁 Convert phone code like "+91" to ISO code like "IN"
       if (editableData?.countryCode) {
         const matchingCountry = allCountries.find(
@@ -663,10 +663,10 @@ const EmployeeProfileScreen = () => {
         }
       }
     };
-  
+
     fetchCountries();
   }, [editableData?.countryCode]);
-  
+
 
   useEffect(() => {
     if (!employee || !employee.employeeSalaryDetails || !employee.employeeSalaryDetails.salaryType) return;
@@ -942,16 +942,44 @@ const EmployeeProfileScreen = () => {
   useEffect(() => {
     fetchSkills();
   }, []);
+  // const fetchSkills = async () => {
+  //   setIsLoadingSkills(true);
+  //   try {
+  //     const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
+  //     if (response?.data?.success) {
+  //       const formattedSkills = response.data.data.map(skill => ({
+  //         skillId: skill._id,
+  //         skillName: skill.skillName
+  //       }));
+  //       setSkills(formattedSkills);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching skills:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Failed to load skills',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsLoadingSkills(false);
+  //   }
+  // };
   const fetchSkills = async () => {
     setIsLoadingSkills(true);
     try {
       const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-      if (response?.data?.success) {
-        const formattedSkills = response.data.data.map(skill => ({
-          skillId: skill._id,
+
+      // ✅ Directly map response.data
+      if (Array.isArray(response?.data)) {
+        const formattedSkills = response.data.map(skill => ({
+          skillId: skill.skillId || skill._id, // fallback if _id is used
           skillName: skill.skillName
         }));
         setSkills(formattedSkills);
+      } else {
+        setSkills([]);
       }
     } catch (error) {
       console.error('Error fetching skills:', error);
@@ -962,10 +990,21 @@ const EmployeeProfileScreen = () => {
         visibilityTime: 3000,
         autoHide: true,
       });
+      setSkills([]); // ✅ fallback to avoid empty dropdown
     } finally {
       setIsLoadingSkills(false);
     }
   };
+  useEffect(() => {
+    if (editableData?.employeeSkills?.length && skills.length) {
+      const matchedSkills = skills.filter(s =>
+        editableData.employeeSkills.some(sel => sel.skillId === s.skillId)
+      );
+      setSelectedSkills(matchedSkills);
+    }
+  }, [editableData.employeeSkills, skills]);
+
+
   type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
   type WorkingHours = {
     [key in DayOfWeek]?: {
@@ -4898,153 +4937,153 @@ const EmployeeProfileScreen = () => {
                           </View>
                         ))}
                       </ScrollView> */}
-                      
+
                       <ScrollView style={{ padding: 15 }}>
-  {orderedDays.map(day => {
-    const fullDayName = fullDayMap[day];
-    const isClosed = closedDays.includes(fullDayName.toLowerCase());
-    const hours = workingHours[day] || {
-      start: '00:00',
-      end: '00:00',
-      startPeriod: 'AM',
-      endPeriod: 'PM',
-    };
+                        {orderedDays.map(day => {
+                          const fullDayName = fullDayMap[day];
+                          const isClosed = closedDays.includes(fullDayName.toLowerCase());
+                          const hours = workingHours[day] || {
+                            start: '00:00',
+                            end: '00:00',
+                            startPeriod: 'AM',
+                            endPeriod: 'PM',
+                          };
 
-    return (
-      <View
-        key={day}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          marginBottom: 15,
-          opacity: isClosed ? 0.4 : 1,
-        }}>
-        <Text
-          style={{
-            width: 40,
-            fontSize: 12,
-            color: isClosed ? 'grey' : '#000',
-          }}>
-          {day}
-        </Text>
+                          return (
+                            <View
+                              key={day}
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                marginBottom: 15,
+                                opacity: isClosed ? 0.4 : 1,
+                              }}>
+                              <Text
+                                style={{
+                                  width: 40,
+                                  fontSize: 12,
+                                  color: isClosed ? 'grey' : '#000',
+                                }}>
+                                {day}
+                              </Text>
 
-        <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-          <TouchableOpacity
-            style={{
-              borderWidth: 1,
-              borderColor: '#ddd',
-              borderRadius: 5,
-              padding: 5,
-              width: 50,
-              height: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-            disabled={isClosed}
-            onPress={() => {
-              if (!isClosed) {
-                setActiveTimeField({ day, field: 'start' });
-                setTimePickerVisible(true);
-              }
-            }}>
-            <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
-              {hours.start}
-            </Text>
-          </TouchableOpacity>
+                              <View
+                                style={{
+                                  flex: 1,
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                }}>
+                                <TouchableOpacity
+                                  style={{
+                                    borderWidth: 1,
+                                    borderColor: '#ddd',
+                                    borderRadius: 5,
+                                    padding: 5,
+                                    width: 50,
+                                    height: 30,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                  }}
+                                  disabled={isClosed}
+                                  onPress={() => {
+                                    if (!isClosed) {
+                                      setActiveTimeField({ day, field: 'start' });
+                                      setTimePickerVisible(true);
+                                    }
+                                  }}>
+                                  <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+                                    {hours.start}
+                                  </Text>
+                                </TouchableOpacity>
 
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#f0f0f0',
-              padding: 5,
-              borderRadius: 5,
-              width: 30,
-              height: 30,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            disabled={isClosed}
-            onPress={() => {
-              if (!isClosed) {
-                setWorkingHours(prev => ({
-                  ...prev,
-                  [day]: {
-                    ...prev[day],
-                    startPeriod:
-                      prev[day]?.startPeriod === 'AM' ? 'PM' : 'AM',
-                  },
-                }));
-              }
-            }}>
-            <Text style={{ color: '#000', fontSize: 10 }}>
-              {hours.startPeriod}
-            </Text>
-          </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={{
+                                    backgroundColor: '#f0f0f0',
+                                    padding: 5,
+                                    borderRadius: 5,
+                                    width: 30,
+                                    height: 30,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                  disabled={isClosed}
+                                  onPress={() => {
+                                    if (!isClosed) {
+                                      setWorkingHours(prev => ({
+                                        ...prev,
+                                        [day]: {
+                                          ...prev[day],
+                                          startPeriod:
+                                            prev[day]?.startPeriod === 'AM' ? 'PM' : 'AM',
+                                        },
+                                      }));
+                                    }
+                                  }}>
+                                  <Text style={{ color: '#000', fontSize: 10 }}>
+                                    {hours.startPeriod}
+                                  </Text>
+                                </TouchableOpacity>
 
-          <Text style={{ marginHorizontal: 10, color: isClosed ? 'grey' : '#000' }}>
-            to
-          </Text>
+                                <Text style={{ marginHorizontal: 10, color: isClosed ? 'grey' : '#000' }}>
+                                  to
+                                </Text>
 
-          <TouchableOpacity
-            style={{
-              borderWidth: 1,
-              borderColor: '#ddd',
-              borderRadius: 5,
-              padding: 5,
-              width: 50,
-              height: 30,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-            disabled={isClosed}
-            onPress={() => {
-              if (!isClosed) {
-                setActiveTimeField({ day, field: 'end' });
-                setTimePickerVisible(true);
-              }
-            }}>
-            <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
-              {hours.end}
-            </Text>
-          </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={{
+                                    borderWidth: 1,
+                                    borderColor: '#ddd',
+                                    borderRadius: 5,
+                                    padding: 5,
+                                    width: 50,
+                                    height: 30,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                  }}
+                                  disabled={isClosed}
+                                  onPress={() => {
+                                    if (!isClosed) {
+                                      setActiveTimeField({ day, field: 'end' });
+                                      setTimePickerVisible(true);
+                                    }
+                                  }}>
+                                  <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+                                    {hours.end}
+                                  </Text>
+                                </TouchableOpacity>
 
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#f0f0f0',
-              padding: 5,
-              borderRadius: 5,
-              width: 30,
-              height: 30,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            disabled={isClosed}
-            onPress={() => {
-              if (!isClosed) {
-                setWorkingHours(prev => ({
-                  ...prev,
-                  [day]: {
-                    ...prev[day],
-                    endPeriod:
-                      prev[day]?.endPeriod === 'AM' ? 'PM' : 'AM',
-                  },
-                }));
-              }
-            }}>
-            <Text style={{ color: '#000', fontSize: 10 }}>
-              {hours.endPeriod}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  })}
-</ScrollView>
+                                <TouchableOpacity
+                                  style={{
+                                    backgroundColor: '#f0f0f0',
+                                    padding: 5,
+                                    borderRadius: 5,
+                                    width: 30,
+                                    height: 30,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                  disabled={isClosed}
+                                  onPress={() => {
+                                    if (!isClosed) {
+                                      setWorkingHours(prev => ({
+                                        ...prev,
+                                        [day]: {
+                                          ...prev[day],
+                                          endPeriod:
+                                            prev[day]?.endPeriod === 'AM' ? 'PM' : 'AM',
+                                        },
+                                      }));
+                                    }
+                                  }}>
+                                  <Text style={{ color: '#000', fontSize: 10 }}>
+                                    {hours.endPeriod}
+                                  </Text>
+                                </TouchableOpacity>
+                              </View>
+                            </View>
+                          );
+                        })}
+                      </ScrollView>
 
                       {shiftTimeError !== '' && (
                         <Text
@@ -5222,25 +5261,32 @@ const EmployeeProfileScreen = () => {
                         fontFamily: 'Roboto-Regular',
                         fontWeight: '500'
                       }}
-
                       // data={
-                      //   skills.length === 0
-                      //     ? [{ skillName: 'No skills found', skillId: 'no-skill', disabled: true }]
-                      //     : skills
+                      //   skills.length > 0
+                      //     ? skills
+                      //       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                      //       .map(skill => ({
+                      //         skillId: skill.skillId,
+                      //         skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                      //         disabled: false
+                      //       }))
+                      //     : [{
+                      //       skillId: 'no-skill',
+                      //       skillName: 'No skills found',
+                      //       disabled: false
+                      //     }]
                       // }
                       data={
                         skills.length > 0
-                          ? skills
-                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                            .map(skill => ({
-                              skillId: skill.skillId,
-                              skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
-                              disabled: false
-                            }))
+                          ? skills.map(skill => ({
+                            skillId: skill.skillId,
+                            skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                            disabled: false
+                          }))
                           : [{
                             skillId: 'no-skill',
                             skillName: 'No skills found',
-                            disabled: false
+                            disabled: true // make this true to prevent selection
                           }]
                       }
                       maxHeight={300}
@@ -5269,26 +5315,48 @@ const EmployeeProfileScreen = () => {
                       searchPlaceholder="Search skills..."
                       multi={true}
                       disable={isLoadingSkills}
-                      renderItem={item => (
-                        <View
-                          style={{
-                            backgroundColor: selectedSkills ? '#E194D3' : 'transparent',
+                      // renderItem={item => (
+                      //   <View
+                      //     style={{
+                      //       backgroundColor: selectedSkills ? '#E194D3' : 'transparent',
+                      //       paddingVertical: responsiveHeight(1),
+                      //       // marginBottom: responsiveHeight(1),
+                      //       paddingHorizontal: responsiveWidth(3),
+                      //       borderRadius: responsiveWidth(2),
+                      //     }}>
+                      //     <Text style={[
+                      //       {
+                      //         fontSize: responsiveFontSize(1.7),
+                      //         paddingVertical: responsiveHeight(0.5),
+                      //         paddingLeft: responsiveWidth(2),
+
+                      //       },
+                      //       { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#fff' : 'black' }
+                      //     ]}> {item.skillName}</Text>
+                      //   </View>
+                      // )}
+                      renderItem={item => {
+                        const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                        return (
+                          <View style={{
+                            backgroundColor: isSelected ? '#E194D3' : 'transparent',
                             paddingVertical: responsiveHeight(1),
-                            // marginBottom: responsiveHeight(1),
                             paddingHorizontal: responsiveWidth(3),
                             borderRadius: responsiveWidth(2),
                           }}>
-                          <Text style={[
-                            {
+                            <Text style={{
                               fontSize: responsiveFontSize(1.7),
                               paddingVertical: responsiveHeight(0.5),
                               paddingLeft: responsiveWidth(2),
+                              color: isSelected ? '#fff' : 'black',
+                              fontWeight: isSelected ? '600' : '400'
+                            }}>
+                              {item.skillName}
+                            </Text>
+                          </View>
+                        );
+                      }}
 
-                            },
-                            { color: selectedSkills.some(skill => skill.skillId === item.skillId) ? '#fff' : 'black' }
-                          ]}> {item.skillName}</Text>
-                        </View>
-                      )}
                       renderSelectedItem={() => (
                         <View style={[styles.selectedItem, { width: '100%' }]}>
                           <Text

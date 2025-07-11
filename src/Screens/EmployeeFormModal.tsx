@@ -763,20 +763,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         },
     ];
 
-    useEffect(() => {
-        const fetchSkills = async () => {
-            try {
-                const response = await getAllEmployeeSkillsList(customerId, salonId);
-                const fetchedSkills = response?.data || [];
-                setSkills(fetchedSkills); // Directly set fetched skills
-            } catch (error) {
-                console.error('Error fetching skills:', error);
-                setSkills([]); // Set empty array on error
-            }
-        };
+   useEffect(() => {
+  const fetchSkills = async () => {
+    try {
+      const response = await getAllEmployeeSkillsList(customerId, salonId);
+      const fetchedSkills = response?.data || [];
+      setSkills(fetchedSkills); // ✅ Must be an array
+    } catch (error) {
+      console.error('Error fetching skills:', error);
+      setSkills([]); // fallback
+    }
+  };
 
-        fetchSkills();
-    }, [customerId]);
+  fetchSkills();
+}, [customerId]);
+
 
 
     useEffect(() => {
@@ -4092,14 +4093,25 @@ setSelectedCountryCode('+91'); // or your default
                                             fontSize: responsiveFontSize(1.7),
                                             paddingVertical: responsiveHeight(0.5),
                                         }}
-                                        data={skills
-                                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                                            .map(skill => ({
-                                                skillId: skill.skillId,
-                                                skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
-                                                disabled: false
-                                            }))
-                                        }
+                                        // data={skills
+                                        //     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                                        //     .map(skill => ({
+                                        //         skillId: skill.skillId,
+                                        //         skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                                        //         disabled: false
+                                        //     }))
+                                        // }
+                                        data={
+                                            Array.isArray(skills)
+                                              ? skills.map(skill => ({
+                                                  skillId: skill.skillId,
+                                                  skillName:
+                                                    skill.skillName?.charAt(0).toUpperCase() + skill.skillName?.slice(1),
+                                                  disabled: false,
+                                                }))
+                                              : []
+                                          }
+                                          
                                         maxHeight={300}
                                         labelField="skillName"
                                         valueField="skillId"
