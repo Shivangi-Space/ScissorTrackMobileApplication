@@ -824,6 +824,11 @@ const EmployeeProfileScreen = () => {
       //   },
       // });
       setEditableData({ ...employee });
+       // Ensure skills are properly initialized
+    if (employee?.employeeSkills) {
+      setSelectedSkills(employee.employeeSkills);
+    }
+
 
       setValidationErrors({});
     } else {
@@ -977,6 +982,12 @@ const EmployeeProfileScreen = () => {
           skillId: skill.skillId || skill._id, // fallback if _id is used
           skillName: skill.skillName
         }));
+         // Merge with any existing skills in editableData
+      const existingSkillIds = new Set(formattedSkills.map(s => s.skillId));
+      const additionalSkills = (editableData?.employeeSkills || [])
+        .filter(skill => !existingSkillIds.has(skill.skillId));
+      
+      setSkills([...formattedSkills, ...additionalSkills]);
         setSkills(formattedSkills);
       } else {
         setSkills([]);
@@ -1494,6 +1505,8 @@ useEffect(() => {
 
   // Handle skill select, add, and remove as before
   const handleSkillSelect = (item: Skill) => {
+     // Skip if this is the "no skills" placeholder
+  if (item.skillId === 'no-skill') return;
     const isSelected = selectedSkills.some(
       (skill) => skill.skillId === item.skillId
     );
@@ -1502,9 +1515,16 @@ useEffect(() => {
       : [...selectedSkills, item];
 
     setSelectedSkills(updatedSkills);
+    // setEditableData((prevData) => ({
+    //   ...prevData,
+    //   employeeSkills: updatedSkills,
+    // }));
     setEditableData((prevData) => ({
       ...prevData,
-      employeeSkills: updatedSkills,
+      employeeSkills: updatedSkills.map(skill => ({
+        skillId: skill.skillId,
+        skillName: skill.skillName
+      })),
     }));
   };
 
@@ -2831,6 +2851,17 @@ useEffect(() => {
         if (refreshedData?.data) {
           setEmployee(refreshedData.data);
         }
+        const updatedSkills = refreshedData.data.employeeSkills || [];
+        setSkills(prev => {
+          // Merge existing skills with new ones, avoiding duplicates
+          const existingSkillIds = new Set(prev.map(s => s.skillId));
+          const newSkills = updatedSkills.filter(
+            skill => !existingSkillIds.has(skill.skillId)
+          );
+          return [...prev, ...newSkills];
+        });
+           // Update selected skills
+           setSelectedSkills(updatedSkills);
 
         setIsRefetching(false); // Stop loader
 
@@ -5238,18 +5269,19 @@ useEffect(() => {
                         fontSize: responsiveFontSize(1.7),
                         borderWidth: 0,
                         color: '#000',
-                        fontWeight: '400'
+                        fontWeight: '400',
+                        justifyContent: 'center', // ensure vertical alignment
+                        overflow: 'hidden' // prevents vertical growth
                       }}
                       itemTextStyle={{
                         color: '#000000',
-                        fontSize: responsiveFontSize(1.8),
-                        fontFamily: 'Roboto-Regular',
-                        fontWeight: '500'
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
                       }}
                       placeholderStyle={[
                         {
                           // color: '#666666',
-                          fontSize: responsiveFontSize(1.8),
+                          fontSize: responsiveFontSize(1.7),
                           fontFamily: 'Roboto-Regular',
                           fontWeight: '400'
                         },
@@ -5257,9 +5289,8 @@ useEffect(() => {
                       ]}
                       selectedTextStyle={{
                         color: '#000000',
-                        fontSize: responsiveFontSize(1.8),
-                        fontFamily: 'Roboto-Regular',
-                        fontWeight: '500'
+                        fontSize: responsiveFontSize(1.7),
+                        
                       }}
                       // data={
                       //   skills.length > 0
@@ -5357,22 +5388,45 @@ useEffect(() => {
                         );
                       }}
 
-                      renderSelectedItem={() => (
-                        <View style={[styles.selectedItem, { width: '100%' }]}>
+                      // renderSelectedItem={() => (
+                      //   <View style={[styles.selectedItem, { width: '100%' }]}>
+                      //     <Text
+                      //       style={[
+                      //         styles.selectedTextStyle,
+                      //         {
+                      //           overflow: 'hidden',
+                      //           width: '100%',
+                      //         },
+                      //       ]}
+                      //       numberOfLines={1}
+                      //       ellipsizeMode="tail">
+                      //       {selectedSkills.map(skill => skill.skillName).join(', ')}
+                      //     </Text>
+                      //   </View>
+                      // )}
+                      renderSelectedItem={() => {
+                        const displayText = selectedSkills.length > 3
+                          ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                          : selectedSkills.map(skill => skill.skillName).join(', ');
+                      
+                        return (
                           <Text
-                            style={[
-                              styles.selectedTextStyle,
-                              {
-                                overflow: 'hidden',
-                                width: '100%',
-                              },
-                            ]}
                             numberOfLines={1}
-                            ellipsizeMode="tail">
-                            {selectedSkills.map(skill => skill.skillName).join(', ')}
+                            ellipsizeMode="tail"
+                            style={{
+                              color: '#000',
+                              fontSize: responsiveFontSize(1.8),
+                              fontWeight: '500',
+                              fontFamily: 'Roboto-Regular',
+                              width: '100%',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            {displayText}
                           </Text>
-                        </View>
-                      )}
+                        );
+                      }}
+                      
                       onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
                       // iconStyle={{
                       //   tintColor: '#8A2BE2',

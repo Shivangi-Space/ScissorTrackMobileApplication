@@ -762,6 +762,20 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             gender: 'female',
         },
     ];
+    // useEffect(() => {
+    //     const fetchSkills = async () => {
+    //         try {
+    //             const response = await getAllEmployeeSkillsList(customerId, salonId);
+    //             const fetchedSkills = response?.data || [];
+    //             setSkills(fetchedSkills); // Directly set fetched skills
+    //         } catch (error) {
+    //             console.error('Error fetching skills:', error);
+    //             setSkills([]); // Set empty array on error
+    //         }
+    //     };
+
+    //     fetchSkills();
+    // }, [customerId]);
 
    useEffect(() => {
   const fetchSkills = async () => {
