@@ -685,45 +685,19 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             },
         },
     });
+    const [closedDays, setClosedDays] = useState<string[]>([]);
 
-    // useEffect(() => {
-    //     console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
-    //     const fetchSalonDetails = async () => {
-    //         try {
-    //             setLoading(true);
+    const fullDayMap: Record<string, string> = {
+        Mon: 'Monday',
+        Tue: 'Tuesday',
+        Wed: 'Wednesday',
+        Thu: 'Thursday',
+        Fri: 'Friday',
+        Sat: 'Saturday',
+        Sun: 'Sunday',
+      };
 
-    //             const response = await getSingleSalon(customerId, salonId);
-    //             console.log('Salon details fetched:', response);
 
-    //             const businessHours = response?.data?.businessHours;
-
-    //             if (Array.isArray(businessHours)) {
-    //                 setSalonBusinessHours(businessHours);
-
-    //                 console.log('Business Hours:');
-    //                 businessHours.forEach((slot: any, index: number) => {
-    //                     console.log(
-    //                         `  Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`
-    //                     );
-    //                 });
-    //             } else {
-    //                 console.warn('No valid business hours found in salon details.');
-    //                 setSalonBusinessHours([]);
-    //             }
-
-    //         } catch (error: any) {
-    //             console.error('Failed to fetch salon details:', error?.message || error);
-    //         } finally {
-    //             setLoading(false);
-    //         }
-    //     };
-
-    //     if (customerId && salonId) {
-    //         fetchSalonDetails();
-    //     }
-    // }, [customerId, salonId]);
-
-    //EMployee list data
     useEffect(() => {
         console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
 
@@ -731,9 +705,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             try {
                 setLoading(true);
                 const response = await getSingleSalon(customerId, salonId);
-                console.log('Salon details fetched:', response);
+                console.log('Salon details fetched:', JSON.stringify(response, null, 2));
 
                 const businessHours = response?.data?.businessHours;
+                const closed = response?.data?.closedDays || [];
+                if (Array.isArray(closed)) {
+                    setClosedDays(closed.map(day => day.toLowerCase())); // ✅ normalize to lowercase
+                  }
                 if (Array.isArray(businessHours)) {
                     setSalonBusinessHours(businessHours);
                     businessHours.forEach((slot: any, index: number) => {
@@ -3780,7 +3758,7 @@ setSelectedCountryCode('+91'); // or your default
                                     </View>
 
                                     <ScrollView style={styles.timePickerContainer}>
-                                        {Object.entries(workingHours).map(
+                                        {/* {Object.entries(workingHours).map(
                                             ([day, hours]) => (
                                                 <View key={day} style={styles.dayRow}>
                                                     <Text style={styles.dayText}>{day}</Text>
@@ -3863,7 +3841,85 @@ setSelectedCountryCode('+91'); // or your default
                                                     </View>
                                                 </View>
                                             ),
-                                        )}
+                                        )} */}
+                                        {Object.entries(workingHours).map(([day, hours]) => {
+  const fullDayName = fullDayMap[day]; // Convert "Mon" → "Monday"
+  const isClosed = closedDays.includes(fullDayName.toLowerCase()); // Match against normalized closedDays
+
+  return (
+    <View key={day} style={[styles.dayRow, isClosed && { opacity: 0.4 }]}>
+      <Text style={[styles.dayText, isClosed && { color: 'grey' }]}>
+        {day}
+      </Text>
+
+      <View style={styles.timeInputContainer}>
+        <TouchableOpacity
+          style={styles.timeInput}
+          disabled={isClosed}
+          onPress={() => {
+            if (!isClosed) {
+              setActiveTimeField({ day, field: 'start' });
+              setTimePickerVisible(true);
+            }
+          }}>
+          <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+            {hours.start || '00:00'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.periodButton}
+          disabled={isClosed}
+          onPress={() => {
+            if (!isClosed) {
+              setWorkingHours(prev => ({
+                ...prev,
+                [day]: {
+                  ...prev[day],
+                  startPeriod: prev[day].startPeriod === 'AM' ? 'PM' : 'AM',
+                },
+              }));
+            }
+          }}>
+          <Text style={styles.periodText}>{hours.startPeriod}</Text>
+        </TouchableOpacity>
+
+        <Text style={[styles.toText, isClosed && { color: 'grey' }]}>to</Text>
+
+        <TouchableOpacity
+          style={styles.timeInput}
+          disabled={isClosed}
+          onPress={() => {
+            if (!isClosed) {
+              setActiveTimeField({ day, field: 'end' });
+              setTimePickerVisible(true);
+            }
+          }}>
+          <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+            {hours.end || '00:00'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.periodButton}
+          disabled={isClosed}
+          onPress={() => {
+            if (!isClosed) {
+              setWorkingHours(prev => ({
+                ...prev,
+                [day]: {
+                  ...prev[day],
+                  endPeriod: prev[day].endPeriod === 'AM' ? 'PM' : 'AM',
+                },
+              }));
+            }
+          }}>
+          <Text style={styles.periodText}>{hours.endPeriod}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+})}
                                     </ScrollView>
 
                                     {shiftTimeError !== '' && (
