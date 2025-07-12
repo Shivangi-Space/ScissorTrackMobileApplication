@@ -5236,6 +5236,7 @@ useEffect(() => {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: responsiveWidth(3),  // small gap; adjust if needed
+                  marginBottom: responsiveHeight(1)
                 }}>
                   {skills.length === 0 ? (
                     <View
@@ -5260,14 +5261,10 @@ useEffect(() => {
                     <Dropdown
                       style={{
                         backgroundColor: '#f5f5f5',
-                        borderColor: '#e5e5e5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        width: responsiveWidth(70),
-                        // marginBottom: responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.7),
-                        borderWidth: 0,
+                        width: responsiveWidth(70),  
                         color: '#000',
                         fontWeight: '400',
                         justifyContent: 'center', // ensure vertical alignment
@@ -5290,7 +5287,7 @@ useEffect(() => {
                       selectedTextStyle={{
                         color: '#000000',
                         fontSize: responsiveFontSize(1.7),
-                        
+                        backgroundColor: 'cyan'
                       }}
                       // data={
                       //   skills.length > 0
@@ -5415,9 +5412,8 @@ useEffect(() => {
                             ellipsizeMode="tail"
                             style={{
                               color: '#000',
-                              fontSize: responsiveFontSize(1.8),
+                              fontSize: responsiveFontSize(1.7),
                               fontWeight: '500',
-                              fontFamily: 'Roboto-Regular',
                               width: '100%',
                               overflow: 'hidden',
                             }}
@@ -5428,15 +5424,11 @@ useEffect(() => {
                       }}
                       
                       onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
-                      // iconStyle={{
-                      //   tintColor: '#8A2BE2',
-                      //   marginRight: responsiveWidth(5),
-                      // }}
                       iconStyle={{
                         tintColor: '#8A2BE2',
-                        marginRight: responsiveWidth(5),
+                        marginRight: responsiveWidth(0),
                         // display: skills.length === 0 ? 'none' : 'flex'
-                        display: 'flex'
+                        display: 'flex',
                       }}
                     />
 
@@ -5445,14 +5437,7 @@ useEffect(() => {
 
                   {/* Add Skill Button */}
                   <TouchableOpacity
-                    onPress={() => setShowAddSkillModal(true)}
-                    style={{
-                      marginRight: responsiveWidth(6),
-                      // bottom: responsiveHeight(14),
-                      alignItems: 'flex-end',
-                      justifyContent: 'flex-end',
-                      // marginTop: responsiveHeight(2),
-                    }}>
+                    onPress={() => setShowAddSkillModal(true)}>
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
                       start={{ x: 0.65, y: 0.95 }}
@@ -5633,44 +5618,6 @@ useEffect(() => {
                     </View>
                   </Modal>
 
-
-                  {/* Display Selected Skills */}
-                  {selectedSkills.length > 0 && (
-                    <View style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      marginTop: 10,
-                      marginLeft: responsiveHeight(2.5)
-                    }}>
-                      {selectedSkills.map((skill, index) => (
-                        <View key={index} style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          backgroundColor: '#F4F6F8',
-                          paddingHorizontal: 12,
-                          paddingVertical: 6,
-                          borderRadius: 5,
-                          marginRight: 8,
-                          marginBottom: 8,
-                          borderWidth: 1,
-                          borderColor: '#e5e5e5'
-                        }}>
-                          <Text style={{
-                            color: '#000000',
-                            fontSize: responsiveFontSize(1.8),
-                            fontFamily: 'Roboto-Regular',
-                            marginRight: 4
-                          }}>
-                            {skill.skillName}
-                          </Text>
-                          <TouchableOpacity onPress={() => removeSkill(skill)}>
-                            {/* <Text style={styles.removeSkill}>X</Text> */}
-                            <MaterialIcons name="close" size={20} color="#666666" />
-                          </TouchableOpacity>
-                        </View>
-                      ))}
-                    </View>
-                  )}
                 </View>
               </View>
 
