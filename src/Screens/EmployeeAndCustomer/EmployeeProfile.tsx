@@ -824,10 +824,10 @@ const EmployeeProfileScreen = () => {
       //   },
       // });
       setEditableData({ ...employee });
-       // Ensure skills are properly initialized
-    if (employee?.employeeSkills) {
-      setSelectedSkills(employee.employeeSkills);
-    }
+      // Ensure skills are properly initialized
+      if (employee?.employeeSkills) {
+        setSelectedSkills(employee.employeeSkills);
+      }
 
 
       setValidationErrors({});
@@ -982,12 +982,12 @@ const EmployeeProfileScreen = () => {
           skillId: skill.skillId || skill._id, // fallback if _id is used
           skillName: skill.skillName
         }));
-         // Merge with any existing skills in editableData
-      const existingSkillIds = new Set(formattedSkills.map(s => s.skillId));
-      const additionalSkills = (editableData?.employeeSkills || [])
-        .filter(skill => !existingSkillIds.has(skill.skillId));
-      
-      setSkills([...formattedSkills, ...additionalSkills]);
+        // Merge with any existing skills in editableData
+        const existingSkillIds = new Set(formattedSkills.map(s => s.skillId));
+        const additionalSkills = (editableData?.employeeSkills || [])
+          .filter(skill => !existingSkillIds.has(skill.skillId));
+
+        setSkills([...formattedSkills, ...additionalSkills]);
         setSkills(formattedSkills);
       } else {
         setSkills([]);
@@ -1006,14 +1006,14 @@ const EmployeeProfileScreen = () => {
       setIsLoadingSkills(false);
     }
   };
-useEffect(() => {
-  if (editableData?.employeeSkills && skills.length) {
-    const matchedSkills = skills.filter(skill =>
-      editableData.employeeSkills.some(s => s.skillId === skill.skillId)
-    );
-    setSelectedSkills(matchedSkills); // selectedSkills used in dropdown
-  }
-}, [editableData?.employeeSkills, skills]);
+  useEffect(() => {
+    if (editableData?.employeeSkills && skills.length) {
+      const matchedSkills = skills.filter(skill =>
+        editableData.employeeSkills.some(s => s.skillId === skill.skillId)
+      );
+      setSelectedSkills(matchedSkills); // selectedSkills used in dropdown
+    }
+  }, [editableData?.employeeSkills, skills]);
 
 
   type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
@@ -1505,8 +1505,8 @@ useEffect(() => {
 
   // Handle skill select, add, and remove as before
   const handleSkillSelect = (item: Skill) => {
-     // Skip if this is the "no skills" placeholder
-  if (item.skillId === 'no-skill') return;
+    // Skip if this is the "no skills" placeholder
+    if (item.skillId === 'no-skill') return;
     const isSelected = selectedSkills.some(
       (skill) => skill.skillId === item.skillId
     );
@@ -2860,8 +2860,8 @@ useEffect(() => {
           );
           return [...prev, ...newSkills];
         });
-           // Update selected skills
-           setSelectedSkills(updatedSkills);
+        // Update selected skills
+        setSelectedSkills(updatedSkills);
 
         setIsRefetching(false); // Stop loader
 
@@ -5264,7 +5264,7 @@ useEffect(() => {
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
-                        width: responsiveWidth(70),  
+                        width: responsiveWidth(70),
                         color: '#000',
                         fontWeight: '400',
                         justifyContent: 'center', // ensure vertical alignment
@@ -5287,7 +5287,6 @@ useEffect(() => {
                       selectedTextStyle={{
                         color: '#000000',
                         fontSize: responsiveFontSize(1.7),
-                        backgroundColor: 'cyan'
                       }}
                       // data={
                       //   skills.length > 0
@@ -5309,7 +5308,9 @@ useEffect(() => {
                           ? skills.map(skill => ({
                             skillId: skill.skillId,
                             skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
-                            disabled: false
+                            disabled: false,
+                            // Add a selected flag to maintain original order
+                            isSelected: selectedSkills.some(selected => selected.skillId === skill.skillId)
                           }))
                           : [{
                             skillId: 'no-skill',
@@ -5405,7 +5406,7 @@ useEffect(() => {
                         const displayText = selectedSkills.length > 3
                           ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
                           : selectedSkills.map(skill => skill.skillName).join(', ');
-                      
+
                         return (
                           <Text
                             numberOfLines={1}
@@ -5422,7 +5423,7 @@ useEffect(() => {
                           </Text>
                         );
                       }}
-                      
+
                       onChange={handleSkillSelect} // Ensure this function updates both selectedSkills and editableData
                       iconStyle={{
                         tintColor: '#8A2BE2',
