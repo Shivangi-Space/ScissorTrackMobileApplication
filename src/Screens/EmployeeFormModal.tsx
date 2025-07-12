@@ -777,22 +777,53 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     //     fetchSkills();
     // }, [customerId]);
 
-   useEffect(() => {
-  const fetchSkills = async () => {
-    try {
-      const response = await getAllEmployeeSkillsList(customerId, salonId);
-      const fetchedSkills = response?.data || [];
-      setSkills(fetchedSkills); // ✅ Must be an array
-    } catch (error) {
-      console.error('Error fetching skills:', error);
-      setSkills([]); // fallback
+//    useEffect(() => {
+//   const fetchSkills = async () => {
+//     try {
+//       const response = await getAllEmployeeSkillsList(customerId, salonId);
+//       console.log("Skills array: ", JSON.stringify(response, null, 2));
+//       const fetchedSkills = response?.data || [];
+//       setSkills(fetchedSkills); // ✅ Must be an array
+//     } catch (error) {
+//       console.error('Error fetching skills:', error);
+//       setSkills([]); // fallback
+//     }
+//   };
+
+//   fetchSkills();
+// }, [customerId]);
+
+// Replace your current useEffect for fetching skills with this:
+useEffect(() => {
+    const fetchSkills = async () => {
+      try {
+        const response = await getAllEmployeeSkillsList(customerId, salonId);
+        
+        // Handle different response structures
+        let fetchedSkills: Skill[] = [];
+        
+        if (Array.isArray(response?.data)) {
+          // Case 1: response.data is already the skills array
+          fetchedSkills = response.data;
+        } else if (Array.isArray(response?.data?.data)) {
+          // Case 2: response.data.data contains the skills array
+          fetchedSkills = response.data.data;
+        } else {
+          console.warn("Unexpected skills response structure:", response);
+        }
+        
+        console.log("Fetched skills:", fetchedSkills);
+        setSkills(fetchedSkills);
+      } catch (error) {
+        console.error('Error fetching skills:', error);
+        setSkills([]);
+      }
+    };
+  
+    if (customerId && salonId) {
+      fetchSkills();
     }
-  };
-
-  fetchSkills();
-}, [customerId]);
-
-
+  }, [customerId, salonId]);
 
     useEffect(() => {
         if (isServiceModalVisible) {
@@ -4115,17 +4146,26 @@ setSelectedCountryCode('+91'); // or your default
                                         //         disabled: false
                                         //     }))
                                         // }
+                                        // data={
+                                        //     Array.isArray(skills)
+                                        //       ? skills.map(skill => ({
+                                        //           skillId: skill.skillId,
+                                        //           skillName:
+                                        //             skill.skillName?.charAt(0).toUpperCase() + skill.skillName?.slice(1),
+                                        //           disabled: false,
+                                        //         }))
+                                        //       : []
+                                        //   }
+                                          
                                         data={
-                                            Array.isArray(skills)
+                                            Array.isArray(skills) && skills.length > 0
                                               ? skills.map(skill => ({
                                                   skillId: skill.skillId,
-                                                  skillName:
-                                                    skill.skillName?.charAt(0).toUpperCase() + skill.skillName?.slice(1),
+                                                  skillName: skill.skillName,
                                                   disabled: false,
                                                 }))
                                               : []
                                           }
-                                          
                                         maxHeight={300}
                                         labelField="skillName"
                                         valueField="skillId"
