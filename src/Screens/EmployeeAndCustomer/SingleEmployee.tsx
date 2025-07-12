@@ -9,7 +9,7 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import { getSingleEmployee, getSingleExpense, getSingleServiceData } from '../../Store/Api';
+import { getProductCategoryList, getSingleEmployee, getSingleExpense, getSingleProduct, getSingleServiceData } from '../../Store/Api';
 import { RootStackParamList } from '../../Navigation/AuthStack'; // Adjust import path if needed
 import { ActivityIndicator } from 'react-native-paper';
 import { AuthContext } from '../Context/authContext';
@@ -17,6 +17,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { showToast } from '../../utils/toast';
 import { object } from 'yup';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -66,6 +67,7 @@ const SingleEmployeeScreen = () => {
   const [uniqueProducts, setUniqueProducts] = useState<string[]>([]);
   const [filteredProductList, setFilteredProductList] = useState<any[]>([]);
   const [selectedProductFilter, setSelectedProductFilter] = useState('all');
+  const [productCategories, setProductCategories] = useState<string[]>(['all']);
 
   // Expense states for Expenses tab
   const [uniqueExpenses, setUniqueExpenses] = useState<string[]>(['all', 'paid', 'due']);
@@ -75,69 +77,6 @@ const SingleEmployeeScreen = () => {
 
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
-
-  // useEffect(() => {
-  //   const fetchEmployeeDetails = async () => {
-  //     if (!employeeId || !org?.customerId || !org?.salonId) return;
-
-  //     try {
-  //       setLoading(true);
-  //       const response = await getSingleEmployee(
-  //         org.customerId,
-  //         org.salonId,
-  //         employeeId,
-  //       );
-
-  //       console.log('Raw API Response:', JSON.stringify(response, null, 2));
-
-  //       if (isMounted && response?.data) {
-  //         setEmployee(response.data);
-
-  //         // **YE NAYA CODE ADD KARNA HAI**
-  //         // Services data set karna
-  //         const servicesData = response.data.servicesProvided || [];
-  //         setServiceList(servicesData);
-  //         setFilteredServiceList(servicesData);
-
-  //         // Services given data (ye abhi empty hai, but future me API se milega)
-  //         const servicesGivenData = response.data.servicesFromInvoice || [];
-  //         setServiceGivenList(servicesGivenData);
-
-  //         // Unique service categories extract karna
-  //         const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
-  //         setUniqueServices(serviceCategories);
-
-  //         // Products data set karna
-  //         const productsData = response.data.productsSold || [];
-  //         setProductList(productsData);
-  //         setFilteredProductList(productsData);
-
-  //         // Unique product categories extract karna (assuming products have category field)
-  //         const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
-  //         setUniqueProducts(productCategories);
-
-  //         // Expenses data set karna (paid + due expenses combine)
-  //         const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
-  //         const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
-  //         const allExpenses = [
-  //           ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
-  //           ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
-  //         ];
-  //         setExpenseList(allExpenses);
-  //         setfilteredExpenseList(allExpenses);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error:', error);
-  //     } finally {
-  //       if (isMounted) {
-  //         setLoading(false);
-  //       }
-  //     }
-  //   };
-
-  //   fetchEmployeeDetails();
-  //   return () => setIsMounted(false);
-  // }, [employeeId, org?.customerId, org?.salonId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -173,9 +112,6 @@ const SingleEmployeeScreen = () => {
             setProductList(productsData);
             setFilteredProductList(productsData);
 
-            const productCategories = ['all', ...new Set(productsData.map(product => product.productCategory || 'General'))];
-            setUniqueProducts(productCategories);
-
             const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
             const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
             const allExpenses = [
@@ -199,6 +135,41 @@ const SingleEmployeeScreen = () => {
       };
     }, [employeeId, org?.customerId, org?.salonId])
   );
+  // Fetch product categories in a separate effect
+// Fetch product categories
+useFocusEffect(
+  useCallback(() => {
+    let isMounted = true;
+
+    const fetchProductCategories = async () => {
+      if (!org?.customerId || !org?.salonId) return;
+
+      try {
+        const response = await getProductCategoryList(
+          org.customerId,
+          org.salonId
+        );
+        
+        if (isMounted && response?.data) {
+          // Add 'all' as first tab, then actual categories
+         // In your fetchProductCategories function
+const categories = ['all', ...response.data
+  .map(cat => cat?.productCategoryName) // Note: using productCategoryName
+  .filter(name => typeof name === 'string' && name.trim())]; // Filter valid strings
+setProductCategories(categories);
+        }
+      } catch (error) {
+        console.error('Error fetching product categories:', error);
+      }
+    };
+
+    fetchProductCategories();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [org?.customerId, org?.salonId])
+);
 
   useEffect(() => {
     if (selectedTab === 'Expenses' && selectedExpenseFilter === 'all') {
@@ -283,15 +254,41 @@ const SingleEmployeeScreen = () => {
     }
   };
   // Product filter function
-  const applyProductFilter = (products: any[], filterValue: string) => {
-    if (filterValue === 'all') {
-      setFilteredProductList(products);
+  const applyProductFilter = (list: any[], category: string | undefined) => {
+    console.log('--- FILTER DEBUG ---');
+    console.log('Received category:', category);
+    console.log('Product list length:', list?.length);
+    
+    if (!category || !list || list.length === 0) {
+      console.log('Early return - no category or empty list');
+      setFilteredProductList(list);
+      return;
+    }
+  
+    const normalizedCategory = category.trim().toLowerCase();
+    console.log('Normalized category:', normalizedCategory);
+  
+    if (normalizedCategory === 'all') {
+      console.log('Showing all products');
+      setFilteredProductList(list);
     } else {
-      const filtered = products.filter(product => (product.productCategory || 'General') === filterValue);
+      console.log('Filtering for category:', normalizedCategory);
+      const filtered = list.filter(product => {
+        if (!product || !product.productCategory) {
+          console.log('Skipping product - missing category', product);
+          return false;
+        }
+        
+        const productCat = product.productCategory.trim().toLowerCase();
+        console.log(`Comparing: "${productCat}" === "${normalizedCategory}"`);
+        
+        return productCat === normalizedCategory;
+      });
+      
+      console.log('Filtered results count:', filtered.length);
       setFilteredProductList(filtered);
     }
   };
-
   // Expense filter function (if needed)
   const applyExpenseFilter = (expenses: any[], filterValue: string) => {
     if (filterValue === 'all') {
@@ -449,41 +446,49 @@ const SingleEmployeeScreen = () => {
   // Products tab content
 
   const renderProductsContent = () => {
-    const hasProducts = filteredProductList.length > 0 && productList.length > 0;
-
+    const shouldShowTabs = productList.length > 0 || productCategories.length > 1;
+  
     return (
       <View>
-        {hasProducts && (
-          <View style={styles.subTabContainer}>
-            {uniqueProducts
-              .filter(productName => productName.toLowerCase() !== 'all')
-              .map(productName => (
+        {shouldShowTabs && (
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            style={styles.subTabContainer}
+            contentContainerStyle={styles.subTabContentContainer}
+          >
+            {productCategories.map(category => {
+              // Skip if category is not a string or empty
+              if (typeof category !== 'string' || !category.trim()) return null;
+              
+              return (
                 <TouchableOpacity
-                  key={productName}
+                  key={category}
                   style={[
                     styles.subTab,
-                    selectedProductFilter === productName && styles.activeTab
+                    selectedProductFilter === category && styles.activeTab
                   ]}
                   onPress={() => {
-                    setSelectedProductFilter(productName);
-                    applyProductFilter(productList, productName);
+                    setSelectedProductFilter(category);
+                    applyProductFilter(productList, category);
                   }}
                 >
                   <Text
                     style={[
                       styles.subTabText,
-                      selectedProductFilter === productName && styles.activeSubTabText
+                      selectedProductFilter === category && styles.activeSubTabText
                     ]}
                   >
-                    {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
+                    {capitalizeFirstLetter(category)}
                   </Text>
                 </TouchableOpacity>
-              ))}
-          </View>
+              );
+            })}
+          </ScrollView>
         )}
-
+  
         <ScrollView>
-          {filteredProductList.length > 0 ? (
+          {filteredProductList.length > 0 ? (  // Use filteredProductList instead of productList
             filteredProductList.map((product, index) => (
               <TouchableOpacity
                 key={index}
@@ -494,13 +499,13 @@ const SingleEmployeeScreen = () => {
                       showToast("This product doesn't exist");
                       return;
                     }
-
-                    const response = await getSingleProductData(
+  
+                    const response = await getSingleProduct(
                       org.customerId,
                       org.salonId,
                       product.productId
                     );
-
+  
                     if (
                       response?.statuscode === 404 ||
                       !response?.data ||
@@ -510,7 +515,7 @@ const SingleEmployeeScreen = () => {
                       showToast("This product doesn't exist");
                       return;
                     }
-
+  
                     navigation.navigate('SingleProduct' as never, {
                       product: {
                         ...response.data,
@@ -995,7 +1000,7 @@ const SingleEmployeeScreen = () => {
         )}
 
 
-      {selectedTab === 'Products' && filteredProductList.length > 0 && (
+      {/* {selectedTab === 'Products' && filteredProductList.length > 0 && (
         <View style={styles.subTabContainer}>
           {uniqueProducts
             .filter(productName => productName.toLowerCase() !== 'all')
@@ -1022,7 +1027,7 @@ const SingleEmployeeScreen = () => {
               </TouchableOpacity>
             ))}
         </View>
-      )}
+      )} */}
 
       {selectedTab === 'Expenses' && expenseList.length > 0 && (
         <View style={styles.subTabContainer}>
