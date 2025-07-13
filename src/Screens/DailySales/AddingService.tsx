@@ -20,6 +20,7 @@ import Toast from 'react-native-toast-message';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+
 type Props = NativeStackScreenProps<RootStackParamList, 'AddingService'>;
 
 interface Service {

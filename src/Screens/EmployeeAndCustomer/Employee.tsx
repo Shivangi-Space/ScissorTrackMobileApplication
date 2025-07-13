@@ -2991,29 +2991,6 @@ const Employee = ({ }: EmployeeProps) => {
           </View>
         // )
       )}
-      {/* <EmployeeFormModal
-        visible={showEmployeeModal}
-        setVisible={setShowEmployeeModal}
-        onClose={() => {
-          setShowEmployeeModal(false);
-          getList(customerId, idSalon);  // Fetch the updated employee list
-        }}
-        onSubmit={async (newEmployee) => {
-          try {
-            setShowEmployeeModal(false);
-
-            // Optionally add locally
-            setAllList((prev) => [...prev, newEmployee]);
-            setFilteredEmployees((prev) => [...prev, newEmployee]);
-
-            // Fetch fresh list in case data changed server-side
-            await getList(customerId, idSalon);
-
-          } catch (error) {
-            console.error('Error handling new employee:', error);
-          } 
-        }}
-      /> */}
 
       <EmployeeFormModal
         visible={showEmployeeModal}
@@ -5542,18 +5519,19 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: responsiveHeight(1),
   },
-  searchInput: {
-    flex: 1,
-    fontSize: responsiveFontSize(1.7),
-    color: '#1A1A1A',
-    fontWeight: '400',
-    paddingVertical: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
-    marginTop: 0,
-    marginBottom: 0,
-    height: responsiveHeight(5.5),
-  },
+  // searchInput: {
+  //   flex: 1,
+  //   fontSize: responsiveFontSize(1.7),
+  //   color: '#1A1A1A',
+  //   fontWeight: '400',
+  //   paddingVertical: 0,
+  //   paddingTop: 0,
+  //   paddingBottom: 0,
+  //   marginTop: 0,
+  //   marginBottom: 0,
+  //   height: responsiveHeight(5.5),
+  //   backgroundColor: 'red'
+  // },
   textInput: {
     height: responsiveHeight(5),
     width: responsiveWidth(80),

@@ -762,22 +762,68 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             gender: 'female',
         },
     ];
+    // useEffect(() => {
+    //     const fetchSkills = async () => {
+    //         try {
+    //             const response = await getAllEmployeeSkillsList(customerId, salonId);
+    //             const fetchedSkills = response?.data || [];
+    //             setSkills(fetchedSkills); // Directly set fetched skills
+    //         } catch (error) {
+    //             console.error('Error fetching skills:', error);
+    //             setSkills([]); // Set empty array on error
+    //         }
+    //     };
 
-    useEffect(() => {
-        const fetchSkills = async () => {
-            try {
-                const response = await getAllEmployeeSkillsList(customerId, salonId);
-                const fetchedSkills = response?.data || [];
-                setSkills(fetchedSkills); // Directly set fetched skills
-            } catch (error) {
-                console.error('Error fetching skills:', error);
-                setSkills([]); // Set empty array on error
-            }
-        };
+    //     fetchSkills();
+    // }, [customerId]);
 
-        fetchSkills();
-    }, [customerId]);
+//    useEffect(() => {
+//   const fetchSkills = async () => {
+//     try {
+//       const response = await getAllEmployeeSkillsList(customerId, salonId);
+//       console.log("Skills array: ", JSON.stringify(response, null, 2));
+//       const fetchedSkills = response?.data || [];
+//       setSkills(fetchedSkills); // ✅ Must be an array
+//     } catch (error) {
+//       console.error('Error fetching skills:', error);
+//       setSkills([]); // fallback
+//     }
+//   };
 
+//   fetchSkills();
+// }, [customerId]);
+
+// Replace your current useEffect for fetching skills with this:
+useEffect(() => {
+    const fetchSkills = async () => {
+      try {
+        const response = await getAllEmployeeSkillsList(customerId, salonId);
+        
+        // Handle different response structures
+        let fetchedSkills: Skill[] = [];
+        
+        if (Array.isArray(response?.data)) {
+          // Case 1: response.data is already the skills array
+          fetchedSkills = response.data;
+        } else if (Array.isArray(response?.data?.data)) {
+          // Case 2: response.data.data contains the skills array
+          fetchedSkills = response.data.data;
+        } else {
+          console.warn("Unexpected skills response structure:", response);
+        }
+        
+        console.log("Fetched skills:", fetchedSkills);
+        setSkills(fetchedSkills);
+      } catch (error) {
+        console.error('Error fetching skills:', error);
+        setSkills([]);
+      }
+    };
+  
+    if (customerId && salonId) {
+      fetchSkills();
+    }
+  }, [customerId, salonId]);
 
     useEffect(() => {
         if (isServiceModalVisible) {
@@ -3028,14 +3074,6 @@ setSelectedCountryCode('+91'); // or your default
                                 marginBottom: responsiveHeight(1)
                             }}>Employee name *</Text>
                             <TextInput
-                                // style={[
-                                //     styles.input,
-                                //     {
-                                //         borderColor: validationErrors.employeeName
-                                //             ? 'red'
-                                //             : 'white',
-                                //     },
-                                // ]}
                                 style={{
                                     backgroundColor: '#f5f5f5',
                                     borderRadius: responsiveWidth(3),
@@ -3969,7 +4007,7 @@ setSelectedCountryCode('+91'); // or your default
                                                 marginRight: 6,
                                             }}
                                         >
-                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
                                         </TouchableOpacity>
 
                                         <TouchableOpacity onPress={() => {
@@ -4092,14 +4130,34 @@ setSelectedCountryCode('+91'); // or your default
                                             fontSize: responsiveFontSize(1.7),
                                             paddingVertical: responsiveHeight(0.5),
                                         }}
-                                        data={skills
-                                            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                                            .map(skill => ({
-                                                skillId: skill.skillId,
-                                                skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
-                                                disabled: false
-                                            }))
-                                        }
+                                        // data={skills
+                                        //     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                                        //     .map(skill => ({
+                                        //         skillId: skill.skillId,
+                                        //         skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
+                                        //         disabled: false
+                                        //     }))
+                                        // }
+                                        // data={
+                                        //     Array.isArray(skills)
+                                        //       ? skills.map(skill => ({
+                                        //           skillId: skill.skillId,
+                                        //           skillName:
+                                        //             skill.skillName?.charAt(0).toUpperCase() + skill.skillName?.slice(1),
+                                        //           disabled: false,
+                                        //         }))
+                                        //       : []
+                                        //   }
+                                          
+                                        data={
+                                            Array.isArray(skills) && skills.length > 0
+                                              ? skills.map(skill => ({
+                                                  skillId: skill.skillId,
+                                                  skillName: skill.skillName,
+                                                  disabled: false,
+                                                }))
+                                              : []
+                                          }
                                         maxHeight={300}
                                         labelField="skillName"
                                         valueField="skillId"
@@ -4372,7 +4430,7 @@ setSelectedCountryCode('+91'); // or your default
                                                         // marginRight: 6,
                                                     }}
                                                 >
-                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
                                                     onPress={handleAddManualSkill}
@@ -5743,7 +5801,7 @@ setSelectedCountryCode('+91'); // or your default
                         marginRight: 6,
                         opacity: isAdding ? 0.5 : 1, // ✅ make button look disabled
                     }}>
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                     style={{

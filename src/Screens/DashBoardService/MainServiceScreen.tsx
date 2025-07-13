@@ -112,7 +112,6 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     employeeStatus: string;
   }
   const onGestureEvent = (event: any) => {
-    // Gesture को block करें
     return;
   };
 
