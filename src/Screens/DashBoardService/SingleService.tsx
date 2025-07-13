@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingHorizontal: responsiveWidth(3),
-    marginTop: responsiveHeight(1),
+    marginTop: responsiveHeight(0),
   },
   headerContent: {
     flex: 1,

@@ -19,6 +19,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
+import AddCustomerModal from '../Components/AddCustomerInvoiceModal'
+import AddProductModal from '../Components/AddInventoryInvoiceModal';
+import AddServiceModal from '../Components/AddServiceInvoiceModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -66,6 +69,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [customerId, setCustomerId] = useState<string>('');
   const [salonId, setSalonId] = useState<string>('');
   const [org, setOrg]: any = useContext(AuthContext);
+  const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
+  const [showAddProductModal, setShowAddProductModal] = useState(false);
+  const [showAddServiceModal, setShowAddServiceModal] = useState(false);
 
   useEffect(() => {
     resetForm();
@@ -119,20 +125,25 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     });
   };
 
-  const handleAddService = () => {
-    navigation.navigate('AddingService', {
-      onServiceAdd: (newService: Service) => {
-        setServices(prevServices => [...prevServices, newService]);
-      },
+  // Update the handleCustomerAdded function
+  const handleCustomerAdded = (newCustomer: Customer) => {
+    setCustomer({
+      id: newCustomer.id,
+      name: newCustomer.name,
+      phone: newCustomer.phone || '', // This will now include any edits
+      email: newCustomer.email || '',
+      gender: newCustomer.gender || ''
     });
+    setShowAddCustomerModal(false);
   };
 
   const handleAddProduct = () => {
-    navigation.navigate('AddingProduct', {
-      onProductAdd: (newProduct: Product) => {
-        setProducts(prevProducts => [...prevProducts, newProduct]);
-      },
-    });
+    setShowAddProductModal(true);
+  };
+
+  const handleProductAdd = (newProduct: Product) => {
+    setProducts(prevProducts => [...prevProducts, newProduct]);
+    setShowAddProductModal(false);
   };
 
   const handleAddDiscount = () => {
@@ -163,14 +174,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
     const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
     const subtotal = serviceSubtotal + productSubtotal;
-    const discountAmount = discount?.type === 'flat' 
-      ? discount.value 
-      : discount?.type === 'percentage' 
-        ? (subtotal * discount.value) / 100 
+    const discountAmount = discount?.type === 'flat'
+      ? discount.value
+      : discount?.type === 'percentage'
+        ? (subtotal * discount.value) / 100
         : 0;
     return subtotal - discountAmount;
   };
-  
+
   // Format number in Indian currency format (with commas)
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
@@ -200,25 +211,25 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //       });
   //       return;
   //     }
-  
+
   //     const invoiceDate = selectedDate; // date selected by user
   //     const dateCreated = new Date();   // current timestamp for invoice creation
-  
+
   //     // Calculate totals with proper discount handling
   //     const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
   //     const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
   //     const subtotal = serviceSubtotal + productSubtotal;
-  
+
   //     // Calculate discount amounts
   //     let discountAmount = 0;
   //     let serviceDiscountAmount = 0;
   //     let productDiscountAmount = 0;
-  
+
   //     if (discount) {
   //       if (discount.type === 'flat') {
   //         const serviceRatio = serviceSubtotal / subtotal;
   //         const productRatio = productSubtotal / subtotal;
-  
+
   //         serviceDiscountAmount = discount.value * serviceRatio;
   //         productDiscountAmount = discount.value * productRatio;
   //         discountAmount = discount.value;
@@ -228,9 +239,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //         discountAmount = serviceDiscountAmount + productDiscountAmount;
   //       }
   //     }
-  
+
   //     const finalTotal = subtotal - discountAmount;
-  
+
   //     // Prepare invoice data object
   //     const invoiceData = {
   //       customerId,
@@ -249,7 +260,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //           : discount?.type === 'percentage'
   //             ? (serviceTotal * discount.value) / 100
   //             : 0;
-  
+
   //         return {
   //           serviceId: service.id,
   //           serviceName: service.name,
@@ -271,7 +282,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //           : discount?.type === 'percentage'
   //             ? (productTotal * discount.value) / 100
   //             : 0;
-  
+
   //         return {
   //           productId: product.id,
   //           productName: product.name,
@@ -296,12 +307,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
   //       afterDiscountProductAmount: productSubtotal - productDiscountAmount
   //     };
-  
+
   //     // Logging invoiceDate and dateCreated
   //     console.log('Invoice Date (user selected):', invoiceDate);
   //     console.log('Date Created (timestamp):', dateCreated);
   //     console.log('Invoice Data:', invoiceData);
-  
+
   //     navigation.navigate('InvoicePreview', {
   //       invoice: invoiceData,
   //       mode: 'create',
@@ -309,7 +320,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //       invoiceDate,   // sending Date object
   //       dateCreated    // sending Date object
   //     });
-  
+
   //   } catch (error) {
   //     console.error('Error creating invoice:', error);
   //     Toast.show({
@@ -320,7 +331,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //     });
   //   }
   // };
-  
+
   const handleCreateInvoice = () => {
     try {
       if (!selectedDate) {
@@ -332,29 +343,29 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         });
         return;
       }
-  
+
       const invoiceDate = selectedDate; // date selected by user
       const dateCreated = new Date();   // current timestamp for invoice creation
-  
+
       // Log raw input arrays to debug employee data structure
       console.log('Raw services array:', services);
       console.log('Raw products array:', products);
-  
+
       // Calculate totals
       const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
       const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
       const subtotal = serviceSubtotal + productSubtotal;
-  
+
       // Calculate discounts
       let discountAmount = 0;
       let serviceDiscountAmount = 0;
       let productDiscountAmount = 0;
-  
+
       if (discount) {
         if (discount.type === 'flat') {
           const serviceRatio = serviceSubtotal / subtotal;
           const productRatio = productSubtotal / subtotal;
-  
+
           serviceDiscountAmount = discount.value * serviceRatio;
           productDiscountAmount = discount.value * productRatio;
           discountAmount = discount.value;
@@ -364,9 +375,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           discountAmount = serviceDiscountAmount + productDiscountAmount;
         }
       }
-  
+
       const finalTotal = subtotal - discountAmount;
-  
+
       // Helper: extract employee info directly from service/product item
       function extractEmployeesFromItem(item: any) {
         // If employeeName exists, create an array with one employee object
@@ -379,7 +390,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         }
         return [];
       }
-  
+
       // Prepare services payload
       const servicesPayload = services.map(service => {
         const serviceTotal = service.amount * service.count;
@@ -388,7 +399,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           : discount?.type === 'percentage'
             ? (serviceTotal * discount.value) / 100
             : 0;
-  
+
         return {
           serviceId: service.id,
           serviceName: service.name,
@@ -400,7 +411,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           serviceDiscount
         };
       });
-  
+
       // Prepare products payload
       const productsPayload = products.map(product => {
         const productTotal = product.amount * product.count;
@@ -409,7 +420,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           : discount?.type === 'percentage'
             ? (productTotal * discount.value) / 100
             : 0;
-  
+
         return {
           productId: product.id,
           productName: product.name,
@@ -422,16 +433,16 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           productDiscount
         };
       });
-  
+
       // Log extracted employee IDs and names
       const serviceEmployees = servicesPayload.flatMap(s => s.employee.map(emp => emp.employeeId));
       const productEmployees = productsPayload.flatMap(p => p.employee.map(emp => emp.employeeId));
       const allEmployees = [...new Set([...serviceEmployees, ...productEmployees])];
-  
+
       console.log('Employees in services:', serviceEmployees);
       console.log('Employees in products:', productEmployees);
       console.log('All unique employees:', allEmployees);
-  
+
       const invoiceData = {
         customerId,
         salonId,
@@ -453,7 +464,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
         afterDiscountProductAmount: productSubtotal - productDiscountAmount
       };
-  
+
       console.log('Invoice Date (user selected):', invoiceDate);
       console.log('Date Created (timestamp):', dateCreated);
       console.log('Invoice Data:', invoiceData);
@@ -468,8 +479,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           2
         )
       );
-      
-  
+
+
       navigation.navigate('InvoicePreview', {
         invoice: invoiceData,
         mode: 'create',
@@ -477,7 +488,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         invoiceDate,
         dateCreated
       });
-  
+
     } catch (error) {
       console.error('Error creating invoice:', error);
       Toast.show({
@@ -488,27 +499,21 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       });
     }
   };
-  
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
         colors={['#E194D3', '#273186']}
-        start={{x: 0.65, y: 0.95}}
-        end={{x: 0.41, y: 0.01}}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
         locations={[0, 1]}
         style={styles.headerGradient}
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.backButton}>
             {/* <MaterialIcons name="arrow-back" size={28} color="#fff" /> */}
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: responsiveHeight(4),
-                width: responsiveHeight(4),
 
-              }}
-            />
+            <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Create Invoice</Text>
@@ -528,12 +533,30 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 <Text style={styles.dateText}>
                   {selectedDate.toLocaleDateString()}
                 </Text>
-                <MaterialIcons name="calendar-today" size={20} color="#6C33A3" />
+                {/* <MaterialIcons name="calendar-today" size={20} color="#6C33A3" /> */}
+                <Image
+                  source={require('../../assets/Icons/inputfieldCalendar.png')}
+                  style={{
+                    width: 16,
+                    height: 16,
+                    marginRight: responsiveWidth(1),
+                    alignSelf: 'center',
+                  }}
+                />
               </View>
             ) : (
               <View style={styles.placeholderContainer}>
                 <Text style={styles.placeholderText}>Invoice date *</Text>
-                <MaterialIcons name="calendar-today" size={20} color="#6C33A3" />
+                {/* <MaterialIcons name="calendar-today" size={20} color="#6C33A3" /> */}
+                <Image
+                  source={require('../../assets/Icons/inputfieldCalendar.png')}
+                  style={{
+                    width: 16,
+                    height: 16,
+                    marginRight: responsiveWidth(1),
+                    alignSelf: 'center',
+                  }}
+                />
               </View>
             )}
           </TouchableOpacity>
@@ -544,16 +567,28 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.label}>Customer name</Text>
-            <TouchableOpacity onPress={handleAddCustomer}>
+            <TouchableOpacity
+              //  onPress={handleAddCustomer}
+              onPress={() => setShowAddCustomerModal(true)}
+            >
               <Text style={styles.addLink}>+ Add Customer</Text>
             </TouchableOpacity>
           </View>
+          {/* Add Customer Modal */}
+          {showAddCustomerModal && (
+            <AddCustomerModal
+              onClose={() => setShowAddCustomerModal(false)}
+              onCustomerAdd={handleCustomerAdded}
+              salonId={salonId}
+              customerId={customerId}
+            />
+          )}
           {customer ? (
             <View style={styles.customerCard}>
               <View style={styles.customerInfo}>
                 <Text style={styles.customerName}>{customer.name}</Text>
                 <Text style={styles.customerPhone}>{customer.phone}</Text>
-                {customer.email && <Text style={styles.customerPhone}>{customer.email}</Text>}
+                {/* {customer.email && <Text style={styles.customerPhone}>{customer.email}</Text>} */}
               </View>
               <TouchableOpacity onPress={() => setCustomer(null)}>
                 <MaterialIcons name="close" size={20} color="#000" />
@@ -563,13 +598,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         </View>
 
         {/* Services Section */}
+        {/* Services Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.label}>Services*</Text>
-            <TouchableOpacity onPress={handleAddService}>
+            <TouchableOpacity onPress={() => setShowAddServiceModal(true)}>
               <Text style={styles.addLink}>+ Add Service</Text>
             </TouchableOpacity>
-          </View>
+          </View> 
+
           {services.map((service) => (
             <View key={service.id} style={styles.serviceCard}>
               <View style={styles.serviceInfo}>
@@ -597,10 +634,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.label}>Products</Text>
-            <TouchableOpacity onPress={handleAddProduct}>
+            <TouchableOpacity onPress={() => setShowAddProductModal(true)}>
               <Text style={styles.addLink}>+ Add Product</Text>
             </TouchableOpacity>
           </View>
+
           {products.map((product) => (
             <View key={product.id} style={styles.serviceCard}>
               <View style={styles.serviceInfo}>
@@ -613,7 +651,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
               </View>
               <View style={styles.servicePriceContainer}>
                 <Text style={styles.servicePrice}>₹ {product.amount}</Text>
-               
               </View>
               <View style={styles.serviceCommissionContainer}>
                 <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
@@ -695,18 +732,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         </Text>
       </View>
 
-      <TouchableOpacity 
+      <TouchableOpacity
         style={[
-          styles.generateButton, 
+          styles.generateButton,
           (!services.length && !products.length || calculateTotal() < 0) && styles.disabledButton
-        ]} 
+        ]}
         onPress={handleCreateInvoice}
         disabled={(!services.length && !products.length) || calculateTotal() < 0}
       >
         <LinearGradient
           colors={['#E194D3', '#273186']}
-          start={{x: 0.65, y: 0.95}}
-          end={{x: 0.41, y: 0.01}}
+          start={{ x: 0.65, y: 0.95 }}
+          end={{ x: 0.41, y: 0.01 }}
           locations={[0, 1]}
           style={styles.generateButtonGradient}
         >
@@ -715,6 +752,25 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           </Text>
         </LinearGradient>
       </TouchableOpacity>
+
+      {/* Modals */}
+      {showAddServiceModal && (
+  <AddServiceModal
+    visible={true}
+    onClose={() => setShowAddServiceModal(false)}
+    onServiceAdd={(newService: Service) => {
+      setServices(prev => [...prev, newService]);
+      setShowAddServiceModal(false);
+    }}
+  />
+)}
+
+      <AddProductModal
+        visible={showAddProductModal}
+        onClose={() => setShowAddProductModal(false)}
+        onProductAdd={handleAddProduct}
+      />
+
 
       {showDatePicker && (
         <DateTimePicker
@@ -761,7 +817,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(4),
     marginTop: responsiveHeight(2),
   },
   dateSection: {
@@ -770,7 +826,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D7D7D7',
     borderRadius: 10,
-    marginHorizontal: responsiveWidth(4),
+    marginHorizontal: responsiveWidth(0),
   },
   dateButton: {
     width: '100%',
@@ -805,7 +861,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   section: {
-    margin: responsiveWidth(4),
+    marginVertical: responsiveWidth(4),
     borderBottomWidth: 1,
     borderBottomColor: '#D7D7D7',
     paddingBottom: responsiveHeight(2),
@@ -828,7 +884,7 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: '#F8F8F8',
     borderRadius: 8,
- 
+
     marginTop: 8,
   },
   customerInfo: {

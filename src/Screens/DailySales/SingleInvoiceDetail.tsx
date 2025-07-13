@@ -506,7 +506,11 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.menuButton}>
               <Image
                 source={require('../../assets/Icons/arrowleft.png')}
-                style={styles.backIcon}
+                style={{
+                  width: 28,
+                  height: 28,
+                  marginLeft: responsiveWidth(3.3),
+                }}
               />
             </TouchableOpacity>
             <View style={styles.headerContent}>
@@ -652,6 +656,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: responsiveWidth(3),
   },
   menuButton: {
     marginLeft: responsiveWidth(4),

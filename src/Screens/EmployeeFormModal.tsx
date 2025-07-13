@@ -3074,14 +3074,6 @@ setSelectedCountryCode('+91'); // or your default
                                 marginBottom: responsiveHeight(1)
                             }}>Employee name *</Text>
                             <TextInput
-                                // style={[
-                                //     styles.input,
-                                //     {
-                                //         borderColor: validationErrors.employeeName
-                                //             ? 'red'
-                                //             : 'white',
-                                //     },
-                                // ]}
                                 style={{
                                     backgroundColor: '#f5f5f5',
                                     borderRadius: responsiveWidth(3),
@@ -4015,7 +4007,7 @@ setSelectedCountryCode('+91'); // or your default
                                                 marginRight: 6,
                                             }}
                                         >
-                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
                                         </TouchableOpacity>
 
                                         <TouchableOpacity onPress={() => {
@@ -4438,7 +4430,7 @@ setSelectedCountryCode('+91'); // or your default
                                                         // marginRight: 6,
                                                     }}
                                                 >
-                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
                                                     onPress={handleAddManualSkill}
@@ -5809,7 +5801,7 @@ setSelectedCountryCode('+91'); // or your default
                         marginRight: 6,
                         opacity: isAdding ? 0.5 : 1, // ✅ make button look disabled
                     }}>
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                     style={{

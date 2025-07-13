@@ -273,13 +273,55 @@ const Inventory = () => {
     }
   };
 
+  // const fetchBrands = async () => {
+  //   setIsLoadingBrands(true);
+  //   try {
+  //     const response = await getAllBrand(customerIds, salonId);
+  //     console.log('Brands Response:', response);
+
+  //     if (response?.data) {  // Access the first data property
+  //       const formattedBrands = response.data
+  //         .filter(brand => brand.brandStatus === 'active')
+  //         .map(brand => ({
+  //           brandId: brand.brandId,
+  //           brandName: brand.brandName.charAt(0).toUpperCase() +
+  //             brand.brandName.slice(1).toLowerCase(),
+  //           createdAt: brand.dateCreated || Date.now()
+  //         }))
+  //         .sort((a, b) => b.createdAt - a.createdAt);
+  //       // If no brands, add an unselectable placeholder item
+  //       if (formattedBrands.length === 0) {
+  //         formattedBrands.push({
+  //           brandId: 'no_brands',
+  //           brandName: 'No brand found',
+  //           disabled: true
+  //         });
+  //       }
+  //       setBrands(formattedBrands);
+  //       console.log('Formatted Brands:', formattedBrands);
+  //       setBrands(formattedBrands);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching brands:', error);
+  //     Toast.show({
+  //       text1: 'Failed to fetch brands',
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsLoadingBrands(false);
+  //   }
+  // };
+
   const fetchBrands = async () => {
     setIsLoadingBrands(true);
     try {
       const response = await getAllBrand(customerIds, salonId);
       console.log('Brands Response:', response);
 
-      if (response?.data) {  // Access the first data property
+      if (response?.data) {
         const formattedBrands = response.data
           .filter(brand => brand.brandStatus === 'active')
           .map(brand => ({
@@ -289,17 +331,9 @@ const Inventory = () => {
             createdAt: brand.dateCreated || Date.now()
           }))
           .sort((a, b) => b.createdAt - a.createdAt);
-        // If no brands, add an unselectable placeholder item
-        if (formattedBrands.length === 0) {
-          formattedBrands.push({
-            brandId: 'no_brands',
-            brandName: 'No brand found',
-            disabled: true
-          });
-        }
+
         setBrands(formattedBrands);
         console.log('Formatted Brands:', formattedBrands);
-        setBrands(formattedBrands);
       }
     } catch (error) {
       console.error('Error fetching brands:', error);
@@ -1047,7 +1081,7 @@ const Inventory = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Brand name *</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
+                {/* <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
                   <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -1135,6 +1169,130 @@ const Inventory = () => {
                       </View>
                     )}
                   />
+                  <TouchableOpacity
+                    onPress={toggleAddBrand}
+                    style={{
+                      marginLeft: responsiveWidth(3),
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(2.5),
+                      overflow: 'hidden',
+                      zIndex: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <LinearGradient
+                      colors={['#E194D3', '#273186']}
+                      start={{ x: 0.65, y: 0.95 }}
+                      end={{ x: 0.41, y: 0.01 }}
+                      locations={[0, 1]}
+                      style={{
+                        flex: 1,
+                        width: '100%',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <Text style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: '400',
+                        textAlign: 'center',
+                        lineHeight: responsiveHeight(4),
+                        height: responsiveHeight(4)
+                      }}>+</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View> */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
+                  {brands.length > 0 ? (
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        flex: 1,
+                        borderWidth: 0,
+                      }}
+                      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
+                      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(0.5),
+                        marginVertical: responsiveHeight(0.2),
+                      }}
+                      showsVerticalScrollIndicator={true}
+                      activeColor="#E194D3"
+                      data={brands}
+                      maxHeight={responsiveHeight(40)}
+                      labelField="brandName"
+                      valueField="brandId"
+                      placeholder="Select brand *"
+                      search
+                      searchPlaceholder="Search brand"
+                      value={selectedBrand?.brandId}
+                      onFocus={() => setShowBrandDropdown(true)}
+                      onBlur={() => setShowBrandDropdown(false)}
+                      onChange={(item) => {
+                        handleBrandSelect(item);
+                        setFormErrors({ ...formErrors, brand: '' });
+                      }}
+                      disable={isLoadingBrands}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                      renderEmptyMessage={() => (
+                        <View style={{
+                          padding: responsiveHeight(2),
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}>
+                          <Text style={{
+                            fontSize: responsiveFontSize(1.8),
+                            color: '#666',
+                            textAlign: 'center'
+                          }}>
+                            No brands found
+                          </Text>
+                        </View>
+                      )}
+                      inputSearchStyle={{
+                        borderRadius: responsiveWidth(2)
+                      }}
+                      renderItem={(item, selected) => (
+                        <View style={{
+                          paddingVertical: responsiveHeight(1),
+                          paddingHorizontal: responsiveWidth(3),
+                          borderRadius: responsiveWidth(2),
+                        }}>
+                          <Text style={{
+                            color: selected ? '#fff' : '#000',
+                            fontSize: responsiveFontSize(1.8)
+                          }}>
+                            {item.brandName}
+                          </Text>
+                        </View>
+                      )}
+                    />
+                  ) : (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      flex: 1,
+                      borderWidth: 0,
+                      justifyContent: 'center'
+                    }}>
+                      <Text style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.8)
+                      }}>
+                        No brand found
+                      </Text>
+                    </View>
+                  )}
+
                   <TouchableOpacity
                     onPress={toggleAddBrand}
                     style={{
