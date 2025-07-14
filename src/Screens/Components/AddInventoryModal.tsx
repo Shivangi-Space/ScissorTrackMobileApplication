@@ -1147,99 +1147,99 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                 marginBottom: responsiveHeight(1),
               }}>Select inventory category *</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderColor: '#e5e5e5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    width: responsiveWidth(70),
-                    // marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  itemTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.8),
-                    paddingVertical: responsiveHeight(0.5),
-                  }}
-                  placeholderStyle={{
-                    color: '#888',
-                    fontSize: responsiveFontSize(1.8),
-                    paddingVertical: responsiveHeight(0.5),
-                  }}
-                  selectedTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.8),
-                    paddingVertical: responsiveHeight(0.5),
-                  }}
-                  activeColor="#E194D3"
-                  containerStyle={{
-                    borderRadius: responsiveWidth(2),
-                    marginHorizontal: responsiveWidth(0.5),
-                    marginVertical: responsiveHeight(0.2),
-                  }}
-                  data={
-                    productCategories.length > 0
-                      ? productCategories.map(category => ({
-                        categoryId: category.productCategoryId,
-                        // categoryName: category.productCategoryName,
-                        categoryName: capitalizeFirstLetter(category.productCategoryName),
-                        disabled: false,
-                      }))
-                      : [{
-                        categoryId: 'no-categories',
-                        categoryName: 'No categories found',
-                        disabled: true,
-                      }]
-                  }
-                  maxHeight={responsiveHeight(40)}
-                  labelField="categoryName"
-                  valueField="categoryId"
-                  placeholder="Select category"
-                  search
-                  searchPlaceholder="Search category"
-                  value={selectedProductCategory?.categoryId}
-                  onFocus={() => setShowProductCategoryDropdown(true)}
-                  onBlur={() => setShowProductCategoryDropdown(false)}
-                  onChange={(item) => {
-                    if (!item.disabled) {
-                      handleProductCategorySelect(item);
-                      setFormErrors({ ...formErrors, category: '' });
-                    }
-                  }}
-                  inputSearchStyle={{
-                    borderRadius: responsiveWidth(2)
-                  }}
-                  disable={isLoadingProductCategories}
-                  iconStyle={{ tintColor: '#6643b5' }}
-                  renderItem={(item, selected) => (
-                    <View
-                      style={{
-                        paddingVertical: responsiveHeight(1),
-                        paddingHorizontal: responsiveWidth(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: selected ? '#E194D3' : 'transparent',
-
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-                          fontSize: responsiveFontSize(1.8),
-                          paddingVertical: responsiveHeight(0.5),
-                          paddingLeft: responsiveWidth(2),
-                        }}
-                      >
-                        {item.categoryName}
-                      </Text>
-                    </View>
-                  )}
-                />
-
+              <Dropdown
+  style={{
+    backgroundColor: '#f5f5f5',
+    borderColor: '#e5e5e5',
+    borderRadius: responsiveWidth(3),
+    paddingHorizontal: responsiveWidth(4),
+    height: responsiveHeight(6),
+    width: responsiveWidth(70),
+    fontSize: responsiveFontSize(1.7),
+    borderWidth: 0,
+    color: '#000',
+    fontWeight: '400'
+  }}
+  itemTextStyle={{
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  placeholderStyle={{
+    color: '#888',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  selectedTextStyle={{
+    color: '#000',
+    fontSize: responsiveFontSize(1.8),
+    paddingVertical: responsiveHeight(0.5),
+  }}
+  activeColor="#E194D3"
+  containerStyle={{
+    borderRadius: responsiveWidth(2),
+    marginHorizontal: responsiveWidth(0.5),
+    marginVertical: responsiveHeight(0.2),
+  }}
+  data={
+    productCategories.length > 0
+      ? productCategories.map(category => ({
+          categoryId: category.productCategoryId,
+          categoryName: capitalizeFirstLetter(category.productCategoryName),
+          disabled: false,
+        }))
+      : [{
+          categoryId: 'no-categories',
+          categoryName: 'No categories found',
+          disabled: true,
+        }]
+  }
+  maxHeight={responsiveHeight(40)}
+  labelField="categoryName"
+  valueField="categoryId"
+  placeholder={productCategories.length === 0 ? 'No category found' : 'Select category'}
+  search={productCategories.length > 0}
+  searchPlaceholder="Search category"
+  value={selectedProductCategory?.categoryId}
+  onFocus={() => {
+    if (productCategories.length > 0) setShowProductCategoryDropdown(true);
+  }}
+  onBlur={() => setShowProductCategoryDropdown(false)}
+  onChange={(item) => {
+    if (!item.disabled) {
+      handleProductCategorySelect(item);
+      setFormErrors({ ...formErrors, category: '' });
+    }
+  }}
+  inputSearchStyle={{
+    borderRadius: responsiveWidth(2)
+  }}
+  disable={isLoadingProductCategories || productCategories.length === 0}
+  iconStyle={{
+    tintColor: productCategories.length === 0 ? 'transparent' : '#6643b5'
+  }}
+  renderItem={(item, selected) => (
+    <View
+      style={{
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(3),
+        borderRadius: responsiveWidth(2),
+        backgroundColor: selected ? '#E194D3' : 'transparent',
+      }}
+    >
+      <Text
+        style={{
+          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+          fontSize: responsiveFontSize(1.8),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}
+      >
+        {item.categoryName}
+      </Text>
+    </View>
+  )}
+/>
 
                 <TouchableOpacity
                   onPress={toggleAddProductCategory}

@@ -1040,7 +1040,9 @@ const SingleProduct = () => {
   //     getCustomerList(customerId, salonId);
   //   }
   // }, [selectedTab, customerId, salonId]);
-
+  const formattedCategoryName = product?.category?.categoryName
+  ? product.category.categoryName.charAt(0).toUpperCase() + product.category.categoryName.slice(1)
+  : 'N/A';
 
 
 
@@ -1066,9 +1068,12 @@ const SingleProduct = () => {
             />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>{product?.productName}</Text>
+            <Text style={styles.headerTitle}>
+              {product?.productName}
+            </Text>
             <Text style={styles.headerSubtitle}>
-              {product?.category?.categoryName.charAt(0).toUpperCase() + product?.category?.categoryName.slice(1) || 'N/A'}
+              {/* {product?.category?.categoryName.charAt(0).toUpperCase() + product?.category?.categoryName.slice(1) || 'N/A'} */}
+              {formattedCategoryName}
             </Text>
 
           </View>

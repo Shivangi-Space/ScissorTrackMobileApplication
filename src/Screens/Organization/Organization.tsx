@@ -365,7 +365,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
         country: selectedCountry?.value || formData.country,
         currency: selectedcurrency?.value || 'INR',
         customerId: formData.customerId,
-        salonLogo: !!logoBase64, // Convert to boolean as expected by type
+        salonLogo: logoBase64 || '', // Convert to boolean as expected by type
       };
 
       console.log('🚀 Navigation Data:', navigationData);
