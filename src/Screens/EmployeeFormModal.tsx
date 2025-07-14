@@ -2054,19 +2054,20 @@ setSelectedCountryCode('+91'); // or your default
 
             // Check for duplicate phone number
             const trimmedPhone = employeeData.employeeMobileNumber.trim();
+            console.log(employeeData.employeeMobileNumber);
             const isDuplicatePhone = allList.some(
-                (item: { employeeMobileNumber: string; employeeStatus: string }) =>
-                    item.employeeMobileNumber.trim() === trimmedPhone &&
-                    item.employeeStatus !== 'delete',
-            );
-
-            if (isDuplicatePhone) {
-                setValidationErrors(prevErrors => ({
-                    ...prevErrors,
-                    employeeMobileNumber: 'Employee with this phone number already exists...',
+                (item) =>
+                  item.employeeMobileNumber.trim() === trimmedPhone &&
+                  item.employeeStatus !== 'delete'
+              );
+          
+              if (isDuplicatePhone) {
+                setValidationErrors(prev => ({
+                  ...prev,
+                  employeeMobileNumber: 'Employee with this mobile number already exists',
                 }));
-                return false; // ✅ Return false for validation error
-            }
+                return false;
+              }
 
             // Convert email to lowercase
             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
@@ -3171,6 +3172,7 @@ setSelectedCountryCode('+91'); // or your default
                                 borderRadius: responsiveWidth(3),
                                 height: responsiveHeight(6),
                                 paddingHorizontal: responsiveWidth(2),
+                                marginBottom: responsiveHeight(1)
                             }}>
                                 {/* Country Picker with Flag */}
                                 <PhoneInput
@@ -5811,81 +5813,76 @@ setSelectedCountryCode('+91'); // or your default
                         overflow: 'hidden',
                         marginHorizontal: responsiveWidth(2)
                     }}
+                    
                     // onPress={async () => {
                     //     console.log('Going to handle submit');
                     //     try {
-                    //         const isSuccess = await handleSubmit();
-                    //         console.log('Handle submit result:', isSuccess);
+                    //         // 1️⃣ Try only validation first
+                    //         await employeeFormSchema.validate(employeeData, {
+                    //             abortEarly: false,
+                    //             context: { type: employeeData.employeeSalaryDetails.type },
+                    //         });
 
-                    //         // ✅ Only close modal if successful
-                    //         if (isSuccess === true) {
-                    //             setVisible(false);
-                    //             onClose();
-                    //             console.log('Modal closed successfully');
-                    //         }
+                    //         // 2️⃣ Close modal immediately
+                    //         setVisible(false);
+                    //         onClose(); // ✅ This will trigger full-screen loader
+
+                    //         // 3️⃣ Set full-screen loader active
+                    //         setLoading(true);
+                    //         setHasFetchedOnce(false);
+
+                    //         // 4️⃣ Submit employee
+                    //         const result = await handleSubmit();
+
+                    //         console.log('Handle submit result:', result);
+
+                    //         // 5️⃣ Loader will auto-stop after getList completes inside onClose/onSubmit
                     //     } catch (error) {
                     //         console.error('Error submitting employee:', error);
-                    //         // Modal will stay open on error
+
+                    //         // ✅ If validation fails, don’t close modal, show errors
+                    //         if (error instanceof yup.ValidationError) {
+                    //             const errors: any = {};
+                    //             error.inner.forEach((e: any) => {
+                    //                 if (e.path) {
+                    //                     if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
+                    //                         errors.fixedSalaryValue = e.message;
+                    //                     } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
+                    //                         errors.commissionValue = e.message;
+                    //                     } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
+                    //                         errors.perHourSalary = e.message;
+                    //                     } else if (e.path.includes('employeeSalaryDetails.type')) {
+                    //                         errors.salaryType = e.message;
+                    //                     } else {
+                    //                         const fieldName = e.path.split('.').pop();
+                    //                         errors[fieldName] = e.message;
+                    //                     }
+                    //                 }
+                    //             });
+                    //             setValidationErrors(errors);
+                    //         } else {
+                    //             Toast.show({
+                    //                 text1: 'Failed to create employee',
+                    //                 text2: 'Please try again',
+                    //                 type: 'error',
+                    //                 position: 'bottom',
+                    //                 visibilityTime: 3000,
+                    //                 autoHide: true,
+                    //             });
+                    //         }
                     //     }
                     // }}
                     onPress={async () => {
-                        console.log('Going to handle submit');
-                        try {
-                            // 1️⃣ Try only validation first
-                            await employeeFormSchema.validate(employeeData, {
-                                abortEarly: false,
-                                context: { type: employeeData.employeeSalaryDetails.type },
-                            });
-
-                            // 2️⃣ Close modal immediately
-                            setVisible(false);
-                            onClose(); // ✅ This will trigger full-screen loader
-
-                            // 3️⃣ Set full-screen loader active
-                            setLoading(true);
-                            setHasFetchedOnce(false);
-
-                            // 4️⃣ Submit employee
-                            const result = await handleSubmit();
-
-                            console.log('Handle submit result:', result);
-
-                            // 5️⃣ Loader will auto-stop after getList completes inside onClose/onSubmit
-                        } catch (error) {
-                            console.error('Error submitting employee:', error);
-
-                            // ✅ If validation fails, don’t close modal, show errors
-                            if (error instanceof yup.ValidationError) {
-                                const errors: any = {};
-                                error.inner.forEach((e: any) => {
-                                    if (e.path) {
-                                        if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
-                                            errors.fixedSalaryValue = e.message;
-                                        } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
-                                            errors.commissionValue = e.message;
-                                        } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
-                                            errors.perHourSalary = e.message;
-                                        } else if (e.path.includes('employeeSalaryDetails.type')) {
-                                            errors.salaryType = e.message;
-                                        } else {
-                                            const fieldName = e.path.split('.').pop();
-                                            errors[fieldName] = e.message;
-                                        }
-                                    }
-                                });
-                                setValidationErrors(errors);
-                            } else {
-                                Toast.show({
-                                    text1: 'Failed to create employee',
-                                    text2: 'Please try again',
-                                    type: 'error',
-                                    position: 'bottom',
-                                    visibilityTime: 3000,
-                                    autoHide: true,
-                                });
-                            }
+                        setValidationErrors({}); // clear previous errors
+                        const result = await handleSubmit(); // run full validation + duplicate check + API call
+                      
+                        if (result === true) {
+                          setVisible(false); // ✅ Only close modal if everything succeeded
+                          onClose(); // trigger refresh, loader, etc.
                         }
-                    }}
+                      }}
+                      
+                      
                     disabled={isAdding}
                 >
                     <LinearGradient

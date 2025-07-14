@@ -2568,7 +2568,7 @@ const SingleService = () => {
       // }
 
       // Navigate if all checks pass
-      navigation.navigate('CustomerProfile', {
+      navigation.navigate('SingleCustomer', {
         client: {
           ...customer,
           customerId,

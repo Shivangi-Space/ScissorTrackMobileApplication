@@ -58,9 +58,13 @@ const SingleEmployeeScreen = () => {
   const [serviceGivenList, setServiceGivenList] = useState<any[]>([]);
   const [uniqueServices, setUniqueServices] = useState<string[]>([]);
   const [serviceExpertList, setserviceExpertList] = useState<any[]>([]);
+  const [servicesProvided, setServicesProvided] = useState<any[]>([]);
+  const [servicesFromInvoice, setServicesFromInvoice] = useState<any[]>([]);
   const [filteredServiceList, setFilteredServiceList] = useState<any[]>([]);
   // Services sub-tab state
-  const [selectedServiceSubTab, setSelectedServiceSubTab] = useState<string>('Specialized');
+  // const [selectedServiceSubTab, setSelectedServiceSubTab] = useState<string>('Specialized');
+  const [selectedServiceSubTab, setSelectedServiceSubTab] = useState<'Specialized' | 'Given'>('Specialized');
+
 
   // Product states for Products Sold tab
   const [productList, setProductList] = useState<any[]>([]);
@@ -77,6 +81,9 @@ const SingleEmployeeScreen = () => {
 
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
+  const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
+
+
 
   useFocusEffect(
     useCallback(() => {
@@ -98,17 +105,25 @@ const SingleEmployeeScreen = () => {
           if (isMounted && response?.data) {
             setEmployee(response.data);
 
+            // Set services directly to consolidated states
             const servicesData = response.data.servicesProvided || [];
-            setServiceList(servicesData);
-            setFilteredServiceList(servicesData);
-
             const servicesGivenData = response.data.servicesFromInvoice || [];
-            setServiceGivenList(servicesGivenData);
+
+            setServicesProvided(servicesData);
+            setServicesFromInvoice(servicesGivenData);
+
+            // Set initial filtered list based on active sub-tab
+            const initialServices =
+              selectedServiceSubTab === 'Specialized'
+                ? servicesData
+                : servicesGivenData;
+
+            setFilteredServiceList(initialServices);
 
             const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
             setUniqueServices(serviceCategories);
 
-            const productsData = response.data.productsSold || [];
+            const productsData = response?.data?.productsSold || [];
             setProductList(productsData);
             setFilteredProductList(productsData);
 
@@ -136,40 +151,84 @@ const SingleEmployeeScreen = () => {
     }, [employeeId, org?.customerId, org?.salonId])
   );
   // Fetch product categories in a separate effect
-// Fetch product categories
-useFocusEffect(
-  useCallback(() => {
-    let isMounted = true;
+  // Fetch product categories
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
 
-    const fetchProductCategories = async () => {
-      if (!org?.customerId || !org?.salonId) return;
+      // const fetchProductCategories = async () => {
+      //   if (!org?.customerId || !org?.salonId) return;
 
-      try {
-        const response = await getProductCategoryList(
-          org.customerId,
-          org.salonId
-        );
-        
-        if (isMounted && response?.data) {
-          // Add 'all' as first tab, then actual categories
-         // In your fetchProductCategories function
-const categories = ['all', ...response.data
-  .map(cat => cat?.productCategoryName) // Note: using productCategoryName
-  .filter(name => typeof name === 'string' && name.trim())]; // Filter valid strings
-setProductCategories(categories);
+      //   try {
+      //     const response = await getProductCategoryList(
+      //       org.customerId,
+      //       org.salonId
+      //     );
+
+      //     if (isMounted && response?.data) {
+      //       // Add 'all' as first tab, then actual categories
+      //       // In your fetchProductCategories function
+      //       const categories = ['all', ...response.data
+      //         .map(cat => cat?.productCategoryName) // Note: using productCategoryName
+      //         .filter(name => typeof name === 'string' && name.trim())]; // Filter valid strings
+      //       setProductCategories(categories);
+      //     }
+      //   } catch (error) {
+      //     console.error('Error fetching product categories:', error);
+      //   }
+      // };
+      const fetchProductCategories = async () => {
+        if (!org?.customerId || !org?.salonId) return;
+      
+        try {
+          const response = await getProductCategoryList(org.customerId, org.salonId);
+          if (response?.data) {
+            const categoryMap = {};
+            const categories: string[] = [];
+      
+            response.data.forEach(cat => {
+              const id = cat?.productCategoryId;
+              const name = cat?.productCategoryName?.trim()?.toLowerCase();
+              if (id && name) {
+                categoryMap[id] = name;
+                categories.push(name);
+              }
+            });
+      
+            console.log('Category Map:', categoryMap);
+      
+            setCategoryMap(categoryMap);
+            setProductCategories(['all', ...new Set(categories)]);
+          }
+        } catch (error) {
+          console.error('Error fetching product categories:', error);
         }
-      } catch (error) {
-        console.error('Error fetching product categories:', error);
-      }
-    };
+      };
+      
+      fetchProductCategories();
 
-    fetchProductCategories();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [org?.customerId, org?.salonId])
-);
+      return () => {
+        isMounted = false;
+      };
+    }, [org?.customerId, org?.salonId])
+  );
+  useEffect(() => {
+    if (!employee?.products || Object.keys(categoryMap).length === 0) return;
+  
+    const enriched = employee.products.map(p => {
+      const matchedCategory = categoryMap[p.productCategoryId];
+      return {
+        ...p,
+        productCategoryName: matchedCategory || 'uncategorized',
+      };
+    });
+  
+    console.log('Enriched products:', enriched);
+  
+    setProductList(enriched);
+    applyProductFilter(enriched, selectedProductFilter || 'all');
+  }, [employee?.products, categoryMap]);
+  
 
   useEffect(() => {
     if (selectedTab === 'Expenses' && selectedExpenseFilter === 'all') {
@@ -237,58 +296,93 @@ setProductCategories(categories);
   };
 
   // Service filter function - modified
-  const applyServiceFilter = (services: any[], filterValue: string, subTab: string) => {
-    let baseServices = [];
+  // const applyServiceFilter = (services: any[], filterValue: string, subTab: string) => {
+  //   let baseServices = [];
 
-    if (subTab === 'Specialized') {
-      baseServices = services; // servicesProvided data
-    } else if (subTab === 'Given') {
-      baseServices = serviceGivenList; // services actually given to customers
-    }
+  //   if (subTab === 'Specialized') {
+  //     baseServices = services; // servicesProvided data
+  //   } else if (subTab === 'Given') {
+  //     baseServices = serviceGivenList; // services actually given to customers
+  //   }
+
+  //   if (filterValue === 'all') {
+  //     setFilteredServiceList(baseServices);
+  //   } else {
+  //     const filtered = baseServices.filter(service => service.serviceCategoryName === filterValue);
+  //     setFilteredServiceList(filtered);
+  //   }
+  // };
+  const applyServiceFilter = (filterValue: string) => {
+    const currentList =
+      selectedServiceSubTab === 'Specialized'
+        ? servicesProvided
+        : servicesFromInvoice;
 
     if (filterValue === 'all') {
-      setFilteredServiceList(baseServices);
+      setFilteredServiceList([...currentList]);
     } else {
-      const filtered = baseServices.filter(service => service.serviceCategoryName === filterValue);
+      const filtered = currentList.filter(
+        service => service.serviceCategoryName === filterValue
+      );
       setFilteredServiceList(filtered);
     }
   };
+
+  // Update tab switching function
+  const handleSubTabChange = (tab: 'Specialized' | 'Given') => {
+    setSelectedServiceSubTab(tab);
+    setSelectedServiceFilter('all');
+
+    // Directly set the correct list based on tab
+    const newList = tab === 'Specialized'
+      ? servicesProvided
+      : servicesFromInvoice;
+
+    setFilteredServiceList(newList);
+  };
+
   // Product filter function
+  // const applyProductFilter = (list: any[], category: string | undefined) => {
+  //   console.log('--- FILTER DEBUG ---');
+  //   console.log('Received category:', category);
+  //   console.log('Product list length:', list?.length);
+  
+  //   if (!category || !list || list.length === 0) {
+  //     setFilteredProductList(list);
+  //     return;
+  //   }
+  
+  //   const normalizedCategory = category.trim().toLowerCase();
+  
+  //   if (normalizedCategory === 'all') {
+  //     setFilteredProductList(list);
+  //   } else {
+  //     const filtered = list.filter(product => {
+  //       const productCat = product.productCategory?.trim().toLowerCase() || '';
+  //       return productCat === normalizedCategory;
+  //     });
+  
+  //     setFilteredProductList(filtered);
+  //   }
+  // };
   const applyProductFilter = (list: any[], category: string | undefined) => {
-    console.log('--- FILTER DEBUG ---');
-    console.log('Received category:', category);
-    console.log('Product list length:', list?.length);
-    
-    if (!category || !list || list.length === 0) {
-      console.log('Early return - no category or empty list');
-      setFilteredProductList(list);
-      return;
-    }
+    const normalizedCategory = category?.trim()?.toLowerCase();
   
-    const normalizedCategory = category.trim().toLowerCase();
-    console.log('Normalized category:', normalizedCategory);
-  
-    if (normalizedCategory === 'all') {
-      console.log('Showing all products');
+    if (!normalizedCategory || normalizedCategory === 'all') {
       setFilteredProductList(list);
     } else {
-      console.log('Filtering for category:', normalizedCategory);
       const filtered = list.filter(product => {
-        if (!product || !product.productCategory) {
-          console.log('Skipping product - missing category', product);
-          return false;
-        }
-        
-        const productCat = product.productCategory.trim().toLowerCase();
-        console.log(`Comparing: "${productCat}" === "${normalizedCategory}"`);
-        
-        return productCat === normalizedCategory;
+        const prodCat = product.productCategoryName?.trim()?.toLowerCase();
+        return prodCat === normalizedCategory;
       });
-      
-      console.log('Filtered results count:', filtered.length);
+  
       setFilteredProductList(filtered);
     }
   };
+  
+  
+  
+
   // Expense filter function (if needed)
   const applyExpenseFilter = (expenses: any[], filterValue: string) => {
     if (filterValue === 'all') {
@@ -310,16 +404,163 @@ setProductCategories(categories);
     return `${day}/${month}/${year}`;
   };
 
+  const currentServiceList =
+    selectedServiceSubTab === 'Specialized'
+      ? servicesProvided
+      : servicesFromInvoice;
+
+  useEffect(() => {
+    if (employee) {
+      setServicesProvided(employee.servicesProvided || []);
+      setServicesFromInvoice(employee.servicesFromInvoice || []);
+    }
+  }, [employee]);
+
+
 
   // Services tab content
+  // const renderServicesContent = () => {
+  //   const isAllServicesEmpty =
+  //     serviceList.length === 0 && serviceGivenList.length === 0;
+
+  //   return (
+  //     <ScrollView>
+  //       {filteredServiceList.length > 0 ? (
+  //         filteredServiceList.map((service) => (
+  //           <TouchableOpacity
+  //             key={service.serviceId}
+  //             style={styles.serviceCard}
+  //             onPress={async () => {
+  //               try {
+  //                 if (!service?.serviceId) {
+  //                   showToast("This service doesn't exist");
+  //                   return;
+  //                 }
+
+  //                 if (
+  //                   service?.serviceStatus?.toLowerCase() === 'inactive' ||
+  //                   service?.serviceStatus?.toLowerCase() === 'deleted'
+  //                 ) {
+  //                   showToast('This service doesn\'t exist');
+  //                   return;
+  //                 }
+
+  //                 const serviceResponse = await getSingleServiceData(
+  //                   org.customerId,
+  //                   org.salonId,
+  //                   service.serviceId
+  //                 );
+
+  //                 if (
+  //                   serviceResponse?.statuscode === 404 ||
+  //                   !serviceResponse?.data ||
+  //                   Object.keys(serviceResponse.data).length === 0 ||
+  //                   ['deleted', 'inactive'].includes(serviceResponse.data.serviceStatus?.toLowerCase())
+  //                 ) {
+  //                   showToast("This service doesn't exist");
+  //                   return;
+  //                 }
+
+  //                 const completeServiceData = {
+  //                   ...serviceResponse.data,
+  //                   serviceId: serviceResponse.data.serviceId || service.id,
+  //                   serviceName: serviceResponse.data.serviceName || 'Unknown Service',
+  //                   serviceAmount: serviceResponse.data.serviceAmount || 0,
+  //                   serviceDiscount: serviceResponse.data.serviceDiscount || 0,
+  //                   avgProcessingTime: serviceResponse.data.avgProcessingTime || 0,
+  //                   serviceCategoryId: serviceResponse.data.serviceCategoryId || '',
+  //                   serviceCategoryName: serviceResponse.data.serviceCategoryName || '',
+  //                   serviceStatus: serviceResponse.data.serviceStatus || 'active',
+  //                   employee: serviceResponse.data.employee || [],
+  //                   customerId: employee.customerId,
+  //                   salonId: employee.salonId,
+  //                   employeeId: employee.employeeId,
+  //                   employeeName: employee.employeeName,
+  //                   serviceDate:
+  //                     serviceResponse.data.serviceDate ||
+  //                     serviceResponse.data.createdAt ||
+  //                     serviceResponse.data.dateCreated ||
+  //                     new Date().toISOString(),
+  //                   createdAt: serviceResponse.data.createdAt || new Date().toISOString(),
+  //                   updatedAt: serviceResponse.data.updatedAt || new Date().toISOString(),
+  //                 };
+
+  //                 navigation.navigate('SingleService' as never, {
+  //                   service: completeServiceData,
+  //                 } as never);
+  //               } catch (error) {
+  //                 console.error('Error fetching service data:', error);
+  //                 showToast('This service doesn\'t exist');
+  //               }
+  //             }}
+  //           >
+  //             <View style={styles.cardListContent}>
+  //               <View style={styles.avatarSection}>
+  //                 <View style={styles.avatarContainer}>
+  //                   <Image
+  //                     source={require('../../assets/Images/Vector.png')}
+  //                     style={styles.avatarImage}
+  //                   />
+  //                 </View>
+
+  //                 <View>
+  //                   <Text style={styles.serviceName}>
+  //                     {StringReduce({ text: capitalizeFirstLetter(service.serviceName) })}
+  //                   </Text>
+  //                   <Text style={styles.serviceCategory}>
+  //                     {selectedServiceSubTab === 'Specialized'
+  //                       ? StringReduce({ text: capitalizeFirstLetter(service.serviceCategoryName) })
+  //                       : formatDate(service.serviceDate)}
+  //                   </Text>
+
+  //                 </View>
+  //               </View>
+  //               <View style={styles.amountContainer}>
+  //                 <Text style={styles.amountText}>
+  //                   ₹
+  //                   {stringReduceNumber(
+  //                     formatIndianNumber(
+  //                       selectedServiceSubTab === 'Specialized'
+  //                         ? service.currentServiceAmount
+  //                         : service.serviceAmount
+  //                     )
+  //                   )}
+  //                 </Text>
+  //                 <Image
+  //                   source={require('../../assets/Icons/arrowleft.png')}
+  //                   style={styles.chevronIcon}
+  //                 />
+  //               </View>
+  //             </View>
+  //           </TouchableOpacity>
+  //         ))
+  //       ) : (
+  //         <View style={styles.emptyContainer}>
+  //           <Text style={styles.emptyText}>
+  //             {isAllServicesEmpty
+  //               ? 'No services found'
+  //               : selectedServiceSubTab === 'Specialized'
+  //                 ? 'No specialized services found'
+  //                 : 'No services given yet'}
+  //           </Text>
+  //         </View>
+  //       )}
+  //     </ScrollView>
+  //   );
+  // };
   const renderServicesContent = () => {
     const isAllServicesEmpty =
-      serviceList.length === 0 && serviceGivenList.length === 0;
+      servicesProvided.length === 0 && servicesFromInvoice.length === 0;
+
+    const currentServiceList =
+      selectedServiceSubTab === 'Specialized'
+        ? servicesProvided
+        : servicesFromInvoice;
 
     return (
       <ScrollView>
-        {filteredServiceList.length > 0 ? (
-          filteredServiceList.map((service) => (
+        {currentServiceList.length > 0 ? (
+          currentServiceList.map((service) => (
             <TouchableOpacity
               key={service.serviceId}
               style={styles.serviceCard}
@@ -327,14 +568,6 @@ setProductCategories(categories);
                 try {
                   if (!service?.serviceId) {
                     showToast("This service doesn't exist");
-                    return;
-                  }
-
-                  if (
-                    service?.serviceStatus?.toLowerCase() === 'inactive' ||
-                    service?.serviceStatus?.toLowerCase() === 'deleted'
-                  ) {
-                    showToast('This service doesn\'t exist');
                     return;
                   }
 
@@ -356,13 +589,13 @@ setProductCategories(categories);
 
                   const completeServiceData = {
                     ...serviceResponse.data,
-                    serviceId: serviceResponse.data.serviceId || service.id,
-                    serviceName: serviceResponse.data.serviceName || 'Unknown Service',
-                    serviceAmount: serviceResponse.data.serviceAmount || 0,
-                    serviceDiscount: serviceResponse.data.serviceDiscount || 0,
+                    serviceId: serviceResponse.data.serviceId || service.serviceId,
+                    serviceName: serviceResponse.data.serviceName || service.serviceName || 'Unknown Service',
+                    serviceAmount: serviceResponse.data.serviceAmount || service.serviceAmount || 0,
+                    serviceDiscount: serviceResponse.data.serviceDiscount || service.serviceDiscount || 0,
                     avgProcessingTime: serviceResponse.data.avgProcessingTime || 0,
                     serviceCategoryId: serviceResponse.data.serviceCategoryId || '',
-                    serviceCategoryName: serviceResponse.data.serviceCategoryName || '',
+                    serviceCategoryName: serviceResponse.data.serviceCategoryName || service.serviceCategoryName || '',
                     serviceStatus: serviceResponse.data.serviceStatus || 'active',
                     employee: serviceResponse.data.employee || [],
                     customerId: employee.customerId,
@@ -373,6 +606,7 @@ setProductCategories(categories);
                       serviceResponse.data.serviceDate ||
                       serviceResponse.data.createdAt ||
                       serviceResponse.data.dateCreated ||
+                      service.serviceDate ||
                       new Date().toISOString(),
                     createdAt: serviceResponse.data.createdAt || new Date().toISOString(),
                     updatedAt: serviceResponse.data.updatedAt || new Date().toISOString(),
@@ -383,7 +617,7 @@ setProductCategories(categories);
                   } as never);
                 } catch (error) {
                   console.error('Error fetching service data:', error);
-                  showToast('This service doesn\'t exist');
+                  showToast("This service doesn't exist");
                 }
               }}
             >
@@ -405,9 +639,9 @@ setProductCategories(categories);
                         ? StringReduce({ text: capitalizeFirstLetter(service.serviceCategoryName) })
                         : formatDate(service.serviceDate)}
                     </Text>
-
                   </View>
                 </View>
+
                 <View style={styles.amountContainer}>
                   <Text style={styles.amountText}>
                     ₹
@@ -451,16 +685,15 @@ setProductCategories(categories);
     return (
       <View>
         {shouldShowTabs && (
-          <ScrollView 
-            horizontal 
+          <ScrollView
+            horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.subTabContainer}
             contentContainerStyle={styles.subTabContentContainer}
           >
             {productCategories.map(category => {
-              // Skip if category is not a string or empty
               if (typeof category !== 'string' || !category.trim()) return null;
-              
+  
               return (
                 <TouchableOpacity
                   key={category}
@@ -469,8 +702,8 @@ setProductCategories(categories);
                     selectedProductFilter === category && styles.activeTab
                   ]}
                   onPress={() => {
-                    setSelectedProductFilter(category);
-                    applyProductFilter(productList, category);
+                    setSelectedProductFilter(category.toLowerCase());
+                    applyProductFilter(productList, category.toLowerCase());
                   }}
                 >
                   <Text
@@ -488,8 +721,9 @@ setProductCategories(categories);
         )}
   
         <ScrollView>
-          {filteredProductList.length > 0 ? (  // Use filteredProductList instead of productList
+          {filteredProductList.length > 0 ? (
             filteredProductList.map((product, index) => (
+              
               <TouchableOpacity
                 key={index}
                 style={styles.serviceCard}
@@ -532,9 +766,9 @@ setProductCategories(categories);
                   <View style={styles.avatarSection}>
                     <View style={styles.avatarContainer}>
                       <MaterialCommunityIcons
-                        name="cart-outline"
-                        size={24}
-                        color="#555"
+                        name="cube-outline"
+                        size={responsiveFontSize(3)}
+                        color="#6643B5"
                       />
                     </View>
                     <View>
@@ -542,13 +776,18 @@ setProductCategories(categories);
                         {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
                       </Text>
                       <Text style={styles.serviceCategory}>
-                        ₹{product.productAmount || 0}
-                      </Text>
+  {(() => {
+    console.log('Rendering product:', product.productName, '| categoryName:', product.productCategoryName);
+    return capitalizeFirstLetter(product.productCategoryName || 'Uncategorized');
+  })()}
+</Text>
+
                     </View>
                   </View>
                   <View style={styles.amountContainer}>
                     <Text style={styles.amountText}>
-                      {formatDate(product.productCreatedDate || product.createdAt)}
+                      {/* {formatDate(product.productCreatedDate || product.createdAt)} */}
+                      ₹{product.productAmount || 0}
                     </Text>
                     <Image
                       source={require('../../assets/Icons/arrowleft.png')}
@@ -567,6 +806,7 @@ setProductCategories(categories);
       </View>
     );
   };
+  
 
   // Expenses tab content
   const renderExpensesContent = () => {
@@ -911,18 +1151,14 @@ setProductCategories(categories);
       </View>
       {/* Tab Content */}
 
-      {/* {selectedTab === 'Services' && filteredServiceList.length > 0 && (
+      {selectedTab === 'Services' && (
         <View style={styles.subTabContainer}>
           <TouchableOpacity
             style={[
               styles.tab,
               selectedServiceSubTab === 'Specialized' && styles.activeTab
             ]}
-            onPress={() => {
-              setSelectedServiceSubTab('Specialized');
-              setSelectedServiceFilter('all');
-              applyServiceFilter(serviceList, 'all', 'Specialized');
-            }}
+            onPress={() => handleSubTabChange('Specialized')}
           >
             <Text style={[
               styles.subTabText,
@@ -937,11 +1173,7 @@ setProductCategories(categories);
               styles.subTab,
               selectedServiceSubTab === 'Given' && styles.activeTab
             ]}
-            onPress={() => {
-              setSelectedServiceSubTab('Given');
-              setSelectedServiceFilter('all');
-              applyServiceFilter(serviceGivenList, 'all', 'Given');
-            }}
+            onPress={() => handleSubTabChange('Given')}
           >
             <Text style={[
               styles.subTabText,
@@ -951,83 +1183,8 @@ setProductCategories(categories);
             </Text>
           </TouchableOpacity>
         </View>
-      )} */}
-      {selectedTab === 'Services' &&
-        (serviceList.length > 0 || serviceGivenList.length > 0) && (
-          <View style={styles.subTabContainer}>
-            <TouchableOpacity
-              style={[
-                styles.tab,
-                selectedServiceSubTab === 'Specialized' && styles.activeTab,
-              ]}
-              onPress={() => {
-                setSelectedServiceSubTab('Specialized');
-                setSelectedServiceFilter('all');
-                applyServiceFilter(serviceList, 'all', 'Specialized');
-              }}
-            >
-              <Text
-                style={[
-                  styles.subTabText,
-                  selectedServiceSubTab === 'Specialized' && styles.activeSubTabText,
-                ]}
-              >
-                Specialized Services
-              </Text>
-            </TouchableOpacity>
+      )}
 
-            <TouchableOpacity
-              style={[
-                styles.subTab,
-                selectedServiceSubTab === 'Given' && styles.activeTab,
-              ]}
-              onPress={() => {
-                setSelectedServiceSubTab('Given');
-                setSelectedServiceFilter('all');
-                applyServiceFilter(serviceGivenList, 'all', 'Given');
-              }}
-            >
-              <Text
-                style={[
-                  styles.subTabText,
-                  selectedServiceSubTab === 'Given' && styles.activeSubTabText,
-                ]}
-              >
-                Services Given
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-
-      {/* {selectedTab === 'Products' && filteredProductList.length > 0 && (
-        <View style={styles.subTabContainer}>
-          {uniqueProducts
-            .filter(productName => productName.toLowerCase() !== 'all')
-            .map(productName => (
-              <TouchableOpacity
-                key={productName}
-                style={[
-                  styles.subTab,
-                  selectedProductFilter === productName && styles.activeTab
-                ]}
-                onPress={() => {
-                  setSelectedProductFilter(productName);
-                  applyProductFilter(productList, productName);
-                }}
-              >
-                <Text
-                  style={[
-                    styles.subTabText,
-                    selectedProductFilter === productName && styles.activeSubTabText
-                  ]}
-                >
-                  {productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
-                </Text>
-              </TouchableOpacity>
-            ))}
-        </View>
-      )} */}
 
       {selectedTab === 'Expenses' && expenseList.length > 0 && (
         <View style={styles.subTabContainer}>
@@ -1295,8 +1452,8 @@ const styles = StyleSheet.create({
     height: responsiveWidth(10),
   },
   avatarImage: {
-    height: responsiveWidth(8),
-    width: responsiveWidth(8),
+    height: responsiveWidth(5),
+    width: responsiveWidth(5),
     borderRadius: 50,
   },
   avatarImagee: {
