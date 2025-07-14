@@ -2039,6 +2039,33 @@ setSelectedCountryCode('+91'); // or your default
     const handleSubmit = async () => {
         try {
             setIsAdding(true);
+            const trimmedPhone = employeeData.employeeMobileNumber?.trim() || '';
+
+if (trimmedPhone.length === 0) {
+  setValidationErrors(prevErrors => ({
+    ...prevErrors,
+    employeeMobileNumber: 'Mobile number is required',
+  }));
+  setIsAdding(false);
+  return false;
+}
+
+// ✅ Check duplicate number early before continuing
+const isDuplicatePhone = allList.some(
+  (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+    item.employeeMobileNumber?.trim() === trimmedPhone &&
+    item.employeeStatus !== 'delete'
+);
+
+if (isDuplicatePhone) {
+  setValidationErrors(prevErrors => ({
+    ...prevErrors,
+    employeeMobileNumber: 'Employee with this phone number already exists...',
+  }));
+  setIsAdding(false); // important: reset loader
+  return false;
+}
+
 
             // Validation
             await employeeFormSchema.validate(employeeData, {
@@ -2051,23 +2078,6 @@ setSelectedCountryCode('+91'); // or your default
             employeeData.employeeDOB = selectedDOB;
             employeeData.employeeStatus = 'active';
             employeeData.countryCode = selectedCountryCode; // ✅ Attach countryCode
-
-            // Check for duplicate phone number
-            const trimmedPhone = employeeData.employeeMobileNumber.trim();
-            console.log(employeeData.employeeMobileNumber);
-            const isDuplicatePhone = allList.some(
-                (item) =>
-                  item.employeeMobileNumber.trim() === trimmedPhone &&
-                  item.employeeStatus !== 'delete'
-              );
-          
-              if (isDuplicatePhone) {
-                setValidationErrors(prev => ({
-                  ...prev,
-                  employeeMobileNumber: 'Employee with this mobile number already exists',
-                }));
-                return false;
-              }
 
             // Convert email to lowercase
             const trimmedEmail = employeeData.employeeEmail?.trim().toLowerCase() || '';
@@ -3172,7 +3182,6 @@ setSelectedCountryCode('+91'); // or your default
                                 borderRadius: responsiveWidth(3),
                                 height: responsiveHeight(6),
                                 paddingHorizontal: responsiveWidth(2),
-                                marginBottom: responsiveHeight(1)
                             }}>
                                 {/* Country Picker with Flag */}
                                 <PhoneInput
@@ -5813,7 +5822,7 @@ setSelectedCountryCode('+91'); // or your default
                         overflow: 'hidden',
                         marginHorizontal: responsiveWidth(2)
                     }}
-                    
+                
                     // onPress={async () => {
                     //     console.log('Going to handle submit');
                     //     try {
@@ -5873,15 +5882,78 @@ setSelectedCountryCode('+91'); // or your default
                     //     }
                     // }}
                     onPress={async () => {
-                        setValidationErrors({}); // clear previous errors
-                        const result = await handleSubmit(); // run full validation + duplicate check + API call
+                        console.log('Going to handle submit');
+                        try {
+                          // 1️⃣ Run Yup validation first
+                          await employeeFormSchema.validate(employeeData, {
+                            abortEarly: false,
+                            context: { type: employeeData.employeeSalaryDetails.type },
+                          });
                       
-                        if (result === true) {
-                          setVisible(false); // ✅ Only close modal if everything succeeded
-                          onClose(); // trigger refresh, loader, etc.
+                          // 2️⃣ Custom duplicate mobile number check BEFORE closing modal
+                          const trimmedPhone = employeeData.employeeMobileNumber?.trim() || '';
+                          const isDuplicatePhone = allList.some(
+                            (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+                              item.employeeMobileNumber?.trim() === trimmedPhone &&
+                              item.employeeStatus !== 'delete'
+                          );
+                      
+                          if (isDuplicatePhone) {
+                            setValidationErrors(prevErrors => ({
+                              ...prevErrors,
+                              employeeMobileNumber: 'Employee with this phone number already exists...',
+                            }));
+                            return; // ⛔️ STOP before closing modal
+                          }
+                      
+                          // 3️⃣ Everything valid — now close modal and proceed
+                          setVisible(false);
+                          onClose(); // triggers full-screen loader
+                      
+                          // 4️⃣ Show loader
+                          setLoading(true);
+                          setHasFetchedOnce(false);
+                      
+                          // 5️⃣ Submit
+                          const result = await handleSubmit();
+                          console.log('Handle submit result:', result);
+                      
+                          // Loader will be stopped after `onSubmit()` or similar
+                        } catch (error) {
+                          console.error('Error submitting employee:', error);
+                      
+                          // ✅ Handle Yup validation errors
+                          if (error instanceof yup.ValidationError) {
+                            const errors: any = {};
+                            error.inner.forEach((e: any) => {
+                              if (e.path) {
+                                if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
+                                  errors.fixedSalaryValue = e.message;
+                                } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
+                                  errors.commissionValue = e.message;
+                                } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
+                                  errors.perHourSalary = e.message;
+                                } else if (e.path.includes('employeeSalaryDetails.type')) {
+                                  errors.salaryType = e.message;
+                                } else {
+                                  const fieldName = e.path.split('.').pop();
+                                  errors[fieldName] = e.message;
+                                }
+                              }
+                            });
+                            setValidationErrors(errors); // ✅ Stay in modal, show field errors
+                          } else {
+                            Toast.show({
+                              text1: 'Failed to create employee',
+                              text2: 'Please try again',
+                              type: 'error',
+                              position: 'bottom',
+                              visibilityTime: 3000,
+                              autoHide: true,
+                            });
+                          }
                         }
                       }}
-                      
                       
                     disabled={isAdding}
                 >
