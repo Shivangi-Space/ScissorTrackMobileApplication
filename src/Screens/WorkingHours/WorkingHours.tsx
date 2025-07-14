@@ -254,8 +254,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   const autoFillWorkingHours = () => {
     // Example: 9:00 AM to 5:00 PM for all days
-    const defaultFrom = '09:00';
-    const defaultTo = '05:00';
+    const defaultFrom = '10:00';
+    const defaultTo = '08:00';
     const defaultFromPeriod = 'AM';
     const defaultToPeriod = 'PM';
 
@@ -392,7 +392,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
           {/* Autofill button moved below weekdays */}
           <View style={styles.autofillContainer}>
             <View style={styles.defaultTimingsContainer}>
-              <Text style={styles.defaultTimingsText}>Default timing: 9:00 AM - 5:00 PM</Text>
+              <Text style={styles.defaultTimingsText}>Default timing: 10:00 AM - 8:00 PM</Text>
             </View>
             <TouchableOpacity
               onPress={() => {
