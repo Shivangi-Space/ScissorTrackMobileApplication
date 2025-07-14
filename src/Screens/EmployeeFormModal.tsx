@@ -695,7 +695,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         Fri: 'Friday',
         Sat: 'Saturday',
         Sun: 'Sunday',
-      };
+    };
 
 
     useEffect(() => {
@@ -711,7 +711,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 const closed = response?.data?.closedDays || [];
                 if (Array.isArray(closed)) {
                     setClosedDays(closed.map(day => day.toLowerCase())); // ✅ normalize to lowercase
-                  }
+                }
                 if (Array.isArray(businessHours)) {
                     setSalonBusinessHours(businessHours);
                     businessHours.forEach((slot: any, index: number) => {
@@ -777,53 +777,53 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     //     fetchSkills();
     // }, [customerId]);
 
-//    useEffect(() => {
-//   const fetchSkills = async () => {
-//     try {
-//       const response = await getAllEmployeeSkillsList(customerId, salonId);
-//       console.log("Skills array: ", JSON.stringify(response, null, 2));
-//       const fetchedSkills = response?.data || [];
-//       setSkills(fetchedSkills); // ✅ Must be an array
-//     } catch (error) {
-//       console.error('Error fetching skills:', error);
-//       setSkills([]); // fallback
-//     }
-//   };
+    //    useEffect(() => {
+    //   const fetchSkills = async () => {
+    //     try {
+    //       const response = await getAllEmployeeSkillsList(customerId, salonId);
+    //       console.log("Skills array: ", JSON.stringify(response, null, 2));
+    //       const fetchedSkills = response?.data || [];
+    //       setSkills(fetchedSkills); // ✅ Must be an array
+    //     } catch (error) {
+    //       console.error('Error fetching skills:', error);
+    //       setSkills([]); // fallback
+    //     }
+    //   };
 
-//   fetchSkills();
-// }, [customerId]);
+    //   fetchSkills();
+    // }, [customerId]);
 
-// Replace your current useEffect for fetching skills with this:
-useEffect(() => {
-    const fetchSkills = async () => {
-      try {
-        const response = await getAllEmployeeSkillsList(customerId, salonId);
-        
-        // Handle different response structures
-        let fetchedSkills: Skill[] = [];
-        
-        if (Array.isArray(response?.data)) {
-          // Case 1: response.data is already the skills array
-          fetchedSkills = response.data;
-        } else if (Array.isArray(response?.data?.data)) {
-          // Case 2: response.data.data contains the skills array
-          fetchedSkills = response.data.data;
-        } else {
-          console.warn("Unexpected skills response structure:", response);
+    // Replace your current useEffect for fetching skills with this:
+    useEffect(() => {
+        const fetchSkills = async () => {
+            try {
+                const response = await getAllEmployeeSkillsList(customerId, salonId);
+
+                // Handle different response structures
+                let fetchedSkills: Skill[] = [];
+
+                if (Array.isArray(response?.data)) {
+                    // Case 1: response.data is already the skills array
+                    fetchedSkills = response.data;
+                } else if (Array.isArray(response?.data?.data)) {
+                    // Case 2: response.data.data contains the skills array
+                    fetchedSkills = response.data.data;
+                } else {
+                    console.warn("Unexpected skills response structure:", response);
+                }
+
+                console.log("Fetched skills:", fetchedSkills);
+                setSkills(fetchedSkills);
+            } catch (error) {
+                console.error('Error fetching skills:', error);
+                setSkills([]);
+            }
+        };
+
+        if (customerId && salonId) {
+            fetchSkills();
         }
-        
-        console.log("Fetched skills:", fetchedSkills);
-        setSkills(fetchedSkills);
-      } catch (error) {
-        console.error('Error fetching skills:', error);
-        setSkills([]);
-      }
-    };
-  
-    if (customerId && salonId) {
-      fetchSkills();
-    }
-  }, [customerId, salonId]);
+    }, [customerId, salonId]);
 
     useEffect(() => {
         if (isServiceModalVisible) {
@@ -1727,7 +1727,7 @@ useEffect(() => {
         });
 
         setPhoneNumber('');
-setSelectedCountryCode('+91'); // or your default
+        setSelectedCountryCode('+91'); // or your default
 
         setSelectedSkills([]);
         setSelectedJoiningDate(null);
@@ -2041,30 +2041,30 @@ setSelectedCountryCode('+91'); // or your default
             setIsAdding(true);
             const trimmedPhone = employeeData.employeeMobileNumber?.trim() || '';
 
-if (trimmedPhone.length === 0) {
-  setValidationErrors(prevErrors => ({
-    ...prevErrors,
-    employeeMobileNumber: 'Mobile number is required',
-  }));
-  setIsAdding(false);
-  return false;
-}
+            if (trimmedPhone.length === 0) {
+                setValidationErrors(prevErrors => ({
+                    ...prevErrors,
+                    employeeMobileNumber: 'Mobile number is required',
+                }));
+                setIsAdding(false);
+                return false;
+            }
 
-// ✅ Check duplicate number early before continuing
-const isDuplicatePhone = allList.some(
-  (item: { employeeMobileNumber: string; employeeStatus: string }) =>
-    item.employeeMobileNumber?.trim() === trimmedPhone &&
-    item.employeeStatus !== 'delete'
-);
+            // ✅ Check duplicate number early before continuing
+            const isDuplicatePhone = allList.some(
+                (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+                    item.employeeMobileNumber?.trim() === trimmedPhone &&
+                    item.employeeStatus !== 'delete'
+            );
 
-if (isDuplicatePhone) {
-  setValidationErrors(prevErrors => ({
-    ...prevErrors,
-    employeeMobileNumber: 'Employee with this phone number already exists...',
-  }));
-  setIsAdding(false); // important: reset loader
-  return false;
-}
+            if (isDuplicatePhone) {
+                setValidationErrors(prevErrors => ({
+                    ...prevErrors,
+                    employeeMobileNumber: 'Employee with this phone number already exists...',
+                }));
+                setIsAdding(false); // important: reset loader
+                return false;
+            }
 
 
             // Validation
@@ -3194,16 +3194,16 @@ if (isDuplicatePhone) {
                                     withDarkTheme={false}
                                     // onChangeCountry={(country) => {
                                     //     setSelectedCountryCode(`+${country.callingCode[0]}`);
-                                        
+
                                     // }}
                                     onChangeCountry={(country) => {
                                         const code = `+${country.callingCode[0]}`;
                                         setSelectedCountryCode(code);
                                         setEmployeeData((prev: any) => ({
-                                          ...prev,
-                                          countryCode: code, // ✅ always store separately
+                                            ...prev,
+                                            countryCode: code, // ✅ always store separately
                                         }));
-                                      }}
+                                    }}
                                     containerStyle={{
                                         backgroundColor: '#f5f5f5',
                                         borderRadius: 10,
@@ -3892,83 +3892,83 @@ if (isDuplicatePhone) {
                                             ),
                                         )} */}
                                         {Object.entries(workingHours).map(([day, hours]) => {
-  const fullDayName = fullDayMap[day]; // Convert "Mon" → "Monday"
-  const isClosed = closedDays.includes(fullDayName.toLowerCase()); // Match against normalized closedDays
+                                            const fullDayName = fullDayMap[day]; // Convert "Mon" → "Monday"
+                                            const isClosed = closedDays.includes(fullDayName.toLowerCase()); // Match against normalized closedDays
 
-  return (
-    <View key={day} style={[styles.dayRow, isClosed && { opacity: 0.4 }]}>
-      <Text style={[styles.dayText, isClosed && { color: 'grey' }]}>
-        {day}
-      </Text>
+                                            return (
+                                                <View key={day} style={[styles.dayRow, isClosed && { opacity: 0.4 }]}>
+                                                    <Text style={[styles.dayText, isClosed && { color: 'grey' }]}>
+                                                        {day}
+                                                    </Text>
 
-      <View style={styles.timeInputContainer}>
-        <TouchableOpacity
-          style={styles.timeInput}
-          disabled={isClosed}
-          onPress={() => {
-            if (!isClosed) {
-              setActiveTimeField({ day, field: 'start' });
-              setTimePickerVisible(true);
-            }
-          }}>
-          <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
-            {hours.start || '00:00'}
-          </Text>
-        </TouchableOpacity>
+                                                    <View style={styles.timeInputContainer}>
+                                                        <TouchableOpacity
+                                                            style={styles.timeInput}
+                                                            disabled={isClosed}
+                                                            onPress={() => {
+                                                                if (!isClosed) {
+                                                                    setActiveTimeField({ day, field: 'start' });
+                                                                    setTimePickerVisible(true);
+                                                                }
+                                                            }}>
+                                                            <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+                                                                {hours.start || '00:00'}
+                                                            </Text>
+                                                        </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.periodButton}
-          disabled={isClosed}
-          onPress={() => {
-            if (!isClosed) {
-              setWorkingHours(prev => ({
-                ...prev,
-                [day]: {
-                  ...prev[day],
-                  startPeriod: prev[day].startPeriod === 'AM' ? 'PM' : 'AM',
-                },
-              }));
-            }
-          }}>
-          <Text style={styles.periodText}>{hours.startPeriod}</Text>
-        </TouchableOpacity>
+                                                        <TouchableOpacity
+                                                            style={styles.periodButton}
+                                                            disabled={isClosed}
+                                                            onPress={() => {
+                                                                if (!isClosed) {
+                                                                    setWorkingHours(prev => ({
+                                                                        ...prev,
+                                                                        [day]: {
+                                                                            ...prev[day],
+                                                                            startPeriod: prev[day].startPeriod === 'AM' ? 'PM' : 'AM',
+                                                                        },
+                                                                    }));
+                                                                }
+                                                            }}>
+                                                            <Text style={styles.periodText}>{hours.startPeriod}</Text>
+                                                        </TouchableOpacity>
 
-        <Text style={[styles.toText, isClosed && { color: 'grey' }]}>to</Text>
+                                                        <Text style={[styles.toText, isClosed && { color: 'grey' }]}>to</Text>
 
-        <TouchableOpacity
-          style={styles.timeInput}
-          disabled={isClosed}
-          onPress={() => {
-            if (!isClosed) {
-              setActiveTimeField({ day, field: 'end' });
-              setTimePickerVisible(true);
-            }
-          }}>
-          <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
-            {hours.end || '00:00'}
-          </Text>
-        </TouchableOpacity>
+                                                        <TouchableOpacity
+                                                            style={styles.timeInput}
+                                                            disabled={isClosed}
+                                                            onPress={() => {
+                                                                if (!isClosed) {
+                                                                    setActiveTimeField({ day, field: 'end' });
+                                                                    setTimePickerVisible(true);
+                                                                }
+                                                            }}>
+                                                            <Text style={{ color: isClosed ? '#bbb' : 'grey' }}>
+                                                                {hours.end || '00:00'}
+                                                            </Text>
+                                                        </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.periodButton}
-          disabled={isClosed}
-          onPress={() => {
-            if (!isClosed) {
-              setWorkingHours(prev => ({
-                ...prev,
-                [day]: {
-                  ...prev[day],
-                  endPeriod: prev[day].endPeriod === 'AM' ? 'PM' : 'AM',
-                },
-              }));
-            }
-          }}>
-          <Text style={styles.periodText}>{hours.endPeriod}</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-})}
+                                                        <TouchableOpacity
+                                                            style={styles.periodButton}
+                                                            disabled={isClosed}
+                                                            onPress={() => {
+                                                                if (!isClosed) {
+                                                                    setWorkingHours(prev => ({
+                                                                        ...prev,
+                                                                        [day]: {
+                                                                            ...prev[day],
+                                                                            endPeriod: prev[day].endPeriod === 'AM' ? 'PM' : 'AM',
+                                                                        },
+                                                                    }));
+                                                                }
+                                                            }}>
+                                                            <Text style={styles.periodText}>{hours.endPeriod}</Text>
+                                                        </TouchableOpacity>
+                                                    </View>
+                                                </View>
+                                            );
+                                        })}
                                     </ScrollView>
 
                                     {shiftTimeError !== '' && (
@@ -4018,7 +4018,7 @@ if (isDuplicatePhone) {
                                                 marginRight: 6,
                                             }}
                                         >
-                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
+                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                                         </TouchableOpacity>
 
                                         <TouchableOpacity onPress={() => {
@@ -4159,16 +4159,16 @@ if (isDuplicatePhone) {
                                         //         }))
                                         //       : []
                                         //   }
-                                          
+
                                         data={
                                             Array.isArray(skills) && skills.length > 0
-                                              ? skills.map(skill => ({
-                                                  skillId: skill.skillId,
-                                                  skillName: skill.skillName,
-                                                  disabled: false,
+                                                ? skills.map(skill => ({
+                                                    skillId: skill.skillId,
+                                                    skillName: skill.skillName,
+                                                    disabled: false,
                                                 }))
-                                              : []
-                                          }
+                                                : []
+                                        }
                                         maxHeight={300}
                                         labelField="skillName"
                                         valueField="skillId"
@@ -4441,7 +4441,7 @@ if (isDuplicatePhone) {
                                                         // marginRight: 6,
                                                     }}
                                                 >
-                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
+                                                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                                                 </TouchableOpacity>
                                                 <TouchableOpacity
                                                     onPress={handleAddManualSkill}
@@ -5812,7 +5812,7 @@ if (isDuplicatePhone) {
                         marginRight: 6,
                         opacity: isAdding ? 0.5 : 1, // ✅ make button look disabled
                     }}>
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2)  }}>Cancel</Text>
+                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                     style={{
@@ -5822,7 +5822,7 @@ if (isDuplicatePhone) {
                         overflow: 'hidden',
                         marginHorizontal: responsiveWidth(2)
                     }}
-                
+
                     // onPress={async () => {
                     //     console.log('Going to handle submit');
                     //     try {
@@ -5884,77 +5884,80 @@ if (isDuplicatePhone) {
                     onPress={async () => {
                         console.log('Going to handle submit');
                         try {
-                          // 1️⃣ Run Yup validation first
-                          await employeeFormSchema.validate(employeeData, {
-                            abortEarly: false,
-                            context: { type: employeeData.employeeSalaryDetails.type },
-                          });
-                      
-                          // 2️⃣ Custom duplicate mobile number check BEFORE closing modal
-                          const trimmedPhone = employeeData.employeeMobileNumber?.trim() || '';
-                          const isDuplicatePhone = allList.some(
-                            (item: { employeeMobileNumber: string; employeeStatus: string }) =>
-                              item.employeeMobileNumber?.trim() === trimmedPhone &&
-                              item.employeeStatus !== 'delete'
-                          );
-                      
-                          if (isDuplicatePhone) {
-                            setValidationErrors(prevErrors => ({
-                              ...prevErrors,
-                              employeeMobileNumber: 'Employee with this phone number already exists...',
-                            }));
-                            return; // ⛔️ STOP before closing modal
-                          }
-                      
-                          // 3️⃣ Everything valid — now close modal and proceed
-                          setVisible(false);
-                          onClose(); // triggers full-screen loader
-                      
-                          // 4️⃣ Show loader
-                          setLoading(true);
-                          setHasFetchedOnce(false);
-                      
-                          // 5️⃣ Submit
-                          const result = await handleSubmit();
-                          console.log('Handle submit result:', result);
-                      
-                          // Loader will be stopped after `onSubmit()` or similar
+                            // 1️⃣ Run Yup validation first
+                            await employeeFormSchema.validate(employeeData, {
+                                abortEarly: false,
+                                context: { type: employeeData.employeeSalaryDetails.type },
+                            });
+
+                            // 2️⃣ Custom duplicate mobile number check BEFORE closing modal
+                            const trimmedPhone = employeeData.employeeMobileNumber?.trim() || '';
+                            const isDuplicatePhone = allList.some(
+                                (item: { employeeMobileNumber: string; employeeStatus: string }) =>
+                                    item.employeeMobileNumber?.trim() === trimmedPhone &&
+                                    item.employeeStatus !== 'delete'
+                            );
+
+                            if (isDuplicatePhone) {
+                                setValidationErrors(prevErrors => ({
+                                    ...prevErrors,
+                                    employeeMobileNumber: 'Employee with this phone number already exists...',
+                                }));
+                                return; // ⛔️ STOP before closing modal
+                            }
+
+                            // 3️⃣ Everything valid — now close modal and proceed
+                            setVisible(false);
+                            onClose(); // triggers full-screen loader
+
+                            // ✅ Mark Add button as "submitting"
+                            setIsAdding(true); // 🔥 This disables Cancel button too
+
+                            // 4️⃣ Show loader
+                            setLoading(true);
+                            setHasFetchedOnce(false);
+
+                            // 5️⃣ Submit
+                            const result = await handleSubmit();
+                            console.log('Handle submit result:', result);
+
+                            // Loader will be stopped after `onSubmit()` or similar
                         } catch (error) {
-                          console.error('Error submitting employee:', error);
-                      
-                          // ✅ Handle Yup validation errors
-                          if (error instanceof yup.ValidationError) {
-                            const errors: any = {};
-                            error.inner.forEach((e: any) => {
-                              if (e.path) {
-                                if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
-                                  errors.fixedSalaryValue = e.message;
-                                } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
-                                  errors.commissionValue = e.message;
-                                } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
-                                  errors.perHourSalary = e.message;
-                                } else if (e.path.includes('employeeSalaryDetails.type')) {
-                                  errors.salaryType = e.message;
-                                } else {
-                                  const fieldName = e.path.split('.').pop();
-                                  errors[fieldName] = e.message;
-                                }
-                              }
-                            });
-                            setValidationErrors(errors); // ✅ Stay in modal, show field errors
-                          } else {
-                            Toast.show({
-                              text1: 'Failed to create employee',
-                              text2: 'Please try again',
-                              type: 'error',
-                              position: 'bottom',
-                              visibilityTime: 3000,
-                              autoHide: true,
-                            });
-                          }
+                            console.error('Error submitting employee:', error);
+
+                            // ✅ Handle Yup validation errors
+                            if (error instanceof yup.ValidationError) {
+                                const errors: any = {};
+                                error.inner.forEach((e: any) => {
+                                    if (e.path) {
+                                        if (e.path.includes('employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue')) {
+                                            errors.fixedSalaryValue = e.message;
+                                        } else if (e.path.includes('employeeSalaryDetails.salaryType.commissionSalary.commissionValue')) {
+                                            errors.commissionValue = e.message;
+                                        } else if (e.path.includes('employeeSalaryDetails.salaryType.hourlySalary.perHourSalary')) {
+                                            errors.perHourSalary = e.message;
+                                        } else if (e.path.includes('employeeSalaryDetails.type')) {
+                                            errors.salaryType = e.message;
+                                        } else {
+                                            const fieldName = e.path.split('.').pop();
+                                            errors[fieldName] = e.message;
+                                        }
+                                    }
+                                });
+                                setValidationErrors(errors); // ✅ Stay in modal, show field errors
+                            } else {
+                                Toast.show({
+                                    text1: 'Failed to create employee',
+                                    text2: 'Please try again',
+                                    type: 'error',
+                                    position: 'bottom',
+                                    visibilityTime: 3000,
+                                    autoHide: true,
+                                });
+                            }
                         }
-                      }}
-                      
+                    }}
+
                     disabled={isAdding}
                 >
                     <LinearGradient

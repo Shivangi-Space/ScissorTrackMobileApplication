@@ -82,6 +82,8 @@ const SingleEmployeeScreen = () => {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [selectedServiceNames, setSelectedServiceNames] = useState<string[]>([]);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
+  const [groupedProducts, setGroupedProducts] = useState<{ [category: string]: any[] }>({});
+
 
 
 
@@ -124,6 +126,31 @@ const SingleEmployeeScreen = () => {
             setUniqueServices(serviceCategories);
 
             const productsData = response?.data?.productsSold || [];
+
+            const enrichedProducts = productsData.map(product => ({
+              productId: product.productId,
+              inventoryId: product.inventoryId,
+              productName: product.productName || 'Unknown Product',
+              price: product.price || 0,
+              sku: product.sku || '',
+              brand: product.brand ? {
+                brandId: product.brand.brandId,
+                brandName: product.brand.brandName
+              } : null,
+              category: {
+                productCategoryId: product.productCategoryId,
+                productCategoryName: product.productCategoryName || 
+                  (categoryMap[product.productCategoryId] || 'Uncategorized')
+              },
+              stockDetails: {
+                stockQuantity: product.stockQuantity || 0,
+                currentStock: product.currentStock || 0,
+                minimumStock: product.minimumStock || 5
+              },
+              // Include any other fields that SingleProductScreen expects
+              createdAt: product.createdAt,
+              updatedAt: product.updatedAt
+            }));
             setProductList(productsData);
             setFilteredProductList(productsData);
 
@@ -369,20 +396,29 @@ const SingleEmployeeScreen = () => {
     const normalizedCategory = category?.trim()?.toLowerCase();
   
     if (!normalizedCategory || normalizedCategory === 'all') {
-      setFilteredProductList(list);
+      // Group by category
+      const grouped: { [key: string]: any[] } = {};
+  
+      list.forEach(product => {
+        const catName = product?.category?.categoryName?.trim() || 'Uncategorized';
+        if (!grouped[catName]) grouped[catName] = [];
+        grouped[catName].push(product);
+      });
+  
+      setGroupedProducts(grouped);
+      setFilteredProductList([]); // clear flat list
     } else {
+      // Flat filter
       const filtered = list.filter(product => {
-        const prodCat = product.productCategoryName?.trim()?.toLowerCase();
+        const prodCat = product?.category?.categoryName?.trim()?.toLowerCase();
         return prodCat === normalizedCategory;
       });
   
+      setGroupedProducts({}); // clear grouped list
       setFilteredProductList(filtered);
     }
   };
   
-  
-  
-
   // Expense filter function (if needed)
   const applyExpenseFilter = (expenses: any[], filterValue: string) => {
     if (filterValue === 'all') {
@@ -679,134 +715,319 @@ const SingleEmployeeScreen = () => {
 
   // Products tab content
 
-  const renderProductsContent = () => {
-    const shouldShowTabs = productList.length > 0 || productCategories.length > 1;
+//   const renderProductsContent = () => {
+//     const shouldShowTabs = productList.length > 0 || productCategories.length > 1;
   
-    return (
-      <View>
-        {shouldShowTabs && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.subTabContainer}
-            contentContainerStyle={styles.subTabContentContainer}
-          >
-            {productCategories.map(category => {
-              if (typeof category !== 'string' || !category.trim()) return null;
+//     return (
+//       <View>
+//         {shouldShowTabs && (
+//           <ScrollView
+//             horizontal
+//             showsHorizontalScrollIndicator={false}
+//             style={styles.subTabContainer}
+//             contentContainerStyle={styles.subTabContentContainer}
+//           >
+//             {productCategories.map(category => {
+//               if (typeof category !== 'string' || !category.trim()) return null;
   
-              return (
-                <TouchableOpacity
-                  key={category}
-                  style={[
-                    styles.subTab,
-                    selectedProductFilter === category && styles.activeTab
-                  ]}
-                  onPress={() => {
-                    setSelectedProductFilter(category.toLowerCase());
-                    applyProductFilter(productList, category.toLowerCase());
-                  }}
-                >
-                  <Text
-                    style={[
-                      styles.subTabText,
-                      selectedProductFilter === category && styles.activeSubTabText
-                    ]}
-                  >
-                    {capitalizeFirstLetter(category)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
+//               return (
+//                 <TouchableOpacity
+//                   key={category}
+//                   style={[
+//                     styles.subTab,
+//                     selectedProductFilter === category && styles.activeTab
+//                   ]}
+//                   onPress={() => {
+//                     setSelectedProductFilter(category.toLowerCase());
+//                     applyProductFilter(productList, category.toLowerCase());
+//                   }}
+//                 >
+//                   <Text
+//                     style={[
+//                       styles.subTabText,
+//                       selectedProductFilter === category && styles.activeSubTabText
+//                     ]}
+//                   >
+//                     {capitalizeFirstLetter(category)}
+//                   </Text>
+//                 </TouchableOpacity>
+//               );
+//             })}
+//           </ScrollView>
+//         )}
   
-        <ScrollView>
-          {filteredProductList.length > 0 ? (
-            filteredProductList.map((product, index) => (
+//         <ScrollView>
+//           {filteredProductList.length > 0 ? (
+//             filteredProductList.map((product, index) => (
               
+//               <TouchableOpacity
+//                 key={index}
+//                 style={styles.serviceCard}
+//                 onPress={async () => {
+//                   try {
+//                     if (!product?.productId) {
+//                       showToast("This product doesn't exist");
+//                       return;
+//                     }
+  
+//                     const response = await getSingleProduct(
+//                       org.customerId,
+//                       org.salonId,
+//                       product.productId
+//                     );
+  
+//                     if (
+//                       response?.statuscode === 404 ||
+//                       !response?.data ||
+//                       Object.keys(response.data).length === 0 ||
+//                       ['deleted', 'inactive'].includes(response.data.status?.toLowerCase())
+//                     ) {
+//                       showToast("This product doesn't exist");
+//                       return;
+//                     }
+  
+//                     navigation.navigate('SingleProduct' as never, {
+//                       product: {
+//                         ...response.data,
+//                         productId: response.data.productId || product.productId,
+//                       },
+//                     } as never);
+//                   } catch (err) {
+//                     console.error('Error fetching product:', err);
+//                     showToast("This product doesn't exist");
+//                   }
+//                 }}
+//               >
+//                 <View style={styles.cardListContent}>
+//                   <View style={styles.avatarSection}>
+//                     <View style={styles.avatarContainer}>
+//                       <MaterialCommunityIcons
+//                         name="cube-outline"
+//                         size={responsiveFontSize(3)}
+//                         color="#6643B5"
+//                       />
+//                     </View>
+//                     <View>
+//                       <Text style={styles.serviceName}>
+//                         {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
+//                       </Text>
+//                       <Text style={styles.serviceCategory}>
+//   {capitalizeFirstLetter(
+//     product?.category?.categoryName?.trim() || 'Uncategorized'
+//   )}
+// </Text>
+
+//                     </View>
+//                   </View>
+//                   <View style={styles.amountContainer}>
+//                     <Text style={styles.amountText}>
+//                       {/* {formatDate(product.productCreatedDate || product.createdAt)} */}
+//                       ₹{product.productAmount || 0}
+//                     </Text>
+//                     <Image
+//                       source={require('../../assets/Icons/arrowleft.png')}
+//                       style={styles.chevronIcon}
+//                     />
+//                   </View>
+//                 </View>
+//               </TouchableOpacity>
+//             ))
+//           ) : (
+//             <View style={styles.emptyContainer}>
+//               <Text style={styles.emptyText}>No products found</Text>
+//             </View>
+//           )}
+//         </ScrollView>
+//       </View>
+//     );
+//   };
+const renderProductsContent = () => {
+  const shouldShowTabs = productList.length > 0 || productCategories.length > 1;
+  
+  // Determine which products to display
+  const productsToDisplay = 
+    !selectedProductFilter || selectedProductFilter === 'all' 
+      ? productList 
+      : filteredProductList;
+
+  return (
+    <View>
+      {shouldShowTabs && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.subTabContainer}
+          contentContainerStyle={styles.subTabContentContainer}
+        >
+          {productCategories.map(category => {
+            if (typeof category !== 'string' || !category.trim()) return null;
+
+            return (
               <TouchableOpacity
-                key={index}
-                style={styles.serviceCard}
-                onPress={async () => {
-                  try {
-                    if (!product?.productId) {
-                      showToast("This product doesn't exist");
-                      return;
-                    }
-  
-                    const response = await getSingleProduct(
-                      org.customerId,
-                      org.salonId,
-                      product.productId
-                    );
-  
-                    if (
-                      response?.statuscode === 404 ||
-                      !response?.data ||
-                      Object.keys(response.data).length === 0 ||
-                      ['deleted', 'inactive'].includes(response.data.status?.toLowerCase())
-                    ) {
-                      showToast("This product doesn't exist");
-                      return;
-                    }
-  
-                    navigation.navigate('SingleProduct' as never, {
-                      product: {
-                        ...response.data,
-                        productId: response.data.productId || product.productId,
-                      },
-                    } as never);
-                  } catch (err) {
-                    console.error('Error fetching product:', err);
-                    showToast("This product doesn't exist");
-                  }
+                key={category}
+                style={[
+                  styles.subTab,
+                  selectedProductFilter === category && styles.activeTab
+                ]}
+                onPress={() => {
+                  setSelectedProductFilter(category.toLowerCase());
+                  applyProductFilter(productList, category.toLowerCase());
                 }}
               >
-                <View style={styles.cardListContent}>
-                  <View style={styles.avatarSection}>
-                    <View style={styles.avatarContainer}>
-                      <MaterialCommunityIcons
-                        name="cube-outline"
-                        size={responsiveFontSize(3)}
-                        color="#6643B5"
-                      />
-                    </View>
-                    <View>
-                      <Text style={styles.serviceName}>
-                        {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
-                      </Text>
-                      <Text style={styles.serviceCategory}>
-  {(() => {
-    console.log('Rendering product:', product.productName, '| categoryName:', product.productCategoryName);
-    return capitalizeFirstLetter(product.productCategoryName || 'Uncategorized');
-  })()}
-</Text>
+                <Text
+                  style={[
+                    styles.subTabText,
+                    selectedProductFilter === category && styles.activeSubTabText
+                  ]}
+                >
+                  {capitalizeFirstLetter(category)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
 
-                    </View>
-                  </View>
-                  <View style={styles.amountContainer}>
-                    <Text style={styles.amountText}>
-                      {/* {formatDate(product.productCreatedDate || product.createdAt)} */}
-                      ₹{product.productAmount || 0}
-                    </Text>
-                    <Image
-                      source={require('../../assets/Icons/arrowleft.png')}
-                      style={styles.chevronIcon}
+      <ScrollView>
+        {productsToDisplay.length > 0 ? (
+          productsToDisplay.map((product, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.serviceCard}
+//              onPress={async () => {
+//   try {
+//     if (!product?.productId) {
+//       showToast("This product doesn't exist");
+//       return;
+//     }
+
+//     const response = await getSingleProduct(
+//       org.customerId,
+//       org.salonId,
+//       product.productId
+//     );
+
+//     if (
+//       response?.statuscode === 404 ||
+//       !response?.data ||
+//       Object.keys(response.data).length === 0 ||
+//       ['deleted', 'inactive'].includes(response.data.status?.toLowerCase())
+//     ) {
+//       showToast("This product doesn't exist");
+//       return;
+//     }
+
+//     // Create a properly formatted product object
+//     const enrichedProduct = {
+//       ...response.data,
+//       productId: response.data.productId || product.productId,
+//       productName: response.data.productName || product.productName || 'Unknown Product',
+//       category: response.data.category || {
+//         productCategoryId: product.productCategoryId,
+//         productCategoryName: product.productCategoryName || 'Uncategorized'
+//       },
+//       brand: response.data.brand || product.brand || null,
+//       price: response.data.price || product.price || 0,
+//       stockDetails: response.data.stockDetails || {
+//         stockQuantity: product.stockQuantity || 0,
+//         currentStock: product.currentStock || 0,
+//         minimumStock: product.minimumStock || 0
+//       }
+//     };
+
+//     console.log('Navigating to SingleProduct with:', enrichedProduct);
+    
+//     navigation.navigate('SingleProduct' as never, {
+//       product: enrichedProduct,
+//       onDelete: () => {
+//         // Optional: Add refresh logic if needed
+//       }
+//     } as never);
+//   } catch (err) {
+//     console.error('Error fetching product:', err);
+//     showToast("This product doesn't exist");
+//   }
+// }}
+onPress={async () => {
+  try {
+    if (!product?.productId) {
+      showToast("This product doesn't exist");
+      return;
+    }
+
+    // Create the properly structured product object
+    const productToNavigate = {
+      ...product,
+      // Ensure all required fields are present
+      productName: product.productName || 'Unknown Product',
+      category: product.category || {
+        productCategoryId: product.productCategoryId,
+        productCategoryName: product.productCategoryName || 'Uncategorized'
+      },
+      brand: product.brand || null,
+      stockDetails: product.stockDetails || {
+        stockQuantity: 0,
+        currentStock: 0,
+        minimumStock: 5
+      }
+    };
+
+    console.log('Navigating with product:', productToNavigate);
+    
+    navigation.navigate('SingleProduct' as never, {
+      product: productToNavigate,
+      onDelete: () => {
+        // Optional refresh logic
+        fetchEmployeeDetails();
+      }
+    } as never);
+  } catch (err) {
+    console.error('Error navigating to product:', err);
+    showToast("Failed to open product details");
+  }
+}}
+            >
+              <View style={styles.cardListContent}>
+                <View style={styles.avatarSection}>
+                  <View style={styles.avatarContainer}>
+                    <MaterialCommunityIcons
+                      name="cube-outline"
+                      size={responsiveFontSize(3)}
+                      color="#6643B5"
                     />
                   </View>
+                  <View>
+                    <Text style={styles.serviceName}>
+                      {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
+                    </Text>
+                    <Text style={styles.serviceCategory}>
+                      {capitalizeFirstLetter(
+                        product?.category?.categoryName?.trim() || 'Uncategorized'
+                      )}
+                    </Text>
+                  </View>
                 </View>
-              </TouchableOpacity>
-            ))
-          ) : (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No products found</Text>
-            </View>
-          )}
-        </ScrollView>
-      </View>
-    );
-  };
-  
+                <View style={styles.amountContainer}>
+                  <Text style={styles.amountText}>
+                    ₹{product.productAmount || 0}
+                  </Text>
+                  <Image
+                    source={require('../../assets/Icons/arrowleft.png')}
+                    style={styles.chevronIcon}
+                  />
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No products found</Text>
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
 
   // Expenses tab content
   const renderExpensesContent = () => {
