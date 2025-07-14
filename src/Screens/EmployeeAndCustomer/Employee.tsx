@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext, useRef, useMemo } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
 import {
   responsiveHeight,
@@ -255,7 +255,7 @@ const Employee = ({ }: EmployeeProps) => {
   );
 
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
-
+  const memoizedEmployees = useMemo(() => filteredEmployees, [filteredEmployees]);
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
 
@@ -1112,32 +1112,26 @@ const Employee = ({ }: EmployeeProps) => {
   }, [showEmployeeModal]);
   if (!isInitialLoad && !refreshKey) return;
 
-
-  // const getList = async (customerId: any, idSalon: any) => {
+  // const getList = async (customerId: any, idSalon: any, skipCheck = false) => {
   //   const requestId = ++latestRequestId.current;
   //   try {
-  //     if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
-  //     setLoading(true); // Start loading
-  //     setSearchText(''); // Reset search text when refreshing data
-
+  //     if (!skipCheck && !isInitialLoad && !refreshKey) return;
+  
+  //     setLoading(true);
+  //     setSearchText('');
+  
   //     const response = await getAllEmployeeList(customerId, idSalon);
-  //     // ⛔ Ignore old responses if a newer one has started
-  //   if (requestId !== latestRequestId.current) return;
-
-  //     if (response?.data?.length > 0) {
-  //       const sortedEmployees = response.data
-  //         .filter((employee: any) => employee.employeeStatus !== 'delete')
-  //         .sort((a: any, b: any) => {
-  //           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  //         });
-
-  //       setAllList(sortedEmployees);
-  //       setFilteredEmployees(sortedEmployees);
-  //     } else {
-  //       setAllList([]);
-  //       setFilteredEmployees([]);
-  //     }
-  //   } catch (error: any) {
+  //     if (requestId !== latestRequestId.current) return;
+  
+  //     const filteredData = response?.data?.filter((emp: any) => emp.employeeStatus !== 'delete') || [];
+  
+  //     const sorted = filteredData.sort((a, b) =>
+  //       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  //     );
+  
+  //     setAllList(sorted);
+  //     setFilteredEmployees(sorted);
+  //   } catch (error) {
   //     console.error('Error fetching employees:', error);
   //   } finally {
   //     if (requestId === latestRequestId.current) {
@@ -1145,35 +1139,36 @@ const Employee = ({ }: EmployeeProps) => {
   //     }
   //   }
   // };
+ 
+  const [cachedData, setCachedData] = useState<any>(null);
 
-  const getList = async (customerId: any, idSalon: any, skipCheck = false) => {
-    const requestId = ++latestRequestId.current;
-    try {
-      if (!skipCheck && !isInitialLoad && !refreshKey) return;
+const getList = async (forceRefresh = false) => {
+  if (!customerId || !idSalon) return;
   
-      setLoading(true);
-      setSearchText('');
-  
-      const response = await getAllEmployeeList(customerId, idSalon);
-      if (requestId !== latestRequestId.current) return;
-  
-      const filteredData = response?.data?.filter((emp: any) => emp.employeeStatus !== 'delete') || [];
-  
-      const sorted = filteredData.sort((a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-  
-      setAllList(sorted);
-      setFilteredEmployees(sorted);
-    } catch (error) {
-      console.error('Error fetching employees:', error);
-    } finally {
-      if (requestId === latestRequestId.current) {
-        setLoading(false);
-      }
-    }
-  };
-  
+  // Return cached data if exists and not forcing refresh
+  if (cachedData && !forceRefresh && !isInitialLoad) {
+    setFilteredEmployees(cachedData);
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const response = await getAllEmployeeList(customerId, idSalon);
+    const filteredData = response?.data?.filter(emp => emp.employeeStatus !== 'delete') || [];
+    const sorted = filteredData.sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    
+    setAllList(sorted);
+    setFilteredEmployees(sorted);
+    setCachedData(sorted); // Cache the result
+  } catch (error) {
+    console.error('Error fetching employees:', error);
+  } finally {
+    setLoading(false);
+    setIsInitialLoad(false);
+  }
+};
 
   const refreshInBackground = async () => {
     try {
@@ -1205,9 +1200,10 @@ const Employee = ({ }: EmployeeProps) => {
   // useFocusEffect(
   //   React.useCallback(() => {
   //     if (customerId && idSalon) {
-  //       refreshInBackground();
+  //       getList(customerId, idSalon, true);
   //     }
   //     return () => {
+  //       // Cleanup
   //       setIsInitialLoad(true);
   //     };
   //   }, [customerId, idSalon]),
@@ -1215,15 +1211,10 @@ const Employee = ({ }: EmployeeProps) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      if (customerId && idSalon) {
-        getList(customerId, idSalon, true);
-      }
-      return () => {
-        // Cleanup
-        setIsInitialLoad(true);
-      };
-    }, [customerId, idSalon]),
+      getList(true); // Force refresh only when screen focuses
+    }, [])
   );
+
   const getSalonIdFromLocalStorage = async () => {
     try {
       customerIdw = await AsyncStorage.getItem('customerId');
@@ -2916,7 +2907,6 @@ const Employee = ({ }: EmployeeProps) => {
                     })}
                     style={styles.employeeCard}
                   >
-                    {/* Employee Card */}
                     <View style={styles.employeeCardHeader}>
                       <View style={{
                         width: responsiveWidth(12),
@@ -2972,6 +2962,7 @@ const Employee = ({ }: EmployeeProps) => {
                     </View>
                   </TouchableOpacity>
                 ))}
+                
               </ScrollView>
             )}
 

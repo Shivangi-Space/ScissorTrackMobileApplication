@@ -1551,7 +1551,6 @@ const Inventory = () => {
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
                       width: responsiveWidth(70),
-                      // marginBottom: responsiveHeight(1),
                       fontSize: responsiveFontSize(1.7),
                       borderWidth: 0,
                       color: '#000',
@@ -1582,7 +1581,6 @@ const Inventory = () => {
                       productCategories.length > 0
                         ? productCategories.map(category => ({
                           categoryId: category.productCategoryId,
-                          // categoryName: category.productCategoryName,
                           categoryName: capitalizeFirstLetter(category.productCategoryName),
                           disabled: false,
                         }))
@@ -1595,11 +1593,13 @@ const Inventory = () => {
                     maxHeight={responsiveHeight(40)}
                     labelField="categoryName"
                     valueField="categoryId"
-                    placeholder="Select category"
-                    search
+                    placeholder={productCategories.length === 0 ? 'No category found' : 'Select category'}
+                    search={productCategories.length > 0}
                     searchPlaceholder="Search category"
                     value={selectedProductCategory?.categoryId}
-                    onFocus={() => setShowProductCategoryDropdown(true)}
+                    onFocus={() => {
+                      if (productCategories.length > 0) setShowProductCategoryDropdown(true);
+                    }}
                     onBlur={() => setShowProductCategoryDropdown(false)}
                     onChange={(item) => {
                       if (!item.disabled) {
@@ -1610,8 +1610,10 @@ const Inventory = () => {
                     inputSearchStyle={{
                       borderRadius: responsiveWidth(2)
                     }}
-                    disable={isLoadingProductCategories}
-                    iconStyle={{ tintColor: '#6643b5' }}
+                    disable={isLoadingProductCategories || productCategories.length === 0}
+                    iconStyle={{
+                      tintColor: productCategories.length === 0 ? 'transparent' : '#6643b5'
+                    }}
                     renderItem={(item, selected) => (
                       <View
                         style={{
@@ -1619,7 +1621,6 @@ const Inventory = () => {
                           paddingHorizontal: responsiveWidth(3),
                           borderRadius: responsiveWidth(2),
                           backgroundColor: selected ? '#E194D3' : 'transparent',
-
                         }}
                       >
                         <Text
@@ -1635,7 +1636,6 @@ const Inventory = () => {
                       </View>
                     )}
                   />
-
 
                   <TouchableOpacity
                     onPress={toggleAddProductCategory}

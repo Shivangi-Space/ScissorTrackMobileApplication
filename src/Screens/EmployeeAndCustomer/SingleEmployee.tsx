@@ -673,9 +673,9 @@ setProductCategories(categories);
   if (loading || !employee?.employeeId) {
     return (
       <View style={styles.loaderContainer}>
-        <ActivityIndicator size={30} color="#884EA0" />
+        <ActivityIndicator size={30} color="#8A2BE2" />
         <Text style={{
-          color: '#884EA0',
+          color: '#8A2BE2',
           fontSize: 15,
           fontWeight: '500',
           marginTop: 10,

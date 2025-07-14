@@ -1920,127 +1920,135 @@ const ExpenseCreate = () => {
                       marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
                     }}>Expense category *</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: validationErrors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1) }}>
-                      <Dropdown
-                        style={{
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          marginBottom: responsiveHeight(1),
-                          borderWidth: 0,
-                          flex: 1,
-                        }}
-                        itemTextStyle={{
-                          color: '#000',
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5)
-                        }}
-                        placeholderStyle={{
-                          color: '#888',
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5)
-                        }}
-                        selectedTextStyle={{
-                          color: '#000',
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5)
-                        }}
-                        containerStyle={{
-                          borderRadius: responsiveWidth(2),
-                          marginHorizontal: responsiveWidth(1),
-                          marginVertical: responsiveHeight(0.2),
-                          overflow: 'hidden'
-                        }}
-                        data={categories.length > 0
-                          ? categories.map(category => ({
-                            categoryId: category.categoryId,
-                            categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
-                            disabled: false
-                          }))
-                          : [{
-                            categoryId: 'no-categories',
-                            categoryName: 'No categories found',
-                            disabled: true
-                          }]
-                        }
-                        maxHeight={responsiveHeight(40)}
-                        labelField="categoryName"
-                        valueField="categoryId"
-                        placeholder="Select category"
-                        search
-                        searchPlaceholder='Search category'
-                        value={selectedCategory?.categoryId}
-                        onFocus={() => setShowDropdown(true)}
-                        onBlur={() => setShowDropdown(false)}
-                        onChange={item => {
-                          if (!item.disabled) {
-                            handleCategorySelect(item);
-                            setValidationErrors(prevErrors => ({
-                              ...prevErrors,
-                              expenseCategoryName: '',
-                            }));
-                          }
-                        }}
-                        disable={isLoadingCategories}
-                        iconStyle={{ tintColor: '#6643b5' }}
-                        renderItem={(item, selected) => (
-                          <View style={{
-                            paddingVertical: responsiveHeight(1),
-                            paddingHorizontal: responsiveWidth(3),
-                            borderRadius: responsiveWidth(2),
-                            backgroundColor: selected ? '#E194D3' : 'transparent'
-                          }}>
-                            <Text style={{
-                              color: selected ? '#000' : '#000',
-                              fontSize: responsiveFontSize(1.7),
-                              paddingVertical: responsiveHeight(0.5),
-                              paddingLeft: responsiveWidth(2),
-                            }}>
-                              {item.categoryName}
-                            </Text>
-                          </View>
-                        )}
-                      />
+                   <View style={{
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: validationErrors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1)
+}}>
+  <Dropdown
+    style={{
+      backgroundColor: '#f5f5f5',
+      borderRadius: responsiveWidth(3),
+      paddingHorizontal: responsiveWidth(4),
+      height: responsiveHeight(6),
+      marginBottom: responsiveHeight(1),
+      borderWidth: 0,
+      flex: 1,
+    }}
+    itemTextStyle={{
+      color: '#000',
+      fontSize: responsiveFontSize(1.7),
+      paddingVertical: responsiveHeight(0.5)
+    }}
+    placeholderStyle={{
+      color: '#888',
+      fontSize: responsiveFontSize(1.7),
+      paddingVertical: responsiveHeight(0.5)
+    }}
+    selectedTextStyle={{
+      color: '#000',
+      fontSize: responsiveFontSize(1.7),
+      paddingVertical: responsiveHeight(0.5)
+    }}
+    containerStyle={{
+      borderRadius: responsiveWidth(2),
+      marginHorizontal: responsiveWidth(1),
+      marginVertical: responsiveHeight(0.2),
+      overflow: 'hidden'
+    }}
+    data={
+      categories.length > 0
+        ? categories.map(category => ({
+            categoryId: category.categoryId,
+            categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
+            disabled: false
+          }))
+        : [{
+            categoryId: 'no-categories',
+            categoryName: 'No categories found',
+            disabled: true
+          }]
+    }
+    maxHeight={responsiveHeight(40)}
+    labelField="categoryName"
+    valueField="categoryId"
+    placeholder={categories.length === 0 ? "No categories found" : "Select category"}
+    search={categories.length > 0}
+    searchPlaceholder="Search category"
+    value={selectedCategory?.categoryId}
+    onFocus={() => setShowDropdown(true)}
+    onBlur={() => setShowDropdown(false)}
+    onChange={item => {
+      if (!item.disabled) {
+        handleCategorySelect(item);
+        setValidationErrors(prevErrors => ({
+          ...prevErrors,
+          expenseCategoryName: '',
+        }));
+      }
+    }}
+    disable={isLoadingCategories || categories.length === 0}
+    iconStyle={{
+      tintColor: categories.length === 0 ? 'transparent' : '#6643b5',
+    }}
+    renderItem={(item, selected) => (
+      <View style={{
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(3),
+        borderRadius: responsiveWidth(2),
+        backgroundColor: selected ? '#E194D3' : 'transparent'
+      }}>
+        <Text style={{
+          color: selected ? '#000' : '#000',
+          fontSize: responsiveFontSize(1.7),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}>
+          {item.categoryName}
+        </Text>
+      </View>
+    )}
+  />
 
-                      {/* Add Category Button */}
-                      <TouchableOpacity
-                        onPress={() => setShowAddCategoryModal(true)}
-                        style={{
-                          marginLeft: responsiveWidth(3),
-                          height: responsiveHeight(5),
-                          width: responsiveHeight(5),
-                          borderRadius: responsiveHeight(2.5),
-                          overflow: 'hidden',
-                          zIndex: 1,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginBottom: responsiveHeight(1),
-                        }}
-                      >
-                        <LinearGradient
-                          colors={['#273186', '#E194D3']}
-                          start={{ x: 0.1, y: 0.1 }}
-                          end={{ x: 1, y: 0.5 }}
-                          style={{
-                            height: 40,
-                            width: 40,
-                            borderRadius: 150,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Text style={{
-                            color: '#fff',
-                            fontSize: 24,
-                            fontWeight: '600',
-                            textAlign: 'center',
-                          }}>
-                            +
-                          </Text>
-                        </LinearGradient>
-                      </TouchableOpacity>
-                    </View>
+  {/* Always visible ➕ Add Category Button */}
+  <TouchableOpacity
+    onPress={() => setShowAddCategoryModal(true)}
+    style={{
+      marginLeft: responsiveWidth(3),
+      height: responsiveHeight(5),
+      width: responsiveHeight(5),
+      borderRadius: responsiveHeight(2.5),
+      overflow: 'hidden',
+      zIndex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: responsiveHeight(1),
+    }}
+  >
+    <LinearGradient
+      colors={['#273186', '#E194D3']}
+      start={{ x: 0.1, y: 0.1 }}
+      end={{ x: 1, y: 0.5 }}
+      style={{
+        height: 40,
+        width: 40,
+        borderRadius: 150,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <Text style={{
+        color: '#fff',
+        fontSize: 24,
+        fontWeight: '600',
+        textAlign: 'center',
+      }}>
+        +
+      </Text>
+    </LinearGradient>
+  </TouchableOpacity>
+</View>
+
                     {validationErrors.expenseCategoryName && (
                       <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                         {validationErrors.expenseCategoryName}
