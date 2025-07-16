@@ -48,28 +48,60 @@ import moment from 'moment';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+// interface ExpenseData {
+//   expenseId: string;
+//   customerId: string;
+//   salonId: string;
+//   expenseName: string;
+//   expenseCategoryName: string;
+//   expenseAmount: string;
+//   expenseReceipt: string;
+//   expenseDescription: string;
+//   expenseCreatedDate: string;
+//   paymentStatus: string;
+//   paymentMode: string;
+//   expensePaidBy: string;
+//   categoryId?: string;
+//   expenseCategoryId?: string;
+//   category?: {
+//     categoryId: string;
+//     expenseCategoryName: string;
+//   };
+//   amountSettled?: string; // Add new field for amount settled
+//   settlementMode?: string; // Add new field for settlement mode
+//   settlementDate?: string; // Add new field for settlement date
+// }
 interface ExpenseData {
   expenseId: string;
   customerId: string;
   salonId: string;
   expenseName: string;
   expenseCategoryName: string;
-  expenseAmount: string;
+  expenseAmount: string | number;
   expenseReceipt: string;
   expenseDescription: string;
   expenseCreatedDate: string;
-  paymentStatus: string;
+  paymentStatus?: string;  // Not in response but used in your code
   paymentMode: string;
-  expensePaidBy: string;
+  expensePaidBy?: string;  // Not in response but used in your code
   categoryId?: string;
   expenseCategoryId?: string;
   category?: {
     categoryId: string;
     expenseCategoryName: string;
   };
-  amountSettled?: string; // Add new field for amount settled
-  settlementMode?: string; // Add new field for settlement mode
-  settlementDate?: string; // Add new field for settlement date
+  amountSettled?: string;
+  settlementMode?: string;
+  settlementDate?: string;
+  paidBy?: {  // From response
+    employeeId: string;
+    employeeName: string;
+  };
+  SettlementStatus?: string;  // From response
+  SettlementDate?: string;    // From response
+  expenseStatus?: string;    // From response
+  dateCreated?: string;      // From response
+  lastModified?: string;     // From response
 }
 
 interface ErrorState {
@@ -91,7 +123,6 @@ type ExpenseCreateStackParamList = {
 };
 
 const SingleExpenseScreen = () => {
-  // All hooks must be called at the top level in the same order every time
   const navigation =
     useNavigation<NativeStackNavigationProp<ExpenseCreateStackParamList>>();
   const route =
@@ -196,10 +227,40 @@ const SingleExpenseScreen = () => {
   let customerIdw: any;
   let salonIds: any;
 
-  console.log('Route Params:', route.params);
+  // console.log('Route Params:', route.params);
 
-  // All useEffect hooks must be at the top level, before any conditional logic
   //use effect for edit form
+  // useEffect(() => {
+  //   if (route.params?.expense) {
+  //     const expense = route.params.expense;
+  //     // Parse the date string to Date object
+  //     const [day, month, year] = expense.expenseCreatedDate.split('/');
+  //     const parsedDate = new Date(
+  //       parseInt(year), // year
+  //       parseInt(month) - 1, // month (0-based)
+  //       parseInt(day) // day
+  //     );
+  //     setSelectedDate(parsedDate);
+
+  //     setEditExpenseData({
+  //       customerId: expense.customerId,
+  //       salonId: expense.salonId,
+  //       expenseName: expense.expenseName,
+  //       expenseCategoryName: expense.expenseCategoryName,
+  //       expenseAmount: expense.expenseAmount.toString(),
+  //       expenseReceipt: expense.expenseReceipt,
+  //       expenseDescription: expense.expenseDescription || '',
+  //       expenseCreatedDate: expense.expenseCreatedDate,
+  //       paymentStatus: expense.paymentStatus,
+  //       paymentMode: expense.paymentMode,
+  //       expensePaidBy: expense.expensePaidBy || 'Self',
+  //       amountSettled: expense.amountSettled || 'no', // Default to 'no' if not set
+  //       settlementMode: expense.settlementMode || '', // Default to empty if not set
+  //       settlementDate: expense.settlementDate || '', // Default to empty if not set
+  //     });
+  //   }
+  // }, [route.params?.expense]);
+
   useEffect(() => {
     if (route.params?.expense) {
       const expense = route.params.expense;
@@ -212,21 +273,39 @@ const SingleExpenseScreen = () => {
       );
       setSelectedDate(parsedDate);
 
+      // Determine if amount is settled based on SettlementStatus
+      const isSettled = expense.SettlementStatus === 'pay';
+
       setEditExpenseData({
         customerId: expense.customerId,
         salonId: expense.salonId,
         expenseName: expense.expenseName,
-        expenseCategoryName: expense.expenseCategoryName,
+        expenseCategoryName: expense.category?.expenseCategoryName || '',
         expenseAmount: expense.expenseAmount.toString(),
         expenseReceipt: expense.expenseReceipt,
         expenseDescription: expense.expenseDescription || '',
         expenseCreatedDate: expense.expenseCreatedDate,
-        paymentStatus: expense.paymentStatus,
+        paymentStatus: isSettled ? 'Paid' : 'Due',
         paymentMode: expense.paymentMode,
-        expensePaidBy: expense.expensePaidBy || 'Self',
-        amountSettled: expense.amountSettled || 'no', // Default to 'no' if not set
-        settlementMode: expense.settlementMode || '', // Default to empty if not set
-        settlementDate: expense.settlementDate || '', // Default to empty if not set
+        expensePaidBy: expense.paidBy?.employeeName || 'Self',
+        amountSettled: isSettled ? 'yes' : 'no',
+        settlementMode: isSettled ? expense.paymentMode.toLowerCase() : '',
+        settlementDate: isSettled ? expense.SettlementDate : '',
+      });
+
+      // Set selected employee if paidBy exists
+      if (expense.paidBy) {
+        setSelectedPaidByEmployee({
+          label: expense.paidBy.employeeName,
+          value: expense.paidBy.employeeId
+        });
+      }
+
+      // Update settlement data state
+      setSettlementData({
+        amountSettled: isSettled ? 'yes' : 'no',
+        settlementDate: expense.SettlementDate || '',
+        paymentStatus: isSettled ? 'Paid' : 'Due'
       });
     }
   }, [route.params?.expense]);
@@ -258,6 +337,7 @@ const SingleExpenseScreen = () => {
           expenseId,
           expenseCreatedDate
         );
+        console.log("Response: ", JSON.stringify(response, null, 2));
 
         if (response?.data?.expense) {
           const expense = response.data.expense;
@@ -386,7 +466,7 @@ const SingleExpenseScreen = () => {
                 (category.expenseCategoryName || category.categoryName).slice(1),
               createdAt: category.createdAt || new Date().toISOString(), // Add createdAt field
             }))
-            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
+              .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()); // Sort by createdAt;
             console.log('Formatted categories:', formattedCategories); // Debug log
             setCategories(formattedCategories);
           }
@@ -408,7 +488,7 @@ const SingleExpenseScreen = () => {
         setIsLoadingEmployees(true);
         const storedCustomerId = await AsyncStorage.getItem('customerId');
         const storedSalonId = await getSalonId();
-        
+
         if (storedCustomerId && storedSalonId) {
           const response = await getAllEmployeeList(storedCustomerId, storedSalonId);
           if (response?.data) {
@@ -441,7 +521,7 @@ const SingleExpenseScreen = () => {
         settlementDate: expense.settlementDate || '',
         paymentStatus: isPaid ? 'Paid' : 'Due'
       });
-      
+
 
     }
   }, [expense]);
@@ -522,44 +602,98 @@ const SingleExpenseScreen = () => {
   };
 
   // Update the handleEditPress function
+  // const handleEditPress = async () => {
+  //   try {
+  //     // Set the edit modal visible
+  //     setIsEditModalVisible(true);
+
+  //     // Initialize form data with current expense data
+  //     const initialFormData = {
+  //       customerId: expense.customerId,
+  //       salonId: expense.salonId,
+  //       expenseName: expense.expenseName,
+  //       expenseCategoryName: expense.expenseCategoryName,
+  //       expenseAmount: expense.expenseAmount.toString(),
+  //       expenseReceipt: expense.expenseReceipt,
+  //       expenseDescription: expense.expenseDescription || '',
+  //       expenseCreatedDate: expense.expenseCreatedDate,
+  //       paymentStatus: expense.paymentStatus,
+  //       paymentMode: expense.paymentMode,
+  //       expensePaidBy: expense.expensePaidBy,
+  //       amountSettled: '', // Reset to empty so user has to select
+  //       settlementMode: '', // Reset to empty
+  //       settlementDate: '', // Reset to empty
+  //     };
+
+  //     // Set both formData and editExpenseData to keep them synchronized
+  //     setFormData(initialFormData);
+  //     setEditExpenseData(initialFormData);
+
+  //     console.log('🔍 Form initialized with data:', initialFormData);
+
+  //     // Set the current category
+  //     if (expense.expenseCategoryId && expense.expenseCategoryName) {
+  //       setSelectedCategory({
+  //         categoryId: expense.expenseCategoryId,
+  //         categoryName: expense.expenseCategoryName,
+  //       });
+  //       setCategoryDetails({
+  //         categoryId: expense.expenseCategoryId,
+  //         categoryName: expense.expenseCategoryName,
+  //       });
+  //     }
+
+  //     // Set receipt preview if exists
+  //     if (expense.expenseReceipt) {
+  //       setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
+  //       setReceiptBase64(expense.expenseReceipt);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error in handleEditPress:', error);
+  //   }
+  // };
+
   const handleEditPress = async () => {
     try {
-      // Set the edit modal visible
       setIsEditModalVisible(true);
+      const expense = route.params?.expense;
+
+      if (!expense) return;
 
       // Initialize form data with current expense data
+      const isSettled = expense.SettlementStatus === 'pay';
       const initialFormData = {
         customerId: expense.customerId,
         salonId: expense.salonId,
         expenseName: expense.expenseName,
-        expenseCategoryName: expense.expenseCategoryName,
+        expenseCategoryName: expense.category?.expenseCategoryName || '',
         expenseAmount: expense.expenseAmount.toString(),
         expenseReceipt: expense.expenseReceipt,
         expenseDescription: expense.expenseDescription || '',
         expenseCreatedDate: expense.expenseCreatedDate,
-        paymentStatus: expense.paymentStatus,
+        paymentStatus: isSettled ? 'Paid' : 'Due',
         paymentMode: expense.paymentMode,
-        expensePaidBy: expense.expensePaidBy,
-        amountSettled: '', // Reset to empty so user has to select
-        settlementMode: '', // Reset to empty
-        settlementDate: '', // Reset to empty
+        expensePaidBy: expense.paidBy?.employeeName || 'Self',
+        amountSettled: isSettled ? 'yes' : 'no',
+        settlementMode: isSettled ? expense.paymentMode.toLowerCase() : '',
+        settlementDate: isSettled ? expense.SettlementDate : '',
       };
 
-      // Set both formData and editExpenseData to keep them synchronized
-      setFormData(initialFormData);
       setEditExpenseData(initialFormData);
 
-      console.log('🔍 Form initialized with data:', initialFormData);
-
       // Set the current category
-      if (expense.expenseCategoryId && expense.expenseCategoryName) {
+      if (expense.category) {
         setSelectedCategory({
-          categoryId: expense.expenseCategoryId,
-          categoryName: expense.expenseCategoryName,
+          categoryId: expense.category.categoryId,
+          categoryName: expense.category.expenseCategoryName,
         });
-        setCategoryDetails({
-          categoryId: expense.expenseCategoryId,
-          categoryName: expense.expenseCategoryName,
+      }
+
+      // Set selected employee if paidBy exists
+      if (expense.paidBy) {
+        setSelectedPaidByEmployee({
+          label: expense.paidBy.employeeName,
+          value: expense.paidBy.employeeId
         });
       }
 
@@ -680,7 +814,7 @@ const SingleExpenseScreen = () => {
       console.log('🔍 Starting update process...');
       console.log('🔍 Current editExpenseData:', editExpenseData);
       console.log('🔍 Selected category:', selectedCategory);
-      
+
       // Clear previous errors
       setErrors({
         expenseCategoryName: '',
@@ -691,26 +825,26 @@ const SingleExpenseScreen = () => {
         settlementMode: '',
         settlementDate: '',
       });
-  
+
       // Validation
       let valid = true;
       let newErrors: any = {};
-  
+
       if (!editExpenseData.expenseName || editExpenseData.expenseName.trim() === '') {
         newErrors.expenseName = 'Expense name is required';
         valid = false;
       }
-  
+
       if (!selectedCategory || !selectedCategory.categoryName) {
         newErrors.expenseCategoryName = 'Expense category is required';
         valid = false;
       }
-  
+
       if (!editExpenseData.expenseAmount || editExpenseData.expenseAmount.trim() === '') {
         newErrors.expenseAmount = 'Expense amount is required';
         valid = false;
       }
-  
+
       if (!editExpenseData.expenseCreatedDate || editExpenseData.expenseCreatedDate.trim() === '') {
         newErrors.expenseCreatedDate = 'Expense created date is required';
         valid = false;
@@ -718,12 +852,12 @@ const SingleExpenseScreen = () => {
         newErrors.expenseCreatedDate = 'Invalid date format';
         valid = false;
       }
-  
+
       if (!editExpenseData.amountSettled || editExpenseData.amountSettled.trim() === '') {
         newErrors.amountSettled = 'Amount settled is required';
         valid = false;
       }
-  
+
       // Only require settlement mode if amount settled is 'yes'
       if (editExpenseData.amountSettled === 'yes' && (!editExpenseData.settlementMode || editExpenseData.settlementMode.trim() === '')) {
         newErrors.settlementMode = 'Settlement mode is required when amount is settled';
@@ -735,66 +869,106 @@ const SingleExpenseScreen = () => {
         newErrors.settlementDate = 'Settlement date is required when amount is settled';
         valid = false;
       }
-  
+
       if (!valid) {
         console.log('❌ Validation failed:', newErrors);
         setErrors(newErrors);
         return;
       }
-  
+
       console.log('✅ Validation passed, proceeding with update...');
-  
+
       setIsUpdating(true);
-  
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
-  
+
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
       }
-  
+
+      const isSettled = editExpenseData.amountSettled === 'yes';
+
+      // const updateData = {
+      //   ...editExpenseData,
+      //   customerId: storedCustomerId,
+      //   salonId: storedSalonId,
+      //   expenseId: expense.expenseId,
+      //   categoryId: selectedCategory?.categoryId,
+      //   expenseCategoryName: selectedCategory?.categoryName,
+      // };
+
       const updateData = {
-        ...editExpenseData,
         customerId: storedCustomerId,
         salonId: storedSalonId,
         expenseId: expense.expenseId,
+        expenseName: editExpenseData.expenseName,
+        expenseAmount: parseFloat(editExpenseData.expenseAmount),
+        expenseDescription: editExpenseData.expenseDescription,
+        expenseCreatedDate: editExpenseData.expenseCreatedDate,
+        paymentMode: editExpenseData.paymentMode,
+        expenseReceipt: editExpenseData.expenseReceipt,
         categoryId: selectedCategory?.categoryId,
-        expenseCategoryName: selectedCategory?.categoryName,
+        paidBy: selectedPaidByEmployee ? {
+          employeeId: selectedPaidByEmployee.value,
+          employeeName: selectedPaidByEmployee.label
+        } : null,
+        SettlementStatus: isSettled ? 'pay' : 'due',
+        SettlementDate: isSettled ? editExpenseData.settlementDate : '',
       };
 
       console.log('📤 Sending update data to API:', updateData);
-  
+
       const response = await UpdateExpense(updateData);
-  
+
       if (response?.status === 200) {
-        // ... same as before, update UI and navigate
+        // const updatedExpense = {
+        //   ...expense,
+        //   expenseCreatedDate: editExpenseData.expenseCreatedDate,
+        //   expenseName: editExpenseData.expenseName,
+        //   expenseAmount: editExpenseData.expenseAmount,
+        //   expenseDescription: editExpenseData.expenseDescription,
+        //   paymentStatus: editExpenseData.paymentStatus,
+        //   paymentMode: editExpenseData.paymentMode,
+        //   expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
+        //   expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
+        //   amountSettled: editExpenseData.amountSettled,
+        //   settlementMode: editExpenseData.settlementMode,
+        // };
+
         const updatedExpense = {
           ...expense,
-          expenseCreatedDate: editExpenseData.expenseCreatedDate,
           expenseName: editExpenseData.expenseName,
           expenseAmount: editExpenseData.expenseAmount,
           expenseDescription: editExpenseData.expenseDescription,
-          paymentStatus: editExpenseData.paymentStatus,
+          expenseCreatedDate: editExpenseData.expenseCreatedDate,
           paymentMode: editExpenseData.paymentMode,
-          expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
-          expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
-          amountSettled: editExpenseData.amountSettled,
-          settlementMode: editExpenseData.settlementMode,
+          expenseReceipt: editExpenseData.expenseReceipt,
+          category: {
+            categoryId: selectedCategory?.categoryId || '',
+            expenseCategoryName: selectedCategory?.categoryName || ''
+          },
+          paidBy: selectedPaidByEmployee ? {
+            employeeId: selectedPaidByEmployee.value,
+            employeeName: selectedPaidByEmployee.label
+          } : null,
+          SettlementStatus: isSettled ? 'pay' : 'due',
+          SettlementDate: isSettled ? editExpenseData.settlementDate : ''
         };
-  
+
         navigation.setParams({ expense: updatedExpense });
-  
+
         const refreshedData = await getSingleExpense(
           updateData.customerId,
           updateData.salonId,
           updateData.expenseId,
           updateData.expenseCreatedDate
         );
-  
+
         if (refreshedData?.data) {
           setExpenseDetails(refreshedData.data);
         }
-  
+
         Toast.show({
           type: 'success',
           text1: 'Expense updated successfully',
@@ -802,11 +976,11 @@ const SingleExpenseScreen = () => {
           visibilityTime: 3000,
           autoHide: true,
         });
-  
+
         if (route.params?.refreshExpenseList) {
           await route.params.refreshExpenseList();
         }
-  
+
         setIsEditModalVisible(false);
         navigation.goBack();
       }
@@ -823,7 +997,7 @@ const SingleExpenseScreen = () => {
       setIsUpdating(false);
     }
   };
-  
+
 
   const handleCancelEdit = () => {
     if (!expense) return;
@@ -915,8 +1089,8 @@ const SingleExpenseScreen = () => {
           type: 'success',
           text1: 'Expense deleted successfully',
           position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
+          visibilityTime: 3000,
+          autoHide: true,
         });
 
         if (route.params?.refreshExpenseList) {
@@ -1188,13 +1362,13 @@ const SingleExpenseScreen = () => {
     // Toggle between 'yes' and 'no'
     const newValue = settlementData.amountSettled === 'yes' ? 'no' : 'yes';
     const newPaymentStatus = newValue === 'yes' ? 'Paid' : 'Due';
-    
+
     setSettlementData(prev => ({
       ...prev,
       amountSettled: newValue,
       paymentStatus: newPaymentStatus
     }));
-    
+
     // Open the edit modal when settlement option is selected
     handleEditPress();
   };
@@ -1261,103 +1435,124 @@ const SingleExpenseScreen = () => {
         </View>
       </LinearGradient>
 
-      {/* Expense Details Cards */}
-      <View style={styles.cardContainer}>
-        <View style={styles.cardRow}>
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Expense Amount</Text>
-              <Text style={styles.cardValue}>
-                {/* ₹ {expense?.expenseAmount || 0} */}
-                {formatIndianCurrency(expense?.expenseAmount || 0)}
-              </Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Expense Details Cards */}
+        <View style={styles.cardContainer}>
+          <View style={styles.cardRow}>
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Expense Amount</Text>
+                <Text style={styles.cardValue}>
+                  {/* ₹ {expense?.expenseAmount || 0} */}
+                  {formatIndianCurrency(expense?.expenseAmount || 0)}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Payment Status</Text>
+                <Text
+                  style={[
+                    styles.cardValue,
+                    {color: expense?.SettlementStatus?.toLowerCase() === 'pay' ? '#4CAF50' : '#f44336'}, 
+                  ]}
+                >
+                    {expense?.SettlementStatus?.toLowerCase() === 'pay' ? 'Paid' : 'Due'}
+                </Text>
+
+              </View>
             </View>
           </View>
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Payment Status</Text>
-              {/* <Text style={[styles.cardValue, { color: expense?.paymentStatus === 'Paid' ? '#4CAF50' : '#1A9D0F' }]}>
-                {(expense?.paymentStatus ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase() : 'Due')}
-              </Text> */}
+          <View style={styles.cardRow}>
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Payment Mode</Text>
+                <Text style={styles.cardValue}>
+                  {/* {expense?.paymentMode || '-'} */}
+                  {(() => {
+                    console.log('🔍 Payment Mode Debug:', {
+                      paymentMode: expense?.paymentMode,
+                      paymentStatus: expense?.paymentStatus,
+                      expense: expense
+                    });
+                    return expense?.paymentMode
+                      ? expense.paymentMode.charAt(0).toUpperCase() + expense.paymentMode.slice(1).toLowerCase()
+                      : expense?.paymentStatus === 'Paid' ? 'Cash' : '-';
+                  })()}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Date</Text>
+                <Text style={styles.cardValue}>
+                  {/* {expense?.expenseCreatedDate} */}
+                  {moment(expense?.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
 
-              <Text
-                style={[
-                  styles.cardValue,
-                  { color: expense?.paymentStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336' }, // Use red if not paid
-                ]}
+        {/* Description Section */}
+        <View style={styles.descriptionContainer}>
+          <Text style={styles.sectionTitle}>Description</Text>
+          <View style={styles.descriptionCard}>
+            <Text style={styles.descriptionText}>
+              {expense?.expenseDescription || 'No description provided'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Receipt Section */}
+        {expense?.expenseReceipt && (
+          <View style={styles.receiptContainer}>
+            <Text style={styles.sectionTitle}>Receipt</Text>
+            <View style={styles.receiptCard}>
+              <Image
+                source={{ uri: `data:image/jpeg;base64,${expense.expenseReceipt}` }}
+                style={styles.receiptImage}
+                resizeMode="contain"
+              />
+              <View style={styles.receiptActions}>
+                <TouchableOpacity style={styles.receiptButton} onPress={shareReceipt}>
+                  <MaterialIcons name="share" size={20} color="#fff" />
+                  <Text style={styles.receiptButtonText}>Share</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.receiptButton} onPress={downloadReceipt}>
+                  <MaterialIcons name="download" size={20} color="#fff" />
+                  <Text style={styles.receiptButtonText}>Download</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
+
+
+        {/* Settlement Section */}
+        <View style={styles.settlementContainer}>
+          <View style={styles.settlementCard}>
+            <View style={styles.settlementRow}>
+              <Text style={styles.sectionTitle}>Settle this amount?</Text>
+              <TouchableOpacity
+                onPress={() => handleSettlementChange('yes')}
+                style={styles.radioOption}
               >
-                {expense?.paymentStatus
-                  ? expense.paymentStatus.charAt(0).toUpperCase() + expense.paymentStatus.slice(1).toLowerCase()
-                  : 'Due'}
-              </Text>
-
-            </View>
-          </View>
-        </View>
-        <View style={styles.cardRow}>
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Payment Mode</Text>
-              <Text style={styles.cardValue}>
-                {/* {expense?.paymentMode || '-'} */}
-                {(() => {
-                  console.log('🔍 Payment Mode Debug:', {
-                    paymentMode: expense?.paymentMode,
-                    paymentStatus: expense?.paymentStatus,
-                    expense: expense
-                  });
-                  return expense?.paymentMode
-                    ? expense.paymentMode.charAt(0).toUpperCase() + expense.paymentMode.slice(1).toLowerCase()
-                    : expense?.paymentStatus === 'Paid' ? 'Cash' : '-';
-                })()}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Date</Text>
-              <Text style={styles.cardValue}>
-                {/* {expense?.expenseCreatedDate} */}
-                {moment(expense?.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* Description Section */}
-      <View style={styles.descriptionContainer}>
-        <Text style={styles.sectionTitle}>Description</Text>
-        <View style={styles.descriptionCard}>
-          <Text style={styles.descriptionText}>
-            {expense?.expenseDescription || 'No description provided'}
-          </Text>
-        </View>
-      </View>
-
-      {/* Receipt Section */}
-      {expense?.expenseReceipt && (
-        <View style={styles.receiptContainer}>
-          <Text style={styles.sectionTitle}>Receipt</Text>
-          <View style={styles.receiptCard}>
-            <Image
-              source={{ uri: `data:image/jpeg;base64,${expense.expenseReceipt}` }}
-              style={styles.receiptImage}
-              resizeMode="contain"
-            />
-            <View style={styles.receiptActions}>
-              <TouchableOpacity style={styles.receiptButton} onPress={shareReceipt}>
-                <MaterialIcons name="share" size={20} color="#fff" />
-                <Text style={styles.receiptButtonText}>Share</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.receiptButton} onPress={downloadReceipt}>
-                <MaterialIcons name="download" size={20} color="#fff" />
-                <Text style={styles.receiptButtonText}>Download</Text>
+                <View style={styles.radioButton}>
+                  {settlementData.amountSettled === 'yes' && (
+                    <View style={styles.radioButtonInner} />
+                  )}
+                </View>
               </TouchableOpacity>
             </View>
           </View>
         </View>
-      )}
+      </ScrollView>
+
 
       {/* Edit Modal */}
       <Modal
@@ -1426,7 +1621,7 @@ const SingleExpenseScreen = () => {
               }}
             >
               {/* Expense Category */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1563,7 +1758,7 @@ const SingleExpenseScreen = () => {
               </View>
 
               {/* Expense Name */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1605,7 +1800,7 @@ const SingleExpenseScreen = () => {
               </View>
 
               {/* Expense Amount */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1661,7 +1856,7 @@ const SingleExpenseScreen = () => {
               </View>
 
               {/* Expense Created Date */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1707,7 +1902,7 @@ const SingleExpenseScreen = () => {
               </View>
 
               {/* Paid by dropdown */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1747,14 +1942,14 @@ const SingleExpenseScreen = () => {
                   }}
                   data={employeeList.length > 0
                     ? employeeList.map(employee => ({
-                        label: employee.employeeName,
-                        value: employee.employeeId,
-                      }))
+                      label: employee.employeeName,
+                      value: employee.employeeId,
+                    }))
                     : [{
-                        label: 'No employees found',
-                        value: 'no-employees',
-                        disabled: true
-                      }]
+                      label: 'No employees found',
+                      value: 'no-employees',
+                      disabled: true
+                    }]
                   }
                   maxHeight={responsiveHeight(40)}
                   labelField="label"
@@ -1762,7 +1957,7 @@ const SingleExpenseScreen = () => {
                   search
                   searchPlaceholder="Search employee"
                   value={selectedPaidByEmployee?.value}
-                  placeholder="Select employee"
+                  placeholder={selectedPaidByEmployee?.label || "Select employee"}
                   onChange={item => {
                     if (!item.disabled) {
                       setSelectedPaidByEmployee(item);
@@ -1796,7 +1991,7 @@ const SingleExpenseScreen = () => {
               </View>
 
               {/* Amount Settled */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1804,16 +1999,16 @@ const SingleExpenseScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Amount Settled?</Text>
-                
+
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     onPress={() => {
                       handleInputChange('amountSettled', 'yes');
                       setErrors(prev => ({
                         ...prev,
                         amountSettled: '',
                       }));
-                    }} 
+                    }}
                     style={{ flexDirection: 'row', alignItems: 'center', marginRight: responsiveWidth(8) }}
                   >
                     <View style={{
@@ -1838,7 +2033,7 @@ const SingleExpenseScreen = () => {
                     <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>YES</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     onPress={() => {
                       handleInputChange('amountSettled', 'no');
                       handleInputChange('settlementMode', ''); // Clear settlement mode when No is selected
@@ -1846,8 +2041,9 @@ const SingleExpenseScreen = () => {
                         ...prev,
                         amountSettled: '',
                         settlementMode: '',
+                        settlementDate: '',
                       }));
-                    }} 
+                    }}
                     style={{ flexDirection: 'row', alignItems: 'center' }}
                   >
                     <View style={{
@@ -1872,7 +2068,7 @@ const SingleExpenseScreen = () => {
                     <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>NO</Text>
                   </TouchableOpacity>
                 </View>
-                
+
                 {errors.amountSettled && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                     {errors.amountSettled}
@@ -1882,21 +2078,21 @@ const SingleExpenseScreen = () => {
 
               {/* Settlement Mode - Only show if Amount Settled is YES */}
               {editExpenseData.amountSettled === 'yes' && (
-                <View style={{ }}>
+                <View style={{}}>
                   <Text style={{
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
-                  }}>Settlement mode</Text>
+                  }}>Settlement mode *</Text>
                   <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
+                      marginBottom: errors.settlementMode ? responsiveHeight(0.5) : responsiveHeight(1),
                       borderWidth: 0,
                     }}
                     itemTextStyle={{
@@ -1964,14 +2160,14 @@ const SingleExpenseScreen = () => {
 
               {/* Settlement Date - Only show if Amount Settled is YES */}
               {editExpenseData.amountSettled === 'yes' && (
-                <View style={{ }}>
+                <View style={{}}>
                   <Text style={{
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
                     fontWeight: '500',
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
-                  }}>Settlement date</Text>
+                  }}>Settlement date *</Text>
                   <TouchableOpacity
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -2010,8 +2206,33 @@ const SingleExpenseScreen = () => {
                 </View>
               )}
 
+              {/* Add this DateTimePicker outside the modal */}
+              {showSettlementDatePicker && (
+                <DateTimePicker
+                  value={new Date()}
+                  mode="date"
+                  display="default"
+                  onChange={(event, date) => {
+                    setShowSettlementDatePicker(false);
+                    if (event.type === 'set' && date) {
+                      const formattedDate = moment(date).format('DD/MM/YYYY');
+                      setEditExpenseData(prev => ({
+                        ...prev,
+                        settlementDate: formattedDate
+                      }));
+                      if (errors.settlementDate) {
+                        setErrors(prev => ({
+                          ...prev,
+                          settlementDate: ''
+                        }));
+                      }
+                    }
+                  }}
+                />
+              )}
+
               {/* Description */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2039,7 +2260,7 @@ const SingleExpenseScreen = () => {
               </View>
 
               {/* Receipt Upload */}
-              <View style={{ }}>
+              <View style={{}}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -2105,7 +2326,7 @@ const SingleExpenseScreen = () => {
                         }));
                       }}
                     >
-                      <MaterialIcons name="close" size={20} color="#fff"/>
+                      <MaterialIcons name="close" size={20} color="#fff" />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -2315,26 +2536,6 @@ const SingleExpenseScreen = () => {
         </View>
       </Modal>
 
-            {/* Settlement Section */}
-      <View style={styles.settlementContainer}>
-        <View style={styles.settlementCard}>
-          <View style={styles.settlementRow}>
-            <Text style={styles.sectionTitle}>Settle this amount?</Text>
-            <TouchableOpacity 
-              onPress={() => handleSettlementChange('yes')} 
-              style={styles.radioOption}
-            >
-              <View style={styles.radioButton}>
-                {settlementData.amountSettled === 'yes' && (
-                  <View style={styles.radioButtonInner} />
-                )}
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
-
     </View>
   );
 };
@@ -2377,6 +2578,9 @@ const styles = StyleSheet.create({
   },
   headerButton: {
     padding: responsiveWidth(2),
+  },
+  scrollContent: {
+    paddingBottom: 20, // Add some padding at the bottom
   },
   cardContainer: {
     padding: responsiveWidth(4),

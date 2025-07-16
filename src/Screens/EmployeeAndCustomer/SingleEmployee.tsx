@@ -1030,6 +1030,107 @@ onPress={async () => {
 };
 
   // Expenses tab content
+  // const renderExpensesContent = () => {
+  //   return (
+  //     <ScrollView>
+  //       {filteredExpenseList.length > 0 ? (
+  //         filteredExpenseList.map((expense, index) => (
+  //           <TouchableOpacity
+  //             key={index}
+  //             style={styles.serviceCard}
+  //             onPress={async () => {
+  //               try {
+  //                 if (!expense?.expenseId) {
+  //                   showToast("This expense doesn't exist");
+  //                   return;
+  //                 }
+
+  //                 const response = await getSingleExpense(
+  //                   org.customerId,
+  //                   org.salonId,
+  //                   expense.expenseId,
+  //                   expense.expenseCreatedDate
+  //                 );
+
+  //                 const expenseData = response?.data;
+
+  //                 if (
+  //                   !expenseData ||
+  //                   !expenseData.expenseId ||
+  //                   ['deleted', 'inactive'].includes((expenseData.status || '').toLowerCase())
+  //                 ) {
+  //                   showToast("This expense doesn't exist");
+  //                   return;
+  //                 }
+
+  //                 const completeExpenseData = {
+  //                   ...expenseData,
+  //                   expenseId: expenseData.expenseId || expense.expenseId,
+  //                   expenseName: expenseData.expenseName || 'Unknown Expense',
+  //                   expenseAmount: expenseData.expenseAmount || 0,
+  //                   status: expenseData.status || 'pending',
+  //                   expenseCreatedDate:
+  //                     expenseData.expenseCreatedDate ||
+  //                     expenseData.createdAt ||
+  //                     new Date().toISOString(),
+  //                   createdAt: expenseData.createdAt || new Date().toISOString(),
+  //                   updatedAt: expenseData.updatedAt || new Date().toISOString(),
+  //                   customerId: employee.customerId,
+  //                   salonId: employee.salonId,
+  //                   employeeId: employee.employeeId,
+  //                   employeeName: employee.employeeName,
+  //                 };
+
+  //                 navigation.navigate('SingleExpense' as never, {
+  //                   expense: completeExpenseData,
+  //                 } as never);
+  //               } catch (error) {
+  //                 console.error('Error fetching expense data:', error);
+  //                 showToast("This expense doesn't exist");
+  //               }
+  //             }}
+
+  //           >
+  //             <View style={styles.cardListContent}>
+  //               <View style={styles.avatarSection}>
+  //                 <View style={styles.avatarContainer}>
+  //                   <Image
+  //                     source={require('../../assets/Icons/Expence.png')}
+  //                     style={styles.avatarImage}
+  //                   />
+  //                 </View>
+
+  //                 <View>
+  //                   <Text style={styles.serviceName}>
+  //                     {capitalizeFirstLetter(expense.expenseName)}
+  //                   </Text>
+  //                   <Text style={styles.serviceCategory}>
+  //                     {/* {capitalizeFirstLetter(expense.status)} • ₹{expense.expenseAmount} */}
+  //                     {expense.expenseCreatedDate}
+  //                   </Text>
+  //                 </View>
+  //               </View>
+
+  //               <View style={styles.amountContainer}>
+  //                 <Text style={styles.amountText}>
+  //                   ₹{expense.expenseAmount}
+  //                 </Text>
+  //                 <Image
+  //                   source={require('../../assets/Icons/arrowleft.png')}
+  //                   style={styles.chevronIcon}
+  //                 />
+  //               </View>
+  //             </View>
+  //           </TouchableOpacity>
+  //         ))
+  //       ) : (
+  //         <View style={styles.emptyContainer}>
+  //           <Text style={styles.emptyText}>No expenses found</Text>
+  //         </View>
+  //       )}
+  //     </ScrollView>
+  //   );
+  // };
   const renderExpensesContent = () => {
     return (
       <ScrollView>
@@ -1038,58 +1139,37 @@ onPress={async () => {
             <TouchableOpacity
               key={index}
               style={styles.serviceCard}
-              onPress={async () => {
-                try {
-                  if (!expense?.expenseId) {
-                    showToast("This expense doesn't exist");
-                    return;
-                  }
-
-                  const response = await getSingleExpense(
-                    org.customerId,
-                    org.salonId,
-                    expense.expenseId,
-                    expense.expenseCreatedDate
-                  );
-
-                  const expenseData = response?.data;
-
-                  if (
-                    !expenseData ||
-                    !expenseData.expenseId ||
-                    ['deleted', 'inactive'].includes((expenseData.status || '').toLowerCase())
-                  ) {
-                    showToast("This expense doesn't exist");
-                    return;
-                  }
-
-                  const completeExpenseData = {
-                    ...expenseData,
-                    expenseId: expenseData.expenseId || expense.expenseId,
-                    expenseName: expenseData.expenseName || 'Unknown Expense',
-                    expenseAmount: expenseData.expenseAmount || 0,
-                    status: expenseData.status || 'pending',
-                    expenseCreatedDate:
-                      expenseData.expenseCreatedDate ||
-                      expenseData.createdAt ||
-                      new Date().toISOString(),
-                    createdAt: expenseData.createdAt || new Date().toISOString(),
-                    updatedAt: expenseData.updatedAt || new Date().toISOString(),
-                    customerId: employee.customerId,
-                    salonId: employee.salonId,
-                    employeeId: employee.employeeId,
-                    employeeName: employee.employeeName,
-                  };
-
-                  navigation.navigate('SingleExpense' as never, {
-                    expense: completeExpenseData,
-                  } as never);
-                } catch (error) {
-                  console.error('Error fetching expense data:', error);
+              onPress={() => {
+                // Directly use the expense data from the list
+                if (!expense?.expenseId) {
                   showToast("This expense doesn't exist");
+                  return;
                 }
+  
+                // Prepare the expense data for navigation
+                const completeExpenseData = {
+                  ...expense,
+                  expenseId: expense.expenseId,
+                  expenseName: expense.expenseName || 'Unknown Expense',
+                  expenseAmount: expense.expenseAmount || 0,
+                  status: expense.expenseStatus || 'pending',
+                  expenseCreatedDate: expense.expenseCreatedDate,
+                  customerId: employee.customerId,
+                  salonId: employee.salonId,
+                  employeeId: employee.employeeId,
+                  employeeName: employee.employeeName,
+                  // Add other necessary fields from your response
+                  SettlementStatus: expense.SettlementStatus,
+                  SettlementDate: expense.SettlementDate,
+                  paymentMode: expense.paymentMode,
+                  category: expense.category,
+                  paidBy: expense.paidBy
+                };
+  
+                navigation.navigate('SingleExpense', { 
+                  expense: completeExpenseData 
+                });
               }}
-
             >
               <View style={styles.cardListContent}>
                 <View style={styles.avatarSection}>
@@ -1099,18 +1179,17 @@ onPress={async () => {
                       style={styles.avatarImage}
                     />
                   </View>
-
+  
                   <View>
                     <Text style={styles.serviceName}>
                       {capitalizeFirstLetter(expense.expenseName)}
                     </Text>
                     <Text style={styles.serviceCategory}>
-                      {/* {capitalizeFirstLetter(expense.status)} • ₹{expense.expenseAmount} */}
                       {expense.expenseCreatedDate}
                     </Text>
                   </View>
                 </View>
-
+  
                 <View style={styles.amountContainer}>
                   <Text style={styles.amountText}>
                     ₹{expense.expenseAmount}
@@ -1131,6 +1210,7 @@ onPress={async () => {
       </ScrollView>
     );
   };
+
   if (loading || !employee?.employeeId) {
     return (
       <View style={styles.loaderContainer}>
