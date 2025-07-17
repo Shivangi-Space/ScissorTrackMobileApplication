@@ -26,6 +26,7 @@ import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ProductDetails from '../ParticularProductFolder/ProductDetails';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 const Inventory = () => {
   const navigation = useNavigation();
@@ -738,10 +739,8 @@ const Inventory = () => {
 
   return (
     <View style={styles.container}>
-      {/* <View style={styles.header}>
-        <Text style={styles.title}>Inventory</Text>
-      </View> */}
-      <LinearGradient
+
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -758,7 +757,12 @@ const Inventory = () => {
             }]}>Inventory</Text>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title='Inventory'
+        leftButtonType='menu'
+      />
 
       {/* Search Bar */}
       <View style={[styles.searchContainer, searchFocused && {

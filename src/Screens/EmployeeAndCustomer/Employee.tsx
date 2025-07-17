@@ -20,6 +20,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import {
   responsiveHeight,
   responsiveWidth,
@@ -1029,7 +1030,7 @@ const Employee = ({ }: EmployeeProps) => {
   const handleAddCertificate = () => { };
 
   useEffect(() => {
-    console.log('Updated Certificates List:', selectedCertificates);
+    // console.log('Updated Certificates List:', selectedCertificates);
   }, [selectedCertificates]);
 
   const handleCreateEmployee = async () => {
@@ -1108,7 +1109,7 @@ const Employee = ({ }: EmployeeProps) => {
 
   // Log when modal opens
   useEffect(() => {
-    console.log(`EmployeeFormModal is ${showEmployeeModal ? 'opened' : 'closed'}`);
+    // console.log(`EmployeeFormModal is ${showEmployeeModal ? 'opened' : 'closed'}`);
   }, [showEmployeeModal]);
   if (!isInitialLoad && !refreshKey) return;
 
@@ -2777,7 +2778,7 @@ const Employee = ({ }: EmployeeProps) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -2792,7 +2793,12 @@ const Employee = ({ }: EmployeeProps) => {
             <Text style={styles.headerTitle}>Employees</Text>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title='Employees'
+        leftButtonType='menu'
+      />
 
       <View style={styles.searchContainer}>
         <Image
@@ -5262,9 +5268,9 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   container: {
+    marginTop: responsiveHeight(-2),
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    // backgroundColor: 'yellow',
+    backgroundColor: '#ffffff',
     position: 'relative'
 
 

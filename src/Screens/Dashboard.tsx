@@ -105,7 +105,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
   const initializeSalonData = useCallback((data: any) => {
     if (!data || isSalonDataInitialized) return;
     
-    console.log('🏪 Initializing salon data:', data);
+    // console.log('🏪 Initializing salon data:', data);
     
     const salonInfo = {
       salonName: data.salonName || data.salonName,
@@ -133,7 +133,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
   // Clear salon data when switching - moved before usage
   const clearSalonData = useCallback(() => {
-    console.log('🧹 Clearing salon data');
+    // console.log('🧹 Clearing salon data');
     setSalonData(null);
     setSalonId(null);
     setcustomerId(null);
@@ -143,7 +143,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
   const fetchWeeklyServiceIncome = async () => {
     if (!customerId || !salonId) {
-      console.log('❌ Missing customerId or salonId');
+      // console.log('❌ Missing customerId or salonId');
       return;
     }
 
@@ -156,7 +156,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
       if (response?.data?.serviceIncome !== undefined) {
         setWeeklyServiceIncome(response.data.serviceIncome);
       } else {
-        console.log('⚠️ No serviceIncome in response');
+        // console.log('⚠️ No serviceIncome in response');
         setWeeklyServiceIncome(0);
       }
     } catch (error: any) {
@@ -315,16 +315,16 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         getNetProfit(customerId, salonId, 'current_week', '')
       ]);
 
-      console.log('📥 Card Data API Responses:', {
-        expense: expenseRes?.data,
-        service: serviceRes?.data,
-        earning: earningRes?.data,
-        profit: profitRes?.data
-      });
+      // console.log('📥 Card Data API Responses:', {
+      //   expense: expenseRes?.data,
+      //   service: serviceRes?.data,
+      //   earning: earningRes?.data,
+      //   profit: profitRes?.data
+      // });
 
-      console.log('profitRes:', profitRes);
-      console.log('profitRes.data:', profitRes?.data);
-      console.log('profitRes.data.totalExpense:', profitRes?.data?.totalExpense);
+      // console.log('profitRes:', profitRes);
+      // console.log('profitRes.data:', profitRes?.data);
+      // console.log('profitRes.data.totalExpense:', profitRes?.data?.totalExpense);
       const newCardData = {
         // Always use totalExpense from profitRes (getNetProfit API) for correct range expense
         expense: String(profitRes?.data?.totalExpense ?? 0),
@@ -362,7 +362,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
       if (storedSalonData && !isSalonDataInitialized) {
         const parsedData = JSON.parse(storedSalonData);
-        console.log('💾 Initializing from AsyncStorage:', parsedData);
+        // console.log('💾 Initializing from AsyncStorage:', parsedData);
         initializeSalonData(parsedData);
       }
     } catch (err) {
@@ -417,7 +417,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
   useEffect(() => {
     // console.log('👤 Auth Context Data:', org);
     if (org && org.salonId && !isSalonDataInitialized) {
-      console.log('👤 Initializing from context:', org);
+      // console.log('👤 Initializing from context:', org);
       initializeSalonData(org);
     } else if (!org || Object.keys(org).length === 0) {
       clearSalonData();
@@ -560,7 +560,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         const [endDay, endMonth, endYear] = customEndDate.split('/');
         invoiceDate = `${startYear}/${startMonth}/${startDay},${endYear}/${endMonth}/${endDay}`;
       }
-      console.log('📅 Fetching dashboard data with date:', invoiceDate);
+      // console.log('📅 Fetching dashboard data with date:', invoiceDate);
       [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
         getTotalExpense(customerId, salonId, invoiceDate, ''),
         getTotalService(customerId, salonId, invoiceDate, ''),
@@ -568,12 +568,12 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         getNetProfit(customerId, salonId, invoiceDate, ''),
         getAllInvoice(customerId, salonId, invoiceDate)
       ]);
-      console.log('📊 Dashboard API Responses:', {
-        expense: expenseRes?.data,
-        service: serviceRes?.data,
-        earning: earningRes?.data,
-        profit: profitRes?.data
-      });
+      // console.log('📊 Dashboard API Responses:', {
+      //   expense: expenseRes?.data,
+      //   service: serviceRes?.data,
+      //   earning: earningRes?.data,
+      //   profit: profitRes?.data
+      // });
       let expenseValue = '0';
       // For Today, use the correct nested field
       if (range === 'Today') {
@@ -667,7 +667,7 @@ useFocusEffect(
       return; // 🛑 prevent redundant fetch
     }
 
-    console.log('🔄 Range Changed:', range);
+    // console.log('🔄 Range Changed:', range);
     setSelectedRange(range);
 
     if (range === 'Custom') {
@@ -1038,7 +1038,7 @@ useFocusEffect(
       if (org && org.salonId) {
         // Only update if data is different to prevent flickering
         if (!salonData || salonData.salonId !== org.salonId) {
-          console.log('🔄 Refreshing salon data from context on focus');
+          // console.log('🔄 Refreshing salon data from context on focus');
           initializeSalonData(org);
         }
       } else if (!org || Object.keys(org).length === 0) {

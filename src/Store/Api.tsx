@@ -1806,7 +1806,7 @@ export async function getTotalService(customerId: string, salonId: string, invoi
       }
     });
 
-    console.log('✅ Total Service Response:', response.data);
+    // console.log('✅ Total Service Response:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('❌ Error fetching total service:', error?.response?.data || error.message);
@@ -1825,7 +1825,7 @@ export async function getNetProfit(customerId: string, salonId: string, invoiceD
       }
     });
 
-    console.log('✅ Net Profit Response:', response.data);
+    // console.log('✅ Net Profit Response:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('❌ Error fetching net profit:', error?.response?.data || error.message);
@@ -1844,7 +1844,7 @@ export async function getTotalEarning(customerId: string, salonId: string, invoi
       }
     });
 
-    console.log('✅ Total Earning Response:', response.data);
+    // console.log('✅ Total Earning Response:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('❌ Error fetching total earning:', error?.response?.data || error.message);
@@ -1863,7 +1863,7 @@ export async function getTotalExpense(customerId: string, salonId: string, invoi
       }
     });
 
-    console.log('✅ Total Expense Response:', response.data);
+    // console.log('✅ Total Expense Response:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('❌ Error fetching total expense:', error?.response?.data || error.message);

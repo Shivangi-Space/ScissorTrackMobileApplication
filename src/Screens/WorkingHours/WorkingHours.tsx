@@ -21,6 +21,7 @@ import { RootStackParamList } from '../../Navigation/AuthStack';
 import { RouteProp } from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import LinearGradient from 'react-native-linear-gradient';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 
 interface OrganizationProps {
@@ -326,7 +327,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   return (
     <View style={styles.container}>
       <View>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
@@ -346,7 +347,12 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Salon Timings</Text>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+
+        <AppMainHeader 
+          title='Salon Timings'
+          leftButtonType='back'
+        />
       </View>
 
       <View style={styles.contentContainer}>

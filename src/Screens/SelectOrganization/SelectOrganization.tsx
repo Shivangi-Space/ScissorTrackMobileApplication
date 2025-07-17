@@ -20,6 +20,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
 import { getAllSalonList, logoutSession } from '../../Store/Api';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import {
   responsiveWidth,
   responsiveHeight,
@@ -290,7 +291,7 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <LinearGradient colors={['#E194D3', '#273186']}
+      {/* <LinearGradient colors={['#E194D3', '#273186']}
       start={{x: 0.65, y: 0.95}}
       end={{x: 0.41, y: 0.01}}
       locations={[0, 1]}
@@ -305,7 +306,12 @@ const SelectOrganization = ({ navigation }: SelectOrganizationProps) => {
             <Ionicons name="log-out-outline" size={26} color="#fff" />
           </TouchableOpacity>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title="Let's Set Up Your Salon!"
+        leftButtonType='none'
+      />
 
       {isLoading ? (
         <View style={styles.loaderContainer}>

@@ -699,13 +699,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
     useEffect(() => {
-        console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
+        // console.log('useEffect triggered for customerId:', customerId, 'salonId:', salonId);
 
         const fetchSalonDetails = async () => {
             try {
                 setLoading(true);
                 const response = await getSingleSalon(customerId, salonId);
-                console.log('Salon details fetched:', JSON.stringify(response, null, 2));
+                // console.log('Salon details fetched:', JSON.stringify(response, null, 2));
 
                 const businessHours = response?.data?.businessHours;
                 const closed = response?.data?.closedDays || [];
@@ -812,7 +812,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     console.warn("Unexpected skills response structure:", response);
                 }
 
-                console.log("Fetched skills:", fetchedSkills);
+                // console.log("Fetched skills:", fetchedSkills);
                 setSkills(fetchedSkills);
             } catch (error) {
                 console.error('Error fetching skills:', error);
@@ -1324,7 +1324,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     const handleAddCertificate = () => { };
 
     useEffect(() => {
-        console.log('Updated Certificates List:', selectedCertificates);
+        // console.log('Updated Certificates List:', selectedCertificates);
     }, [selectedCertificates]);
 
     const handleCreateEmployee = async () => {
@@ -1543,7 +1543,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 const customerIdValue = await AsyncStorage.getItem('customerId');
                 const salonIdValue = await AsyncStorage.getItem('salonId');
 
-                console.log('Retrieved from AsyncStorage:', { customerIdValue, salonIdValue });
+                // console.log('Retrieved from AsyncStorage:', { customerIdValue, salonIdValue });
 
                 setCustomerId(customerIdValue);
                 setSalonId(salonIdValue);
@@ -2032,7 +2032,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     };
 
     useEffect(() => {
-        console.log('👀 Modal visibility changed:', visible);
+        // console.log('👀 Modal visibility changed:', visible);
     }, [visible]);
 
 
