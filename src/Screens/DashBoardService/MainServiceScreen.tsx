@@ -8,6 +8,7 @@ import Toast from 'react-native-toast-message';
 import Modal from 'react-native-modal';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useFocusEffect, useRoute, useNavigation } from '@react-navigation/native';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import {
   View,
   Text,
@@ -1763,7 +1764,7 @@ const resetAddServiceForm = () => {
       <View style={[styles.container, {
         // backgroundColor: 'yellow'
       }]}>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
@@ -1778,7 +1779,14 @@ const resetAddServiceForm = () => {
               <Text style={styles.headerTitle}>Services</Text>
             </View>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+
+        <View style={{}}>
+          <AppMainHeader 
+           title='Services'
+           leftButtonType='menu'
+          />
+        </View>
 
         <View style={[styles.searchContainer, searchFocused && {
           borderColor: '#273186',

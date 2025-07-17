@@ -15,13 +15,14 @@ import {
     responsiveHeight,
     responsiveWidth,
   } from 'react-native-responsive-dimensions';
+  import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
   const PrivacyPolicyScreen = () => {
     const navigation = useNavigation(); 
     return (
         <SafeAreaView style={styles.container}>
           <StatusBar backgroundColor="#fff" barStyle="dark-content" />
-          <View style={styles.header}>
+          {/* <View style={styles.header}>
            <TouchableOpacity
              onPress={() => navigation.goBack()}
              style={styles.backButton}>
@@ -34,7 +35,12 @@ import {
              />
            </TouchableOpacity>
            <Text style={styles.title}>Privacy Policy</Text>
-         </View>
+         </View> */}
+
+         <AppMainHeader 
+          title='Privacy Policy'
+          leftButtonType='back'
+         />
           <ScrollView style={styles.scrollView}>
             <View style={styles.content}>
               {/* <Text style={styles.title}>Privacy Policy</Text> */}

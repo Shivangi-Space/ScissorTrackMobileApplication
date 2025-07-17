@@ -24,6 +24,7 @@ import Edit from 'react-native-vector-icons/Ionicons';
 import Delete from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useState, useEffect, useRef } from 'react';
 import { Dropdown } from 'react-native-element-dropdown';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import {
   createClient,
   getAllClientList,
@@ -696,7 +697,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.container}>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
@@ -714,7 +715,12 @@ const Customer = ({ navigation }: CustomerProps) => {
               <Text style={styles.headerTitle}>Customers</Text>
             </View>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+
+        <AppMainHeader 
+          title='Customers'
+          leftButtonType='menu'
+        />
 
         <View style={styles.searchContainer}>
           <Image

@@ -28,6 +28,7 @@ import { createOrganization, getAllSalonList, createCategoryService } from '../.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 const { width } = Dimensions.get('window');
 
@@ -455,7 +456,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   return (
     <View style={styles.container}>
       <View>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
@@ -475,7 +476,12 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Select Category</Text>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+
+        <AppMainHeader 
+          title='Select Category'
+          leftButtonType='back'
+        />
       </View>
 
       {/* Create Category Button - Above the list */}

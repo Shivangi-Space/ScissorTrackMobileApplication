@@ -28,6 +28,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useIsFocused, useNavigation, DrawerActions, useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 interface Invoice {
   invoiceId: string;
@@ -659,7 +660,7 @@ const InvoicesList = () => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -677,7 +678,12 @@ const InvoicesList = () => {
             <Text style={styles.headerTitle}>Invoices</Text>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title='Invoices'
+        leftButtonType='menu'
+      />
 
       <View style={styles.searchContainer}>
         <Image

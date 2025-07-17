@@ -23,6 +23,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
 import { Alert } from 'react-native';
 import axios from 'axios';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import {
   responsiveHeight,
   responsiveWidth,
@@ -756,7 +757,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   return (
     <View style={styles.container}>
       <View>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
@@ -773,7 +774,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Create Salon</Text>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+        <AppMainHeader 
+          title='Create Salon'
+          leftButtonType='back'
+        />
       </View>
 
       <View style={styles.contentContainer}>

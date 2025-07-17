@@ -20,6 +20,7 @@ import {
 import axios from "axios";
 import { getSalonTypeAndServiceCategory } from "../../Store/Api";
 import LinearGradient from "react-native-linear-gradient";
+import AppMainHeader from "../../@ui/app-header/AppMainHeader";
 
 const { width } = Dimensions.get("window");
 
@@ -143,7 +144,7 @@ const { closedDays, businessHours, customerId } = salonData || {};
   return (
     <View style={styles.container}>
       <View>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
           end={{ x: 0.41, y: 0.01 }}
@@ -163,7 +164,12 @@ const { closedDays, businessHours, customerId } = salonData || {};
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Choose Salon Type</Text>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+
+        <AppMainHeader 
+          title="Choose Salon Type"
+          leftButtonType="back"
+        />
       </View>
 
       <View style={styles.contentContainer}>

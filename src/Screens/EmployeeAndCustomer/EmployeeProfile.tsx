@@ -2398,7 +2398,7 @@ const EmployeeProfileScreen = () => {
       try {
         setLoading(true);
         const response = await getSingleSalon(customerId, salonId);
-        console.log('Salon details fetched:', response);
+        // console.log('Salon details fetched:', response);
 
         const businessHours = response?.data?.businessHours;
         const closed = response?.data?.closedDays || [];

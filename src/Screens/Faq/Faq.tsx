@@ -16,6 +16,8 @@ import {
 } from 'react-native-responsive-dimensions';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import AppMainHeader from "../../@ui/app-header/AppMainHeader";
+import App from "../../../App";
 
 interface FAQItem {
   id: string;
@@ -81,7 +83,7 @@ const FAQ: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{x: 0.65, y: 0.95}}
         end={{x: 0.41, y: 0.01}}
@@ -96,7 +98,12 @@ const FAQ: React.FC = () => {
             <Text style={styles.headerTitle}>FAQ</Text>
           </View>
          </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title="FAQ"
+        leftButtonType="back"
+      />
 
       <View style={styles.content}>
       <FlatList

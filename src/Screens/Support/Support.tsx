@@ -19,6 +19,7 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import LinearGradient from 'react-native-linear-gradient';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 // Define navigation type to avoid errors
 type TProfileStackNavigator = any;
@@ -53,7 +54,7 @@ const Support = (props: IHelpsupport) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{x: 0.65, y: 0.95}}
         end={{x: 0.41, y: 0.01}}
@@ -68,7 +69,12 @@ const Support = (props: IHelpsupport) => {
             <Text style={styles.headerTitle}>Customer Support</Text>
           </View>
       </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title='Customer Support'
+        leftButtonType='back'
+      />
 
       <ScrollView 
         ref={scrollViewRef}
