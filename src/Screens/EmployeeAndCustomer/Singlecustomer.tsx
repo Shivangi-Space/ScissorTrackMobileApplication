@@ -16,6 +16,7 @@ import Modal from 'react-native-modal';
 import { Dropdown } from 'react-native-element-dropdown';
 import { useInitialData } from '../useInitialData';
 import * as yup from 'yup';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 
 // Define types for route params
 type SingleCustomerRouteParams = {
@@ -1225,7 +1226,7 @@ const SingleCustomerScreen = () => {
   return (
     <View style={styles.container}>
       {/* Gradient Header */}
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -1323,7 +1324,82 @@ const SingleCustomerScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+<AppProfileScreenHeader
+  title={
+    client.clientName && client.clientName.trim() && client.clientName !== '-'
+      ? client.clientName
+      : '-'
+  }
+  subtitle={
+    client.clientPhoneNumber && client.clientPhoneNumber !== '-'
+      ? client.clientPhoneNumber
+      : '-'
+  }
+  renderRight={
+    <>
+      <TouchableOpacity
+        onPress={() => {
+          let initialDate: Date | null = null;
+          if (client.clientDOB && client.clientDOB !== '-') {
+            const parsedDate = moment(client.clientDOB, ['YYYY-MM-DD', 'DD/MM/YYYY']);
+            if (parsedDate.isValid()) {
+              initialDate = parsedDate.toDate();
+            }
+          }
+
+          const initialServices = client.services || [];
+          const uniqueServices = Array.from(new Map(initialServices.map((s: any) => [s.serviceId, s])).values());
+
+          setUpdateFormData({
+            clientName: client.clientName === '-' ? '' : client.clientName,
+            clientEmail:
+              client.clientEmail === '-' || client.clientEmail === 'N/A' || client.clientEmail === 'null' || !client.clientEmail || client.clientEmail.trim() === ''
+                ? ''
+                : client.clientEmail,
+            clientPhoneNumber: client.clientPhoneNumber === '-' ? '' : client.clientPhoneNumber,
+            clientGender: client.clientGender === '-' ? '' : client.clientGender,
+            clientDOB: initialDate || null,
+            services: uniqueServices,
+          });
+
+          setSelectedServices(uniqueServices.map((service: any) => service.serviceId));
+          setSelectedServiceNames(uniqueServices.map((service: any) => service.serviceName));
+          setDate(initialDate || new Date());
+          setUpdateModalVisible(true);
+        }}
+        style={styles.headerButton}
+      >
+        <Image
+          source={require('../../assets/Icons/commonEdit.png')}
+          style={{ height: 24, width: 24, tintColor: '#fff' }}
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={deleteServicePopUp}
+        style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+      >
+        <Image
+          source={require('../../assets/Icons/commonDelete.png')}
+          style={{ height: 24, width: 24, tintColor: '#fff' }}
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={handleCall}
+        style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+      >
+        <Image
+          source={require('../../assets/Icons/phone-call.png')}
+          style={{ height: 20, width: 20, tintColor: '#fff' }}
+        />
+      </TouchableOpacity>
+    </>
+  }
+/>
+
 
       {/* Cards Container */}
       <View style={styles.cardContainer}>

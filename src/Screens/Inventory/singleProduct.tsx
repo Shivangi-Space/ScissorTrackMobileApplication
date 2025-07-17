@@ -24,6 +24,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct, getAllBrand, createBrand } from '../../Store/Api';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 
 interface CustomerItem {
   clientId?: string;
@@ -1041,14 +1042,14 @@ const SingleProduct = () => {
   //   }
   // }, [selectedTab, customerId, salonId]);
   const formattedCategoryName = product?.category?.categoryName
-  ? product.category.categoryName.charAt(0).toUpperCase() + product.category.categoryName.slice(1)
-  : 'N/A';
+    ? product.category.categoryName.charAt(0).toUpperCase() + product.category.categoryName.slice(1)
+    : 'N/A';
 
 
 
   return (
     <View style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -1072,7 +1073,6 @@ const SingleProduct = () => {
               {product?.productName}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {/* {product?.category?.categoryName.charAt(0).toUpperCase() + product?.category?.categoryName.slice(1) || 'N/A'} */}
               {formattedCategoryName}
             </Text>
 
@@ -1139,7 +1139,77 @@ const SingleProduct = () => {
             </Modal>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppProfileScreenHeader
+        title={product?.productName || 'N/A'}
+        subtitle={formattedCategoryName}
+        renderRight={
+          <>
+            <TouchableOpacity
+              onPress={() => setUpdateModalVisible(true)}
+              style={styles.headerButton}
+            >
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff',
+                }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setDeleteModalVisible(true)}
+              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+            >
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff',
+                }}
+              />
+            </TouchableOpacity>
+
+            {/* Delete Confirmation Modal */}
+            <Modal
+              isVisible={isDeleteModalVisible}
+              useNativeDriver
+              hideModalContentWhileAnimating
+              backdropOpacity={0.3}
+              style={{ margin: 20 }}
+            >
+              <View style={styles.deleteModalContainer}>
+                <Text style={styles.deleteModalText}>
+                  Are you sure you want to delete this product?
+                </Text>
+                <View style={styles.deleteModalButtons}>
+                  <TouchableOpacity
+                    style={[styles.deleteModalButton, styles.cancelButton]}
+                    onPress={() => setDeleteModalVisible(false)}
+                  >
+                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.deleteModalButton, styles.yesBtn]}
+                    onPress={handleDeleteProduct}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text style={styles.deleteButtonText}>Delete</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Modal>
+          </>
+        }
+      />
+
 
       <View style={styles.cardContainer}>
         {/* First row */}

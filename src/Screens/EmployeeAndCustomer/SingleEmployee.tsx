@@ -18,6 +18,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { showToast } from '../../utils/toast';
 import { object } from 'yup';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -1231,7 +1232,7 @@ onPress={async () => {
   return (
     <View style={styles.container}>
       {/* Gradient Header */}
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#273186', '#E194D3']}
         start={{ x: 0.1, y: 0.1 }}
         end={{ x: 1, y: 0.5 }}
@@ -1271,7 +1272,24 @@ onPress={async () => {
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppProfileScreenHeader 
+        title={employee?.employeeName}
+        subtitle={employee?.employeeJobRole}
+        renderRight={
+          <TouchableOpacity
+              style={[styles.viewProfileButton,]}
+              onPress={() => {
+                navigation.navigate('EmployeeProfile', {
+                  employeeId: employeeId
+                });
+              }}
+            >
+              <Text style={styles.viewProfileText}>View Profile</Text>
+            </TouchableOpacity>
+        }
+      />
 
       {/* Cards container */}
       <View style={styles.cardContainer}>
@@ -1578,18 +1596,25 @@ const styles = StyleSheet.create({
   },
   viewProfileButton: {
     alignSelf: 'flex-start',
-    borderRadius: 8,
+    borderRadius: responsiveWidth(8),
     overflow: 'hidden',
-    // backgroundColor: 'black'
-  },
+    // backgroundColor: 'red',
+    borderWidth: 1,
+    borderColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: responsiveHeight(0.8), // added
+    paddingHorizontal: responsiveWidth(4), // for spacing
+    height: responsiveHeight(4.8), // optional: ensures enough vertical space
+  },  
   viewProfileGradient: {
     paddingHorizontal: responsiveWidth(4),
     paddingVertical: responsiveHeight(1),
   },
   viewProfileText: {
     color: '#fff',
-    fontSize: responsiveFontSize(2),
-    fontWeight: '600',
+    fontSize: responsiveFontSize(1.5),
+    fontWeight: '700',
   },
 
   // Cards styling

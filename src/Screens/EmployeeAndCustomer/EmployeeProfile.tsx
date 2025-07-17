@@ -27,6 +27,7 @@ import * as yup from 'yup';
 import { RootStackParamList } from '../../Navigation/AuthStack';
 import { AuthContext } from '../Context/authContext';
 import { Calendar } from 'react-native-calendars';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import {
   getSingleEmployee,
   deleteEmployee,
@@ -3729,7 +3730,7 @@ const EmployeeProfileScreen = () => {
   return (
     <View style={styles.container}>
       {/* Gradient Header */}
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#273186', '#E194D3']}
         start={{ x: 0.1, y: 0.1 }}
         end={{ x: 1, y: 0.5 }}
@@ -3791,7 +3792,47 @@ const EmployeeProfileScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+<AppProfileScreenHeader
+  title={employee?.employeeName || ''}
+  subtitle={employee?.employeeJobRole || ''}
+  renderRight={
+    <>
+      <TouchableOpacity
+        style={styles.headerButton}
+        onPress={() => {
+          setEditableData(normalizeEmployeeData(employee));
+          setIsEditModalVisible(true);
+        }}
+      >
+        <Image
+          source={require('../../assets/Icons/commonEdit.png')}
+          style={{
+            height: 24,
+            width: 24,
+            tintColor: '#fff'
+          }}
+        />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+        onPress={() => setIsDeleteModalVisible(true)}
+      >
+        <Image
+          source={require('../../assets/Icons/commonDelete.png')}
+          style={{
+            height: 24,
+            width: 24,
+            tintColor: '#fff'
+          }}
+        />
+      </TouchableOpacity>
+    </>
+  }
+/>
+
 
       {/* Main Content */}
       <ScrollView

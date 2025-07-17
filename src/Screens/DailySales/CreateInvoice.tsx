@@ -22,6 +22,7 @@ import Toast from 'react-native-toast-message';
 import AddCustomerModal from '../Components/AddCustomerInvoiceModal'
 import AddProductModal from '../Components/AddInventoryInvoiceModal';
 import AddServiceModal from '../Components/AddServiceInvoiceModal';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -502,7 +503,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -511,15 +512,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.backButton}>
-            {/* <MaterialIcons name="arrow-back" size={28} color="#fff" /> */}
-
             <MaterialIcons name="menu" size={28} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Create Invoice</Text>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppMainHeader 
+        title='Create Invoice'
+        leftButtonType='back'
+      />
 
       <ScrollView style={styles.content}>
         {/* Invoice Date */}
@@ -533,7 +537,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 <Text style={styles.dateText}>
                   {selectedDate.toLocaleDateString()}
                 </Text>
-                {/* <MaterialIcons name="calendar-today" size={20} color="#6C33A3" /> */}
                 <Image
                   source={require('../../assets/Icons/inputfieldCalendar.png')}
                   style={{

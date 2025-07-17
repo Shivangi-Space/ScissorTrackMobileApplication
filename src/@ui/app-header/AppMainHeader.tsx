@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backButton: {
-    marginLeft: responsiveWidth(5),
+    marginLeft: responsiveWidth(3.5),
     position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',

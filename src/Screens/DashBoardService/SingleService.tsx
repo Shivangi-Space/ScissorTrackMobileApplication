@@ -44,6 +44,7 @@ import { showToast } from '../../utils/toast';
 import { WheelPicker } from 'react-native-wheel-picker-android';
 import EmployeeFormModal from '../EmployeeFormModal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 
 
 // Add type for route params at the top of the file after imports
@@ -2583,7 +2584,7 @@ const SingleService = () => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -2602,8 +2603,6 @@ const SingleService = () => {
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>{capitalizeFirstLetter(currentServiceData?.serviceName)}</Text>
             <Text style={styles.headerSubtitle}>
-              {/* {currentServiceData?.category.charAt(0).toUpperCase() + currentServiceData?.category.slice(1).toLowerCase()}
-             */}
               {capitalizeFirstLetter(currentServiceData?.serviceCategoryName)}
             </Text>
           </View>
@@ -2633,7 +2632,29 @@ const SingleService = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+      <AppProfileScreenHeader
+        title={currentServiceData?.serviceName || ''}
+        subtitle={currentServiceData?.serviceCategoryName}
+        renderRight={
+          <>
+            <TouchableOpacity onPress={() => openUpdateModal(service.serviceId)}>
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{ height: 24, width: 24, tintColor: '#fff' }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => deleteServicePopUp(service)} style={{ marginLeft: responsiveWidth(4) }}>
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{ height: 24, width: 24, tintColor: '#fff' }}
+              />
+            </TouchableOpacity>
+          </>
+        }
+      />
+
 
       <View style={styles.cardContainer}>
         <View style={styles.cardRow}>

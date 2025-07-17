@@ -30,7 +30,7 @@ import {
   getAllEmployeeList,
 } from '../../Store/Api';
 import { RootStackParamList } from '../../Navigation/AuthStack'; // Adjust import path if needed
-
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import { ActivityIndicator } from 'react-native-paper';
 import { AuthContext } from '../Context/authContext';
 import Share from 'react-native-share';
@@ -1377,7 +1377,7 @@ const SingleExpenseScreen = () => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#E194D3', '#273186']}
         start={{ x: 0.65, y: 0.95 }}
         end={{ x: 0.41, y: 0.01 }}
@@ -1388,7 +1388,6 @@ const SingleExpenseScreen = () => {
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={styles.backButton}>
-            {/* <MaterialIcons name="arrow-back" size={24} color="#fff" /> */}
             <Image
               source={require('../../assets/Icons/arrowleft.png')}
               style={{
@@ -1400,17 +1399,14 @@ const SingleExpenseScreen = () => {
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>
-              {/* {expense?.expenseName || 'Expense Details'} */}
               {capitalizeFirstLetter(expense?.expenseName) || 'Expense Details'}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {/* {selectedCategory?.categoryName || '-'} */}
               {capitalizeFirstLetter(selectedCategory?.categoryName ?? '') || '-'}
             </Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity onPress={handleEditPress} style={styles.headerButton}>
-              {/* <MaterialIcons name="edit" size={24} color="#fff" /> */}
               <Image
                 source={require('../../assets/Icons/commonEdit.png')}
                 style={{
@@ -1421,7 +1417,6 @@ const SingleExpenseScreen = () => {
               />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setIsDeleteModalVisible(true)} style={[styles.headerButton, { marginLeft: responsiveWidth(4) }]}>
-              {/* <MaterialIcons name="delete" size={24} color="#fff" /> */}
               <Image
                 source={require('../../assets/Icons/commonDelete.png')}
                 style={{
@@ -1433,7 +1428,36 @@ const SingleExpenseScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+
+<AppProfileScreenHeader
+  title={expense?.expenseName || 'Expense Details'}
+  subtitle={selectedCategory?.categoryName || '-'}
+  renderRight={
+    <>
+      <TouchableOpacity onPress={handleEditPress} style={{ marginRight: responsiveWidth(4) }}>
+        <Image
+          source={require('../../assets/Icons/commonEdit.png')}
+          style={{
+            height: 24,
+            width: 24,
+            tintColor: '#fff',
+          }}
+        />
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => setIsDeleteModalVisible(true)}>
+        <Image
+          source={require('../../assets/Icons/commonDelete.png')}
+          style={{
+            height: 24,
+            width: 24,
+            tintColor: '#fff',
+          }}
+        />
+      </TouchableOpacity>
+    </>
+  }
+/>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}

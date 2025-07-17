@@ -24,6 +24,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { PermissionsAndroid } from 'react-native';
 import RNFS from 'react-native-fs';
 import moment from 'moment';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleInvoiceDetail'> & {
   route: {
@@ -495,7 +496,7 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{x: 0.65, y: 0.95}}
           end={{x: 0.41, y: 0.01}}
@@ -517,7 +518,19 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
               <Text style={styles.headerTitle}>Invoice Details</Text>
             </View>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
+
+<AppProfileScreenHeader
+  title="Invoice Details"
+  renderRight={
+    <TouchableOpacity onPress={() => console.log('View Profile')}>
+      <Text style={{ color: '#fff', fontSize: responsiveFontSize(1.8), fontWeight: '500' }}>
+        View Profile
+      </Text>
+    </TouchableOpacity>
+  }
+/>
+
         <View style={styles.loadingContent}>
           <ActivityIndicator size="large" color="#6C33A3" />
           <Text style={styles.loadingText}>Loading Invoice Details...</Text>
