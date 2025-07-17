@@ -20,7 +20,7 @@ import {
 import Toast from 'react-native-toast-message';
 import { useInitialData } from '../useInitialData';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
-
+import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import Modal from 'react-native-modal';
 import { AuthContext } from '../Context/authContext';
 import {
@@ -43,6 +43,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 interface Category {
   categoryId?: string; // cateoryId is optional since it might not be available when adding a new categry
@@ -481,7 +482,7 @@ const ExpenseCreate = () => {
   const filterExpensesByDateRange = (expenses: any[], range: string) => {
     const now = moment();
     let startDate, endDate;
-  
+
     switch (range) {
       case 'today':
         startDate = now.clone().startOf('day');
@@ -503,12 +504,12 @@ const ExpenseCreate = () => {
         startDate = now.clone().startOf('day');
         endDate = now.clone().endOf('day');
     }
-  
+
     if (!startDate || !endDate) return expenses;
-  
+
     return expenses.filter((expense) => {
       if (!expense.expenseCreatedDate) return false;
-      
+
       try {
         const expenseDate = moment(expense.expenseCreatedDate, 'DD/MM/YYYY');
         return expenseDate.isBetween(startDate, endDate, 'day', '[]');
@@ -825,7 +826,7 @@ const ExpenseCreate = () => {
   // };
 
   // In the getList function, add a filter for active expenses
-  
+
   const getList = async (customerId: string, salonId: string, expenseReceipt: string, expensePaidBy: string) => {
     try {
       const response = await getAllExpensesList(customerId, salonId);
@@ -955,43 +956,43 @@ const ExpenseCreate = () => {
       setIsAdding(true);
       setValidationErrors({}); // Reset errors before validation
       const errors: any = {};
-  
+
       if (!selectedCategory?.categoryId) {
         errors.expenseCategoryName = 'Please select a category';
       }
-  
+
       if (!expenseData.expenseName?.trim()) {
         errors.expenseName = 'This field is required';
       }
-  
+
       if (!expenseData.expenseAmount) {
         errors.expenseAmount = 'This field is required';
       }
-  
+
       // Validate Amount Settled
       if (!expenseData.amountSettled) {
         errors.amountSettled = 'Please select whether amount is settled';
       }
-  
+
       // Validate Settlement Mode if Amount Settled is YES
       if (expenseData.amountSettled === 'yes' && !expenseData.settlementMode) {
         errors.settlementMode = 'Please select settlement mode';
       }
-  
+
       // Validate Settlement Date if Amount Settled is YES
       if (expenseData.amountSettled === 'yes' && !expenseData.settlementDate) {
         errors.settlementDate = 'Please select settlement date';
       }
-  
+
       if (Object.keys(errors).length > 0) {
         setValidationErrors(errors);
         setIsAdding(false);
         return;
       }
-  
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = org?.salonId;
-  
+
       if (!storedCustomerId || !storedSalonId) {
         Toast.show({
           type: 'error',
@@ -1000,14 +1001,14 @@ const ExpenseCreate = () => {
         });
         return;
       }
-  
+
       // Set current date as default if no date is provided
       let finalExpenseCreatedDate = expenseData.expenseCreatedDate;
       if (!finalExpenseCreatedDate || finalExpenseCreatedDate.trim() === '') {
         const today = new Date();
         finalExpenseCreatedDate = moment(today).format('DD/MM/YYYY');
       }
-  
+
       // Prepare the API payload in the required format
       const expensePayload = {
         customerId: storedCustomerId,
@@ -1024,13 +1025,13 @@ const ExpenseCreate = () => {
         paymentMode: expenseData.amountSettled === 'yes' ? expenseData.settlementMode : '',
         paidBy: expenseData.expensePaidBy || 'Self',
       };
-  
+
       // console.log('Expense Payload:', expensePayload);
-  
+
       // Create Expense
       const response = await CreateExpenses(expensePayload);
       // console.log('Create Expense API Response:', response);
-  
+
       if (response?.data) {
         const newExpense = {
           ...response.data,
@@ -1040,7 +1041,7 @@ const ExpenseCreate = () => {
           expenseAmount: expenseData.expenseAmount,
           expenseCategoryName: selectedCategory?.categoryName || '',
         };
-  
+
         // Update lists optimistically
         setExpenseList(prevList => {
           const updatedList = [newExpense, ...prevList];
@@ -1052,17 +1053,17 @@ const ExpenseCreate = () => {
             return dateB.getTime() - dateA.getTime();
           });
         });
-  
+
         setAllList(prevList => [newExpense, ...prevList]);
-  
+
         toggleModal();
-  
+
         Toast.show({
           type: 'success',
           text1: 'Expense created successfully',
           position: 'top',
         });
-  
+
         // Refresh the list
         getList(storedCustomerId, storedSalonId, '', '');
       }
@@ -1134,7 +1135,7 @@ const ExpenseCreate = () => {
   //     expensePaidBy: 'Self', // Reset default payer
   //   });
   // };
-  
+
   const toggleModal = () => {
     setExpenseVisible(!isExpenseVisible);
     // Reset all form data
@@ -1331,7 +1332,7 @@ const ExpenseCreate = () => {
   const updateExpenseDisplay = useCallback(() => {
     // Apply date range filter first
     let results = filterExpensesByDateRange(expenseList, dateRange);
-    
+
     // Then apply search filter if needed
     if (searchText) {
       const searchLower = searchText.toLowerCase();
@@ -1343,7 +1344,7 @@ const ExpenseCreate = () => {
         );
       });
     }
-  
+
     setFilteredAllExpenseList(results);
     updateCardData(dateRange); // This updates your card stats
   }, [expenseList, dateRange, searchText]);
@@ -1486,12 +1487,12 @@ const ExpenseCreate = () => {
   // };
   const updateCardData = (expenseList: any[], range: string) => {
     // console.log('🔄 updateCardData called with:', { range, expenseListLength: expenseList.length });
-  
+
     setIsCardDataLoading(true);
-  
+
     let startDate, endDate;
     const now = moment();
-  
+
     switch (range) {
       case 'today':
         startDate = now.clone().startOf('day');
@@ -1522,56 +1523,56 @@ const ExpenseCreate = () => {
         startDate = now.clone().startOf('day');
         endDate = now.clone().endOf('day');
     }
-  
+
     // console.log('📅 Date range:', {
     //   range,
     //   startDate: startDate.format('DD/MM/YYYY'),
     //   endDate: endDate.format('DD/MM/YYYY')
     // });
-  
+
     const filteredExpenses = expenseList.filter((expense: any) => {
       if (!expense.expenseCreatedDate) {
         // console.log('⚠️ Expense without date:', expense);
         return false;
       }
-  
+
       const expenseDate = moment(expense.expenseCreatedDate, 'DD/MM/YYYY');
       const isInRange = expenseDate.isBetween(startDate, endDate, 'day', '[]');
-  
+
       return isInRange;
     });
-  
+
     // console.log('📊 Filtered expenses count:', filteredExpenses.length);
-  
+
     // Always update the filtered expense list
     setFilteredAllExpenseList(filteredExpenses);
-  
+
     // Calculate card data
     const totalExpenseAmount = filteredExpenses.reduce((sum: number, expense: any) => {
       return sum + (parseFloat(expense.expenseAmount) || 0);
     }, 0);
-  
+
     const totalDueAmount = filteredExpenses
       .filter((expense: any) => expense.paymentStatus?.toLowerCase() === 'due')
       .reduce((sum: number, expense: any) => sum + (parseFloat(expense.expenseAmount) || 0), 0);
-  
+
     const totalPaidAmount = filteredExpenses
       .filter((expense: any) => expense.paymentStatus?.toLowerCase() === 'paid')
       .reduce((sum: number, expense: any) => sum + (parseFloat(expense.expenseAmount) || 0), 0);
-  
+
     const inventoryExpense = filteredExpenses
       .filter((expense: any) => expense.expenseCategoryName?.toLowerCase().includes('inventory'))
       .reduce((sum: number, expense: any) => sum + (parseFloat(expense.expenseAmount) || 0), 0);
-  
+
     setCardData({
       totalExpenseAmount,
       totalDueAmount,
       inventoryExpense,
       totalPaidAmount,
     });
-  
+
     setIsCardDataLoading(false);
-  
+
     return filteredExpenses;
   };
   return (
@@ -1597,7 +1598,7 @@ const ExpenseCreate = () => {
           </View>
         </LinearGradient> */}
 
-        <AppMainHeader 
+        <AppMainHeader
           title='Expense'
           leftButtonType='menu'
         />
@@ -2244,7 +2245,7 @@ const ExpenseCreate = () => {
                       marginTop: responsiveHeight(1),
                       marginBottom: responsiveHeight(1),
                     }}>Paid by</Text>
-                    <Dropdown
+                    {/* <Dropdown
                       style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
@@ -2321,7 +2322,40 @@ const ExpenseCreate = () => {
                           </Text>
                         </View>
                       )}
-                    />
+                    /> */}
+
+                    <View style={{marginBottom: responsiveHeight(1) }}>
+                      <DropdownComponentUI
+                        data={employeeList.length > 0
+                          ? employeeList.map(employee => ({
+                            label: employee.employeeName,
+                            value: employee.employeeId,
+                          }))
+                          : [{
+                            label: 'No employees found',
+                            value: 'no-employees',
+                            disabled: true
+                          }]
+                        }
+                        value={selectedPaidByEmployee?.value}
+                        placeholder="Select employee"
+                        onChange={item => {
+                          if (!item.disabled) {
+                            setSelectedPaidByEmployee(item);
+                            handleInputChange('expensePaidBy', item.value);
+                            setValidationErrors(prev => ({
+                              ...prev,
+                              expensePaidBy: '',
+                            }));
+                          }
+                        }}
+                        showSearch={true}
+                        labelField="label"
+                        valueField="value"
+                        maxHeight={300}
+                        widthPercent={84.5}
+                      />
+                    </View>
                     {validationErrors.expensePaidBy && (
                       <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                         {validationErrors.expensePaidBy}
@@ -2424,7 +2458,7 @@ const ExpenseCreate = () => {
                         marginTop: responsiveHeight(1),
                         marginBottom: responsiveHeight(1),
                       }}>Settlement mode</Text>
-                      <Dropdown
+                      {/* <Dropdown
                         style={{
                           backgroundColor: '#f5f5f5',
                           borderRadius: responsiveWidth(3),
@@ -2487,7 +2521,29 @@ const ExpenseCreate = () => {
                             </Text>
                           </View>
                         )}
-                      />
+                      /> */}
+                       <View style={{marginBottom: responsiveHeight(1)}}>
+                                <DropdownComponentUI
+                                    data={[
+                                      { label: 'Cash', value: 'cash' },
+                                      { label: 'Online', value: 'online' }
+                                    ]}
+                                    value={expenseData.settlementMode}
+                                    placeholder="Select settlement mode"
+                                    onChange={item => {
+                                      handleInputChange('settlementMode', item.value);
+                                      setValidationErrors(prev => ({
+                                        ...prev,
+                                        settlementMode: '',
+                                      }));
+                                    }}
+                                    showSearch={false}
+                                    labelField="label"
+                                    valueField="value"
+                                    maxHeight={300}
+                                    widthPercent={84.5}
+                                />
+                            </View>
                       {validationErrors.settlementMode && (
                         <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                           {validationErrors.settlementMode}

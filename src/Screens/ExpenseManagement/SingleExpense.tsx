@@ -47,6 +47,8 @@ import * as yup from 'yup'
 import moment from 'moment';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 // interface ExpenseData {
 //   expenseId: string;
@@ -1430,34 +1432,34 @@ const SingleExpenseScreen = () => {
         </View>
       </LinearGradient> */}
 
-<AppProfileScreenHeader
-  title={expense?.expenseName || 'Expense Details'}
-  subtitle={selectedCategory?.categoryName || '-'}
-  renderRight={
-    <>
-      <TouchableOpacity onPress={handleEditPress} style={{ marginRight: responsiveWidth(4) }}>
-        <Image
-          source={require('../../assets/Icons/commonEdit.png')}
-          style={{
-            height: 24,
-            width: 24,
-            tintColor: '#fff',
-          }}
-        />
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => setIsDeleteModalVisible(true)}>
-        <Image
-          source={require('../../assets/Icons/commonDelete.png')}
-          style={{
-            height: 24,
-            width: 24,
-            tintColor: '#fff',
-          }}
-        />
-      </TouchableOpacity>
-    </>
-  }
-/>
+      <AppProfileScreenHeader
+        title={expense?.expenseName || 'Expense Details'}
+        subtitle={selectedCategory?.categoryName || '-'}
+        renderRight={
+          <>
+            <TouchableOpacity onPress={handleEditPress} style={{ marginRight: responsiveWidth(4) }}>
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff',
+                }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setIsDeleteModalVisible(true)}>
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff',
+                }}
+              />
+            </TouchableOpacity>
+          </>
+        }
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -1482,10 +1484,10 @@ const SingleExpenseScreen = () => {
                 <Text
                   style={[
                     styles.cardValue,
-                    {color: expense?.SettlementStatus?.toLowerCase() === 'pay' ? '#4CAF50' : '#f44336'}, 
+                    { color: expense?.SettlementStatus?.toLowerCase() === 'pay' ? '#4CAF50' : '#f44336' },
                   ]}
                 >
-                    {expense?.SettlementStatus?.toLowerCase() === 'pay' ? 'Paid' : 'Due'}
+                  {expense?.SettlementStatus?.toLowerCase() === 'pay' ? 'Paid' : 'Due'}
                 </Text>
 
               </View>
@@ -1934,7 +1936,7 @@ const SingleExpenseScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Paid by</Text>
-                <Dropdown
+                {/* <Dropdown
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
@@ -2011,7 +2013,40 @@ const SingleExpenseScreen = () => {
                       </Text>
                     </View>
                   )}
-                />
+                /> */}
+
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <DropdownComponentUI
+                    data={employeeList.length > 0
+                      ? employeeList.map(employee => ({
+                        label: employee.employeeName,
+                        value: employee.employeeId,
+                      }))
+                      : [{
+                        label: 'No employees found',
+                        value: 'no-employees',
+                        disabled: true
+                      }]
+                    }
+                    value={selectedPaidByEmployee?.value}
+                    placeholder="Select employee"
+                    onChange={item => {
+                      if (!item.disabled) {
+                        setSelectedPaidByEmployee(item);
+                        handleInputChange('expensePaidBy', item.label);
+                        setErrors(prev => ({
+                          ...prev,
+                          expensePaidBy: '',
+                        }));
+                      }
+                    }}
+                    showSearch={true}
+                    labelField="label"
+                    valueField="value"
+                    maxHeight={300}
+                    widthPercent={84.5}
+                  />
+                </View>
               </View>
 
               {/* Amount Settled */}
@@ -2110,7 +2145,7 @@ const SingleExpenseScreen = () => {
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Settlement mode *</Text>
-                  <Dropdown
+                  {/* <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -2173,7 +2208,30 @@ const SingleExpenseScreen = () => {
                         </Text>
                       </View>
                     )}
-                  />
+                  /> */}
+
+                  <View style={{marginBottom: responsiveHeight(1) }}>
+                    <DropdownComponentUI
+                      data={[
+                        { label: 'Cash', value: 'cash' },
+                        { label: 'Online', value: 'online' }
+                      ]}
+                      placeholder="Select settlement mode"
+                      value={editExpenseData.settlementMode}
+                      onChange={item => {
+                        handleInputChange('settlementMode', item.value);
+                        setErrors(prev => ({
+                          ...prev,
+                          settlementMode: '',
+                        }));
+                      }}
+                      showSearch={false}
+                      labelField="label"
+                      valueField="value"
+                      maxHeight={300}
+                      widthPercent={84.5}
+                    />
+                  </View>
                   {errors.settlementMode && (
                     <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                       {errors.settlementMode}

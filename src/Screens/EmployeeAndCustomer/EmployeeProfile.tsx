@@ -63,6 +63,8 @@ import { SlideInUp } from 'react-native-reanimated';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import JobRoleDropdown from '../JobRoleDropdown';
 import PhoneInput from 'react-native-phone-number-input';
+import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 // import RNFetchBlob from 'react-native-blob-util';
 
@@ -3794,44 +3796,44 @@ const EmployeeProfileScreen = () => {
         </View>
       </LinearGradient> */}
 
-<AppProfileScreenHeader
-  title={employee?.employeeName || ''}
-  subtitle={employee?.employeeJobRole || ''}
-  renderRight={
-    <>
-      <TouchableOpacity
-        style={styles.headerButton}
-        onPress={() => {
-          setEditableData(normalizeEmployeeData(employee));
-          setIsEditModalVisible(true);
-        }}
-      >
-        <Image
-          source={require('../../assets/Icons/commonEdit.png')}
-          style={{
-            height: 24,
-            width: 24,
-            tintColor: '#fff'
-          }}
-        />
-      </TouchableOpacity>
+      <AppProfileScreenHeader
+        title={employee?.employeeName || ''}
+        subtitle={employee?.employeeJobRole || ''}
+        renderRight={
+          <>
+            <TouchableOpacity
+              style={styles.headerButton}
+              onPress={() => {
+                setEditableData(normalizeEmployeeData(employee));
+                setIsEditModalVisible(true);
+              }}
+            >
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
+              />
+            </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
-        onPress={() => setIsDeleteModalVisible(true)}
-      >
-        <Image
-          source={require('../../assets/Icons/commonDelete.png')}
-          style={{
-            height: 24,
-            width: 24,
-            tintColor: '#fff'
-          }}
-        />
-      </TouchableOpacity>
-    </>
-  }
-/>
+            <TouchableOpacity
+              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+              onPress={() => setIsDeleteModalVisible(true)}
+            >
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{
+                  height: 24,
+                  width: 24,
+                  tintColor: '#fff'
+                }}
+              />
+            </TouchableOpacity>
+          </>
+        }
+      />
 
 
       {/* Main Content */}
@@ -4470,7 +4472,7 @@ const EmployeeProfileScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Gender</Text>
-                <Dropdown
+                {/* <Dropdown
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
@@ -4535,7 +4537,23 @@ const EmployeeProfileScreen = () => {
                       </Text>
                     </View>
                   )}
-                />
+                /> */}
+
+                <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
+                  <DropdownComponentUI
+                    data={genderData}
+                    value={editableData.employeeGender}
+                    placeholder="Gender"
+                    onChange={item => {
+                      handleInputChange('employeeGender', item.value);
+                    }}
+                    showSearch={false}
+                    labelField="label"
+                    valueField="value"
+                    maxHeight={300}
+                    widthPercent={84.5}
+                  />
+                </View>
               </View>
 
               {/* Address */}
@@ -5810,7 +5828,7 @@ const EmployeeProfileScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Employee type *</Text>
-                <Dropdown
+                {/* <Dropdown
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
@@ -5881,7 +5899,24 @@ const EmployeeProfileScreen = () => {
                       </Text>
                     </View>
                   )}
-                />
+                /> */}
+                <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
+                  <DropdownComponentUI
+                    data={employeeTypeData}
+                    value={editableData.employeeType}
+                    placeholder="Employee type"
+                    onChange={item => {
+                      handleEmployeeTypeChange(item.value);
+                      handleInputChange('employeeType', item.value);
+                    }}
+                    showSearch={false}
+                    labelField="label"
+                    valueField="value"
+                    maxHeight={300}
+                    widthPercent={84.5}
+                  />
+
+                </View>
                 {validationErrors.employeeType ? (
                   <Text
                     style={{
@@ -5909,7 +5944,7 @@ const EmployeeProfileScreen = () => {
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1)
                   }}>Salary type *</Text>
-                  <Dropdown
+                  {/* <Dropdown
                     key={salaryTypeData.length}
                     style={{
                       backgroundColor: '#f5f5f5',
@@ -6008,7 +6043,23 @@ const EmployeeProfileScreen = () => {
                         </Text>
                       </View>
                     )}
-                  />
+                  /> */}
+                  <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
+                    <DropdownComponentUI
+                      data={salaryTypeData}
+                      value={editableData?.employeeSalaryDetails?.type}
+                      placeholder="Salary type"
+                      onChange={item => {
+                        handleSalaryTypeChange(item.value);
+                      }}
+                      showSearch={false}
+                      labelField="label"
+                      valueField="value"
+                      maxHeight={300}
+                      widthPercent={84.5}
+                    />
+
+                  </View>
 
                   {/* New view */}
                   {editableData.employeeType === 'Full-time' && (

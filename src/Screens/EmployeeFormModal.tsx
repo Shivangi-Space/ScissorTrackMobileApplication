@@ -81,6 +81,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import JobRoleDropdown from './JobRoleDropdown';
 import { salonJobRoles } from './SalonJobRoles';
+import DropdownComponentUI from '../@ui/dropdownUI/DropdownComponent';
 
 interface EmployeeFormModalProps {
     visible: boolean;
@@ -3387,7 +3388,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 marginTop: responsiveHeight(1),
                                 marginBottom: responsiveHeight(1)
                             }}>Gender</Text>
-                            <Dropdown
+                            {/* <Dropdown
                                 // style={styles.input}
                                 style={{
                                     backgroundColor: '#f5f5f5',
@@ -3445,7 +3446,22 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </Text>
                                     </View>
                                 )}
-                            />
+                            /> */}
+
+                            <View style={{marginHorizontal: responsiveWidth(3.5),marginBottom: responsiveHeight(1)}}>
+                                <DropdownComponentUI
+                                    data={genderData}
+                                    value={employeeData.employeeGender}
+                                    placeholder="Gender"
+                                    onChange={(item) => handleInputChange('employeeGender', item.value)}
+                                    showSearch={false}
+                                    labelField="label"
+                                    valueField="value"
+                                    maxHeight={300}
+                                    widthPercent={84.5}
+                                />
+                            </View>
+
 
                             {validationErrors.employeeGender && (
                                 <Text
@@ -4681,7 +4697,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 marginTop: responsiveHeight(1),
                                 marginBottom: responsiveHeight(1)
                             }}>Employee type *</Text>
-                            <Dropdown
+                            {/* <Dropdown
                                 style={{
                                     backgroundColor: '#f5f5f5',
                                     borderRadius: responsiveWidth(3),
@@ -4744,8 +4760,24 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </Text>
                                     </View>
                                 )}
-                            />
+                            /> */}
+                            <View style={{marginHorizontal: responsiveWidth(3.5),marginBottom: responsiveHeight(1)}}>
+                            <DropdownComponentUI
+                                    data={employeeTypeData}
+                                    value={employeeData.employeeType}
+                                    placeholder="Employee type"
+                                    onChange={item => {
+                                        handleEmployeeTypeChange(item.value);
+                                        handleInputChange('employeeType', item.value);
+                                    }}
+                                    showSearch={false}
+                                    labelField="label"
+                                valueField="value"
+                                    maxHeight={300}
+                                    widthPercent={84.5}
+                                />
 
+                            </View>
                             {validationErrors.employeeType && (
                                 <Text
                                     style={{
@@ -4773,7 +4805,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     marginTop: responsiveHeight(1),
                                     marginBottom: responsiveHeight(1)
                                 }}>Salary type *</Text>
-                                <Dropdown
+                                {/* <Dropdown
                                     key={salaryTypeData.length}
                                     dropdownPosition="bottom"
                                     style={{
@@ -4843,7 +4875,24 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             </Text>
                                         </View>
                                     )}
+                                /> */}
+
+                                <View style={{marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1)}}>
+                            <DropdownComponentUI
+                                    data={salaryTypeData}
+                                    value={employeeData?.employeeSalaryDetails?.type}
+                                    placeholder="Salary type"
+                                    onChange={item => {
+                                        handleSalaryTypeChange(item.value);
+                                    }}
+                                    showSearch={false}
+                                    labelField="label"
+                                    valueField="value"
+                                    maxHeight={300}
+                                    widthPercent={84.5}
                                 />
+
+                            </View>
                                 {validationErrors?.type ? (
                                     <Text
                                         style={{

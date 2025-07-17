@@ -45,6 +45,8 @@ import { WheelPicker } from 'react-native-wheel-picker-android';
 import EmployeeFormModal from '../EmployeeFormModal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
+import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 
 // Add type for route params at the top of the file after imports
@@ -3066,7 +3068,7 @@ const SingleService = () => {
                   marginBottom: responsiveHeight(1),
                 }}>Service category *</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
-                  <Dropdown
+                  {/* <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -3138,6 +3140,34 @@ const SingleService = () => {
                         </Text>
                       </View>
                     )}
+                  /> */}
+
+                  <DropdownComponentUI 
+                    data={
+                      allCategory.map(category => ({
+                        categoryId: category.serviceCategoryId,
+                        categoryName:  category.serviceCategoryName.charAt(0).toUpperCase() +
+                        category.serviceCategoryName.slice(1),
+                      }))
+                    }
+                    value={updateServiceFormData.serviceCategoryId}
+                    placeholder="Select service category"
+                    searchPlaceholder="Search category"
+                    onChange={(item) => {
+                      console.log('Selected category:', item);
+                      if (item) {
+                        handleUpdateInputChange('serviceCategoryId', item.categoryId);
+                        // Clear validation error when category is selected
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          serviceCategoryId: ''
+                        }));
+                      }
+                    }}
+                    disable={isLoading}
+                    widthPercent={70} // or adjust as needed
+                    labelField="categoryName"
+                    valueField="categoryId"
                   />
                   <TouchableOpacity
                     onPress={toggle}

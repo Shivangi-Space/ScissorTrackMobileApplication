@@ -17,6 +17,8 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { useInitialData } from '../useInitialData';
 import * as yup from 'yup';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
+import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 // Define types for route params
 type SingleCustomerRouteParams = {
@@ -126,12 +128,12 @@ const SingleCustomerScreen = () => {
         client.salonId,
         client.clientId
       );
-      
+
       console.log('Raw API Response:', JSON.stringify(response, null, 2));
-      
+
       // Check if response has data property or is the data directly
       const responseData = response?.data || response;
-      
+
       if (responseData && (response.statuscode === 200 || responseData.statuscode === 200)) {
         const updatedClient = {
           ...responseData,
@@ -170,7 +172,7 @@ const SingleCustomerScreen = () => {
             if (!uniqueInvoicesMap.has(invoice.invoiceId)) {
               const amount = invoice.totalInvoiceAmount || invoice.totalAmount || 0;
               const discountAmount = invoice.discountAmount || invoice.discount || 0;
-              
+
               // Handle null invoice dates - use current date if null
               let invoiceDate = invoice.invoiceDate || invoice.date;
               console.log('🔍 Processing invoice date:', {
@@ -179,12 +181,12 @@ const SingleCustomerScreen = () => {
                 originalDate: invoice.date,
                 finalInvoiceDate: invoiceDate
               });
-              
+
               if (!invoiceDate || invoiceDate === null) {
                 invoiceDate = moment().format('DD/MM/YYYY');
                 console.log('📅 Using current date for null invoice date:', invoiceDate);
               }
-              
+
               // Convert date format if needed
               if (invoiceDate && typeof invoiceDate === 'string') {
                 // If date is in YYYY/MM/DD format, convert to DD/MM/YYYY
@@ -194,7 +196,7 @@ const SingleCustomerScreen = () => {
                   console.log('🔄 Converted date format:', `${year}/${month}/${day} -> ${invoiceDate}`);
                 }
               }
-              
+
               uniqueInvoicesMap.set(invoice.invoiceId, {
                 id: invoice.invoiceId || `invoice-${Date.now()}`,
                 date: invoiceDate || moment().format('DD/MM/YYYY'),
@@ -215,7 +217,7 @@ const SingleCustomerScreen = () => {
           });
 
           const invoiceData = Array.from(uniqueInvoicesMap.values());
-          
+
           // Sort by date, handling invalid dates
           invoiceData.sort((a, b) => {
             try {
@@ -237,7 +239,7 @@ const SingleCustomerScreen = () => {
           // If no invoice history, still update card data
           updateCardData(updatedClient, dateRange);
         }
-        
+
         // Process services from serviceFromInvoice array
         const processedServices = (updatedClient.serviceFromInvoice || []).map((service: any) => ({
           ...service,
@@ -284,7 +286,7 @@ const SingleCustomerScreen = () => {
         const allProducts: any[] = [];
         if (updatedClient.productFromInvoice && Array.isArray(updatedClient.productFromInvoice)) {
           console.log('🔍 Processing products from productFromInvoice:', JSON.stringify(updatedClient.productFromInvoice, null, 2));
-          
+
           updatedClient.productFromInvoice.forEach((product: any) => {
             const processedProduct = {
               ...product,
@@ -302,24 +304,24 @@ const SingleCustomerScreen = () => {
               clientId: updatedClient.clientId,
               clientName: updatedClient.clientName,
             };
-            
+
             console.log('📦 Processed product:', {
               productName: processedProduct.productName,
               purchaseDate: processedProduct.purchaseDate,
               productDate: processedProduct.productDate,
               totalProductAmount: processedProduct.totalProductAmount
             });
-            
+
             allProducts.push(processedProduct);
           });
         }
-        
+
         console.log('📋 Final product list:', allProducts.map(p => ({
           name: p.productName,
           date: p.purchaseDate,
           amount: p.totalProductAmount
         })));
-        
+
         setProductList(allProducts);
 
         // Extract unique product names
@@ -398,7 +400,7 @@ const SingleCustomerScreen = () => {
           // If no date, include in today's filter
           serviceDate = moment();
         }
-        
+
         console.log('Service date check:', {
           serviceName: service.serviceName,
           serviceDate: service.serviceDate,
@@ -408,7 +410,7 @@ const SingleCustomerScreen = () => {
           endDate: endDate.format('DD/MM/YYYY'),
           isInRange: serviceDate.isBetween(startDate, endDate, 'day', '[]')
         });
-        
+
         return serviceDate.isBetween(startDate, endDate, 'day', '[]');
       } catch (error) {
         console.log('Service date filtering error:', error, 'for service:', service);
@@ -453,7 +455,7 @@ const SingleCustomerScreen = () => {
           // If no date, include in today's filter
           productDate = moment();
         }
-        
+
         console.log('Product date check:', {
           productName: product.productName,
           purchaseDate: product.purchaseDate,
@@ -463,7 +465,7 @@ const SingleCustomerScreen = () => {
           endDate: endDate.format('DD/MM/YYYY'),
           isInRange: productDate.isBetween(startDate, endDate, 'day', '[]')
         });
-        
+
         return productDate.isBetween(startDate, endDate, 'day', '[]');
       } catch (error) {
         console.log('Product date filtering error:', error, 'for product:', product);
@@ -485,22 +487,22 @@ const SingleCustomerScreen = () => {
     // Calculate totals using the filtered data
     const totalAmount = filteredInvoices.reduce((sum: number, invoice: any) =>
       sum + (parseFloat(invoice.amount) || 0), 0);
-    
+
     // Calculate total discount from all services and products
     const serviceDiscounts = (clientData.serviceFromInvoice || []).reduce((sum: number, service: any) => {
       const discount = parseFloat(service.serviceDiscount) || 0;
       console.log('Service discount:', service.serviceName, discount);
       return sum + discount;
     }, 0);
-    
+
     const productDiscounts = (clientData.productFromInvoice || []).reduce((sum: number, product: any) => {
       const discount = parseFloat(product.productDiscount) || 0;
       console.log('Product discount:', product.productName, discount);
       return sum + discount;
     }, 0);
-    
+
     const totalDiscount = serviceDiscounts + productDiscounts;
-    
+
     console.log('Discount calculation:', {
       serviceDiscounts,
       productDiscounts,
@@ -522,9 +524,9 @@ const SingleCustomerScreen = () => {
       totalDiscount,
       totalServiceCount,
       totalProductCount,
-      services: filteredServices.map((s: any) => ({ 
-        name: s.serviceName, 
-        amount: s.serviceAmount, 
+      services: filteredServices.map((s: any) => ({
+        name: s.serviceName,
+        amount: s.serviceAmount,
         discount: s.serviceDiscount,
         date: s.employee?.[0]?.dateCreated ? moment(s.employee[0].dateCreated).format('DD/MM/YYYY') : 'No date'
       })),
@@ -548,9 +550,9 @@ const SingleCustomerScreen = () => {
       totalDiscount,
       totalServiceCount,
       totalProductCount,
-      services: filteredServices.map((s: any) => ({ 
-        name: s.serviceName, 
-        amount: s.serviceAmount, 
+      services: filteredServices.map((s: any) => ({
+        name: s.serviceName,
+        amount: s.serviceAmount,
         discount: s.serviceDiscount,
         date: s.serviceDate || s.dateCreated || 'No date'
       })),
@@ -674,7 +676,7 @@ const SingleCustomerScreen = () => {
           // If no date, include in today's filter
           serviceDate = moment();
         }
-        
+
         return serviceDate.isBetween(startDate, endDate, 'day', '[]');
       } catch (error) {
         console.log('Service date filtering error in applyDateRangeFilter:', error, 'for service:', service);
@@ -719,7 +721,7 @@ const SingleCustomerScreen = () => {
           // If no date, include in today's filter
           productDate = moment();
         }
-        
+
         return productDate.isBetween(startDate, endDate, 'day', '[]');
       } catch (error) {
         console.log('Product date filtering error in applyDateRangeFilter:', error, 'for product:', product);
@@ -763,7 +765,7 @@ const SingleCustomerScreen = () => {
 
     if (event.type === 'set' && selectedDate) {
       setIsCustomDateFiltering(true);
-      
+
       if (customDatePickerType === 'start') {
         setCustomStartDate(selectedDate);
         // If end date is before start date, clear end date
@@ -773,7 +775,7 @@ const SingleCustomerScreen = () => {
       } else if (customDatePickerType === 'end') {
         setCustomEndDate(selectedDate);
       }
-      
+
       // Immediately update the filtered lists when custom date changes
       setTimeout(() => {
         applyDateRangeFilter();
@@ -993,20 +995,20 @@ const SingleCustomerScreen = () => {
                   itemCreatedAt: item.createdAt,
                   finalDateStr: dateStr
                 });
-                
+
                 if (!dateStr) return 'N/A';
-                
+
                 // Handle DD/MM/YYYY format (invoice dates)
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 2) {
                   return dateStr; // Already in DD/MM/YYYY format
                 }
-                
+
                 // Handle YYYY/MM/DD format
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 4) {
                   const [year, month, day] = dateStr.split('/');
                   return `${day}/${month}/${year}`;
                 }
-                
+
                 // Try moment parsing as fallback
                 const parsed = moment(dateStr);
                 return parsed.isValid() ? parsed.format('DD/MM/YYYY') : 'N/A';
@@ -1127,18 +1129,18 @@ const SingleCustomerScreen = () => {
               {(() => {
                 const dateStr = item.serviceDate || item.createdAt || item.dateCreated || item.date;
                 if (!dateStr) return 'N/A';
-                
+
                 // Handle DD/MM/YYYY format
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 2) {
                   return dateStr; // Already in DD/MM/YYYY format
                 }
-                
+
                 // Handle YYYY/MM/DD format (service dates)
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 4) {
                   const [year, month, day] = dateStr.split('/');
                   return `${day}/${month}/${year}`;
                 }
-                
+
                 // Try moment parsing as fallback
                 const parsed = moment(dateStr);
                 return parsed.isValid() ? parsed.format('DD/MM/YYYY') : 'N/A';
@@ -1182,18 +1184,18 @@ const SingleCustomerScreen = () => {
               {(() => {
                 const dateStr = item.purchaseDate || item.productDate || item.createdAt || item.dateCreated;
                 if (!dateStr) return 'N/A';
-                
+
                 // Handle DD/MM/YYYY format
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 2) {
                   return dateStr; // Already in DD/MM/YYYY format
                 }
-                
+
                 // Handle YYYY/MM/DD format (product dates)
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 4) {
                   const [year, month, day] = dateStr.split('/');
                   return `${day}/${month}/${year}`;
                 }
-                
+
                 // Try moment parsing as fallback
                 const parsed = moment(dateStr);
                 return parsed.isValid() ? parsed.format('DD/MM/YYYY') : 'N/A';
@@ -1326,79 +1328,79 @@ const SingleCustomerScreen = () => {
         </View>
       </LinearGradient> */}
 
-<AppProfileScreenHeader
-  title={
-    client.clientName && client.clientName.trim() && client.clientName !== '-'
-      ? client.clientName
-      : '-'
-  }
-  subtitle={
-    client.clientPhoneNumber && client.clientPhoneNumber !== '-'
-      ? client.clientPhoneNumber
-      : '-'
-  }
-  renderRight={
-    <>
-      <TouchableOpacity
-        onPress={() => {
-          let initialDate: Date | null = null;
-          if (client.clientDOB && client.clientDOB !== '-') {
-            const parsedDate = moment(client.clientDOB, ['YYYY-MM-DD', 'DD/MM/YYYY']);
-            if (parsedDate.isValid()) {
-              initialDate = parsedDate.toDate();
-            }
-          }
+      <AppProfileScreenHeader
+        title={
+          client.clientName && client.clientName.trim() && client.clientName !== '-'
+            ? client.clientName
+            : '-'
+        }
+        subtitle={
+          client.clientPhoneNumber && client.clientPhoneNumber !== '-'
+            ? client.clientPhoneNumber
+            : '-'
+        }
+        renderRight={
+          <>
+            <TouchableOpacity
+              onPress={() => {
+                let initialDate: Date | null = null;
+                if (client.clientDOB && client.clientDOB !== '-') {
+                  const parsedDate = moment(client.clientDOB, ['YYYY-MM-DD', 'DD/MM/YYYY']);
+                  if (parsedDate.isValid()) {
+                    initialDate = parsedDate.toDate();
+                  }
+                }
 
-          const initialServices = client.services || [];
-          const uniqueServices = Array.from(new Map(initialServices.map((s: any) => [s.serviceId, s])).values());
+                const initialServices = client.services || [];
+                const uniqueServices = Array.from(new Map(initialServices.map((s: any) => [s.serviceId, s])).values());
 
-          setUpdateFormData({
-            clientName: client.clientName === '-' ? '' : client.clientName,
-            clientEmail:
-              client.clientEmail === '-' || client.clientEmail === 'N/A' || client.clientEmail === 'null' || !client.clientEmail || client.clientEmail.trim() === ''
-                ? ''
-                : client.clientEmail,
-            clientPhoneNumber: client.clientPhoneNumber === '-' ? '' : client.clientPhoneNumber,
-            clientGender: client.clientGender === '-' ? '' : client.clientGender,
-            clientDOB: initialDate || null,
-            services: uniqueServices,
-          });
+                setUpdateFormData({
+                  clientName: client.clientName === '-' ? '' : client.clientName,
+                  clientEmail:
+                    client.clientEmail === '-' || client.clientEmail === 'N/A' || client.clientEmail === 'null' || !client.clientEmail || client.clientEmail.trim() === ''
+                      ? ''
+                      : client.clientEmail,
+                  clientPhoneNumber: client.clientPhoneNumber === '-' ? '' : client.clientPhoneNumber,
+                  clientGender: client.clientGender === '-' ? '' : client.clientGender,
+                  clientDOB: initialDate || null,
+                  services: uniqueServices,
+                });
 
-          setSelectedServices(uniqueServices.map((service: any) => service.serviceId));
-          setSelectedServiceNames(uniqueServices.map((service: any) => service.serviceName));
-          setDate(initialDate || new Date());
-          setUpdateModalVisible(true);
-        }}
-        style={styles.headerButton}
-      >
-        <Image
-          source={require('../../assets/Icons/commonEdit.png')}
-          style={{ height: 24, width: 24, tintColor: '#fff' }}
-        />
-      </TouchableOpacity>
+                setSelectedServices(uniqueServices.map((service: any) => service.serviceId));
+                setSelectedServiceNames(uniqueServices.map((service: any) => service.serviceName));
+                setDate(initialDate || new Date());
+                setUpdateModalVisible(true);
+              }}
+              style={styles.headerButton}
+            >
+              <Image
+                source={require('../../assets/Icons/commonEdit.png')}
+                style={{ height: 24, width: 24, tintColor: '#fff' }}
+              />
+            </TouchableOpacity>
 
-      <TouchableOpacity
-        onPress={deleteServicePopUp}
-        style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
-      >
-        <Image
-          source={require('../../assets/Icons/commonDelete.png')}
-          style={{ height: 24, width: 24, tintColor: '#fff' }}
-        />
-      </TouchableOpacity>
+            <TouchableOpacity
+              onPress={deleteServicePopUp}
+              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+            >
+              <Image
+                source={require('../../assets/Icons/commonDelete.png')}
+                style={{ height: 24, width: 24, tintColor: '#fff' }}
+              />
+            </TouchableOpacity>
 
-      <TouchableOpacity
-        onPress={handleCall}
-        style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
-      >
-        <Image
-          source={require('../../assets/Icons/phone-call.png')}
-          style={{ height: 20, width: 20, tintColor: '#fff' }}
-        />
-      </TouchableOpacity>
-    </>
-  }
-/>
+            <TouchableOpacity
+              onPress={handleCall}
+              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
+            >
+              <Image
+                source={require('../../assets/Icons/phone-call.png')}
+                style={{ height: 20, width: 20, tintColor: '#fff' }}
+              />
+            </TouchableOpacity>
+          </>
+        }
+      />
 
 
       {/* Cards Container */}
@@ -1640,8 +1642,8 @@ const SingleCustomerScreen = () => {
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#7D3C98" />
           <Text style={styles.loadingText}>
-            {isCustomDateFiltering 
-              ? 'Filtering data...' 
+            {isCustomDateFiltering
+              ? 'Filtering data...'
               : `Loading ${selectedTab === 'Invoices' ? 'invoices' : selectedTab === 'Services' ? 'services' : 'products'}...`}
           </Text>
         </View>
@@ -1990,7 +1992,7 @@ const SingleCustomerScreen = () => {
                   fontWeight: '500',
                   marginTop: responsiveHeight(1),
                 }}>Gender</Text>
-                <Dropdown
+                {/* <Dropdown
                   style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
@@ -2051,7 +2053,26 @@ const SingleCustomerScreen = () => {
                       </Text>
                     </View>
                   )}
-                />
+                /> */}
+                <View style={{}}>
+                  <DropdownComponentUI
+                    data={[
+                      { label: 'Male', value: 'Male' },
+                      { label: 'Female', value: 'Female' },
+                      { label: 'Other', value: 'Other' },
+                    ]}
+                    placeholder="Select gender"
+                    value={updateFormData.clientGender}
+                    onChange={item => {
+                      setUpdateFormData({ ...updateFormData, clientGender: item.value });
+                    }}
+                    showSearch={false}
+                    labelField="label"
+                    valueField="value"
+                    maxHeight={300}
+                    widthPercent={84.5}
+                  />
+                </View>
               </View>
             </ScrollView>
           </ScrollView>
@@ -2090,37 +2111,37 @@ const SingleCustomerScreen = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
-                          onPress={async () => {
-                // Check for validation errors before proceeding
-                const hasValidationErrors = Object.values(validationErrors).some(error => error !== '');
-                
-                if (hasValidationErrors) {
-                  showToast('Please fix validation errors before updating');
-                  return;
-                }
+            onPress={async () => {
+              // Check for validation errors before proceeding
+              const hasValidationErrors = Object.values(validationErrors).some(error => error !== '');
 
-                // Additional validation checks
-                if (!updateFormData.clientPhoneNumber.trim()) {
+              if (hasValidationErrors) {
+                showToast('Please fix validation errors before updating');
+                return;
+              }
+
+              // Additional validation checks
+              if (!updateFormData.clientPhoneNumber.trim()) {
+                setValidationErrors(prev => ({
+                  ...prev,
+                  clientPhoneNumber: 'Phone number is required',
+                }));
+                showToast('Phone number is required');
+                return;
+              }
+
+              // Only validate email if it's not empty
+              if (updateFormData.clientEmail && updateFormData.clientEmail.trim()) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(updateFormData.clientEmail)) {
                   setValidationErrors(prev => ({
                     ...prev,
-                    clientPhoneNumber: 'Phone number is required',
+                    clientEmail: 'Please enter a valid email address',
                   }));
-                  showToast('Phone number is required');
+                  showToast('Please enter a valid email address');
                   return;
                 }
-
-                // Only validate email if it's not empty
-                if (updateFormData.clientEmail && updateFormData.clientEmail.trim()) {
-                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                  if (!emailRegex.test(updateFormData.clientEmail)) {
-                    setValidationErrors(prev => ({
-                      ...prev,
-                      clientEmail: 'Please enter a valid email address',
-                    }));
-                    showToast('Please enter a valid email address');
-                    return;
-                  }
-                }
+              }
 
               try {
                 setIsUpdating(true);

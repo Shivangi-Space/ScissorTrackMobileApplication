@@ -31,6 +31,7 @@ import {
   responsiveFontSize,
   responsiveScreenWidth,
 } from 'react-native-responsive-dimensions';
+import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getAllServiceCategory,
@@ -53,6 +54,7 @@ import { WheelPicker } from 'react-native-wheel-picker-android';
 
 import { useInitialData } from '../useInitialData';
 import EmployeeFormModal from '../EmployeeFormModal';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 const serviceFormData = {
   customerId: 'fd30431b-084c-4dbf-b664-391c54d635c3',
@@ -701,57 +703,57 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   // };
 
   // ✅ Updated toggleModal function
-const toggleModal = async () => {
-  try {
-    setModalVisible(!isModalVisible);
+  const toggleModal = async () => {
+    try {
+      setModalVisible(!isModalVisible);
 
-    if (!isModalVisible) {
-      // Clear stored serviceName
-      await AsyncStorage.removeItem('serviceName');
+      if (!isModalVisible) {
+        // Clear stored serviceName
+        await AsyncStorage.removeItem('serviceName');
 
-      // Start loading
-      setIsLoadingEmployees(true);
-      setIsLoadingCategories(true);
+        // Start loading
+        setIsLoadingEmployees(true);
+        setIsLoadingCategories(true);
 
-      // ✅ Reset form FIRST
-      resetAddServiceForm();
+        // ✅ Reset form FIRST
+        resetAddServiceForm();
 
-      // Fetch data
-      const [employeeResponse, categoryResponse] = await Promise.all([
-        getAllEmployeeList(customerIds, idSalon),
-        getAllServiceCategory(customerIds, idSalon)
-      ]);
+        // Fetch data
+        const [employeeResponse, categoryResponse] = await Promise.all([
+          getAllEmployeeList(customerIds, idSalon),
+          getAllServiceCategory(customerIds, idSalon)
+        ]);
 
-      if (employeeResponse?.data) {
-        const activeEmployees = employeeResponse.data.filter(
-          (d: any) => d.employeeStatus === 'active'
-        );
-        setEmployeeList(activeEmployees);
-        console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
+        if (employeeResponse?.data) {
+          const activeEmployees = employeeResponse.data.filter(
+            (d: any) => d.employeeStatus === 'active'
+          );
+          setEmployeeList(activeEmployees);
+          console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
+        }
+
+        if (categoryResponse?.data) {
+          const activeCategories = categoryResponse.data.filter(
+            (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
+          );
+          setAllCategory(activeCategories);
+        }
+
+        // ✅ Explicitly reset these states again (in case they're separate)
+        setSelectedCategory(null);
+        setRepeatService('');
+
+        // ✅ If you have separate states for repeat count and interval, reset them too
+        // setRepeatCount('');
+        // setRepeatInterval('');
       }
-
-      if (categoryResponse?.data) {
-        const activeCategories = categoryResponse.data.filter(
-          (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
-        );
-        setAllCategory(activeCategories);
-      }
-
-      // ✅ Explicitly reset these states again (in case they're separate)
-      setSelectedCategory(null);
-      setRepeatService('');
-      
-      // ✅ If you have separate states for repeat count and interval, reset them too
-      // setRepeatCount('');
-      // setRepeatInterval('');
+    } catch (error) {
+      console.error('Error loading form data:', error);
+    } finally {
+      setIsLoadingEmployees(false);
+      setIsLoadingCategories(false);
     }
-  } catch (error) {
-    console.error('Error loading form data:', error);
-  } finally {
-    setIsLoadingEmployees(false);
-    setIsLoadingCategories(false);
-  }
-};
+  };
 
   const toggleUpdateModal = async (value: any) => {
     setServiceId(value.serviceId);
@@ -833,11 +835,11 @@ const toggleModal = async () => {
       }
     }
 
-    if(key === 'repetitionCount' && value) {
+    if (key === 'repetitionCount' && value) {
       const countVal = parseInt(value, 10);
-      if(!isNaN(countVal) && countVal > 60) {
+      if (!isNaN(countVal) && countVal > 60) {
         setVailidationErrors(prev => ({
-          ...prev, 
+          ...prev,
           repetitionCount: 'Service repeat count should not be more than 60'
         }));
       }
@@ -1388,44 +1390,44 @@ const toggleModal = async () => {
   //   });
   // };
 
-  
-// ✅ Updated resetAddServiceForm function
-const resetAddServiceForm = () => {
-  setServiceFormData({
-    customerId: customerIds, // Keep these as they're needed
-    salonId: idSalon,       // Keep these as they're needed
-    serviceId: '',
-    serviceCategoryId: '',
-    serviceCategoryName: '',
-    serviceName: '',
-    serviceDescription: '',
-    serviceAmount: '',
-    avgProcessingTime: '',
-    repetitionCount: '',        // ✅ Make sure this matches your state
-    repetitionIntervalDays: '', // ✅ Make sure this matches your state
-    serviceProviderEmployees: [],
-    defaultServiceCommission: '',
-  });
-  
-  setVailidationErrors({
-    serviceCategoryId: '',
-    serviceCategoryName: '',
-    serviceName: '',
-    serviceDescription: '',
-    serviceTime: '',
-    serviceProviderEmployees: [{ employeeId: '' }],
-    serviceAmount: '',
-    avgProcessingTime: '',
-    repetitionCount: '',        // ✅ Add these validation fields
-    repetitionIntervalDays: '', // ✅ Add these validation fields
-    selectemployees: '',
-    defaultServiceCommission: '',
-  });
 
-  // ✅ Reset any additional states
-  setSelectedCategory(null);
-  setRepeatService(''); // This might be controlling repeat fields
-};
+  // ✅ Updated resetAddServiceForm function
+  const resetAddServiceForm = () => {
+    setServiceFormData({
+      customerId: customerIds, // Keep these as they're needed
+      salonId: idSalon,       // Keep these as they're needed
+      serviceId: '',
+      serviceCategoryId: '',
+      serviceCategoryName: '',
+      serviceName: '',
+      serviceDescription: '',
+      serviceAmount: '',
+      avgProcessingTime: '',
+      repetitionCount: '',        // ✅ Make sure this matches your state
+      repetitionIntervalDays: '', // ✅ Make sure this matches your state
+      serviceProviderEmployees: [],
+      defaultServiceCommission: '',
+    });
+
+    setVailidationErrors({
+      serviceCategoryId: '',
+      serviceCategoryName: '',
+      serviceName: '',
+      serviceDescription: '',
+      serviceTime: '',
+      serviceProviderEmployees: [{ employeeId: '' }],
+      serviceAmount: '',
+      avgProcessingTime: '',
+      repetitionCount: '',        // ✅ Add these validation fields
+      repetitionIntervalDays: '', // ✅ Add these validation fields
+      selectemployees: '',
+      defaultServiceCommission: '',
+    });
+
+    // ✅ Reset any additional states
+    setSelectedCategory(null);
+    setRepeatService(''); // This might be controlling repeat fields
+  };
 
   const handleUpdateInputChange = (name: string, value: any) => {
     setUpdateServiceFormData({ ...updateServiceFormData, [name]: value });
@@ -1782,9 +1784,9 @@ const resetAddServiceForm = () => {
         </LinearGradient> */}
 
         <View style={{}}>
-          <AppMainHeader 
-           title='Services'
-           leftButtonType='menu'
+          <AppMainHeader
+            title='Services'
+            leftButtonType='menu'
           />
         </View>
 
@@ -1882,7 +1884,7 @@ const resetAddServiceForm = () => {
                 {} as Record<string, any[]>,
               ),
             ).map(([_categoryId, services], categoryIndex) => (
-              <View key={`category-${_categoryId}-${categoryIndex}`} 
+              <View key={`category-${_categoryId}-${categoryIndex}`}
               >
                 {/* Services List */}
                 {services
@@ -1894,7 +1896,7 @@ const resetAddServiceForm = () => {
                   .map((value, serviceIndex) => (
                     <View key={`service-${value.serviceId}-${serviceIndex}`}
                     >
-                      <ScrollView style={{ }}>
+                      <ScrollView style={{}}>
                         <TouchableOpacity
                           style={styles.serviceCard}
                           onPress={() => singleService(value)}>
@@ -2060,7 +2062,7 @@ const resetAddServiceForm = () => {
                       marginBottom: responsiveHeight(1),
                     }}>Service category *</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
-                      <Dropdown
+                      {/* <Dropdown
                         style={{
                           backgroundColor: '#f5f5f5',
                           borderRadius: responsiveWidth(3),
@@ -2140,7 +2142,25 @@ const resetAddServiceForm = () => {
                             </Text>
                           </View>
                         )}
+                      /> */}
+                      <DropdownComponentUI
+                        data={allCategory.map(c => ({
+                          categoryId: c.serviceCategoryId,
+                          categoryName: capitalizeFirstLetter(c.serviceCategoryName),
+                          disabled: false,
+                        }))}
+                        showSearch={true}
+                        value={selectedCategory?.categoryId}
+                        onChange={handleCategorySelect}
+                        onFocus={() => setShowDropdown(true)}
+                        onBlur={() => setShowDropdown(false)}
+                        valueField="categoryId"
+                        placeholder="Select service category"
+                        searchPlaceholder="Search category"
+                        widthPercent={70}
+                        isMultiSelect={true}
                       />
+
                       <TouchableOpacity
                         onPress={toggleAddCategory}
                         style={{
@@ -2563,40 +2583,6 @@ const resetAddServiceForm = () => {
                     Service duration is calculated in minutes.
                   </Text> */}
                   </View>
-
-                  {/* Repetition interval */}
-                  {/* <View style={{ marginBottom: responsiveHeight(1) }}>
-                    <TextInput
-                      style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: vailidationErrors.repetitionIntervalDays ? responsiveHeight(0.5) : responsiveHeight(1),
-                        fontSize: responsiveFontSize(1.8),
-                        borderWidth: 0,
-                        color: '#000',
-                        fontWeight: '400'
-                      }}
-                      placeholder="Repetition interval "
-                      placeholderTextColor="#888"
-                      keyboardType="numeric"
-                      value={serviceFormData.repetitionIntervalDays}
-                      onChangeText={text => {
-                        const numericValue = text.replace(/[^0-9]/g, '');
-                        handleInputChange('repetitionIntervalDays', numericValue);
-                      }}
-                    />
-                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                      Repetition interval is calculated in days.
-                    </Text>
-
-                    {serviceFormData.repetitionIntervalDays?.length > 3 && (
-                      <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                        Not more than 3 digits can be entered
-                      </Text>
-                    )}
-                  </View> */}
 
                   <View style={{ marginBottom: responsiveHeight(0), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
                     <Text style={{ fontSize: responsiveFontSize(1.7), color: 'grey', marginBottom: responsiveHeight(1) }}>
