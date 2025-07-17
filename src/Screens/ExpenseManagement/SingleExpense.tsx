@@ -146,6 +146,10 @@ const SingleExpenseScreen = () => {
     settlementDate: '',
     paymentStatus: 'Due'
   });
+  const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
+  const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+   const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
+  const [customDatePickerType, setCustomDatePickerType] = useState<'start' | 'end' | null>(null);
   const [editExpenseData, setEditExpenseData] = useState({
     customerId: '',
     salonId: '',
@@ -1375,7 +1379,23 @@ const SingleExpenseScreen = () => {
     handleEditPress();
   };
 
+  const handleCustomDateSelect = (type: 'start' | 'end') => {
+    setCustomDatePickerType(type);
+    setShowCustomDatePicker(true);
+  };
 
+  const handleCustomDateChange = (event: any, selectedDate: Date) => {
+    setShowCustomDatePicker(false);
+    if(event.type === 'set' && selectedDate) {
+      if(customDatePickerType === 'start') {
+        setCustomStartDate(selectedDate);
+        if(customEndDate && selectedDate > customEndDate) {
+          setCustomEndDate(null);
+        }
+      }
+      setCustomDatePickerType(null);
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -1656,7 +1676,7 @@ const SingleExpenseScreen = () => {
                   marginBottom: responsiveHeight(1),
                 }}>Expense category *</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: errors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1) }}>
-                  <Dropdown
+                  {/* <Dropdown
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -1736,6 +1756,40 @@ const SingleExpenseScreen = () => {
                         </Text>
                       </View>
                     )}
+                  /> */}
+
+                  <DropdownComponentUI
+                    data={categories.length > 0
+                      ? categories.map(category => ({
+                        categoryId: category.categoryId,
+                        categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
+                        disabled: false
+                      }))
+                      : [{
+                        categoryId: 'no-categories',
+                        categoryName: 'No categories found',
+                        disabled: true
+                      }]
+                    }
+                    showSearch={true}
+                    value={selectedCategory?.categoryId}
+                    onChange={item => {
+                      if (!item.disabled) {
+                        handleCategorySelect(item);
+                        setErrors(prevErrors => ({
+                          ...prevErrors,
+                          expenseCategoryName: '',
+                        }));
+                      }
+                    }}
+                    onFocus={() => setShowDropdown(true)}
+                    onBlur={() => setShowDropdown(false)}
+                    labelField="categoryName"
+                    valueField="categoryId"
+                    placeholder={categories.length === 0 ? "No categories found" : "Select category"}
+                    searchPlaceholder="Search category"
+                    widthPercent={70}
+                    isMultiSelect={false}
                   />
 
                   {/* Add Category Button */}
@@ -2210,7 +2264,7 @@ const SingleExpenseScreen = () => {
                     )}
                   /> */}
 
-                  <View style={{marginBottom: responsiveHeight(1) }}>
+                  <View style={{ marginBottom: responsiveHeight(1) }}>
                     <DropdownComponentUI
                       data={[
                         { label: 'Cash', value: 'cash' },

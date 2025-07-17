@@ -2158,7 +2158,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         placeholder="Select service category"
                         searchPlaceholder="Search category"
                         widthPercent={70}
-                        isMultiSelect={true}
+                        isMultiSelect={false}
                       />
 
                       <TouchableOpacity

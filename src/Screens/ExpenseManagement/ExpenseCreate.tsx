@@ -1674,7 +1674,7 @@ const ExpenseCreate = () => {
         </View>
 
         {/* Date Range Container */}
-        <View style={styles.dateRangeContainer}>
+        <View style={[styles.dateRangeContainer,]}>
           <View style={styles.dateRangeTabContainer}>
             {['today', 'week', 'month', 'custom'].map((range) => (
               <TouchableOpacity
@@ -1982,7 +1982,7 @@ const ExpenseCreate = () => {
                       alignItems: 'center',
                       marginBottom: validationErrors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1)
                     }}>
-                      <Dropdown
+                      {/* <Dropdown
                         style={{
                           backgroundColor: '#f5f5f5',
                           borderRadius: responsiveWidth(3),
@@ -2065,6 +2065,40 @@ const ExpenseCreate = () => {
                             </Text>
                           </View>
                         )}
+                      /> */}
+                      <DropdownComponentUI
+                        data={
+                          categories.length > 0
+                            ? categories.map(category => ({
+                              categoryId: category.categoryId,
+                              categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
+                              disabled: false
+                            }))
+                            : [{
+                              categoryId: 'no-categories',
+                              categoryName: 'No categories found',
+                              disabled: true
+                            }]
+                        }
+                        showSearch={true}
+                        value={selectedCategory?.categoryId}
+                        onChange={item => {
+                          if (!item.disabled) {
+                            handleCategorySelect(item);
+                            setValidationErrors(prevErrors => ({
+                              ...prevErrors,
+                              expenseCategoryName: '',
+                            }));
+                          }
+                        }}
+                        onFocus={() => setShowDropdown(true)}
+                        onBlur={() => setShowDropdown(false)}
+                        labelField="categoryName"
+                        valueField="categoryId"
+                        placeholder={categories.length === 0 ? "No categories found" : "Select category"}
+                        searchPlaceholder="Search category"
+                        widthPercent={70}
+                        isMultiSelect={false}
                       />
 
                       {/* Always visible ➕ Add Category Button */}
@@ -2950,7 +2984,7 @@ const ExpenseCreate = () => {
           <DateTimePicker
             value={selectedDate || new Date()}
             mode="date"
-            display="default"
+            display="default"   
             maximumDate={today}
             onChange={(event, date) => {
               setShowSettlementDatePicker(false);
@@ -3459,7 +3493,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 4,
-    marginBottom: responsiveHeight(2),
+    // marginBottom: responsiveHeight(2),
   },
   dateRangeTab: {
     flex: 1,
