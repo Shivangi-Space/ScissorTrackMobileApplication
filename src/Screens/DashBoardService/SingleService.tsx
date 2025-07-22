@@ -515,6 +515,36 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.4),
     fontWeight: '500',
   },
+  subTabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    marginHorizontal: responsiveWidth(4),
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: responsiveHeight(2),
+  },
+
+  subTab: {
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+
+  activeSubTab: {
+    backgroundColor: '#E194D3',
+  },
+
+  subTabText: {
+    color: '#444',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '500',
+  },
+
+  activeSubTabText: {
+    color: '#fff',
+  },
+
 });
 
 // Define the type for updateServiceFormData
@@ -660,13 +690,14 @@ const SingleService = () => {
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [combinedEmployees, setCombinedEmployees] = useState<EmployeeItem[]>([]);
   const [originalUpdateServiceFormData, setOriginalUpdateServiceFormData] = useState<any>(null);
-
-
+  // Add this new state at the top
+  const [employeeSubTab, setEmployeeSubTab] = useState<'Expert' | 'ServiceServedBy'>('Expert');
 
   const [customerList, setCustomerList] = useState<CustomerItem[]>([]);
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
   const [employeeList, setEmployeeList] = useState<EmployeeItem[]>([]);
   const [serviceProviderEmployees, setServiceProviderEmployees] = useState([]);
+  const [invoiceEmployees, setInvoiceEmployees] = useState<EmployeeItem[]>([]);
   const [updateServiceFormData, setUpdateServiceFormData] = useState<UpdateServiceFormData>({
     customerId: '',
     salonId: '',
@@ -704,169 +735,6 @@ const SingleService = () => {
     return require('../../assets/Icons/userAvatar.png');
   };
 
-
-  // Move fetchServiceData outside useEffect
-  // const fetchServiceData = async () => {
-  //   try {
-  //     if (!service?.serviceId || !service?.customerId || !service?.salonId) {
-  //       console.log('Missing required IDs for fetching service data:', {
-  //         serviceId: service?.serviceId,
-  //         customerId: service?.customerId,
-  //         salonId: service?.salonId
-  //       });
-  //       return;
-  //     }
-
-  //     console.log('Fetching complete service data with:', {
-  //       customerId: service.customerId,
-  //       salonId: service.salonId,
-  //       serviceId: service.serviceId
-  //     });
-
-  //     setIsLoading(true);
-  //     const response = await getSingleServiceData(
-  //       service.customerId,
-  //       service.salonId,
-  //       service.serviceId
-  //     );
-
-  //     console.log('Single Service API Response:', response);
-
-  //     if (response?.data) {
-  //       console.log('Complete service data received:', response.data);
-  //       // Update the commission field in the form data
-  //       setUpdateServiceFormData(prev => ({
-  //         ...prev,
-  //         defaultServiceCommission: response.data.defaultServiceCommission?.toString() || '',
-  //         // Other fields...
-  //       }));
-  //       setCurrentServiceData(response.data);
-  //       console.log('Raw serviceProviderEmployees from API:', response.data.serviceProviderEmployees);
-
-
-  //       // Set service provider employees
-  //       // if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
-  //       //   const activeEmployees = response.data.serviceProviderEmployees.filter(
-  //       //     (emp: any) => emp.employeeStatus === 'active' || !emp.employeeStatus
-  //       //   );
-  //       //   // Log each employee's name and gender
-  //       //   activeEmployees.forEach((emp: any, index: number) => {
-  //       //     console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Gender = ${emp.employeeGender}`);
-  //       //   });
-  //       //   console.log('Setting service provider employees:', activeEmployees);
-  //       //   setServiceProviderEmployees(activeEmployees);
-  //       // }
-  //       if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
-  //         response.data.serviceProviderEmployees.forEach((emp: any, index: number) => {
-  //           console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Status = ${emp.employeeStatus}`);
-  //         });
-  //         console.log('Setting all service provider employees:', response.data.serviceProviderEmployees);
-  //         setServiceProviderEmployees(response.data.serviceProviderEmployees);
-  //       }
-  //       if (response.data.serviceProviderEmployees || response.data.employeeFromInvoice) {
-  //         const serviceEmployees = response.data.serviceProviderEmployees || [];
-  //         const invoiceEmployees = response.data.employeeFromInvoice || [];
-
-  //         const combined = [
-  //           ...serviceEmployees,
-  //           ...invoiceEmployees.map((emp: any) => ({
-  //             ...emp,
-  //             employeeStatus: emp.employeeStatus || 'fromInvoice',
-  //           })),
-  //         ];
-
-  //         console.log('Combined Employees:', combined);
-  //         setCombinedEmployees(combined);
-  //       }
-
-
-
-  //       // Set selected employee IDs and commission values
-  //       if (response.data.serviceProviderEmployees) {
-  //         const employeeIds = response.data.serviceProviderEmployees
-  //           .filter((emp: any) => emp?.employeeId)
-  //           .map((emp: any) => emp.employeeId);
-
-  //         setSelectedEmployeeIds(employeeIds);
-
-  //         // Initialize commission values
-  //         const commissionValues: { [key: string]: string } = {};
-  //         response.data.serviceProviderEmployees.forEach((emp: any) => {
-  //           if (emp?.employeeId && emp?.employeeCommission) {
-  //             commissionValues[emp.employeeId] = emp.employeeCommission.replace('%', '');
-  //           }
-  //         });
-  //         setEmployeeCommissionValues(commissionValues);
-  //       }
-
-  //       // Handle customer list
-  //       if (response.data.customerList && Array.isArray(response.data.customerList)) {
-  //         const formattedCustomers = response.data.customerList.map((customer: any) => ({
-  //           clientId: customer.clientId,
-  //           clientName: customer.clientName,
-  //           clientPhoneNumber: customer.clientPhonenUmber,
-  //           name: customer.clientName,
-  //           clientGender: customer.clientGender || '',
-  //           lastVisit: 'Today',
-  //           serviceCount: customer.services?.filter((s: any) => s.serviceId === service.serviceId).length || 1,
-  //           clientStatus:
-  //             customer.clientStatus && customer.clientStatus.trim()
-  //               ? customer.clientStatus
-  //               : customer.status && customer.status.trim()
-  //                 ? customer.status
-  //                 : 'active',
-  //         }));
-  //         setCustomerList(formattedCustomers);
-  //         setCustomers(formattedCustomers);
-  //       }
-  //     }
-  //     // if (typeof response.data.repetitionIntervalDays === 'number' && response.data.repetitionIntervalDays > 0) {
-  //     //   setRepeatService('yes');
-  //     //   setUpdateServiceFormData(prev => ({
-  //     //     ...prev,
-  //     //     repetitionIntervalDays: response.data.repetitionIntervalDays.toString(),
-  //     //   }));
-  //     // } else {
-  //     //   setRepeatService('no');
-  //     //   setUpdateServiceFormData(prev => ({
-  //     //     ...prev,
-  //     //     repetitionIntervalDays: '',
-  //     //   }));
-  //     // }
-  //     if (typeof response.data.repetitionIntervalDays === 'number' && response.data.repetitionIntervalDays > 0) {
-  //       setRepeatService('yes');
-  //       setUpdateServiceFormData(prev => ({
-  //         ...prev,
-  //         repetitionIntervalDays: response.data.repetitionIntervalDays.toString(),
-  //       }));
-  //     } else {
-  //       // ❌ don't set to 'no' by default
-  //       setRepeatService('');
-  //       setUpdateServiceFormData(prev => ({
-  //         ...prev,
-  //         repetitionIntervalDays: '',
-  //       }));
-  //     }
-
-  //   } catch (error: any) {
-  //     console.error('Error fetching complete service data:', {
-  //       message: error.message,
-  //       response: error.response?.data,
-  //       status: error.response?.status
-  //     });
-
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error Loading Service',
-  //       text2: error.response?.data?.message || 'Please check your connection and try again',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const fetchServiceData = async () => {
     try {
@@ -910,12 +778,34 @@ const SingleService = () => {
         }));
         setCurrentServiceData(response.data);
 
-        if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
-          response.data.serviceProviderEmployees.forEach((emp: any, index: number) => {
-            console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Status = ${emp.employeeStatus}`);
-          });
-          setServiceProviderEmployees(response.data.serviceProviderEmployees);
+        // if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
+        //   response.data.serviceProviderEmployees.forEach((emp: any, index: number) => {
+        //     console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Status = ${emp.employeeStatus}`);
+        //   });
+        //   setServiceProviderEmployees(response.data.serviceProviderEmployees);
+        // }
+        if (
+          (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) ||
+          (response.data.employeeFromInvoice && Array.isArray(response.data.employeeFromInvoice))
+        ) {
+          const serviceEmployees = response.data.serviceProviderEmployees || [];
+          const invoiceEmployees = response.data.employeeFromInvoice || [];
+
+          setServiceProviderEmployees(serviceEmployees);
+          setInvoiceEmployees(invoiceEmployees);
+
+          const combined = [
+            ...serviceEmployees,
+            ...invoiceEmployees.map((emp: any) => ({
+              ...emp,
+              employeeStatus: emp.employeeStatus || 'fromInvoice',
+            })),
+          ];
+
+          console.log('Combined Employees:', combined);
+          setCombinedEmployees(combined);
         }
+
 
         if (response.data.serviceProviderEmployees || response.data.employeeFromInvoice) {
           const serviceEmployees = response.data.serviceProviderEmployees || [];
@@ -1107,33 +997,6 @@ const SingleService = () => {
     }
   }, [service?.serviceId]);
 
-  // const fetchEmployees = async () => {
-  //   try {
-  //     if (customerId && idSalon) {
-  //       const response = await getAllEmployeeList(customerId, idSalon);
-  //       if (response && Array.isArray(response.data)) {
-  //         const activeEmployees = response.data.filter(
-  //           (emp: any) => emp.employeeStatus === 'active'
-  //         );
-  //         setEmployeeList(activeEmployees);
-  //       }
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching employees:', error);
-  //     Toast.show({
-  //       text1: 'Failed to fetch employees',
-  //       type: 'error',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   }
-  // };
-  // useEffect(() => {
-  //   fetchEmployees();
-  // }, [customerId, idSalon]);
-
-  // Modify fetchEmployees to also get service assignments
   const fetchEmployees = async () => {
     try {
       if (!customerId || !idSalon) return;
@@ -2586,55 +2449,6 @@ const SingleService = () => {
 
   return (
     <View style={styles.container}>
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}>
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{ width: 28, height: 28 }}
-            />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>{capitalizeFirstLetter(currentServiceData?.serviceName)}</Text>
-            <Text style={styles.headerSubtitle}>
-              {capitalizeFirstLetter(currentServiceData?.serviceCategoryName)}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              // onPress={() => debouncedHandleUpdate(service)} 
-              onPress={() => openUpdateModal(service.serviceId)}
-              style={styles.headerButton}>
-              <Image
-                source={require('../../assets/Icons/commonEdit.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => deleteServicePopUp(service)} style={[styles.headerButton, { marginLeft: responsiveWidth(4) }]}>
-              <Image
-                source={require('../../assets/Icons/commonDelete.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </LinearGradient> */}
 
       <AppProfileScreenHeader
         title={currentServiceData?.serviceName || ''}
@@ -2656,7 +2470,6 @@ const SingleService = () => {
           </>
         }
       />
-
 
       <View style={styles.cardContainer}>
         <View style={styles.cardRow}>
@@ -2725,7 +2538,26 @@ const SingleService = () => {
         </TouchableOpacity>
       </View>
 
-      {isLoading ? (
+      {selectedTab === 'Employees' && (
+        <View style={styles.subTabContainer}>
+          <TouchableOpacity
+            style={[styles.subTab, employeeSubTab === 'Expert' && styles.activeSubTab]}
+            onPress={() => setEmployeeSubTab('Expert')}>
+            <Text style={[styles.subTabText, employeeSubTab === 'Expert' && styles.activeSubTabText]}>
+              Expert
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.subTab, employeeSubTab === 'ServiceServedBy' && styles.activeSubTab]}
+            onPress={() => setEmployeeSubTab('ServiceServedBy')}>
+            <Text style={[styles.subTabText, employeeSubTab === 'ServiceServedBy' && styles.activeSubTabText]}>
+              Service served by
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* {isLoading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#7D3C98" />
           <Text style={styles.loadingText}>
@@ -2757,35 +2589,10 @@ const SingleService = () => {
               return (
                 <TouchableOpacity
                   style={styles.listItem}
-                  // onPress={() => {
-                  //   navigation.navigate('CustomerProfile', {
-                  //     client: {
-                  //       ...customer,
-                  //       customerId,
-                  //       salonId: idSalon,
-                  //     },
-                  //   });
-                  // }}
-                  // onPress={() => {
-                  //   if (!customer?.clientId) {
-                  //     ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
-                  //     return;
-                  //   }
-
-                  //   navigation.navigate('CustomerProfile', {
-                  //     client: {
-                  //       ...customer,
-                  //       customerId,
-                  //       salonId: idSalon,
-                  //     },
-
-                  //   });
-                  // }}
 
                   onPress={() => handleCustomerPress(customer)}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    {/* Left side: Avatar + Name + Phone */}
                     <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                       <View style={styles.avatarContainer}>
                         <Image
@@ -2805,7 +2612,6 @@ const SingleService = () => {
                             .replace(/^./, str => str.toUpperCase())}
                         </Text>
                         <Text style={styles.listItemSubtext}>
-                          {/* {(customer?.clientStatus && customer.clientStatus.trim()) || customer?.clientStatus} */}
                           {customer?.clientStatus
                             ? capitalizeFirstLetter(customer.clientStatus.trim())
                             : ''}
@@ -2813,7 +2619,6 @@ const SingleService = () => {
                       </View>
                     </View>
 
-                    {/* Right side: Edit icon */}
                     <Image
                       source={require('../../assets/Icons/arrowleft.png')}
                       style={{ width: 25, height: 25, transform: [{ rotate: '180deg' }], marginRight: responsiveWidth(4) }}
@@ -2831,11 +2636,6 @@ const SingleService = () => {
             return (
               <TouchableOpacity
                 style={styles.listItem}
-                // onPress={() => {
-                //   navigation.navigate('EmployeeProfile', {
-                //     employeeId: employee.employeeId,
-                //   });
-                // }}
                 onPress={async () => {
                   try {
                     const response = await getSingleEmployee(customerId, idSalon, employee.employeeId);
@@ -2862,16 +2662,6 @@ const SingleService = () => {
 
               >
                 <View style={styles.avatarContainer}>
-                  {/* <Image
-                    source={
-                      employee?.employeeGender?.toLowerCase() === 'male'
-                        ? require('../../assets/Icons/maleAvatar.png')
-                        : employee?.employeeGender?.toLowerCase() === 'female'
-                          ? require('../../assets/Icons/femaleAvatar.png')
-                          : require('../../assets/Icons/userAvatar.png')
-                    }
-                    style={styles.avatar}
-                  /> */}
                   <Image
                     source={
                       employee?.employeeGender?.toLowerCase() === 'male'
@@ -2885,40 +2675,15 @@ const SingleService = () => {
 
                 </View>
                 <View style={styles.listItemContent}>
-                  {/* <Text style={styles.listItemName}>
-                    {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
-                  </Text> */}
                   <View style={{
-                    // flexDirection: 'row',
-                    // alignItems: 'center',
-                    // gap: 15,
                   }}>
                     <Text style={styles.listItemName}>
                       {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
                     </Text>
 
-                    {/* {employee?.employeeSpecialization ? (
-                      <View style={styles.specializationTag}>
-                        <Text style={styles.specializationText}>
-                          Specialization: {employee.employeeSpecialization}
-                        </Text>
-                      </View>
-                    ) : (
-                      <Text style={styles.listItemSubtext}>Specialist</Text>
-                    )} */}
-                    {/* {employee?.isServiceProvider ? (
-  <View style={styles.specializationTag}>
-    <Text style={styles.specializationText}>
-      Specialist
-    </Text>
-  </View>
-) : null} */}
-
-
                   </View>
 
                   <Text style={styles.listItemSubtext}>
-                    {/* Active   */}
                     {employee?.employeeStatus?.toLowerCase() === 'active'
                       ? 'Active'
                       : 'Inactive'}
@@ -2959,8 +2724,182 @@ const SingleService = () => {
           style={styles.list}
         />
 
-      )}
+      )} */}
 
+      {isLoading ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#7D3C98" />
+          <Text style={styles.loadingText}>
+            Loading {selectedTab === 'Customer' ? 'customers' : 'employees'}...
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          data={
+            selectedTab === 'Customer'
+              ? customerList
+              : employeeSubTab === 'Expert'
+                ? serviceProviderEmployees
+                : invoiceEmployees
+          }
+          extraData={[selectedTab, employeeSubTab]}
+          keyExtractor={(item, index) => {
+            if (!item) return `empty-${index}`;
+            return `${(item as any)?.employeeId || (item as any)?.clientId}-${index}`;
+          }}
+          renderItem={({ item }) => {
+            if (!item) return null;
+
+            if (selectedTab === 'Customer') {
+              const customer = item as CustomerItem;
+              return (
+                <TouchableOpacity
+                  style={styles.listItem}
+                  onPress={() => handleCustomerPress(customer)}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                      <View style={styles.avatarContainer}>
+                        <Image
+                          source={
+                            customer?.clientGender?.toLowerCase() === 'male'
+                              ? require('../../assets/Icons/maleAvatar.png')
+                              : customer?.clientGender?.toLowerCase() === 'female'
+                                ? require('../../assets/Icons/femaleAvatar.png')
+                                : require('../../assets/Icons/userAvatar.png')
+                          }
+                          style={styles.avatar}
+                        />
+                      </View>
+                      <View style={styles.listItemContent}>
+                        <Text style={styles.listItemName}>
+                          {(customer?.clientName || 'Unknown Customer').replace(/^./, str => str.toUpperCase())}
+                        </Text>
+                        <Text style={styles.listItemSubtext}>
+                          {customer?.clientStatus ? capitalizeFirstLetter(customer.clientStatus.trim()) : ''}
+                        </Text>
+                      </View>
+                    </View>
+                    <Image
+                      source={require('../../assets/Icons/arrowleft.png')}
+                      style={{ width: 25, height: 25, transform: [{ rotate: '180deg' }], marginRight: responsiveWidth(4) }}
+                    />
+                  </View>
+                </TouchableOpacity>
+              );
+            }
+
+            const employee = item as EmployeeItem;
+
+            return (
+              <TouchableOpacity
+                style={styles.listItem}
+                // onPress={async () => {
+                //   try {
+                //     const response = await getSingleEmployee(customerId, idSalon, employee.employeeId);
+                //     if (
+                //       response?.statuscode === 404 ||
+                //       !response?.data ||
+                //       Object.keys(response.data).length === 0 ||
+                //       response.data.employeeStatus?.toLowerCase() === 'deleted' ||
+                //       response.data.employeeStatus?.toLowerCase() === 'inactive'
+                //     ) {
+                //       ToastAndroid.show(`This employee doesn't exist`, ToastAndroid.SHORT);
+                //       return;
+                //     }
+
+                //     navigation.navigate('EmployeeProfile', {
+                //       employeeId: response.data.employeeId,
+                //     });
+                //   } catch (error) {
+                //     console.error('Error fetching employee detail:', error);
+                //     ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
+                //   }
+                // }}
+                onPress={async () => {
+                  try {
+                    const filterDate = 'today'; // you can replace this dynamically based on user input
+                    const response = await getSingleEmployee(customerId, idSalon, employee.employeeId, filterDate);
+                
+                    if (
+                      response?.statuscode === 404 ||
+                      !response?.data ||
+                      Object.keys(response.data).length === 0 ||
+                      response.data.employeeStatus?.toLowerCase() === 'deleted' ||
+                      response.data.employeeStatus?.toLowerCase() === 'inactive'
+                    ) {
+                      ToastAndroid.show(`This employee doesn't exist`, ToastAndroid.SHORT);
+                      return;
+                    }
+                
+                    navigation.navigate('EmployeeProfile', {
+                      employeeId: response.data.employeeId,
+                    });
+                  } catch (error) {
+                    console.error('Error fetching employee detail:', error);
+                    ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
+                  }
+                }}
+                
+              >
+                <View style={styles.avatarContainer}>
+                  <Image
+                    source={
+                      employee?.employeeGender?.toLowerCase() === 'male'
+                        ? require('../../assets/Icons/maleAvatar.png')
+                        : employee?.employeeGender?.toLowerCase() === 'female'
+                          ? require('../../assets/Icons/femaleAvatar.png')
+                          : require('../../assets/Icons/userAvatar.png')
+                    }
+                    style={styles.avatar}
+                  />
+                </View>
+                <View style={styles.listItemContent}>
+                  <Text style={styles.listItemName}>
+                    {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
+                  </Text>
+                  <Text style={styles.listItemSubtext}>
+                    {employee?.employeeStatus?.toLowerCase() === 'active' ? 'Active' : 'Inactive'}
+                  </Text>
+                </View>
+                <Image
+                  source={require('../../assets/Icons/arrowleft.png')}
+                  style={{ width: 25, height: 25, transform: [{ rotate: '180deg' }], marginRight: responsiveWidth(4) }}
+                />
+              </TouchableOpacity>
+            );
+          }}
+          ListEmptyComponent={() => {
+            if (isLoading) {
+              return (
+                <View style={styles.loaderContainer}>
+                  <ActivityIndicator size="large" color="#fff" />
+                </View>
+              );
+            }
+
+            const isCustomerEmpty = selectedTab === 'Customer' && customerList.length === 0;
+            const isExpertEmpty = selectedTab === 'Employees' && employeeSubTab === 'Expert' && serviceProviderEmployees.length === 0;
+            const isServedEmpty = selectedTab === 'Employees' && employeeSubTab === 'ServiceServedBy' && employeeFromInvoice.length === 0;
+
+            if (isCustomerEmpty || isExpertEmpty || isServedEmpty) {
+              return (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>
+                    {selectedTab === 'Customer'
+                      ? 'No customers have used this service yet'
+                      : employeeSubTab === 'Expert'
+                        ? 'No experts assigned to this service'
+                        : 'No employees have served this service yet'}
+                  </Text>
+                </View>
+              );
+            }
+
+            return null;
+          }}
+          style={styles.list}
+        />
+      )}
 
       <Modal
         isVisible={deleteModalVisible}
@@ -3142,12 +3081,12 @@ const SingleService = () => {
                     )}
                   /> */}
 
-                  <DropdownComponentUI 
+                  <DropdownComponentUI
                     data={
                       allCategory.map(category => ({
                         categoryId: category.serviceCategoryId,
-                        categoryName:  category.serviceCategoryName.charAt(0).toUpperCase() +
-                        category.serviceCategoryName.slice(1),
+                        categoryName: category.serviceCategoryName.charAt(0).toUpperCase() +
+                          category.serviceCategoryName.slice(1),
                       }))
                     }
                     value={updateServiceFormData.serviceCategoryId}

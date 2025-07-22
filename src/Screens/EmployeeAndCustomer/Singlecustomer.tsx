@@ -2488,7 +2488,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 4,
     marginBottom: responsiveHeight(2),
-    paddingHorizontal: responsiveWidth(2),
   },
   serviceFilterTab: {
     paddingVertical: responsiveHeight(1.5),

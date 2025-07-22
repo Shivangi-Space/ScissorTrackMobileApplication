@@ -1056,11 +1056,12 @@ export async function getSingleEmployee(
   customerId: any,
   salonId: any,
   employeeId: any,
+  filterDate: any,
 ) {
   try {
     const getSingleEmployeeUrl = 'https://scissor-track-apim-dev.azure-api.net/employeeDetails/getEmployeeDetails'
     const response = await axios.get(
-      `${getSingleEmployeeUrl}?customerId=${customerId}&salonId=${salonId}&employeeId=${employeeId}`,
+      `${getSingleEmployeeUrl}?customerId=${customerId}&salonId=${salonId}&employeeId=${employeeId}&filterDate=${filterDate}`,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -1549,7 +1550,7 @@ export async function getAllExpensesList(
         }
       },
     );
-    console.log('Expense list fetched successfully:', response.data);
+    console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
     return response.data;
   } catch (error: any) {
     if (error.response) {

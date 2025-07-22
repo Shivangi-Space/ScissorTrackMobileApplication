@@ -160,6 +160,201 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   }, []);
 
 
+  //Can also use this.........
+  // const handleContinue = async () => {
+  //   if (selectedMainServices.length === 0) {
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Please select at least one service category',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //     return;
+  //   }
+
+  //   setLoading(true);
+  //   setHasError(false);
+  //   setErrorMessage('');
+
+  //   try {
+  //     console.log("🖼️ Logo before sending:", salonData.salonLogo);
+
+  //     // const transformedCategories = selectedMainServices.map((cat: any) =>
+  //     //   typeof cat === 'string' ? cat : cat?.categoryId
+  //     // );
+
+  //     // ✅ Transform selected category IDs to category names/objects
+  //   const transformedCategories = selectedMainServices.map((categoryId: string) => {
+  //     // Find the category object from serviceCategories
+  //     const categoryObj = serviceCategories.find(cat => cat.categoryId === categoryId);
+      
+  //     if (categoryObj) {
+  //       // Return the category name for the API
+  //       return categoryObj.categoryName;
+  //     }
+      
+  //     // Fallback: if categoryId is already a string name, return as is
+  //     return categoryId;
+  //   });
+
+
+  //     console.log('🧩 selectedMainServices transformed:', transformedCategories);
+
+  //     const payload = {
+  //       customerId: salonData.customerId,
+  //       salonName: salonData.salonName,
+  //       salonType: salonData.salonType || '',
+  //       phoneNumber: salonData.phoneNumber,
+  //       email: salonData.email,
+  //       address: salonData.address,
+  //       shopNumber: salonData.shopNumber,
+  //       landmark: salonData.landmark,
+  //       pincode: salonData.pincode,
+  //       city: salonData.city,
+  //       state: salonData.state,
+  //       country: salonData.country,
+  //       salonLogo: salonData.salonLogo || '',
+  //       closedDays: closedDays || [],
+  //       serviceCategories: transformedCategories, // ✅ stays as array of strings
+  //       // businessHours: {
+  //       //   start: salonData.businessHours?.start || '',
+  //       //   end: salonData.businessHours?.end || '',
+  //       // },
+  //       businessHours: salonData.businessHours || [], // ✅ use the full array directly
+
+  //     };
+
+  //     console.log('📤 Sending ordered payload to createOrganization:', JSON.stringify(payload));
+  //     console.log("✅ Final serviceCategories array & types:");
+  //     transformedCategories.forEach((id, index) =>
+  //       console.log(`  [${index}]`, id, '-', typeof id)
+  //     );
+
+
+  //     const response = await createOrganization(payload);
+  //     console.log('📥 Organization API Response:', response);
+
+  //     let salonId;
+
+  //     if (response?.statusCode === 204) {
+  //       const existingSalonResponse = await getAllSalonList(customerId);
+  //       console.log('📥 Existing Salon Response:', existingSalonResponse);
+
+  //       if (existingSalonResponse?.data?.data) {
+  //         const existingSalon = existingSalonResponse.data.data.find(
+  //           (salon: any) =>
+  //             salon.salonName.toLowerCase() === salonData.salonName.toLowerCase()
+  //         );
+  //         if (existingSalon) {
+  //           salonId = existingSalon.salonId;
+  //           console.log('✅ Found existing salon:', existingSalon);
+  //         }
+  //       }
+  //     } else if (response?.success && response.data) {
+  //       salonId = response.data.salonId || response.data?.data?.salonId;
+  //       console.log('✅ Created new salon with ID:', salonId);
+  //     }
+
+  //     if (!salonId) {
+  //       throw new Error('Could not determine salon ID');
+  //     }
+
+  //     await AsyncStorage.setItem('salonId', salonId.toString());
+  //     await AsyncStorage.setItem(
+  //       `salon_${salonId}`,
+  //       JSON.stringify({
+  //         ...salonData,
+  //         salonId,
+  //         serviceCategories: transformedCategories,
+  //         closedDays: closedDays || [],
+  //         businessHours: salonData.businessHours || [],
+  //       })
+  //     );
+
+
+  //     const navigationData = {
+  //       selectedMainServices,
+  //       salonId,
+  //       customerId: salonData.customerId,
+  //       salonName: salonData.salonName,
+  //       salonData: {
+  //         salonId,
+  //         salonName: salonData.salonName,
+  //         phoneNumber: salonData.phoneNumber,
+  //         email: salonData.email,
+  //         address: salonData.address,
+  //         shopNumber: salonData.shopNumber,
+  //         landmark: salonData.landmark,
+  //         pincode: salonData.pincode,
+  //         city: salonData.city,
+  //         state: salonData.state,
+  //         country: salonData.country,
+  //         currency: salonData.currency,
+  //         salonLogo: salonData.salonLogo,
+  //         customerId: salonData.customerId,
+  //       },
+  //       serviceCategories: selectedMainServices, // ✅ renamed key in navigationData too
+  //       savedSelections,
+  //       closedDays: closedDays || [],
+  //       businessHours: salonData.businessHours || [],
+
+  //     };
+
+  //     console.log('🚀 Navigating to Dashboard with data:', navigationData);
+
+  //     Toast.show({
+  //       type: 'success',
+  //       text1: 'Success',
+  //       text2: 'Salon created successfully',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+
+
+  //     navigation.reset({
+  //       index: 0,
+  //       routes: [{ name: 'Dashboard', params: navigationData }],
+  //     });
+  //   } catch (error: any) {
+  //     console.error('❌ Error:', {
+  //       message: error.message,
+  //       response: error.response?.data,
+  //       status: error.response?.status,
+  //     });
+
+  //     setHasError(true);
+
+  //     // Determine error message based on error type
+  //     if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
+  //       setErrorMessage('Network connection failed. Please check your internet connection.');
+  //     } else if (error.response?.status === 404) {
+  //       setErrorMessage('Service not found. Please try again.');
+  //     } else if (error.response?.status >= 500) {
+  //       setErrorMessage('Server error. Please try again later.');
+  //     } else if (error.response?.status === 401) {
+  //       setErrorMessage('Authentication failed. Please login again.');
+  //     } else if (error.response?.status === 400) {
+  //       setErrorMessage('Invalid data provided. Please check your information.');
+  //     } else {
+  //       setErrorMessage('Failed to create salon. Please try again.');
+  //     }
+
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: error.response?.data?.message || error.message || 'Failed to create salon',
+  //       position: 'bottom',
+  //       visibilityTime: 4000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleContinue = async () => {
     if (selectedMainServices.length === 0) {
       Toast.show({
@@ -172,21 +367,38 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       });
       return;
     }
-
+  
     setLoading(true);
     setHasError(false);
     setErrorMessage('');
-
+  
     try {
       console.log("🖼️ Logo before sending:", salonData.salonLogo);
-
-      const transformedCategories = selectedMainServices.map((cat: any) =>
-        typeof cat === 'string' ? cat : cat?.categoryId
-      );
-
-
-      console.log('🧩 selectedMainServices transformed:', transformedCategories);
-
+  
+      // ✅ Transform selected category IDs to proper API format
+      const transformedCategories = selectedMainServices.map((categoryId: string) => {
+        // Find the category object from serviceCategories
+        const categoryObj = serviceCategories.find(cat => cat.categoryId === categoryId);
+        
+        if (categoryObj) {
+          // Check if this is a newly created category (temporary ID)
+          const isNewCategory = categoryId.length > 10 && /^\d+$/.test(categoryId); // Check if ID is numeric timestamp
+          
+          if (isNewCategory) {
+            // For new categories, send categoryName
+            return { categoryName: categoryObj.categoryName };
+          } else {
+            // For existing categories, send categoryId
+            return { categoryId: categoryObj.categoryId };
+          }
+        }
+        
+        // Fallback: treat as new category name
+        return { categoryName: categoryId };
+      });
+  
+      console.log('🧩 selectedMainServices transformed to API format:', transformedCategories);
+  
       const payload = {
         customerId: salonData.customerId,
         salonName: salonData.salonName,
@@ -202,31 +414,25 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         country: salonData.country,
         salonLogo: salonData.salonLogo || '',
         closedDays: closedDays || [],
-        serviceCategories: transformedCategories, // ✅ stays as array of strings
-        // businessHours: {
-        //   start: salonData.businessHours?.start || '',
-        //   end: salonData.businessHours?.end || '',
-        // },
-        businessHours: salonData.businessHours || [], // ✅ use the full array directly
-
+        serviceCategories: transformedCategories, // ✅ Now sending category names
+        businessHours: salonData.businessHours || [],
       };
-
+  
       console.log('📤 Sending ordered payload to createOrganization:', JSON.stringify(payload));
-      console.log("✅ Final serviceCategories array & types:");
-      transformedCategories.forEach((id, index) =>
-        console.log(`  [${index}]`, id, '-', typeof id)
+      console.log("✅ Final serviceCategories array & format:");
+      transformedCategories.forEach((category, index) =>
+        console.log(`  [${index}]`, JSON.stringify(category))
       );
-
-
+  
       const response = await createOrganization(payload);
       console.log('📥 Organization API Response:', response);
-
+  
       let salonId;
-
+  
       if (response?.statusCode === 204) {
         const existingSalonResponse = await getAllSalonList(customerId);
         console.log('📥 Existing Salon Response:', existingSalonResponse);
-
+  
         if (existingSalonResponse?.data?.data) {
           const existingSalon = existingSalonResponse.data.data.find(
             (salon: any) =>
@@ -241,24 +447,23 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         salonId = response.data.salonId || response.data?.data?.salonId;
         console.log('✅ Created new salon with ID:', salonId);
       }
-
+  
       if (!salonId) {
         throw new Error('Could not determine salon ID');
       }
-
+  
       await AsyncStorage.setItem('salonId', salonId.toString());
       await AsyncStorage.setItem(
         `salon_${salonId}`,
         JSON.stringify({
           ...salonData,
           salonId,
-          serviceCategories: transformedCategories,
+          serviceCategories: transformedCategories, // ✅ Store category objects
           closedDays: closedDays || [],
           businessHours: salonData.businessHours || [],
         })
       );
-
-
+  
       const navigationData = {
         selectedMainServices,
         salonId,
@@ -280,15 +485,14 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
           salonLogo: salonData.salonLogo,
           customerId: salonData.customerId,
         },
-        serviceCategories: selectedMainServices, // ✅ renamed key in navigationData too
+        serviceCategories: selectedMainServices, // ✅ Keep IDs for navigation
         savedSelections,
         closedDays: closedDays || [],
         businessHours: salonData.businessHours || [],
-
       };
-
+  
       console.log('🚀 Navigating to Dashboard with data:', navigationData);
-
+  
       Toast.show({
         type: 'success',
         text1: 'Success',
@@ -297,8 +501,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         visibilityTime: 3000,
         autoHide: true,
       });
-
-
+  
       navigation.reset({
         index: 0,
         routes: [{ name: 'Dashboard', params: navigationData }],
@@ -309,9 +512,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         response: error.response?.data,
         status: error.response?.status,
       });
-
+  
       setHasError(true);
-
+  
       // Determine error message based on error type
       if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
         setErrorMessage('Network connection failed. Please check your internet connection.');
@@ -326,7 +529,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       } else {
         setErrorMessage('Failed to create salon. Please try again.');
       }
-
+  
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -339,7 +542,6 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       setLoading(false);
     }
   };
-
 
   useEffect(() => {
     if (categories) {

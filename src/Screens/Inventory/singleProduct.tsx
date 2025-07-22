@@ -1045,101 +1045,15 @@ const SingleProduct = () => {
     ? product.category.categoryName.charAt(0).toUpperCase() + product.category.categoryName.slice(1)
     : 'N/A';
 
+  const capitalizeFirstLetter = (str) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
 
 
   return (
     <View style={styles.container}>
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}>
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: 28,
-                width: 28,
-              }}
-            />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>
-              {product?.productName}
-            </Text>
-            <Text style={styles.headerSubtitle}>
-              {formattedCategoryName}
-            </Text>
-
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              onPress={() => setUpdateModalVisible(true)}
-              style={styles.headerButton}
-            >
-              <Image
-                source={require('../../assets/Icons/commonEdit.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setDeleteModalVisible(true)}
-              style={[styles.headerButton, { marginLeft: responsiveWidth(2) }]}
-            >
-              <Image
-                source={require('../../assets/Icons/commonDelete.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-            <Modal
-              isVisible={isDeleteModalVisible}
-              useNativeDriver={true}
-              hideModalContentWhileAnimating={true}
-              // onBackdropPress={() => setDeleteModalVisible(false)}
-              backdropOpacity={0.3}
-              style={{ margin: 20 }}
-            >
-              <View style={styles.deleteModalContainer}>
-                <Text style={styles.deleteModalText}>
-                  Are you sure you want to delete this product?
-                </Text>
-                <View style={styles.deleteModalButtons}>
-                  <TouchableOpacity
-                    style={[styles.deleteModalButton, styles.cancelButton]}
-                    onPress={() => setDeleteModalVisible(false)}
-                  >
-                    <Text style={styles.cancelButtonText}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.deleteModalButton, styles.yesBtn]}
-                    onPress={handleDeleteProduct}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <Text style={styles.deleteButtonText}>Delete</Text>
-                    )}
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Modal>
-          </View>
-        </View>
-      </LinearGradient> */}
 
       <AppProfileScreenHeader
         title={product?.productName || 'N/A'}
@@ -1259,22 +1173,6 @@ const SingleProduct = () => {
             </View>
           </View>
         </View>
-
-        {/* <View style={styles.cardRow}>
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Brand</Text>
-              <Text style={styles.cardValue}>
-                {productDetails?.brandName
-                  ? productDetails.brandName.charAt(0).toUpperCase() + productDetails.brandName.slice(1)
-                  : product?.brand
-                    ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1)
-                    : '-'}
-              </Text>
-
-            </View>
-          </View>
-        </View> */}
       </View>
 
       <View style={styles.tabContainer}>
@@ -1294,74 +1192,7 @@ const SingleProduct = () => {
         </TouchableOpacity>
       </View>
 
-      {/* <FlatList
-        data={selectedTab === 'Customer' ? (customerList || []) : (employeeList || [])}
-        keyExtractor={(item, index) => {
-          if (!item) return `empty-${index}`;
-          if (selectedTab === 'Customer' && (item as CustomerItem).clientId) {
-            return `${(item as CustomerItem).clientId}-${index}`;
-          }
-          if (selectedTab === 'Employees' && (item as EmployeeItem).employeeId) {
-            return `${(item as EmployeeItem).employeeId}-${index}`;
-          }
-          return `${index}`;
-        }}
-        renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
-          if (!item) return null;
-
-          const getAvatarSource = () => {
-            const gender = selectedTab === 'Customer' ? (item as CustomerItem)?.clientGender : (item as EmployeeItem)?.employeeGender;
-            if (gender?.toLowerCase() === 'male') {
-              return require('../../assets/Icons/maleAvatar.png');
-            } else if (gender?.toLowerCase() === 'female') {
-              return require('../../assets/Icons/femaleAvatar.png');
-            }
-            return require('../../assets/Icons/userAvatar.png');
-          };
-
-          return (
-            <TouchableOpacity style={styles.listItem}>
-              <View style={styles.avatarContainer}>
-                <Image
-                  source={getAvatarSource()}
-                  style={styles.avatar}
-                />
-              </View>
-              <View style={styles.listItemContent}>
-                <Text style={styles.listItemName}>
-                  {selectedTab === 'Customer'
-                    ? (((item as CustomerItem)?.clientName || (item as CustomerItem)?.name || 'Unknown Customer').charAt(0).toUpperCase() +
-                      ((item as CustomerItem)?.clientName || (item as CustomerItem)?.name || 'Unknown Customer').slice(1))
-                    : (((item as EmployeeItem)?.employeeName || (item as EmployeeItem)?.name || 'Unknown Employee').charAt(0).toUpperCase() +
-                      ((item as EmployeeItem)?.employeeName || (item as EmployeeItem)?.name || 'Unknown Employee').slice(1))}
-                </Text>
-                <Text style={styles.listItemSubtext}>
-                  {selectedTab === 'Customer' ? 'Last visit: Today' : 'Active'}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          );
-        }}
-        ListEmptyComponent={() => (
-          <View style={styles.emptyContainer}>
-            {isLoadingProduct ? (
-              <View style={styles.loaderContainer}>
-                <ActivityIndicator size="large" color="#7D3C98" />
-                <Text style={styles.loadingText}>
-                  Loading {selectedTab === 'Customer' ? 'customers' : 'employees'}...
-                </Text>
-              </View>
-            ) : (
-              <Text style={styles.emptyText}>
-                {selectedTab === 'Customer' ? 'No customer found' : 'No employee found'}
-              </Text>
-            )}
-          </View>
-        )}
-        style={styles.list}
-      /> */}
       <FlatList
-        // data={selectedTab === 'Customer' ? productDetails?.customerList : productDetails?.employeeList}
         data={selectedTab === 'Customer' ? customerList : employeeList}
 
         keyExtractor={(item, index) => {
@@ -1489,6 +1320,105 @@ const SingleProduct = () => {
                   shadowRadius: 8,
                 }}
               >
+
+                <View style={{ marginBottom: responsiveHeight(0) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>Select inventory category *</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                    <Dropdown
+                      style={[{
+                        backgroundColor: '#f5f5f5',
+                        borderColor: '#e5e5e5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        width: responsiveWidth(70),
+                        borderWidth: 0,
+                        color: '#000',
+                        fontWeight: '400'
+                      }, formErrors.category && styles.dropdownError]}
+                      itemTextStyle={styles.dropdownItemText}
+                      placeholderStyle={{
+                        color: 'black',
+                        fontSize: responsiveFontSize(1.8),
+                      }}
+                      selectedTextStyle={{
+                        color: 'black',
+                        fontSize: responsiveFontSize(1.8),
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(0.5),
+                        marginVertical: responsiveHeight(0.2),
+                      }}
+                      inputSearchStyle={{
+                        borderRadius: responsiveWidth(2)
+                      }}
+                      showsVerticalScrollIndicator={true}
+                      activeColor="#F4F6F8"
+                      data={productCategories}
+                      maxHeight={responsiveHeight(40)}
+                      labelField="categoryName"
+                      valueField="categoryId"
+                      placeholder={productDetails?.category?.categoryName || "Select category *"}
+                      search
+                      searchPlaceholder="Search category"
+                      value={selectedProductCategory?.categoryId || updateFormData.category}
+                      onFocus={() => setShowProductCategoryDropdown(true)}
+                      onBlur={() => setShowProductCategoryDropdown(false)}
+                      onChange={(item) => {
+                        handleProductCategorySelect(item);
+                        setFormErrors({ ...formErrors, category: '' });
+                      }}
+                      disable={isLoadingProductCategories}
+                      iconStyle={{ tintColor: '#6643b5' }}
+                      renderItem={(item) => {
+                        const isSelected = item.categoryId === (selectedProductCategory?.categoryId || updateFormData.category);
+                        return (
+                          <View style={{
+                            paddingVertical: responsiveHeight(1),
+                            paddingHorizontal: responsiveWidth(3),
+                            borderRadius: responsiveWidth(2),
+                            backgroundColor: isSelected ? '#E194D3' : 'transparent',
+
+                          }}>
+                            <Text style={{
+                              fontSize: responsiveFontSize(1.7),
+                              color: isSelected ? '#fff' : '#000',
+                              paddingVertical: responsiveHeight(0.5),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              {item.categoryName}
+                            </Text>
+                          </View>
+                        );
+                      }}
+                    />
+                    <TouchableOpacity
+                      onPress={() => setIsAddProductCategoryModalVisible(true)}
+                      style={styles.addButton}
+                    >
+                      <LinearGradient
+                        colors={['#E194D3', '#273186']}
+                        start={{ x: 0.65, y: 0.95 }}
+                        end={{ x: 0.41, y: 0.01 }}
+                        locations={[0, 1]}
+                        style={styles.addButtonGradient}
+                      >
+                        <Text style={styles.addButtonText}>+</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </View>
+                  {formErrors.category && (
+                    <Text style={styles.errorMessage}>{formErrors.category}</Text>
+                  )}
+                </View>
+
                 <View style={{ marginBottom: responsiveHeight(1) }}>
                   <Text style={{
                     color: '#666',
@@ -1561,7 +1491,7 @@ const SingleProduct = () => {
                       maxHeight={responsiveHeight(40)}
                       labelField="brandName"
                       valueField="brandId"
-                      placeholder={productDetails?.brand?.brandName || "Select brand *"}
+                      placeholder={capitalizeFirstLetter(productDetails?.brand?.brandName || "Select brand *")}
                       search
                       searchPlaceholder="Search brand"
                       value={selectedBrand?.brandId || updateFormData.brand}
@@ -1888,104 +1818,6 @@ const SingleProduct = () => {
                   />
                 </View>
 
-                <View style={{ marginBottom: responsiveHeight(0) }}>
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1),
-                  }}>Select inventory category *</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                    <Dropdown
-                      style={[{
-                        backgroundColor: '#f5f5f5',
-                        borderColor: '#e5e5e5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        width: responsiveWidth(70),
-                        borderWidth: 0,
-                        color: '#000',
-                        fontWeight: '400'
-                      }, formErrors.category && styles.dropdownError]}
-                      itemTextStyle={styles.dropdownItemText}
-                      placeholderStyle={{
-                        color: 'black',
-                        fontSize: responsiveFontSize(1.8),
-                      }}
-                      selectedTextStyle={{
-                        color: 'black',
-                        fontSize: responsiveFontSize(1.8),
-                      }}
-                      containerStyle={{
-                        borderRadius: responsiveWidth(2),
-                        marginHorizontal: responsiveWidth(0.5),
-                        marginVertical: responsiveHeight(0.2),
-                      }}
-                      inputSearchStyle={{
-                        borderRadius: responsiveWidth(2)
-                      }}
-                      showsVerticalScrollIndicator={true}
-                      activeColor="#F4F6F8"
-                      data={productCategories}
-                      maxHeight={responsiveHeight(40)}
-                      labelField="categoryName"
-                      valueField="categoryId"
-                      placeholder={productDetails?.category?.categoryName || "Select category *"}
-                      search
-                      searchPlaceholder="Search category"
-                      value={selectedProductCategory?.categoryId || updateFormData.category}
-                      onFocus={() => setShowProductCategoryDropdown(true)}
-                      onBlur={() => setShowProductCategoryDropdown(false)}
-                      onChange={(item) => {
-                        handleProductCategorySelect(item);
-                        setFormErrors({ ...formErrors, category: '' });
-                      }}
-                      disable={isLoadingProductCategories}
-                      iconStyle={{ tintColor: '#6643b5' }}
-                      renderItem={(item) => {
-                        const isSelected = item.categoryId === (selectedProductCategory?.categoryId || updateFormData.category);
-                        return (
-                          <View style={{
-                            paddingVertical: responsiveHeight(1),
-                            paddingHorizontal: responsiveWidth(3),
-                            borderRadius: responsiveWidth(2),
-                            backgroundColor: isSelected ? '#E194D3' : 'transparent',
-
-                          }}>
-                            <Text style={{
-                              fontSize: responsiveFontSize(1.7),
-                              color: isSelected ? '#fff' : '#000',
-                              paddingVertical: responsiveHeight(0.5),
-                              paddingLeft: responsiveWidth(2),
-                            }}>
-                              {item.categoryName}
-                            </Text>
-                          </View>
-                        );
-                      }}
-                    />
-                    <TouchableOpacity
-                      onPress={() => setIsAddProductCategoryModalVisible(true)}
-                      style={styles.addButton}
-                    >
-                      <LinearGradient
-                        colors={['#E194D3', '#273186']}
-                        start={{ x: 0.65, y: 0.95 }}
-                        end={{ x: 0.41, y: 0.01 }}
-                        locations={[0, 1]}
-                        style={styles.addButtonGradient}
-                      >
-                        <Text style={styles.addButtonText}>+</Text>
-                      </LinearGradient>
-                    </TouchableOpacity>
-                  </View>
-                  {formErrors.category && (
-                    <Text style={styles.errorMessage}>{formErrors.category}</Text>
-                  )}
-                </View>
-
                 {/* Add category modal */}
                 <Modal
                   isVisible={isAddProductCategoryModalVisible}
@@ -2176,7 +2008,7 @@ const SingleProduct = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    // backgroundColor: '#fff',
   },
   headerGradient: {
     paddingTop: responsiveHeight(1),
@@ -2222,6 +2054,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: responsiveHeight(2),
+    gap: responsiveWidth(2)
   },
   card: {
     flex: 1,

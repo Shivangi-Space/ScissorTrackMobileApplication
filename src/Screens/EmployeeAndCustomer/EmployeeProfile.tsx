@@ -1163,7 +1163,7 @@ const EmployeeProfileScreen = () => {
 
         if (!employeeId || !org?.customerId || !org?.salonId) return;
 
-        setLoading(true);
+        // setLoading(true);
 
         // Start timing
         const startTime = performance.now();
@@ -1172,6 +1172,7 @@ const EmployeeProfileScreen = () => {
           org.customerId,
           org.salonId,
           employeeId,
+          'today'
         );
         // End timing
         const endTime = performance.now();
@@ -2824,32 +2825,12 @@ const EmployeeProfileScreen = () => {
       const response = await UpdateEmployee(updateData);
       console.log('✅ API response:', response);
 
-      // if (response?.status === 200) {
-      //   const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId);
-      //   if (refreshedData?.data) {
-      //     setEmployee(refreshedData.data);
-      //   }
-
-      //   Toast.show({
-      //     type: 'success',
-      //     text1: 'Employee updated successfully',
-      //     position: 'bottom',
-      //     visibilityTime: 3000,
-      //     autoHide: true,
-      //   });
-
-      //   setIsEditModalVisible(false);
-
-      //   if (route.params?.refreshEmployeeList) {
-      //     await route.params.refreshEmployeeList();
-      //   }
-      // } 
       if (response?.status === 200) {
         setIsEditModalVisible(false); // ✅ CLOSE MODAL FIRST
 
         setIsRefetching(true); // Loader starts now
 
-        const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId);
+        const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId, 'today');
 
         if (refreshedData?.data) {
           setEmployee(refreshedData.data);
@@ -2998,90 +2979,6 @@ const EmployeeProfileScreen = () => {
     console.log('Updated salary type data: ', salaryOptions[value]);
   };
 
-  // const handleDeleteEmployee = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const deleteData = {
-  //       customerId: customerId,
-  //       salonId: org?.salonId,
-  //       employeeId: employeeId,
-  //       user: {},
-  //       employeeStatus: 'delete',
-  //     };
-
-  //     const response = await deleteEmployee(deleteData);
-
-  //     if (response) {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Employee deleted successfully',
-  //         position: 'top',
-  //       });
-
-  //       // Close the modal and navigate back
-  //       setIsDeleteModalVisible(false);
-  //       navigation.navigate('Employee', {refresh: true});
-  //     }
-  //   } catch (error) {
-  //     console.error('Error deleting employee:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Failed to delete employee',
-  //       position: 'top',
-  //     });
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // const handleDeleteEmployee = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const deleteData = {
-  //       customerId: customerId,
-  //       salonId: org?.salonId,
-  //       employeeId: employeeId,
-  //       user: {},
-  //       employeeStatus: 'delete',
-  //     };
-
-  //     const response = await deleteEmployee(deleteData);
-
-  //     if (response) {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Employee deleted successfully',
-  //         position: 'top',
-  //       });
-
-  //       // Close the modal
-  //       setIsDeleteModalVisible(false);
-
-  //       // Navigate back to Employee screen while preserving tab navigation
-  //       navigation.reset({
-  //         index: 0,
-  //         routes: [
-  //           { 
-  //             name: 'Employee',
-  //             state: {
-  //               routes: [{ name: 'Employee' }]
-  //             }
-  //           }
-  //         ],
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error('Error deleting employee:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Failed to delete employee',
-  //       position: 'top',
-  //     });
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const handleDeleteEmployee = async () => {
     try {
       setLoading(true);
@@ -3126,155 +3023,6 @@ const EmployeeProfileScreen = () => {
       setLoading(false);
     }
   };
-
-  // const handleAddService = () => {
-  //   console.log('Selected Service Details:', selectedServiceDetails);
-
-  //   // Reset errors
-  //   setModalValidationErrors({});
-  //   let hasErrors = false;
-  //   const newErrors = { service: '', commission: '', target: '' };
-
-  //   // Validate
-  //   if (!selectedServiceDetails?.serviceId) {
-  //     newErrors.service = 'This field is required';
-  //     hasErrors = true;
-  //   }
-  //   if (!commissionValue) {
-  //     newErrors.commission = 'This field is required';
-  //     hasErrors = true;
-  //   }
-  //   if (
-  //     editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
-  //     !targetValue
-  //   ) {
-  //     newErrors.target = 'This field is required';
-  //     hasErrors = true;
-  //   }
-
-  //   setModalValidationErrors(newErrors);
-
-  //   if (!hasErrors) {
-  //     const newService = {
-  //       serviceId: selectedServiceDetails.serviceId,
-  //       serviceName: selectedServiceDetails.label,
-  //       commissionValue: commissionValue,
-  //       targetValue:
-  //         editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes'
-  //           ? targetValue
-  //           : null,
-  //     };
-
-  //     console.log('New Service being added:', newService);
-
-  //     setEditableData(prevData => ({
-  //       ...prevData,
-  //       employeeSalaryDetails: {
-  //         ...prevData.employeeSalaryDetails,
-  //         salaryType: {
-  //           ...prevData.employeeSalaryDetails.salaryType,
-  //           commissionSalary: {
-  //             ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-  //             services: [
-  //               ...(prevData.employeeSalaryDetails.salaryType.commissionSalary.services || []),
-  //               newService,
-  //             ],
-  //           },
-  //         },
-  //       },
-  //     }));
-
-  //     // Clear the form
-  //     setSelectedService(null);
-  //     setSelectedServiceDetails(null);
-  //     setCommissionValue('');
-  //     setTargetValue('');
-  //     setIsServiceModalVisible(false);
-  //     setModalValidationErrors({ service: '', commission: '', target: '' });
-
-  //     // Show alternative feedback (e.g., Alert)
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Service added successfully',
-  //       position: 'top',
-  //     })
-  //   }
-  // };
-
-  // const handleAddService = () => {
-  //   console.log('Selected Service:', {
-  //     serviceName: selectedService?.serviceName,
-  //     serviceId: selectedService?.serviceId,
-  //     commissionValue: commissionValue,
-  //   });
-
-  //   // Reset validation errors
-  //   setModalValidationErrors({});
-  //   let hasErrors = false;
-  //   const newErrors = { service: '', commission: '', target: '' };
-
-  //   // Validate service selection
-  //   if (!selectedService?.serviceId) {
-  //     newErrors.service = 'This field is required';
-  //     hasErrors = true;
-  //   }
-
-  //   // Validate commission
-  //   if (!commissionValue) {
-  //     newErrors.commission = 'This field is required';
-  //     hasErrors = true;
-  //   }
-
-  //   // Validate target if targetBased is 'Yes'
-  //   if (
-  //     editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
-  //     !targetValue
-  //   ) {
-  //     newErrors.target = 'This field is required';
-  //     hasErrors = true;
-  //   }
-
-  //   // Set all errors at once
-  //   setModalValidationErrors(newErrors);
-
-  //   if (!hasErrors) {
-  //     const newService = {
-  //       serviceId: selectedService?.serviceId,
-  //       serviceName: selectedService?.serviceName,
-  //       commissionValue: commissionValue,
-  //       targetValue:
-  //         editableData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes'
-  //           ? targetValue
-  //           : null,
-  //     };
-
-  //     console.log('New Service being added:', newService);
-
-  //     setEditableData(prevData => ({
-  //       ...prevData,
-  //       employeeSalaryDetails: {
-  //         ...prevData.employeeSalaryDetails,
-  //         salaryType: {
-  //           ...prevData.employeeSalaryDetails.salaryType,
-  //           commissionSalary: {
-  //             ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-  //             services: [
-  //               ...(prevData.employeeSalaryDetails.salaryType.commissionSalary.services || []),
-  //               newService,
-  //             ],
-  //           },
-  //         },
-  //       },
-  //     }));
-
-  //     // Clear the form and close modal
-  //     setSelectedService(null);
-  //     setCommissionValue('');
-  //     setTargetValue('');
-  //     setIsServiceModalVisible(false);
-  //     setModalValidationErrors({ service: '', commission: '', target: '' });
-  //   }
-  // };
 
   const handleAddService = () => {
     console.log('Target set or not:', {
@@ -3420,16 +3168,6 @@ const EmployeeProfileScreen = () => {
     }
   }, [isServiceModalVisible]);
 
-
-  // useEffect(() => {
-  //   if (isServiceModalVisible && customerId && salonId) {
-  //     fetchServices();
-  //   }
-  // }, [isServiceModalVisible, customerId, salonId]);
-
-
-
-
   const getAllServicesList = async (customerIds: string, salonIds: string) => {
     try {
       setIsLoadingServices(true);
@@ -3479,60 +3217,6 @@ const EmployeeProfileScreen = () => {
     }
   };
 
-  // Handle document (PDF) upload
-  // const handleCertificateUpload = async () => {
-  //   try {
-  //     const result = await DocumentPicker.pick({
-  //       presentationStyle: 'fullScreen',
-  //       allowMultiSelection: false,  // Changed to false to match profile update needs
-  //       type: DocumentPicker.types.allFiles  // Changed to use correct type
-  //     });
-
-  //     if (result[0]) {
-  //       const file = result[0];
-
-  //       if (file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf')) {
-  //         const filePath = file.uri;
-  //         const base64Data = await RNFS.readFile(filePath, 'base64');
-  //         const pdfUrl = `data:application/pdf;base64,${base64Data}`;
-
-  //         setEditableData(prev => ({
-  //           ...prev,
-  //           employeeCertificates: [
-  //             ...(prev.employeeCertificates || []),
-  //             {
-  //               certificateName: file.name,
-  //               certificateURL: pdfUrl,
-  //               fileType: 'pdf'
-  //             },
-  //           ],
-  //         }));
-
-  //         Toast.show({
-  //           type: 'success',
-  //           text1: 'Certificate uploaded successfully',
-  //           position: 'top',
-  //         });
-  //       } else {
-  //         Toast.show({
-  //           type: 'error',
-  //           text1: 'Please select a PDF file',
-  //           position: 'top',
-  //         });
-  //       }
-  //     }
-  //   } catch (error) {
-  //     if (!DocumentPicker.isCancel(error)) {
-  //       console.error('Error uploading certificate:', error);
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Error uploading certificate',
-  //         text2: 'Please try again',
-  //         position: 'top',
-  //       });
-  //     }
-  //   }
-  // };
 
   const handleCertificateUpload = async () => {
     try {
@@ -3604,46 +3288,6 @@ const EmployeeProfileScreen = () => {
     );
   };
 
-
-  // To print
-  // const handleCertificatePress = async (certificate: { fileType: string; certificateURL: any; certificateName: any; }) => {
-  //   try {
-  //     // Show loading toast
-  //     Toast.show({
-  //       type: 'info',
-  //       text1: 'Preparing document for print...',
-  //       position: 'top',
-  //     });
-
-  //     if (certificate.fileType === 'pdf') {
-  //       await RNPrint.print({
-  //         html: `<iframe src="${certificate.certificateURL}" width="100%" height="100%"></iframe>`,
-  //         fileName: certificate.certificateName,
-  //       });
-  //     } else {
-  //       // For images, use direct HTML rendering
-  //       await RNPrint.print({
-  //         html: `<img src="${certificate.certificateURL}" style="width: 100%; max-width: 100%;" />`,
-  //         fileName: certificate.certificateName,
-  //       });
-  //     }
-
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Print dialog opened',
-  //       position: 'top',
-  //     });
-  //   } catch (error) {
-  //     console.error('Error printing certificate:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Unable to print certificate',
-  //       text2: 'Please try again later',
-  //       position: 'top',
-  //     });
-  //   }
-  // };
-
   const handleCertificatePress = async (certificate: any) => {
     try {
       Toast.show({
@@ -3699,14 +3343,6 @@ const EmployeeProfileScreen = () => {
     }
   };
 
-  // function setIsServiceModalVisible(arg0: boolean) {
-  //   throw new Error('Function not implemented.');
-  // }
-
-  // function setShiftTimeModalVisible(arg0: boolean): void {
-  //   throw new Error('Function not implemented.');
-  // }
-
 
   const fourteenYearsAgo = new Date();
   fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
@@ -3731,71 +3367,6 @@ const EmployeeProfileScreen = () => {
 
   return (
     <View style={styles.container}>
-      {/* Gradient Header */}
-      {/* <LinearGradient
-        colors={['#273186', '#E194D3']}
-        start={{ x: 0.1, y: 0.1 }}
-        end={{ x: 1, y: 0.5 }}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
-          >
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: 28,
-                width: 28,
-              }}
-            />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>
-              {capitalizeFirstLetter(employee?.employeeName)}
-            </Text>
-            <Text style={styles.headerSubtitle}>
-              {capitalizeFirstLetter(employee?.employeeJobRole)}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.headerButton}
-              // onPress={() => setIsEditModalVisible(true)}
-              onPress={() => {
-                setEditableData(normalizeEmployeeData(employee)); // ← ✅ Normalize employee data before modal opens
-                setIsEditModalVisible(true);
-              }}
-            >
-              <Image
-                source={require('../../assets/Icons/commonEdit.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.headerButton, {
-                marginLeft: responsiveWidth(2)
-              }]}
-              onPress={() => setIsDeleteModalVisible(true)}
-            >
-              <Image
-                source={require('../../assets/Icons/commonDelete.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </LinearGradient> */}
-
       <AppProfileScreenHeader
         title={employee?.employeeName || ''}
         subtitle={employee?.employeeJobRole || ''}
@@ -3849,23 +3420,6 @@ const EmployeeProfileScreen = () => {
         ) : (
           <>
             <View style={styles.profileCard}>
-              {/* Profile Info */}
-              {/* <View style={styles.profileInfo}>
-              <View style={styles.avatarContainer}>
-                <Image
-                  source={
-                    editableData?.employeeGender === 'Female'
-                      ? require('../../assets/Icons/femaleAvatar.png')
-                      : editableData?.employeeGender === 'Male'
-                        ? require('../../assets/Icons/maleAvatar.png')
-                        : require('../../assets/Icons/userAvatar.png')
-                  }
-                  style={styles.profileImage}
-                />
-              </View>
-              <Text style={styles.employeeName}>{capitalizeFirstLetter(editableData?.employeeName || '-')}</Text>
-              <Text style={styles.employeeRole}>{capitalizeFirstLetter(editableData?.employeeJobRole || '-')}</Text>
-            </View> */}
 
               {/* Employee Details */}
               <View style={styles.detailsContainer}>
@@ -4290,18 +3844,6 @@ const EmployeeProfileScreen = () => {
                     marginLeft: responsiveWidth(-5)
                   }} />
                   <TextInput
-                    // style={{
-                    //   backgroundColor: '#f5f5f5',
-                    //   borderRadius: responsiveWidth(3),
-                    //   paddingHorizontal: responsiveWidth(4),
-                    //   height: responsiveHeight(6),
-                    //   marginBottom: responsiveHeight(1),
-                    //   fontSize: responsiveFontSize(1.7),
-                    //   marginHorizontal: responsiveWidth(3.5),
-                    //   borderWidth: 0,
-                    //   color: '#000',
-                    //   fontWeight: '400'
-                    // }}
                     style={{
                       flex: 1,
                       fontSize: responsiveFontSize(1.7),
@@ -4472,73 +4014,7 @@ const EmployeeProfileScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Gender</Text>
-                {/* <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    marginHorizontal: responsiveWidth(3.5),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  itemTextStyle={{ color: 'black' }}
-                  placeholderStyle={{
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    fontSize: responsiveFontSize(1.7),
-                    color: '#999999', // Subtle gray placeholder text
-                    fontFamily: 'Roboto-Regular',
-                  }}
-                  selectedTextStyle={{
-                    fontSize: responsiveFontSize(1.6),
-                    color: 'black',
-                    fontFamily: 'Roboto-Medium',
-                  }}
-                  data={genderData}
-                  maxHeight={300}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Gender"
-                  value={editableData.employeeGender}
-                  onChange={item => {
-                    handleInputChange('employeeGender', item.value);
-                  }}
-                  iconStyle={{
-                    tintColor: '#8A2BE2',
-                    marginRight: responsiveWidth(5),
-                  }} // Change the icFon color here and applying right margin
-
-                  //added
-                  containerStyle={{
-                    borderRadius: responsiveWidth(2),
-                    marginHorizontal: responsiveWidth(0.5),
-                    marginVertical: responsiveHeight(0.2),
-                  }}
-                  activeColor="#E194D3"
-                  dropdownPosition="bottom"
-                  renderItem={(item, selected) => (
-                    <View style={{
-                      paddingVertical: responsiveHeight(1),
-                      paddingHorizontal: responsiveWidth(3),
-                      borderRadius: responsiveWidth(2),
-                      backgroundColor: selected ? '#E194D3' : 'transparent'
-                    }}>
-                      <Text style={{
-                        color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                        paddingLeft: responsiveWidth(2),
-                      }}>
-                        {item.label}
-                      </Text>
-                    </View>
-                  )}
-                /> */}
-
+                
                 <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
                   <DropdownComponentUI
                     data={genderData}

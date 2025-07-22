@@ -27,6 +27,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ProductDetails from '../ParticularProductFolder/ProductDetails';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import AddButton from '../../@ui/AddButton/AddButton';
 
 const Inventory = () => {
   const navigation = useNavigation();
@@ -489,146 +491,6 @@ const Inventory = () => {
     }
   };
 
-  // const handleAddProduct = async () => {
-  //   try {
-  //     const errors = {
-  //       name: !productFormData.name ? 'This field is required' : '',
-  //       brand: !selectedBrand ? 'This field is required' : '',
-  //       price: !productFormData.price ? 'This field is required' : '',
-  //       stock: !productFormData.stock ? 'This field is required' : '',
-  //       category: !selectedProductCategory ? 'This field is required' : ''
-  //     };
-  //     setFormErrors(errors);
-  //     if (Object.values(errors).some(error => error !== '')) {
-  //       return;
-  //     }
-
-  //     setIsAdding(true);
-
-  //     const productPayload = {
-  //       customerId: customerIds,
-  //       salonId: salonId,
-  //       productName: productFormData.name,
-  //       brandId: selectedBrand.brandId,
-  //       price: parseFloat(productFormData.price),
-  //       productCategoryId: selectedProductCategory.categoryId,
-  //       productStatus: 'active',
-  //       sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku : `SKU${Date.now()}`, // <-- changed here
-  //       stockDetails: {
-  //         stockQuantity: parseInt(productFormData.stock)
-  //       }
-  //     };
-
-  //     console.log('Creating product with payload:', productPayload);
-  //     const response = await createProduct(productPayload);
-  //     console.log('Product creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Product added successfully',
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //       resetProductForm();
-  //       setFormErrors({
-  //         name: '',
-  //         brand: '',
-  //         price: '',
-  //         stock: '',
-  //         category: ''
-  //       });
-  //       setIsModalVisible(false);
-  //       fetchProducts();
-  //     } else {
-  //       throw new Error(response?.message || 'Failed to add product');
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding product:', error);
-  //     Toast.show({
-  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
-  //       type: 'error',
-  //       position: 'top',
-  //       visibilityTime: 3000,
-  //     });
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
-  // const handleAddProduct = async () => {
-  //   try {
-  //     const errors = {
-  //       name: !productFormData.name ? 'This field is required' : '',
-  //       brand: !selectedBrand ? 'This field is required' : '',
-  //       price: !productFormData.price ? 'This field is required' : '',
-  //       stock: !productFormData.stock ? 'This field is required' : '',
-  //       category: !selectedProductCategory ? 'This field is required' : ''
-  //     };
-  //     setFormErrors(errors);
-  //     if (Object.values(errors).some(error => error !== '')) {
-  //       return;
-  //     }
-
-  //     setIsAdding(true);
-
-  //     // Build the productPayload object
-  //     const productPayload: any = {
-  //       customerId: customerIds,
-  //       salonId: salonId,
-  //       productName: productFormData.name,
-  //       brandId: selectedBrand.brandId,
-  //       price: parseFloat(productFormData.price),
-  //       productCategoryId: selectedProductCategory.categoryId,
-  //       productStatus: 'active',
-  //       stockDetails: {
-  //         stockQuantity: parseInt(productFormData.stock)
-  //       }
-  //     };
-
-  //     // Only add SKU if provided by the user
-  //     if (productFormData.sku && productFormData.sku.trim() !== '') {
-  //       productPayload.sku = productFormData.sku.trim();
-  //     }
-
-  //     console.log('Creating product with payload:', productPayload);
-  //     const response = await createProduct(productPayload);
-  //     console.log('Product creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Product added successfully',
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //       resetProductForm();
-  //       setFormErrors({
-  //         name: '',
-  //         brand: '',
-  //         price: '',
-  //         stock: '',
-  //         category: ''
-  //       });
-  //       setIsModalVisible(false);
-  //       fetchProducts();
-  //     } else {
-  //       throw new Error(response?.message || 'Failed to add product');
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding product:', error);
-  //     Toast.show({
-  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
-  //       type: 'error',
-  //       position: 'top',
-  //       visibilityTime: 3000,
-  //     });
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
-
   const handleAddProduct = async () => {
     try {
       const errors = {
@@ -740,26 +602,7 @@ const Inventory = () => {
   return (
     <View style={styles.container}>
 
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
-            <MaterialIcons name="menu" size={28} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={[styles.headerTitle, {
-              marginRight: responsiveWidth(12),
-            }]}>Inventory</Text>
-          </View>
-        </View>
-      </LinearGradient> */}
-
-      <AppMainHeader 
+      <AppMainHeader
         title='Inventory'
         leftButtonType='menu'
       />
@@ -792,7 +635,7 @@ const Inventory = () => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search products..."
+          placeholder="Separch products..."
           placeholderTextColor="#7A92A5"
           value={searchText}
           onChangeText={handleSearch}
@@ -802,45 +645,47 @@ const Inventory = () => {
       <View style={{ marginTop: responsiveHeight(2), }}>
         <View style={{ marginTop: responsiveHeight(0), }}>
           {/* Categories */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.categoriesContainer}
-          >
-            <TouchableOpacity
-              key="All"
-              style={[
-                styles.categoryButton,
-                selectedCategory === 'All' && styles.selectedCategory
-              ]}
-              onPress={() => setSelectedCategory('All')}
+          {productCategories.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.categoriesContainer}
             >
-              <Text style={[
-                styles.categoryText,
-                selectedCategory === 'All' && styles.selectedCategoryText
-              ]}>
-                All
-              </Text>
-            </TouchableOpacity>
-
-            {productCategories.map((category) => (
               <TouchableOpacity
-                key={category.categoryId}
+                key="All"
                 style={[
                   styles.categoryButton,
-                  selectedCategory === category.categoryName && styles.selectedCategory
+                  selectedCategory === 'All' && styles.selectedCategory
                 ]}
-                onPress={() => setSelectedCategory(category.categoryName)}
+                onPress={() => setSelectedCategory('All')}
               >
                 <Text style={[
                   styles.categoryText,
-                  selectedCategory === category.categoryName && styles.selectedCategoryText
+                  selectedCategory === 'All' && styles.selectedCategoryText
                 ]}>
-                  {category.categoryName}
+                  All
                 </Text>
               </TouchableOpacity>
-            ))}
-          </ScrollView>
+
+              {productCategories.map((category) => (
+                <TouchableOpacity
+                  key={category.categoryId}
+                  style={[
+                    styles.categoryButton,
+                    selectedCategory === category.categoryName && styles.selectedCategory
+                  ]}
+                  onPress={() => setSelectedCategory(category.categoryName)}
+                >
+                  <Text style={[
+                    styles.categoryText,
+                    selectedCategory === category.categoryName && styles.selectedCategoryText
+                  ]}>
+                    {category.categoryName}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
         </View>
 
         <View style={{ marginTop: responsiveHeight(1.5), }}>
@@ -977,8 +822,7 @@ const Inventory = () => {
       </View>
 
       {/* Add Product Button */}
-      <TouchableOpacity style={styles.AddButtonContainer} onPress={() => setIsModalVisible(true)}>
-        {/* <Icon name="add" size={24} color="#FFF" /> */}
+      {/* <TouchableOpacity style={styles.AddButtonContainer} onPress={() => setIsModalVisible(true)}>
         <LinearGradient
           colors={['#E194D3', '#273186']}
           start={{ x: 0.65, y: 0.95 }}
@@ -987,7 +831,12 @@ const Inventory = () => {
           style={styles.AddButtonCircular}>
           <Text style={styles.AddText}>+</Text>
         </LinearGradient>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
+
+      <AddButton
+        onPress={() => setIsModalVisible(true)}
+        containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} // override default position
+      />
 
 
       {/* Add Product Modal */}
@@ -1003,14 +852,24 @@ const Inventory = () => {
         animationOutTiming={300}
         backdropOpacity={0.3}
         style={{
-          marginTop: responsiveHeight(25),
+          marginTop: responsiveHeight(15),
           justifyContent: 'flex-end',
           marginHorizontal: responsiveWidth(4.1),
         }}
 
       >
-        <KeyboardAvoidingView>
-          <View style={{ borderTopLeftRadius: responsiveWidth(5), borderTopRightRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', }}>
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={{ flex: 1 }}
+        >
+          <View style={{
+            borderTopLeftRadius: responsiveWidth(5),
+            borderTopRightRadius: responsiveWidth(5),
+            overflow: 'hidden',
+            backgroundColor: 'transparent',
+            flex: 1,
+            marginBottom: responsiveHeight(-3)
+          }}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
               start={{ x: 0.1, y: 0.1 }}
@@ -1032,7 +891,7 @@ const Inventory = () => {
                 borderBottomLeftRadius: responsiveWidth(5),
                 borderBottomRightRadius: responsiveWidth(5),
                 paddingTop: responsiveHeight(1),
-                paddingBottom: responsiveHeight(2),
+                paddingBottom: responsiveHeight(12),
                 shadowColor: '#000',
                 shadowOpacity: 0.08,
                 shadowRadius: 8,
@@ -1040,6 +899,108 @@ const Inventory = () => {
                 // marginBottom: responsiveHeight(5),
               }}
             >
+
+              <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Select inventory category *</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+
+                  {productCategories.length > 0 ? (
+                    <DropdownComponentUI
+                      data={productCategories
+                        .map(category => ({
+                          categoryId: category.productCategoryId,
+                          categoryName: capitalizeFirstLetter(category.productCategoryName),
+                          disabled: false
+                        }))}
+                      onFocus={() => setShowProductCategoryDropdown(true)}
+                      onBlur={() => setShowProductCategoryDropdown(false)}
+                      labelField="categoryName"
+                      valueField="categoryId"
+                      placeholder="Select category"
+                      searchPlaceholder="Search category"
+                      widthPercent={70}
+                      isMultiSelect={false}
+                      showSearch={true}
+                      value={selectedProductCategory?.categoryId}
+                      onChange={(item) => {
+                        if (!item.disabled) {
+                          handleProductCategorySelect(item);
+                          setFormErrors({ ...formErrors, category: '' });
+                        }
+                      }}
+                    />
+                  ) : (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      flex: 1,
+                      borderWidth: 0,
+                      justifyContent: 'center'
+                    }}>
+                      <Text style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.8)
+                      }}>
+                        No categories found
+                      </Text>
+                    </View>
+                  )}
+
+
+                  <TouchableOpacity
+                    onPress={toggleAddProductCategory}
+                    style={{
+                      marginLeft: responsiveWidth(3),
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(2.5),
+                      overflow: 'hidden',
+                      zIndex: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <LinearGradient
+                      colors={['#E194D3', '#273186']}
+                      start={{ x: 0.65, y: 0.95 }}
+                      end={{ x: 0.41, y: 0.01 }}
+                      locations={[0, 1]}
+                      style={{
+                        flex: 1,
+                        width: '100%',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <Text style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: '400',
+                        textAlign: 'center',
+                        lineHeight: responsiveHeight(4),
+                        height: responsiveHeight(4)
+                      }}>+</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+                {formErrors.category && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: responsiveFontSize(1.4),
+                    marginTop: responsiveHeight(-0.5),
+                    marginBottom: responsiveHeight(0),
+                    marginLeft: responsiveWidth(1),
+                  }}>{formErrors.category}</Text>
+                )}
+              </View>
+
               <View style={{ marginBottom: responsiveHeight(1) }}>
                 <Text style={{
                   color: '#666',
@@ -1085,198 +1046,25 @@ const Inventory = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Brand name *</Text>
-                {/* <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      flex: 1,
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-                    selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                    containerStyle={{
-                      borderRadius: responsiveWidth(2),
-                      marginHorizontal: responsiveWidth(0.5),
-                      marginVertical: responsiveHeight(0.2),
-                    }}
-                    showsVerticalScrollIndicator={true}
-                    activeColor="#E194D3"
-                    data={
-                      brands.length > 0
-                        ? brands.map(brand => ({
-                          brandId: brand.brandId,
-                          brandName: brand.brandName,
-                          disabled: false,
-                        }))
-                        : [{
-                          brandId: 'no_brands',
-                          brandName: 'No brands found',
-                          disabled: true,
-                        }]
-                    }
-                    maxHeight={responsiveHeight(40)}
-                    labelField="brandName"
-                    valueField="brandId"
-                    placeholder="Select brand *"
-                    search
-                    searchPlaceholder="Search brand"
-                    value={selectedBrand?.brandId}
-                    onFocus={() => setShowBrandDropdown(true)}
-                    onBlur={() => setShowBrandDropdown(false)}
-                    onChange={(item) => {
-                      if (item.brandId === 'no_brands') return; // do nothing
-                      handleBrandSelect(item);
-                      setFormErrors({ ...formErrors, brand: '' });
-                    }}
 
-                    disable={isLoadingBrands}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                    renderEmptyMessage={() => (
-                      <View style={{
-                        padding: responsiveHeight(2),
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}>
-                        <Text style={{
-                          fontSize: responsiveFontSize(1.8),
-                          color: '#666',
-                          textAlign: 'center'
-                        }}>
-                          No brands found
-                        </Text>
-                      </View>
-                    )}
-                    inputSearchStyle={{
-                      borderRadius: responsiveWidth(2)
-                    }}
-                    renderItem={(item, selected) => (
-                      <View style={{
-                        paddingVertical: responsiveHeight(1),
-                        paddingHorizontal: responsiveWidth(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: item.brandId === 'no_brands' ? '#E194D3 ' : 'transparent'
-                      }}>
-                        <Text style={{
-                          color: item.brandId === 'no_brands'
-                            ? '#666' // Grey for "no brands" message
-                            : selected
-                              ? '#fff' // White for selected item
-                              : '#000', // Black for unselected items
-                          fontSize: responsiveFontSize(1.8)
-                        }}>
-                          {item.brandName}
-                        </Text>
-                      </View>
-                    )}
-                  />
-                  <TouchableOpacity
-                    onPress={toggleAddBrand}
-                    style={{
-                      marginLeft: responsiveWidth(3),
-                      height: responsiveHeight(5),
-                      width: responsiveHeight(5),
-                      borderRadius: responsiveHeight(2.5),
-                      overflow: 'hidden',
-                      zIndex: 1,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <LinearGradient
-                      colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
-                      locations={[0, 1]}
-                      style={{
-                        flex: 1,
-                        width: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <Text style={{
-                        color: '#fff',
-                        fontSize: responsiveFontSize(2.5),
-                        fontWeight: '400',
-                        textAlign: 'center',
-                        lineHeight: responsiveHeight(4),
-                        height: responsiveHeight(4)
-                      }}>+</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View> */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
                   {brands.length > 0 ? (
-                    <Dropdown
-                      style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        flex: 1,
-                        borderWidth: 0,
-                      }}
-                      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-                      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-                      containerStyle={{
-                        borderRadius: responsiveWidth(2),
-                        marginHorizontal: responsiveWidth(0.5),
-                        marginVertical: responsiveHeight(0.2),
-                      }}
-                      showsVerticalScrollIndicator={true}
-                      activeColor="#E194D3"
+                    <DropdownComponentUI
                       data={brands}
-                      maxHeight={responsiveHeight(40)}
-                      labelField="brandName"
-                      valueField="brandId"
-                      placeholder="Select brand *"
-                      search
-                      searchPlaceholder="Search brand"
+                      showSearch={true}
                       value={selectedBrand?.brandId}
-                      onFocus={() => setShowBrandDropdown(true)}
-                      onBlur={() => setShowBrandDropdown(false)}
                       onChange={(item) => {
                         handleBrandSelect(item);
                         setFormErrors({ ...formErrors, brand: '' });
                       }}
-                      disable={isLoadingBrands}
-                      iconStyle={{ tintColor: '#6643b5' }}
-                      renderEmptyMessage={() => (
-                        <View style={{
-                          padding: responsiveHeight(2),
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}>
-                          <Text style={{
-                            fontSize: responsiveFontSize(1.8),
-                            color: '#666',
-                            textAlign: 'center'
-                          }}>
-                            No brands found
-                          </Text>
-                        </View>
-                      )}
-                      inputSearchStyle={{
-                        borderRadius: responsiveWidth(2)
-                      }}
-                      renderItem={(item, selected) => (
-                        <View style={{
-                          paddingVertical: responsiveHeight(1),
-                          paddingHorizontal: responsiveWidth(3),
-                          borderRadius: responsiveWidth(2),
-                        }}>
-                          <Text style={{
-                            color: selected ? '#fff' : '#000',
-                            fontSize: responsiveFontSize(1.8)
-                          }}>
-                            {item.brandName}
-                          </Text>
-                        </View>
-                      )}
+                      onFocus={() => setShowBrandDropdown(true)}
+                      onBlur={() => setShowBrandDropdown(false)}
+                      labelField="brandName"
+                      valueField="brandId"
+                      placeholder="Select brand"
+                      searchPlaceholder="Search brand"
+                      widthPercent={70}
+                      isMultiSelect={false}
                     />
                   ) : (
                     <View style={{
@@ -1336,8 +1124,8 @@ const Inventory = () => {
                   <Text style={{
                     color: 'red',
                     fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(-1),
-                    marginBottom: responsiveHeight(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(0),
                     marginLeft: responsiveWidth(1),
                   }}>{formErrors.brand}</Text>
                 )}
@@ -1509,7 +1297,7 @@ const Inventory = () => {
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(0) }}>
+              <View style={{ marginBottom: responsiveHeight(10) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1537,156 +1325,6 @@ const Inventory = () => {
                   onChangeText={(value) => handleInputChange('sku', value)}
                 />
               </View>
-
-              <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Select inventory category *</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderColor: '#e5e5e5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      width: responsiveWidth(70),
-                      fontSize: responsiveFontSize(1.7),
-                      borderWidth: 0,
-                      color: '#000',
-                      fontWeight: '400'
-                    }}
-                    itemTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.8),
-                      paddingVertical: responsiveHeight(0.5),
-                    }}
-                    placeholderStyle={{
-                      color: '#888',
-                      fontSize: responsiveFontSize(1.8),
-                      paddingVertical: responsiveHeight(0.5),
-                    }}
-                    selectedTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.8),
-                      paddingVertical: responsiveHeight(0.5),
-                    }}
-                    activeColor="#E194D3"
-                    containerStyle={{
-                      borderRadius: responsiveWidth(2),
-                      marginHorizontal: responsiveWidth(0.5),
-                      marginVertical: responsiveHeight(0.2),
-                    }}
-                    data={
-                      productCategories.length > 0
-                        ? productCategories.map(category => ({
-                          categoryId: category.productCategoryId,
-                          categoryName: capitalizeFirstLetter(category.productCategoryName),
-                          disabled: false,
-                        }))
-                        : [{
-                          categoryId: 'no-categories',
-                          categoryName: 'No categories found',
-                          disabled: true,
-                        }]
-                    }
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    placeholder={productCategories.length === 0 ? 'No category found' : 'Select category'}
-                    search={productCategories.length > 0}
-                    searchPlaceholder="Search category"
-                    value={selectedProductCategory?.categoryId}
-                    onFocus={() => {
-                      if (productCategories.length > 0) setShowProductCategoryDropdown(true);
-                    }}
-                    onBlur={() => setShowProductCategoryDropdown(false)}
-                    onChange={(item) => {
-                      if (!item.disabled) {
-                        handleProductCategorySelect(item);
-                        setFormErrors({ ...formErrors, category: '' });
-                      }
-                    }}
-                    inputSearchStyle={{
-                      borderRadius: responsiveWidth(2)
-                    }}
-                    disable={isLoadingProductCategories || productCategories.length === 0}
-                    iconStyle={{
-                      tintColor: productCategories.length === 0 ? 'transparent' : '#6643b5'
-                    }}
-                    renderItem={(item, selected) => (
-                      <View
-                        style={{
-                          paddingVertical: responsiveHeight(1),
-                          paddingHorizontal: responsiveWidth(3),
-                          borderRadius: responsiveWidth(2),
-                          backgroundColor: selected ? '#E194D3' : 'transparent',
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-                            fontSize: responsiveFontSize(1.8),
-                            paddingVertical: responsiveHeight(0.5),
-                            paddingLeft: responsiveWidth(2),
-                          }}
-                        >
-                          {item.categoryName}
-                        </Text>
-                      </View>
-                    )}
-                  />
-
-                  <TouchableOpacity
-                    onPress={toggleAddProductCategory}
-                    style={{
-                      marginLeft: responsiveWidth(3),
-                      height: responsiveHeight(5),
-                      width: responsiveHeight(5),
-                      borderRadius: responsiveHeight(2.5),
-                      overflow: 'hidden',
-                      zIndex: 1,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <LinearGradient
-                      colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
-                      locations={[0, 1]}
-                      style={{
-                        flex: 1,
-                        width: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <Text style={{
-                        color: '#fff',
-                        fontSize: responsiveFontSize(2.5),
-                        fontWeight: '400',
-                        textAlign: 'center',
-                        lineHeight: responsiveHeight(4),
-                        height: responsiveHeight(4)
-                      }}>+</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </View>
-                {formErrors.category && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(-0.5),
-                    marginBottom: responsiveHeight(0),
-                    marginLeft: responsiveWidth(1),
-                  }}>{formErrors.category}</Text>
-                )}
-              </View>
-
 
               {/* Add Category Modal */}
               <Modal
@@ -2080,6 +1718,10 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   buttonContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     backgroundColor: '#fff',

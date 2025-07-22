@@ -1399,58 +1399,6 @@ const SingleExpenseScreen = () => {
 
   return (
     <View style={styles.container}>
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}>
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: responsiveHeight(4.2),
-                width: responsiveWidth(9),
-
-              }}
-            />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>
-              {capitalizeFirstLetter(expense?.expenseName) || 'Expense Details'}
-            </Text>
-            <Text style={styles.headerSubtitle}>
-              {capitalizeFirstLetter(selectedCategory?.categoryName ?? '') || '-'}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity onPress={handleEditPress} style={styles.headerButton}>
-              <Image
-                source={require('../../assets/Icons/commonEdit.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setIsDeleteModalVisible(true)} style={[styles.headerButton, { marginLeft: responsiveWidth(4) }]}>
-              <Image
-                source={require('../../assets/Icons/commonDelete.png')}
-                style={{
-                  height: 24,
-                  width: 24,
-                  tintColor: '#fff'
-                }}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </LinearGradient> */}
 
       <AppProfileScreenHeader
         title={expense?.expenseName || 'Expense Details'}
@@ -1536,7 +1484,6 @@ const SingleExpenseScreen = () => {
               <View style={styles.cardContent}>
                 <Text style={styles.cardLabel}>Date</Text>
                 <Text style={styles.cardValue}>
-                  {/* {expense?.expenseCreatedDate} */}
                   {moment(expense?.expenseCreatedDate, "DD/MM/YYYY").format("DD/MM/YYYY")}
                 </Text>
               </View>
@@ -1580,7 +1527,7 @@ const SingleExpenseScreen = () => {
 
 
         {/* Settlement Section */}
-        <View style={styles.settlementContainer}>
+        <View style={[styles.settlementContainer]}>
           <View style={styles.settlementCard}>
             <View style={styles.settlementRow}>
               <Text style={styles.sectionTitle}>Settle this amount?</Text>
@@ -1676,87 +1623,6 @@ const SingleExpenseScreen = () => {
                   marginBottom: responsiveHeight(1),
                 }}>Expense category *</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: errors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1) }}>
-                  {/* <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
-                      borderWidth: 0,
-                      flex: 1,
-                    }}
-                    itemTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    placeholderStyle={{
-                      color: '#888',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    selectedTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    containerStyle={{
-                      borderRadius: responsiveWidth(2),
-                      marginHorizontal: responsiveWidth(1),
-                      marginVertical: responsiveHeight(0.2),
-                      overflow: 'hidden'
-                    }}
-                    data={categories.length > 0
-                      ? categories.map(category => ({
-                        categoryId: category.categoryId,
-                        categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
-                        disabled: false
-                      }))
-                      : [{
-                        categoryId: 'no-categories',
-                        categoryName: 'No categories found',
-                        disabled: true
-                      }]
-                    }
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    placeholder="Select category"
-                    search
-                    searchPlaceholder='Search category'
-                    value={selectedCategory?.categoryId}
-                    onFocus={() => setShowDropdown(true)}
-                    onBlur={() => setShowDropdown(false)}
-                    onChange={item => {
-                      if (!item.disabled) {
-                        handleCategorySelect(item);
-                        setErrors(prevErrors => ({
-                          ...prevErrors,
-                          expenseCategoryName: '',
-                        }));
-                      }
-                    }}
-                    disable={isLoadingCategories}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                    renderItem={(item, selected) => (
-                      <View style={{
-                        paddingVertical: responsiveHeight(1),
-                        paddingHorizontal: responsiveWidth(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: selected ? '#E194D3' : 'transparent'
-                      }}>
-                        <Text style={{
-                          color: selected ? '#000' : '#000',
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5),
-                          paddingLeft: responsiveWidth(2),
-                        }}>
-                          {item.categoryName}
-                        </Text>
-                      </View>
-                    )}
-                  /> */}
 
                   <DropdownComponentUI
                     data={categories.length > 0
@@ -1869,7 +1735,7 @@ const SingleExpenseScreen = () => {
                     }
                     handleInputChange('expenseName', text);
                   }}
-                  value={editExpenseData.expenseName}
+                  value={capitalizeFirstLetter(editExpenseData.expenseName)}
                   maxLength={50}
                 />
                 {errors.expenseName && (
@@ -2868,7 +2734,7 @@ const styles = StyleSheet.create({
   },
   settlementContainer: {
     padding: responsiveWidth(4),
-    marginTop: responsiveHeight(1),
+    marginTop: responsiveHeight(0),
   },
   settlementCard: {
     backgroundColor: '#fff',

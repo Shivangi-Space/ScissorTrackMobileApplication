@@ -256,6 +256,7 @@ const Employee = ({ }: EmployeeProps) => {
   );
 
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+  const [hasInitialData, setHasInitialData] = useState(false);
 
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
@@ -493,48 +494,6 @@ const Employee = ({ }: EmployeeProps) => {
   ];
 
 
-
-  // useEffect(() => {
-  //   const fetchSkills = async () => {
-  //     try {
-  //       const customerId = await AsyncStorage.getItem('customerId');
-  //       const salonId = await AsyncStorage.getItem('salonId');
-
-  //       if (!customerId || !salonId) {
-  //         console.error('Customer ID or Salon ID not found');
-  //         setSkills([]); // Initialize with empty array
-  //         return;
-  //       }
-
-  //       const response = await getAllEmployeeSkillsList(customerId, salonId);
-
-  //       if (response?.data) {
-  //         // Filter out any invalid or empty skills and ensure proper formatting
-  //         const formattedSkills: Skill[] = Array.isArray(response.data)
-  //           ? response.data
-  //             .filter((skill: any) => skill && skill.skillName && skill.skillName.trim() !== '')
-  //             .map((skill: any) => ({
-  //               skillId: skill.skillId || String(Date.now()), // Fallback ID if not provided
-  //               skillName: skill.skillName.trim()
-  //             }))
-  //           : [];
-
-  //         console.log('Fetched skills:', formattedSkills); // Debug log
-  //         setSkills(formattedSkills);
-  //       } else {
-  //         setSkills([]); // Initialize with empty array if no data
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching skills:', error);
-  //       setSkills([]); // Initialize with empty array on error
-  //     }
-  //   };
-
-  //   if (customerId && salonId) {
-  //     fetchSkills();
-  //   }
-  // }, [customerId, salonId]); // Add dependencies to prevent infinite re-renders
-
   useEffect(() => {
     const fetchSkills = async () => {
       try {
@@ -549,36 +508,6 @@ const Employee = ({ }: EmployeeProps) => {
 
     fetchSkills();
   }, [customerId]);
-
-
-
-  // useEffect(() => {
-  //   const loadInitialData = async () => {
-  //     try {
-  //       const [employeeResponse, skillsResponse] = await Promise.all([
-  //         getAllEmployeeList(customerId, idSalon),
-  //         getAllEmployeeSkillsList(customerId, idSalon),
-  //       ]);
-
-  //       if (employeeResponse?.data) {
-  //         setAllList(employeeResponse.data);
-  //         setFilteredEmployees(employeeResponse.data);
-  //       }
-  //       if (skillsResponse?.data) {
-  //         setSkills(skillsResponse.data);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error loading initial data:', error);
-  //     } finally {
-  //       setIsInitialLoad(false);
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   if (customerId && idSalon) {
-  //     loadInitialData();
-  //   }
-  // }, [customerId, idSalon]);
 
   useEffect(() => {
     if (isServiceModalVisible) {
@@ -881,19 +810,6 @@ const Employee = ({ }: EmployeeProps) => {
   }, [customerId, idSalon]);
 
 
-  // Handle dropdown selection
-  // const handleSkillSelect = (skill: string) => {
-  //   if (!selectedSkills.includes(skill)) {
-  //     const updatedSkills = [...selectedSkills, skill];
-  //     setSelectedSkills(updatedSkills);
-  //     setEmployeeData(prevData => ({
-  //       ...prevData,
-  //       employeeSkills: updatedSkills
-  //     }));
-  //   }
-  //   setShowDropdown(false);
-  // };
-
   const handleSkillSelect = (item: Skill) => {
     const exists = selectedSkills.some(s => s.skillId === item.skillId);
     let updatedSkills;
@@ -910,49 +826,6 @@ const Employee = ({ }: EmployeeProps) => {
     console.log('After selection:', updatedSkills);
   };
 
-
-  // const handleSkillSelect = (item: any) => {
-  //   const isSelected = selectedSkills.some(
-  //     skill => skill.skillId === item.skillId,
-  //   );
-  //   if (isSelected) {
-  //     setSelectedSkills(
-  //       selectedSkills.filter(skill => skill.skillId !== item.skillId),
-  //     );
-  //   } else {
-  //     setSelectedSkills([...selectedSkills, item]);
-  //   }
-  //   setIsSkillsDropdownOpen(false);
-  //   console.log('After selection:', updated);
-  // };
-
-
-  // Handle manual skill addition
-
-  // const handleAddManualSkill = () => {
-  //   if (!newSkill.trim()) {
-  //     Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
-  //     return;
-  //   }
-
-  //   const newSkillItem: Skill = {
-  //     skillId: Date.now().toString(),
-  //     skillName: newSkill.trim()
-  //   };
-
-  //   console.log("Created new skill:", newSkillItem);
-
-  //   setSkills(prevSkills => [...prevSkills, newSkillItem]);
-  //   setSelectedSkills(prevSelected => [...prevSelected, newSkillItem]);
-
-  //   setEmployeeData(prevData => ({
-  //     ...prevData,
-  //     employeeSkills: [...(prevData.employeeSkills || []), newSkillItem]
-  //   }));
-
-  //   setNewSkill('');
-  //   setShowAddSkillModal(false);
-  // };
 
   const handleAddManualSkill = () => {
     if (!newSkill.trim()) {
@@ -983,15 +856,6 @@ const Employee = ({ }: EmployeeProps) => {
     });
   };
 
-  // Handle skill removal
-  // const removeSkill = (skillToRemove: string) => {
-  //   const updatedSkills = selectedSkills.filter(skill => skill !== skillToRemove);
-  //   setSelectedSkills(updatedSkills);
-  //   setEmployeeData(prevData => ({
-  //     ...prevData,
-  //     employeeSkills: updatedSkills
-  //   }));
-  // };
   const removeSkill = (skillToRemove: Skill) => {
     setSelectedSkills(prevSkills =>
       prevSkills.filter(skill => skill.skillId !== skillToRemove.skillId)
@@ -1113,44 +977,10 @@ const Employee = ({ }: EmployeeProps) => {
   }, [showEmployeeModal]);
   if (!isInitialLoad && !refreshKey) return;
 
-
-  // const getList = async (customerId: any, idSalon: any) => {
-  //   const requestId = ++latestRequestId.current;
-  //   try {
-  //     if (!isInitialLoad && !refreshKey) return; // Skip unnecessary reloads
-  //     setLoading(true); // Start loading
-  //     setSearchText(''); // Reset search text when refreshing data
-
-  //     const response = await getAllEmployeeList(customerId, idSalon);
-  //     // ⛔ Ignore old responses if a newer one has started
-  //   if (requestId !== latestRequestId.current) return;
-
-  //     if (response?.data?.length > 0) {
-  //       const sortedEmployees = response.data
-  //         .filter((employee: any) => employee.employeeStatus !== 'delete')
-  //         .sort((a: any, b: any) => {
-  //           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  //         });
-
-  //       setAllList(sortedEmployees);
-  //       setFilteredEmployees(sortedEmployees);
-  //     } else {
-  //       setAllList([]);
-  //       setFilteredEmployees([]);
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error fetching employees:', error);
-  //   } finally {
-  //     if (requestId === latestRequestId.current) {
-  //       setLoading(false);
-  //     }
-  //   }
-  // };
-
   const getList = async (customerId: any, idSalon: any, skipCheck = false) => {
     const requestId = ++latestRequestId.current;
     try {
-      if (!skipCheck && !isInitialLoad && !refreshKey) return;
+      if (!skipCheck && hasInitialData && !refreshKey) return;
   
       setLoading(true);
       setSearchText('');
@@ -1166,6 +996,7 @@ const Employee = ({ }: EmployeeProps) => {
   
       setAllList(sorted);
       setFilteredEmployees(sorted);
+      setHasInitialData(true); 
     } catch (error) {
       console.error('Error fetching employees:', error);
     } finally {
@@ -1174,7 +1005,24 @@ const Employee = ({ }: EmployeeProps) => {
       }
     }
   };
+ 
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      // Wait for org data to be available
+      if (!org) return;
+      
+      // Set IDs from org
+      setcustomerId(org.customerId);
+      setIdSalon(org.salonId);
+      
+      // Fetch data if we have all required IDs
+      if (org.customerId && org.salonId) {
+        await getList(org.customerId, org.salonId);
+      }
+    };
   
+    fetchInitialData();
+  }, [org]); // Only depend on org changes
 
   const refreshInBackground = async () => {
     try {
@@ -1214,17 +1062,17 @@ const Employee = ({ }: EmployeeProps) => {
   //   }, [customerId, idSalon]),
   // );
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (customerId && idSalon) {
-        getList(customerId, idSalon, true);
-      }
-      return () => {
-        // Cleanup
-        setIsInitialLoad(true);
-      };
-    }, [customerId, idSalon]),
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (customerId && idSalon) {
+  //       getList(customerId, idSalon, !hasInitialData);
+  //     }
+  //     return () => {
+  //       // Cleanup
+  //       setIsInitialLoad(true);
+  //     };
+  //   }, [customerId, idSalon, hasInitialData]),
+  // );
   const getSalonIdFromLocalStorage = async () => {
     try {
       customerIdw = await AsyncStorage.getItem('customerId');
@@ -1477,24 +1325,6 @@ const Employee = ({ }: EmployeeProps) => {
     }
   }, [openAddEmployeeModal]);
 
-  // const handleSearch = (text: string) => {
-  //   setSearchText(text);
-  //   if (text) {
-  //     const filtered = allList.filter(
-  //       (employee: any) =>
-  //         employee.employeeStatus === 'active' &&
-  //         employee.employeeName.toLowerCase().includes(text.toLowerCase()) ||
-  //         employee.employeeJobRole.toLowerCase().includes(text.toLowerCase()),
-  //     );
-  //     setFilteredEmployees(filtered);
-  //   } else {
-  //     const activeEmployees = allList.filter(
-  //       (employee: any) => employee.employeeStatus !== 'delete',
-  //     );
-  //     setFilteredEmployees(activeEmployees);
-  //   }
-  // };
-
   const handleSearch = (text: string) => {
     setSearchText(text);
 
@@ -1606,26 +1436,6 @@ const Employee = ({ }: EmployeeProps) => {
     { label: 'Freelance', value: 'Freelance' },
   ];
 
-  // const handleDateChange = (date: Date, type: 'dob' | 'joining') => {
-  //   const formattedDate = moment(date).format('DD/MM/YYYY');
-
-  //   if (type === 'joining') {
-  //     setSelectedJoiningDate(formattedDate);
-  //     setEmployeeData(prevData => ({
-  //       ...prevData,
-  //       employeeJoiningDate: formattedDate // Make sure this matches the API field name
-  //     }));
-  //     setJoiningCalendarVisible(false);
-  //   } else if (type === 'dob') {
-  //     setSelectedDOB(formattedDate);
-  //     setEmployeeData(prevData => ({
-  //       ...prevData,
-  //       employeeDOB: formattedDate
-  //     }));
-  //     setCalendarVisible(false);
-  //   }
-  // };
-
   const handleDateChange = (event: any, selectedDate?: Date) => {
     setShowDatePicker(false);
     if (selectedDate) {
@@ -1669,228 +1479,6 @@ const Employee = ({ }: EmployeeProps) => {
       timeout = setTimeout(leter, wait);
     };
   };
-
-  // const handleSubmit = async () => {
-  //   try {
-  //     setIsAdding(true);
-  //     await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For Joining Date
-  //     // employeeData.employeeJoiningDate = selectedDate;
-  //     employeeData.employeeJoiningDate = selectedJoiningDate;
-  //     await employeeFormSchema.validate(employeeData, { abortEarly: false }); // For DOB
-  //     employeeData.employeeDOB = selectedDOB;
-  //     // Set employee status as active for new employees
-  //     employeeData.employeeStatus = 'active';
-  //     // const trimmedEmail = employeeData.employeeEmail.trim();
-  //     // Check for duplicate phone number
-  //     const trimmedPhone = employeeData.employeeMobileNumber.trim();
-
-  //     const isDuplicatePhone = allList.some(
-  //       (item: { employeeMobileNumber: string, employeeStatus: string }) =>
-  //         item.employeeMobileNumber.trim() === trimmedPhone &&
-  //         item.employeeStatus !== 'delete'
-  //     );
-
-  //     if (isDuplicatePhone) {
-  //       Toast.show({
-  //         text1: 'Employee with this phone number already exists...',
-  //         text1Style: { fontSize: 13, color: 'red' },
-  //         type: 'error',
-  //         position: 'top',
-  //         visibilityTime: 5000,
-  //       });
-  //       return;
-  //     }
-
-  //     // Convert email to lowercase but don't check for duplicates
-  //     const trimmedEmail = employeeData.employeeEmail.trim().toLowerCase();
-  //     employeeData.employeeEmail = trimmedEmail;
-
-  //     // Adjust salary details based on salary type
-  //     if (employeeData.employeeType === 'Full-time') {
-  //       if (employeeData.employeeSalaryDetails.type === 'Fixed') {
-  //         // Fixed Salary: Only Fixed Amount Field
-  //         employeeData.employeeSalaryDetails.salaryType = {
-  //           fixedSalary: {
-  //             fixedSalaryValue:
-  //               employeeData.employeeSalaryDetails.salaryType.fixedSalary
-  //                 .fixedSalaryValue || 0,
-  //           },
-  //           commissionSalary: { targetBased: 'No', services: [] },
-  //           hourlySalary: { perHourSalary: 0 },
-  //         };
-  //       } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-  //         // Commission Salary: Only Commission Percentage Field
-  //         employeeData.employeeSalaryDetails.salaryType = {
-  //           fixedSalary: { fixedSalaryValue: 0 },
-  //           commissionSalary: {
-  //             targetBased: 'No',
-  //             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-  //           },
-  //           hourlySalary: { perHourSalary: 0 },
-  //         };
-  //       } else if (
-  //         employeeData.employeeSalaryDetails.type === 'Fixed + Commission'
-  //       ) {
-  //         // Fixed + Commission: Fixed Amount + Optional Target-based Commission
-  //         employeeData.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue =
-  //           employeeData.employeeSalaryDetails.salaryType.fixedSalary
-  //             .fixedSalaryValue || 0;
-
-  //         employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased =
-  //           employeeData.employeeSalaryDetails.salaryType.commissionSalary
-  //             .targetBased || 'No';
-
-  //         // If target-based commission is "Yes", services array should be available
-  //         if (
-  //           employeeData.employeeSalaryDetails.salaryType.commissionSalary
-  //             .targetBased === 'Yes'
-  //         ) {
-  //           employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-  //             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-  //               .services || [
-  //               { serviceId: '', commissionValue: 0, targetValue: 0 },
-  //             ];
-  //         } else {
-  //           employeeData.employeeSalaryDetails.salaryType.commissionSalary.services =
-  //             employeeData.employeeSalaryDetails.salaryType.commissionSalary
-  //               .services || [{ serviceId: '', commissionValue: 0 }];
-  //         }
-  //       }
-  //     } else if (employeeData.employeeType === 'Freelance') {
-  //       if (employeeData.employeeSalaryDetails.type === 'Hourly') {
-  //         // Hourly Salary: Only Per Hour Amount Field
-  //         employeeData.employeeSalaryDetails.salaryType = {
-  //           fixedSalary: { fixedSalaryValue: 0 },
-  //           commissionSalary: { targetBased: 'No', services: [] },
-  //           hourlySalary: {
-  //             perHourSalary:
-  //               employeeData.employeeSalaryDetails.salaryType.hourlySalary
-  //                 .perHourSalary || 0,
-  //           },
-  //         };
-  //       } else if (employeeData.employeeSalaryDetails.type === 'Commission') {
-  //         // Commission Salary: Only Commission Percentage Field
-  //         employeeData.employeeSalaryDetails.salaryType = {
-  //           fixedSalary: { fixedSalaryValue: 0 },
-  //           commissionSalary: {
-  //             targetBased: 'No',
-  //             services: [{ serviceId: '', commissionValue: 0 }],
-  //           },
-  //           hourlySalary: { perHourSalary: 0 },
-  //         };
-  //       }
-  //     }
-
-  //     const response = await createEmployee(employeeData);
-
-  //     if (response?.success) {
-  //       await getList(customerId, idSalon);
-  //       await refreshInBackground();
-
-  //       // Reset form and close modal
-  //       resetForm();
-  //       toogle();
-
-  //       Toast.show({
-  //         text1: 'Employee Created Successfully',
-  //         text1Style: { fontSize: 16 },
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 1000,
-  //       });
-  //     } else if (response?.data?.statusCode === 204) {
-  //       Toast.show({
-  //         text1: 'Employee already exists',
-  //         text2: 'Please use a different email address',
-  //         type: 'error',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //       return;
-  //     }
-
-  //     await getList(customerId, idSalon);
-  //     await refreshInBackground();
-
-  //     toogle();
-  //     resetEmployeeData();
-
-  //     setEmployeeData({
-  //       userCustomerId: '',
-  //       customerId: customerId,
-  //       salonId: salonId,
-  //       employeeName: '',
-  //       employeeEmail: '',
-  //       employeeGender: '',
-  //       employeeMobileNumber: '',
-  //       employeeAddress: '',
-  //       employeeDOB: '',
-  //       employeeJobRole: '',
-  //       employeeJoiningDate: '',
-  //       employeeShiftTime: [],
-  //       employeeType: '',
-  //       employeeSkills: [],
-  //       employeeCertificates: [],
-  //       employeeStatus: '',
-  //       employeeSalaryDetails: {
-  //         type: '',
-  //         salaryType: {
-  //           fixedSalary: { fixedSalaryValue: 0 },
-  //           commissionSalary: {
-  //             targetBased: 'No',
-  //             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-  //           },
-  //           hourlySalary: { perHourSalary: 0 },
-  //         },
-  //       },
-  //     });
-
-  //     setSelectedJoiningDate(null);
-  //     setSelectedDate(null);
-  //     Toast.show({
-  //       text1: 'Employee Created Successfully',
-  //       text1Style: { fontSize: 16 },
-  //       type: 'success',
-  //       position: 'top',
-  //       visibilityTime: 1000,
-  //     });
-  //     refreshInBackground();
-  //   } catch (error) {
-  //     console.error('Error creating employee:', error);
-  //     if (error instanceof yup.ValidationError) {
-  //       const errors: any = {};
-  //       error.inner.forEach((e: any) => {
-  //         errors[e.path.split('.').pop()] = e.message;
-  //       });
-  //       setValidationErrors(errors);
-
-  //       // Snackbar
-  //       // const errorMessages = error.inner.map((e: any) => e.message).join('\n');
-  //       // Toast.show({
-  //       //   text1: 'Form Validation Error',
-  //       //   text2: errorMessages,
-  //       //   type: 'error',
-  //       //   position: 'top',
-  //       //   visibilityTime: 5000,
-  //       //   autoHide: true,
-  //       //   topOffset: 30,
-  //       //   bottomOffset: 40,
-  //       // });
-
-  //     } else {
-  //       console.error('validation error:', error);
-  //       Toast.show({
-  //         text1: 'Failed to create employee',
-  //         text2: 'Please try again',
-  //         type: 'error',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //     }
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
 
   const handleSubmit = async () => {
     try {
@@ -2018,7 +1606,7 @@ const Employee = ({ }: EmployeeProps) => {
       const response = await createEmployee(employeeData);
 
       if (response?.success) {
-        await getList(customerId, idSalon);
+        // await getList(customerId, idSalon);
         await refreshInBackground();
 
         // Reset form and close modal
@@ -2068,7 +1656,7 @@ const Employee = ({ }: EmployeeProps) => {
         return;
       }
 
-      await getList(customerId, idSalon);
+      // await getList(customerId, idSalon);
       await refreshInBackground();
 
       toogle();
@@ -2213,7 +1801,7 @@ const Employee = ({ }: EmployeeProps) => {
 
       await updateEmployee(employeeData);
 
-      await getList(customerId, idSalon);
+      // await getList(customerId, idSalon);
 
       setModaalVisible(false);
       setEmployeeData({
@@ -2304,7 +1892,7 @@ const Employee = ({ }: EmployeeProps) => {
 
       setDeleteModalVisible(false);
 
-      getList(customerId, idSalon);
+      // getList(customerId, idSalon);
       Toast.show({
         text1: 'Employee deleted successfully ',
         text1Style: { fontSize: 16 },
@@ -2317,18 +1905,13 @@ const Employee = ({ }: EmployeeProps) => {
   };
   const debouncedHandleDelete = debounce(handleDeletService, 100);
 
-  // const singleEmployeeData = async (employeeId: any ) => {
-  //   const res = await getSingleEmployee (customerId, idSalon, employeeId);
-  //   setEmployeeData(res.data.employeeId);
-  //   setEmployeeData(res.data);
-  // }
-
   const singleEmployeeData = async (value: any) => {
     try {
       const response = await getSingleEmployee(
         value.customerId,
         value.idSalon,
         value.employeeId,
+        value.filterDate
       );
     } catch (err) {
       console.log('error now:', err);
@@ -2540,12 +2123,6 @@ const Employee = ({ }: EmployeeProps) => {
     { label: '12 hour', value: '12 hour' },
   ];
 
-  // const WorkingHoursModal = ({ visible, onClose }) => {
-  // const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  // const [workingHours, setWorkingHours] = useState(
-  //   days.map(day => ({ day, start: '00:00 AM', end: '00:00 AM' }))
-  // );
-
   const [active, setActive] = useState([]);
 
   const activeData = (allList: any) => {
@@ -2633,18 +2210,6 @@ const Employee = ({ }: EmployeeProps) => {
     }, [customerId, idSalon, refreshKey]),
   );
 
-  // Add this function to handle time changes
-  // const handleTimeChange = (time: Date) => {
-  //   const formattedTime = moment(time).format('HH:mm');
-  //   setWorkingHours(prev => ({
-  //     ...prev,
-  //     [activeTimeField.day]: {
-  //       ...prev[activeTimeField.day],
-  //       [activeTimeField.field]: formattedTime,
-  //     },
-  //   }));
-  //   setTimePickerVisible(false);
-  // };
   const resetShiftTimes = () => {
     setWorkingHours({
       Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
@@ -2726,20 +2291,6 @@ const Employee = ({ }: EmployeeProps) => {
     }
   };
 
-  // const handleServiceSelection = (selectedItem: any) => {
-  //   if (selectedItem) {
-  //     console.log('Service selected:', selectedItem);
-  //     setSelectedService({
-  //       serviceId: selectedItem.value,
-  //       serviceName: selectedItem.label,
-  //     });
-  //     setSelectedServiceDetails({
-  //       serviceId: selectedItem.value,
-  //       label: selectedItem.label,
-  //       serviceAmount: selectedItem.serviceAmount,
-  //     });
-  //   }
-  // };
   const handleServiceSelection = (selectedItem: any) => {
     if (selectedItem) {
       console.log('Service selected:', selectedItem);
@@ -2778,23 +2329,6 @@ const Employee = ({ }: EmployeeProps) => {
 
   return (
     <View style={styles.container}>
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.menuButton}>
-            <MaterialIcons name="menu" size={28} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Employees</Text>
-          </View>
-        </View>
-      </LinearGradient> */}
-
       <AppMainHeader 
         title='Employees'
         leftButtonType='menu'
@@ -2823,7 +2357,7 @@ const Employee = ({ }: EmployeeProps) => {
 
       {/* Employees list */}
       {/* FULLSCREEN LOADER LIKE SERVICES SCREEN */}
-      {(isLoading) ? (
+      {(isLoading && !hasInitialData) ? (
         <View style={{
           flex: 1,
           justifyContent: 'center',
@@ -3006,7 +2540,6 @@ const Employee = ({ }: EmployeeProps) => {
         }}
         onSubmit={async () => {
           try {
-            // setLoading(true);              // ✅ trigger full-screen loader
             await getList(customerId, idSalon); // ✅ wait for updated list
           } catch (error) {
             console.error('Error refreshing list:', error);
@@ -3170,58 +2703,6 @@ const Employee = ({ }: EmployeeProps) => {
                 </Text>
               )}
 
-              {/*  Date of birth */}
-              {/* <View style={{position: 'relative', zIndex: 999}}>
-                      <TouchableOpacity
-                        //   for calendar -> inputs2
-                        style={styles.inputss2}
-                        onPress={() => setCalendarVisible(!calendarVisible)}>
-                        <Text
-                          style={{
-                            color: selectedDOB ? 'black' : 'grey',
-                            fontSize: responsiveFontSize(1.5),
-                            marginLeft: 6,
-                          }}>
-                          {selectedDOB || 'Date of birth'}
-                        </Text>
-                        <Image
-                          source={require('../../assets/Icons/inputfieldCalendar.png')}
-                          style={{
-                            width: 15,
-                            height: 15,
-                            marginRight: responsiveWidth(1),
-                            alignSelf: 'center',
-                          }}
-                        />
-                      </TouchableOpacity>
-                      {calendarVisible && (
-                        <View
-                          style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: 0,
-                            zIndex: 1000,
-                            backgroundColor: 'white',
-                            // borderRadius: 10,
-                            // elevation: 5,
-                            width: responsiveWidth(80),
-                            marginTop: 10,
-                            marginLeft: responsiveWidth(6),
-                          }}>
-                          <CustomDatePicker
-                            onDateSelect={date => handleDateChange(date, 'dob')}
-                            selectedDate={
-                              selectedDOB
-                                ? moment(selectedDOB, 'DD/MM/YYYY').format(
-                                    'YYYY-MM-DD',
-                                  )
-                                : undefined
-                            }
-                            onClose={() => setCalendarVisible(false)}
-                          />
-                        </View>
-                      )}
-                    </View> */}
               <View style={{ position: 'relative', zIndex: 999 }}>
                 <TouchableOpacity
                   style={[styles.inputss2]}
@@ -3240,39 +2721,13 @@ const Employee = ({ }: EmployeeProps) => {
                   />
                 </TouchableOpacity>
 
-                {/* {showDatePicker && (
-                        <DateTimePicker
-                          value={date || new Date()}
-                          mode="date"
-                          display="default"
-                          onChange={(event, date) => {
-                            setShowDatePicker(false);
-                            if (date) {
-                              const formattedDate =
-                                moment(date).format('DD/MM/YYYY');
-                              setSelectedDOB(formattedDate);
-                              handleInputChange('employeeDOB', formattedDate);
-                            }
-                          }}
-                        />
-                      )} */}
                 {showDatePicker && (
                   <DateTimePicker
                     // value={date || new Date()}
                     value={date || fourteenYearsAgo}  // Use selected date or default to 14 years ago
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'} // Different display for iOS/Android
-                    // onChange={(event, selectedDate) => {
-                    //   if (event.type === 'set') { // 👈 Only do something if user confirms!
-                    //     setDate(selectedDate!);
-                    //     const formattedDate = selectedDate!.toISOString().split('T')[0];
-                    //     setSelectedDOB(moment(formattedDate).format('DD/MM/YYYY'));
-                    //     handleInputChange('employeeDOB', formattedDate);
-                    //   } else {
-                    //     // Cancelled: do nothing, just close the picker
-                    //   }
-                    //   setShowDatePicker(false);
-                    // }}
+
                     onChange={(event, selectedDate) => {
                       setShowDatePicker(false); // 👈 CLOSE PICKER IMMEDIATELY FIRST!
 
@@ -3404,53 +2859,6 @@ const Employee = ({ }: EmployeeProps) => {
                 </Text>
               ) : null}
 
-              {/* Joining Date */}
-              {/* <View>
-  <TouchableOpacity
-    style={styles.inputss2}
-    onPress={() => setJoiningCalendarVisible(!joiningCalendarVisible)}>
-    <Text
-      style={{
-        color: selectedJoiningDate ? 'black' : 'grey',
-        fontSize: responsiveFontSize(1.5),
-        marginLeft: 6,
-      }}>
-      {selectedJoiningDate || 'Date of joining *'}
-    </Text>
-    <Image
-      source={require('../../assets/Icons/inputfieldCalendar.png')}
-      style={{
-        width: 15,
-        height: 15,
-        marginRight: responsiveWidth(1),
-        alignSelf: 'center',
-      }}
-    />
-  </TouchableOpacity>
-
-  {joiningCalendarVisible && (
-    <View
-      style={{
-        position: 'absolute',
-        top: '100%',
-        left: 0,
-        zIndex: 999,
-        width: responsiveWidth(80),
-        marginTop: 10,
-        marginLeft: responsiveWidth(6),
-      }}>
-      <CustomDatePicker
-        onDateSelect={date => handleDateChange(date, 'joining')}
-        selectedDate={
-          selectedJoiningDate
-            ? moment(selectedJoiningDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
-            : undefined
-        }
-        onClose={() => setJoiningCalendarVisible(false)}
-      />
-    </View>
-  )}
-</View> */}
               <View>
                 <TouchableOpacity
                   style={[styles.inputss2]}
@@ -3720,10 +3128,10 @@ const Employee = ({ }: EmployeeProps) => {
                         </TouchableOpacity>
 
                         <TouchableOpacity onPress={() => {
-                          console.log('Shift Times:');
-                          Object.entries(workingHours).forEach(([day, times]) => {
-                            console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
-                          });
+                          // console.log('Shift Times:');
+                          // Object.entries(workingHours).forEach(([day, times]) => {
+                          //   // console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
+                          // });
 
                           const isValid = handleSaveShiftTimes();
                           if (isValid) {

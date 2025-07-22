@@ -993,7 +993,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         height: responsiveWidth(12),
                         color: 'black',
                         borderRadius: 10,
-                        fontSize: responsiveFontSize(1.8),
+                        fontSize: responsiveFontSize(1.6),
                         textAlign: 'center',
                         opacity: (
                           otpButtonDisabled ||
@@ -1107,7 +1107,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     ]}>
                       <Text style={{
                         color: 'black',
-                        fontSize: responsiveFontSize(1.8),
+                        fontSize: responsiveFontSize(1.6),
                         textAlign: 'center',
                       }}>
                         {isOtpVerified ? 'Verified' : 'Verify'}
@@ -1220,7 +1220,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       backgroundColor: selected ? '#E194D3' : 'transparent'
                     }}>
                       <Text style={{
-                        color: 'black',
+                        color: selected ? '#fff' : '#000',
                         fontSize: responsiveFontSize(2)
                       }}>
                         {item.label}
@@ -1296,7 +1296,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       backgroundColor: selected ? '#E194D3' : 'transparent'
                     }}>
                       <Text style={{
-                        color: 'black',
+                       color: selected ? '#fff' : '#000',
                         fontSize: responsiveFontSize(2)
                       }}>
                         {item.label}
