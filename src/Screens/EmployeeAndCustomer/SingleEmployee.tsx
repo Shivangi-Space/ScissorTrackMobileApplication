@@ -557,7 +557,7 @@ const SingleEmployeeScreen = () => {
   const renderProductsContent = () => {
     const productsToDisplay = employee?.productsSold || [];
     const hasProducts = productsToDisplay.length > 0;
-  
+
     return (
       <View style={{ flex: 1 }}>
         {hasProducts ? (
@@ -572,7 +572,7 @@ const SingleEmployeeScreen = () => {
                       showToast("This product doesn't exist");
                       return;
                     }
-  
+
                     const productToNavigate = {
                       ...product,
                       productName: product.productName || 'Unknown Product',
@@ -583,7 +583,7 @@ const SingleEmployeeScreen = () => {
                       commission: product.commission || "0%",
                       commissionEarnAmount: product.commissionEarnAmount || 0
                     };
-  
+
                     navigation.navigate('SingleProduct' as never, {
                       product: productToNavigate,
                       onDelete: () => {
@@ -635,10 +635,10 @@ const SingleEmployeeScreen = () => {
       </View>
     );
   };
-  
+
   const renderExpensesContent = () => {
     const hasExpenses = filteredExpenseList.length > 0;
-  
+
     return (
       <View style={{ flex: 1 }}>
         {hasExpenses ? (
@@ -652,7 +652,7 @@ const SingleEmployeeScreen = () => {
                     showToast("This expense doesn't exist");
                     return;
                   }
-  
+
                   const completeExpenseData = {
                     ...expense,
                     expenseId: expense.expenseId,
@@ -670,7 +670,7 @@ const SingleEmployeeScreen = () => {
                     category: expense.category,
                     paidBy: expense.paidBy
                   };
-  
+
                   navigation.navigate('SingleExpense', {
                     expense: completeExpenseData
                   });
@@ -714,7 +714,7 @@ const SingleEmployeeScreen = () => {
       </View>
     );
   };
-  
+
 
   if (loading && isInitialLoad) {
     return (
