@@ -225,13 +225,6 @@ const Employee = ({ }: EmployeeProps) => {
     target: ''
   });
 
-  // const [selectedSkills, setSelectedSkills] = useState<
-  //   {skillId?: string; skillName: string}[]
-  // >([]);
-  // const [newSkill, setNewSkill] = useState('');
-  // const [skills, setSkills] = useState<{skillId: string; skillName: string}[]>(
-  //   [],
-  // );
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([]);
   const [newSkill, setNewSkill] = useState('');
   const [skills, setSkills] = useState<Skill[]>([]);
@@ -1051,29 +1044,7 @@ const Employee = ({ }: EmployeeProps) => {
     refreshInBackground().finally(() => setRefreshing(false));
   }, [customerId, idSalon]);
 
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     if (customerId && idSalon) {
-  //       refreshInBackground();
-  //     }
-  //     return () => {
-  //       setIsInitialLoad(true);
-  //     };
-  //   }, [customerId, idSalon]),
-  // );
-
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     if (customerId && idSalon) {
-  //       getList(customerId, idSalon, !hasInitialData);
-  //     }
-  //     return () => {
-  //       // Cleanup
-  //       setIsInitialLoad(true);
-  //     };
-  //   }, [customerId, idSalon, hasInitialData]),
-  // );
-  const getSalonIdFromLocalStorage = async () => {
+ const getSalonIdFromLocalStorage = async () => {
     try {
       customerIdw = await AsyncStorage.getItem('customerId');
       salonIds = await AsyncStorage.getItem('salonId');

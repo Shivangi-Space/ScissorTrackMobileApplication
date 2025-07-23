@@ -26,16 +26,16 @@ import LinearGradient from 'react-native-linear-gradient';
 import RNModal from 'react-native-modal';
 
 type SalonData = {
-        salonName: string;
-        phoneNumber: string;
-        email: string;
-        country: string;
-        state: string;
-        city: string;
-        landmark: string;
-        shopNumber: string;
-        pincode: string;
-        address: string;
+  salonName: string;
+  phoneNumber: string;
+  email: string;
+  country: string;
+  state: string;
+  city: string;
+  landmark: string;
+  shopNumber: string;
+  pincode: string;
+  address: string;
   Logo: string | null;
   currency: string;
   customerId: string;
@@ -68,9 +68,9 @@ type ValidationErrors = {
 const SalonProfile = ({ route }: SalonProfileProps) => {
   const navigation = useNavigation();
   const { salonData } = route.params;
-  
+
   console.log('SalonProfile - Received salonData:', salonData);
-  
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
@@ -110,7 +110,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   // Update validateSalonData to return ValidationErrors
   const validateSalonData = (data: SalonData): { isValid: boolean; errors: ValidationErrors } => {
     const errors: ValidationErrors = {};
-    
+
     if (!data.salonName?.trim()) {
       errors.salonName = 'Salon name is required';
     }
@@ -172,7 +172,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
 
       setIsUpdating(true);
       setValidationErrors({});
-      
+
       const updateData = {
         salonName: editableSalonData.salonName.trim(),
         phoneNumber: editableSalonData.phoneNumber.trim(),
@@ -233,13 +233,13 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   const ProfileItem = ({ icon, text }: { icon: JSX.Element; text: string }) => {
     console.log('SalonProfile - Rendering ProfileItem with text:', text);
     return (
-    <View style={styles.profileItem}>
-      {icon}
+      <View style={styles.profileItem}>
+        {icon}
         <Text style={[styles.profileText, !text && styles.profileTextEmpty]}>
           {text || 'Not specified'}
         </Text>
-    </View>
-  );
+      </View>
+    );
   };
 
   const handleEdit = () => {
@@ -248,7 +248,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
       customerId: salonData.customerId,
     });
   };
-  
+
 
   return (
     <View style={styles.container}>
@@ -274,12 +274,12 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>Salon Profile</Text>
             <Text style={styles.headerSubtitle}>{salonData?.salonName || 'Salon Details'}</Text>
-        </View>
+          </View>
           <View style={styles.headerActions}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.headerButton}
               onPress={() => setIsModalVisible(true)}
-              // onPress={handleEdit}
+            // onPress={handleEdit}
             >
               <Image
                 source={require('../../assets/Icons/commonEdit.png')}
@@ -294,12 +294,12 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
         </View>
       </LinearGradient>
 
-      <ScrollView 
+      <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-      
+
 
         {/* Profile Details */}
         <View style={styles.profileDetailsSection}>
@@ -307,15 +307,15 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
             <Text style={styles.sectionTitle}>Contact Information</Text>
           </View>
           <View style={styles.detailsCard}>
-          <ProfileItem
+            <ProfileItem
               icon={<FontAwesome name="phone" size={20} color="#273186" />}
               text={salonData?.phoneNumber || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="email-outline" size={20} color="#273186" />}
               text={salonData?.email || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="currency-sign" size={20} color="#273186" />}
               text={salonData?.currency || 'INR - Indian Rupee'}
             />
@@ -325,34 +325,34 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
             <Text style={styles.sectionTitle}>Location Details</Text>
           </View>
           <View style={styles.detailsCard}>
-          <ProfileItem
+            <ProfileItem
               icon={<FontAwesome name="globe" size={20} color="#273186" />}
               text={salonData?.country || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="map-marker-outline" size={20} color="#273186" />}
               text={salonData?.state || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="city" size={20} color="#273186" />}
               text={salonData?.city || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="police-badge-outline" size={20} color="#273186" />}
               text={salonData?.landmark || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="store-outline" size={20} color="#273186" />}
               text={salonData?.shopNumber || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="map-marker-radius" size={20} color="#273186" />}
               text={salonData?.pincode || '-'}
-          />
-          <ProfileItem
+            />
+            <ProfileItem
               icon={<MaterialCommunityIcons name="road-variant" size={20} color="#273186" />}
               text={salonData?.address || '-'}
-          />
+            />
           </View>
         </View>
       </ScrollView>
@@ -377,7 +377,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           justifyContent: 'flex-end',
         }}
       >
-        <KeyboardAvoidingView 
+        <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={{ maxHeight: '90%' }}
         >
@@ -412,19 +412,19 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
               elevation: 5,
               height: responsiveHeight(80)
             }}>
-            <ScrollView
+              <ScrollView
                 contentContainerStyle={{
                   paddingHorizontal: responsiveWidth(5),
                   paddingBottom: responsiveHeight(15),
                   marginBottom: responsiveHeight(10),
                   flexGrow: 1,
                 }}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
               >
                 {/* Salon Name */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -436,20 +436,20 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Salon name *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.salonName}
-                onChangeText={(text) => handleInputChange('salonName', text)}
-                />
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.salonName}
+                    onChangeText={(text) => handleInputChange('salonName', text)}
+                  />
                   {validationErrors.salonName && (
                     <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                       {validationErrors.salonName}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Email */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -461,20 +461,20 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Email *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.email}
-                onChangeText={(text) => handleInputChange('email', text)}
-                />
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.email}
+                    onChangeText={(text) => handleInputChange('email', text)}
+                  />
                   {validationErrors.email && (
                     <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
                       {validationErrors.email}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Phone Number */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -486,8 +486,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Phone number *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.phoneNumber}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.phoneNumber}
                     onChangeText={(text) => handleInputChange('phoneNumber', text)}
                   />
                   {validationErrors.phoneNumber && (
@@ -495,11 +495,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.phoneNumber}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Shop Number */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -511,8 +511,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Shop number *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.shopNumber}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.shopNumber}
                     onChangeText={(text) => handleInputChange('shopNumber', text)}
                   />
                   {validationErrors.shopNumber && (
@@ -520,11 +520,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.shopNumber}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Country */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -536,8 +536,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Country *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.country}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.country}
                     onChangeText={(text) => handleInputChange('country', text)}
                   />
                   {validationErrors.country && (
@@ -545,11 +545,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.country}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* State */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -561,8 +561,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="State *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.state}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.state}
                     onChangeText={(text) => handleInputChange('state', text)}
                   />
                   {validationErrors.state && (
@@ -570,11 +570,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.state}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* City */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -586,8 +586,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="City *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.city}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.city}
                     onChangeText={(text) => handleInputChange('city', text)}
                   />
                   {validationErrors.city && (
@@ -595,11 +595,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.city}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Address */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -611,8 +611,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Address *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.address}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.address}
                     onChangeText={(text) => handleInputChange('address', text)}
                   />
                   {validationErrors.address && (
@@ -620,11 +620,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.address}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Landmark */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -636,8 +636,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Landmark *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.landmark}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.landmark}
                     onChangeText={(text) => handleInputChange('landmark', text)}
                   />
                   {validationErrors.landmark && (
@@ -645,11 +645,11 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.landmark}
                     </Text>
                   )}
-              </View>
+                </View>
 
                 {/* Pincode */}
-                <View style={{marginBottom: responsiveHeight(1)}}>
-                <TextInput 
+                <View style={{ marginBottom: responsiveHeight(1) }}>
+                  <TextInput
                     style={{
                       backgroundColor: '#f5f5f5',
                       borderRadius: responsiveWidth(3),
@@ -661,8 +661,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       color: '#000',
                     }}
                     placeholder="Pincode *"
-                placeholderTextColor={'grey'}
-                value={editableSalonData.pincode}
+                    placeholderTextColor={'grey'}
+                    value={editableSalonData.pincode}
                     onChangeText={(text) => handleInputChange('pincode', text)}
                   />
                   {validationErrors.pincode && (
@@ -670,8 +670,8 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                       {validationErrors.pincode}
                     </Text>
                   )}
-              </View>
-            </ScrollView>
+                </View>
+              </ScrollView>
 
               {/* Buttons Row */}
               <View style={{
@@ -684,7 +684,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                 marginTop: responsiveHeight(1),
                 backgroundColor: '#fff'
               }}>
-                  <TouchableOpacity
+                <TouchableOpacity
                   style={{
                     backgroundColor: '#fff',
                     borderRadius: responsiveWidth(2),
@@ -702,10 +702,10 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                   }}
                 >
                   <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                </TouchableOpacity>
+                <TouchableOpacity
                   style={{ flex: 1, height: responsiveHeight(6) }}
-                    onPress={handleUpdate}
+                  onPress={handleUpdate}
                   disabled={isUpdating}
                 >
                   <LinearGradient
@@ -721,15 +721,15 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                   >
                     <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
                       {isUpdating ? 'Updating...' : 'Update'}
-                      </Text>
+                    </Text>
                   </LinearGradient>
-                  </TouchableOpacity>
+                </TouchableOpacity>
               </View>
             </View>
           </View>
-         </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
       </RNModal>
-        </View>
+    </View>
   );
 };
 

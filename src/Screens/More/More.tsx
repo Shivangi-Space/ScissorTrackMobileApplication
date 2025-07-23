@@ -205,6 +205,9 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
   const handleSwitchSalon = async () => {
     try {
+      setShowLogoutModal(false); // Close modal if open
+    setIsLogoutModalVisible(true); // Show loading state
+
       // Get customerId and salonId from context or AsyncStorage
       const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
       const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
@@ -268,7 +271,9 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
       });
     } catch (error) {
       console.error('Error switching salon:', error);
-    }
+    } finally {
+    setIsLogoutModalVisible(false); // Hide loading state
+  }
   };
 
   return (

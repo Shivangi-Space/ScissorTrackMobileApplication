@@ -106,7 +106,7 @@ const SingleEmployeeScreen = () => {
         const year = date.getFullYear();
         return `${day}/${month}/${year}`;
       };
-      
+
       return `${formatDate(startDate)},${formatDate(endDate)}`;
     }
 
@@ -439,7 +439,13 @@ const SingleEmployeeScreen = () => {
       servicesProvided.length === 0 && servicesFromInvoice.length === 0;
 
     return (
-      <ScrollView>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          servicesFromInvoice.length === 0 && styles.emptyScrollContent
+        ]}
+        scrollEnabled={servicesFromInvoice.length > 0} // Sirf tab scroll kare jab content ho
+      >
         {servicesFromInvoice.length > 0 ? (
           servicesFromInvoice.map((service) => (
             <TouchableOpacity
@@ -548,144 +554,39 @@ const SingleEmployeeScreen = () => {
     );
   };
 
-
   const renderProductsContent = () => {
-    const shouldShowTabs = productList.length > 0 || productCategories.length > 1;
-
-    // Determine which products to display
-    const productsToDisplay =
-      !selectedProductFilter || selectedProductFilter === 'all'
-        ? productList
-        : filteredProductList;
-
+    const productsToDisplay = employee?.productsSold || [];
+    const hasProducts = productsToDisplay.length > 0;
+  
     return (
-      <View>
-        {shouldShowTabs && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.subTabContainer}
-            contentContainerStyle={styles.subTabContentContainer}
-          >
-            {productCategories.map(category => {
-              if (typeof category !== 'string' || !category.trim()) return null;
-
-              return (
-                <TouchableOpacity
-                  key={category}
-                  style={[
-                    styles.subTab,
-                    selectedProductFilter === category && styles.activeTab
-                  ]}
-                  onPress={() => {
-                    setSelectedProductFilter(category.toLowerCase());
-                    applyProductFilter(productList, category.toLowerCase());
-                  }}
-                >
-                  <Text
-                    style={[
-                      styles.subTabText,
-                      selectedProductFilter === category && styles.activeSubTabText
-                    ]}
-                  >
-                    {capitalizeFirstLetter(category)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-
-        <ScrollView>
-          {productsToDisplay.length > 0 ? (
-            productsToDisplay.map((product, index) => (
+      <View style={{ flex: 1 }}>
+        {hasProducts ? (
+          <ScrollView>
+            {productsToDisplay.map((product, index) => (
               <TouchableOpacity
                 key={index}
                 style={styles.serviceCard}
-                //              onPress={async () => {
-                //   try {
-                //     if (!product?.productId) {
-                //       showToast("This product doesn't exist");
-                //       return;
-                //     }
-
-                //     const response = await getSingleProduct(
-                //       org.customerId,
-                //       org.salonId,
-                //       product.productId
-                //     );
-
-                //     if (
-                //       response?.statuscode === 404 ||
-                //       !response?.data ||
-                //       Object.keys(response.data).length === 0 ||
-                //       ['deleted', 'inactive'].includes(response.data.status?.toLowerCase())
-                //     ) {
-                //       showToast("This product doesn't exist");
-                //       return;
-                //     }
-
-                //     // Create a properly formatted product object
-                //     const enrichedProduct = {
-                //       ...response.data,
-                //       productId: response.data.productId || product.productId,
-                //       productName: response.data.productName || product.productName || 'Unknown Product',
-                //       category: response.data.category || {
-                //         productCategoryId: product.productCategoryId,
-                //         productCategoryName: product.productCategoryName || 'Uncategorized'
-                //       },
-                //       brand: response.data.brand || product.brand || null,
-                //       price: response.data.price || product.price || 0,
-                //       stockDetails: response.data.stockDetails || {
-                //         stockQuantity: product.stockQuantity || 0,
-                //         currentStock: product.currentStock || 0,
-                //         minimumStock: product.minimumStock || 0
-                //       }
-                //     };
-
-                //     console.log('Navigating to SingleProduct with:', enrichedProduct);
-
-                //     navigation.navigate('SingleProduct' as never, {
-                //       product: enrichedProduct,
-                //       onDelete: () => {
-                //         // Optional: Add refresh logic if needed
-                //       }
-                //     } as never);
-                //   } catch (err) {
-                //     console.error('Error fetching product:', err);
-                //     showToast("This product doesn't exist");
-                //   }
-                // }}
                 onPress={async () => {
                   try {
                     if (!product?.productId) {
                       showToast("This product doesn't exist");
                       return;
                     }
-
-                    // Create the properly structured product object
+  
                     const productToNavigate = {
                       ...product,
-                      // Ensure all required fields are present
                       productName: product.productName || 'Unknown Product',
                       category: product.category || {
                         productCategoryId: product.productCategoryId,
-                        productCategoryName: product.productCategoryName || 'Uncategorized'
+                        categoryName: product.category?.categoryName || 'Uncategorized'
                       },
-                      brand: product.brand || null,
-                      stockDetails: product.stockDetails || {
-                        stockQuantity: 0,
-                        currentStock: 0,
-                        minimumStock: 5
-                      }
+                      commission: product.commission || "0%",
+                      commissionEarnAmount: product.commissionEarnAmount || 0
                     };
-
-                    console.log('Navigating with product:', productToNavigate);
-
+  
                     navigation.navigate('SingleProduct' as never, {
                       product: productToNavigate,
                       onDelete: () => {
-                        // Optional refresh logic
                         fetchEmployeeDetails();
                       }
                     } as never);
@@ -709,15 +610,13 @@ const SingleEmployeeScreen = () => {
                         {capitalizeFirstLetter(product.productName || 'Unnamed Product')}
                       </Text>
                       <Text style={styles.serviceCategory}>
-                        {capitalizeFirstLetter(
-                          product?.category?.categoryName?.trim() || 'Uncategorized'
-                        )}
+                        {product.commission ? `Commission: ${product.commission}` : 'Commission: 0%'}
                       </Text>
                     </View>
                   </View>
                   <View style={styles.amountContainer}>
                     <Text style={styles.amountText}>
-                      ₹{product.productAmount || 0}
+                      ₹{product.commissionEarnAmount ? formatIndianNumber(product.commissionEarnAmount) : '0'}
                     </Text>
                     <Image
                       source={require('../../assets/Icons/arrowleft.png')}
@@ -726,113 +625,97 @@ const SingleEmployeeScreen = () => {
                   </View>
                 </View>
               </TouchableOpacity>
-            ))
-          ) : (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No products found</Text>
-            </View>
-          )}
-        </ScrollView>
+            ))}
+          </ScrollView>
+        ) : (
+          <View style={[styles.emptyContainer, { flex: 1, justifyContent: 'center' }]}>
+            <Text style={styles.emptyText}>No products found</Text>
+          </View>
+        )}
       </View>
     );
   };
-
+  
   const renderExpensesContent = () => {
+    const hasExpenses = filteredExpenseList.length > 0;
+  
     return (
-      <ScrollView>
-        {filteredExpenseList.length > 0 ? (
-          filteredExpenseList.map((expense, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.serviceCard}
-              onPress={() => {
-                // Directly use the expense data from the list
-                if (!expense?.expenseId) {
-                  showToast("This expense doesn't exist");
-                  return;
-                }
-
-                // Prepare the expense data for navigation
-                const completeExpenseData = {
-                  ...expense,
-                  expenseId: expense.expenseId,
-                  expenseName: expense.expenseName || 'Unknown Expense',
-                  expenseAmount: expense.expenseAmount || 0,
-                  status: expense.expenseStatus || 'pending',
-                  expenseCreatedDate: expense.expenseCreatedDate,
-                  customerId: employee.customerId,
-                  salonId: employee.salonId,
-                  employeeId: employee.employeeId,
-                  employeeName: employee.employeeName,
-                  // Add other necessary fields from your response
-                  SettlementStatus: expense.SettlementStatus,
-                  SettlementDate: expense.SettlementDate,
-                  paymentMode: expense.paymentMode,
-                  category: expense.category,
-                  paidBy: expense.paidBy
-                };
-
-                navigation.navigate('SingleExpense', {
-                  expense: completeExpenseData
-                });
-              }}
-            >
-              <View style={styles.cardListContent}>
-                <View style={styles.avatarSection}>
-                  <View style={styles.avatarContainer}>
+      <View style={{ flex: 1 }}>
+        {hasExpenses ? (
+          <ScrollView>
+            {filteredExpenseList.map((expense, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.serviceCard}
+                onPress={() => {
+                  if (!expense?.expenseId) {
+                    showToast("This expense doesn't exist");
+                    return;
+                  }
+  
+                  const completeExpenseData = {
+                    ...expense,
+                    expenseId: expense.expenseId,
+                    expenseName: expense.expenseName || 'Unknown Expense',
+                    expenseAmount: expense.expenseAmount || 0,
+                    status: expense.expenseStatus || 'pending',
+                    expenseCreatedDate: expense.expenseCreatedDate,
+                    customerId: employee.customerId,
+                    salonId: employee.salonId,
+                    employeeId: employee.employeeId,
+                    employeeName: employee.employeeName,
+                    SettlementStatus: expense.SettlementStatus,
+                    SettlementDate: expense.SettlementDate,
+                    paymentMode: expense.paymentMode,
+                    category: expense.category,
+                    paidBy: expense.paidBy
+                  };
+  
+                  navigation.navigate('SingleExpense', {
+                    expense: completeExpenseData
+                  });
+                }}
+              >
+                <View style={styles.cardListContent}>
+                  <View style={styles.avatarSection}>
+                    <View style={styles.avatarContainer}>
+                      <Image
+                        source={require('../../assets/Icons/Expence.png')}
+                        style={styles.avatarImage}
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.serviceName}>
+                        {capitalizeFirstLetter(expense.expenseName)}
+                      </Text>
+                      <Text style={styles.serviceCategory}>
+                        {expense.expenseCreatedDate}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.amountContainer}>
+                    <Text style={styles.amountText}>
+                      ₹{expense.expenseAmount}
+                    </Text>
                     <Image
-                      source={require('../../assets/Icons/Expence.png')}
-                      style={styles.avatarImage}
+                      source={require('../../assets/Icons/arrowleft.png')}
+                      style={styles.chevronIcon}
                     />
                   </View>
-
-                  <View>
-                    <Text style={styles.serviceName}>
-                      {capitalizeFirstLetter(expense.expenseName)}
-                    </Text>
-                    <Text style={styles.serviceCategory}>
-                      {expense.expenseCreatedDate}
-                    </Text>
-                  </View>
                 </View>
-
-                <View style={styles.amountContainer}>
-                  <Text style={styles.amountText}>
-                    ₹{expense.expenseAmount}
-                  </Text>
-                  <Image
-                    source={require('../../assets/Icons/arrowleft.png')}
-                    style={styles.chevronIcon}
-                  />
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         ) : (
-          <View style={styles.emptyContainer}>
+          <View style={[styles.emptyContainer, { flex: 1, justifyContent: 'center' }]}>
             <Text style={styles.emptyText}>No expenses found</Text>
           </View>
         )}
-      </ScrollView>
+      </View>
     );
   };
+  
 
-  // if (loading || !employee?.employeeId) {
-  //   return (
-  //     <View style={styles.loaderContainer}>
-  //       <ActivityIndicator size={30} color="#8A2BE2" />
-  //       <Text style={{
-  //         color: '#8A2BE2',
-  //         fontSize: 15,
-  //         fontWeight: '500',
-  //         marginTop: 10,
-  //         textAlign: 'center'
-  //       }}>
-  //         Loading Employee Details...
-  //       </Text>
-  //     </View>
-  //   );
-  // }
   if (loading && isInitialLoad) {
     return (
       <View style={styles.loaderContainer}>
@@ -905,98 +788,98 @@ const SingleEmployeeScreen = () => {
         </View>
 
         {showDatePicker && (
-  <View style={styles.customDateContainer}>
-    {/* Start Date Picker */}
-    <TouchableOpacity
-      style={styles.datePickerButton}
-      onPress={() => setShowStartDatePicker(true)}
-    >
-      <Text style={styles.datePickerText}>
-        {startDate ? moment(startDate).format('DD/MM/YYYY') : 'Start Date'}
-      </Text>
-      <View style={styles.dateButtonIcons}>
-        {startDate && (
-          <TouchableOpacity
-            onPress={(e) => {
-              e.stopPropagation();
-              setStartDate(null);
-            }}
-            style={styles.clearDateButton}
-          >
-            <Text style={styles.clearDateText}>×</Text>
-          </TouchableOpacity>
+          <View style={styles.customDateContainer}>
+            {/* Start Date Picker */}
+            <TouchableOpacity
+              style={styles.datePickerButton}
+              onPress={() => setShowStartDatePicker(true)}
+            >
+              <Text style={styles.datePickerText}>
+                {startDate ? moment(startDate).format('DD/MM/YYYY') : 'Start Date'}
+              </Text>
+              <View style={styles.dateButtonIcons}>
+                {startDate && (
+                  <TouchableOpacity
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      setStartDate(null);
+                    }}
+                    style={styles.clearDateButton}
+                  >
+                    <Text style={styles.clearDateText}>×</Text>
+                  </TouchableOpacity>
+                )}
+                <Image
+                  source={require('../../assets/Icons/inputfieldCalendar.png')}
+                  style={styles.calendarIcon}
+                />
+              </View>
+            </TouchableOpacity>
+
+            {/* End Date Picker */}
+            <TouchableOpacity
+              style={styles.datePickerButton}
+              onPress={() => setShowEndDatePicker(true)}
+            >
+              <Text style={styles.datePickerText}>
+                {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End Date'}
+              </Text>
+              <View style={styles.dateButtonIcons}>
+                {endDate && (
+                  <TouchableOpacity
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      setEndDate(null);
+                    }}
+                    style={styles.clearDateButton}
+                  >
+                    <Text style={styles.clearDateText}>×</Text>
+                  </TouchableOpacity>
+                )}
+                <Image
+                  source={require('../../assets/Icons/inputfieldCalendar.png')}
+                  style={styles.calendarIcon}
+                />
+              </View>
+            </TouchableOpacity>
+
+            {/* Date Pickers */}
+            {showStartDatePicker && (
+              <DateTimePicker
+                value={startDate || new Date()}
+                mode="date"
+                display="default"
+                onChange={(event, selectedDate) => {
+                  setShowStartDatePicker(false);
+                  if (selectedDate) {
+                    setStartDate(selectedDate);
+                    if (endDate) {
+                      fetchEmployeeDetails();
+                    }
+                  }
+                }}
+              />
+            )}
+
+            {showEndDatePicker && (
+              <DateTimePicker
+                value={endDate || new Date()}
+                mode="date"
+                display="default"
+                onChange={(event, selectedDate) => {
+                  setShowEndDatePicker(false);
+                  if (selectedDate) {
+                    setEndDate(selectedDate);
+                    if (startDate) {
+                      fetchEmployeeDetails();
+                    }
+                  }
+                }}
+                minimumDate={startDate || new Date()}
+              />
+            )}
+          </View>
         )}
-        <Image
-          source={require('../../assets/Icons/inputfieldCalendar.png')}
-          style={styles.calendarIcon}
-        />
-      </View>
-    </TouchableOpacity>
-
-    {/* End Date Picker */}
-    <TouchableOpacity
-      style={styles.datePickerButton}
-      onPress={() => setShowEndDatePicker(true)}
-    >
-      <Text style={styles.datePickerText}>
-        {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End Date'}
-      </Text>
-      <View style={styles.dateButtonIcons}>
-        {endDate && (
-          <TouchableOpacity
-            onPress={(e) => {
-              e.stopPropagation();
-              setEndDate(null);
-            }}
-            style={styles.clearDateButton}
-          >
-            <Text style={styles.clearDateText}>×</Text>
-          </TouchableOpacity>
-        )}
-        <Image
-          source={require('../../assets/Icons/inputfieldCalendar.png')}
-          style={styles.calendarIcon}
-        />
-      </View>
-    </TouchableOpacity>
-
-    {/* Date Pickers */}
-    {showStartDatePicker && (
-      <DateTimePicker
-        value={startDate || new Date()}
-        mode="date"
-        display="default"
-        onChange={(event, selectedDate) => {
-          setShowStartDatePicker(false);
-          if (selectedDate) {
-            setStartDate(selectedDate);
-            if (endDate) {
-              fetchEmployeeDetails();
-            }
-          }
-        }}
-      />
-    )}
-
-    {showEndDatePicker && (
-      <DateTimePicker
-        value={endDate || new Date()}
-        mode="date"
-        display="default"
-        onChange={(event, selectedDate) => {
-          setShowEndDatePicker(false);
-          if (selectedDate) {
-            setEndDate(selectedDate);
-            if (startDate) {
-              fetchEmployeeDetails();
-            }
-          }
-        }}
-        minimumDate={startDate || new Date()}
-      />
-    )}
-  </View>
-)}
       </View>
 
       {/* Cards container */}
@@ -1419,6 +1302,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: '#fff',
     marginTop: responsiveHeight(2),
+  },
+
+  emptyScrollContent: {
+    flex: 1,
+    justifyContent: 'center',
   },
 
   serviceCard: {

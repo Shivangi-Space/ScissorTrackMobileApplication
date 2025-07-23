@@ -276,48 +276,6 @@ const Inventory = () => {
     }
   };
 
-  // const fetchBrands = async () => {
-  //   setIsLoadingBrands(true);
-  //   try {
-  //     const response = await getAllBrand(customerIds, salonId);
-  //     console.log('Brands Response:', response);
-
-  //     if (response?.data) {  // Access the first data property
-  //       const formattedBrands = response.data
-  //         .filter(brand => brand.brandStatus === 'active')
-  //         .map(brand => ({
-  //           brandId: brand.brandId,
-  //           brandName: brand.brandName.charAt(0).toUpperCase() +
-  //             brand.brandName.slice(1).toLowerCase(),
-  //           createdAt: brand.dateCreated || Date.now()
-  //         }))
-  //         .sort((a, b) => b.createdAt - a.createdAt);
-  //       // If no brands, add an unselectable placeholder item
-  //       if (formattedBrands.length === 0) {
-  //         formattedBrands.push({
-  //           brandId: 'no_brands',
-  //           brandName: 'No brand found',
-  //           disabled: true
-  //         });
-  //       }
-  //       setBrands(formattedBrands);
-  //       console.log('Formatted Brands:', formattedBrands);
-  //       setBrands(formattedBrands);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching brands:', error);
-  //     Toast.show({
-  //       text1: 'Failed to fetch brands',
-  //       type: 'error',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   } finally {
-  //     setIsLoadingBrands(false);
-  //   }
-  // };
-
   const fetchBrands = async () => {
     setIsLoadingBrands(true);
     try {
@@ -613,15 +571,7 @@ const Inventory = () => {
         borderWidth: 1,
         shadowOpacity: 0.2,
       }]}>
-        {/* <Icon
-          name="search"
-          size={responsiveWidth(5)}
-          color="#7A92A5"
-          style={{
-            marginHorizontal: responsiveWidth(2),
-            opacity: 0.7
-          }}
-        /> */}
+
         <Image
           source={require('../../assets/Icons/search.png')}
           style={{
@@ -820,18 +770,6 @@ const Inventory = () => {
           )}
         </View>
       </View>
-
-      {/* Add Product Button */}
-      {/* <TouchableOpacity style={styles.AddButtonContainer} onPress={() => setIsModalVisible(true)}>
-        <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.AddButtonCircular}>
-          <Text style={styles.AddText}>+</Text>
-        </LinearGradient>
-      </TouchableOpacity> */}
 
       <AddButton
         onPress={() => setIsModalVisible(true)}
