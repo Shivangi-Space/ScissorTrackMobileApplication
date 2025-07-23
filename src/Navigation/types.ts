@@ -46,6 +46,7 @@ export type RootStackParamList = {
   SingleExpense: {
     expenseId: string;
   };
+  UpdateSalon: undefined;
   SingleCustomer: {
     client: {
       clientId: string;

@@ -757,24 +757,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
   return (
     <View style={styles.container}>
       <View>
-        {/* <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <TouchableOpacity
-              onPress={handleBackPress}>
-              <Image
-                source={require('../../assets/Icons/arrowleft.png')}
-                style={{ width: 28, height: 28 }}
-              />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Create Salon</Text>
-          </View>
-        </LinearGradient> */}
         <AppMainHeader 
           title='Create Salon'
           leftButtonType='back'
@@ -1313,6 +1295,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   </Text>
                 ) : null}
               </View>
+
               <View>
                 <Text style={styles.inputLabel}>Pincode *</Text>
                 <TextInput
@@ -1358,6 +1341,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   </Text>
                 ) : null}
               </View>
+              
               <View>
                 <Text style={styles.inputLabel}>Address *</Text>
                 <TextInput

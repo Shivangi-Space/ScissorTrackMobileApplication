@@ -24,6 +24,8 @@ import { updateSalon } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
 import LinearGradient from 'react-native-linear-gradient';
 import RNModal from 'react-native-modal';
+import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type SalonData = {
   salonName: string;
@@ -242,44 +244,87 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
     );
   };
 
-  const handleEdit = () => {
-    navigation.navigate('UpdateSalon', {
-      salonId: salonData.salonId,
-      customerId: salonData.customerId,
-    });
+  const handleEditPress = async () => {
+    try {
+      // First get the IDs from AsyncStorage
+      const [storedCustomerId, storedSalonId] = await Promise.all([
+        AsyncStorage.getItem('customerId'),
+        AsyncStorage.getItem('salonId')
+      ]);
+  
+      if (!storedCustomerId) {
+        console.error('Customer ID not found in AsyncStorage');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Could not retrieve customer information',
+          position: 'bottom'
+        });
+        return;
+      }
+  
+      // Prepare the data object with all required fields
+      const dataToSend = {
+        ...formatSalonData(salonData),
+        customerId: storedCustomerId,
+        salonId: storedSalonId || undefined, // Use undefined if salonId is null
+        countryCurrency: salonData.countryCurrency || 'INR'
+      };
+  
+      // Detailed logging
+      console.log('Navigating to UpdateSalon with:', {
+        fullData: JSON.stringify(dataToSend, null, 2),
+        criticalIds: {
+          customerId: dataToSend.customerId,
+          salonId: dataToSend.salonId
+        },
+        contactInfo: {
+          name: dataToSend.salonName,
+          email: dataToSend.email,
+          phone: dataToSend.phoneNumber
+        }
+      });
+  
+      navigation.navigate('UpdateSalon', { 
+        salonData: dataToSend,
+        customerId: dataToSend.customerId,
+        salonId: dataToSend.salonId,
+        onUpdateSuccess: (updatedData: SalonData) => {
+          console.log('Update successful with:', updatedData);
+          // Update both route params and local state
+          route.params.salonData = updatedData;
+          setEditableSalonData(formatSalonData(updatedData));
+          
+          Toast.show({
+            type: 'success',
+            text1: 'Profile updated',
+            position: 'bottom'
+          });
+        }
+      });
+  
+    } catch (error) {
+      console.error('Error getting IDs from storage:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to load profile data',
+        position: 'bottom'
+      });
+    }
   };
-
-
+  
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}>
-            <Image
-              source={require('../../assets/Icons/arrowleft.png')}
-              style={{
-                height: responsiveHeight(4.2),
-                width: responsiveWidth(9),
-              }}
-            />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Salon Profile</Text>
-            <Text style={styles.headerSubtitle}>{salonData?.salonName || 'Salon Details'}</Text>
-          </View>
-          <View style={styles.headerActions}>
+      <AppProfileScreenHeader
+        title={salonData?.salonName || 'Salon Details'}
+        subtitle={salonData?.city || '-'}
+        renderRight={
+          <>
             <TouchableOpacity
               style={styles.headerButton}
-              onPress={() => setIsModalVisible(true)}
-            // onPress={handleEdit}
+              // onPress={() => setIsModalVisible(true)}
+            onPress={handleEditPress}
             >
               <Image
                 source={require('../../assets/Icons/commonEdit.png')}
@@ -290,16 +335,15 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
                 }}
               />
             </TouchableOpacity>
-          </View>
-        </View>
-      </LinearGradient>
+          </>
+        }
+      />
 
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-
 
         {/* Profile Details */}
         <View style={styles.profileDetailsSection}>

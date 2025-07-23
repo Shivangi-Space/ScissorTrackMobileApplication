@@ -16,6 +16,7 @@ import {
   View,
   ToastAndroid,
   Platform,
+  Keyboard,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
@@ -30,27 +31,33 @@ import DocumentPickerComponent from './DocumentPicker';
 import { getSingleSalon } from '../Store/Api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import headers from '../../Store/Headers';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from './Context/authContext';
 import Toast from 'react-native-toast-message';
 import { PermissionsAndroid } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import AppMainHeader from '../@ui/app-header/AppMainHeader';
 
-interface OrganizationProps {
-  navigation: NativeStackNavigationProp<
-    RootStackParamList,
-    'CreateOrgnization'
-  >;
+// Add salonId to your route params type
+type UpdateSalonProps = {
+  route: {
+    params: {
+      salonId: string;
+    };
+  };
+  navigation: NativeStackNavigationProp<RootStackParamList, 'UpdateSalon'>;
+};
+
+// Add type for country item
+interface CountryItem {
+  label: string;
+  value: string;
 }
+
+
 const salonFormSchema = yup.object().shape({
   salonName: yup
     .string()
-    // .matches(
-    //   // /^[A-Za-z0-9]+(\s*[A-Za-z0-9]*)*$/,
-    //   /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-    //   'Only alphabet characters are allowed',
-    // )
     .matches(
       /^[A-Za-z0-9\s!@#$%^&*()_+.,'"\/\\-]{1,50}$/,
       'Salon name can contain letters, numbers, and special characters',
@@ -115,7 +122,7 @@ const salonFormSchema = yup.object().shape({
     .required('currency is required'),
 });
 
-const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
+const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   const [selectedCountry, setSelectedCountry] = useState<any>(null);
   const [selectedcurrency, setSelectedcurrency] = useState<any>(null);
   const [selectedState, setSelectedState] = useState<any>(null);
@@ -128,7 +135,7 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
   const phoneInput = useRef<PhoneInput>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   const processCountries = async () => {
     return new Promise(resolve => {
       setTimeout(() => {
@@ -165,26 +172,25 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
     )
     : [];
 
-  const handleRedirect = () => {
-    navigation.navigate('workinghours');
-  };
-
   const [isOtpSent, setIsOtpSent] = useState(false);
-  const [otpButtonDisabled, setOtpButtonDisabled] = useState(false);
   const [org, setOrg] = useContext(AuthContext);
   const [isSubmitButtonDisabled, setIsSubmitButtonDisabled] = useState(true);
-  const [verifyOtp, setVerifyOtp] = useState<number>();
+  const [verifyOtp, setVerifyOtp] = useState<string>('');
   const [verificatoinField, setVerificationField] = useState(false);
   const [otp, setOTP] = useState<number>();
   const [name, setName] = useState<string>('OTP');
   const [resendTimer, setResendTimer] = useState<number | null>(null);
 
+  // Timer
+  const timerRef = useRef<NodeJS.Timeout | null>(null); // Track timer instance
   const [isAdding, setIsAdding] = useState(false);
   // State updates for UI changes
   const [isOtpVerified, setIsOtpVerified] = useState(false);
-  const [isOtpInputDisabled, setIsOtpInputDisabled] = useState(false);
-  console.log('isSubmitButtonDisabled:', isSubmitButtonDisabled);
-  console.log('isAdding:', isAdding);
+  const [isOtpInputDisabled, setIsOtpInputDisabled] = useState(true);
+  const [otpButtonDisabled, setOtpButtonDisabled] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isOtpRequestInProgress, setIsOtpRequestInProgress] = useState(false);
+  const [showCustomAlert, setShowCustomAlert] = useState(false);
   const [formData, setFormData] = useState({
     customerId: '',
     salonName: '',
@@ -193,41 +199,52 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
     email: '',
     address: '',
     shopNumber: '',
-    landmark: '',
+
     pincode: '',
     city: '',
     state: '',
     country: '',
     currency: '',
-    Logo: '',
+    salonLogo: '',
   });
-  const [validationErrors, setValidationErrors] = useState({
+  const [validationErrors, setValidationErrors] = useState<{
+    salonName: string;
+    phoneNumber: string;
+    phoneNumberRequired: string;
+    phoneNumberInvalidLength: string;
+    email: string;
+    address: string;
+    shopNumber: string;
+
+    pincode: string;
+    city: string;
+    state: string;
+  }>({
     salonName: '',
     phoneNumber: '',
+    phoneNumberRequired: '',
+    phoneNumberInvalidLength: '',
     email: '',
     address: '',
     shopNumber: '',
-    landmark: '',
-    country: '',
-    countryCurrency: '',
+
     pincode: '',
     city: '',
     state: '',
   });
-  const storeSalonData = async (salonId: any) => {
-    try {
-      await AsyncStorage.setItem('salonId', salonId);
-    } catch (error) { }
+
+  const [phoneNumber, setPhoneNumber] = useState('');
+
+
+  const capitalizeFirstLetter = (text: any) => {
+    if (!text) return '';
+    return text[0].toUpperCase() + text.slice(1).toLowerCase();
   };
+
 
   const handleSubmit = async () => {
     try {
       setIsAdding(true);
-      console.log('📝 Initial Form Data:', {
-        ...formData,
-        phoneNumber: value, // Include the phone number from PhoneInput
-      });
-
       // Check all mandatory fields and set validation errors
       const errors: any = {};
 
@@ -345,15 +362,6 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
         shopNumber: formData.shopNumber?.toString().trim() !== '' ? formData.shopNumber.toString() : undefined,
         currency: selectedcurrency?.value || 'INR' // Add this line to include currency in payload
       };
-      // Log the final salon data being sent
-      console.log('🚀 Final Salon Data:', {
-        ...salonData,
-        phoneVerified: isOtpVerified,
-        phoneNumber: value,
-      });
-
-
-      console.log('📤 Validated salon data:', salonData);
 
       // Navigate to working hours with the validated data
       navigation.navigate('workinghours', {
@@ -379,7 +387,22 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
       setIsAdding(false);
     }
   };
-  console.log('Form Data:', formData);
+  
+  const countryCurrencyMap: Record<string, string> = {
+    'IN': 'INR',
+    'US': 'USD',
+    'GB': 'GBP',
+    'EU': 'EUR',
+    'AU': 'AUD',
+    'CA': 'CAD'
+  };
+
+  useEffect(() => {
+    if (formData?.phoneNumber) {
+      setPhoneNumber(formData.phoneNumber); // ✅ actual value set
+    }
+  }, [formData?.phoneNumber]);
+  
   const sendOTP = async () => {
     if (!formData.phoneNumber) {
       Snackbar.show({
@@ -390,12 +413,6 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
     }
     const phoneRegex = /^\+?[1-9]\d{9,14}$/;
     if (!phoneRegex.test(formData.phoneNumber)) {
-      // Toast.show({
-      //   text1: 'Invalid phone number',
-      //   text2: 'Please enter a valid phone number',
-      //   type: 'error',
-      //   position: 'top',
-      // });
       return;
     }
     try {
@@ -438,11 +455,12 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
           });
         }, 1000);
 
-        Toast.show({ text1: 'OTP sent successfully', type: 'success',
+        Toast.show({
+          text1: 'OTP sent successfully', type: 'success',
           position: 'bottom',
           visibilityTime: 3000,
           autoHide: true,
-         });
+        });
         sendOtpSnackBar();
       } else {
         throw new Error('OTP send failed');
@@ -597,13 +615,8 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
   useEffect(() => {
     if (customerId) {
       setFormData(prev => ({ ...prev, customerId }));
-      console.log('🔄 Updating formData with customerId:', customerId);
     }
   }, [customerId]);
-
-  useEffect(() => {
-    console.log('Updated formData:', formData);
-  }, [formData]);
 
   const currency = [
     { label: 'USD - US Dollar', value: 'USD' },
@@ -614,70 +627,181 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
     { label: 'CAD - Canadian Dollar', value: 'CAD' },
   ];
 
-  // Add this function to check if all mandatory fields are filled
-  const areMandatoryFieldsFilled = () => {
-    return (
-      formData.salonName?.trim() &&
-      formData.email?.trim() &&
-      formData.phoneNumber?.trim() &&
-      formData.shopNumber?.trim() &&
-      formData.address?.trim() &&
-      formData.landmark?.trim() &&
-      formData.pincode?.trim() &&
-      selectedCountry &&
-      selectedState &&
-      selectedCity &&
-      selectedcurrency &&
-      isOtpVerified && //This ensures phone verification is required
-      value === formData.phoneNumber // This ensures the verified number matches current number
-    );
-  };
+  useEffect(() => {
+    if (countries.length > 0 && formData.country) {
+      const countryFromApi = countries.find(c => c.value === formData.country);
+      if (countryFromApi) {
+        setSelectedCountry(countryFromApi);
+      }
+    }
+  }, [countries, formData.country]);
+
+  useEffect(() => {
+    // const fetchSalonDetails = async () => {
+    //   try {
+    //     if (customerId && route.params?.salonId) {
+    //       const salonData = await getSingleSalon(customerId, route.params.salonId);
+    //       console.log('Single salon api: ', JSON.stringify(salonData, null, 2));
+
+    //       if (salonData?.data) {
+    //         const data = salonData.data;
+
+    //         // Set form data
+    //         setFormData({
+    //           customerId: data.customerId,
+    //           salonName: data.salonName,
+    //           salonType: data.salonType || '',
+    //           phoneNumber: data.salonPhoneNumber,
+    //           email: data.salonEmail,
+    //           address: data.salonAddress,
+    //           shopNumber: data.shopNumber,
+    //           pincode: data.pincode,
+    //           city: data.city,
+    //           state: data.state,
+    //           country: data.country,
+    //           currency: 'INR', // Default or fetch from API if available
+    //           salonLogo: data.salonLogo || '',
+    //         });
+
+    //         // Set phone input value
+    //         setValue(data.salonPhoneNumber);
+
+    //         // Set dropdown values
+    //         const country = countries.find(c => c.label === data.country);
+    //         if (country) {
+    //           setSelectedCountry(country);
+
+    //           // Find and set state
+    //           const states = State.getStatesOfCountry(country.value);
+    //           const state = states.find(s => s.name === data.state);
+    //           if (state) {
+    //             setSelectedState({ label: state.name, value: state.isoCode });
+
+    //             // Find and set city
+    //             const cities = City.getCitiesOfState(country.value, state.isoCode);
+    //             const city = cities.find(c => c.name === data.city);
+    //             if (city) {
+    //               setSelectedCity({ label: city.name, value: city.name });
+    //             }
+    //           }
+    //         }
+
+    //         // Set currency if available in API response
+    //         if (data.currency) {
+    //           const currencyItem = currency.find(c => c.value === data.currency);
+    //           if (currencyItem) {
+    //             setSelectedcurrency(currencyItem);
+    //           }
+    //         }
+    //       }
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching salon details:', error);
+    //     Toast.show({
+    //       type: 'error',
+    //       text1: 'Error',
+    //       text2: 'Failed to load salon details',
+    //       position: 'bottom',
+    //     });
+    //   } finally {
+    //     setIsLoading(false);
+    //   }
+    // };
+
+    const fetchSalonDetails = async () => {
+      try {
+        if (customerId && route.params?.salonId) {
+          const salonData = await getSingleSalon(customerId, route.params.salonId);
+          console.log('Single salon api: ', JSON.stringify(salonData, null, 2));
+
+          if (salonData?.data) {
+            const data = salonData.data;
+
+            // Set form data
+            setFormData({
+              customerId: data.customerId,
+              salonName: data.salonName,
+              salonType: data.salonType || '',
+              phoneNumber: data.salonPhoneNumber,
+              email: data.salonEmail,
+              address: data.salonAddress,
+              shopNumber: data.shopNumber,
+              pincode: data.pincode,
+              city: data.city,
+              state: data.state,
+              country: data.country,
+              currency: 'INR', // Default or fetch from API if available
+              salonLogo: data.salonLogo || '',
+            });
+
+            // Set phone input value directly from API response
+            setValue(data.salonPhoneNumber);
+            setFormattedValue(data.salonPhoneNumber);
+
+            // Find country from countries list based on country code from API
+            const countryFromApi = countries.find(c => c.value === data.country);
+            if (countryFromApi) {
+              setSelectedCountry(countryFromApi);
+
+              // Get states for this country
+              const statesForCountry = State.getStatesOfCountry(countryFromApi.value);
+
+              // Find state from states list based on state code from API
+              const stateFromApi = statesForCountry.find(s => s.isoCode === data.state);
+              if (stateFromApi) {
+                setSelectedState({ label: stateFromApi.name, value: stateFromApi.isoCode });
+
+                // Get cities for this state
+                const citiesForState = City.getCitiesOfState(countryFromApi.value, stateFromApi.isoCode);
+
+                // Find city from cities list based on city name from API
+                const cityFromApi = citiesForState.find(c => c.name === data.city);
+                if (cityFromApi) {
+                  setSelectedCity({ label: cityFromApi.name, value: cityFromApi.name });
+                }
+              }
+            }
+
+            // Set currency if available in API response
+            if (data.currency) {
+              const currencyItem = currency.find(c => c.value === data.currency);
+              if (currencyItem) {
+                setSelectedcurrency(currencyItem);
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching salon details:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to load salon details',
+          position: 'bottom',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSalonDetails();
+  }, [customerId, route.params?.salonId, countries]);
 
   return (
     <View style={styles.container}>
-      {/* <View style={styles.wapperLogoImg}>
-        <Image
-          source={require('../../assets/Images/signuplogo.png')}
-          style={styles.logoImg}
-        />
-      </View>
-
-      <View style={{ alignItems: 'center' }}>
-        <Text
-          style={{
-            color: 'rgba(141, 75, 205, 1)',
-            fontSize: responsiveFontSize(2.7),
-            fontWeight: '500',
-            marginTop: responsiveHeight(0.8),
-            marginBottom: responsiveHeight(2), // Adjust the bottom margin as needed
-          }}>
-          Create Salon
-        </Text>
-      </View> */}
-
-      <View>
-        <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <View style={styles.headerContent}>
-              <Text style={styles.headerTitle}>Update Salon</Text>
-            </View>
-          </View>
-        </LinearGradient>
-      </View>
+      <AppMainHeader
+        title='Update Salon'
+        leftButtonType='back'
+      />
 
       <ScrollView>
         <View style={styles.container2}>
           <View style={{ alignItems: 'center' }}>
+            {/* Salon name */}
             <View>
-              {/* <Text style={styles.inputupartext}> Salon Name*</Text> */}
+              <Text style={styles.inputLabel}>Salon Name *</Text>
               <TextInput
-                placeholder="Salon name *"
+                placeholder="Enter your salon name"
                 placeholderTextColor={'grey'}
                 style={[
                   styles.textInput,
@@ -686,27 +810,13 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
                     // backgroundColor: 'white',
                     backgroundColor: '#f5f5f5',
                     borderRadius: 10,
-                    paddingHorizontal: 15,
                     paddingVertical: 10,
-                    width: responsiveWidth(80),
+
                   },
                 ]}
-                // onChangeText={text => {
-                //   // Filter out any non-alphabet characters
-                //   const filteredText = text.replace(/[^A-Za-z\s]/g, '');
-                //   handleInputChange('salonName', filteredText);
-
-                //   // Check length and update validation error
-                //   if (filteredText.length > 50) {
-                //     setValidationErrors(prev => ({
-                //       ...prev,
-                //       salonName: 'Salon name must be 50 characters'
-                //     }));
-                //   }
-                // }}
                 onChangeText={text => {
                   handleInputChange('salonName', text); // Don't filter out anything
-              
+
                   if (text.length > 50) {
                     setValidationErrors(prev => ({
                       ...prev,
@@ -714,7 +824,7 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
                     }));
                   }
                 }}
-                value={formData.salonName}
+                value={capitalizeFirstLetter(formData.salonName)}
               />
               {validationErrors.salonName ? (
                 <Text style={{
@@ -728,171 +838,196 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
               ) : null}
             </View>
 
-            <View>
-              {/* <Text style={styles.inputupartext}>Email*</Text> */}
-              <TextInput
-                placeholder="Email *"
-                placeholderTextColor={'grey'}
-                style={[
-                  styles.textInput,
-                  {
-                    borderColor: validationErrors.email ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    width: responsiveWidth(80),
-                  },
-                ]}
-                onChangeText={text => {
-                  handleInputChange('email', text);
-                }}
-
-                value={formData.email}
-                keyboardType="email-address"
-              />
-              {validationErrors.email ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    marginTop: 5,
-                    marginLeft: 5,
-                    fontSize: responsiveFontSize(1.5),
-                  }}>
-                  {validationErrors.email}
-                </Text>
-              ) : null}
-            </View>
+            {/* Phone Input */}
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 12,
+                width: responsiveWidth(90),
+                alignSelf: 'center'
               }}>
+              <Text style={styles.inputLabel}>
+                Phone Number *
+              </Text>
               <View
-                style={{ flexDirection: 'row', marginTop: responsiveHeight(2) }}>
-                <PhoneInput
-                  ref={phoneInput}
-                  defaultValue={value}
-                  defaultCode="IN"
-                  layout="first"
-                  onChangeText={text => {
-                    // Limit to 10 digits and update state
-                    const numericValue = text.replace(/[^0-9]/g, '').slice(0, 10);
-                    setValue(numericValue);
-                    handleInputChange('phoneNumber', numericValue);
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: responsiveHeight(0.6)
+                }}>
+                <View style={{ flexDirection: 'row', width: responsiveWidth(70), alignSelf: 'center' }}>
+                  
+                  <PhoneInput
+                    ref={phoneInput}
+                    value={phoneNumber}
+                    defaultCode={selectedCountry?.value || 'IN'}
+                    layout="first"
+                    onChangeText={(text) => {
+                      const numericValue = text.replace(/[^0-9]/g, '');
+                      setPhoneNumber(numericValue);
+                      setValue(numericValue);
+                      handleInputChange('phoneNumber', numericValue);
 
-                    // Set validation error if more than 10 digits
-                    if (text.length > 10) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        phoneNumber: 'Phone number must be of 10 digits'
-                      }));
-                    } else {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        phoneNumber: ''
-                      }));
-                    }
+                      // Reset OTP related states if phone number changes
+                      if (isOtpSent) {
+                        setOtpButtonDisabled(false);
+                        setIsOtpInputDisabled(true);
+                        setIsOtpSent(false);
+                        setVerifyOtp('');
+                        setIsOtpVerified(false);
+                        setName('OTP');
+                        setResendTimer(null);
+                        if (timerRef.current) {
+                          clearInterval(timerRef.current);
+                          timerRef.current = null;
+                        }
+                      }
 
-                    // Reset verification state if phone number changes
-                    if (isOtpVerified) {
-                      setIsOtpVerified(false);
-                      setIsOtpInputDisabled(false);
-                      setIsSubmitButtonDisabled(true);
-                      setIsOtpSent(false);
-                      setOtpButtonDisabled(false);
-                      setVerifyOtp(undefined);
-                      setName('OTP');
-                    }
-                  }}
-                  onChangeFormattedText={text => {
-                    // Extract only the number part without country code
-                    const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);
-                    setFormattedValue(numberOnly);
-                  }}
-                  containerStyle={{
-                    borderColor: validationErrors.phoneNumber
-                      ? 'red'
-                      : '#EEEBEB',
-                    // backgroundColor: 'white',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    height: responsiveHeight(6),
-                    width: responsiveWidth(57),
-                    borderWidth: 1,
-                  }}
-                  textContainerStyle={{
-                    // backgroundColor: 'white',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    // justifyContent: 'center',
-                  }}
-                  codeTextStyle={{
-                    color: 'black',
-                    // backgroundColor: 'white',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    height: responsiveHeight(5.8),
-                    // width: responsiveWidth(14),
-                    marginRight: responsiveWidth(1),
-                    marginLeft: responsiveWidth(-3),
-                    paddingVertical: responsiveHeight(1.8),
-                    justifyContent: 'center', alignItems: 'center',
-                    fontSize: responsiveFontSize(1.8),
-                    textAlign: 'center',
-                  }}
-                  textInputStyle={{
-                    color: 'black',
-                    backgroundColor: 'white',
-                    borderRadius: 10,
-                    height: responsiveHeight(6),
-                    // width: responsiveWidth(27),
-                  }}
-                  flagButtonStyle={{
-                    height: responsiveHeight(6),
-                    width: responsiveWidth(16),
-                  }}
-                  textInputProps={{
-                    placeholder: 'Phone number *',
-                    placeholderTextColor: 'grey',
-                    keyboardType: 'phone-pad',
-                    style: {
-                      // backgroundColor: 'white',
-                      fontSize: responsiveFontSize(1.5),
-                      color: 'black',
-                      height: responsiveHeight(5.5),
-                      width: responsiveWidth(25.5),
+                      // Remove phoneNumberRequired error if user starts typing
+                      if (validationErrors.phoneNumberRequired) {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          phoneNumberRequired: '',
+                        }));
+                      }
+
+                      // Remove phoneNumberInvalidLength error if user starts typing
+                      if (validationErrors.phoneNumberInvalidLength) {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          phoneNumberInvalidLength: '',
+                        }));
+                      }
+
+                      // Show error only if length is more than 10 digits
+                      if (numericValue.length > 10) {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          phoneNumberInvalidLength: 'Phone number must be of 10 digits',
+                          marginLeft: responsiveWidth(-22),
+                        }));
+                      } else {
+                        setValidationErrors(prev => ({
+                          ...prev,
+                          phoneNumberInvalidLength: '',
+                        }));
+                      }
+                    }}
+                    onChangeFormattedText={(text) => {
+                      // Extract only the number part without country code
+                      const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);
+                      setFormattedValue(numberOnly);
+                    }}
+                    onChangeCountry={(country) => {
+                      // Find corresponding country object in countries array
+                      const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
+                      if (selectedCountry) {
+                        setSelectedCountry(selectedCountry);
+
+                        // Set the corresponding currency based on country code
+                        const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
+                        const defaultCurrency = currency.find(item => item.value === currencyCode);
+                        if (defaultCurrency) {
+                          setSelectedcurrency(defaultCurrency);
+                        }
+
+                        // Reset state and city when country changes
+                        setSelectedState(null);
+                        setSelectedCity(null);
+                      }
+                    }}
+                    containerStyle={{
+                      borderColor: validationErrors.phoneNumber ? 'red' : '#EEEBEB',
+                      backgroundColor: '#f5f5f5',
                       borderRadius: 10,
-                      paddingVertical: responsiveHeight(1.6),
-                    },
+                      height: responsiveHeight(6),
+                      width: responsiveWidth(67),
+                      borderWidth: 1,
+                    }}
+                    textContainerStyle={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: 10,
+                    }}
+                    codeTextStyle={{
+                      color: 'black',
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: 10,
+                      height: responsiveHeight(5.8),
+                      marginRight: responsiveWidth(1),
+                      marginLeft: responsiveWidth(-3),
+                      paddingVertical: responsiveHeight(1.8),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      fontSize: responsiveFontSize(1.8),
+                      textAlign: 'center',
+                    }}
+                    textInputStyle={{
+                      color: 'black',
+                      backgroundColor: 'white',
+                      borderRadius: 10,
+                      height: responsiveHeight(6),
+                    }}
+                    flagButtonStyle={{
+                      height: responsiveHeight(6),
+                      width: responsiveWidth(16),
+                    }}
+                    textInputProps={{
+                      placeholder: 'Enter your number',
+                      value: formData.phoneNumber,
+                      keyboardType: 'phone-pad',
+                      maxLength: 10,
+                      style: {
+                        fontSize: responsiveFontSize(1.7),
+                        color: 'black',
+                        height: responsiveHeight(6),
+                        width: responsiveWidth(40),
+                        borderRadius: 10,
+                        marginTop: responsiveHeight(0.5),
+                      },
+                    }}
+                  />
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    if (!isOtpRequestInProgress) {
+                      console.log('Button Pressed');
+                      Keyboard.dismiss();
+                      sendOTP();
+                    }
                   }}
-                />
+                  disabled={
+                    otpButtonDisabled ||
+                    !value ||
+                    value.length !== 10 ||
+                    validationErrors.phoneNumberInvalidLength !== '' ||
+                    isOtpRequestInProgress ||
+                    (resendTimer !== null && resendTimer > 0)
+                  }
+                >
+                  <Text
+                    style={{
+                      backgroundColor: '#dcd6f7',
+                      paddingHorizontal: responsiveWidth(1.5),
+                      paddingVertical: responsiveHeight(1.7),
+                      width: responsiveWidth(19),
+                      height: responsiveWidth(12),
+                      color: 'black',
+                      borderRadius: 10,
+                      fontSize: responsiveFontSize(1.6),
+                      textAlign: 'center',
+                      opacity: (
+                        otpButtonDisabled ||
+                        !value ||
+                        value.length !== 10 ||
+                        isOtpRequestInProgress ||
+                        (resendTimer !== null && resendTimer > 0)
+                      ) ? 0.5 : 1,
+                    }}>
+                    {isSendingOtp ? 'Sending...' :
+                      (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
+                        name || 'OTP'}
+                  </Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity
-                onPress={sendOTP}
-                disabled={otpButtonDisabled || !value || value.length !== 10}>
-                <Text
-                  style={{
-                    backgroundColor: '#dcd6f7',
-                    paddingHorizontal: responsiveWidth(3),
-                    paddingVertical: responsiveHeight(2),
-                    marginTop: responsiveHeight(2),
-
-                    width: responsiveWidth(19),
-                    height: responsiveWidth(12),
-                    color: 'black',
-                    borderRadius: 10,
-                    fontSize: 10,
-                    textAlign: 'center',
-                    opacity: (otpButtonDisabled || !value || value.length !== 10) ? 0.5 : 1,
-                  }}>
-                  {otpButtonDisabled ? 'Sent' : name || 'OTP'}
-                  {/* {name || 'OTP'} */}
-                </Text>
-              </TouchableOpacity>
             </View>
 
             {validationErrors.phoneNumberRequired && (
@@ -919,420 +1054,291 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
               </Text>
             )}
 
+            {/* OTP Verification */}
+            <View>
+              <Text style={styles.inputLabel}>OTP Verification *</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: isOtpSent ? 1 : 0.5 }}>
+                <View>
+                  <View style={{ position: 'relative' }}>
+                    <TextInput
+                      placeholder="Enter OTP"
+                      placeholderTextColor={'grey'}
+                      style={[
+                        styles.textInput,
+                        {
+                          borderColor: '#EEEBEB',
+                          backgroundColor: !isOtpSent ? '#d3d3d3' : isOtpInputDisabled ? '#d3d3d3' : '#f5f5f5',
+                          borderRadius: 10,
+                          paddingHorizontal: 15,
+                          paddingVertical: 10,
+                          width: responsiveWidth(68),
+                          paddingRight: 50,
+                        },
+                      ]}
+                      onChangeText={code => {
+                        const numericValue = code.replace(/[^0-9]/g, '') || ''; // Ensure empty string if no value
+                        console.log('OTP Input:', numericValue);
+                        setVerifyOtp(numericValue);
+                        setVerificationField(false);
+                      }}
 
 
-            {/* Phone number error messages */}
-            {/* <Text
-              style={{
-                color: 'red',
-                marginBottom: 5,
-                marginTop: 5,
-                marginLeft: responsiveWidth(-30),
-                fontSize: responsiveFontSize(1.5),
-                display: (value && value.length > 10) || validationErrors.phoneNumber ? 'flex' : 'none'
-              }}>
-              {value && value.length > 10 
-                ? 'Phone number must have 10 digits' 
-                : validationErrors.phoneNumber}
-            </Text> */}
-            {/* Verify Phone Section */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                opacity: isOtpSent ? 1 : 0.5,
-              }}>
-              <View>
-                <View style={{ position: 'relative' }}>
-                  <TextInput
-                    placeholder="Enter OTP"
-                    placeholderTextColor={'grey'}
-                    style={[
-                      styles.textInput,
-                      {
-                        borderColor: '#EEEBEB',
-                        backgroundColor: !isOtpSent ? '#d3d3d3' : isOtpInputDisabled ? '#d3d3d3' : '#f5f5f5',
-                        borderRadius: 10,
-                        paddingHorizontal: 15,
-                        paddingVertical: 10,
-                        width: responsiveWidth(58),
-                        paddingRight: 50,
-                      },
-                    ]}
-                    onChangeText={code => {
-                      const numericValue = code.replace(/[^0-9]/g, '');
-                      console.log('OTP Input:', numericValue);
-                      setVerifyOtp(numericValue ? parseInt(numericValue, 10) : undefined);
-                      setVerificationField(false);
-                    }}
-                    keyboardType="numeric"
-                    editable={isOtpSent && !isOtpInputDisabled}
-                    value={verifyOtp ? String(verifyOtp) : ''}
-                    maxLength={6}
-                  />
-                  {/* Timer display */}
-                  {/* {resendTimer && isOtpSent && ( */}
-                  {resendTimer && isOtpSent && !isOtpVerified && (
-                    <View style={{
-                      position: 'absolute',
-                      right: 10,
-                      top: '50%',
-                      transform: [{ translateY: -10 }],
-                    }}> 
-                      <Text style={{
-                        color: 'grey',
-                        fontSize: responsiveFontSize(1.5),
+                      keyboardType="numeric"
+                      editable={isOtpSent && !isOtpInputDisabled}
+                      value={verifyOtp ? String(verifyOtp) : ''}
+                      maxLength={6}
+                    />
+                    {resendTimer && isOtpSent && !isOtpVerified && (
+                      <View style={{
+                        position: 'absolute',
+                        right: 10,
+
                       }}>
-                        {`${resendTimer} s`}
-                      </Text>
-                    </View>
-                  )}
+                        <Text style={{
+                          color: 'grey',
+                          fontSize: responsiveFontSize(1.5),
+                          marginTop: responsiveHeight(2.5),
+                        }}>
+                          {`${resendTimer} s`}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
                 </View>
-                {verifyOtp && String(otp).trim() !== String(verifyOtp).trim() && verificatoinField && (
-                  <Text style={{
-                    color: 'red',
-                    marginTop: 5,
-                    marginLeft: 3,
-                    fontSize: responsiveFontSize(1.5),
-                  }}>
-                    Incorrect OTP, Please try again
-                  </Text>
-                )}
+
+                <TouchableOpacity
+                  onPress={oTpVerification}
+                  disabled={!isOtpSent || !verifyOtp || String(verifyOtp).length < 4 || isOtpVerified}
+                >
+                  <View style={[
+                    {
+                      backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
+                      paddingHorizontal: responsiveWidth(1.5),
+                      paddingVertical: responsiveHeight(1),
+
+
+                      width: responsiveWidth(19),
+                      height: responsiveWidth(12),
+                      marginTop: responsiveHeight(0.5),
+                      borderRadius: 10,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      opacity: (!isOtpSent || !verifyOtp || String(verifyOtp).length < 4) ? 0.5 : 1,
+                    },
+                  ]}>
+                    <Text style={{
+                      color: 'black',
+                      fontSize: responsiveFontSize(1.6),
+                      textAlign: 'center',
+                    }}>
+                      {isOtpVerified ? 'Verified' : 'Verify'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
               </View>
-
-              {/* Verify Button */}
-              <TouchableOpacity
-                onPress={oTpVerification}
-                disabled={!isOtpSent || !verifyOtp || String(verifyOtp).length < 4}>
-                <View style={[
-                  {
-                    backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
-                    paddingHorizontal: responsiveWidth(4),
-                    paddingVertical: responsiveHeight(2),
-                    marginTop: responsiveHeight(2),
-                    width: responsiveWidth(19),
-                    height: responsiveWidth(12),
-                    borderRadius: 10,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    opacity: (!isOtpSent || !verifyOtp || String(verifyOtp).length < 4) ? 0.5 : 1,
-                  },
-                ]}>
-                  <Text style={{
-                    color: 'black',
-                    fontSize: 10,
-                    textAlign: 'center',
-                  }}>
-                    {isOtpVerified ? 'Verified' : 'Verify'}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+              {String(verifyOtp).length > 0 && String(otp).trim() !== String(verifyOtp).trim() && verificatoinField && (
+                <Text style={{
+                  color: 'red',
+                  marginTop: 5,
+                  marginRight: responsiveWidth(35),
+                  fontSize: responsiveFontSize(1.5),
+                }}>
+                  Incorrect OTP, Please try again
+                </Text>
+              )}
             </View>
-            {/* {validationErrors.phoneNumber ? (
-              <Text style={{
-                color: 'red',
-                marginTop: 5,
-                marginLeft: responsiveWidth(-50),
-                fontSize: responsiveFontSize(1.5),
-              }}>
-                {validationErrors.phoneNumber}
-              </Text>
-            ) : null} */}
 
             <View>
-              {/* <Text style={styles.inputupartext}> Shop Number*</Text> */}
+              <Text style={styles.inputLabel}>Email *</Text>
               <TextInput
-                placeholder="Shop number *"
+                placeholder="Enter your email"
                 placeholderTextColor={'grey'}
                 style={[
                   styles.textInput,
                   {
-                    borderColor: validationErrors.shopNumber
-                      ? 'red'
-                      : '#EEEBEB',
-                    // backgroundColor: 'white', 
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10, // Rounded corners
-                    paddingHorizontal: 15, // Add some horizontal padding
-                    paddingVertical: 10, // Add some vertical padding to match the example
-                    width: responsiveWidth(80), // Adjust width as needed
-                  },
-                ]}
-                keyboardType="numeric"
-                onChangeText={text => handleInputChange('shopNumber', text)}
-                value={formData.shopNumber}
-              />
-              {validationErrors.shopNumber ? (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  marginLeft: 3,
-                  fontSize: responsiveFontSize(1.5),
-                }}>
-                  {validationErrors.shopNumber}
-                </Text>
-              ) : null}
-            </View>
-
-            <View>
-              {/* <Text style={styles.inputupartext}>Road Name, Area, Colony*</Text> */}
-              <TextInput
-                placeholder="Road name, Area, Colony *"
-                placeholderTextColor={'grey'}
-                style={[
-                  styles.textInput,
-                  {
-                    borderColor: validationErrors.address ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white', 
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    width: responsiveWidth(80),
-                  },
-                ]}
-                onChangeText={text => {
-                  // Filter out any characters that don't match the pattern
-                  const filteredText = text.replace(/[^a-zA-Z0-9\s,.\-\/]/g, '');
-                  handleInputChange('address', filteredText);
-                }}
-                value={formData.address}
-              />
-              {validationErrors.address ? (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  marginLeft: 3,
-                  fontSize: responsiveFontSize(1.5),
-                }}>
-                  {validationErrors.address}
-                </Text>
-              ) : null}
-            </View>
-
-            {/* Country and currency */}
-            <View>
-              {/* <Text style={styles.inputupartext}>Country*</Text> */}
-              <Dropdown
-                style={[
-                  styles.textInput,
-                  {
-                    borderColor: validationErrors.country ? 'red' : '#EEEBEB',
+                    borderColor: validationErrors.email ? 'red' : '#EEEBEB',
                     // backgroundColor: 'white',
                     backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
-                    width: responsiveWidth(80),
+
                   },
                 ]}
-                itemTextStyle={{ color: 'black' }}
-                placeholderStyle={{ color: 'grey', fontSize: 14 }}
-                selectedTextStyle={{ color: 'black' }}
-                data={countries}
-                search
-                inputSearchStyle={{ color: 'black' }}
-                maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="Country *"
-                searchPlaceholder="Search..."
-                value={selectedCountry}
-                onChange={item => {
-                  setSelectedCountry(item);
-
-                  handleInputChange('country', item.label);
+                onChangeText={text => {
+                  handleInputChange('email', text);
                 }}
+
+                value={formData.email}
+                keyboardType="email-address"
               />
-              {validationErrors.country ? (
+              {validationErrors.email ? (
                 <Text
                   style={{
                     color: 'red',
                     marginTop: 5,
-                    // marginLeft: responsiveWidth(0),
+                    marginLeft: 2,
                     fontSize: responsiveFontSize(1.5),
                   }}>
-                  {validationErrors.country}
-                </Text>
-              ) : null}
-            </View>
-            <View>
-              {/* <Text style={styles.inputupartext}>currency*</Text> */}
-              <Dropdown
-                style={[
-                  styles.textInput,
-                  {
-                    borderColor: validationErrors.currency ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white', 
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    width: responsiveWidth(80), // Adjust width as needed
-                  },
-                ]}
-                itemTextStyle={{ color: 'black' }}
-                placeholderStyle={{ color: 'grey', fontSize: 14 }}
-                selectedTextStyle={{ color: 'black' }}
-                data={currency}
-                search
-                inputSearchStyle={{ color: 'black' }}
-                maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="Currency *"
-                searchPlaceholder="Search..."
-                value={selectedcurrency}
-                onChange={item => {
-                  setSelectedcurrency(item);
-
-                  handleInputChange('currency', item.label);
-                }}
-              />
-              {validationErrors.currency ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    marginTop: 5,
-                    // marginLeft: responsiveWidth(-50),
-                    fontSize: responsiveFontSize(1.5),
-                  }}>
-                  {validationErrors.currency}
+                  {validationErrors.email}
                 </Text>
               ) : null}
             </View>
 
             <View>
-              {/* <Text style={styles.inputupartext}>State*</Text> */}
+              <Text style={styles.inputLabel}>State *</Text>
               <Dropdown
                 style={[
                   styles.textInput,
                   {
                     borderColor: validationErrors.state ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white', 
                     backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    width: responsiveWidth(80),
                   },
                 ]}
-                itemTextStyle={{ color: 'black' }}
-                placeholderStyle={{ color: 'grey', fontSize: 14 }}
-                selectedTextStyle={{ color: 'black' }}
-                data={states}
+                containerStyle={styles.dropdownContainer}
+                itemTextStyle={{
+                  color: 'black',
+                  fontSize: responsiveFontSize(1.6),
+                  paddingVertical: responsiveHeight(1)
+                }}
+                placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(1.7) }}
+                selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(1.7) }}
+                data={
+
+                  selectedState
+
+                    ? [selectedState, ...states.filter(state => state.value !== selectedState.value)]
+
+                    : states
+
+                }
                 search
-                inputSearchStyle={{ color: 'black' }}
-                maxHeight={200}
+                searchPlaceholder="Search state..."
+                inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                maxHeight={250}
                 labelField="label"
                 valueField="value"
-                placeholder="State *"
-                searchPlaceholder="Search..."
+                placeholder="Select your state"
                 value={selectedState}
                 onChange={item => {
                   setSelectedState(item);
-
                   handleInputChange('state', item.label);
+                }}
+                activeColor="#E194D3"
+                showsVerticalScrollIndicator={false}
+                dropdownPosition="bottom"
+                itemContainerStyle={{
+                  borderRadius: responsiveWidth(2),
+                  marginHorizontal: responsiveWidth(1),
+                  marginVertical: responsiveHeight(0.2),
+                  overflow: 'hidden'
+                }}
+                renderItem={(item, selected) => (
+                  <View style={{
+                    paddingVertical: responsiveHeight(1),
+                    paddingHorizontal: responsiveWidth(3),
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: selected ? '#E194D3' : 'transparent'
+                  }}>
+                    <Text style={{
+                      color: selected ? '#fff' : '#000',
+                      fontSize: responsiveFontSize(2)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+                iconStyle={{
+                  marginRight: responsiveWidth(2)
                 }}
               />
               {validationErrors.state ? (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  // marginLeft: responsiveWidth(-50),
-                  fontSize: responsiveFontSize(1.5),
-                }}>
+                <Text style={styles.errorText}>
                   {validationErrors.state}
                 </Text>
               ) : null}
             </View>
 
             <View>
-              {/* <Text style={styles.inputupartext}>City*</Text> */}
+              <Text style={styles.inputLabel}>City *</Text>
               <Dropdown
                 style={[
                   styles.textInput,
                   {
                     borderColor: validationErrors.city ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white',
                     backgroundColor: '#f5f5f5',
-                    borderRadius: 10,
-                    paddingHorizontal: 15,
-                    paddingVertical: 10,
-                    width: responsiveWidth(80),
                   },
                 ]}
-                itemTextStyle={{ color: 'black' }}
-                placeholderStyle={{ color: 'grey', fontSize: 14 }}
-                selectedTextStyle={{ color: 'black' }}
-                data={cities}
+                containerStyle={styles.dropdownContainer}
+                itemTextStyle={{
+                  color: 'black',
+                  fontSize: responsiveFontSize(1.6),
+                  paddingVertical: responsiveHeight(1)
+                }}
+                placeholderStyle={{ color: 'grey', fontSize: responsiveFontSize(1.7) }}
+                selectedTextStyle={{ color: 'black', fontSize: responsiveFontSize(1.7) }}
+                data={
+
+                  selectedCity
+
+                    ? [selectedCity, ...cities.filter(city => city.value !== selectedCity.value)]
+
+                    : cities
+
+                }
+
+                autoScroll={false}
                 search
-                inputSearchStyle={{ color: 'black' }}
-                maxHeight={200}
+                searchPlaceholder="Search city..."
+                inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                maxHeight={250}
                 labelField="label"
                 valueField="value"
-                placeholder="City *"
-                searchPlaceholder="Search..."
+                placeholder="Select your city"
                 value={selectedCity}
+                dropdownPosition="bottom"
                 onChange={item => {
                   setSelectedCity(item);
                   handleInputChange('city', item.label);
                 }}
+                activeColor="#E194D3"
+                showsVerticalScrollIndicator={false}
+                itemContainerStyle={{
+                  borderRadius: responsiveWidth(2),
+                  marginHorizontal: responsiveWidth(1),
+                  marginVertical: responsiveHeight(0.2),
+                  overflow: 'hidden'
+                }}
+                renderItem={(item, selected) => (
+                  <View style={{
+                    paddingVertical: responsiveHeight(1),
+                    paddingHorizontal: responsiveWidth(3),
+                    borderRadius: responsiveWidth(2),
+                    backgroundColor: selected ? '#E194D3' : 'transparent'
+                  }}>
+                    <Text style={{
+                      color: selected ? '#fff' : '#000',
+                      fontSize: responsiveFontSize(2)
+                    }}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+                iconStyle={{
+                  marginRight: responsiveWidth(2)
+                }}
               />
               {validationErrors.city ? (
-                <Text
-                  style={{
-                    color: 'red',
-                    marginTop: 5,
-                    // marginLeft: responsiveWidth(-50),
-                    fontSize: responsiveFontSize(1.5),
-                  }}>
+                <Text style={styles.errorText}>
                   {validationErrors.city}
                 </Text>
               ) : null}
             </View>
 
-           
             <View>
-              {/* <Text style={styles.inputupartext}>Landmark</Text> */}
+              <Text style={styles.inputLabel}>Pincode *</Text>
               <TextInput
-                placeholder="Landmark *"
-                placeholderTextColor={'grey'}
-                style={[
-                  styles.textInput,
-                  {
-                    borderColor: validationErrors.landmark ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white', 
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: 10, // Rounded corners
-                    paddingHorizontal: 15, // Add some horizontal padding
-                    paddingVertical: 10, // Add some vertical padding to match the example
-                    width: responsiveWidth(80), // Adjust width as needed
-                  },
-                ]}
-                onChangeText={text => {
-                  const filteredText = text.replace(/[^A-Za-z0-9\s,.\-/&#'()]/g, '');
-                  handleInputChange('landmark', filteredText)
-                }}
-                value={formData.landmark}
-              />
-              {validationErrors.landmark ? (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  marginLeft: 3,
-                  fontSize: responsiveFontSize(1.5),
-                }}>
-                  {validationErrors.landmark}
-                </Text>
-              ) : null}
-            </View>
-
-            <View>
-              <TextInput
-                placeholder="Pincode *"
+                placeholder="Enter your pincode"
                 placeholderTextColor={'grey'}
                 keyboardType="numeric"
                 style={[
@@ -1344,7 +1350,7 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
                     borderRadius: 10,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
-                    width: responsiveWidth(80),
+
                   },
                 ]}
                 onChangeText={text => {
@@ -1367,7 +1373,7 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
                   style={{
                     color: 'red',
                     marginTop: 5,
-                    marginLeft: 3,
+                    marginLeft: 2,
                     fontSize: responsiveFontSize(1.5),
                   }}>
                   {validationErrors.pincode}
@@ -1375,25 +1381,87 @@ const UpdateSalon = ({ route, navigation }: OrganizationProps) => {
               ) : null}
             </View>
 
-            
+            <View>
+              <Text style={styles.inputLabel}>Address *</Text>
+              <TextInput
+                placeholder="Enter your address"
+                placeholderTextColor={'grey'}
+                style={[
+                  styles.textInput,
+                  {
+                    borderColor: validationErrors.address ? 'red' : '#EEEBEB',
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
 
-            <DocumentPickerComponent
-              formData={formData}
-              setFormData={setFormData}
-            />
+                  },
+                ]}
+                onChangeText={text => {
+                  // Filter out any characters that don't match the pattern
+                  const filteredText = text.replace(/[^a-zA-Z0-9\s,.\-\/]/g, '');
+                  handleInputChange('address', filteredText);
+                }}
+                value={formData.address}
+              />
+              {validationErrors.address ? (
+                <Text style={{
+                  color: 'red',
+                  marginTop: 5,
+                  marginLeft: 2,
+                  fontSize: responsiveFontSize(1.5),
+                }}>
+                  {validationErrors.address}
+                </Text>
+              ) : null}
+            </View>
+
+            <View>
+              <Text style={styles.inputLabel}>Shop Number *</Text>
+              <TextInput
+                placeholder="Enter your shop number"
+                placeholderTextColor={'grey'}
+                style={[
+                  styles.textInput,
+                  {
+                    borderColor: validationErrors.shopNumber
+                      ? 'red'
+                      : '#EEEBEB',
+                    // backgroundColor: 'white', 
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10, // Rounded corners
+                    paddingHorizontal: 15, // Add some horizontal padding
+                    paddingVertical: 10, // Add some vertical padding to match the example
+
+                  },
+                ]}
+                keyboardType="numeric"
+                onChangeText={text => handleInputChange('shopNumber', text)}
+                value={formData.shopNumber}
+              />
+              {validationErrors.shopNumber ? (
+                <Text style={{
+                  color: 'red',
+                  marginTop: 5,
+                  marginLeft: 2,
+                  fontSize: responsiveFontSize(1.5),
+                }}>
+                  {validationErrors.shopNumber}
+                </Text>
+              ) : null}
+            </View>
+
+            <View>
+              <Text style={styles.inputLabel}>Salon Logo</Text>
+              <DocumentPickerComponent
+                formData={formData}
+                setFormData={setFormData}
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
-
-      {/* <TouchableOpacity
-        onPress={handleSubmit}
-        style={[
-          styles.UpdateBtn,
-        ]}>
-        <Text style={styles.UpdateText}>
-          {isAdding ? 'Continue...' : 'Continue'}
-        </Text>
-      </TouchableOpacity> */}
 
       <TouchableOpacity
         onPress={handleSubmit}
@@ -1447,8 +1515,7 @@ const styles = StyleSheet.create({
   },
   container2: {
     backgroundColor: '#fff',
-    marginTop: responsiveHeight(3),
-    marginBottom: responsiveHeight(10),
+    marginTop: responsiveHeight(2),
   },
   logoImg: {
     height: responsiveHeight(11),
@@ -1470,21 +1537,29 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(2),
     marginBottom: responsiveHeight(0.2),
   },
+  inputLabel: {
+    color: '#666',
+    fontSize: responsiveFontSize(1.6),
+    fontWeight: '500',
+    // marginLeft: responsiveWidth(2),
+    marginTop: responsiveHeight(2),
+    marginBottom: responsiveHeight(0.2),
+  },
   textInput: {
     height: responsiveHeight(6),
     width: responsiveWidth(90),
+    alignSelf: 'center',
     borderWidth: 1,
-    // borderColor: 'grey',
     borderRadius: responsiveWidth(3),
     color: 'black',
-    marginTop: responsiveHeight(2),
-    paddingLeft: 25,
+    marginTop: responsiveHeight(0.5),
+    paddingLeft: responsiveWidth(4),
     backgroundColor: '#f5f5f5',
-    // Removed shadow-related properties
-    elevation: 0, // Remove shadow effect on Android
-    shadowOpacity: 0, // No shadow opacity
-    shadowRadius: 0, // No shadow radius
-    shadowOffset: { width: 0, height: 0 }, // No shadow offset
+    elevation: 0,
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
+    fontSize: responsiveFontSize(1.7)
   },
 
   button: {

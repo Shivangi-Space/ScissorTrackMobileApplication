@@ -73,11 +73,11 @@ const Dashboard = ({ navigation, route }: any) => {
   }, []);
 
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
-const [showEndDatePicker, setShowEndDatePicker] = useState(false);
-const [startDate, setStartDate] = useState(new Date());
-const [endDate, setEndDate] = useState(new Date());
-const [isStartDatePickerVisible, setIsStartDatePickerVisible] = useState(false);
-const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
+  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date());
+  const [isStartDatePickerVisible, setIsStartDatePickerVisible] = useState(false);
+  const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
   const [todayData, setTodayData] = useState({
     expense: 0,
@@ -104,9 +104,9 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
   // Consolidated salon data initialization - moved before usage
   const initializeSalonData = useCallback((data: any) => {
     if (!data || isSalonDataInitialized) return;
-    
+
     // console.log('🏪 Initializing salon data:', data);
-    
+
     const salonInfo = {
       salonName: data.salonName || data.salonName,
       salonId: data.salonId,
@@ -167,6 +167,28 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     }
   };
 
+   // Add this effect to clear state when salonId changes
+   useEffect(() => {
+    return () => {
+      // Clear all relevant state when component unmounts or salon changes
+      setSalonData(null);
+      setCardData({
+        expense: '0',
+        earnings: '0',
+        serviceIncome: '0',
+        netProfit: '0'
+      });
+      setAllInvoice([]);
+      setFilteredInvoiceData([]);
+      setTodayData({
+        expense: 0,
+        earnings: 0,
+        serviceIncome: 0,
+        netProfit: 0
+      });
+    };
+  }, [salonId]); // Cleanup when salonId changes
+
   useEffect(() => {
     if (customerId && salonId) {
       fetchWeeklyServiceIncome();
@@ -213,59 +235,18 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     }
   };
 
-  // const fetchSalonData = async () => {
-  //   if (!customerId || !salonId) {
-  //     console.log('❌ Missing customerId or salonId');
-  //     return;
-  //   }
-  
-  //   try {
-  //     const response = await getSingleSalon(customerId, salonId);
-  //     if (response?.data) {
-  //       setSalonData(response.data);
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ Error fetching salon data:', error);
-  //   }
-  // };
-  
-  // Update the useEffect that handles salon data
-  
-  // const fetchSalonData = async () => {
-  //   if (!customerId || !salonId) {
-  //     console.log('❌ Missing customerId or salonId');
-  //     return;
-  //   }
-  
-  //   try {
-  //     const response = await getSingleSalon(customerId, salonId);
-  //     if (response?.data) {
-  //       const salon = response.data;
-  
-  //       // Convert base64 logo (if present) to proper URI
-  //       if (salon?.Logo && !salon.Logo.startsWith('data:image')) {
-  //         salon.Logo = `data:image/png;base64,${salon.Logo}`; // or jpeg, depending on the format
-  //       }
-  
-  //       setSalonData(salon);
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ Error fetching salon data:', error);
-  //   }
-  // };
-  
   const fetchSalonData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
       return;
     }
-  
+
     try {
       const response = await getSingleSalon(customerId, salonId);
-  
+
       if (response?.data) {
         const salon = response.data;
-  
+
         // Convert the plain base64 logo to a data URI
         if (salon?.salonLogo) {
           if (!salon.salonLogo.startsWith('data:image')) {
@@ -273,15 +254,15 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
             salon.salonLogo = `data:image/png;base64,${salon.salonLogo}`;
           }
         }
-  
+
         setSalonData(salon);
       }
     } catch (error) {
       console.error('❌ Error fetching salon data:', error);
     }
   };
-  
-  
+
+
   useEffect(() => {
     if (customerId && salonId) {
       fetchSalonData();
@@ -315,16 +296,6 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         getNetProfit(customerId, salonId, 'current_week', '')
       ]);
 
-      // console.log('📥 Card Data API Responses:', {
-      //   expense: expenseRes?.data,
-      //   service: serviceRes?.data,
-      //   earning: earningRes?.data,
-      //   profit: profitRes?.data
-      // });
-
-      // console.log('profitRes:', profitRes);
-      // console.log('profitRes.data:', profitRes?.data);
-      // console.log('profitRes.data.totalExpense:', profitRes?.data?.totalExpense);
       const newCardData = {
         // Always use totalExpense from profitRes (getNetProfit API) for correct range expense
         expense: String(profitRes?.data?.totalExpense ?? 0),
@@ -384,17 +355,6 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         savedSelections,
       } = route.params;
 
-      // console.log('📥 Received Data:', {
-      //   selectedMainServices,
-      //   salonId,
-      //   customerId,
-      //   salonName,
-      //   salonData,
-      //   categories,
-      //   savedSelections,
-      // });
-
-      // Set all the data from route params
       if (selectedMainServices) setSelectedMainServices(selectedMainServices);
       if (salonId) {
         setSalonId(salonId);
@@ -426,17 +386,6 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
 
   // Log state changes
   useEffect(() => {
-    // console.log('📊 Current State:', {
-    //   salonId,
-    //   customerId,
-    //   idSalon,
-    //   selectedMainServices,
-    //   categories,
-    //   savedSelections,
-    //   salonData,
-    //   balance,
-    //   openingbalance,
-    // });
 
     const getDateRange = () => {
       const today = new Date();
@@ -568,12 +517,7 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
         getNetProfit(customerId, salonId, invoiceDate, ''),
         getAllInvoice(customerId, salonId, invoiceDate)
       ]);
-      // console.log('📊 Dashboard API Responses:', {
-      //   expense: expenseRes?.data,
-      //   service: serviceRes?.data,
-      //   earning: earningRes?.data,
-      //   profit: profitRes?.data
-      // });
+      
       let expenseValue = '0';
       // For Today, use the correct nested field
       if (range === 'Today') {
@@ -622,27 +566,27 @@ const [isEndDatePickerVisible, setIsEndDatePickerVisible] = useState(false);
     }
   };
 
-useEffect(() => {
-  if (customerId && salonId && selectedRange) {
-    fetchDashboardData(selectedRange);
-  }
-}, [customerId, salonId, selectedRange]);
-
-useFocusEffect(
-  React.useCallback(() => {
+  useEffect(() => {
     if (customerId && salonId && selectedRange) {
       fetchDashboardData(selectedRange);
     }
-  }, [customerId, salonId, selectedRange])
-);
+  }, [customerId, salonId, selectedRange]);
 
-  
+  useFocusEffect(
+    React.useCallback(() => {
+      if (customerId && salonId && selectedRange) {
+        fetchDashboardData(selectedRange);
+      }
+    }, [customerId, salonId, selectedRange])
+  );
+
+
 
   // Add this function to handle date changes
   const handleDateChange = (event: any, selectedDate: Date | undefined) => {
     if (event.type === 'set' && selectedDate) {
       const formattedDate = moment(selectedDate).format('YYYY/MM/DD');
-      
+
       // Update the appropriate date state
       if (showStartDatePicker) {
         setStartDate(selectedDate);
@@ -653,7 +597,7 @@ useFocusEffect(
         setCustomEndDate(formattedDate);
         setShowEndDatePicker(false);
       }
-      
+
       // Fetch dashboard data with new date range (format will be handled in fetchDashboardData)
       fetchDashboardData(selectedRange);
     } else {
@@ -864,7 +808,7 @@ useFocusEffect(
   const handleNavigateForInVoiceDetials = async (invoiceId: any) => {
     try {
       const invoice = filteredInvoiceData.find((inv: any) => inv.invoiceId === invoiceId);
-      
+
       if (!invoice) {
         Toast.show({
           text1: 'Invoice not found',
@@ -875,7 +819,7 @@ useFocusEffect(
         });
         return;
       }
-  
+
       // Ensure all necessary arrays exist with default empty arrays
       const invoiceData: any = {
         ...invoice,
@@ -890,7 +834,7 @@ useFocusEffect(
         items: (invoice as any).items || [],
         // Add any other arrays that might be needed
       };
-  
+
       navigation.navigate('InvoicePreview', {
         invoiceId: invoiceId,
         invoice: invoiceData,
@@ -1081,45 +1025,45 @@ useFocusEffect(
               </TouchableOpacity>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.dashboardTitle}>
-                  {(route?.params?.salonName || salonData?.salonName ||'No Salon Selected')
+                  {(route?.params?.salonName || salonData?.salonName || 'No Salon Selected')
                     .split(' ')
                     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
                     .join(' ')}
                 </Text>
-              
+
                 <TouchableOpacity
-  onPress={() =>
-    navigation.navigate('SalonProfile', {
-      salonData: {
-        salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
-        phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
-        email: salonData?.email || org?.salonEmail,
-        country: salonData?.country || org?.country,
-        state: salonData?.state || org?.state,
-        city: salonData?.city || org?.city,
-        landmark: salonData?.landmark || org?.landmark,
-        shopNumber: salonData?.shopNumber || org?.shopNumber,
-        pincode: salonData?.pincode || org?.pincode,
-        address: salonData?.address || org?.salonAddress,
-        salonLogo: salonData?.salonLogo || null, // This will have the prefixed base64 logo
-      }
-    })
-  }
-  style={styles.profileButton}
->
-  {salonData?.salonLogo ? (
-    <Image
-      source={{ uri: salonData.salonLogo }}
-      style={{ width: 24, height: 24, borderRadius: 12 }}
-      resizeMode="cover"
-    />
-  ) : (
-    <Icon name="person" size={24} color="#fff" />
-  )}
-</TouchableOpacity>
+                  onPress={() =>
+                    navigation.navigate('SalonProfile', {
+                      salonData: {
+                        salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
+                        phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
+                        email: salonData?.email || org?.salonEmail,
+                        country: salonData?.country || org?.country,
+                        state: salonData?.state || org?.state,
+                        city: salonData?.city || org?.city,
+                        landmark: salonData?.landmark || org?.landmark,
+                        shopNumber: salonData?.shopNumber || org?.shopNumber,
+                        pincode: salonData?.pincode || org?.pincode,
+                        address: salonData?.address || org?.salonAddress,
+                        salonLogo: salonData?.salonLogo || null, // This will have the prefixed base64 logo
+                      }
+                    })
+                  }
+                  style={styles.profileButton}
+                >
+                  {salonData?.salonLogo ? (
+                    <Image
+                      source={{ uri: salonData.salonLogo }}
+                      style={{ width: 24, height: 24, borderRadius: 12 }}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Icon name="person" size={24} color="#fff" />
+                  )}
+                </TouchableOpacity>
 
               </View>
-            
+
             </View>
             <View style={styles.rangeButtonRow}>
               {['Today', 'Week', 'Month', 'Custom'].map((range) => (
@@ -1136,72 +1080,72 @@ useFocusEffect(
         </Animated.View>
 
         {/* Date filter */}
-        
+
         {selectedRange === 'Custom' && (
-  <View style={styles.customDateContainer}>
-    <TouchableOpacity
-      style={styles.datePickerButton}
-      onPress={() => setIsStartDatePickerVisible(true)}
-    >
-      <Text style={styles.dateText}>
-        {customStartDate || 'Start Date'}
-      </Text>
-      <View style={styles.dateButtonIcons}>
-        {customStartDate && (
-          <TouchableOpacity 
-            onPress={() => setCustomStartDate('')}
-            style={styles.clearDateButton}
-          >
-            <Text style={styles.clearDateText}>×</Text>
-          </TouchableOpacity>
+          <View style={styles.customDateContainer}>
+            <TouchableOpacity
+              style={styles.datePickerButton}
+              onPress={() => setIsStartDatePickerVisible(true)}
+            >
+              <Text style={styles.dateText}>
+                {customStartDate || 'Start Date'}
+              </Text>
+              <View style={styles.dateButtonIcons}>
+                {customStartDate && (
+                  <TouchableOpacity
+                    onPress={() => setCustomStartDate('')}
+                    style={styles.clearDateButton}
+                  >
+                    <Text style={styles.clearDateText}>×</Text>
+                  </TouchableOpacity>
+                )}
+                <Image
+                  source={require('../assets/Icons/inputfieldCalendar.png')}
+                  style={styles.calendarIcon}
+                />
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.datePickerButton}
+              onPress={() => setIsEndDatePickerVisible(true)}
+            >
+              <Text style={styles.dateText}>
+                {customEndDate || 'End Date'}
+              </Text>
+              <View style={styles.dateButtonIcons}>
+                {customEndDate && (
+                  <TouchableOpacity
+                    onPress={() => setCustomEndDate('')}
+                    style={styles.clearDateButton}
+                  >
+                    <Text style={styles.clearDateText}>×</Text>
+                  </TouchableOpacity>
+                )}
+                <Image
+                  source={require('../assets/Icons/inputfieldCalendar.png')}
+                  style={styles.calendarIcon}
+                />
+              </View>
+            </TouchableOpacity>
+
+            <DateTimePicker
+              isVisible={isStartDatePickerVisible}
+              mode="date"
+              onConfirm={(date) => handleDateConfirm(date, true)}
+              onCancel={() => setIsStartDatePickerVisible(false)}
+              date={startDate}
+            />
+
+            <DateTimePicker
+              isVisible={isEndDatePickerVisible}
+              mode="date"
+              onConfirm={(date) => handleDateConfirm(date, false)}
+              onCancel={() => setIsEndDatePickerVisible(false)}
+              date={endDate}
+            />
+          </View>
         )}
-        <Image
-          source={require('../assets/Icons/inputfieldCalendar.png')}
-          style={styles.calendarIcon}
-        /> 
-      </View>
-    </TouchableOpacity>
-
-    <TouchableOpacity
-      style={styles.datePickerButton}
-      onPress={() => setIsEndDatePickerVisible(true)}
-    >
-      <Text style={styles.dateText}>
-        {customEndDate || 'End Date'}
-      </Text>
-      <View style={styles.dateButtonIcons}>
-        {customEndDate && (
-          <TouchableOpacity 
-            onPress={() => setCustomEndDate('')}
-            style={styles.clearDateButton}
-          >
-            <Text style={styles.clearDateText}>×</Text>
-          </TouchableOpacity>
-        )}
-        <Image
-          source={require('../assets/Icons/inputfieldCalendar.png')}
-          style={styles.calendarIcon}
-        /> 
-      </View>
-    </TouchableOpacity>
-
-    <DateTimePicker
-      isVisible={isStartDatePickerVisible}
-      mode="date"
-      onConfirm={(date) => handleDateConfirm(date, true)}
-      onCancel={() => setIsStartDatePickerVisible(false)}
-      date={startDate}
-    />
-
-    <DateTimePicker
-      isVisible={isEndDatePickerVisible}
-      mode="date"
-      onConfirm={(date) => handleDateConfirm(date, false)}
-      onCancel={() => setIsEndDatePickerVisible(false)}
-      date={endDate}
-    />
-  </View>
-)}
 
         {/* Cards Section - 2x2 grid with parallel animation */}
         <View style={styles.cardsGrid}>
@@ -1239,66 +1183,6 @@ useFocusEffect(
           </View>
         </View>
 
-        {/* Display Selected Services */}
-        {/* {selectedMainServices.length > 0 && (
-          <View style={styles.selectedServicesContainer}>
-            <Text style={styles.selectedServicesTitle}>Selected Services</Text>
-            <View style={styles.selectedServicesList}>
-              {selectedMainServices.map((serviceId: string) => {
-                const category = categories.find(c => c.categoryId === serviceId);
-                return (
-                  <View key={serviceId} style={styles.selectedServiceItem}>
-                    <Text style={styles.selectedServiceText}>
-                      {category?.categoryName}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-        )} */}
-
-
-
-        {/* Performance Section with fixed animation */}
-        {/* <Animated.View
-          style={[
-            {
-              transform: [{ translateX: performanceTransX }],
-              opacity: fadeAnim,
-              overflow: 'hidden'
-            }
-          ]}
-        >
-          <View style={styles.performanceCard}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.performanceTitle}>Performance</Text>
-              <Text style={styles.performanceMenu}>...</Text>
-            </View>
-            <View style={styles.performanceRow}>
-              <Text style={styles.performanceLabelInactive}>Monthly Revenue</Text>
-              <Text style={styles.performanceValueBlue}>$32000/$40000</Text>
-            </View>
-            <View style={styles.performanceBarBackground}>
-              <View style={[styles.performanceBar, { width: '80%', backgroundColor: '#1abc9c' }]} />
-            </View>
-            <View style={styles.performanceRow}>
-              <Text style={styles.performanceLabel}>Active Clients</Text>
-              <Text style={styles.performanceValueBlue}>145/200</Text>
-            </View>
-            <View style={styles.performanceBarBackground}>
-              <View style={[styles.performanceBar, { width: '72%', backgroundColor: '#4F8CFF' }]} />
-            </View>
-            <View style={styles.performanceRow}>
-              <Text style={styles.performanceLabel}>Services Completed</Text>
-              <Text style={styles.performanceValueBlue}>280/300</Text>
-            </View>
-            <View style={styles.performanceBarBackground}>
-              <View style={[styles.performanceBar, { width: '93%', backgroundColor: '#7D6BFF' }]} />
-            </View>
-          </View>
-        </Animated.View> */}
-
         {/* Recent Invoices Section with fixed animation */}
         <Animated.View
           style={[
@@ -1313,10 +1197,10 @@ useFocusEffect(
           <View style={styles.recentInvoicesCard}>
             <View style={styles.headerRowww}>
               <Text style={styles.performanceTitle}>Recent Invoices</Text>
-              <TouchableOpacity 
-              // onPress={() => navigation.navigate('InvoicesList')}
-              onPress={() => navigation.navigate('InvoicesList')}
-                >
+              <TouchableOpacity
+                // onPress={() => navigation.navigate('InvoicesList')}
+                onPress={() => navigation.navigate('InvoicesList')}
+              >
                 <Text style={styles.viewAllText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -1343,7 +1227,7 @@ useFocusEffect(
                         </Text>
                         <Text style={styles.invoiceDate}>
                           {/* {formatInvoiceDate(invoice.dateCreated)} */}
-                          {invoice?.invoiceDate? invoice?.invoiceDate.split('/').reverse().join('/'): ''}
+                          {invoice?.invoiceDate ? invoice?.invoiceDate.split('/').reverse().join('/') : ''}
                         </Text>
                       </View>
                       <View style={styles.invoiceAmountSection}>
@@ -1405,20 +1289,20 @@ useFocusEffect(
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
               <LinearGradient colors={['#E194D3', '#273186']}
-  start={{ x: 0.65, y: 0.95 }}
-  end={{ x: 0.41, y: 0.01 }}
-  locations={[0, 1]}
-  style={{
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-  }}>
-              <TouchableOpacity
-                style={[styles.modalButton, ]}
-                onPress={handleExitApp}>
-                <Text style={[styles.buttonExitText, { color: 'white', textAlign: 'center' }]}>Exit</Text>
-              </TouchableOpacity>
+                start={{ x: 0.65, y: 0.95 }}
+                end={{ x: 0.41, y: 0.01 }}
+                locations={[0, 1]}
+                style={{
+                  borderRadius: 6,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  alignSelf: 'center',
+                }}>
+                <TouchableOpacity
+                  style={[styles.modalButton,]}
+                  onPress={handleExitApp}>
+                  <Text style={[styles.buttonExitText, { color: 'white', textAlign: 'center' }]}>Exit</Text>
+                </TouchableOpacity>
               </LinearGradient>
             </View>
           </View>

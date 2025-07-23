@@ -469,6 +469,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       setIsAdding(false);
     }
   };
+  
   const debouncedHandleSubmit = debounce(handleSubmit, 1000);
   const handleUpdate = async () => {
     try {
