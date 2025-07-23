@@ -922,8 +922,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                       const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
                       if (selectedCountry) {
                         setSelectedCountry(selectedCountry);
-
-                        // Set the corresponding currency based on country code
                         const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
                         const defaultCurrency = currency.find(item => item.value === currencyCode);
                         if (defaultCurrency) {
