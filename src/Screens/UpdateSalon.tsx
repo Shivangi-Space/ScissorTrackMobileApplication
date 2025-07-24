@@ -159,13 +159,13 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     : [];
 
   const cities = selectedCountry && selectedState
-  ? City.getCitiesOfState(selectedCountry.value, selectedState.value).map(
-    city => ({
-      label: city.name,
-      value: city.name,
-    })
-  )
-  : [];
+    ? City.getCitiesOfState(selectedCountry.value, selectedState.value).map(
+      city => ({
+        label: city.name,
+        value: city.name,
+      })
+    )
+    : [];
 
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [org, setOrg] = useContext(AuthContext);
@@ -844,7 +844,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         }
       } catch (error) {
         console.error('Error fetching salon details:', error);
-        if(isMounted) {
+        if (isMounted) {
           Toast.show({
             type: 'error',
             text1: 'Error',
@@ -1325,9 +1325,9 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 placeholder="Select your state"
                 value={selectedState}
                 onChange={item => {
-                  if(!userManuallyChangedCountry) {
+                  if (!userManuallyChangedCountry) {
                     setSelectedState(item);
-                  handleInputChange('state', item.label);
+                    handleInputChange('state', item.label);
                   }
                 }}
                 activeColor="#E194D3"

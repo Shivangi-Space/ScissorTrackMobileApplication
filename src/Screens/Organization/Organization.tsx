@@ -1433,9 +1433,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Unsaved Changes</Text>
-            </View>
             <View style={styles.modalBody}>
               <Text style={styles.modalMessage}>
                 You have unsaved changes. Are you sure you want to go back?
@@ -1452,7 +1449,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                 style={[styles.modalButton, styles.confirmButton]}
                 onPress={handleConfirmBack}
               >
-                <Text style={styles.confirmButtonText}>Go Back</Text>
+                <Text style={styles.confirmButtonText}>Yes</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1630,15 +1627,11 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     backgroundColor: 'white',
-    borderRadius: 15,
-    width: responsiveWidth(85),
+    borderRadius: responsiveWidth(4),
+    // width: responsiveWidth(85),
+    marginHorizontal: responsiveWidth(5),
     alignItems: 'center',
     padding: responsiveWidth(6),
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 8,
   },
   modalHeader: {
     marginBottom: responsiveHeight(2),
@@ -1655,10 +1648,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalMessage: {
-    fontSize: responsiveFontSize(1.8),
+    fontSize: responsiveFontSize(2),
+    color: '#2D2D2D',
     textAlign: 'center',
-    color: '#666',
-    lineHeight: responsiveHeight(2.5),
+    marginBottom: responsiveHeight(1),
+    fontWeight: '600',
   },
   modalFooter: {
     flexDirection: 'row',
@@ -1668,29 +1662,26 @@ const styles = StyleSheet.create({
   },
   modalButton: {
     flex: 1,
-    paddingVertical: responsiveHeight(1.5),
-    paddingHorizontal: responsiveWidth(4),
-    borderRadius: 10,
-    alignItems: 'center',
+    height: responsiveHeight(5.5),
+    borderRadius: responsiveWidth(2),
     justifyContent: 'center',
+    alignItems: 'center',
   },
   cancelButton: {
-    backgroundColor: '#f5f5f5',
-    borderWidth: 1,
-    borderColor: '#ddd',
+    backgroundColor: '#f2f2f2',
   },
   confirmButton: {
-    backgroundColor: '#273186',
+    backgroundColor: '#E194D3',
   },
   cancelButtonText: {
-    color: '#666',
-    fontWeight: '600',
-    fontSize: responsiveFontSize(1.7),
+    color: '#888282',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
   },
   confirmButtonText: {
-    color: 'white',
-    fontWeight: '600',
-    fontSize: responsiveFontSize(1.7),
+    color: '#fff',
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '700',
   },
 });
 function handleNavigationToWorkingHours(newSalon: any) {
