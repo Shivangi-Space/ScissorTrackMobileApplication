@@ -268,19 +268,6 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
         countryCurrency: salonData.countryCurrency || 'INR'
       };
   
-      // Detailed logging
-      console.log('Navigating to UpdateSalon with:', {
-        fullData: JSON.stringify(dataToSend, null, 2),
-        criticalIds: {
-          customerId: dataToSend.customerId,
-          salonId: dataToSend.salonId
-        },
-        contactInfo: {
-          name: dataToSend.salonName,
-          email: dataToSend.email,
-          phone: dataToSend.phoneNumber
-        }
-      });
   
       navigation.navigate('UpdateSalon', { 
         salonData: dataToSend,

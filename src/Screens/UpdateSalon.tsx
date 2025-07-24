@@ -137,6 +137,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   const phoneInput = useRef<PhoneInput>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOtpButtonVisible, setIsOtpButtonVisible] = useState(false); // NEW
 
   const processCountries = async () => {
     return new Promise(resolve => {
@@ -614,17 +615,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     }
   }, [countries, formData.country]);
 
-  const getCountryCodeFromPhoneCode = (phoneCode: string) => {
-    const cleanPhoneCode = phoneCode.replace('+', '');
-
-    // Find the country that matches this phone code
-    const country = Country.getAllCountries().find(
-      country => country.phonecode === cleanPhoneCode
-    );
-
-    return country ? country.isoCode : 'IN'; // Default to India if not found
-  }
-
   useEffect(() => {
     const fetchSalonDetails = async () => {
       try {
@@ -661,8 +651,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
             const countryFromPhoneCode = Country.getAllCountries().find(
               c => `+${c.phonecode}` === data.countryCode
             );
-
-            // console.log('🔍 Found country:', countryFromPhoneCode);
 
             if (countryFromPhoneCode) {
               // Set country
@@ -725,7 +713,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     fetchSalonDetails();
   }, [customerId, route.params?.salonId, countries]);
 
-  // Add debug useEffect to see what's happening with selectedCountryCode
   useEffect(() => {
     console.log('🔍 selectedCountryCode updated to:', selectedCountryCode);
   }, [selectedCountryCode]);
@@ -794,183 +781,198 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: responsiveHeight(0.6)
+                  justifyContent: 'space-between',
+                  marginTop: responsiveHeight(0.6),
+                  width: '100%',
                 }}>
-                <View style={{ flexDirection: 'row', width: responsiveWidth(70), alignSelf: 'center' }}>
+                <PhoneInput
+                  key={selectedCountryCode || 'default'}
+                  ref={phoneInput}
+                  value={phoneNumber}
+                  defaultCode={selectedCountryCode || 'IN'}
+                  layout="first"
+                  onChangeText={(text) => {
+                    const numericValue = text.replace(/[^0-9]/g, '');
+                    setPhoneNumber(numericValue);
+                    setValue(numericValue);
+                    handleInputChange('phoneNumber', numericValue);
+                    // ⛔ Hide OTP button if phone changes
+                    setIsOtpButtonVisible(false);
 
-                  <PhoneInput
-                    key={selectedCountryCode || 'default'} 
-                    ref={phoneInput}
-                    value={phoneNumber}
-                    defaultCode={selectedCountryCode || 'IN'} 
-                    layout="first"
-                    onChangeText={(text) => {
-                      const numericValue = text.replace(/[^0-9]/g, '');
-                      setPhoneNumber(numericValue);
-                      setValue(numericValue);
-                      handleInputChange('phoneNumber', numericValue);
-
-                      // Reset OTP related states if phone number changes
-                      if (isOtpSent) {
-                        setOtpButtonDisabled(false);
-                        setIsOtpInputDisabled(true);
-                        setIsOtpSent(false);
-                        setVerifyOtp('');
-                        setIsOtpVerified(false);
-                        setName('OTP');
-                        setResendTimer(null);
-                        if (timerRef.current) {
-                          clearInterval(timerRef.current);
-                          timerRef.current = null;
-                        }
+                    // Reset OTP related states if phone number changes
+                    if (isOtpSent) {
+                      setOtpButtonDisabled(false);
+                      setIsOtpInputDisabled(true);
+                      setIsOtpSent(false);
+                      setVerifyOtp('');
+                      setIsOtpVerified(false);
+                      setName('OTP');
+                      setResendTimer(null);
+                      if (timerRef.current) {
+                        clearInterval(timerRef.current);
+                        timerRef.current = null;
                       }
+                    }
 
-                      // Remove phoneNumberRequired error if user starts typing
-                      if (validationErrors.phoneNumberRequired) {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          phoneNumberRequired: '',
-                        }));
-                      }
+                    // Enable OTP button when phone number changes
+                    if (numericValue.length === 10) {
+                      setOtpButtonDisabled(false);
+                      setIsOtpButtonVisible(true); // ✅ Show OTP button again
+                    }
 
-                      // Remove phoneNumberInvalidLength error if user starts typing
-                      if (validationErrors.phoneNumberInvalidLength) {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          phoneNumberInvalidLength: '',
-                        }));
-                      }
+                    // Remove phoneNumberRequired error if user starts typing
+                    if (validationErrors.phoneNumberRequired) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        phoneNumberRequired: '',
+                      }));
+                    }
 
-                      // Show error only if length is more than 10 digits
-                      if (numericValue.length > 10) {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          phoneNumberInvalidLength: 'Phone number must be of 10 digits',
-                          marginLeft: responsiveWidth(-22),
-                        }));
-                      } else {
-                        setValidationErrors(prev => ({
-                          ...prev,
-                          phoneNumberInvalidLength: '',
-                        }));
-                      }
-                    }}
-                    onChangeFormattedText={(text) => {
-                      // Extract only the number part without country code
-                      const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);
-                      setFormattedValue(numberOnly);
-                    }}
-                    onChangeCountry={(country) => {
-                      console.log('🔍 Country changed to:', country);
-                      const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
-                      if (selectedCountry) {
-                        setSelectedCountry(selectedCountry);
-                        setSelectedCountryCode(country.cca2); // Store just the country code
+                    // Remove phoneNumberInvalidLength error if user starts typing
+                    if (validationErrors.phoneNumberInvalidLength) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        phoneNumberInvalidLength: '',
+                      }));
+                    }
 
-                        const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
-                        const defaultCurrency = currency.find(item => item.value === currencyCode);
-                        if (defaultCurrency) {
-                          setSelectedcurrency(defaultCurrency);
-                        }
-
-                        // Reset state and city when country changes
-                        setSelectedState(null);
-                        setSelectedCity(null);
-                      }
-                    }}
-                    containerStyle={{
-                      borderColor: validationErrors.phoneNumber ? 'red' : '#EEEBEB',
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                      height: responsiveHeight(6),
-                      width: responsiveWidth(67),
-                      borderWidth: 1,
-                    }}
-                    textContainerStyle={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                    }}
-                    codeTextStyle={{
-                      color: 'black',
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 10,
-                      height: responsiveHeight(5.8),
-                      marginRight: responsiveWidth(1),
-                      marginLeft: responsiveWidth(-3),
-                      paddingVertical: responsiveHeight(1.8),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      fontSize: responsiveFontSize(1.8),
-                      textAlign: 'center',
-                    }}
-                    textInputStyle={{
-                      color: 'black',
-                      backgroundColor: 'white',
-                      borderRadius: 10,
-                      height: responsiveHeight(6),
-                    }}
-                    flagButtonStyle={{
-                      height: responsiveHeight(6),
-                      width: responsiveWidth(16),
-                    }}
-                    textInputProps={{
-                      placeholder: 'Enter your number',
-                      value: formData.phoneNumber,
-                      keyboardType: 'phone-pad',
-                      maxLength: 10,
-                      style: {
-                        fontSize: responsiveFontSize(1.7),
-                        color: 'black',
-                        height: responsiveHeight(6),
-                        width: responsiveWidth(40),
-                        borderRadius: 10,
-                        marginTop: responsiveHeight(0.5),
-                      },
-                    }}
-                  />
-                </View>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (!isOtpRequestInProgress) {
-                      console.log('Button Pressed');
-                      Keyboard.dismiss();
-                      sendOTP();
+                    // Show error only if length is more than 10 digits
+                    if (numericValue.length > 10) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        phoneNumberInvalidLength: 'Phone number must be of 10 digits',
+                        marginLeft: responsiveWidth(-22),
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        phoneNumberInvalidLength: '',
+                      }));
                     }
                   }}
-                  disabled={
-                    otpButtonDisabled ||
-                    !value ||
-                    value.length !== 10 ||
-                    validationErrors.phoneNumberInvalidLength !== '' ||
-                    isOtpRequestInProgress ||
-                    (resendTimer !== null && resendTimer > 0)
-                  }
-                >
-                  <Text
-                    style={{
-                      backgroundColor: '#dcd6f7',
-                      paddingHorizontal: responsiveWidth(1.5),
-                      paddingVertical: responsiveHeight(1.7),
-                      width: responsiveWidth(19),
-                      height: responsiveWidth(12),
+                  onChangeFormattedText={(text) => {
+                    // Extract only the number part without country code
+                    const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);
+                    setFormattedValue(numberOnly);
+                  }}
+                  onChangeCountry={(country) => {
+                    console.log('🔍 Country changed to:', country);
+                    const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
+                    if (selectedCountry) {
+                      setSelectedCountry(selectedCountry);
+                      setSelectedCountryCode(country.cca2); // Store just the country code
+
+                      const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
+                      const defaultCurrency = currency.find(item => item.value === currencyCode);
+                      if (defaultCurrency) {
+                        setSelectedcurrency(defaultCurrency);
+                      }
+                      setIsOtpButtonVisible(false);
+                      // Reset state and city when country changes
+                      setSelectedState(null);
+                      setSelectedCity(null);
+                    }
+                  }}
+                  containerStyle={{
+                    borderColor: validationErrors.phoneNumber ? 'red' : '#EEEBEB',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    height: responsiveHeight(6),
+                    width: isOtpButtonVisible ? responsiveWidth(67) : responsiveWidth(90),
+                    borderWidth: 1,
+                    flex: isOtpButtonVisible ? 0 : 1, // Take available space
+                  }}
+                  textContainerStyle={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                  }}
+                  codeTextStyle={{
+                    color: 'black',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: 10,
+                    height: responsiveHeight(5.8),
+                    marginRight: responsiveWidth(1),
+                    marginLeft: responsiveWidth(-3),
+                    paddingVertical: responsiveHeight(1.8),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    fontSize: responsiveFontSize(1.8),
+                    textAlign: 'center',
+                  }}
+                  textInputStyle={{
+                    color: 'black',
+                    backgroundColor: 'white',
+                    borderRadius: 10,
+                    height: responsiveHeight(6),
+                  }}
+                  flagButtonStyle={{
+                    height: responsiveHeight(6),
+                    width: responsiveWidth(16),
+                  }}
+                  textInputProps={{
+                    placeholder: 'Enter your number',
+                    value: formData.phoneNumber,
+                    keyboardType: 'phone-pad',
+                    maxLength: 10,
+                    style: {
+                      fontSize: responsiveFontSize(1.7),
                       color: 'black',
+                      height: responsiveHeight(6),
+                      width: isOtpButtonVisible ? responsiveWidth(40) : responsiveWidth(63),
                       borderRadius: 10,
-                      fontSize: responsiveFontSize(1.6),
-                      textAlign: 'center',
-                      opacity: (
-                        otpButtonDisabled ||
-                        !value ||
-                        value.length !== 10 ||
-                        isOtpRequestInProgress ||
-                        (resendTimer !== null && resendTimer > 0)
-                      ) ? 0.5 : 1,
-                    }}>
-                    {isSendingOtp ? 'Sending...' :
-                      (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
-                        name || 'OTP'}
-                  </Text>
-                </TouchableOpacity>
+                      marginTop: responsiveHeight(0.5),
+                    },
+                  }}
+                />
+
+                {/* OTP Button - Only visible when phone number is valid */}
+                {isOtpButtonVisible && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!isOtpRequestInProgress) {
+                        Keyboard.dismiss();
+                        sendOTP();
+                        setIsOtpSent(true);
+                        setIsOtpInputDisabled(false);
+                      }
+                    }}
+                    disabled={
+                      otpButtonDisabled ||
+                      !value ||
+                      value.length !== 10 ||
+                      validationErrors.phoneNumberInvalidLength !== '' ||
+                      isOtpRequestInProgress ||
+                      (resendTimer !== null && resendTimer > 0)
+                    }
+                    style={{
+                      marginLeft: responsiveWidth(2),
+                    }}
+                  >
+                    <Text
+                      style={{
+                        backgroundColor: '#dcd6f7',
+                        paddingHorizontal: responsiveWidth(1.5),
+                        paddingVertical: responsiveHeight(1.7),
+                        width: responsiveWidth(19),
+                        height: responsiveWidth(12),
+                        color: 'black',
+                        borderRadius: 10,
+                        fontSize: responsiveFontSize(1.6),
+                        textAlign: 'center',
+                        opacity: (
+                          otpButtonDisabled ||
+                          !value ||
+                          value.length !== 10 ||
+                          isOtpRequestInProgress ||
+                          (resendTimer !== null && resendTimer > 0)
+                        ) ? 0.5 : 1,
+                      }}>
+                      {isSendingOtp ? 'Sending...' :
+                        (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
+                          name || 'OTP'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
 
@@ -998,100 +1000,98 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
               </Text>
             )}
 
-            {/* OTP Verification */}
-            <View>
-              <Text style={styles.inputLabel}>OTP Verification *</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: isOtpSent ? 1 : 0.5 }}>
-                <View>
-                  <View style={{ position: 'relative' }}>
-                    <TextInput
-                      placeholder="Enter OTP"
-                      placeholderTextColor={'grey'}
-                      style={[
-                        styles.textInput,
-                        {
-                          borderColor: '#EEEBEB',
-                          backgroundColor: !isOtpSent ? '#d3d3d3' : isOtpInputDisabled ? '#d3d3d3' : '#f5f5f5',
-                          borderRadius: 10,
-                          paddingHorizontal: 15,
-                          paddingVertical: 10,
-                          width: responsiveWidth(68),
-                          paddingRight: 50,
-                        },
-                      ]}
-                      onChangeText={code => {
-                        const numericValue = code.replace(/[^0-9]/g, '') || ''; // Ensure empty string if no value
-                        console.log('OTP Input:', numericValue);
-                        setVerifyOtp(numericValue);
-                        setVerificationField(false);
-                      }}
-
-
-                      keyboardType="numeric"
-                      editable={isOtpSent && !isOtpInputDisabled}
-                      value={verifyOtp ? String(verifyOtp) : ''}
-                      maxLength={6}
-                    />
-                    {resendTimer && isOtpSent && !isOtpVerified && (
-                      <View style={{
-                        position: 'absolute',
-                        right: 10,
-
-                      }}>
-                        <Text style={{
-                          color: 'grey',
-                          fontSize: responsiveFontSize(1.5),
-                          marginTop: responsiveHeight(2.5),
+            {/* OTP Verification - Only show when OTP button is clicked */}
+            {isOtpSent && (
+              <View>
+                <Text style={styles.inputLabel}>OTP Verification *</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                  <View>
+                    <View style={{ position: 'relative' }}>
+                      <TextInput
+                        placeholder="Enter OTP"
+                        placeholderTextColor={'grey'}
+                        style={[
+                          styles.textInput,
+                          {
+                            borderColor: '#EEEBEB',
+                            backgroundColor: isOtpInputDisabled ? '#f5f5f5' : '#f5f5f5',
+                            borderRadius: 10,
+                            paddingHorizontal: 15,
+                            paddingVertical: 10,
+                            width: responsiveWidth(68),
+                            paddingRight: 50,
+                          },
+                        ]}
+                        onChangeText={code => {
+                          const numericValue = code.replace(/[^0-9]/g, '') || ''; // Ensure empty string if no value
+                          console.log('OTP Input:', numericValue);
+                          setVerifyOtp(numericValue);
+                          setVerificationField(false);
+                        }}
+                        keyboardType="numeric"
+                        editable={!isOtpInputDisabled}
+                        value={verifyOtp ? String(verifyOtp) : ''}
+                        maxLength={6}
+                      />
+                      {resendTimer && !isOtpVerified && (
+                        <View style={{
+                          position: 'absolute',
+                          right: 10,
                         }}>
-                          {`${resendTimer} s`}
-                        </Text>
-                      </View>
-                    )}
+                          <Text style={{
+                            color: 'grey',
+                            fontSize: responsiveFontSize(1.5),
+                            marginTop: responsiveHeight(2.5),
+                          }}>
+                            {`${resendTimer} s`}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
                   </View>
+
+                  <TouchableOpacity
+                    onPress={oTpVerification}
+                    disabled={!verifyOtp || String(verifyOtp).length < 4 || isOtpVerified}
+                  >
+                    <View style={[
+                      {
+                        backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
+                        paddingHorizontal: responsiveWidth(1.5),
+                        paddingVertical: responsiveHeight(1),
+                        width: responsiveWidth(19),
+                        height: responsiveWidth(12),
+                        marginTop: responsiveHeight(0.5),
+                        borderRadius: 10,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        opacity: (!verifyOtp || String(verifyOtp).length < 4) ? 0.5 : 1,
+                      },
+                    ]}>
+                      <Text style={{
+                        color: 'black',
+                        fontSize: responsiveFontSize(1.6),
+                        textAlign: 'center',
+                      }}>
+                        {isOtpVerified ? 'Verified' : 'Verify'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-
-                <TouchableOpacity
-                  onPress={oTpVerification}
-                  disabled={!isOtpSent || !verifyOtp || String(verifyOtp).length < 4 || isOtpVerified}
-                >
-                  <View style={[
-                    {
-                      backgroundColor: isOtpVerified ? '#58CD64' : '#dcd6f7',
-                      paddingHorizontal: responsiveWidth(1.5),
-                      paddingVertical: responsiveHeight(1),
-
-
-                      width: responsiveWidth(19),
-                      height: responsiveWidth(12),
-                      marginTop: responsiveHeight(0.5),
-                      borderRadius: 10,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      opacity: (!isOtpSent || !verifyOtp || String(verifyOtp).length < 4) ? 0.5 : 1,
-                    },
-                  ]}>
-                    <Text style={{
-                      color: 'black',
-                      fontSize: responsiveFontSize(1.6),
-                      textAlign: 'center',
-                    }}>
-                      {isOtpVerified ? 'Verified' : 'Verify'}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+                {String(verifyOtp).length > 0 && String(otp).trim() !== String(verifyOtp).trim() && verificatoinField && (
+                  <Text style={{
+                    color: 'red',
+                    marginTop: 5,
+                    marginRight: responsiveWidth(35),
+                    fontSize: responsiveFontSize(1.5),
+                  }}>
+                    Incorrect OTP, Please try again
+                  </Text>
+                )}
               </View>
-              {String(verifyOtp).length > 0 && String(otp).trim() !== String(verifyOtp).trim() && verificatoinField && (
-                <Text style={{
-                  color: 'red',
-                  marginTop: 5,
-                  marginRight: responsiveWidth(35),
-                  fontSize: responsiveFontSize(1.5),
-                }}>
-                  Incorrect OTP, Please try again
-                </Text>
-              )}
-            </View>
+            )}
 
+            {/* Email */}
             <View>
               <Text style={styles.inputLabel}>Email *</Text>
               <TextInput
