@@ -158,14 +158,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     }))
     : [];
 
-  const cities = selectedState
-    ? City.getCitiesOfState(selectedCountry.value, selectedState.value).map(
-      city => ({
-        label: city.name,
-        value: city.name,
-      }),
-    )
-    : [];
+  const cities = selectedCountry && selectedState
+  ? City.getCitiesOfState(selectedCountry.value, selectedState.value).map(
+    city => ({
+      label: city.name,
+      value: city.name,
+    })
+  )
+  : [];
 
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [org, setOrg] = useContext(AuthContext);
@@ -229,6 +229,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   });
 
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [userManuallyChangedCountry, setUserManuallyChangedCountry] = useState(false);
 
 
   const capitalizeFirstLetter = (text: any) => {
@@ -650,6 +651,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   }, [countries, formData.country]);
 
   useEffect(() => {
+    let isMounted = true;
     // const fetchSalonDetails = async () => {
     //   try {
     //     if (customerId && route.params?.salonId) {
@@ -752,7 +754,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
 
     const fetchSalonDetails = async () => {
       try {
-        if (customerId && route.params?.salonId) {
+        if (isMounted && customerId && route.params?.salonId) {
           const salonData = await getSingleSalon(customerId, route.params.salonId);
           console.log("Salon data: ", JSON.stringify(salonData, null, 2));
 
@@ -842,19 +844,27 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         }
       } catch (error) {
         console.error('Error fetching salon details:', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Failed to load salon details',
-          position: 'bottom',
-        });
+        if(isMounted) {
+          Toast.show({
+            type: 'error',
+            text1: 'Error',
+            text2: 'Failed to load salon details',
+            position: 'bottom',
+          });
+        }
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchSalonDetails();
-  }, [customerId, route.params?.salonId, countries]);
+    // fetchSalonDetails();
+    if (customerId && route.params?.salonId && countries.length > 0) {
+      fetchSalonDetails();
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, [customerId, route.params?.salonId]);
 
   useEffect(() => {
     if (countries.length > 0 && formData.country) {
@@ -937,6 +947,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   key={selectedCountryCode || 'default'}
                   ref={phoneInput}
                   value={phoneNumber}
+                  defaultValue={formData.phoneNumber}
                   defaultCode={selectedCountryCode || 'IN'}
                   layout="first"
                   onChangeText={(text) => {
@@ -1004,11 +1015,12 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                     setFormattedValue(numberOnly);
                   }}
                   onChangeCountry={(country) => {
-                    console.log('🔍 Country changed to:', country);
+                    console.log('🔍 Country changed to:', country.cca2);
                     const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
                     if (selectedCountry) {
                       setSelectedCountry(selectedCountry);
                       setSelectedCountryCode(country.cca2); // Store just the country code
+                      setUserManuallyChangedCountry(true); // Set flag when user changes country
 
                       const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
                       const defaultCurrency = currency.find(item => item.value === currencyCode);
@@ -1313,8 +1325,10 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 placeholder="Select your state"
                 value={selectedState}
                 onChange={item => {
-                  setSelectedState(item);
+                  if(!userManuallyChangedCountry) {
+                    setSelectedState(item);
                   handleInputChange('state', item.label);
+                  }
                 }}
                 activeColor="#E194D3"
                 showsVerticalScrollIndicator={false}
