@@ -44,6 +44,7 @@ type SalonData = {
   salonType: string;
   countryCurrency?: string;
   salonId?: string;
+  countryCode?:string;
 };
 
 type SalonProfileProps = {
@@ -69,51 +70,40 @@ type ValidationErrors = {
 
 const SalonProfile = ({ route }: SalonProfileProps) => {
   const navigation = useNavigation();
-  // const { salonData } = route.params;
   const [salonData, setSalonData] = useState<SalonData | null>(null);
   const [loading, setLoading] = useState(true);
-
-
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+  const [editableSalonData, setEditableSalonData] = useState<SalonData | null>(null);
 
   // Fetch salon data when component mounts
   useEffect(() => {
     const fetchSalonData = async () => {
       try {
         setLoading(true);
-        // Get IDs from AsyncStorage
         const [customerId, salonId] = await Promise.all([
           AsyncStorage.getItem('customerId'),
-          AsyncStorage.getItem('salonId')
+          AsyncStorage.getItem('salonId'),
         ]);
-        console.log('Fetched IDs:', { customerId, salonId }); // You already have this
-        
         if (!customerId || !salonId) {
-          console.error('Missing IDs - Customer:', customerId, 'Salon:', salonId);
           throw new Error('Customer ID or Salon ID not found');
         }
-        // Call API to get fresh data
         const response = await getSingleSalon(customerId, salonId);
-console.log("API Response:", JSON.stringify(response, null, 2));
-
-if (response.success === 200 && response.data) {
-  console.log("Setting salon data:", response.data);
-  setSalonData(response.data);
-} else {
-  // console.error("API Error:", response.error);
-  throw new Error(response.error?.message || 'Failed to fetch salon data');
-}
+        console.log('Salon Profile: ', JSON.stringify(response, null, 2));
+        if (response.success === 200 && response.data) {
+          setSalonData(response.data);
+        } else {
+          throw new Error(response.error?.message || 'Failed to fetch salon data');
+        }
       } catch (error) {
-        // console.error('Error fetching salon data:', error);
         Toast.show({
           type: 'error',
           text1: 'Error',
           text2: 'Failed to load salon data',
-          position: 'bottom'
+          position: 'bottom',
         });
-        // Fallback to route params if available
+        // fallback: optional, in case previously passed data is present
         if (route.params?.salonData) {
           setSalonData(route.params.salonData);
         }
@@ -121,38 +111,33 @@ if (response.success === 200 && response.data) {
         setLoading(false);
       }
     };
-    
     fetchSalonData();
   }, []);
 
-  // Format salon data exactly as per form data
-  const formatSalonData = (data: SalonData): SalonData => {
-    return {
-      salonName: data.salonName || '',
-      phoneNumber: data.phoneNumber || '',
-      email: data.email || '',
-      country: data.country || '',
-      state: data.state || '',
-      city: data.city || '',
-      landmark: data.landmark || '',
-      shopNumber: data.shopNumber || '',
-      pincode: data.pincode || '',
-      address: data.address || '',
-      Logo: data.Logo || null,
-      currency: data.currency || data.countryCurrency || 'INR',
-      customerId: data.customerId || '',
-      salonType: data.salonType || '',
-      countryCurrency: data.countryCurrency,
-      ...(data.salonId && { salonId: data.salonId })
-    };
-  };
-
-  const [editableSalonData, setEditableSalonData] = useState<SalonData | null>(null);
-
-
-  // Add useEffect to log state changes
+   // Re-format salonData as form data
+   const formatSalonData = (data: SalonData): SalonData => ({
+    salonName: data.salonName || '',
+    phoneNumber: data.phoneNumber || '',
+    email: data.email || '',
+    country: data.country || '',
+    state: data.state || '',
+    city: data.city || '',
+    landmark: data.landmark || '',
+    shopNumber: data.shopNumber || '',
+    pincode: data.pincode || '',
+    address: data.address || '',
+    Logo: data.Logo || null,
+    currency: data.currency || data.countryCurrency || 'INR',
+    customerId: data.customerId || '',
+    salonType: data.salonType || '',
+    countryCurrency: data.countryCurrency,
+    ...(data.salonId && { salonId: data.salonId }),
+  });
   useEffect(() => {
-  }, [editableSalonData]);
+    if (salonData) {
+      setEditableSalonData(formatSalonData(salonData));
+    }
+  }, [salonData]);
 
   useEffect(() => {
     if (salonData) {
@@ -223,10 +208,8 @@ if (response.success === 200 && response.data) {
         });
         return;
       }
-
       setIsUpdating(true);
       setValidationErrors({});
-
       const updateData = {
         salonName: editableSalonData.salonName.trim(),
         phoneNumber: editableSalonData.phoneNumber.trim(),
@@ -242,7 +225,7 @@ if (response.success === 200 && response.data) {
         currency: editableSalonData.currency || editableSalonData.countryCurrency,
         customerId: editableSalonData.customerId,
         salonType: editableSalonData.salonType,
-        ...(editableSalonData.salonId && { salonId: editableSalonData.salonId })
+        ...(editableSalonData.salonId && { salonId: editableSalonData.salonId }),
       };
 
       const response = await updateSalon(updateData);
@@ -257,8 +240,7 @@ if (response.success === 200 && response.data) {
           autoHide: true,
         });
         setIsModalVisible(false);
-        // Update the main profile view with formatted data
-        route.params.salonData = formatSalonData(editableSalonData);
+        setSalonData(formatSalonData(editableSalonData)); // Update main UI with new data
       } else {
         throw new Error(response.error?.message || 'Failed to update salon details');
       }
@@ -290,7 +272,7 @@ if (response.success === 200 && response.data) {
       <View style={styles.profileItem}>
         {icon}
         <Text style={[styles.profileText, !text && styles.profileTextEmpty]}>
-          {text || 'Not specified'}
+          {text || 'Not specified'} 
         </Text>
       </View>
     );
@@ -385,12 +367,11 @@ if (response.success === 200 && response.data) {
         }
       />
 
-      <ScrollView
+<ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-
         {/* Profile Details */}
         <View style={styles.profileDetailsSection}>
           <View style={styles.sectionHeader}>
@@ -410,7 +391,6 @@ if (response.success === 200 && response.data) {
               text={salonData?.currency || 'INR - Indian Rupee'}
             />
           </View>
-
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Location Details</Text>
           </View>
@@ -429,7 +409,7 @@ if (response.success === 200 && response.data) {
             />
             <ProfileItem
               icon={<MaterialCommunityIcons name="police-badge-outline" size={20} color="#273186" />}
-              text={salonData?.landmark || '-'}
+              text={salonData?.country || '-'}
             />
             <ProfileItem
               icon={<MaterialCommunityIcons name="store-outline" size={20} color="#273186" />}

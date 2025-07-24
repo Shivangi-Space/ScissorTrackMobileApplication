@@ -186,6 +186,8 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isOtpRequestInProgress, setIsOtpRequestInProgress] = useState(false);
   const [showCustomAlert, setShowCustomAlert] = useState(false);
+  const isOtpDisabled = otpButtonDisabled || isOtpRequestInProgress || resendTimer > 0;
+
   const [formData, setFormData] = useState({
     customerId: '',
     salonName: '',
@@ -293,13 +295,15 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       // Ensure calling code is present
       const countryCode = `+${phoneInput.current?.getCallingCode?.() || '91'}`;
 
-      // Convert logo to base64 if needed
+
       let logoBase64 = null;
-      if (formData.salonLogo) {
+      if (formData.salonLogo && formData.salonLogo !== 'null' && formData.salonLogo !== '') {
         try {
           if (formData.salonLogo.startsWith('data:image')) {
+            // If it's already a base64 string, use it directly
             logoBase64 = formData.salonLogo;
-          } else {
+          } else if (formData.salonLogo.startsWith('http')) {
+            // If it's a URL, fetch and convert to base64
             const response = await fetch(formData.salonLogo);
             const blob = await response.blob();
             const reader = new FileReader();
@@ -308,8 +312,10 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
               reader.readAsDataURL(blob);
             });
           }
+          // If salonLogo is null or empty string, logoBase64 remains null
         } catch (error) {
           console.error('Error converting logo to base64:', error);
+          logoBase64 = null; // Ensure it's null if conversion fails
         }
       }
 
@@ -326,7 +332,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         city: selectedCity?.value || formData.city || '',
         country: selectedCountry?.value || 'IN',
         state: selectedState?.value || 'MP',
-        salonLogo: logoBase64,
+        salonLogo: logoBase64 || null,
         salonPhoneNumber: formData.phoneNumber || '', // ✅ Always string
         countryCode: countryCode || '+91',            // ✅ Always string
         salonStatus: 'active',
@@ -434,6 +440,20 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     }
   }, [formData?.phoneNumber]);
 
+  const resetOtpStates = () => {
+    setOtpButtonDisabled(false);
+    setIsOtpInputDisabled(true);
+    setIsOtpSent(false);
+    setVerifyOtp('');
+    setIsOtpVerified(false);
+    setName('OTP');
+    setResendTimer(null);
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
   const sendOTP = async () => {
     if (!formData.phoneNumber) {
       Snackbar.show({
@@ -442,6 +462,8 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       });
       return;
     }
+    resetOtpStates();
+    
     const phoneRegex = /^\+?[1-9]\d{9,14}$/;
     if (!phoneRegex.test(formData.phoneNumber)) {
       return;
@@ -951,7 +973,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   defaultCode={selectedCountryCode || 'IN'}
                   layout="first"
                   onChangeText={(text) => {
-                    const numericValue = text.replace(/[^0-9]/g, '');
+                    const numericValue = text.replace(/[^0-9    ]/g, '');
                     setPhoneNumber(numericValue);
                     setValue(numericValue);
                     handleInputChange('phoneNumber', numericValue);
@@ -975,10 +997,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
 
                     // Enable OTP button when phone number changes
                     if (numericValue.length === 10) {
+                      setIsOtpButtonVisible(true);
                       setOtpButtonDisabled(false);
-                      setIsOtpButtonVisible(true); // ✅ Show OTP button again
+                      setValue(numericValue); // ✅ Ensure value is updated here
+                    } else {
+                      setIsOtpButtonVisible(false);
+                      setOtpButtonDisabled(true); // ⛔ Disable it explicitly when <10
                     }
-
+                    
                     // Remove phoneNumberRequired error if user starts typing
                     if (validationErrors.phoneNumberRequired) {
                       setValidationErrors(prev => ({
@@ -1096,14 +1122,19 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                         setIsOtpInputDisabled(false);
                       }
                     }}
-                    disabled={
-                      otpButtonDisabled ||
-                      !value ||
-                      value.length !== 10 ||
-                      validationErrors.phoneNumberInvalidLength !== '' ||
-                      isOtpRequestInProgress ||
-                      (resendTimer !== null && resendTimer > 0)
-                    }
+                    // disabled={
+                    //   otpButtonDisabled ||
+                    //   !value ||
+                    //   value.length !== 10 ||
+                    //   validationErrors.phoneNumberInvalidLength !== '' ||
+                    //   isOtpRequestInProgress ||
+                    //   (resendTimer !== null && resendTimer > 0)
+                    // }
+                    // disabled={
+                    //   otpButtonDisabled || isOtpRequestInProgress || resendTimer > 0
+                    // }
+                    disabled={isOtpDisabled}
+                    
                     style={{
                       marginLeft: responsiveWidth(2),
                     }}
@@ -1119,13 +1150,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                         borderRadius: 10,
                         fontSize: responsiveFontSize(1.6),
                         textAlign: 'center',
-                        opacity: (
-                          otpButtonDisabled ||
-                          !value ||
-                          value.length !== 10 ||
-                          isOtpRequestInProgress ||
-                          (resendTimer !== null && resendTimer > 0)
-                        ) ? 0.5 : 1,
+                        // opacity: (
+                        //   otpButtonDisabled ||
+                        //   !value ||
+                        //   value.length !== 10 ||
+                        //   isOtpRequestInProgress ||
+                        //   (resendTimer !== null && resendTimer > 0)
+                        // ) ? 0.5 : 1,
+                        opacity: isOtpDisabled ? 0.5 : 1, // ✅ consistent with disabled state
                       }}>
                       {isSendingOtp ? 'Sending...' :
                         (otpButtonDisabled || (resendTimer !== null && resendTimer > 0)) ? 'Sent' :
@@ -1324,11 +1356,18 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 valueField="value"
                 placeholder="Select your state"
                 value={selectedState}
+                // onChange={item => {
+                //   if (!userManuallyChangedCountry) {
+                //     setSelectedState(item);
+                //     handleInputChange('state', item.label);
+                //   }
+                // }}
                 onChange={item => {
-                  if (!userManuallyChangedCountry) {
-                    setSelectedState(item);
-                    handleInputChange('state', item.label);
-                  }
+                  setSelectedState(item);
+                  handleInputChange('state', item.label);
+                  // Reset city when state changes
+                  setSelectedCity(null);
+                  setFormData(prev => ({...prev, city: ''}));
                 }}
                 activeColor="#E194D3"
                 showsVerticalScrollIndicator={false}
