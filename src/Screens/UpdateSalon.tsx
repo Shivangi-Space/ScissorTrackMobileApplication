@@ -28,7 +28,7 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import DocumentPickerComponent from './DocumentPicker';
-import { getSingleSalon } from '../Store/Api';
+import { getSingleSalon, updateSalon } from '../Store/Api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -87,14 +87,6 @@ const salonFormSchema = yup.object().shape({
     .string()
     .matches(/^\d{1,5}$/, 'Shop number must contain up to 5 digits')
     .required('Shop number is required'),
-
-  landmark: yup
-    .string()
-    .matches(
-      /^[A-Za-z0-9\s,.\-/&#'()]+$/,
-      'Only letters, numbers, and common symbols (,./-&#\'()) are allowed',
-    )
-    .required('Landmark is required'),
 
   city: yup
     .string()
@@ -248,57 +240,52 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   const handleSubmit = async () => {
     try {
       setIsAdding(true);
-      // Check all mandatory fields and set validation errors
+  
       const errors: any = {};
-
+  
+      // Validation
       if (!formData.salonName?.trim()) {
         errors.salonName = 'This field is required';
       }
-      // Email validation
+  
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!formData.email?.trim()) {
         errors.email = 'This field is required';
       } else if (!emailRegex.test(formData.email)) {
         errors.email = 'Enter a valid email';
       }
+  
       if (!formData.phoneNumber?.trim()) {
         errors.phoneNumberRequired = 'This field is required';
       } else if (formData.phoneNumber.length !== 10) {
         errors.phoneNumberInvalidLength = 'Phone number must be exactly 10 digits';
       }
-
-
+  
       if (!formData.shopNumber?.trim()) {
         errors.shopNumber = 'This field is required';
       }
+  
       if (!formData.address?.trim()) {
         errors.address = 'This field is required';
       }
+  
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {
         errors.pincode = 'Pincode must be of 6 digits';
       }
-      if (!selectedCountry) {
-        errors.country = 'This field is required';
-      }
-      if (!selectedState) {
-        errors.state = 'This field is required';
-      }
-      if (!selectedCity) {
-        errors.city = 'This field is required';
-      }
-      if (!selectedcurrency) {
-        errors.currency = 'This field is required';
-      }
-
-      // If there are any validation errors, show them and stop submission
+  
+      if (!selectedCountry) errors.country = 'This field is required';
+      if (!selectedState) errors.state = 'This field is required';
+      if (!selectedCity) errors.city = 'This field is required';
+      // if (!selectedcurrency) errors.currency = 'This field is required';
+  
       if (Object.keys(errors).length > 0) {
         setValidationErrors(errors);
         setIsAdding(false);
         return;
       }
-
+  
       if (!formData.customerId) {
         Toast.show({
           type: 'error',
@@ -310,7 +297,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         });
         return false;
       }
-      // Check pincode length before proceeding with form validation
+  
       if (!formData.pincode || formData.pincode.length !== 6) {
         setValidationErrors(prev => ({
           ...prev,
@@ -319,19 +306,17 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         setIsAdding(false);
         return;
       }
-
-      // Validate and format form data
+  
+      // Yup validation
       await salonFormSchema.validate(formData, { abortEarly: false });
-
-      // Convert logo to base64 if it exists
+  
+      // Convert logo to base64 if required
       let logoBase64 = null;
       if (formData.salonLogo) {
         try {
-          // If Logo is already base64, use it directly
           if (formData.salonLogo.startsWith('data:image')) {
             logoBase64 = formData.salonLogo;
           } else {
-            // If Logo is a file path, convert it to base64
             const response = await fetch(formData.salonLogo);
             const blob = await response.blob();
             const reader = new FileReader();
@@ -344,45 +329,60 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
           console.error('Error converting logo to base64:', error);
         }
       }
-
+  
       const salonData = {
-        ...formData,
-        phoneNumber: value,
-        countryCurrency: selectedcurrency?.value || 'INR',
+        customerId: formData.customerId,
+        salonId: formData.salonId,
+        salonName: formData.salonName,
+        salonType: formData.salonType || '',
+        salonEmail: formData.email,
+        salonAddress: formData.address,
+        shopNumber: formData.shopNumber?.toString().trim() !== '' ? formData.shopNumber.toString() : undefined,
+        pincode: formData.pincode?.toString(),
+        city: selectedCity?.value || formData.city,
         country: selectedCountry?.value || 'IN',
         state: selectedState?.value || 'MP',
-        city: selectedCity?.value || formData.city,
-        salonType: formData.salonType || '',
-        Logo: formData.salonLogo || null,
-        pincode: formData.pincode?.toString(),
-        shopNumber: formData.shopNumber?.toString().trim() !== '' ? formData.shopNumber.toString() : undefined,
-        currency: selectedcurrency?.value || 'INR' // Add this line to include currency in payload
+        salonLogo: logoBase64 || null,
+        salonPhoneNumber: formData?.phoneNumber,
+        countryCode: formData?.countryCode,
       };
-
-      // Navigate to working hours with the validated data
-      navigation.navigate('workinghours', {
-        salonData: {
-          ...salonData,
-          currency: salonData.currency,
-        }
-      });
+  
+      // 🔥 Call Update API
+      console.log('Before api call: ', JSON.stringify(salonData, null, 2));
+      const result = await updateSalon(salonData);
+      console.log('Update salon api response: ', JSON.stringify(result, null, 2));
+  
+      if (result.success) {
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Salon updated successfully',
+          visibilityTime: 3000,
+          position: 'bottom',
+        });
+  
+        navigation.goBack(); // ⬅️ Navigate back to Salon Profile
+      } else {
+        throw new Error(result.error || 'Failed to update salon');
+      }
+  
     } catch (error: any) {
-      console.error('❌ Validation Error:', {
+      console.error('❌ Validation/Update Error:', {
         message: error.message,
         details: error.response?.data || error.inner
       });
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.message || 'Failed to validate salon data',
+        text2: error.message || 'Failed to update salon',
         position: 'bottom',
         visibilityTime: 3000,
-        autoHide: true,
       });
     } finally {
       setIsAdding(false);
     }
   };
+  
 
   const countryCurrencyMap: Record<string, string> = {
     'IN': 'INR',
