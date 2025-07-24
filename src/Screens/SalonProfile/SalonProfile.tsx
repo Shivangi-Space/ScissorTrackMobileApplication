@@ -20,7 +20,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
 import { TextInput } from 'react-native-gesture-handler';
-import { updateSalon } from '../../Store/Api';
+import { getSingleSalon, updateSalon } from '../../Store/Api';
 import Toast from 'react-native-toast-message';
 import LinearGradient from 'react-native-linear-gradient';
 import RNModal from 'react-native-modal';
@@ -69,12 +69,61 @@ type ValidationErrors = {
 
 const SalonProfile = ({ route }: SalonProfileProps) => {
   const navigation = useNavigation();
-  const { salonData } = route.params;
+  // const { salonData } = route.params;
+  const [salonData, setSalonData] = useState<SalonData | null>(null);
+  const [loading, setLoading] = useState(true);
 
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+
+  // Fetch salon data when component mounts
+  useEffect(() => {
+    const fetchSalonData = async () => {
+      try {
+        setLoading(true);
+        // Get IDs from AsyncStorage
+        const [customerId, salonId] = await Promise.all([
+          AsyncStorage.getItem('customerId'),
+          AsyncStorage.getItem('salonId')
+        ]);
+        console.log('Fetched IDs:', { customerId, salonId }); // You already have this
+        
+        if (!customerId || !salonId) {
+          console.error('Missing IDs - Customer:', customerId, 'Salon:', salonId);
+          throw new Error('Customer ID or Salon ID not found');
+        }
+        // Call API to get fresh data
+        const response = await getSingleSalon(customerId, salonId);
+console.log("API Response:", JSON.stringify(response, null, 2));
+
+if (response.success === 200 && response.data) {
+  console.log("Setting salon data:", response.data);
+  setSalonData(response.data);
+} else {
+  // console.error("API Error:", response.error);
+  throw new Error(response.error?.message || 'Failed to fetch salon data');
+}
+      } catch (error) {
+        // console.error('Error fetching salon data:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to load salon data',
+          position: 'bottom'
+        });
+        // Fallback to route params if available
+        if (route.params?.salonData) {
+          setSalonData(route.params.salonData);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchSalonData();
+  }, []);
 
   // Format salon data exactly as per form data
   const formatSalonData = (data: SalonData): SalonData => {
@@ -98,13 +147,19 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
     };
   };
 
-  const [editableSalonData, setEditableSalonData] = useState<SalonData>(
-    formatSalonData(salonData)
-  );
+  const [editableSalonData, setEditableSalonData] = useState<SalonData | null>(null);
+
 
   // Add useEffect to log state changes
   useEffect(() => {
   }, [editableSalonData]);
+
+  useEffect(() => {
+    if (salonData) {
+      setEditableSalonData(formatSalonData(salonData));
+    }
+  }, [salonData]);
+  
 
   // Update validateSalonData to return ValidationErrors
   const validateSalonData = (data: SalonData): { isValid: boolean; errors: ValidationErrors } => {
@@ -296,6 +351,14 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
       });
     }
   };
+
+  if (loading || !salonData) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#273186" />
+      </View>
+    );
+  }
   
   return (
     <View style={styles.container}>

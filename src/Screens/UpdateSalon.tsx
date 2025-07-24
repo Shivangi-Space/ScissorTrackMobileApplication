@@ -236,56 +236,47 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     return text[0].toUpperCase() + text.slice(1).toLowerCase();
   };
 
-
   const handleSubmit = async () => {
     try {
       setIsAdding(true);
-  
+
       const errors: any = {};
-  
-      // Validation
-      if (!formData.salonName?.trim()) {
-        errors.salonName = 'This field is required';
-      }
-  
+
+      // Input validation
+      if (!formData.salonName?.trim()) errors.salonName = 'This field is required';
+
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!formData.email?.trim()) {
         errors.email = 'This field is required';
       } else if (!emailRegex.test(formData.email)) {
         errors.email = 'Enter a valid email';
       }
-  
+
       if (!formData.phoneNumber?.trim()) {
-        errors.phoneNumberRequired = 'This field is required';
+        errors.phoneNumber = 'This field is required';
       } else if (formData.phoneNumber.length !== 10) {
-        errors.phoneNumberInvalidLength = 'Phone number must be exactly 10 digits';
+        errors.phoneNumber = 'Phone number must be exactly 10 digits';
       }
-  
-      if (!formData.shopNumber?.trim()) {
-        errors.shopNumber = 'This field is required';
-      }
-  
-      if (!formData.address?.trim()) {
-        errors.address = 'This field is required';
-      }
-  
+
+      if (!formData.shopNumber?.trim()) errors.shopNumber = 'This field is required';
+      if (!formData.address?.trim()) errors.address = 'This field is required';
+
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {
         errors.pincode = 'Pincode must be of 6 digits';
       }
-  
+
       if (!selectedCountry) errors.country = 'This field is required';
       if (!selectedState) errors.state = 'This field is required';
       if (!selectedCity) errors.city = 'This field is required';
-      // if (!selectedcurrency) errors.currency = 'This field is required';
-  
+
       if (Object.keys(errors).length > 0) {
         setValidationErrors(errors);
         setIsAdding(false);
         return;
       }
-  
+
       if (!formData.customerId) {
         Toast.show({
           type: 'error',
@@ -297,20 +288,11 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         });
         return false;
       }
-  
-      if (!formData.pincode || formData.pincode.length !== 6) {
-        setValidationErrors(prev => ({
-          ...prev,
-          pincode: 'Pincode must be of 6 digits'
-        }));
-        setIsAdding(false);
-        return;
-      }
-  
-      // Yup validation
-      await salonFormSchema.validate(formData, { abortEarly: false });
-  
-      // Convert logo to base64 if required
+
+      // Ensure calling code is present
+      const countryCode = `+${phoneInput.current?.getCallingCode?.() || '91'}`;
+
+      // Convert logo to base64 if needed
       let logoBase64 = null;
       if (formData.salonLogo) {
         try {
@@ -320,7 +302,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
             const response = await fetch(formData.salonLogo);
             const blob = await response.blob();
             const reader = new FileReader();
-            logoBase64 = await new Promise((resolve) => {
+            logoBase64 = await new Promise(resolve => {
               reader.onloadend = () => resolve(reader.result);
               reader.readAsDataURL(blob);
             });
@@ -329,29 +311,30 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
           console.error('Error converting logo to base64:', error);
         }
       }
-  
+
+      // Prepare payload
       const salonData = {
         customerId: formData.customerId,
-        salonId: formData.salonId,
+        salonId: route.params.salonId,
         salonName: formData.salonName,
         salonType: formData.salonType || '',
         salonEmail: formData.email,
         salonAddress: formData.address,
-        shopNumber: formData.shopNumber?.toString().trim() !== '' ? formData.shopNumber.toString() : undefined,
-        pincode: formData.pincode?.toString(),
-        city: selectedCity?.value || formData.city,
+        shopNumber: formData.shopNumber?.toString() || '',
+        pincode: formData.pincode?.toString() || '',
+        city: selectedCity?.value || formData.city || '',
         country: selectedCountry?.value || 'IN',
         state: selectedState?.value || 'MP',
-        salonLogo: logoBase64 || null,
-        salonPhoneNumber: formData?.phoneNumber,
-        countryCode: formData?.countryCode,
+        salonLogo: logoBase64,
+        salonPhoneNumber: formData.phoneNumber || '', // ✅ Always string
+        countryCode: countryCode || '+91',            // ✅ Always string
+        salonStatus: 'active',
       };
-  
-      // 🔥 Call Update API
-      console.log('Before api call: ', JSON.stringify(salonData, null, 2));
+
+      console.log('📤 Updating Salon with payload:', JSON.stringify(salonData, null, 2));
       const result = await updateSalon(salonData);
-      console.log('Update salon api response: ', JSON.stringify(result, null, 2));
-  
+      console.log('✅ Update salon api response:', JSON.stringify(result, null, 2));
+
       if (result.success) {
         Toast.show({
           type: 'success',
@@ -360,12 +343,11 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
           visibilityTime: 3000,
           position: 'bottom',
         });
-  
-        navigation.goBack(); // ⬅️ Navigate back to Salon Profile
+        navigation.goBack();
       } else {
         throw new Error(result.error || 'Failed to update salon');
       }
-  
+
     } catch (error: any) {
       console.error('❌ Validation/Update Error:', {
         message: error.message,
@@ -382,7 +364,59 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       setIsAdding(false);
     }
   };
-  
+
+
+  useEffect(() => {
+    return () => {
+      // Reset all phone-related states when component unmounts
+      if (formData?.phoneNumber) {
+        setPhoneNumber(formData.phoneNumber);
+      }
+      if (formData?.countryCode) {
+        const countryFromPhoneCode = Country.getAllCountries().find(
+          c => `+${c.phonecode}` === formData.countryCode
+        );
+        if (countryFromPhoneCode) {
+          setSelectedCountryCode(countryFromPhoneCode.isoCode);
+        }
+      }
+      setValue(formData?.phoneNumber || '');
+      setFormattedValue(formData?.phoneNumber || '');
+      setIsOtpSent(false);
+      setIsOtpVerified(false);
+      setVerifyOtp('');
+      setOtpButtonDisabled(false);
+      setName('OTP');
+      setResendTimer(null);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [formData]); // Add formData as dependency
+
+  // Add navigation listener to handle screen blur
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+      // Reset states when screen loses focus
+      setPhoneNumber('');
+      setValue('');
+      setFormattedValue('');
+      setIsOtpSent(false);
+      setIsOtpVerified(false);
+      setVerifyOtp('');
+      setOtpButtonDisabled(false);
+      setName('OTP');
+      setResendTimer(null);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
 
   const countryCurrencyMap: Record<string, string> = {
     'IN': 'INR',
@@ -616,10 +650,111 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   }, [countries, formData.country]);
 
   useEffect(() => {
+    // const fetchSalonDetails = async () => {
+    //   try {
+    //     if (customerId && route.params?.salonId) {
+    //       const salonData = await getSingleSalon(customerId, route.params.salonId);
+    //       console.log("Salon data: ", JSON.stringify(salonData, null, 2));
+
+    //       if (salonData?.data) {
+    //         const data = salonData?.data;
+
+    //         // Set form data
+    //         setFormData({
+    //           customerId: data.customerId,
+    //           salonName: data.salonName,
+    //           salonType: data.salonType || '',
+    //           phoneNumber: data.salonPhoneNumber,
+    //           countryCode: data.countryCode,
+    //           email: data.salonEmail,
+    //           address: data.salonAddress,
+    //           shopNumber: data.shopNumber,
+    //           pincode: data.pincode,
+    //           city: data.city,
+    //           state: data.state,
+    //           country: data.country,
+    //           currency: 'INR',
+    //           salonLogo: data.salonLogo || '',
+    //         });
+
+    //         // Set phone input value and formatted value
+    //         setValue(data.salonPhoneNumber);
+    //         setFormattedValue(data.salonPhoneNumber);
+    //         setPhoneNumber(data.salonPhoneNumber);
+
+    //         // Find country from country code (like +1, +91, etc.)
+    //         const countryFromPhoneCode = Country.getAllCountries().find(
+    //           c => `+${c.phonecode}` === data.countryCode
+    //         );
+
+    //         if (countryFromPhoneCode) {
+    //           // Set country
+    //           const countryItem = {
+    //             label: countryFromPhoneCode.name,
+    //             value: countryFromPhoneCode.isoCode
+    //           };
+    //           setSelectedCountry(countryItem);
+
+    //           // Set country code for phone input - IMPORTANT: Use setTimeout to ensure PhoneInput is ready
+    //           setTimeout(() => {
+    //             console.log('🔍 Setting country code to:', countryFromPhoneCode.isoCode);
+    //             setSelectedCountryCode(countryFromPhoneCode.isoCode);
+    //           }, 100);
+
+    //           // Set currency based on country
+    //           const currencyCode = countryCurrencyMap[countryFromPhoneCode.isoCode] || 'INR';
+    //           const currencyItem = currency.find(c => c.value === currencyCode);
+    //           if (currencyItem) {
+    //             setSelectedcurrency(currencyItem);
+    //           }
+
+    //           // Set state if available
+    //           if (data.state) {
+    //             const statesForCountry = State.getStatesOfCountry(countryFromPhoneCode.isoCode);
+    //             const stateFromApi = statesForCountry.find(s => s.name === data.state); // Match by name
+    //             if (stateFromApi) {
+    //               setSelectedState({
+    //                 label: stateFromApi.name,
+    //                 value: stateFromApi.isoCode
+    //               });
+    //             } else {
+    //               // Fallback: Add the state name as a custom option
+    //               setSelectedState({
+    //                 label: data.state,
+    //                 value: data.state.toLowerCase().replace(/\s+/g, '-') // Custom ID
+    //               });
+    //             }
+    //           }
+    //           // Set city if available
+    //           if (data.city) {
+    //             setSelectedCity({
+    //               label: data.city,
+    //               value: data.city
+    //             });
+    //           }
+    //         } else {
+    //           console.log('❌ No country found for code:', data.countryCode);
+    //         }
+    //       }
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching salon details:', error);
+    //     Toast.show({
+    //       type: 'error',
+    //       text1: 'Error',
+    //       text2: 'Failed to load salon details',
+    //       position: 'bottom',
+    //     });
+    //   } finally {
+    //     setIsLoading(false);
+    //   }
+    // };
+
     const fetchSalonDetails = async () => {
       try {
         if (customerId && route.params?.salonId) {
           const salonData = await getSingleSalon(customerId, route.params.salonId);
+          console.log("Salon data: ", JSON.stringify(salonData, null, 2));
 
           if (salonData?.data) {
             const data = salonData?.data;
@@ -637,7 +772,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
               pincode: data.pincode,
               city: data.city,
               state: data.state,
-              country: data.country,
+              country: data.country, // This is the correct country code ("IN")
               currency: 'INR',
               salonLogo: data.salonLogo || '',
             });
@@ -647,53 +782,61 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
             setFormattedValue(data.salonPhoneNumber);
             setPhoneNumber(data.salonPhoneNumber);
 
-            // Find country from country code (like +1, +91, etc.)
-            const countryFromPhoneCode = Country.getAllCountries().find(
-              c => `+${c.phonecode}` === data.countryCode
-            );
+            // FIRST try to find country by the country code from response ("IN")
+            let countryItem = null;
+            if (data.country) {
+              countryItem = countries.find((item: any) => item.value === data.country);
+            }
 
-            if (countryFromPhoneCode) {
+            // If not found by country code, fall back to phone code
+            if (!countryItem && data.countryCode) {
+              const countryFromPhoneCode = Country.getAllCountries().find(
+                c => `+${c.phonecode}` === data.countryCode
+              );
+              if (countryFromPhoneCode) {
+                countryItem = {
+                  label: countryFromPhoneCode.name,
+                  value: countryFromPhoneCode.isoCode
+                };
+              }
+            }
+
+            if (countryItem) {
               // Set country
-              const countryItem = {
-                label: countryFromPhoneCode.name,
-                value: countryFromPhoneCode.isoCode
-              };
               setSelectedCountry(countryItem);
-
-              // Set country code for phone input - IMPORTANT: Use setTimeout to ensure PhoneInput is ready
-              setTimeout(() => {
-                console.log('🔍 Setting country code to:', countryFromPhoneCode.isoCode);
-                setSelectedCountryCode(countryFromPhoneCode.isoCode);
-              }, 100);
+              setSelectedCountryCode(countryItem.value);
 
               // Set currency based on country
-              const currencyCode = countryCurrencyMap[countryFromPhoneCode.isoCode] || 'INR';
+              const currencyCode = countryCurrencyMap[countryItem.value] || 'INR';
               const currencyItem = currency.find(c => c.value === currencyCode);
               if (currencyItem) {
                 setSelectedcurrency(currencyItem);
               }
+            }
 
-              // Set state if available
-              if (data.state) {
-                const statesForCountry = State.getStatesOfCountry(countryFromPhoneCode.isoCode);
-                const stateFromApi = statesForCountry.find(s => s.isoCode === data.state);
-                if (stateFromApi) {
-                  setSelectedState({
-                    label: stateFromApi.name,
-                    value: stateFromApi.isoCode
-                  });
-                }
-              }
-
-              // Set city if available
-              if (data.city) {
-                setSelectedCity({
-                  label: data.city,
-                  value: data.city
+            // Rest of your state and city setting logic remains the same
+            if (data.state) {
+              const statesForCountry = State.getStatesOfCountry(countryItem?.value || 'IN');
+              const stateFromApi = statesForCountry.find(s => s.isoCode === data.state);
+              if (stateFromApi) {
+                setSelectedState({
+                  label: stateFromApi.name,
+                  value: stateFromApi.isoCode
+                });
+              } else {
+                // Fallback: Add the state name as a custom option
+                setSelectedState({
+                  label: data.state,
+                  value: data.state.toLowerCase().replace(/\s+/g, '-')
                 });
               }
-            } else {
-              console.log('❌ No country found for code:', data.countryCode);
+            }
+
+            if (data.city) {
+              setSelectedCity({
+                label: data.city,
+                value: data.city
+              });
             }
           }
         }
@@ -714,9 +857,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   }, [customerId, route.params?.salonId, countries]);
 
   useEffect(() => {
-    console.log('🔍 selectedCountryCode updated to:', selectedCountryCode);
-  }, [selectedCountryCode]);
-
+    if (countries.length > 0 && formData.country) {
+      const countryFromApi = countries.find(c => c.value === formData.country);
+      if (countryFromApi && (!selectedCountry || selectedCountry.value !== formData.country)) {
+        setSelectedCountry(countryFromApi);
+        setSelectedCountryCode(countryFromApi.value);
+      }
+    }
+  }, [countries, formData.country]);
   return (
     <View style={styles.container}>
       <AppMainHeader

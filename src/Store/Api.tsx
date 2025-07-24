@@ -206,6 +206,8 @@ export async function updateSalon(salonData: any) {
       salonId: salonData.salonId,
       salonName: salonData.salonName.toLowerCase(),
       salonType: salonData.salonType || '',
+      salonPhoneNumber: salonData.salonPhoneNumber,
+      countryCode: salonData.countryCode,
       salonEmail: salonData.salonEmail,
       salonAddress: salonData.salonAddress,
       shopNumber: salonData.shopNumber,
