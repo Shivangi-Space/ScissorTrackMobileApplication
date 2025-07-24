@@ -50,6 +50,15 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [org, setOrg]: any = useContext(AuthContext);
+
+  if (org?.salonId && salonId && org.salonId !== salonId) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#6643b5" />
+      </View>
+    );
+  }
+
   const [salonId, setSalonId] = useState<string | null>('');
   const [customerId, setcustomerId] = useState<string | null>('');
   const [idSalon, setIdSalon] = useState<any>();
@@ -105,7 +114,19 @@ const Dashboard = ({ navigation, route }: any) => {
   const initializeSalonData = useCallback((data: any) => {
     if (!data || isSalonDataInitialized) return;
 
-    // console.log('🏪 Initializing salon data:', data);
+    // Verify the data has required fields
+  if (!data.salonId || !data.customerId) {
+    console.log('Invalid salon data - missing required fields');
+    return;
+  }
+
+  // Only proceed if the data matches our current context
+  if (org?.salonId && data.salonId !== org.salonId) {
+    console.log('Salon data mismatch - ignoring initialization');
+    return;
+  }
+
+  console.log('Initializing salon data:', data.salonId);
 
     const salonInfo = {
       salonName: data.salonName || data.salonName,
@@ -489,11 +510,24 @@ const Dashboard = ({ navigation, route }: any) => {
   const fetchDashboardData = async (range: string) => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
+
+      // Clear data if no valid IDs
+    setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+    setAllInvoice([]);
+    setFilteredInvoiceData([]);
       return;
     }
     setIsLoading(true);
-    setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+    // setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
     try {
+
+      // Verify the salonId matches what we expect
+    const currentSalonId = await AsyncStorage.getItem('salonId');
+    if (currentSalonId !== salonId) {
+      console.log('Salon ID mismatch - aborting fetch');
+      return;
+    }
+
       let invoiceDate = '';
       let expenseRes, serviceRes, earningRes, profitRes, invoiceRes;
       if (range === 'Today') {

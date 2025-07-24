@@ -71,7 +71,6 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
   const navigation = useNavigation();
   const { salonData } = route.params;
 
-  console.log('SalonProfile - Received salonData:', salonData);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -79,7 +78,6 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
 
   // Format salon data exactly as per form data
   const formatSalonData = (data: SalonData): SalonData => {
-    console.log('SalonProfile - Formatting salon data:', data);
     return {
       salonName: data.salonName || '',
       phoneNumber: data.phoneNumber || '',
@@ -106,7 +104,6 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
 
   // Add useEffect to log state changes
   useEffect(() => {
-    console.log('SalonProfile - Current editableSalonData:', editableSalonData);
   }, [editableSalonData]);
 
   // Update validateSalonData to return ValidationErrors
@@ -290,7 +287,6 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
         customerId: dataToSend.customerId,
         salonId: dataToSend.salonId,
         onUpdateSuccess: (updatedData: SalonData) => {
-          console.log('Update successful with:', updatedData);
           // Update both route params and local state
           route.params.salonData = updatedData;
           setEditableSalonData(formatSalonData(updatedData));

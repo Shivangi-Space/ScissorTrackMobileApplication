@@ -143,6 +143,7 @@ export async function createOrganization(formData: any) {
       salonName: formData.salonName,
       salonType: formData.salonType || '',
       phoneNumber: formData.phoneNumber,
+      countryCode: formData.countryCode,
       email: formData.email,
       address: formData.address,
       shopNumber: formData.shopNumber,

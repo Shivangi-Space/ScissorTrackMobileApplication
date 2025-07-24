@@ -56,11 +56,6 @@ interface CountryItem {
 const salonFormSchema = yup.object().shape({
   salonName: yup
     .string()
-    // .matches(
-    //   // /^[A-Za-z0-9]+(\s*[A-Za-z0-9]*)*$/,
-    //   /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
-    //   'Only alphabet characters are allowed',
-    // )
     .matches(
       /^[A-Za-z0-9\s!@#$%^&*()_+.,'"\/\\-]{1,50}$/,
       'Salon name can contain letters, numbers, and special characters',
@@ -95,14 +90,6 @@ const salonFormSchema = yup.object().shape({
     .matches(/^\d{1,5}$/, 'Shop number must contain up to 5 digits')
     .required('Shop number is required'),
 
-  // landmark: yup
-  //   .string()
-  //   .matches(
-  //     /^[A-Za-z0-9\s,.\-/&#'()]+$/,
-  //     'Only letters, numbers, and common symbols (,./-&#\'()) are allowed',
-  //   )
-  //   .required('Landmark is required'),
-
   city: yup
     .string()
     // .matches(/^[a-zA-Z\s]+$/, 'City can only contain alphabets')
@@ -118,15 +105,6 @@ const salonFormSchema = yup.object().shape({
     // .matches(/^[a-zA-Z\s]+$/, 'State can only contain alphabets')
     .required('State is required'),
 
-  // country: yup
-  //   .string()
-  //   // .matches(/^[a-zA-Z\s]+$/, 'Country can only contain alphabets')
-  //   .required('Country is required'),
-
-  // currency: yup
-  //   .string()
-
-  //   .required('currency is required'),
 });
 
 const Organization = ({ navigation }: OrganizationProps) => {
@@ -136,7 +114,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   const [selectedCity, setSelectedCity] = useState<any>(null);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [countries, setCountries] = useState<CountryItem[]>([]);
-  // const [currency, setcurrency] = useState<any>([]);
+  const [selectedCountryCode, setSelectedCountryCode] = useState<string>('+91'); // Default to India
   const [value, setValue] = useState('');
   const [formattedValue, setFormattedValue] = useState('');
   const phoneInput = useRef<PhoneInput>(null);
@@ -253,10 +231,10 @@ const Organization = ({ navigation }: OrganizationProps) => {
   const handleSubmit = async () => {
     try {
       setIsAdding(true);
-      console.log('📝 Initial Form Data:', {
-        ...formData,
-        phoneNumber: value,
-      });
+      // console.log('📝 Initial Form Data:', {
+      //   ...formData,
+      //   phoneNumber: value,
+      // });
 
       // Check all mandatory fields and set validation errors
       const errors: any = {};
@@ -356,6 +334,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
         salonId: formData.customerId,
         salonName: formData.salonName,
         phoneNumber: value,
+        countryCode: selectedCountryCode, // Add this line
         email: formData.email,
         address: formData.address,
         shopNumber: formData.shopNumber?.toString(),
@@ -492,16 +471,6 @@ const Organization = ({ navigation }: OrganizationProps) => {
     };
   }, []);
 
-
-  // const sendOtpSnackBar = () => {
-  //   ToastAndroid.showWithGravityAndOffset(
-  //     'OTP Send',
-  //     ToastAndroid.LONG,
-  //     ToastAndroid.BOTTOM,
-  //     25,
-  //     50,
-  //   );
-  // };
 
   const oTpVerification = () => {
     // If OTP already verified, prevent re-verification
@@ -653,7 +622,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   }, [customerId]);
 
   useEffect(() => {
-    console.log('Updated formData:', formData);
+    // console.log('Updated formData:', formData);
   }, [formData]);
 
   const currency = [
@@ -757,7 +726,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   return (
     <View style={styles.container}>
       <View>
-        <AppMainHeader 
+        <AppMainHeader
           title='Create Salon'
           leftButtonType='back'
         />
@@ -888,6 +857,9 @@ const Organization = ({ navigation }: OrganizationProps) => {
                             setSelectedcurrency(defaultCurrency);
                           }
                         }
+                        // This will be called when country changes
+                        const code = country.callingCode[0] ? `+${country.callingCode[0]}` : '+91';
+                        setSelectedCountryCode(code);
                       }}
                       containerStyle={{
                         borderColor: validationErrors.phoneNumber
@@ -945,7 +917,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                           borderRadius: 10,
                           marginTop: responsiveHeight(0.5),
                         },
-                        
+
                       }}
                     />
                   </View>
@@ -1278,7 +1250,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                       backgroundColor: selected ? '#E194D3' : 'transparent'
                     }}>
                       <Text style={{
-                       color: selected ? '#fff' : '#000',
+                        color: selected ? '#fff' : '#000',
                         fontSize: responsiveFontSize(2)
                       }}>
                         {item.label}
@@ -1341,7 +1313,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                   </Text>
                 ) : null}
               </View>
-              
+
               <View>
                 <Text style={styles.inputLabel}>Address *</Text>
                 <TextInput

@@ -264,6 +264,9 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
         setOrg({}); // Reset salon data in context
       }
 
+      // Add a small delay to ensure all cleanup completes
+    await new Promise(resolve => setTimeout(resolve, 500));
+
       // Reset navigation stack and navigate to SelectOrganization
       navigation.reset({
         index: 0,

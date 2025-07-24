@@ -124,6 +124,8 @@ const salonFormSchema = yup.object().shape({
 
 const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   const [selectedCountry, setSelectedCountry] = useState<any>(null);
+  // const [selectedCountryCode, setSelectedCountryCode] = useState<any>(null);
+  const [selectedCountryCode, setSelectedCountryCode] = useState<string>('IN');
   const [selectedcurrency, setSelectedcurrency] = useState<any>(null);
   const [selectedState, setSelectedState] = useState<any>(null);
   const [selectedCity, setSelectedCity] = useState<any>(null);
@@ -196,10 +198,10 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     salonName: '',
     salonType: '',
     phoneNumber: '',
+    countryCode: '',
     email: '',
     address: '',
     shopNumber: '',
-
     pincode: '',
     city: '',
     state: '',
@@ -271,9 +273,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       if (!formData.address?.trim()) {
         errors.address = 'This field is required';
       }
-      if (!formData.landmark?.trim()) {
-        errors.landmark = 'This field is required';
-      }
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {
@@ -325,14 +324,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
 
       // Convert logo to base64 if it exists
       let logoBase64 = null;
-      if (formData.Logo) {
+      if (formData.salonLogo) {
         try {
           // If Logo is already base64, use it directly
-          if (formData.Logo.startsWith('data:image')) {
-            logoBase64 = formData.Logo;
+          if (formData.salonLogo.startsWith('data:image')) {
+            logoBase64 = formData.salonLogo;
           } else {
             // If Logo is a file path, convert it to base64
-            const response = await fetch(formData.Logo);
+            const response = await fetch(formData.salonLogo);
             const blob = await response.blob();
             const reader = new FileReader();
             logoBase64 = await new Promise((resolve) => {
@@ -353,7 +352,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         state: selectedState?.value || 'MP',
         city: selectedCity?.value || formData.city,
         salonType: formData.salonType || '',
-        Logo: formData.Logo || null,
+        Logo: formData.salonLogo || null,
         pincode: formData.pincode?.toString(),
         shopNumber: formData.shopNumber?.toString().trim() !== '' ? formData.shopNumber.toString() : undefined,
         currency: selectedcurrency?.value || 'INR' // Add this line to include currency in payload
@@ -363,7 +362,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       navigation.navigate('workinghours', {
         salonData: {
           ...salonData,
-          currency: salonData.currency
+          currency: salonData.currency,
         }
       });
     } catch (error: any) {
@@ -383,7 +382,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       setIsAdding(false);
     }
   };
-  
+
   const countryCurrencyMap: Record<string, string> = {
     'IN': 'INR',
     'US': 'USD',
@@ -398,7 +397,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       setPhoneNumber(formData.phoneNumber); // ✅ actual value set
     }
   }, [formData?.phoneNumber]);
-  
+
   const sendOTP = async () => {
     if (!formData.phoneNumber) {
       Snackbar.show({
@@ -615,15 +614,25 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     }
   }, [countries, formData.country]);
 
+  const getCountryCodeFromPhoneCode = (phoneCode: string) => {
+    const cleanPhoneCode = phoneCode.replace('+', '');
+
+    // Find the country that matches this phone code
+    const country = Country.getAllCountries().find(
+      country => country.phonecode === cleanPhoneCode
+    );
+
+    return country ? country.isoCode : 'IN'; // Default to India if not found
+  }
+
   useEffect(() => {
     const fetchSalonDetails = async () => {
       try {
         if (customerId && route.params?.salonId) {
           const salonData = await getSingleSalon(customerId, route.params.salonId);
-          console.log('Single salon api: ', JSON.stringify(salonData, null, 2));
 
           if (salonData?.data) {
-            const data = salonData.data;
+            const data = salonData?.data;
 
             // Set form data
             setFormData({
@@ -631,6 +640,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
               salonName: data.salonName,
               salonType: data.salonType || '',
               phoneNumber: data.salonPhoneNumber,
+              countryCode: data.countryCode,
               email: data.salonEmail,
               address: data.salonAddress,
               shopNumber: data.shopNumber,
@@ -638,44 +648,64 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
               city: data.city,
               state: data.state,
               country: data.country,
-              currency: 'INR', // Default or fetch from API if available
+              currency: 'INR',
               salonLogo: data.salonLogo || '',
             });
 
-            // Set phone input value directly from API response
+            // Set phone input value and formatted value
             setValue(data.salonPhoneNumber);
             setFormattedValue(data.salonPhoneNumber);
+            setPhoneNumber(data.salonPhoneNumber);
 
-            // Find country from countries list based on country code from API
-            const countryFromApi = countries.find(c => c.value === data.country);
-            if (countryFromApi) {
-              setSelectedCountry(countryFromApi);
+            // Find country from country code (like +1, +91, etc.)
+            const countryFromPhoneCode = Country.getAllCountries().find(
+              c => `+${c.phonecode}` === data.countryCode
+            );
 
-              // Get states for this country
-              const statesForCountry = State.getStatesOfCountry(countryFromApi.value);
+            // console.log('🔍 Found country:', countryFromPhoneCode);
 
-              // Find state from states list based on state code from API
-              const stateFromApi = statesForCountry.find(s => s.isoCode === data.state);
-              if (stateFromApi) {
-                setSelectedState({ label: stateFromApi.name, value: stateFromApi.isoCode });
+            if (countryFromPhoneCode) {
+              // Set country
+              const countryItem = {
+                label: countryFromPhoneCode.name,
+                value: countryFromPhoneCode.isoCode
+              };
+              setSelectedCountry(countryItem);
 
-                // Get cities for this state
-                const citiesForState = City.getCitiesOfState(countryFromApi.value, stateFromApi.isoCode);
+              // Set country code for phone input - IMPORTANT: Use setTimeout to ensure PhoneInput is ready
+              setTimeout(() => {
+                console.log('🔍 Setting country code to:', countryFromPhoneCode.isoCode);
+                setSelectedCountryCode(countryFromPhoneCode.isoCode);
+              }, 100);
 
-                // Find city from cities list based on city name from API
-                const cityFromApi = citiesForState.find(c => c.name === data.city);
-                if (cityFromApi) {
-                  setSelectedCity({ label: cityFromApi.name, value: cityFromApi.name });
-                }
-              }
-            }
-
-            // Set currency if available in API response
-            if (data.currency) {
-              const currencyItem = currency.find(c => c.value === data.currency);
+              // Set currency based on country
+              const currencyCode = countryCurrencyMap[countryFromPhoneCode.isoCode] || 'INR';
+              const currencyItem = currency.find(c => c.value === currencyCode);
               if (currencyItem) {
                 setSelectedcurrency(currencyItem);
               }
+
+              // Set state if available
+              if (data.state) {
+                const statesForCountry = State.getStatesOfCountry(countryFromPhoneCode.isoCode);
+                const stateFromApi = statesForCountry.find(s => s.isoCode === data.state);
+                if (stateFromApi) {
+                  setSelectedState({
+                    label: stateFromApi.name,
+                    value: stateFromApi.isoCode
+                  });
+                }
+              }
+
+              // Set city if available
+              if (data.city) {
+                setSelectedCity({
+                  label: data.city,
+                  value: data.city
+                });
+              }
+            } else {
+              console.log('❌ No country found for code:', data.countryCode);
             }
           }
         }
@@ -694,6 +724,11 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
 
     fetchSalonDetails();
   }, [customerId, route.params?.salonId, countries]);
+
+  // Add debug useEffect to see what's happening with selectedCountryCode
+  useEffect(() => {
+    console.log('🔍 selectedCountryCode updated to:', selectedCountryCode);
+  }, [selectedCountryCode]);
 
   return (
     <View style={styles.container}>
@@ -715,7 +750,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.salonName ? 'red' : '#EEEBEB',
-                    
+
                     backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingVertical: 10,
@@ -763,11 +798,12 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   marginTop: responsiveHeight(0.6)
                 }}>
                 <View style={{ flexDirection: 'row', width: responsiveWidth(70), alignSelf: 'center' }}>
-                  
+
                   <PhoneInput
+                    key={selectedCountryCode || 'default'} 
                     ref={phoneInput}
                     value={phoneNumber}
-                    defaultCode={selectedCountry?.value || 'IN'}
+                    defaultCode={selectedCountryCode || 'IN'} 
                     layout="first"
                     onChangeText={(text) => {
                       const numericValue = text.replace(/[^0-9]/g, '');
@@ -826,10 +862,12 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                       setFormattedValue(numberOnly);
                     }}
                     onChangeCountry={(country) => {
-                      // Find corresponding country object in countries array
+                      console.log('🔍 Country changed to:', country);
                       const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
                       if (selectedCountry) {
                         setSelectedCountry(selectedCountry);
+                        setSelectedCountryCode(country.cca2); // Store just the country code
+
                         const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
                         const defaultCurrency = currency.find(item => item.value === currencyCode);
                         if (defaultCurrency) {
@@ -1101,7 +1139,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                     backgroundColor: '#f5f5f5',
                   },
                 ]}
-                containerStyle={styles.dropdownContainer}
+                containerStyle={{}}
                 itemTextStyle={{
                   color: 'black',
                   fontSize: responsiveFontSize(1.6),
@@ -1159,7 +1197,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 }}
               />
               {validationErrors.state ? (
-                <Text style={styles.errorText}>
+                <Text style={{}}>
                   {validationErrors.state}
                 </Text>
               ) : null}
@@ -1175,7 +1213,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                     backgroundColor: '#f5f5f5',
                   },
                 ]}
-                containerStyle={styles.dropdownContainer}
+                containerStyle={{}}
                 itemTextStyle={{
                   color: 'black',
                   fontSize: responsiveFontSize(1.6),
@@ -1235,7 +1273,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 }}
               />
               {validationErrors.city ? (
-                <Text style={styles.errorText}>
+                <Text style={{}}>
                   {validationErrors.city}
                 </Text>
               ) : null}

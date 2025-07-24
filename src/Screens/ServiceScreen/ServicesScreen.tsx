@@ -54,6 +54,7 @@ type ServicesScreenProps = {
         salonName: string;
         salonType: string;
         phoneNumber: string;
+        countryCode: string;
         email: string;
         address: string;
         shopNumber: string;
@@ -404,6 +405,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         salonName: salonData.salonName,
         salonType: salonData.salonType || '',
         phoneNumber: salonData.phoneNumber,
+        countryCode: salonData.countryCode,
         email: salonData.email,
         address: salonData.address,
         shopNumber: salonData.shopNumber,
