@@ -141,8 +141,6 @@ const Employee = ({ }: EmployeeProps) => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  // console.log(org);
-
   useEffect(() => {
     if (org) {
       setIdSalon(org.salonId);
@@ -158,7 +156,6 @@ const Employee = ({ }: EmployeeProps) => {
   const [shiftTimeModalVisible, setShiftTimeModalVisible] = useState(false);
 
   const [isTimePickerVisible, setTimePickerVisible] = useState(false);
-  // const [activeTimeField, setActiveTimeField] = useState({day: '', type: ''});
   const [activeTimeField, setActiveTimeField] = useState<{
     day: string;
     field: 'start' | 'end';
@@ -456,7 +453,6 @@ const Employee = ({ }: EmployeeProps) => {
       },
     },
   });
-  // console.log(employeeData);
 
   //EMployee list data
   const employeeListData = [
@@ -512,15 +508,11 @@ const Employee = ({ }: EmployeeProps) => {
     try {
       setIsLoadingServices(true);
       const response = await getAllServiceList(org.customerId, org.salonId);
-      console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2)); // Enhanced logging
+      console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2)); 
 
-      // *** MODIFIED CHECK HERE ***
-      // Check if response.data exists and is an array
       if (response?.data && Array.isArray(response.data)) {
-        // Use response.data directly as the array of services
         const servicesArray = response.data;
 
-        // Filter out services that don't have a valid serviceId
         const validServices = servicesArray.filter((service: any) => service.serviceId);
 
         if (validServices.length !== servicesArray.length) {
@@ -528,9 +520,9 @@ const Employee = ({ }: EmployeeProps) => {
         }
 
         const formattedServices = validServices.map((service: any) => ({
-          label: service.serviceName || 'Unnamed Service', // Handle potential missing names
-          value: service.serviceId, // Use the serviceId as the value
-          serviceAmount: service.currentServiceAmount, // Use currentServiceAmount based on log
+          label: service.serviceName || 'Unnamed Service', 
+          value: service.serviceId, 
+          serviceAmount: service.currentServiceAmount,
         }));
         console.log('Formatted Services List:', JSON.stringify(formattedServices, null, 2)); // Enhanced logging
         setServiceList(formattedServices);
@@ -887,7 +879,6 @@ const Employee = ({ }: EmployeeProps) => {
   const handleAddCertificate = () => { };
 
   useEffect(() => {
-    // console.log('Updated Certificates List:', selectedCertificates);
   }, [selectedCertificates]);
 
   const handleCreateEmployee = async () => {
@@ -966,7 +957,6 @@ const Employee = ({ }: EmployeeProps) => {
 
   // Log when modal opens
   useEffect(() => {
-    // console.log(`EmployeeFormModal is ${showEmployeeModal ? 'opened' : 'closed'}`);
   }, [showEmployeeModal]);
   if (!isInitialLoad && !refreshKey) return;
 
@@ -2993,7 +2983,6 @@ const Employee = ({ }: EmployeeProps) => {
                                       ...prev,
                                       [day]: {
                                         ...prev[day],
-                                        // period: prev[day].period === 'AM' ? 'PM' : 'AM'
                                         startPeriod:
                                           prev[day].startPeriod === 'AM'
                                             ? 'PM'
@@ -3032,7 +3021,6 @@ const Employee = ({ }: EmployeeProps) => {
                                       ...prev,
                                       [day]: {
                                         ...prev[day],
-                                        // period: prev[day].period === 'AM' ? 'PM' : 'AM'
                                         endPeriod:
                                           prev[day].endPeriod === 'AM'
                                             ? 'PM'
@@ -3099,11 +3087,6 @@ const Employee = ({ }: EmployeeProps) => {
                         </TouchableOpacity>
 
                         <TouchableOpacity onPress={() => {
-                          // console.log('Shift Times:');
-                          // Object.entries(workingHours).forEach(([day, times]) => {
-                          //   // console.log(`${day}: ${times.start} ${times.startPeriod} - ${times.end} ${times.endPeriod}`);
-                          // });
-
                           const isValid = handleSaveShiftTimes();
                           if (isValid) {
                             resetShiftTimes();

@@ -706,7 +706,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             try {
                 setLoading(true);
                 const response = await getSingleSalon(customerId, salonId);
-                // console.log('Salon details fetched:', JSON.stringify(response, null, 2));
 
                 const businessHours = response?.data?.businessHours;
                 const closed = response?.data?.closedDays || [];
@@ -716,9 +715,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 if (Array.isArray(businessHours)) {
                     setSalonBusinessHours(businessHours);
                     businessHours.forEach((slot: any, index: number) => {
-                        console.log(
-                            `Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`
-                        );
+                        // console.log(
+                        //     `Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`
+                        // );
                     });
                 } else {
                     console.warn('No valid business hours found in salon details.');
@@ -763,38 +762,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             gender: 'female',
         },
     ];
-    // useEffect(() => {
-    //     const fetchSkills = async () => {
-    //         try {
-    //             const response = await getAllEmployeeSkillsList(customerId, salonId);
-    //             const fetchedSkills = response?.data || [];
-    //             setSkills(fetchedSkills); // Directly set fetched skills
-    //         } catch (error) {
-    //             console.error('Error fetching skills:', error);
-    //             setSkills([]); // Set empty array on error
-    //         }
-    //     };
 
-    //     fetchSkills();
-    // }, [customerId]);
-
-    //    useEffect(() => {
-    //   const fetchSkills = async () => {
-    //     try {
-    //       const response = await getAllEmployeeSkillsList(customerId, salonId);
-    //       console.log("Skills array: ", JSON.stringify(response, null, 2));
-    //       const fetchedSkills = response?.data || [];
-    //       setSkills(fetchedSkills); // ✅ Must be an array
-    //     } catch (error) {
-    //       console.error('Error fetching skills:', error);
-    //       setSkills([]); // fallback
-    //     }
-    //   };
-
-    //   fetchSkills();
-    // }, [customerId]);
-
-    // Replace your current useEffect for fetching skills with this:
     useEffect(() => {
         const fetchSkills = async () => {
             try {
@@ -813,7 +781,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     console.warn("Unexpected skills response structure:", response);
                 }
 
-                // console.log("Fetched skills:", fetchedSkills);
                 setSkills(fetchedSkills);
             } catch (error) {
                 console.error('Error fetching skills:', error);
@@ -836,7 +803,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         try {
             setIsLoadingServices(true);
             const response = await getAllServiceList(org.customerId, org.salonId);
-            console.log('Raw Service Response:', JSON.stringify(response?.data, null, 2));
 
             let servicesArray = Array.isArray(response?.data) ? response.data : [];
             const validServices = servicesArray.filter((service: any) => service.serviceId);
@@ -951,75 +917,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         }));
     };
 
-
-    // const handleAddService = () => {
-    //     console.log('Selected Service:', {
-    //         serviceName: selectedService?.serviceName,
-    //         serviceId: selectedService?.serviceId,
-    //         commissionValue: commissionValue
-    //     });
-    //     // Reset validation errors
-    //     setModalValidationErrors({});
-    //     let hasErrors = false;
-    //     const newErrors = {
-    //         service: '',
-    //         commission: '',
-    //         target: ''
-    //     };
-
-    //     // Validate service selection
-    //     if (!selectedService?.serviceId) {
-    //         newErrors.service = 'This field is required';
-    //         hasErrors = true;
-    //     }
-
-    //     // Validate commission
-    //     if (!commissionValue) {
-    //         newErrors.commission = 'This field is required';
-    //         hasErrors = true;
-    //     }
-
-    //     // Validate target if targetBased is 'Yes'
-    //     if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
-    //         newErrors.target = 'This field is required';
-    //         hasErrors = true;
-    //     }
-
-    //     setModalValidationErrors(newErrors);
-
-    //     if (!hasErrors) {
-    //         // Your existing handleAddService logic here
-    //         const newService = {
-    //             serviceId: selectedService?.serviceId,
-    //             serviceName: selectedService?.serviceName,
-    //             commissionValue: commissionValue,
-    //             targetValue: targetValue || '0',
-    //         };
-
-    //         setEmployeeData(prevData => ({
-    //             ...prevData,
-    //             employeeSalaryDetails: {
-    //                 ...prevData.employeeSalaryDetails,
-    //                 salaryType: {
-    //                     ...prevData.employeeSalaryDetails.salaryType,
-    //                     commissionSalary: {
-    //                         ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-    //                         services: [
-    //                             ...prevData.employeeSalaryDetails.salaryType.commissionSalary.services,
-    //                             newService,
-    //                         ],
-    //                     },
-    //                 },
-    //             },
-    //         }));
-
-    //         setIsServiceModalVisible(false);
-    //         setSelectedService(null);
-    //         setCommissionValue('');
-    //         setTargetValue('');
-    //         setModalValidationErrors({ service: '', commission: '', target: '' });
-    //     }
-    // };
 
     const handleAddService = () => {
         console.log('Target set or not:', {
@@ -1205,50 +1102,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         console.log('After selection:', updatedSkills);
     };
 
-
-    // const handleSkillSelect = (item: any) => {
-    //   const isSelected = selectedSkills.some(
-    //     skill => skill.skillId === item.skillId,
-    //   );
-    //   if (isSelected) {
-    //     setSelectedSkills(
-    //       selectedSkills.filter(skill => skill.skillId !== item.skillId),
-    //     );
-    //   } else {
-    //     setSelectedSkills([...selectedSkills, item]);
-    //   }
-    //   setIsSkillsDropdownOpen(false);
-    //   console.log('After selection:', updated);
-    // };
-
-
-    // Handle manual skill addition
-
-    // const handleAddManualSkill = () => {
-    //   if (!newSkill.trim()) {
-    //     Toast.show({ type: 'error', text1: 'Please enter a skill name', position: 'top' });
-    //     return;
-    //   }
-
-    //   const newSkillItem: Skill = {
-    //     skillId: Date.now().toString(),
-    //     skillName: newSkill.trim()
-    //   };
-
-    //   console.log("Created new skill:", newSkillItem);
-
-    //   setSkills(prevSkills => [...prevSkills, newSkillItem]);
-    //   setSelectedSkills(prevSelected => [...prevSelected, newSkillItem]);
-
-    //   setEmployeeData(prevData => ({
-    //     ...prevData,
-    //     employeeSkills: [...(prevData.employeeSkills || []), newSkillItem]
-    //   }));
-
-    //   setNewSkill('');
-    //   setShowAddSkillModal(false);
-    // };
-
     const handleAddManualSkill = () => {
         if (!newSkill.trim()) {
             setSkillError('This field is required'); // show error
@@ -1278,15 +1131,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         });
     };
 
-    // Handle skill removal
-    // const removeSkill = (skillToRemove: string) => {
-    //   const updatedSkills = selectedSkills.filter(skill => skill !== skillToRemove);
-    //   setSelectedSkills(updatedSkills);
-    //   setEmployeeData(prevData => ({
-    //     ...prevData,
-    //     employeeSkills: updatedSkills
-    //   }));
-    // };
     const removeSkill = (skillToRemove: Skill) => {
         setSelectedSkills(prevSkills =>
             prevSkills.filter(skill => skill.skillId !== skillToRemove.skillId)
@@ -2461,6 +2305,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 value.customerId,
                 value.idSalon,
                 value.employeeId,
+                'today'
             );
         } catch (err) {
             console.log('error now:', err);
@@ -3448,7 +3293,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 )}
                             /> */}
 
-                            <View style={{marginHorizontal: responsiveWidth(3.5),marginBottom: responsiveHeight(1)}}>
+                            <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
                                 <DropdownComponentUI
                                     data={genderData}
                                     value={employeeData.employeeGender}
@@ -3729,15 +3574,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     <View
                                         style={{
                                             flexDirection: 'row',
-                                            justifyContent: 'space-between',
+                                            justifyContent: 'flex-start',
                                             alignItems: 'center',
-                                            marginBottom: responsiveHeight(2),
+                                            marginBottom: responsiveHeight(1),
                                             paddingHorizontal: responsiveWidth(3.5),
-                                            marginTop: responsiveHeight(1)
+                                            gap: responsiveWidth(3),
+                                            marginTop: responsiveHeight(2)
                                         }}
                                     >
                                         <View style={{
-                                            flex: 1,
+
                                         }}>
                                             <Text style={{
                                                 fontSize: responsiveFontSize(1.8),
@@ -3749,14 +3595,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </View>
                                         <TouchableOpacity
                                             style={{
-                                                flexDirection: 'row',
-                                                alignItems: 'center',
-                                                backgroundColor: '#f8f8f8',
-                                                paddingHorizontal: responsiveWidth(3),
-                                                paddingVertical: responsiveHeight(1),
-                                                borderRadius: 8,
-                                                borderWidth: 1,
-                                                borderColor: '#ddd',
+                                                marginTop: responsiveHeight(0),
+                                                height: 20,
+                                                width: 20,
                                             }}
                                             // onPress={()}
                                             onPress={() => {
@@ -3818,7 +3659,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 fontSize: responsiveFontSize(1.6),
                                                 color: '#333',
                                                 fontWeight: '500',
-                                            }}>Auto Fill</Text>
+                                            }}>
+                                                {/* Auto Fill */}
+                                            </Text>
                                         </TouchableOpacity>
                                     </View>
 
@@ -4127,7 +3970,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </Text>
                                     </View>
                                 ) : (
-                                    // Show functional dropdown when skills are available
                                     <Dropdown
                                         style={{
                                             backgroundColor: '#f5f5f5',
@@ -4157,25 +3999,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             fontSize: responsiveFontSize(1.7),
                                             paddingVertical: responsiveHeight(0.5),
                                         }}
-                                        // data={skills
-                                        //     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                                        //     .map(skill => ({
-                                        //         skillId: skill.skillId,
-                                        //         skillName: skill.skillName.charAt(0).toUpperCase() + skill.skillName.slice(1),
-                                        //         disabled: false
-                                        //     }))
-                                        // }
-                                        // data={
-                                        //     Array.isArray(skills)
-                                        //       ? skills.map(skill => ({
-                                        //           skillId: skill.skillId,
-                                        //           skillName:
-                                        //             skill.skillName?.charAt(0).toUpperCase() + skill.skillName?.slice(1),
-                                        //           disabled: false,
-                                        //         }))
-                                        //       : []
-                                        //   }
-
+                                        
                                         data={
                                             Array.isArray(skills) && skills.length > 0
                                                 ? skills.map(skill => ({
@@ -4188,13 +4012,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         maxHeight={300}
                                         labelField="skillName"
                                         valueField="skillId"
-                                        // placeholder={
-                                        //     selectedSkills.length > 0
-                                        //         ? selectedSkills.length > 3
-                                        //             ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                                        //             : selectedSkills.map(skill => skill.skillName).join(', ')
-                                        //         : "Select skills"
-                                        // }
                                         placeholder={
                                             selectedSkills.length === 0
                                                 ? "Select skills"
@@ -4246,25 +4063,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             marginRight: responsiveWidth(5),
                                             display: 'flex'
                                         }}
-                                        // renderItem={(item, selected) => (
-                                        //     <View
-                                        //         style={{
-                                        //             paddingVertical: responsiveHeight(1), // ye line me change kiya h
-                                        //             paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
-                                        //             borderRadius: responsiveWidth(2), // ye line me change kiya h
-                                        //             backgroundColor: selected ? '#E194D3' : 'transparent', // ye line me change kiya h
-                                        //         }}>
-                                        //         <Text style={{
-                                        //             // color: isSelected ? '#6643b5' : '#000',
-                                        //             color: '#000',
-                                        //             fontSize: responsiveFontSize(1.7),
-                                        //             paddingVertical: responsiveHeight(0.5),
-                                        //             paddingLeft: responsiveWidth(2),
-                                        //         }}>
-                                        //             {item.skillName}
-                                        //         </Text>
-                                        //     </View>
-                                        // )}
                                         renderItem={(item) => {
                                             const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
                                             return (
@@ -4285,7 +4083,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             fontWeight: isSelected ? '600' : '400',
                                                         }}
                                                     >
-                                                        {item.skillName}
+                                                        {capitalizeFirstLetter(item.skillName)}
                                                     </Text>
                                                 </View>
                                             );
@@ -4761,8 +4559,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     </View>
                                 )}
                             /> */}
-                            <View style={{marginHorizontal: responsiveWidth(3.5),marginBottom: responsiveHeight(1)}}>
-                            <DropdownComponentUI
+                            <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
+                                <DropdownComponentUI
                                     data={employeeTypeData}
                                     value={employeeData.employeeType}
                                     placeholder="Employee type"
@@ -4772,7 +4570,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     }}
                                     showSearch={false}
                                     labelField="label"
-                                valueField="value"
+                                    valueField="value"
                                     maxHeight={300}
                                     widthPercent={84.5}
                                 />
@@ -4877,22 +4675,22 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     )}
                                 /> */}
 
-                                <View style={{marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1)}}>
-                            <DropdownComponentUI
-                                    data={salaryTypeData}
-                                    value={employeeData?.employeeSalaryDetails?.type}
-                                    placeholder="Salary type"
-                                    onChange={item => {
-                                        handleSalaryTypeChange(item.value);
-                                    }}
-                                    showSearch={false}
-                                    labelField="label"
-                                    valueField="value"
-                                    maxHeight={300}
-                                    widthPercent={84.5}
-                                />
+                                <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
+                                    <DropdownComponentUI
+                                        data={salaryTypeData}
+                                        value={employeeData?.employeeSalaryDetails?.type}
+                                        placeholder="Salary type"
+                                        onChange={item => {
+                                            handleSalaryTypeChange(item.value);
+                                        }}
+                                        showSearch={false}
+                                        labelField="label"
+                                        valueField="value"
+                                        maxHeight={300}
+                                        widthPercent={84.5}
+                                    />
 
-                            </View>
+                                </View>
                                 {validationErrors?.type ? (
                                     <Text
                                         style={{

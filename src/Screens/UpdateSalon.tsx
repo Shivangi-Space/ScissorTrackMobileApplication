@@ -274,10 +274,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       if (!formData.landmark?.trim()) {
         errors.landmark = 'This field is required';
       }
-      // if (!formData.pincode || formData.pincode.length !== 6) {
-      //   errors.pincode = 'Pincode must be of 6 digits';
-      // }
-      // Pincode validation
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';
       } else if (formData.pincode.length !== 6) {
@@ -467,11 +463,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       }
     } catch (error) {
       console.error('Error sending OTP:', error.message);
-      // Toast.show({
-      //   text1: 'OTP Error',
-      //   text2: 'Failed to send OTP',
-      //   type: 'error',
-      // });
     }
   };
   const sendOtpSnackBar = () => {
@@ -488,11 +479,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     console.log('Stored OTP:', otp);
     console.log('Entered OTP:', verifyOtp);
     if (!verifyOtp || verifyOtp.length < 4) {
-      // Toast.show({
-      //   text1: 'Missing OTP',
-      //   text2: 'Please enter the OTP to verify.',
-      //   type: 'error',
-      // });
       return;
     }
 
@@ -517,13 +503,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       setIsSubmitButtonDisabled(false);
       setVerificationField(false);
     } else {
-      // Toast.show({
-      //   text1: 'Verification Failed',
-      //   text2: 'Incorrect OTP. Please try again!',
-      //   type: 'error',
-      // });
-
-      // Re-enable OTP after 5 seconds
       setTimeout(() => {
         setOtpButtonDisabled(false);
         setName('Resend');
@@ -637,77 +616,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   }, [countries, formData.country]);
 
   useEffect(() => {
-    // const fetchSalonDetails = async () => {
-    //   try {
-    //     if (customerId && route.params?.salonId) {
-    //       const salonData = await getSingleSalon(customerId, route.params.salonId);
-    //       console.log('Single salon api: ', JSON.stringify(salonData, null, 2));
-
-    //       if (salonData?.data) {
-    //         const data = salonData.data;
-
-    //         // Set form data
-    //         setFormData({
-    //           customerId: data.customerId,
-    //           salonName: data.salonName,
-    //           salonType: data.salonType || '',
-    //           phoneNumber: data.salonPhoneNumber,
-    //           email: data.salonEmail,
-    //           address: data.salonAddress,
-    //           shopNumber: data.shopNumber,
-    //           pincode: data.pincode,
-    //           city: data.city,
-    //           state: data.state,
-    //           country: data.country,
-    //           currency: 'INR', // Default or fetch from API if available
-    //           salonLogo: data.salonLogo || '',
-    //         });
-
-    //         // Set phone input value
-    //         setValue(data.salonPhoneNumber);
-
-    //         // Set dropdown values
-    //         const country = countries.find(c => c.label === data.country);
-    //         if (country) {
-    //           setSelectedCountry(country);
-
-    //           // Find and set state
-    //           const states = State.getStatesOfCountry(country.value);
-    //           const state = states.find(s => s.name === data.state);
-    //           if (state) {
-    //             setSelectedState({ label: state.name, value: state.isoCode });
-
-    //             // Find and set city
-    //             const cities = City.getCitiesOfState(country.value, state.isoCode);
-    //             const city = cities.find(c => c.name === data.city);
-    //             if (city) {
-    //               setSelectedCity({ label: city.name, value: city.name });
-    //             }
-    //           }
-    //         }
-
-    //         // Set currency if available in API response
-    //         if (data.currency) {
-    //           const currencyItem = currency.find(c => c.value === data.currency);
-    //           if (currencyItem) {
-    //             setSelectedcurrency(currencyItem);
-    //           }
-    //         }
-    //       }
-    //     }
-    //   } catch (error) {
-    //     console.error('Error fetching salon details:', error);
-    //     Toast.show({
-    //       type: 'error',
-    //       text1: 'Error',
-    //       text2: 'Failed to load salon details',
-    //       position: 'bottom',
-    //     });
-    //   } finally {
-    //     setIsLoading(false);
-    //   }
-    // };
-
     const fetchSalonDetails = async () => {
       try {
         if (customerId && route.params?.salonId) {
@@ -807,7 +715,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   styles.textInput,
                   {
                     borderColor: validationErrors.salonName ? 'red' : '#EEEBEB',
-                    // backgroundColor: 'white',
+                    
                     backgroundColor: '#f5f5f5',
                     borderRadius: 10,
                     paddingVertical: 10,

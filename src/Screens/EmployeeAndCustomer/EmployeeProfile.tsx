@@ -1567,8 +1567,8 @@ const EmployeeProfileScreen = () => {
       setShowAddSkillModal(false);
     }
   };
-  
-const updateFormSchema = yup.object().shape({
+
+  const updateFormSchema = yup.object().shape({
     employeeName: yup.string()
       .matches(
         /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
@@ -2201,23 +2201,17 @@ const updateFormSchema = yup.object().shape({
     }
   }, [shiftTimeModalVisible]);
 
-
-
   // const populateWorkingHoursFromEditableData = () => {
   //   if (editableData?.employeeShiftTime && Array.isArray(editableData.employeeShiftTime)) {
   //     const updatedWorkingHours = { ...workingHours };
   //     editableData.employeeShiftTime.forEach(shift => {
-  //       const { day, startTime, endTime } = shift;
-  //       if (day && startTime && endTime) {
-  //         // Extract period (AM/PM) from time
-  //         const startMatch = startTime.match(/(AM|PM)/i);
-  //         const endMatch = endTime.match(/(AM|PM)/i);
+  //       const { day, start, startPeriod, end, endPeriod } = shift;
+  //       if (day && start && end) {
   //         updatedWorkingHours[day] = {
-  //           start: startTime.replace(/(AM|PM)/i, '').trim(),
-  //           startPeriod: startMatch ? startMatch[0] : 'AM',
-  //           end: endTime.replace(/(AM|PM)/i, '').trim(),
-  //           endPeriod: endMatch ? endMatch[0] : 'AM',
-  //           period: startMatch ? startMatch[0] : 'AM', // fallback
+  //           start,
+  //           startPeriod: startPeriod || 'AM',
+  //           end,
+  //           endPeriod: endPeriod || 'PM',
   //         };
   //       }
   //     });
@@ -2226,22 +2220,34 @@ const updateFormSchema = yup.object().shape({
   // };
 
   const populateWorkingHoursFromEditableData = () => {
-    if (editableData?.employeeShiftTime && Array.isArray(editableData.employeeShiftTime)) {
-      const updatedWorkingHours = { ...workingHours };
-      editableData.employeeShiftTime.forEach(shift => {
-        const { day, start, startPeriod, end, endPeriod } = shift;
-        if (day && start && end) {
-          updatedWorkingHours[day] = {
-            start,
-            startPeriod: startPeriod || 'AM',
-            end,
-            endPeriod: endPeriod || 'PM',
-          };
-        }
-      });
-      setWorkingHours(updatedWorkingHours);
-    }
+    const updatedWorkingHours: Record<string, any> = {};
+
+    orderedDays.forEach(day => {
+      const shift = editableData?.employeeShiftTime?.find(item => item.day === day);
+
+      if (shift) {
+        // If shift data is available for the day, use it
+        updatedWorkingHours[day] = {
+          start: shift.start || '00:00',
+          startPeriod: shift.startPeriod || 'AM',
+          end: shift.end || '00:00',
+          endPeriod: shift.endPeriod || 'PM',
+        };
+      } else {
+        // Default values if shift is missing or empty
+        updatedWorkingHours[day] = {
+          start: '00:00',
+          startPeriod: 'AM',
+          end: '00:00',
+          endPeriod: 'PM',
+        };
+      }
+    });
+
+    setWorkingHours(updatedWorkingHours);
   };
+
+
   const [closedDays, setClosedDays] = useState<string[]>([]);
   const orderedDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const fullDayMap: Record<string, string> = {
@@ -2685,7 +2691,7 @@ const updateFormSchema = yup.object().shape({
       console.log('✅ API response:', response);
 
       if (response?.status === 200) {
-        setIsEditModalVisible(false); // ✅ CLOSE MODAL FIRST
+        // setIsEditModalVisible(false); // ✅ CLOSE MODAL FIRST
 
         setIsRefetching(true); // Loader starts now
 
@@ -3873,7 +3879,7 @@ const updateFormSchema = yup.object().shape({
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Gender</Text>
-                
+
                 <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
                   <DropdownComponentUI
                     data={genderData}
@@ -4136,15 +4142,14 @@ const updateFormSchema = yup.object().shape({
 
                       <View style={{
                         flexDirection: 'row',
-                        justifyContent: 'space-between',
+                        justifyContent: 'flex-start',
                         alignItems: 'center',
-                        marginBottom: responsiveHeight(2),
+                        marginBottom: responsiveHeight(1),
                         paddingHorizontal: responsiveWidth(3.5),
-                        marginTop: responsiveHeight(1)
+                        marginTop: responsiveHeight(2),
+                        gap: responsiveWidth(3),
                       }}>
-                        <View style={{
-                          flex: 1,
-                        }}>
+                        <View style={{}}>
                           <Text style={{
                             fontSize: responsiveFontSize(1.8),
                             color: '#666',
@@ -4155,14 +4160,9 @@ const updateFormSchema = yup.object().shape({
                         </View>
                         <TouchableOpacity
                           style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            backgroundColor: '#f8f8f8',
-                            paddingHorizontal: responsiveWidth(3),
-                            paddingVertical: responsiveHeight(1),
-                            borderRadius: 8,
-                            borderWidth: 1,
-                            borderColor: '#ddd',
+                            marginTop: responsiveHeight(0),
+                            height: 20,
+                            width: 20,
                           }}
                           // onPress={()}
                           onPress={() => {
@@ -4232,136 +4232,11 @@ const updateFormSchema = yup.object().shape({
                             fontSize: responsiveFontSize(1.6),
                             color: '#333',
                             fontWeight: '500',
-                          }}>Auto Fill</Text>
+                          }}>
+                            {/* Auto Fill */}
+                          </Text>
                         </TouchableOpacity>
                       </View>
-
-                      {/* <ScrollView
-                        style={{
-                          padding: 15,
-                        }}>
-                        {Object.entries(workingHours).map(([day, hours]) => (
-                          <View
-                            key={day}
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              marginBottom: 15,
-                            }}>
-                            <Text
-                              style={{
-                                width: 40,
-                                fontSize: 12,
-                                color: '#000',
-                              }}>
-                              {day}
-                            </Text>
-                            <View
-                              style={{
-                                flex: 1,
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                              }}>
-                              <TouchableOpacity
-                                style={{
-                                  borderWidth: 1,
-                                  borderColor: '#ddd',
-                                  borderRadius: 5,
-                                  padding: 5,
-                                  width: 50,
-                                  height: 30,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}
-                                onPress={() => {
-                                  setActiveTimeField({ day, field: 'start' });
-                                  setTimePickerVisible(true);
-                                }}>
-                                <Text style={{ color: 'grey' }}>
-                                  {hours.start || '00:00'}
-                                </Text>
-                              </TouchableOpacity>
-
-                              <TouchableOpacity
-                                style={{
-                                  backgroundColor: '#f0f0f0',
-                                  padding: 5,
-                                  borderRadius: 5,
-                                  width: 30,
-                                  height: 30,
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                                onPress={() => {
-                                  setWorkingHours(prev => ({
-                                    ...prev,
-                                    [day]: {
-                                      ...prev[day],
-                                      startPeriod:
-                                        prev[day].startPeriod === 'AM' ? 'PM' : 'AM',
-                                    },
-                                  }));
-                                }}>
-                                <Text style={{ color: '#000', fontSize: 10 }}>
-                                  {hours.startPeriod || 'AM'}
-                                </Text>
-                              </TouchableOpacity>
-
-                              <Text style={{ marginHorizontal: 10, color: '#000' }}>
-                                to
-                              </Text>
-
-                              <TouchableOpacity
-                                style={{
-                                  borderWidth: 1,
-                                  borderColor: '#ddd',
-                                  borderRadius: 5,
-                                  padding: 5,
-                                  width: 50,
-                                  height: 30,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}
-                                onPress={() => {
-                                  setActiveTimeField({ day, field: 'end' });
-                                  setTimePickerVisible(true);
-                                }}>
-                                <Text style={{ color: 'grey' }}>
-                                  {hours.end || '00:00'}
-                                </Text>
-                              </TouchableOpacity>
-
-                              <TouchableOpacity
-                                style={{
-                                  backgroundColor: '#f0f0f0',
-                                  padding: 5,
-                                  borderRadius: 5,
-                                  width: 30,
-                                  height: 30,
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                                onPress={() => {
-                                  setWorkingHours(prev => ({
-                                    ...prev,
-                                    [day]: {
-                                      ...prev[day],
-                                      endPeriod:
-                                        prev[day].endPeriod === 'AM'
-                                          ? 'PM'
-                                          : 'AM',
-                                    },
-                                  }));
-                                }}>
-                                <Text style={{ color: '#000', fontSize: 10 }}>
-                                  {hours.endPeriod || 'PM'}
-                                </Text>
-                              </TouchableOpacity>
-                            </View>
-                          </View>
-                        ))}
-                      </ScrollView> */}
 
                       <ScrollView style={{ padding: 15 }}>
                         {orderedDays.map(day => {
@@ -4716,19 +4591,20 @@ const updateFormSchema = yup.object().shape({
                       labelField="skillName"
                       valueField="skillId"
                       // placeholder={
-                      //   selectedSkills.length > 0
-                      //     ? selectedSkills.map(skill => skill.skillName).join(', ')
-                      //     : isLoadingSkills
-                      //       ? "Loading skills..."
-                      //       : "Select skills"
+                      //   skills.length === 0
+                      //     ? "Select skills"
+                      //     : selectedSkills.length > 3
+                      //       ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                      //       : selectedSkills.map(skill => skill.skillName).join(', ')
                       // }
                       placeholder={
-                        skills.length === 0
+                        selectedSkills.length === 0
                           ? "Select skills"
                           : selectedSkills.length > 3
                             ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
                             : selectedSkills.map(skill => skill.skillName).join(', ')
                       }
+
                       // value={selectedSkills.map(skill => skill.skillId)}
                       value={selectedSkills
                         .filter(skill => skill.skillId !== 'no-skill')
