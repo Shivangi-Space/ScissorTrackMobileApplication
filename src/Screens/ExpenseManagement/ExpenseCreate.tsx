@@ -1119,24 +1119,6 @@ const ExpenseCreate = () => {
 
   const debouncedHandleSubmit = debounce(handleSubmit, 1000);
 
-  // const toggleModal = () => {
-  //   setExpenseVisible(!isExpenseVisible);
-  //   setExpenseData({
-  //     customerId: customerId,
-  //     salonId: idSalon,
-  //     expenseName: '',
-  //     expenseCategoryName: '',
-  //     expenseAmount: '',
-  //     expenseReceipt: '',
-  //     expenseDescription: '',
-  //     // expenseCreatedDate: new Date().toISOString().split('T')[0],
-  //     expenseCreatedDate: formatDate(new Date().toISOString().split('T')[0]),
-  //     paymentStatus: '',
-  //     paymentMode: '',
-  //     expensePaidBy: 'Self', // Reset default payer
-  //   });
-  // };
-
   const toggleModal = () => {
     setExpenseVisible(!isExpenseVisible);
     // Reset all form data
@@ -1882,21 +1864,9 @@ const ExpenseCreate = () => {
             </ScrollView>
           )}
 
-          {/* Add button */}
-          {/* <TouchableOpacity onPress={toggleModal} style={styles.AddButtonContainer}>
-          <LinearGradient
-            colors={['#E194D3', '#273186']}
-            start={{ x: 0.65, y: 0.95 }}
-            end={{ x: 0.41, y: 0.01 }}
-            locations={[0, 1]}
-            style={styles.AddButtonCircular}
-          >
-            <Text style={styles.AddText}>+</Text>
-          </LinearGradient>
-        </TouchableOpacity> */}
           <AddButton
             onPress={toggleModal}
-            containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} // override default position
+            containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} 
           />
           {/* Add Expense Modal */}
           {!isExpenseVisible && (

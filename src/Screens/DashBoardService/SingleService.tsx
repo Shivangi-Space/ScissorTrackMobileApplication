@@ -781,12 +781,7 @@ const SingleService = () => {
         }));
         setCurrentServiceData(response.data);
 
-        // if (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) {
-        //   response.data.serviceProviderEmployees.forEach((emp: any, index: number) => {
-        //     console.log(`Employee ${index + 1}: Name = ${emp.employeeName}, Status = ${emp.employeeStatus}`);
-        //   });
-        //   setServiceProviderEmployees(response.data.serviceProviderEmployees);
-        // }
+
         if (
           (response.data.serviceProviderEmployees && Array.isArray(response.data.serviceProviderEmployees)) ||
           (response.data.employeeFromInvoice && Array.isArray(response.data.employeeFromInvoice))
@@ -1453,18 +1448,7 @@ const SingleService = () => {
     getCustomerIdFromLocalStorage();
   }, []);
 
-  // Add this useEffect to initialize data when component mounts
-  // useEffect(() => {
-  //   if (customerId && idSalon) {
-  //     console.log('Initializing data with:', { customerId, idSalon });
-  //     if (selectedTab === 'Customer') {
-  //       getCustomerList(customerId, idSalon, serviceId);
-  //     } else {
-  //       getEmployeeList(customerId, idSalon);
-  //     }
-  //   }
-  // }, [customerId, idSalon]);
-  useFocusEffect(
+ useFocusEffect(
     useCallback(() => {
       // Hard refresh service data and tabs whenever screen is re-focused
       fetchServiceData();
@@ -1544,20 +1528,6 @@ const SingleService = () => {
       });
     }
   };
-
-  // const handleUpdateInputChange = (field: string, value: any) => {
-  //   if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
-  //     setUpdateServiceFormData(prev => ({
-  //       ...prev,
-  //       [field]: value.map(emp => emp.employeeId || emp),
-  //     }));
-  //   } else {
-  //     setUpdateServiceFormData(prev => ({
-  //       ...prev,
-  //       [field]: value,
-  //     }));
-  //   }
-  // };
 
   const handleUpdateInputChange = (field: string, value: any) => {
     if (field === 'serviceProviderEmployees' && Array.isArray(value)) {
@@ -1640,21 +1610,7 @@ const SingleService = () => {
         // Extract employee IDs
         const employeeIds = (data.serviceProviderEmployees || []).map((emp: any) => emp.employeeId);
 
-        // Set fresh form data
-        // setUpdateServiceFormData({
-        //   serviceId: data.serviceId,
-        //   customerId: data.customerId,
-        //   salonId: data.salonId,
-        //   serviceName: data.serviceName || '',
-        //   serviceCategoryId: data.serviceCategoryId || '',
-        //   serviceProviderEmployees: employeeIds,
-        //   serviceAmount: data.currentServiceAmount?.toString() || '',
-        //   avgProcessingTime: data.avgProcessingTime || '',
-        //   repetitionCount: data.repetitionCount?.toString() || '',
-        //   repetitionIntervalDays: data.repetitionIntervalDays?.toString() || '',
-        //   serviceDescription: data.serviceDescription || '',
-        //   defaultServiceCommission: data.defaultServiceCommission || '',
-        // });
+       
         // ✅ Define fresh form data first
         const freshFormData = {
           serviceId: data.serviceId,
@@ -1708,24 +1664,7 @@ const SingleService = () => {
       } else if (serviceAmount > 999999999999999) {
         errors.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
-      // Validate repetition interval
-      // ✅ Enhanced repetition interval validation
-      // const interval = updateServiceFormData.repetitionIntervalDays || '';
-
-      // // Only validate if repeat service is "yes"
-      // if (repeatService === 'yes') {
-      //   if (!interval) {
-      //     errors.repetitionIntervalDays = 'This field is required';
-      //   } else {
-      //     const intervalValue = parseInt(interval, 10);
-
-      //     if (isNaN(intervalValue) || intervalValue <= 0) {
-      //       errors.repetitionIntervalDays = 'Please enter a valid number';
-      //     } else if (intervalValue > 90) {
-      //       errors.repetitionIntervalDays = 'Service should be repeated within 90 days';
-      //     }
-      //   }
-      // }
+    
 
       if (repeatService === 'yes') {
         // Validate repetitionCount
@@ -1755,17 +1694,7 @@ const SingleService = () => {
         }
       }
 
-      // Select Employees validation
-      // if (!updateServiceFormData.serviceProviderEmployees || updateServiceFormData.serviceProviderEmployees.length === 0) {
-      //   errors.selectemployees = 'At least one employee must be selected';
-      // }
-
-      // Validate service commission
-      // const commission = updateServiceFormData.defaultServiceCommission || '';
-      // const commissionValue = parseFloat(commission);
-      // if (commission && (commissionValue < 0 || commissionValue > 100)) {
-      //   errors.defaultServiceCommission = 'Service commission must be between 0 and 100';
-      // }
+    
       // Service commission validation
       const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
       const commission = parseFloat(commissionRaw);
@@ -1817,10 +1746,7 @@ const SingleService = () => {
         serviceDescription: updateServiceFormData.serviceDescription,
         defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
       };
-      // ✅ Conditionally add repetitionInterval
-      // if (repeatService === 'yes') {
-      //   updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays || '0');
-      // }
+
       if (repeatService === 'yes') {
         updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays);
         updateData.repetitionCount = Number(updateServiceFormData.repetitionCount);
@@ -1837,51 +1763,7 @@ const SingleService = () => {
           visibilityTime: 3000,
           autoHide: true,
         });
-        // Fetch fresh service data after update
-        //   const refreshedResponse = await getSingleServiceData(
-        //     updateServiceFormData.customerId,
-        //     updateServiceFormData.salonId,
-        //     updateServiceFormData.serviceId
-        //   );
-
-        //   if (refreshedResponse?.data) {
-        //     const refreshed = refreshedResponse.data;
-
-        //     // Extract employee IDs as fresh array to avoid stale refs
-        //     const refreshedEmployeeIds = (refreshed.serviceProviderEmployees || [])
-        //       .map((emp: any) => emp.employeeId);
-
-        //     // Update current service data state
-        //     setCurrentServiceData(refreshed);
-
-        //     // IMPORTANT: Update form state **with new object references** to trigger rerender
-        //     setUpdateServiceFormData(prev => ({
-        //       ...updateServiceFormData,
-        //       ...prev,
-        //       serviceName: refreshed.serviceName || '',
-        //       serviceAmount: refreshed.currentServiceAmount?.toString() || '',
-        //       avgProcessingTime: refreshed.avgProcessingTime || '',
-        //       repetitionIntervalDays: refreshed.repetitionIntervalDays?.toString() || '',
-        //       serviceProviderEmployees: [...refreshedEmployeeIds],  // new array triggers rerender
-        //       serviceDescription: refreshed.serviceDescription || '',
-        //       defaultServiceCommission: refreshed.defaultServiceCommission || '',
-        //       serviceCategoryId: refreshed.serviceCategoryId || '',
-        //     }));
-
-        //     // Update employee selection state separately (if used)
-        //     setSelectedEmployeeIds([...refreshedEmployeeIds]); // new array triggers rerender
-        //     setIsAdding(false); // ✅ done updating
-        //     // ✅ Close the modal
-        //     setUpdateModalVisible(false);
-
-
-        //     // Call parent callback if any
-        //     if (route.params?.onUpdate) {
-        //       route.params.onUpdate();
-        //     }
-        //   }
-        // }
-        // Close modal first
+       
         setUpdateModalVisible(false);
 
         // Refresh all data
@@ -1920,32 +1802,6 @@ const SingleService = () => {
       return updatedErrors;
     });
   };
-
-
-  // Update the commission input handler
-  // const handleCommissionChange = (text: string) => {
-  //   const numericValue = text.replace(/[^0-9]/g, '');
-  //   const commission = Number(numericValue);
-
-  //   // Only update if the value is valid
-  //   if (numericValue === '' || (commission >= 0 && commission <= 100)) {
-  //     handleUpdateInputChange('defaultServiceCommission', numericValue);
-
-  //     // Clear validation error if value is valid
-  //     if (numericValue === '' || (commission >= 0 && commission <= 100)) {
-  //       setVailidationErrors(prev => ({
-  //         ...prev,
-  //         defaultServiceCommission: ''
-  //       }));
-  //     }
-  //   } else {
-  //     // Show error for invalid commission
-  //     setVailidationErrors(prev => ({
-  //       ...prev,
-  //       defaultServiceCommission: "Commission can't exceed 100%"
-  //     }));
-  //   }
-  // };
 
   const handleCommissionChange = (text: string) => {
     const sanitized = text.replace(/[^0-9.]/g, '');
@@ -2282,24 +2138,6 @@ const SingleService = () => {
     }));
   };
 
-  // const formatToINR = (input: string | number | undefined | null): string => {
-  //   if (input === undefined || input === null) return '';
-
-  //   const inputStr = input.toString();
-  //   const cleaned = inputStr.replace(/[^0-9.]/g, '');
-
-  //   // Handle multiple decimals by keeping only the first
-  //   const parts = cleaned.split('.');
-  //   const integerPart = parts[0];
-  //   const decimalPart = parts[1] ? parts[1].slice(0, 2) : ''; // optional: limit to 2 decimals
-
-  //   const number = parseInt(integerPart, 10);
-  //   if (isNaN(number)) return '';
-
-  //   const formattedInteger = number.toLocaleString('en-IN');
-  //   return decimalPart ? `${formattedInteger}.${decimalPart}` : formattedInteger;
-  // };
-
   const formatToINR = (input: string | number | undefined | null): string => {
     if (input === undefined || input === null || input === '') return '';
 
@@ -2318,42 +2156,6 @@ const SingleService = () => {
     return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
   };
 
-  // const sanitizeAmountInput = (input: string): string => {
-  //   // Remove invalid characters except digits and dot
-  //   let sanitized = input.replace(/[^0-9.]/g, '');
-
-  //   // Allow only the first dot
-  //   const firstDotIndex = sanitized.indexOf('.');
-  //   if (firstDotIndex !== -1) {
-  //     sanitized =
-  //       sanitized.slice(0, firstDotIndex + 1) +
-  //       sanitized.slice(firstDotIndex + 1).replace(/\./g, '');
-  //   }
-
-  //   // Split into integer and decimal parts
-  //   const parts = sanitized.split('.');
-  //   let integerPart = parts[0];
-  //   let decimalPart = parts[1] || '';
-
-  //   // Limit decimal part to 2 digits
-  //   decimalPart = decimalPart.slice(0, 2);
-
-  //   // Restrict total digits (excluding dot) to 15
-  //   let totalDigits = integerPart.length + decimalPart.length;
-  //   if (totalDigits > 15) {
-  //     const allowedDecimalLength = Math.max(0, 15 - integerPart.length);
-  //     decimalPart = decimalPart.slice(0, allowedDecimalLength);
-  //     integerPart = integerPart.slice(0, 15 - decimalPart.length);
-  //   }
-
-  //   // Preserve the dot if user typed it
-  //   if (firstDotIndex !== -1) {
-  //     return `${integerPart}.${decimalPart}`;
-  //   } else {
-  //     return integerPart;
-  //   }
-  // };
-
   const sanitizeAmountInput = (input: string): string => {
     // Remove all characters except digits and dot
     let sanitized = input.replace(/[^0-9.]/g, '');
@@ -2366,22 +2168,6 @@ const SingleService = () => {
     // Reconstruct the final sanitized value
     return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
   };
-
-  // const formatProcessingTime = (timeInSeconds) => {
-  //   const total = parseInt(timeInSeconds);
-  //   if (isNaN(total) || total === 0) return '-';
-
-  //   const hrs = Math.floor(total / 3600);
-  //   const mins = Math.floor((total % 3600) / 60);
-  //   // const secs = total % 60;
-
-  //   let formatted = '';
-  //   if (hrs) formatted += `${hrs} hr${hrs > 1 ? 's' : ''} `;
-  //   if (mins) formatted += `${mins} min${mins > 1 ? 's' : ''} `;
-  //   // if (secs) formatted += `${secs} sec${secs > 1 ? 's' : ''}`;
-
-  //   return formatted.trim();
-  // };
 
   const formatProcessingTime = (totalMinutes) => {
     const total = parseInt(totalMinutes, 10);
@@ -2425,18 +2211,6 @@ const SingleService = () => {
         return;
       }
 
-      // Optional: Fetch fresh customer data to double-check status
-      // const customerResponse = await getSingleCustomer(customerId, idSalon, customer.clientId);
-      // 
-      // if (customerResponse?.statuscode === 404 || 
-      //     !customerResponse?.data ||
-      //     customerResponse.data.clientStatus?.toLowerCase() === 'inactive' ||
-      //     customerResponse.data.clientStatus?.toLowerCase() === 'deleted') {
-      //   ToastAndroid.show(`This customer doesn't exist`, ToastAndroid.SHORT);
-      //   return;
-      // }
-
-      // Navigate if all checks pass
       navigation.navigate('SingleCustomer', {
         client: {
           ...customer,
@@ -2559,175 +2333,6 @@ const SingleService = () => {
           </TouchableOpacity>
         </View>
       )}
-
-      {/* {isLoading ? (
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#7D3C98" />
-          <Text style={styles.loadingText}>
-            Loading {selectedTab === 'Customer' ? 'customers' : 'service employees'}...
-          </Text>
-        </View>
-      ) : (
-        <FlatList
-          data={selectedTab === 'Customer' ? customerList : combinedEmployees}
-          // extraData={[selectedTab, customerList, serviceProviderEmployees]}
-          extraData={selectedTab}
-          keyExtractor={(item, index) => {
-            if (!item) return `empty-${index}`;
-            if (selectedTab === 'Customer' && (item as CustomerItem)?.clientId) {
-              return `${(item as CustomerItem).clientId}-${index}`;
-            }
-            if (selectedTab === 'Employees' && (item as EmployeeItem)?.employeeId) {
-              return `${(item as EmployeeItem).employeeId}-${index}`;
-            }
-            return `item-${index}`;
-          }}
-          renderItem={({ item }: { item: CustomerItem | EmployeeItem }) => {
-            if (!item) return null;
-
-            if (selectedTab === 'Customer') {
-              const customer = item as CustomerItem;
-              console.log('Rendering customer:', customer.clientName, 'Status:', customer.clientStatus); // ✅ Debug
-
-              return (
-                <TouchableOpacity
-                  style={styles.listItem}
-
-                  onPress={() => handleCustomerPress(customer)}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      <View style={styles.avatarContainer}>
-                        <Image
-                          source={
-                            customer?.clientGender?.toLowerCase() === 'male'
-                              ? require('../../assets/Icons/maleAvatar.png')
-                              : customer?.clientGender?.toLowerCase() === 'female'
-                                ? require('../../assets/Icons/femaleAvatar.png')
-                                : require('../../assets/Icons/userAvatar.png')
-                          }
-                          style={styles.avatar}
-                        />
-                      </View>
-                      <View style={styles.listItemContent}>
-                        <Text style={styles.listItemName}>
-                          {(customer?.clientName || customer?.name || 'Unknown Customer')
-                            .replace(/^./, str => str.toUpperCase())}
-                        </Text>
-                        <Text style={styles.listItemSubtext}>
-                          {customer?.clientStatus
-                            ? capitalizeFirstLetter(customer.clientStatus.trim())
-                            : ''}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Image
-                      source={require('../../assets/Icons/arrowleft.png')}
-                      style={{ width: 25, height: 25, transform: [{ rotate: '180deg' }], marginRight: responsiveWidth(4) }}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-              );
-            }
-
-            // Employee tab
-            const employee = item as EmployeeItem;
-            console.log('Rendering employee:', employee.employeeName, 'Status:', employee.employeeStatus); // ✅ Debug
-
-            return (
-              <TouchableOpacity
-                style={styles.listItem}
-                onPress={async () => {
-                  try {
-                    const response = await getSingleEmployee(customerId, idSalon, employee.employeeId);
-                    if (
-                      response?.statuscode === 404 ||
-                      !response?.data ||
-                      Object.keys(response.data).length === 0
-                      || response.data.employeeStatus?.toLowerCase() === 'deleted' ||
-                      response.data.employeeStatus?.toLowerCase() === 'inactive'
-                    ) {
-                      ToastAndroid.show(`This employee doesn't exist`, ToastAndroid.SHORT);
-                      return;
-                    }
-
-                    // Navigate only if data is found
-                    navigation.navigate('EmployeeProfile', {
-                      employeeId: response.data.employeeId,
-                    });
-                  } catch (error) {
-                    console.error('Error fetching employee detail:', error);
-                    ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
-                  }
-                }}
-
-              >
-                <View style={styles.avatarContainer}>
-                  <Image
-                    source={
-                      employee?.employeeGender?.toLowerCase() === 'male'
-                        ? require('../../assets/Icons/maleAvatar.png')
-                        : employee?.employeeGender?.toLowerCase() === 'female'
-                          ? require('../../assets/Icons/femaleAvatar.png')
-                          : require('../../assets/Icons/userAvatar.png')
-                    }
-                    style={styles.avatar}
-                  />
-
-                </View>
-                <View style={styles.listItemContent}>
-                  <View style={{
-                  }}>
-                    <Text style={styles.listItemName}>
-                      {(employee?.employeeName || 'Unknown Employee').replace(/^./, str => str.toUpperCase())}
-                    </Text>
-
-                  </View>
-
-                  <Text style={styles.listItemSubtext}>
-                    {employee?.employeeStatus?.toLowerCase() === 'active'
-                      ? 'Active'
-                      : 'Inactive'}
-
-                  </Text>
-                </View>
-                <Image
-                  source={require('../../assets/Icons/arrowleft.png')}
-                  style={{ width: 25, height: 25, transform: [{ rotate: '180deg' }], marginRight: responsiveWidth(4) }}
-                />
-              </TouchableOpacity>
-            );
-          }}
-          ListEmptyComponent={() => {
-            if (isLoading) {
-              return (
-                <View style={styles.loaderContainer}>
-                  <ActivityIndicator size="large" color="#fff" />
-                </View>
-              );
-            }
-            const isCustomerEmpty = selectedTab === 'Customer' && customerList.length === 0;
-            const isEmployeeEmpty = selectedTab === 'Employees' && serviceProviderEmployees.length === 0;
-
-            if (isCustomerEmpty || isEmployeeEmpty) {
-              return (
-                <View style={styles.emptyContainer}>
-                  <Text style={styles.emptyText}>
-                    {selectedTab === 'Customer'
-                      ? 'No customers have used this service yet'
-                      : 'No employees are assigned to this service'}
-                  </Text>
-                </View>
-              );
-            }
-            return null;
-          }}
-          style={styles.list}
-        />
-
-      )} */}
 
       {isLoading ? (
         <View style={styles.loaderContainer}>

@@ -298,7 +298,7 @@ const Inventory = () => {
         console.log('Formatted Brands:', formattedBrands);
       }
     } catch (error) {
-      console.error('Error fetching brands:', error);
+      // console.error('Error fetching brands:', error);
       Toast.show({
         text1: 'Failed to fetch brands',
         type: 'error',

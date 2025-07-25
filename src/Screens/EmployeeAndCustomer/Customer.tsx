@@ -55,6 +55,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { DrawerActions } from '@react-navigation/native';
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import AddButton from '../../@ui/AddButton/AddButton';
 
 const data = [
   { label: 'Male', value: 'Male' },
@@ -1461,27 +1462,10 @@ const Customer = ({ navigation }: CustomerProps) => {
 
       </View>
 
-      {!isKeyboardVisible && (
-        <TouchableOpacity onPress={toggle}
-          style={[{
-            display: isKeyboardVisible ? 'none' : 'flex',
-            position: 'absolute',
-            bottom: responsiveHeight(15),
-            right: responsiveWidth(10),
-            alignItems: 'center',
-            justifyContent: 'center',
-          }]}>
-          <LinearGradient
-            colors={['#E194D3', '#273186']}
-            start={{ x: 0.65, y: 0.95 }}
-            end={{ x: 0.41, y: 0.01 }}
-            locations={[0, 1]}
-            style={styles.addButtonGradient}
-          >
-            <Text style={styles.addButtonText}>+</Text>
-          </LinearGradient>
-        </TouchableOpacity>
-      )}
+      <AddButton 
+        onPress={toggle}
+        containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} 
+      />
     </KeyboardAvoidingView>
   );
 };
