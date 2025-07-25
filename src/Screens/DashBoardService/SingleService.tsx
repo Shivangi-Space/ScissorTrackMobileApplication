@@ -772,8 +772,8 @@ const SingleService = () => {
       if (response?.data) {
         console.log('Complete service data received:', response.data);
 
-         // Set the employeeFromInvoice from the API response
-      setInvoiceEmployees(response.data.employeeFromInvoice || []);
+        // Set the employeeFromInvoice from the API response
+        setInvoiceEmployees(response.data.employeeFromInvoice || []);
 
         setUpdateServiceFormData(prev => ({
           ...prev,
@@ -1448,7 +1448,7 @@ const SingleService = () => {
     getCustomerIdFromLocalStorage();
   }, []);
 
- useFocusEffect(
+  useFocusEffect(
     useCallback(() => {
       // Hard refresh service data and tabs whenever screen is re-focused
       fetchServiceData();
@@ -1610,7 +1610,7 @@ const SingleService = () => {
         // Extract employee IDs
         const employeeIds = (data.serviceProviderEmployees || []).map((emp: any) => emp.employeeId);
 
-       
+
         // ✅ Define fresh form data first
         const freshFormData = {
           serviceId: data.serviceId,
@@ -1664,7 +1664,7 @@ const SingleService = () => {
       } else if (serviceAmount > 999999999999999) {
         errors.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
-    
+
 
       if (repeatService === 'yes') {
         // Validate repetitionCount
@@ -1694,7 +1694,7 @@ const SingleService = () => {
         }
       }
 
-    
+
       // Service commission validation
       const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
       const commission = parseFloat(commissionRaw);
@@ -1722,7 +1722,7 @@ const SingleService = () => {
 
       // Calculate employees to add and remove
       const employeesToAdd = selectedEmployeeIds.filter(id => !currentEmployeeIds.includes(id));
-      const employeesToRemove = currentEmployeeIds.filter(id => !selectedEmployeeIds.includes(id));
+      const employeesToRemove = currentEmployeeIds.filter((id: string) => !selectedEmployeeIds.includes(id));
 
       // Format employee commission
       const employeeCommission = selectedEmployeeIds.reduce((acc: any, employeeId: string, index: number) => {
@@ -1763,7 +1763,7 @@ const SingleService = () => {
           visibilityTime: 3000,
           autoHide: true,
         });
-       
+
         setUpdateModalVisible(false);
 
         // Refresh all data
@@ -2188,10 +2188,6 @@ const SingleService = () => {
   const [selectedMinutes, setSelectedMinutes] = useState(0);
   const [selectedSeconds, setSelectedSeconds] = useState(0);
 
-  // const hourItems = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
-  // const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-  // const secondItems = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
-
   const hourItems = Array.from({ length: 24 }, (_, i) => i.toString());
   const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
   const secondItems = Array.from({ length: 60 }, (_, i) => i.toString());
@@ -2401,33 +2397,11 @@ const SingleService = () => {
             return (
               <TouchableOpacity
                 style={styles.listItem}
-                // onPress={async () => {
-                //   try {
-                //     const response = await getSingleEmployee(customerId, idSalon, employee.employeeId);
-                //     if (
-                //       response?.statuscode === 404 ||
-                //       !response?.data ||
-                //       Object.keys(response.data).length === 0 ||
-                //       response.data.employeeStatus?.toLowerCase() === 'deleted' ||
-                //       response.data.employeeStatus?.toLowerCase() === 'inactive'
-                //     ) {
-                //       ToastAndroid.show(`This employee doesn't exist`, ToastAndroid.SHORT);
-                //       return;
-                //     }
-
-                //     navigation.navigate('EmployeeProfile', {
-                //       employeeId: response.data.employeeId,
-                //     });
-                //   } catch (error) {
-                //     console.error('Error fetching employee detail:', error);
-                //     ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
-                //   }
-                // }}
                 onPress={async () => {
                   try {
                     const filterDate = 'today'; // you can replace this dynamically based on user input
                     const response = await getSingleEmployee(customerId, idSalon, employee.employeeId, filterDate);
-                
+
                     if (
                       response?.statuscode === 404 ||
                       !response?.data ||
@@ -2438,7 +2412,7 @@ const SingleService = () => {
                       ToastAndroid.show(`This employee doesn't exist`, ToastAndroid.SHORT);
                       return;
                     }
-                
+
                     navigation.navigate('EmployeeProfile', {
                       employeeId: response.data.employeeId,
                     });
@@ -2447,7 +2421,7 @@ const SingleService = () => {
                     ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
                   }
                 }}
-                
+
               >
                 <View style={styles.avatarContainer}>
                   <Image
@@ -2615,79 +2589,6 @@ const SingleService = () => {
                   marginBottom: responsiveHeight(1),
                 }}>Service category *</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
-                  {/* <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      flex: 1,
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    placeholderStyle={{
-                      color: '#888',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    selectedTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    containerStyle={{
-                      borderRadius: responsiveWidth(3), backgroundColor: '#FFFFFF', marginTop: 2
-                    }}
-                    inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
-                    activeColor="#F4F6F8"
-                    data={allCategory.map(category => ({
-                      categoryId: category.serviceCategoryId,
-                      categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1)
-                    }))}
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    placeholder="Select service category"
-                    search
-                    searchPlaceholder='Search category'
-                    value={updateServiceFormData.serviceCategoryId}
-                    onChange={(item) => {
-                      console.log('Selected category:', item);
-                      if (item) {
-                        handleUpdateInputChange('serviceCategoryId', item.categoryId);
-                        // Clear validation error when category is selected
-                        setVailidationErrors(prev => ({
-                          ...prev,
-                          serviceCategoryId: ''
-                        }));
-                      }
-                    }}
-                    disable={isLoading}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                    renderItem={(item, selected) => ( // ye line me change kiya h
-                      <View
-                        style={{
-                          paddingVertical: responsiveHeight(1), // ye line me change kiya h
-                          paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
-                          borderRadius: responsiveWidth(2), // ye line me change kiya h
-                          backgroundColor: selected ? '#E194D3' : 'transparent', // ye line me change kiya h
-                        }}>
-                        <Text
-                          style={{
-                            color: item.disabled ? '#888' : selected ? '#000' : '#000', // ye line me change kiya h
-                            fontSize: responsiveFontSize(1.7), // ye line me change kiya h
-                            paddingVertical: responsiveHeight(0.5), // ye line me change kiya h
-                            paddingLeft: responsiveWidth(2), // ye line me change kiya h
-                          }}>
-                          {item.categoryName}
-                        </Text>
-                      </View>
-                    )}
-                  /> */}
 
                   <DropdownComponentUI
                     data={
@@ -2784,19 +2685,6 @@ const SingleService = () => {
                   placeholder="Enter service name"
                   placeholderTextColor={'grey'}
                   value={updateServiceFormData.serviceName}
-                  // onChangeText={text => {
-                  //   if (text.length <= 30) {
-                  //     handleUpdateInputChange('serviceName', text);
-                  //     // Clear validation error if text is valid
-                  //     if (text.length <= 30) {
-                  //       setVailidationErrors(prev => ({
-                  //         ...prev,
-                  //         serviceName: ''
-                  //       }));
-                  //     }
-                  //   }
-                  // }}
-                  // maxLength={30}
                   onChangeText={text => {
                     handleUpdateInputChange('serviceName', text);
                     if (text.trim().length > 100) {
