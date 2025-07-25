@@ -111,7 +111,8 @@ const Inventory = () => {
       product.productStatus === 'active' &&
       (
         product.productName?.toLowerCase().includes(searchTerm) ||
-        product.sku?.toLowerCase().includes(searchTerm)
+        product.sku?.toLowerCase().includes(searchTerm) ||
+        product.brand?.toLowerCase().includes(searchTerm)
       )
     );
     setFilteredProducts(filtered);
@@ -260,7 +261,7 @@ const Inventory = () => {
 
         setProductCategories(activeCategories);
       } else {
-        console.warn('🚨 No categories found in API response.');
+        // console.warn('🚨 No categories found in API response.');
         setProductCategories([]);
       }
     } catch (error) {
@@ -585,7 +586,7 @@ const Inventory = () => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Separch products..."
+          placeholder="Search inventory..."
           placeholderTextColor="#7A92A5"
           value={searchText}
           onChangeText={handleSearch}
@@ -666,7 +667,7 @@ const Inventory = () => {
                     fontSize: responsiveFontSize(1.8),
                     color: '#666',
                     textAlign: 'center'
-                  }}>No products found</Text>
+                  }}>No inventory found</Text>
                 </View>
               ) : (
                 filteredProducts.map((product) => ( //Changed from productsList to filteredProducts
@@ -752,17 +753,17 @@ const Inventory = () => {
               />
               {searchText ? (
                 <>
-                  <Text style={styles.emptyStateTitle}>No products found</Text>
+                  <Text style={styles.emptyStateTitle}>No inventory found</Text>
                   <Text style={styles.emptyStateSubtitle}>
                     No results found for your search
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text style={styles.emptyStateTitle}>No Product added yet</Text>
+                  <Text style={styles.emptyStateTitle}>No inventory added yet</Text>
                   <Text style={styles.emptyStateSubtitle}>
-                    Looks like you haven't added any products yet.{'\n'}
-                    Tap '+' to add a new product!
+                    Looks like you haven't added any inventory yet.{'\n'}
+                    Tap '+' to add a new inventory!
                   </Text>
                 </>
               )}

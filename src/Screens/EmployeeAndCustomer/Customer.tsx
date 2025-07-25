@@ -700,25 +700,6 @@ const Customer = ({ navigation }: CustomerProps) => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.container}>
-        {/* <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <TouchableOpacity
-              onPress={handleMenuPress}
-              style={styles.menuButton}
-            >
-              <MaterialIcons name="menu" size={28} color="#fff" />
-            </TouchableOpacity>
-            <View style={styles.headerContent}>
-              <Text style={styles.headerTitle}>Customers</Text>
-            </View>
-          </View>
-        </LinearGradient> */}
 
         <AppMainHeader
           title='Customers'

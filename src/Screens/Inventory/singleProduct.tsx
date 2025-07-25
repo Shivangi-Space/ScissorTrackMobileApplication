@@ -928,68 +928,6 @@ const SingleProduct = () => {
     }
   };
 
-  // const handleUpdateProduct = async () => {
-  //   try {
-  //     if (!updateFormData.name || !selectedBrand || !updateFormData.price || !updateFormData.stock || !selectedProductCategory) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'All fields are required',
-  //         position: 'top',
-  //       });
-  //       return;
-  //     }
-
-  //     const payload = {
-  //       customerId,
-  //       salonId,
-  //       inventoryId: product.inventoryId,
-  //       productId: product.productId,
-  //       productName: updateFormData.name,
-  //       brandId: selectedBrand?.brandId,
-  //       sku: product.sku || 'SKU' + Date.now(),
-  //       price: parseFloat(updateFormData.price),
-  //       stockDetails: {
-  //         currentStock: parseInt(updateFormData.stock),
-  //         minimumStock: 5
-  //       },
-  //       productCategoryId: selectedProductCategory?.categoryId
-  //     };
-
-  //     // Log the update payload
-  //     console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
-
-  //     const response = await updateProduct(payload);
-
-  //     // Log the API response
-  //     console.log('✅ Product Update Response:', {
-  //       success: true,
-  //       data: response?.data,
-  //       statusCode: response?.statusCode,
-  //       message: response?.message
-  //     });
-
-  //     if (response) {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Product updated successfully',
-  //         position: 'top',
-  //       });
-  //       setUpdateModalVisible(false);
-  //       if (params.onUpdate) {
-  //         params.onUpdate();
-  //       }
-  //       navigation.goBack();
-  //     }
-  //   } catch (error: any) {
-  //     console.error('❌ Error updating product:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: error?.response?.data?.message || 'Failed to update product',
-  //       position: 'top',
-  //     });
-  //   }
-  // };
-
   useEffect(() => {
     const fetchUserData = async () => {
       try {
@@ -1236,8 +1174,8 @@ const SingleProduct = () => {
                 </Text>
                 <Text style={styles.listItemSubtext}>
                   {selectedTab === 'Customer'
-                    ? `Products: ${item?.products?.length || 0} | Total Amount: ${item?.products?.reduce((sum, prod) => sum + (prod.totalProductAmount || 0), 0) || 0}`
-                    : `Products: ${item?.products?.length || 0} | Commission: ${item?.products?.[0]?.commission || 'N/A'}`}
+                    ? `Products: ${item?.products?.reduce((sum, prod) => sum + (prod.quantity || 0), 0) || 0} | Total Amount: ${item?.products?.reduce((sum, prod) => sum + (prod.totalProductAmount || 0), 0) || 0}`
+                    : `Products: ${item?.products?.reduce((sum, prod) => sum + (prod.quantity || 0), 0) || 0} | Commission: ${item?.products?.[0]?.commission || 'N/A'}`}
                 </Text>
               </View>
             </TouchableOpacity>
