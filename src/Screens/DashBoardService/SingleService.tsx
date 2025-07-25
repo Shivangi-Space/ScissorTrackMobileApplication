@@ -772,6 +772,9 @@ const SingleService = () => {
       if (response?.data) {
         console.log('Complete service data received:', response.data);
 
+         // Set the employeeFromInvoice from the API response
+      setInvoiceEmployees(response.data.employeeFromInvoice || []);
+
         setUpdateServiceFormData(prev => ({
           ...prev,
           defaultServiceCommission: response.data.defaultServiceCommission?.toString() || '',
@@ -2879,7 +2882,7 @@ const SingleService = () => {
 
             const isCustomerEmpty = selectedTab === 'Customer' && customerList.length === 0;
             const isExpertEmpty = selectedTab === 'Employees' && employeeSubTab === 'Expert' && serviceProviderEmployees.length === 0;
-            const isServedEmpty = selectedTab === 'Employees' && employeeSubTab === 'ServiceServedBy' && employeeFromInvoice.length === 0;
+            const isServedEmpty = selectedTab === 'Employees' && employeeSubTab === 'ServiceServedBy' && invoiceEmployees.length === 0;
 
             if (isCustomerEmpty || isExpertEmpty || isServedEmpty) {
               return (
