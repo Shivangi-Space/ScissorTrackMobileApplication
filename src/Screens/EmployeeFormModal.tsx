@@ -2381,15 +2381,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             .max(25, 'Employee name must be 25 characters')
             .required('This field is required'),
 
-        // employeeEmail: yup
-        //     .string()
-        //     .required('This field is required')
-        //     .matches(
-        //         /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|org)$/i,
-        //         'Invalid email format'
-        //     )
-        //     // .email()
-        //     .required('This field is required'),
         employeeEmail: yup
             .string()
             .email('Invalid email format')   // ✅ Allow any valid email address
@@ -3994,12 +3985,23 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             fontSize: responsiveFontSize(1.7),
 
                                         }}
+                                        containerStyle={{
+                                            borderRadius: responsiveWidth(2),
+                                            // marginHorizontal: responsiveWidth(0.5),
+                                            marginVertical: responsiveHeight(0.2),
+                                            overflow: 'hidden',
+                                        }}
                                         selectedTextStyle={{
                                             color: '#000',
                                             fontSize: responsiveFontSize(1.7),
                                             paddingVertical: responsiveHeight(0.5),
                                         }}
-                                        
+                                        inputSearchStyle={{
+                                            color: 'black',
+                                            fontSize: responsiveFontSize(2),
+                                            borderRadius: responsiveWidth(3),
+                                        }}
+
                                         data={
                                             Array.isArray(skills) && skills.length > 0
                                                 ? skills.map(skill => ({
@@ -4603,77 +4605,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     marginTop: responsiveHeight(1),
                                     marginBottom: responsiveHeight(1)
                                 }}>Salary type *</Text>
-                                {/* <Dropdown
-                                    key={salaryTypeData.length}
-                                    dropdownPosition="bottom"
-                                    style={{
-                                        backgroundColor: '#f5f5f5',
-                                        borderRadius: responsiveWidth(3),
-                                        paddingHorizontal: responsiveWidth(4),
-                                        height: responsiveHeight(6),
-                                        marginBottom: responsiveHeight(1),
-                                        fontSize: responsiveFontSize(1.7),
-                                        marginHorizontal: responsiveWidth(3.5),
-                                        borderWidth: 0,
-                                        color: '#000',
-                                        fontWeight: '400'
-                                    }}
-                                    itemTextStyle={styles.dropdownItemText}
-                                    placeholderStyle={[styles.placeholderStyle, {
-                                        // marginLeft: 10,
-                                    }]}
-                                    selectedTextStyle={[
-                                        styles.selectedTextStyle,
-                                        // { marginLeft: 10 }
-                                    ]}
-                                    data={salaryTypeData}
-                                    maxHeight={300}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder=" Salary type"
-                                    value={employeeData?.employeeSalaryDetails?.type}
-
-                                    onChange={item => {
-                                        handleSalaryTypeChange(item.value);
-                                    }}
-                                    iconStyle={{
-                                        tintColor: '#8A2BE2',
-                                        marginRight: responsiveWidth(3),
-                                    }}
-
-                                    //added
-                                    containerStyle={{
-                                        borderRadius: 10,
-                                        backgroundColor: '#FFFFFF',
-                                        // shadowColor: '#000',
-                                        // shadowOffset: { width: 0, height: 2 },
-                                        // shadowOpacity: 0.1,
-                                        // shadowRadius: 4,
-                                        // elevation: 3,
-                                        marginTop: 2,
-                                        zIndex: 9999, // Add this
-                                    }}
-                                    activeColor="#E194D3"
-                                    dropdownPosition="bottom"
-                                    renderItem={(item, selected) => (
-                                        <View style={{
-                                            paddingVertical: responsiveHeight(1),
-                                            paddingHorizontal: responsiveWidth(3),
-                                            borderRadius: responsiveWidth(2),
-                                            backgroundColor: selected ? '#E194D3' : 'transparent'
-                                        }}>
-                                            <Text style={{
-                                                color: selected ? '#fff' : '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                                paddingLeft: responsiveWidth(2),
-                                                fontWeight: selected ? '600' : '400',
-                                            }}>
-                                                {item.label}
-                                            </Text>
-                                        </View>
-                                    )}
-                                /> */}
 
                                 <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
                                     <DropdownComponentUI

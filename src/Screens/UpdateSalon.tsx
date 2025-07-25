@@ -241,6 +241,8 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   };
 
   const handleSubmit = async () => {
+    console.log('🚀 Submit button clicked');
+
     try {
       setIsAdding(true);
 
@@ -271,15 +273,18 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         errors.pincode = 'Pincode must be of 6 digits';
       }
 
-      if (!selectedCountry) errors.country = 'This field is required';
+      // if (!selectedCountry) errors.country = 'This field is required';
       if (!selectedState) errors.state = 'This field is required';
       if (!selectedCity) errors.city = 'This field is required';
 
       if (Object.keys(errors).length > 0) {
+        console.log('❌ Validation Errors:', errors);
         setValidationErrors(errors);
         setIsAdding(false);
         return;
       }
+
+      console.log('👁️‍🗨️ customerId:', formData.customerId);
 
       if (!formData.customerId) {
         Toast.show({
@@ -292,6 +297,9 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         });
         return false;
       }
+      // console.log('❌ Validation Errors:', errors);
+      // console.log('📍 FormData:', formData);
+      // console.log('👁️‍🗨️ customerId:', formData.customerId);
 
       // Ensure calling code is present
       const countryCode = `+${phoneInput.current?.getCallingCode?.() || '91'}`;
