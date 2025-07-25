@@ -130,6 +130,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isOtpButtonVisible, setIsOtpButtonVisible] = useState(false); // NEW
+  const [phoneInputKey, setPhoneInputKey] = useState('default');
 
   const processCountries = async () => {
     return new Promise(resolve => {
@@ -350,7 +351,11 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
           visibilityTime: 3000,
           position: 'bottom',
         });
-        navigation.goBack();
+        navigation.navigate('SalonProfile', {
+          salonData: result.data,
+          refreshTime: new Date().getTime() // Force refresh
+        });
+
       } else {
         throw new Error(result.error || 'Failed to update salon');
       }
@@ -372,6 +377,33 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     }
   };
 
+  const handleCountryChange = (countryItem: any) => {
+    if (!countryItem?.value) return;
+
+    console.log('🔍 Country changed to:', countryItem.value); // e.g. 'AF'
+    setSelectedCountry(countryItem);
+    setSelectedCountryCode(countryItem.value); // This should be 'AF' if Afghanistan is selected
+
+    // Currency handling
+    const currencyCode = countryCurrencyMap[countryItem.value] || 'INR';
+    const matchedCurrency = currency.find(c => c.value === currencyCode);
+    if (matchedCurrency) {
+      setSelectedcurrency(matchedCurrency);
+    }
+
+    // Reset state/city
+    setSelectedState(null);
+    setSelectedCity(null);
+    setFormData(prev => ({
+      ...prev,
+      state: '',
+      city: '',
+      country: countryItem.value,
+    }));
+
+    setIsOtpButtonVisible(false);
+    setUserManuallyChangedCountry(true);
+  };
 
   useEffect(() => {
     return () => {
@@ -463,7 +495,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       return;
     }
     resetOtpStates();
-    
+
     const phoneRegex = /^\+?[1-9]\d{9,14}$/;
     if (!phoneRegex.test(formData.phoneNumber)) {
       return;
@@ -664,116 +696,22 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
   ];
 
   useEffect(() => {
-    if (countries.length > 0 && formData.country) {
+    if (countries.length > 0 && formData.country && !userManuallyChangedCountry) {
       const countryFromApi = countries.find(c => c.value === formData.country);
-      if (countryFromApi) {
+      if (
+        countryFromApi &&
+        (!selectedCountry || selectedCountry.value !== formData.country)
+      ) {
         setSelectedCountry(countryFromApi);
+        setSelectedCountryCode(countryFromApi.value);
+        setPhoneInputKey(Date.now().toString()); // 🔁 Force PhoneInput to re-render on formData.country load
       }
     }
-  }, [countries, formData.country]);
+  }, [countries, formData.country, userManuallyChangedCountry]);
+  
 
   useEffect(() => {
     let isMounted = true;
-    // const fetchSalonDetails = async () => {
-    //   try {
-    //     if (customerId && route.params?.salonId) {
-    //       const salonData = await getSingleSalon(customerId, route.params.salonId);
-    //       console.log("Salon data: ", JSON.stringify(salonData, null, 2));
-
-    //       if (salonData?.data) {
-    //         const data = salonData?.data;
-
-    //         // Set form data
-    //         setFormData({
-    //           customerId: data.customerId,
-    //           salonName: data.salonName,
-    //           salonType: data.salonType || '',
-    //           phoneNumber: data.salonPhoneNumber,
-    //           countryCode: data.countryCode,
-    //           email: data.salonEmail,
-    //           address: data.salonAddress,
-    //           shopNumber: data.shopNumber,
-    //           pincode: data.pincode,
-    //           city: data.city,
-    //           state: data.state,
-    //           country: data.country,
-    //           currency: 'INR',
-    //           salonLogo: data.salonLogo || '',
-    //         });
-
-    //         // Set phone input value and formatted value
-    //         setValue(data.salonPhoneNumber);
-    //         setFormattedValue(data.salonPhoneNumber);
-    //         setPhoneNumber(data.salonPhoneNumber);
-
-    //         // Find country from country code (like +1, +91, etc.)
-    //         const countryFromPhoneCode = Country.getAllCountries().find(
-    //           c => `+${c.phonecode}` === data.countryCode
-    //         );
-
-    //         if (countryFromPhoneCode) {
-    //           // Set country
-    //           const countryItem = {
-    //             label: countryFromPhoneCode.name,
-    //             value: countryFromPhoneCode.isoCode
-    //           };
-    //           setSelectedCountry(countryItem);
-
-    //           // Set country code for phone input - IMPORTANT: Use setTimeout to ensure PhoneInput is ready
-    //           setTimeout(() => {
-    //             console.log('🔍 Setting country code to:', countryFromPhoneCode.isoCode);
-    //             setSelectedCountryCode(countryFromPhoneCode.isoCode);
-    //           }, 100);
-
-    //           // Set currency based on country
-    //           const currencyCode = countryCurrencyMap[countryFromPhoneCode.isoCode] || 'INR';
-    //           const currencyItem = currency.find(c => c.value === currencyCode);
-    //           if (currencyItem) {
-    //             setSelectedcurrency(currencyItem);
-    //           }
-
-    //           // Set state if available
-    //           if (data.state) {
-    //             const statesForCountry = State.getStatesOfCountry(countryFromPhoneCode.isoCode);
-    //             const stateFromApi = statesForCountry.find(s => s.name === data.state); // Match by name
-    //             if (stateFromApi) {
-    //               setSelectedState({
-    //                 label: stateFromApi.name,
-    //                 value: stateFromApi.isoCode
-    //               });
-    //             } else {
-    //               // Fallback: Add the state name as a custom option
-    //               setSelectedState({
-    //                 label: data.state,
-    //                 value: data.state.toLowerCase().replace(/\s+/g, '-') // Custom ID
-    //               });
-    //             }
-    //           }
-    //           // Set city if available
-    //           if (data.city) {
-    //             setSelectedCity({
-    //               label: data.city,
-    //               value: data.city
-    //             });
-    //           }
-    //         } else {
-    //           console.log('❌ No country found for code:', data.countryCode);
-    //         }
-    //       }
-    //     }
-    //   } catch (error) {
-    //     console.error('Error fetching salon details:', error);
-    //     Toast.show({
-    //       type: 'error',
-    //       text1: 'Error',
-    //       text2: 'Failed to load salon details',
-    //       position: 'bottom',
-    //     });
-    //   } finally {
-    //     setIsLoading(false);
-    //   }
-    // };
-
     const fetchSalonDetails = async () => {
       try {
         if (isMounted && customerId && route.params?.salonId) {
@@ -897,6 +835,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       }
     }
   }, [countries, formData.country]);
+
+  useEffect(() => {
+    if (formData.country) {
+      setUserManuallyChangedCountry(false);
+    }
+  }, [formData.country]);
+  
+
   return (
     <View style={styles.container}>
       <AppMainHeader
@@ -966,7 +912,8 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   width: '100%',
                 }}>
                 <PhoneInput
-                  key={selectedCountryCode || 'default'}
+                  // key={selectedCountryCode || 'default'}
+                  key={phoneInputKey}
                   ref={phoneInput}
                   value={phoneNumber}
                   defaultValue={formData.phoneNumber}
@@ -1004,7 +951,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                       setIsOtpButtonVisible(false);
                       setOtpButtonDisabled(true); // ⛔ Disable it explicitly when <10
                     }
-                    
+
                     // Remove phoneNumberRequired error if user starts typing
                     if (validationErrors.phoneNumberRequired) {
                       setValidationErrors(prev => ({
@@ -1040,25 +987,72 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                     const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);
                     setFormattedValue(numberOnly);
                   }}
+                  // onChangeCountry={(country) => {
+                  //   console.log('🔍 Country changed to:', country);
+                  //   console.log('🔍 Country changed to:', country.cca2);
+                  //   const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
+                  //   if (selectedCountry) {
+                  //     setSelectedCountry(selectedCountry);
+                  //     setSelectedCountryCode(country.cca2); // Store just the country code
+                  //     setUserManuallyChangedCountry(true); // Set flag when user changes country
+
+                  //     const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
+                  //     const defaultCurrency = currency.find(item => item.value === currencyCode);
+                  //     if (defaultCurrency) {
+                  //       setSelectedcurrency(defaultCurrency);
+                  //     }
+                  //     setIsOtpButtonVisible(false);
+                  //     // Reset state and city when country changes
+                  //     setSelectedState(null);
+                  //     setSelectedCity(null);
+                  //   }
+                  // }}
                   onChangeCountry={(country) => {
+                    console.log('🔍 Country changed to:', country);
                     console.log('🔍 Country changed to:', country.cca2);
-                    const selectedCountry = countries.find((item: CountryItem) => item.value === country.cca2);
+
+                    const selectedCountry = countries.find(item => item.value === country.cca2);
+
                     if (selectedCountry) {
                       setSelectedCountry(selectedCountry);
-                      setSelectedCountryCode(country.cca2); // Store just the country code
-                      setUserManuallyChangedCountry(true); // Set flag when user changes country
+                      setSelectedCountryCode(country.cca2);
+                      setPhoneInputKey(Date.now().toString()); 
+                      setUserManuallyChangedCountry(true);
+                      handleInputChange('country', country.cca2); // Move *after* state update
 
+
+                      // Set currency if available
                       const currencyCode = countryCurrencyMap[country.cca2] || 'INR';
                       const defaultCurrency = currency.find(item => item.value === currencyCode);
                       if (defaultCurrency) {
                         setSelectedcurrency(defaultCurrency);
                       }
+
+                      // Reset OTP button & states
                       setIsOtpButtonVisible(false);
-                      // Reset state and city when country changes
+                      setOtpButtonDisabled(true);
+                      setIsOtpSent(false);
+                      setIsOtpInputDisabled(true);
+                      setIsOtpVerified(false);
+                      setVerifyOtp('');
+                      setName('OTP');
+                      setResendTimer(null);
+                      if (timerRef.current) {
+                        clearInterval(timerRef.current);
+                        timerRef.current = null;
+                      }
+
+                      // Reset state and city
                       setSelectedState(null);
                       setSelectedCity(null);
+                      setFormData(prev => ({
+                        ...prev,
+                        state: '',
+                        city: '',
+                      }));
                     }
                   }}
+
                   containerStyle={{
                     borderColor: validationErrors.phoneNumber ? 'red' : '#EEEBEB',
                     backgroundColor: '#f5f5f5',
@@ -1122,19 +1116,8 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                         setIsOtpInputDisabled(false);
                       }
                     }}
-                    // disabled={
-                    //   otpButtonDisabled ||
-                    //   !value ||
-                    //   value.length !== 10 ||
-                    //   validationErrors.phoneNumberInvalidLength !== '' ||
-                    //   isOtpRequestInProgress ||
-                    //   (resendTimer !== null && resendTimer > 0)
-                    // }
-                    // disabled={
-                    //   otpButtonDisabled || isOtpRequestInProgress || resendTimer > 0
-                    // }
                     disabled={isOtpDisabled}
-                    
+
                     style={{
                       marginLeft: responsiveWidth(2),
                     }}
@@ -1357,17 +1340,21 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                 placeholder="Select your state"
                 value={selectedState}
                 // onChange={item => {
-                //   if (!userManuallyChangedCountry) {
-                //     setSelectedState(item);
-                //     handleInputChange('state', item.label);
-                //   }
+                //   setSelectedState(item);
+                //   handleInputChange('state', item.label);
+                //   // Reset city when state changes
+                //   setSelectedCity(null);
+                //   setFormData(prev => ({...prev, city: ''}));
                 // }}
                 onChange={item => {
-                  setSelectedState(item);
-                  handleInputChange('state', item.label);
-                  // Reset city when state changes
-                  setSelectedCity(null);
-                  setFormData(prev => ({...prev, city: ''}));
+                  // Only update state if a country is selected
+                  if (selectedCountry) {
+                    setSelectedState(item);
+                    handleInputChange('state', item.label);
+                    // Reset city when state changes
+                    setSelectedCity(null);
+                    setFormData(prev => ({ ...prev, city: '' }));
+                  }
                 }}
                 activeColor="#E194D3"
                 showsVerticalScrollIndicator={false}
@@ -1620,7 +1607,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
           style={[styles.UpdateBtn, { position: 'absolute', width: '100%', height: '100%' }]}
         />
         <Text style={styles.UpdateText}>
-          {isAdding ? 'Continue...' : 'Continue'}
+          {isAdding ? 'Updating...' : 'Update'}
         </Text>
       </TouchableOpacity>
     </View>
