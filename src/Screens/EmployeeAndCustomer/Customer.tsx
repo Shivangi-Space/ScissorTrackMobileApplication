@@ -1138,64 +1138,6 @@ const Customer = ({ navigation }: CustomerProps) => {
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1),
                   }}>Gender</Text>
-                  {/* <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    placeholderStyle={{
-                      color: '#888',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    selectedTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    containerStyle={{
-                      borderRadius: responsiveWidth(2),
-                      marginHorizontal: responsiveWidth(1),
-                      marginVertical: responsiveHeight(0.2),
-                      overflow: 'hidden'
-                    }}
-                    data={data}
-                    maxHeight={responsiveHeight(40)}
-                    labelField="label"
-                    valueField="value"
-                    placeholder="Select gender"
-                    value={client.clientGender}
-                    onChange={item => {
-                      handleInputChange('clientGender', item.value);
-                    }}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                    renderItem={(item, selected) => (
-                      <View style={{
-                        paddingVertical: responsiveHeight(1),
-                        paddingHorizontal: responsiveWidth(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: selected ? '#E194D3' : 'transparent'
-                      }}>
-                        <Text style={{
-                          color: selected ? '#000' : '#000',
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5),
-                          paddingLeft: responsiveWidth(2),
-                        }}>
-                          {item.label}
-                        </Text>
-                      </View>
-                    )}
-                  /> */}
 
                   <View style={{}}>
                     <DropdownComponentUI
