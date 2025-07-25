@@ -2035,7 +2035,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // Update the employee list
                 // await getList(customerId, idSalon);
                 // await refreshInBackground();
-
                 // Call onSubmit callback
                 onSubmit(response.data);
 

@@ -963,6 +963,7 @@ const Employee = ({ }: EmployeeProps) => {
   const getList = async (customerId: any, idSalon: any, skipCheck = false) => {
     const requestId = ++latestRequestId.current;
     try {
+      setLoading(true);
       if (!skipCheck && hasInitialData && !refreshKey) return;
   
       setLoading(true);
@@ -973,9 +974,14 @@ const Employee = ({ }: EmployeeProps) => {
   
       const filteredData = response?.data?.filter((emp: any) => emp.employeeStatus !== 'delete') || [];
   
-      const sorted = filteredData.sort((a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
+       // 2. Sort by dateCreated (using the correct field from API)
+    const sorted = filteredData.sort((a, b) => 
+      (b.dateCreated || 0) - (a.dateCreated || 0)
+    );
+
+    // 3. Debug log to verify data
+    console.log('Processed employee list:', response);
+
   
       setAllList(sorted);
       setFilteredEmployees(sorted);
@@ -2501,7 +2507,7 @@ const Employee = ({ }: EmployeeProps) => {
         }}
         onSubmit={async () => {
           try {
-            await getList(customerId, idSalon); // ✅ wait for updated list
+            await getList(customerId, idSalon, true); // ✅ wait for updated list
           } catch (error) {
             console.error('Error refreshing list:', error);
           } finally {
