@@ -1834,8 +1834,15 @@ const ExpenseCreate = () => {
                   </View>
 
                   <View style={styles.categoryTag}>
-                    <Text style={styles.categoryTagText}>
+                    {/* <Text style={styles.categoryTagText}>
                       {expense.category.expenseCategoryName ?
+                        expense.category.expenseCategoryName.charAt(0).toUpperCase() + expense.category.expenseCategoryName.slice(1) :
+                        'No Category'
+                      }
+                    </Text> */}
+
+                    <Text style={styles.categoryTagText}>
+                      {expense?.category?.expenseCategoryName ?
                         expense.category.expenseCategoryName.charAt(0).toUpperCase() + expense.category.expenseCategoryName.slice(1) :
                         'No Category'
                       }
@@ -1866,7 +1873,7 @@ const ExpenseCreate = () => {
 
           <AddButton
             onPress={toggleModal}
-            containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} 
+            containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }}
           />
           {/* Add Expense Modal */}
           {!isExpenseVisible && (
