@@ -287,6 +287,64 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   };
 
+  // const fetchDashboardData = async () => {
+  //   if (!customerId || !salonId) {
+  //     console.log('❌ Missing customerId or salonId');
+  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+  //     setAllInvoice([]);
+  //     setFilteredInvoiceData([]);
+  //     return;
+  //   }
+  
+  //   setIsLoading(true);
+  //   const invoiceDate = getFormattedDateForAPI();
+  
+  //   // If custom range is selected but dates aren't complete, show 0 values
+  //   if (selectedRange === 'Custom' && !invoiceDate) {
+  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+  //     setAllInvoice([]);
+  //     setFilteredInvoiceData([]);
+  //     setIsLoading(false);
+  //     return;
+  //   }
+  
+  //   try {
+  //     const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
+  //       // getTotalExpense(customerId, salonId, invoiceDate, ''),
+  //       getTotalExpense(customerId, salonId, invoiceDate),
+  //       getTotalService(customerId, salonId, invoiceDate, ''),
+  //       getTotalEarning(customerId, salonId, invoiceDate),
+  //       getNetProfit(customerId, salonId, invoiceDate, ''),
+  //       getAllInvoice(customerId, salonId, invoiceDate)
+  //     ]);
+  
+  //     // Handle expense data based on range
+  //     let expenseValue = '0';
+  //     if (selectedRange === 'Today') {
+  //       expenseValue = String(profitRes?.data?.totalExpense ?? 0);
+  //     } else {
+  //       expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
+  //     }
+  
+  //     setCardData({
+  //       expense: expenseValue,
+  //       serviceIncome: String(serviceRes?.data?.serviceIncome ?? 0),
+  //       earnings: String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0),
+  //       netProfit: String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0)
+  //     });
+  
+  //     setAllInvoice(invoiceRes?.data || []);
+  //     setFilteredInvoiceData(invoiceRes?.data || []);
+  //   } catch (error) {
+  //     console.error('❌ Error fetching dashboard data:', error);
+  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+  //     setAllInvoice([]);
+  //     setFilteredInvoiceData([]);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  
   const fetchDashboardData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
@@ -299,7 +357,14 @@ const Dashboard = ({ navigation, route }: any) => {
     setIsLoading(true);
     const invoiceDate = getFormattedDateForAPI();
   
-    // If custom range is selected but dates aren't complete, show 0 values
+    // Log the current range and date parameters
+    console.log('📅 Fetching data for:', {
+      range: selectedRange,
+      invoiceDate: invoiceDate,
+      customerId: customerId,
+      salonId: salonId
+    });
+  
     if (selectedRange === 'Custom' && !invoiceDate) {
       setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
       setAllInvoice([]);
@@ -309,28 +374,67 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   
     try {
-      const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
-        // getTotalExpense(customerId, salonId, invoiceDate, ''),
-        getTotalExpense(customerId, salonId, invoiceDate),
-        getTotalService(customerId, salonId, invoiceDate, ''),
-        getTotalEarning(customerId, salonId, invoiceDate),
-        getNetProfit(customerId, salonId, invoiceDate, ''),
-        getAllInvoice(customerId, salonId, invoiceDate)
-      ]);
-  
-      // Handle expense data based on range
       let expenseValue = '0';
+      let serviceIncomeValue = '0';
+      let earningsValue = '0';
+      let netProfitValue = '0';
+  
       if (selectedRange === 'Today') {
+        const profitRes = await getNetProfit(customerId, salonId, invoiceDate, '');
+        // console.log('📊 Today API Response (getNetProfit):', {
+        //   params: { customerId, salonId, invoiceDate, type: '' },
+        //   response: profitRes?.data
+        // });
+        
         expenseValue = String(profitRes?.data?.totalExpense ?? 0);
+        serviceIncomeValue = String(profitRes?.data?.serviceIncome ?? 0);
+        earningsValue = String(profitRes?.data?.totalIncome ?? 0);
+        netProfitValue = String(profitRes?.data?.netProfit ?? 0);
       } else {
+        const [expenseRes, serviceRes, earningRes, profitRes] = await Promise.all([
+          getTotalExpense(customerId, salonId, invoiceDate),
+          getTotalService(customerId, salonId, invoiceDate, ''),
+          getTotalEarning(customerId, salonId, invoiceDate),
+          getNetProfit(customerId, salonId, invoiceDate, '')
+        ]);
+  
+        // Log all API responses for non-Today ranges
+        console.log('📊 API Responses:', {
+          getTotalExpense: {
+            params: { customerId, salonId, invoiceDate },
+            response: expenseRes?.data
+          },
+          getTotalService: {
+            params: { customerId, salonId, invoiceDate, type: '' },
+            response: serviceRes?.data
+          },
+          getTotalEarning: {
+            params: { customerId, salonId, invoiceDate },
+            response: earningRes?.data
+          },
+          getNetProfit: {
+            params: { customerId, salonId, invoiceDate, type: '' },
+            response: profitRes?.data
+          }
+        });
+  
         expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
+        serviceIncomeValue = String(serviceRes?.data?.serviceIncome ?? 0);
+        earningsValue = String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0);
+        netProfitValue = String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0);
       }
+  
+      const invoiceRes = await getAllInvoice(customerId, salonId, invoiceDate);
+      console.log('📜 Invoice API Response:', {
+        params: { customerId, salonId, invoiceDate },
+        count: invoiceRes?.data?.length || 0
+      });
   
       setCardData({
         expense: expenseValue,
-        serviceIncome: String(serviceRes?.data?.serviceIncome ?? 0),
-        earnings: String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0),
-        netProfit: String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0)
+        serviceIncome: serviceIncomeValue,
+        earnings: earningsValue,
+        netProfit: netProfitValue
       });
   
       setAllInvoice(invoiceRes?.data || []);
@@ -344,7 +448,6 @@ const Dashboard = ({ navigation, route }: any) => {
       setIsLoading(false);
     }
   };
-  
 
   const handleDateConfirm = (date: Date, isStart: boolean) => {
     const formattedDate = moment(date).format('DD/MM/YYYY');
@@ -411,6 +514,7 @@ const Dashboard = ({ navigation, route }: any) => {
     if (range !== 'Custom') {
       fetchDashboardData();
     }
+    fetchDashboardData();
   };
   useEffect(() => {
     if (selectedRange === 'Custom' && (!customStartDate || !customEndDate)) {
