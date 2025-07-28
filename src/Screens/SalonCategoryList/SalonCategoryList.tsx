@@ -28,16 +28,8 @@ const { width } = Dimensions.get("window");
 const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any }) => {
   // const { salonData, closedDays, workingHours, customerId } = route.params || {};
   const { salonData } = route.params || {};
-const { closedDays, businessHours, customerId } = salonData || {};
+  const { closedDays, businessHours, customerId } = salonData || {};
 
-// const businessHours = (() => {
-//   if (!workingHours || workingHours.length === 0) return { start: '', end: '' };
-//   const firstOpenDay = workingHours.find((day: any) => !day.isClosed);
-//   return {
-//     start: firstOpenDay?.openTime || '',
-//     end: firstOpenDay?.closeTime || '',
-//   };
-// })();
 
   interface Salon {
     id: string;
@@ -49,6 +41,7 @@ const { closedDays, businessHours, customerId } = salonData || {};
   const [salons, setSalons] = useState<Salon[]>([]);
   const [selectedSalon, setSelectedSalon] = useState<Salon | null>(null);
   const [loading, setLoading] = useState(true);
+  const [validationError, setValidationError] = useState<string>('');
 
   useEffect(() => {
     fetchSalonType();
@@ -86,88 +79,114 @@ const { closedDays, businessHours, customerId } = salonData || {};
 
   const handleSalonPress = (salon: Salon) => {
     setSelectedSalon(salon);
+    // Clear validation error when a salon is selected
+    setValidationError('');
   };
 
+  // useEffect(() => {
+  //   console.log("🏪 Received Salon Data:", salonData);
+  //   console.log("📅 Closed Days:", closedDays);
+  //   console.log("🕒 Business Hours:", businessHours);
+  //   console.log("👤 Customer ID:", customerId);
+  //   fetchSalonType();
+  // }, []);
   useEffect(() => {
     console.log("🏪 Received Salon Data:", salonData);
     console.log("📅 Closed Days:", closedDays);
     console.log("🕒 Business Hours:", businessHours);
     console.log("👤 Customer ID:", customerId);
-    fetchSalonType();
-  }, []);
-  
+    // fetchSalonType(); // This will be called in the initial useEffect now
+  }, [salonData, closedDays, businessHours, customerId]); // Add dependencies if these values can change after initial mount
+
+  // const handleContinue = () => {
+  //   if (selectedSalon) {
+  //     console.log("🚀 Navigation Data for Salon Creation:", {
+  //       salonData: {
+  //         ...salonData,
+  //         salonType: selectedSalon.name,
+  //         salonTypeId: selectedSalon.id,
+  //         businessHours, // ✅ already formatted as array with day/start/end
+  //       },
+  //       closedDays,
+  //       // workingHours,
+  //       customerId,
+  //       selectedSalonCategories: selectedSalon.categories
+  //     });
+  //     console.log("Selected Salon:", JSON.stringify(selectedSalon, null, 2));
+  //     console.log("Passing Categories to ServicesScreen:", JSON.stringify(selectedSalon.categories, null, 2));
+  //     // navigation.navigate("ServicesScreen", {
+  //     //   salonName: selectedSalon.name,
+  //     //   salonId: selectedSalon.id,
+  //     //   categories: selectedSalon.categories,
+  //     //   salonData,
+  //     //   closedDays,
+  //     //   workingHours,
+  //     //   customerId,
+  //     // });
+  //     console.log("🕒 Final businessHours before navigating:", businessHours);
+
+  //     navigation.navigate("ServicesScreen", {
+  //       salonName: selectedSalon.name,
+  //       salonId: selectedSalon.id,
+  //       categories: selectedSalon.categories,
+  //       salonData: {
+  //         ...salonData,
+  //         salonType: selectedSalon.name,
+  //         salonTypeId: selectedSalon.id,
+  //         // businessHours: { ...businessHours }, // ✅ overwrite properly
+  //       },
+  //       closedDays,
+  //       businessHours, // ✅ Now sending this
+  //       customerId,
+  //     });
+
+  //   }
+  // };
 
   const handleContinue = () => {
-    if (selectedSalon) {
-      console.log("🚀 Navigation Data for Salon Creation:", {
-        salonData: {
-          ...salonData,
-          salonType: selectedSalon.name,
-          salonTypeId: selectedSalon.id,
-          businessHours, // ✅ already formatted as array with day/start/end
-        },
-        closedDays,
-        // workingHours,
-        customerId,
-        selectedSalonCategories: selectedSalon.categories
-      });
-      console.log("Selected Salon:", JSON.stringify(selectedSalon, null, 2));
-      console.log("Passing Categories to ServicesScreen:", JSON.stringify(selectedSalon.categories, null, 2));
-      // navigation.navigate("ServicesScreen", {
-      //   salonName: selectedSalon.name,
-      //   salonId: selectedSalon.id,
-      //   categories: selectedSalon.categories,
-      //   salonData,
-      //   closedDays,
-      //   workingHours,
-      //   customerId,
-      // });
-      console.log("🕒 Final businessHours before navigating:", businessHours);
-
-      navigation.navigate("ServicesScreen", {
-        salonName: selectedSalon.name,
-        salonId: selectedSalon.id,
-        categories: selectedSalon.categories,
-        salonData: {
-          ...salonData,
-          salonType: selectedSalon.name,
-          salonTypeId: selectedSalon.id,
-          // businessHours: { ...businessHours }, // ✅ overwrite properly
-        },
-        closedDays,
-        businessHours, // ✅ Now sending this
-        customerId,
-      });
-
+    if (!selectedSalon) {
+      // Show validation error if no salon is selected
+      setValidationError('Required*');
+      return; // Stop the function here
     }
+
+    // If a salon is selected, proceed with navigation
+    console.log("🚀 Navigation Data for Salon Creation:", {
+      salonData: {
+        ...salonData,
+        salonType: selectedSalon.name,
+        salonTypeId: selectedSalon.id,
+        businessHours,
+      },
+      closedDays,
+      customerId,
+      selectedSalonCategories: selectedSalon.categories
+    });
+    console.log("Selected Salon:", JSON.stringify(selectedSalon, null, 2));
+    console.log("Passing Categories to ServicesScreen:", JSON.stringify(selectedSalon.categories, null, 2));
+    console.log("🕒 Final businessHours before navigating:", businessHours);
+
+    navigation.navigate("ServicesScreen", {
+      salonName: selectedSalon.name,
+      salonId: selectedSalon.id,
+      categories: selectedSalon.categories,
+      salonData: {
+        ...salonData,
+        salonType: selectedSalon.name,
+        salonTypeId: selectedSalon.id,
+      },
+      closedDays,
+      businessHours,
+      customerId,
+    });
   };
+
   return (
     <View style={styles.container}>
       <View>
-        {/* <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}>
-              <Image
-                source={require('../../assets/Icons/arrowleft.png')}
-                style={{
-                  height: 28,
-                  width: 28,
-                }}
-              />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Choose Salon Type</Text>
-          </View>
-        </LinearGradient> */}
 
-        <AppMainHeader 
-          title="Choose Salon Type"
+        <AppMainHeader
+          title="Salon Type"
           leftButtonType="back"
         />
       </View>
@@ -180,6 +199,26 @@ const { closedDays, businessHours, customerId } = salonData || {};
           </View>
         ) : (
           <View style={styles.listContainer}>
+
+            <View style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between'
+            }}>
+              <Text style={{
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: 'bold',
+                marginBottom: responsiveWidth(3),
+                color: '#000',
+              }}>Choose your salon type</Text>
+              {validationError ? (
+                <Text style={{
+                  color: 'red',
+                  fontSize: responsiveFontSize(1.8),
+                  marginLeft: responsiveWidth(2),
+                  fontWeight: '400'
+                }}>{validationError}</Text>
+              ) : null}
+            </View>
             <FlatList
               data={salons}
               keyExtractor={(item) => item.id}
@@ -187,7 +226,13 @@ const { closedDays, businessHours, customerId } = salonData || {};
               contentContainerStyle={styles.grid}
               renderItem={({ item }) => (
                 <TouchableOpacity
-                  style={[styles.salonItem, selectedSalon?.id === item.id && styles.selectedSalon]}
+                  // style={[styles.salonItem, selectedSalon?.id === item.id && styles.selectedSalon]}
+                  style={[
+                    styles.salonItem,
+                    selectedSalon?.id === item.id && styles.selectedSalon,
+                    !selectedSalon && validationError ? styles.errorSalon : null
+                  ]}
+
                   onPress={() => handleSalonPress(item)}
                 >
                   <View style={styles.radioButtonOuter}>
@@ -205,10 +250,10 @@ const { closedDays, businessHours, customerId } = salonData || {};
           <TouchableOpacity
             style={[
               styles.UpdateBtn,
-              !selectedSalon && styles.disabledButton,
+              // !selectedSalon && styles.disabledButton,
             ]}
             onPress={handleContinue}
-            disabled={!selectedSalon}
+          // disabled={!selectedSalon}
           >
             <LinearGradient
               colors={['#273186', '#E194D3']}
@@ -236,14 +281,14 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
 
-    
-  
+
+
   },
   listContainer: {
     flex: 1,
     marginTop: responsiveHeight(2),
 
-    
+
 
     marginHorizontal: responsiveWidth(5),
   },
@@ -282,10 +327,9 @@ const styles = StyleSheet.create({
   },
   grid: {
     justifyContent: "center",
-
-
-   
-   
+  },
+  errorSalon: {
+    // borderColor: 'red',
   },
   salonItem: {
     backgroundColor: "#fff",
@@ -295,7 +339,7 @@ const styles = StyleSheet.create({
     padding: responsiveWidth(2),
     marginRight: responsiveWidth(2),
     marginBottom: responsiveHeight(2),
-  
+
     width: responsiveWidth(28.5),
     alignItems: "center",
   },
@@ -325,7 +369,7 @@ const styles = StyleSheet.create({
   },
   radioButtonInner: {
     width: responsiveWidth(2),
-    height: responsiveHeight(1.2),
+    height: responsiveHeight(1),
     borderRadius: 12,
     backgroundColor: "#6C33A3",
   },

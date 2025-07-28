@@ -862,10 +862,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
                         setSelectedCountryCode(code);
                       }}
                       containerStyle={{
-                        borderColor: validationErrors.phoneNumber
+                        // borderColor: validationErrors.phoneNumber
+                        //   ? 'red'
+                        //   : '#EEEBEB',
+                        borderColor: validationErrors.phoneNumberRequired || validationErrors.phoneNumberInvalidLength
                           ? 'red'
                           : '#EEEBEB',
-                        // backgroundColor: 'white',
                         backgroundColor: '#f5f5f5',
                         borderRadius: 10,
                         height: responsiveHeight(6),
@@ -963,7 +965,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <View style={{ width: responsiveWidth(90), paddingLeft: responsiveWidth(2) }}>
+                <View style={{ width: responsiveWidth(90), paddingLeft: responsiveWidth(1.5) }}>
                   {validationErrors.phoneNumberRequired && (
                     <Text style={{
                       color: 'red',
@@ -1399,10 +1401,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
         <View style={styles.buttonContainer}>
           <TouchableOpacity
             onPress={handleSubmit}
-            disabled={!areMandatoryFieldsFilled() || isAdding}
+            // disabled={!areMandatoryFieldsFilled() || isAdding}
+            disabled={isAdding}
             style={[
               styles.UpdateBtn,
-              !areMandatoryFieldsFilled() && styles.disabledButton
+              // !areMandatoryFieldsFilled() && styles.disabledButton
             ]}>
             <LinearGradient
               colors={['#273186', '#E194D3']}
@@ -1411,12 +1414,12 @@ const Organization = ({ navigation }: OrganizationProps) => {
               style={[
                 styles.UpdateBtn,
                 { position: 'absolute', width: '100%', height: '100%' },
-                !areMandatoryFieldsFilled() && { opacity: 0.5 }
+                // !areMandatoryFieldsFilled() && { opacity: 0.5 }
               ]}
             />
             <Text style={[
               styles.UpdateText,
-              !areMandatoryFieldsFilled() && { opacity: 0.5 }
+              // !areMandatoryFieldsFilled() && { opacity: 0.5 }
             ]}>
               {isAdding ? 'Continue...' : 'Continue'}
             </Text>

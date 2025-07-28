@@ -1,4 +1,4 @@
-import React from'react';
+import React from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState, useEffect } from 'react';
 import {
@@ -45,6 +45,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
   const [isSubmitButtonDisabled, setIsSubmitButtonDisabled] = useState(true);
   const [isAutoFillEnabled, setIsAutoFillEnabled] = useState(false);
+  const [showRequiredHoursError, setShowRequiredHoursError] = useState(false);
 
 
   // console.log(salonData, 'salonDatax');
@@ -77,167 +78,114 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
 
 
   // 12 hour clocl
+  // const handleTimeConfirm = (time: Date) => {
+  //   const hours = time.getHours();
+  //   const minutes = time.getMinutes();
+  //   const period = hours >= 12 ? 'PM' : 'AM';
+  //   const formattedHours = hours % 12 || 12;
+  //   const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+
+  //   // Update both time and period based on the selected time
+  //   setWorkingHours(prev => ({
+  //     ...prev,
+  //     [activeTimeField.day]: {
+  //       ...prev[activeTimeField.day],
+  //       [activeTimeField.field]: formattedTime,
+  //       // Update the corresponding period field based on which time field is being set
+  //       [`${activeTimeField.field}Period`]: period
+  //     }
+  //   }));
+
+  //   setIsTimePickerVisible(false);
+  // };
+
   const handleTimeConfirm = (time: Date) => {
     const hours = time.getHours();
     const minutes = time.getMinutes();
     const period = hours >= 12 ? 'PM' : 'AM';
     const formattedHours = hours % 12 || 12;
     const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-
-    // Update both time and period based on the selected time
-    setWorkingHours(prev => ({
-      ...prev,
+  
+    const updatedWorkingHours = {
+      ...workingHours,
       [activeTimeField.day]: {
-        ...prev[activeTimeField.day],
+        ...workingHours[activeTimeField.day],
         [activeTimeField.field]: formattedTime,
-        // Update the corresponding period field based on which time field is being set
         [`${activeTimeField.field}Period`]: period
       }
-    }));
-
+    };
+  
+    setWorkingHours(updatedWorkingHours);
     setIsTimePickerVisible(false);
-  };
-
-
-  useEffect(() => {
-    // Check if any day has both start and end times set
-    const hasValidWorkingHours = Object.values(workingHours).some(hours => {
-      const hasFrom = hours.from && hours.from.trim() !== '';
-      const hasTo = hours.to && hours.to.trim() !== '';
-      return hasFrom && hasTo;
-    });
   
-    // Also, ensure salonLogo is present
-    if (salonData?.salonLogo && hasValidWorkingHours) {
-      setIsSubmitButtonDisabled(false);
-    } else {
-      setIsSubmitButtonDisabled(true);
+    // ✅ hide error if any day is fully filled
+    const hasAtLeastOneValidDay = weekDays.some(
+      (day, index) =>
+        !closedDays.includes(index) &&
+        updatedWorkingHours[day].from.trim() !== '' &&
+        updatedWorkingHours[day].to.trim() !== ''
+    );
+  
+    if (hasAtLeastOneValidDay) {
+      setShowRequiredHoursError(false);
     }
-  }, [workingHours, salonData?.salonLogo]);
+  };
   
-  // const handleSubmit = () => {
-  //   if (!salonData?.salonLogo) {
-  //     console.warn('⚠️ Cannot proceed: salonLogo is missing');
-  //     // You can even alert the user or prevent navigation here
-  //     return;
-  //   }
-  //   // Process working hours data
-  //   const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
-  //     day: day,
-  //     openTime: `${hours.from} ${hours.fromPeriod}`,
-  //     closeTime: `${hours.to} ${hours.toPeriod}`,
-  //     isClosed: closedDays.includes(weekDays.indexOf(day))
-  //   }));
-
-  //   // Prepare salon data with working hours and conditionally closedDays
-  //   const salonDataWithHours = {
-  //     ...salonData,
-  //     workingHours: processedWorkingHours,
-  //     ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
-  //   };
-
-  //   console.log('Final Salon Data:', salonDataWithHours);
-
-  //   // Navigate to next screen with complete data
-  //   navigation.navigate('SalonCategoryList', {
-  //     salonData: salonDataWithHours,
-  //   });
-  // };
-
-  // const handleSubmit = () => {
-  //   if (!salonData?.salonLogo) {
-  //     console.warn('⚠️ Cannot proceed: salonLogo is missing');
-  //     return;
-  //   }
-  
-  //   // Process working hours data
-  //   const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
-  //     day: day,
-  //     openTime: `${hours.from} ${hours.fromPeriod}`,
-  //     closeTime: `${hours.to} ${hours.toPeriod}`,
-  //     isClosed: closedDays.includes(weekDays.indexOf(day))
-  //   }));
-  
-  //   // Prepare salon data with working hours and conditionally closedDays
-  //   const salonDataWithHours = {
-  //     ...salonData,
-  //     workingHours: processedWorkingHours,
-  //     ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
-  //   };
-  
-  //   console.log('Final Salon Data:', salonDataWithHours);
-  
-  //   // Navigate to next screen with complete data
-  //   navigation.navigate('SalonCategoryList', {
-  //     salonData: salonDataWithHours,
-  //   });
-  // };
 
   const handleSubmit = () => {
-    // Validate that if a day has one time set, it must have both
     const hasIncompleteTimes = Object.entries(workingHours).some(([day, hours], index) => {
-      if (closedDays.includes(index)) return false; // Skip closed days
+      if (closedDays.includes(index)) return false;
       const hasFrom = hours.from.trim() !== '';
       const hasTo = hours.to.trim() !== '';
-      return (hasFrom && !hasTo) || (!hasFrom && hasTo); // Check if only one time is set
+      return (hasFrom && !hasTo) || (!hasFrom && hasTo);
     });
-
-    if (hasIncompleteTimes) {
-      return; // Just return without setting validation error
-    }
-
-    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    const mappedClosedDays = closedDays.map(index => dayNames[index]);  
   
-    // Process working hours data
+    const hasAtLeastOneValidDay = weekDays.some(
+      (day, index) =>
+        !closedDays.includes(index) &&
+        workingHours[day].from.trim() !== '' &&
+        workingHours[day].to.trim() !== ''
+    );
+  
+    const isInvalid = !hasAtLeastOneValidDay || hasIncompleteTimes;
+  
+    if (isInvalid) {
+      setShowRequiredHoursError(true); // 🔴 Show error if invalid
+      return;
+    }
+  
+    setShowRequiredHoursError(false); // ✅ Hide error on valid submission
+  
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const mappedClosedDays = closedDays.map(index => dayNames[index]);
+  
     const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
-      day: day,
+      day,
       openTime: `${hours.from} ${hours.fromPeriod}`,
       closeTime: `${hours.to} ${hours.toPeriod}`,
       isClosed: closedDays.includes(weekDays.indexOf(day)),
     }));
   
-    // Prepare salon data with working hours and conditionally closedDays
-    // const salonDataWithHours = {
-    //   ...salonData,
-    //   workingHours: processedWorkingHours,
-    //   // ...(closedDays.length > 0 && { closedDays }) // only include if closedDays has entries
-    //   closedDays: mappedClosedDays,
-    // };
-     // Extract businessHours from first open day
-  const firstOpenDay = processedWorkingHours.find(day => !day.isClosed);
-  // const businessHours = {
-  //   start: firstOpenDay?.openTime || '10:00 AM',
-  //   end: firstOpenDay?.closeTime || '08:00 PM',
-  // };
-  const businessHours = processedWorkingHours
-  .filter(day => !day.isClosed) // ✅ Keep only days the salon is open
-  .map(day => ({
-    day: day.day.toLowerCase(), // ✅ Convert to lowercase like "monday", "tuesday"
-    start: day.openTime,        // ✅ Use the opening time as "start"
-    end: day.closeTime          // ✅ Use the closing time as "end"
-  }));
-
-
-  const salonDataWithHours = {
-    ...salonData,
-    closedDays: mappedClosedDays,
-    businessHours, // ✅ Only this goes to backend now
-  };
-
+    const businessHours = processedWorkingHours
+      .filter(day => !day.isClosed)
+      .map(day => ({
+        day: day.day.toLowerCase(),
+        start: day.openTime,
+        end: day.closeTime,
+      }));
   
-    console.log('📅 Closed Days (named):', mappedClosedDays);
-    console.log('🕒 Business Hours:', businessHours);
-    console.log('🧾 Final Salon Data:', salonDataWithHours);
-    console.log('Final Salon Data:', salonDataWithHours);
+    const salonDataWithHours = {
+      ...salonData,
+      closedDays: mappedClosedDays,
+      businessHours,
+    };
   
-    // Navigate to next screen with complete data
     navigation.navigate('SalonCategoryList', {
       salonData: salonDataWithHours,
     });
   };
   
-
+  
   const toggleClosedDay = (index: number) => {
     if (closedDays.includes(index)) {
       setClosedDays(closedDays.filter(day => day !== index));
@@ -274,6 +222,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
     });
 
     setWorkingHours(updatedHours);
+    setShowRequiredHoursError(false);
   };
   const clearWorkingHours = () => {
     const clearedHours = { ...workingHours };
@@ -291,65 +240,11 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
   };
 
 
-  // useEffect(() => {
-  //   const isWorkingDayFilled = weekDays.some(
-  //   
-  // 
-  // 
-  //   (day, index) =>
-  //       !closedDays.includes(index) &&
-  //       workingHours[day].from.trim() !== '' &&
-  //       workingHours[day].to.trim() !== '',
-  //   );
-  //   setIsSubmitButtonDisabled(!isWorkingDayFilled);
-  // }, [closedDays, workingHours]);
-
-  useEffect(() => {
-    const hasOneWorkingDayFilled = weekDays.some(
-      (day, index) =>
-        !closedDays.includes(index) && 
-        workingHours[day].from.trim() !== '' &&
-        workingHours[day].to.trim() !== ''
-    );
-
-    // Check for incomplete time entries
-    const hasIncompleteTimes = Object.entries(workingHours).some(([day, hours], index) => {
-      if (closedDays.includes(index)) return false;
-      const hasFrom = hours.from.trim() !== '';
-      const hasTo = hours.to.trim() !== '';
-      return (hasFrom && !hasTo) || (!hasFrom && hasTo);
-    });
-
-    setIsSubmitButtonDisabled(!hasOneWorkingDayFilled || hasIncompleteTimes);
-  }, [closedDays, workingHours]);
-
-
   return (
     <View style={styles.container}>
       <View>
-        {/* <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{ x: 0.65, y: 0.95 }}
-          end={{ x: 0.41, y: 0.01 }}
-          locations={[0, 1]}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}>
-              <Image
-                source={require('../../assets/Icons/arrowleft.png')}
-                style={{
-                  height: 28,
-                  width: 28,
-                }}
-              />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Salon Timings</Text>
-          </View>
-        </LinearGradient> */}
 
-        <AppMainHeader 
+        <AppMainHeader
           title='Salon Timings'
           leftButtonType='back'
         />
@@ -435,6 +330,14 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
             marginBottom: responsiveHeight(2),
           }}>
             <Text style={styles.subtitle}>Salon opening and closing timings</Text>
+            {showRequiredHoursError && (
+              <Text style={{
+                color: 'red',
+                fontSize: responsiveFontSize(1.8),
+                marginLeft: responsiveWidth(2),
+                fontWeight: '400'
+              }}>Required*</Text>
+            )}
           </View>
 
           {weekDays.map((day, index) => {
@@ -519,9 +422,9 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
           <TouchableOpacity
             style={[
               styles.UpdateBtn,
-              isSubmitButtonDisabled && styles.disabledButton,
+              // isSubmitButtonDisabled && styles.disabledButton,
             ]}
-            disabled={isSubmitButtonDisabled}
+            // disabled={isSubmitButtonDisabled}
             onPress={handleSubmit}
           >
             <LinearGradient
@@ -557,7 +460,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     alignItems: 'center',
-    
+
   },
   header: {
     flexDirection: 'row',
@@ -709,7 +612,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: responsiveHeight(2),
-  
+
   },
   defaultTimingsContainer: {
     flex: 1,

@@ -83,7 +83,7 @@ type ServicesScreenProps = {
         start: string;
         end: string;
       }>;
-      
+
       customerId: string;
     };
   };
@@ -119,6 +119,8 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   // Error state management
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  // State for validation error message for service categories
+  const [serviceCategoryError, setServiceCategoryError] = useState('');
 
   const handleMainServiceSelect = (categoryId: string) => {
     setSelectedMainServices(prevSelected => {
@@ -162,6 +164,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
 
   const handleContinue = async () => {
     if (selectedMainServices.length === 0) {
+      // setServiceCategoryError('Select service category');
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -172,23 +175,24 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       });
       return;
     }
-  
+    setServiceCategoryError('');
+
     setLoading(true);
     setHasError(false);
     setErrorMessage('');
-  
+
     try {
       console.log("🖼️ Logo before sending:", salonData.salonLogo);
-  
+
       // ✅ Transform selected category IDs to proper API format
       const transformedCategories = selectedMainServices.map((categoryId: string) => {
         // Find the category object from serviceCategories
         const categoryObj = serviceCategories.find(cat => cat.categoryId === categoryId);
-        
+
         if (categoryObj) {
           // Check if this is a newly created category (temporary ID)
           const isNewCategory = categoryId.length > 10 && /^\d+$/.test(categoryId); // Check if ID is numeric timestamp
-          
+
           if (isNewCategory) {
             // For new categories, send categoryName
             return { categoryName: categoryObj.categoryName };
@@ -197,13 +201,13 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
             return { categoryId: categoryObj.categoryId };
           }
         }
-        
+
         // Fallback: treat as new category name
         return { categoryName: categoryId };
       });
-  
+
       console.log('🧩 selectedMainServices transformed to API format:', transformedCategories);
-  
+
       const payload = {
         customerId: salonData.customerId,
         salonName: salonData.salonName,
@@ -223,22 +227,22 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         serviceCategories: transformedCategories, // ✅ Now sending category names
         businessHours: salonData.businessHours || [],
       };
-  
+
       console.log('📤 Sending ordered payload to createOrganization:', JSON.stringify(payload));
       console.log("✅ Final serviceCategories array & format:");
       transformedCategories.forEach((category, index) =>
         console.log(`  [${index}]`, JSON.stringify(category))
       );
-  
+
       const response = await createOrganization(payload);
       console.log('📥 Organization API Response:', response);
-  
+
       let salonId;
-  
+
       if (response?.statusCode === 204) {
         const existingSalonResponse = await getAllSalonList(customerId);
         console.log('📥 Existing Salon Response:', existingSalonResponse);
-  
+
         if (existingSalonResponse?.data?.data) {
           const existingSalon = existingSalonResponse.data.data.find(
             (salon: any) =>
@@ -253,11 +257,11 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         salonId = response.data.salonId || response.data?.data?.salonId;
         console.log('✅ Created new salon with ID:', salonId);
       }
-  
+
       if (!salonId) {
         throw new Error('Could not determine salon ID');
       }
-  
+
       await AsyncStorage.setItem('salonId', salonId.toString());
       await AsyncStorage.setItem(
         `salon_${salonId}`,
@@ -269,7 +273,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
           businessHours: salonData.businessHours || [],
         })
       );
-  
+
       const navigationData = {
         selectedMainServices,
         salonId,
@@ -296,9 +300,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         closedDays: closedDays || [],
         businessHours: salonData.businessHours || [],
       };
-  
+
       console.log('🚀 Navigating to Dashboard with data:', navigationData);
-  
+
       Toast.show({
         type: 'success',
         text1: 'Success',
@@ -307,7 +311,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         visibilityTime: 3000,
         autoHide: true,
       });
-  
+
       navigation.reset({
         index: 0,
         routes: [{ name: 'Dashboard', params: navigationData }],
@@ -318,9 +322,9 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         response: error.response?.data,
         status: error.response?.status,
       });
-  
+
       setHasError(true);
-  
+
       // Determine error message based on error type
       if (error.message?.includes('Network Error') || error.code === 'NETWORK_ERROR') {
         setErrorMessage('Network connection failed. Please check your internet connection.');
@@ -335,7 +339,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       } else {
         setErrorMessage('Failed to create salon. Please try again.');
       }
-  
+
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -413,7 +417,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       Toast.show({
         text1: 'Category added successfully',
         text1Style: { fontSize: 12 },
-        type: 'success',  
+        type: 'success',
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
@@ -464,8 +468,8 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
   return (
     <View style={styles.container}>
       <View>
-     
-        <AppMainHeader 
+
+        <AppMainHeader
           title='Select Category'
           leftButtonType='back'
         />
@@ -540,16 +544,28 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
                   </View>
                 )}
               />
+              {serviceCategoryError ? (
+                <Text style={{
+                  color: 'red',
+                  fontSize: responsiveFontSize(1.6),
+                  textAlign: 'center',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                  paddingHorizontal: responsiveWidth(2),
+                }}>{serviceCategoryError}</Text>
+              ) : null}
             </View>
 
             <View style={styles.buttonContainer}>
               <TouchableOpacity
                 style={[
                   styles.UpdateBtn,
-                  (loading || selectedMainServices.length === 0) && styles.disabledButton,
+                  // (loading || selectedMainServices.length === 0) && styles.disabledButton,
                 ]}
                 onPress={handleContinue}
-                disabled={loading || selectedMainServices.length === 0}>
+                // disabled={loading || selectedMainServices.length === 0}
+                disabled={loading}
+              >
                 <LinearGradient
                   colors={['#273186', '#E194D3']}
                   start={{ x: 0.1, y: 0.1 }}
