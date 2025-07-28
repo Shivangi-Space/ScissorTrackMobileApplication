@@ -22,6 +22,7 @@ import { RouteProp } from '@react-navigation/native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import LinearGradient from 'react-native-linear-gradient';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 
 interface OrganizationProps {
@@ -105,7 +106,7 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
     const period = hours >= 12 ? 'PM' : 'AM';
     const formattedHours = hours % 12 || 12;
     const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-  
+
     const updatedWorkingHours = {
       ...workingHours,
       [activeTimeField.day]: {
@@ -114,10 +115,10 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         [`${activeTimeField.field}Period`]: period
       }
     };
-  
+
     setWorkingHours(updatedWorkingHours);
     setIsTimePickerVisible(false);
-  
+
     // ✅ hide error if any day is fully filled
     const hasAtLeastOneValidDay = weekDays.some(
       (day, index) =>
@@ -125,12 +126,66 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         updatedWorkingHours[day].from.trim() !== '' &&
         updatedWorkingHours[day].to.trim() !== ''
     );
-  
+
     if (hasAtLeastOneValidDay) {
       setShowRequiredHoursError(false);
     }
   };
-  
+
+
+  // const handleSubmit = () => {
+  //   const hasIncompleteTimes = Object.entries(workingHours).some(([day, hours], index) => {
+  //     if (closedDays.includes(index)) return false;
+  //     const hasFrom = hours.from.trim() !== '';
+  //     const hasTo = hours.to.trim() !== '';
+  //     return (hasFrom && !hasTo) || (!hasFrom && hasTo);
+  //   });
+
+  //   const hasAtLeastOneValidDay = weekDays.some(
+  //     (day, index) =>
+  //       !closedDays.includes(index) &&
+  //       workingHours[day].from.trim() !== '' &&
+  //       workingHours[day].to.trim() !== ''
+  //   );
+
+  //   const isInvalid = !hasAtLeastOneValidDay || hasIncompleteTimes;
+
+  //   if (isInvalid) {
+  //     setShowRequiredHoursError(true); // 🔴 Show error if invalid
+  //     showToast('Missing Timings', 'Please select salon timings', 'error');
+  //     return;
+  //   }
+
+  //   setShowRequiredHoursError(false); // ✅ Hide error on valid submission
+
+  //   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  //   const mappedClosedDays = closedDays.map(index => dayNames[index]);
+
+  //   const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
+  //     day,
+  //     openTime: `${hours.from} ${hours.fromPeriod}`,
+  //     closeTime: `${hours.to} ${hours.toPeriod}`,
+  //     isClosed: closedDays.includes(weekDays.indexOf(day)),
+  //   }));
+
+  //   const businessHours = processedWorkingHours
+  //     .filter(day => !day.isClosed)
+  //     .map(day => ({
+  //       day: day.day.toLowerCase(),
+  //       start: day.openTime,
+  //       end: day.closeTime,
+  //     }));
+
+  //   const salonDataWithHours = {
+  //     ...salonData,
+  //     closedDays: mappedClosedDays,
+  //     businessHours,
+  //   };
+
+  //   navigation.navigate('SalonCategoryList', {
+  //     salonData: salonDataWithHours,
+  //   });
+  // };
 
   const handleSubmit = () => {
     const hasIncompleteTimes = Object.entries(workingHours).some(([day, hours], index) => {
@@ -139,33 +194,35 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
       const hasTo = hours.to.trim() !== '';
       return (hasFrom && !hasTo) || (!hasFrom && hasTo);
     });
-  
+
     const hasAtLeastOneValidDay = weekDays.some(
       (day, index) =>
         !closedDays.includes(index) &&
         workingHours[day].from.trim() !== '' &&
         workingHours[day].to.trim() !== ''
     );
-  
+
     const isInvalid = !hasAtLeastOneValidDay || hasIncompleteTimes;
-  
+
     if (isInvalid) {
-      setShowRequiredHoursError(true); // 🔴 Show error if invalid
+      setShowRequiredHoursError(true);
+      showToast('Missing Timings', 'Please select salon timings', 'error');
       return;
     }
-  
-    setShowRequiredHoursError(false); // ✅ Hide error on valid submission
-  
+
+    // ✅ Valid case
+    setShowRequiredHoursError(false);
+
     const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const mappedClosedDays = closedDays.map(index => dayNames[index]);
-  
+
     const processedWorkingHours = Object.entries(workingHours).map(([day, hours]) => ({
       day,
       openTime: `${hours.from} ${hours.fromPeriod}`,
       closeTime: `${hours.to} ${hours.toPeriod}`,
       isClosed: closedDays.includes(weekDays.indexOf(day)),
     }));
-  
+
     const businessHours = processedWorkingHours
       .filter(day => !day.isClosed)
       .map(day => ({
@@ -173,19 +230,19 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         start: day.openTime,
         end: day.closeTime,
       }));
-  
+
     const salonDataWithHours = {
       ...salonData,
       closedDays: mappedClosedDays,
       businessHours,
     };
-  
+
     navigation.navigate('SalonCategoryList', {
       salonData: salonDataWithHours,
     });
   };
-  
-  
+
+
   const toggleClosedDay = (index: number) => {
     if (closedDays.includes(index)) {
       setClosedDays(closedDays.filter(day => day !== index));
@@ -330,14 +387,14 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
             marginBottom: responsiveHeight(2),
           }}>
             <Text style={styles.subtitle}>Salon opening and closing timings</Text>
-            {showRequiredHoursError && (
+            {/* {showRequiredHoursError && (
               <Text style={{
                 color: 'red',
                 fontSize: responsiveFontSize(1.8),
                 marginLeft: responsiveWidth(2),
                 fontWeight: '400'
               }}>Required*</Text>
-            )}
+            )} */}
           </View>
 
           {weekDays.map((day, index) => {
@@ -445,6 +502,8 @@ const WorkingHours = ({ navigation, route }: OrganizationProps) => {
         onCancel={() => setIsTimePickerVisible(false)}
         is24Hour={false}
       />
+
+      <CustomToastModal />
     </View>
   );
 };

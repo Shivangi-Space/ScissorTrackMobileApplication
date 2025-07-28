@@ -29,6 +29,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 const { width } = Dimensions.get('window');
 
@@ -164,15 +165,12 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
 
   const handleContinue = async () => {
     if (selectedMainServices.length === 0) {
-      // setServiceCategoryError('Select service category');
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Please select at least one service category',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+
+      showToast(
+        'Error',
+        'Please select service category',
+        'error'
+      )
       return;
     }
     setServiceCategoryError('');
@@ -573,7 +571,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
                   style={[styles.UpdateBtn, { position: 'absolute', width: '100%', height: '100%' }]}
                 />
                 <Text style={styles.UpdateText}>
-                  {loading ? 'Creating Salon' : 'Create Salon'}
+                  {loading ? 'Creating Salon...' : 'Create Salon'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -665,7 +663,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
       </Modal>
 
       {/* Toast Component */}
-      <Toast />
+      <CustomToastModal />
     </View>
   );
 };
@@ -810,7 +808,7 @@ const styles = StyleSheet.create({
   modalErrorText: {
     color: 'red',
     fontSize: responsiveFontSize(1.3),
-    marginTop: responsiveHeight(-1),
+    marginTop: responsiveHeight(0),
     marginBottom: responsiveHeight(0.3),
     marginLeft: responsiveWidth(1),
   },

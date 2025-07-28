@@ -82,6 +82,7 @@ import { DrawerNavigationProp } from '@react-navigation/drawer';
 import JobRoleDropdown from './JobRoleDropdown';
 import { salonJobRoles } from './SalonJobRoles';
 import DropdownComponentUI from '../@ui/dropdownUI/DropdownComponent';
+import { CustomToastModal, showToast } from '../@ui/CustomToast/CustomToastModal';
 
 interface EmployeeFormModalProps {
     visible: boolean;
@@ -2037,16 +2038,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // await refreshInBackground();
                 // Call onSubmit callback
                 onSubmit(response.data);
-
-                // Show success toast
-                Toast.show({
-                    text1: 'Employee created successfully',
-                    text1Style: { fontSize: 12 },
-                    type: 'success',
-                    position: 'bottom',
-                    visibilityTime: 3000,
-                    autoHide: true,
-                });
+                showToast(
+                    'Success',
+                    'Employee created successfully',
+                    'success'
+                );
 
                 // Reset form data
                 resetForm();
@@ -2055,26 +2051,21 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             }
             // ✅ EMPLOYEE ALREADY EXISTS
             else if (response?.data?.statusCode === 204) {
-                Toast.show({
-                    text1: 'Employee already exists',
-                    text2: 'Please use a different email address',
-                    type: 'error',
-                    position: 'bottom',
-                    visibilityTime: 3000,
-                    autoHide: true,
-                });
+                // ✅ Replace Toast.show with custom showToast
+                showToast(
+                    'Error',
+                    'Employee already exists. Please use a different email address',
+                    'error'
+                );
                 return false; // ✅ Return false for duplicate
             }
             // ✅ OTHER API ERRORS
             else {
-                Toast.show({
-                    text1: 'Failed to create employee',
-                    text2: 'Please try again',
-                    type: 'error',
-                    position: 'bottom',
-                    visibilityTime: 3000,
-                    autoHide: true,
-                });
+                showToast(
+                    'Error',
+                    'Failed to create employee. Please try again',
+                    'error'
+                );
                 return false; // ✅ Return false for API error
             }
 
@@ -4621,7 +4612,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                     />
 
                                 </View>
-                                {validationErrors?.type ? (
+                                {validationErrors?.salaryType ? (
                                     <Text
                                         style={{
                                             color: 'red',
@@ -4629,7 +4620,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             marginLeft: responsiveWidth(3.5),
                                             marginBottom: responsiveHeight(1),
                                         }}>
-                                        {validationErrors.type}
+                                        {validationErrors.salaryType}
                                     </Text>
                                 ) : null}
 
@@ -5551,6 +5542,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 </ScrollView>
             </View>
 
+            <CustomToastModal />
             {/* Buttons */}
             <View style={{
                 position: 'absolute',

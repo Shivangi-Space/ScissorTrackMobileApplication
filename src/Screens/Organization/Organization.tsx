@@ -39,6 +39,7 @@ import { AuthContext } from '../Context/authContext';
 import Toast from 'react-native-toast-message';
 import { PermissionsAndroid } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 interface OrganizationProps {
   navigation: NativeStackNavigationProp<
@@ -282,6 +283,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
       // If there are any validation errors, show them and stop submission
       if (Object.keys(errors).length > 0) {
         setValidationErrors(errors);
+        showToast(
+          'Error',
+          'Please fill all the required fields',
+          'error'
+        )
         setIsAdding(false);
         return;
       }
@@ -1458,6 +1464,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
           </View>
         </View>
       </Modal>
+      <CustomToastModal />
     </View>
   );
 };

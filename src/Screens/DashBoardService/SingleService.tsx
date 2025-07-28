@@ -40,14 +40,13 @@ import Toast from 'react-native-toast-message';
 import * as yup from 'yup';
 import { Dropdown } from 'react-native-element-dropdown';
 import LinearGradient from 'react-native-linear-gradient';
-import { showToast } from '../../utils/toast';
 import { WheelPicker } from 'react-native-wheel-picker-android';
 import EmployeeFormModal from '../EmployeeFormModal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
-
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 // Add type for route params at the top of the file after imports
 type SingleServiceRouteParams = {
@@ -932,14 +931,14 @@ const SingleService = () => {
         serviceCategoryName: categoryName.trim(),
       });
 
-      Toast.show({
-        text1: 'Category added successfully',
-        text1Style: { fontSize: 16 },
-        type: 'success',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Category added successfully',
+      //   text1Style: { fontSize: 16 },
+      //   type: 'success',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
 
       // Refresh the category list
       await getCategory(customerId, idSalon);
@@ -1483,13 +1482,18 @@ const SingleService = () => {
       setIsLoading(true);
       const response = await deleteService(deleteData);
 
-      Toast.show({
-        text1: 'Service deleted successfully',
-        type: 'success',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Service deleted successfully',
+      //   type: 'success',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+      showToast(
+        'Sucess',
+        'Service deleted successfully',
+        'success'
+      )
       setDeleteModalVisible(false);
 
       // Call onDelete callback before navigating back
@@ -1756,13 +1760,19 @@ const SingleService = () => {
       const response = await updateService(updateData);
 
       if (response.success) {
-        Toast.show({
-          text1: 'Service updated successfully',
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Service updated successfully',
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+
+        showToast(
+          'Success',
+          'Service updated successfully',
+          'success'
+        )
 
         setUpdateModalVisible(false);
 
@@ -4332,44 +4342,14 @@ const SingleService = () => {
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, }}
-                // onPress={async () => {
-                //   if (!categoryName.trim()) {
-                //     setCategoryNameError('This field is required');
-                //     return;
-                //   }
-                //   // Check for duplicate
-                //   const exists = allCategory.some(
-                //     (cat: { serviceCategoryName: string }) => cat.serviceCategoryName.toLowerCase() === categoryName.trim().toLowerCase()
-                //   );
-                //   if (exists) {
-                //     setCategoryNameError('This category already exists');
-                //     return;
-                //   }
-                //   try {
-                //     setIsAddingCategory(true); // ✅ show Adding...
-                //     await createCategoryService(customerId, idSalon, {
-                //       serviceCategoryName: categoryName.trim(),
-                //     });
-                //     Toast.show({
-                //       text1: 'Category added successfully',
-                //       type: 'success',
-                //       position: 'bottom',
-                //       visibilityTime: 3000,
-                //       autoHide: true,
-                //     });
-                //     setCategoryName('');
-                //     setCategoryNameError('');
-                //     setAddModalVisible(false);
-                //     // Refresh category list
-                //     getCategory(customerId, idSalon);
-                //   } catch (error) {
-                //     setCategoryNameError('Failed to add category');
-                //   } finally {
-                //     setIsAddingCategory(false); // ✅ always stop loading
-                //   }
-                // }}
+                style={{
+                  flex: 1,
+                  height: responsiveHeight(6),
+                  borderRadius: 10,
+                }}
                 onPress={async () => {
+                  if (isAddingCategory) return;
+
                   const trimmedName = categoryName.trim();
 
                   if (!trimmedName) {
@@ -4393,27 +4373,32 @@ const SingleService = () => {
 
                   try {
                     setIsAddingCategory(true);
-                    await createCategoryService(customerId, idSalon, {
+                    const result = await createCategoryService(customerId, idSalon, {
                       serviceCategoryName: trimmedName,
                     });
-                    Toast.show({
-                      text1: 'Category added successfully',
-                      type: 'success',
-                      position: 'bottom',
-                      visibilityTime: 3000,
-                      autoHide: true,
-                    });
+
+                    console.log('🔍 Result received:', result);
+                    console.log('🔍 Result type:', typeof result);
+                    console.log('🔍 Is error?', result?.error || result?.status === 'error');
+
+                    if (result && !result.error) {
+                      console.log('✅ Showing success toast');
+                      showToast(
+                        'Success',
+                        'Category created successfully',
+                         'success');
+                    }
+
                     setCategoryName('');
                     setCategoryNameError('');
                     setAddModalVisible(false);
                     getCategory(customerId, idSalon);
                   } catch (error) {
-                    setCategoryNameError('Failed to add category');
+                    showToast('Error', 'Failed to add category', 'error');
                   } finally {
                     setIsAddingCategory(false);
                   }
                 }}
-
               >
                 <LinearGradient
                   colors={['#273186', '#E194D3']}
@@ -4426,16 +4411,22 @@ const SingleService = () => {
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                  <Text
+                    style={{
+                      color: '#fff',
+                      fontWeight: '700',
+                      fontSize: responsiveFontSize(2),
+                    }}
+                  >
                     {isAddingCategory ? 'Adding...' : 'Add'}
                   </Text>
-
                 </LinearGradient>
               </TouchableOpacity>
             </View>
           </View>
         </View>
       </Modal>
+      <CustomToastModal />
     </View>
   );
 };

@@ -55,6 +55,7 @@ import { WheelPicker } from 'react-native-wheel-picker-android';
 import { useInitialData } from '../useInitialData';
 import EmployeeFormModal from '../EmployeeFormModal';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 const serviceFormData = {
   customerId: 'fd30431b-084c-4dbf-b664-391c54d635c3',
@@ -862,6 +863,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
       // 🔥 SUCCESS HANDLING
       if (response && (response?.status === 200 || response?.status === 201 || response?.data)) {
+        showToast(
+          'Success',
+          'Service created successfully',
+          'success'
+        );
         console.log('✅ Service created successfully');
 
         // Reset form and refresh data
@@ -870,14 +876,14 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         await getAllList(customerIds, idSalon);
 
         // Show success toast
-        Toast.show({
-          text1: 'Service created successfully',
-          text1Style: { fontSize: 16 },
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Service created successfully',
+        //   text1Style: { fontSize: 16 },
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
 
       } else {
         // If response doesn't indicate success, throw error
@@ -1222,23 +1228,34 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       setCategoryName('');
       setIsAddCategoryModalVisible(false);
 
-      Toast.show({
-        text1: 'Category added successfully',
-        text1Style: { fontSize: 16 },
-        type: 'success',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Category added successfully',
+      //   text1Style: { fontSize: 16 },
+      //   type: 'success',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+      showToast(
+        'Success',
+        'Category created successfully',
+        'success'
+      );
+      
     } catch (error) {
-      Toast.show({
-        text1: 'Failed to add category',
-        text1Style: { fontSize: 14, color: 'red' },
-        type: 'error',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Failed to add category',
+      //   text1Style: { fontSize: 14, color: 'red' },
+      //   type: 'error',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+      showToast(
+        'Error',
+        'Failed to add category',
+        'error'
+      )
     } finally {
       setIsAdding(false); // ✅ reset loading
     }
@@ -3098,6 +3115,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           </View>
         </Modal>
       </View>
+      <CustomToastModal />
     </KeyboardAvoidingView>
   );
 };

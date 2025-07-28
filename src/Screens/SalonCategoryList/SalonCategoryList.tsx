@@ -21,6 +21,7 @@ import axios from "axios";
 import { getSalonTypeAndServiceCategory } from "../../Store/Api";
 import LinearGradient from "react-native-linear-gradient";
 import AppMainHeader from "../../@ui/app-header/AppMainHeader";
+import { CustomToastModal, showToast } from "../../@ui/CustomToast/CustomToastModal";
 
 const { width } = Dimensions.get("window");
 
@@ -98,55 +99,16 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
     // fetchSalonType(); // This will be called in the initial useEffect now
   }, [salonData, closedDays, businessHours, customerId]); // Add dependencies if these values can change after initial mount
 
-  // const handleContinue = () => {
-  //   if (selectedSalon) {
-  //     console.log("🚀 Navigation Data for Salon Creation:", {
-  //       salonData: {
-  //         ...salonData,
-  //         salonType: selectedSalon.name,
-  //         salonTypeId: selectedSalon.id,
-  //         businessHours, // ✅ already formatted as array with day/start/end
-  //       },
-  //       closedDays,
-  //       // workingHours,
-  //       customerId,
-  //       selectedSalonCategories: selectedSalon.categories
-  //     });
-  //     console.log("Selected Salon:", JSON.stringify(selectedSalon, null, 2));
-  //     console.log("Passing Categories to ServicesScreen:", JSON.stringify(selectedSalon.categories, null, 2));
-  //     // navigation.navigate("ServicesScreen", {
-  //     //   salonName: selectedSalon.name,
-  //     //   salonId: selectedSalon.id,
-  //     //   categories: selectedSalon.categories,
-  //     //   salonData,
-  //     //   closedDays,
-  //     //   workingHours,
-  //     //   customerId,
-  //     // });
-  //     console.log("🕒 Final businessHours before navigating:", businessHours);
-
-  //     navigation.navigate("ServicesScreen", {
-  //       salonName: selectedSalon.name,
-  //       salonId: selectedSalon.id,
-  //       categories: selectedSalon.categories,
-  //       salonData: {
-  //         ...salonData,
-  //         salonType: selectedSalon.name,
-  //         salonTypeId: selectedSalon.id,
-  //         // businessHours: { ...businessHours }, // ✅ overwrite properly
-  //       },
-  //       closedDays,
-  //       businessHours, // ✅ Now sending this
-  //       customerId,
-  //     });
-
-  //   }
-  // };
 
   const handleContinue = () => {
     if (!selectedSalon) {
       // Show validation error if no salon is selected
-      setValidationError('Required*');
+      setValidationError;
+      showToast(
+        'Error',
+        'Please select your salon type',
+        'error'
+      )
       return; // Stop the function here
     }
 
@@ -199,26 +161,6 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
           </View>
         ) : (
           <View style={styles.listContainer}>
-
-            <View style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between'
-            }}>
-              <Text style={{
-                fontSize: responsiveFontSize(1.8),
-                fontWeight: 'bold',
-                marginBottom: responsiveWidth(3),
-                color: '#000',
-              }}>Choose your salon type</Text>
-              {validationError ? (
-                <Text style={{
-                  color: 'red',
-                  fontSize: responsiveFontSize(1.8),
-                  marginLeft: responsiveWidth(2),
-                  fontWeight: '400'
-                }}>{validationError}</Text>
-              ) : null}
-            </View>
             <FlatList
               data={salons}
               keyExtractor={(item) => item.id}
@@ -267,6 +209,7 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
           </TouchableOpacity>
         </View>
       </View>
+      <CustomToastModal />
     </View>
   );
 };
