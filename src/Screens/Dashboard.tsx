@@ -287,64 +287,6 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   };
 
-  // const fetchDashboardData = async () => {
-  //   if (!customerId || !salonId) {
-  //     console.log('❌ Missing customerId or salonId');
-  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
-  //     setAllInvoice([]);
-  //     setFilteredInvoiceData([]);
-  //     return;
-  //   }
-  
-  //   setIsLoading(true);
-  //   const invoiceDate = getFormattedDateForAPI();
-  
-  //   // If custom range is selected but dates aren't complete, show 0 values
-  //   if (selectedRange === 'Custom' && !invoiceDate) {
-  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
-  //     setAllInvoice([]);
-  //     setFilteredInvoiceData([]);
-  //     setIsLoading(false);
-  //     return;
-  //   }
-  
-  //   try {
-  //     const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
-  //       // getTotalExpense(customerId, salonId, invoiceDate, ''),
-  //       getTotalExpense(customerId, salonId, invoiceDate),
-  //       getTotalService(customerId, salonId, invoiceDate, ''),
-  //       getTotalEarning(customerId, salonId, invoiceDate),
-  //       getNetProfit(customerId, salonId, invoiceDate, ''),
-  //       getAllInvoice(customerId, salonId, invoiceDate)
-  //     ]);
-  
-  //     // Handle expense data based on range
-  //     let expenseValue = '0';
-  //     if (selectedRange === 'Today') {
-  //       expenseValue = String(profitRes?.data?.totalExpense ?? 0);
-  //     } else {
-  //       expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
-  //     }
-  
-  //     setCardData({
-  //       expense: expenseValue,
-  //       serviceIncome: String(serviceRes?.data?.serviceIncome ?? 0),
-  //       earnings: String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0),
-  //       netProfit: String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0)
-  //     });
-  
-  //     setAllInvoice(invoiceRes?.data || []);
-  //     setFilteredInvoiceData(invoiceRes?.data || []);
-  //   } catch (error) {
-  //     console.error('❌ Error fetching dashboard data:', error);
-  //     setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
-  //     setAllInvoice([]);
-  //     setFilteredInvoiceData([]);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-  
   const fetchDashboardData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
