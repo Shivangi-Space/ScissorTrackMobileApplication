@@ -239,32 +239,13 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   }, [org, isSalonDataInitialized, initializeSalonData, clearSalonData]);
 
-  // Log state changes
-  useEffect(() => {
-    // If we have salon data, fetch the balances
-    if (salonId && customerId) {
-      // console.log('💰 Fetching balances for:', { salonId, customerId });
-      closingBalance(customerId, salonId, invoicDate);
-      openingBalance(customerId, salonId);
-      invoiceAllLists(customerId, salonId);
-    }
-  }, [
-    salonId,
-    customerId,
-    idSalon,
-    selectedMainServices,
-    categories,
-    savedSelections,
-    salonData,
-    balance,
-    openingbalance,
-  ]);
-
   const getFormattedDateForAPI = () => {
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
+  
+    console.log('🗓️ Getting formatted date for range:', selectedRange); // Add this log
   
     switch (selectedRange) {
       case 'Today':
@@ -298,7 +279,9 @@ const Dashboard = ({ navigation, route }: any) => {
   
     setIsLoading(true);
     const invoiceDate = getFormattedDateForAPI();
-  
+    
+    console.log('🗓️ Getting formatted date for range:', selectedRange);
+    
     // Log the current range and date parameters
     console.log('📅 Fetching data for:', {
       range: selectedRange,
@@ -323,10 +306,11 @@ const Dashboard = ({ navigation, route }: any) => {
   
       if (selectedRange === 'Today') {
         const profitRes = await getNetProfit(customerId, salonId, invoiceDate, '');
-        // console.log('📊 Today API Response (getNetProfit):', {
-        //   params: { customerId, salonId, invoiceDate, type: '' },
-        //   response: profitRes?.data
-        // });
+        console.log('📊 Today API Response (getNetProfit):', {
+          params: { customerId, salonId, invoiceDate, type: '' },
+          response: profitRes?.data,
+          range: selectedRange
+        });
         
         expenseValue = String(profitRes?.data?.totalExpense ?? 0);
         serviceIncomeValue = String(profitRes?.data?.serviceIncome ?? 0);
@@ -357,7 +341,8 @@ const Dashboard = ({ navigation, route }: any) => {
           getNetProfit: {
             params: { customerId, salonId, invoiceDate, type: '' },
             response: profitRes?.data
-          }
+          },
+          range: selectedRange
         });
   
         expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
@@ -369,7 +354,8 @@ const Dashboard = ({ navigation, route }: any) => {
       const invoiceRes = await getAllInvoice(customerId, salonId, invoiceDate);
       console.log('📜 Invoice API Response:', {
         params: { customerId, salonId, invoiceDate },
-        count: invoiceRes?.data?.length || 0
+        count: invoiceRes?.data?.length || 0,
+        range: selectedRange
       });
   
       setCardData({
@@ -412,52 +398,46 @@ const Dashboard = ({ navigation, route }: any) => {
   };
 
   useEffect(() => {
+    // Only fetch data when we have all required params and valid range
     if (customerId && salonId) {
-      fetchDashboardData();
+      if (selectedRange === 'Custom') {
+        // For custom range, only fetch if both dates are selected
+        if (customStartDate && customEndDate) {
+          console.log('🎯 Fetching data for Custom range with dates:', { customStartDate, customEndDate });
+          fetchDashboardData();
+        }
+      } else {
+        // For non-custom ranges, fetch immediately
+        console.log('🎯 Fetching data for range:', selectedRange);
+        fetchDashboardData();
+      }
     }
   }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
 
-  // Add this function to handle date changes
-  const handleDateChange = (event: any, selectedDate: Date | undefined) => {
-    if (event.type === 'set' && selectedDate) {
-      const formattedDate = moment(selectedDate).format('YYYY/MM/DD');
-
-      // Update the appropriate date state
-      if (showStartDatePicker) {
-        setStartDate(selectedDate);
-        setCustomStartDate(formattedDate);
-        setShowStartDatePicker(false);
-      } else if (showEndDatePicker) {
-        setEndDate(selectedDate);
-        setCustomEndDate(formattedDate);
-        setShowEndDatePicker(false);
-      }
-
-      // Fetch dashboard data with new date range (format will be handled in fetchDashboardData)
-      fetchDashboardData(selectedRange);
-    } else {
-      setShowStartDatePicker(false);
-      setShowEndDatePicker(false);
-    }
-  };
-
- const handleRangeSelection = (range: string) => {
-    if (range === selectedRange) return;
-    
-    // Reset custom dates when switching away from custom range
-    if (selectedRange === 'Custom' && range !== 'Custom') {
-      setCustomStartDate('');
-      setCustomEndDate('');
-    }
-    
-    setSelectedRange(range);
-    
-    // For custom range, don't fetch until dates are selected
-    if (range !== 'Custom') {
-      fetchDashboardData();
-    }
-    fetchDashboardData();
-  };
+const handleRangeSelection = (range: string) => {
+  if (range === selectedRange) return;
+  
+  console.log('🔄 Switching from', selectedRange, 'to', range);
+  
+  // Immediately reset card data to 0 when switching ranges
+  setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+  setAllInvoice([]);
+  setFilteredInvoiceData([]);
+  
+  // Reset custom dates when switching away from custom range
+  if (selectedRange === 'Custom' && range !== 'Custom') {
+    setCustomStartDate('');
+    setCustomEndDate('');
+  }
+  
+  // Set the new range - useEffect will handle the data fetching
+  setSelectedRange(range);
+  
+  // ❌ REMOVE THESE LINES - useEffect will handle fetching
+  // setTimeout(() => {
+  //   fetchDashboardData();
+  // }, 100);
+};
   useEffect(() => {
     if (selectedRange === 'Custom' && (!customStartDate || !customEndDate)) {
       setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
