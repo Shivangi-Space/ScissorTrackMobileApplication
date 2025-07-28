@@ -1856,11 +1856,12 @@ export async function getTotalEarning(customerId: string, salonId: string, invoi
   }
 }
 
-export async function getTotalExpense(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
+export async function getTotalExpense(customerId: string, salonId: string, expDate: string) {
   try {
     const GET_TOTAL_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalExpense';
     const response = await axios.get(GET_TOTAL_EXPENSE_URL, {
-      params: { customerId, salonId, invoiceDate, expDate },
+      // params: { customerId, salonId, invoiceDate, expDate },
+      params: { customerId, salonId, expDate },
       headers: {
         'Content-Type': 'application/json',
         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'

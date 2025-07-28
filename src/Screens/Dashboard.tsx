@@ -310,7 +310,8 @@ const Dashboard = ({ navigation, route }: any) => {
   
     try {
       const [expenseRes, serviceRes, earningRes, profitRes, invoiceRes] = await Promise.all([
-        getTotalExpense(customerId, salonId, invoiceDate, ''),
+        // getTotalExpense(customerId, salonId, invoiceDate, ''),
+        getTotalExpense(customerId, salonId, invoiceDate),
         getTotalService(customerId, salonId, invoiceDate, ''),
         getTotalEarning(customerId, salonId, invoiceDate),
         getNetProfit(customerId, salonId, invoiceDate, ''),
@@ -344,23 +345,6 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   };
   
-  //  const handleDateConfirm = (date: Date, isStart: boolean) => {
-  //   const formattedDate = moment(date).format('DD/MM/YYYY');
-  //   if (isStart) {
-  //     setStartDate(date);
-  //     setCustomStartDate(formattedDate);
-  //     setShowStartDatePicker(false);
-  //   } else {
-  //     setEndDate(date);
-  //     setCustomEndDate(formattedDate);
-  //     setShowEndDatePicker(false);
-  //   }
-
-  //   // Fetch data if both dates are set
-  //   if ((isStart && customEndDate) || (!isStart && customStartDate)) {
-  //     fetchDashboardData();
-  //   }
-  // };
 
   const handleDateConfirm = (date: Date, isStart: boolean) => {
     const formattedDate = moment(date).format('DD/MM/YYYY');
