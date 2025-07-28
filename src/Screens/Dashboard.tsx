@@ -244,9 +244,9 @@ const Dashboard = ({ navigation, route }: any) => {
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
-  
+
     console.log('🗓️ Getting formatted date for range:', selectedRange); // Add this log
-  
+
     switch (selectedRange) {
       case 'Today':
         return `${year}/${month}/${day}`;
@@ -276,12 +276,12 @@ const Dashboard = ({ navigation, route }: any) => {
       setFilteredInvoiceData([]);
       return;
     }
-  
+
     setIsLoading(true);
     const invoiceDate = getFormattedDateForAPI();
-    
+
     console.log('🗓️ Getting formatted date for range:', selectedRange);
-    
+
     // Log the current range and date parameters
     console.log('📅 Fetching data for:', {
       range: selectedRange,
@@ -289,7 +289,7 @@ const Dashboard = ({ navigation, route }: any) => {
       customerId: customerId,
       salonId: salonId
     });
-  
+
     if (selectedRange === 'Custom' && !invoiceDate) {
       setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
       setAllInvoice([]);
@@ -297,13 +297,13 @@ const Dashboard = ({ navigation, route }: any) => {
       setIsLoading(false);
       return;
     }
-  
+
     try {
       let expenseValue = '0';
       let serviceIncomeValue = '0';
       let earningsValue = '0';
       let netProfitValue = '0';
-  
+
       if (selectedRange === 'Today') {
         const profitRes = await getNetProfit(customerId, salonId, invoiceDate, '');
         console.log('📊 Today API Response (getNetProfit):', {
@@ -311,7 +311,7 @@ const Dashboard = ({ navigation, route }: any) => {
           response: profitRes?.data,
           range: selectedRange
         });
-        
+
         expenseValue = String(profitRes?.data?.totalExpense ?? 0);
         serviceIncomeValue = String(profitRes?.data?.serviceIncome ?? 0);
         earningsValue = String(profitRes?.data?.totalIncome ?? 0);
@@ -323,7 +323,7 @@ const Dashboard = ({ navigation, route }: any) => {
           getTotalEarning(customerId, salonId, invoiceDate),
           getNetProfit(customerId, salonId, invoiceDate, '')
         ]);
-  
+
         // Log all API responses for non-Today ranges
         console.log('📊 API Responses:', {
           getTotalExpense: {
@@ -344,27 +344,27 @@ const Dashboard = ({ navigation, route }: any) => {
           },
           range: selectedRange
         });
-  
+
         expenseValue = String(expenseRes?.data?.totalExpense ?? expenseRes?.data?.data ?? 0);
         serviceIncomeValue = String(serviceRes?.data?.serviceIncome ?? 0);
         earningsValue = String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0);
         netProfitValue = String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0);
       }
-  
+
       const invoiceRes = await getAllInvoice(customerId, salonId, invoiceDate);
       console.log('📜 Invoice API Response:', {
         params: { customerId, salonId, invoiceDate },
         count: invoiceRes?.data?.length || 0,
         range: selectedRange
       });
-  
+
       setCardData({
         expense: expenseValue,
         serviceIncome: serviceIncomeValue,
         earnings: earningsValue,
         netProfit: netProfitValue
       });
-  
+
       setAllInvoice(invoiceRes?.data || []);
       setFilteredInvoiceData(invoiceRes?.data || []);
     } catch (error) {
@@ -380,7 +380,7 @@ const Dashboard = ({ navigation, route }: any) => {
   const handleDateConfirm = (date: Date, isStart: boolean) => {
     const formattedDate = moment(date).format('DD/MM/YYYY');
     const apiFormattedDate = moment(date).format('YYYY/MM/DD'); // Format for API
-    
+
     if (isStart) {
       setStartDate(date);
       setCustomStartDate(formattedDate);
@@ -390,7 +390,7 @@ const Dashboard = ({ navigation, route }: any) => {
       setCustomEndDate(formattedDate);
       setIsEndDatePickerVisible(false);
     }
-  
+
     // Only fetch if we have both dates
     if ((isStart && customEndDate) || (!isStart && customStartDate)) {
       fetchDashboardData();
@@ -414,30 +414,30 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
 
-const handleRangeSelection = (range: string) => {
-  if (range === selectedRange) return;
-  
-  console.log('🔄 Switching from', selectedRange, 'to', range);
-  
-  // Immediately reset card data to 0 when switching ranges
-  setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
-  setAllInvoice([]);
-  setFilteredInvoiceData([]);
-  
-  // Reset custom dates when switching away from custom range
-  if (selectedRange === 'Custom' && range !== 'Custom') {
-    setCustomStartDate('');
-    setCustomEndDate('');
-  }
-  
-  // Set the new range - useEffect will handle the data fetching
-  setSelectedRange(range);
-  
-  // ❌ REMOVE THESE LINES - useEffect will handle fetching
-  // setTimeout(() => {
-  //   fetchDashboardData();
-  // }, 100);
-};
+  const handleRangeSelection = (range: string) => {
+    if (range === selectedRange) return;
+
+    console.log('🔄 Switching from', selectedRange, 'to', range);
+
+    // Immediately reset card data to 0 when switching ranges
+    setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+    setAllInvoice([]);
+    setFilteredInvoiceData([]);
+
+    // Reset custom dates when switching away from custom range
+    if (selectedRange === 'Custom' && range !== 'Custom') {
+      setCustomStartDate('');
+      setCustomEndDate('');
+    }
+
+    // Set the new range - useEffect will handle the data fetching
+    setSelectedRange(range);
+
+    // ❌ REMOVE THESE LINES - useEffect will handle fetching
+    // setTimeout(() => {
+    //   fetchDashboardData();
+    // }, 100);
+  };
   useEffect(() => {
     if (selectedRange === 'Custom' && (!customStartDate || !customEndDate)) {
       setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
@@ -563,7 +563,7 @@ const handleRangeSelection = (range: string) => {
     }
   };
 
- const timestamp = allInvoice[0]?.dateCreated;
+  const timestamp = allInvoice[0]?.dateCreated;
   // const formattedDatessss = convertTimestampToDate(timestamp);
   const [searchText, setSearchText] = useState('');
   const [filteredInvoiceData, setFilteredInvoiceData] = useState([]);
@@ -827,19 +827,19 @@ const handleRangeSelection = (range: string) => {
               </View>
 
             </View>
-            <View style={styles.rangeButtonRow}>
-              {['Today', 'Week', 'Month', 'Custom'].map((range) => (
-                <TouchableOpacity
-                  key={range}
-                  style={[styles.rangeButton, selectedRange === range && styles.rangeButtonSelected]}
-                  onPress={() => handleRangeSelection(range)}
-                >
-                  <Text style={[styles.rangeButtonText, selectedRange === range && styles.rangeButtonTextSelected]}>{range}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
           </LinearGradient>
         </Animated.View>
+        <View style={styles.rangeButtonRow}>
+          {['Today', 'Week', 'Month', 'Custom'].map((range) => (
+            <TouchableOpacity
+              key={range}
+              style={[styles.rangeButton, selectedRange === range && styles.rangeButtonSelected]}
+              onPress={() => handleRangeSelection(range)}
+            >
+              <Text style={[styles.rangeButtonText, selectedRange === range && styles.rangeButtonTextSelected]}>{range}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
         {/* Date filter */}
 
@@ -1710,26 +1710,32 @@ const styles = StyleSheet.create({
   },
   rangeButtonRow: {
     flexDirection: 'row',
-    marginTop: 20,
+    marginBottom: responsiveHeight(1.5),
     justifyContent: 'flex-start',
     gap: responsiveWidth(1),
+    backgroundColor: '#f5f5f5',
+    paddingVertical: responsiveHeight(0.5),
+    marginHorizontal: responsiveWidth(5),
+    paddingHorizontal: responsiveWidth(1),
+    borderRadius: 12,
   },
   rangeButton: {
-    backgroundColor: '#8F85FF22',
-    borderRadius: 16,
-    paddingVertical: 8,
-    paddingHorizontal: 20,
+    flex: 1,
+    paddingVertical: responsiveHeight(1.5),
+    alignItems: 'center',
+    borderRadius: 10,
   },
   rangeButtonSelected: {
-    backgroundColor: '#fff',
+    backgroundColor: '#E194D3',
   },
   rangeButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: responsiveFontSize(1.5),
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    fontWeight: '500',
   },
   rangeButtonTextSelected: {
-    color: '#6C33A3',
+    color: '#fff',
+    fontWeight: '600',
   },
   cardsGrid: {
     marginHorizontal: responsiveWidth(5),
