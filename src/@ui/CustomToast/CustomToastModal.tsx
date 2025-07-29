@@ -15,29 +15,47 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
-let toastQueue: {
+// 🔥 No queue, just immediate control
+let triggerToast: ((toast: {
   title: string;
   message: string;
   type: ToastType;
-}[] = [];
+}) => void) | null = null;
 
-let triggerNextToast: (() => void) | null = null;
-let hideCurrentToast: (() => void) | null = null;
+let hideToastExternal: (() => void) | null = null;
 
+// export const showToast = (
+//   title: string,
+//   message: string,
+//   type: ToastType = 'success'
+// ) => {
+//   if (triggerToast) {
+//     triggerToast({ title, message, type });
+//   } else {
+//     console.warn('⚠️ Toast system not ready yet');
+//   }
+// };
 export const showToast = (
   title: string,
   message: string,
   type: ToastType = 'success'
 ) => {
-  toastQueue.push({ title, message, type });
-  if (triggerNextToast) {
-    triggerNextToast(); // Immediately attempt to show
+  if (triggerToast) {
+    triggerToast({ title, message, type });
+  } else {
+    // Retry after a short delay if not ready
+    setTimeout(() => {
+      if (triggerToast) {
+        triggerToast({ title, message, type });
+      } else {
+        // console.warn('Toast system still not ready after retry');
+      }
+    }, 100);
   }
 };
-
-export const handleCallEvent = (eventType: 'incoming' | 'cancelled' | 'ended') => {
-  if (hideCurrentToast) {
-    hideCurrentToast(); // Force immediate hide if toast showing
+export const handleCallEvent = () => {
+  if (hideToastExternal) {
+    hideToastExternal();
   }
 };
 
@@ -51,7 +69,6 @@ export const CustomToastModal = () => {
 
   const translateY = useRef(new Animated.Value(-120)).current;
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const startTimeRef = useRef<number>(0);
 
   const typeStyles = {
     success: {
@@ -83,7 +100,7 @@ export const CustomToastModal = () => {
     }
   };
 
-  const hideToast = (immediate: boolean = false) => {
+  const hideToast = (immediate = false) => {
     clearHideTimeout();
 
     Animated.timing(translateY, {
@@ -93,57 +110,39 @@ export const CustomToastModal = () => {
       useNativeDriver: true,
     }).start(() => {
       setVisible(false);
-      startTimeRef.current = 0;
-      showNextToast();
     });
   };
 
   const showAnimatedToast = () => {
-    startTimeRef.current = Date.now();
-
     Animated.timing(translateY, {
       toValue: 0,
       duration: 300,
       easing: Easing.out(Easing.ease),
       useNativeDriver: true,
     }).start(() => {
+      clearHideTimeout();
       hideTimeoutRef.current = setTimeout(() => {
         hideToast();
-      }, 5000); // Always show toast for full 5 seconds
+      }, 5000);
     });
   };
 
-  const showNextToast = () => {
-    if (toastQueue.length === 0) return;
-
-    const nextToast = toastQueue.shift();
-    if (nextToast) {
-      setToastData(nextToast);
+  useEffect(() => {
+    triggerToast = (toast) => {
+      setToastData(toast);
       setVisible(true);
       translateY.setValue(-120);
       showAnimatedToast();
-    }
-  };
-
-  const handleImmediateHide = () => {
-    if (visible) {
-      hideToast(true);
-    }
-  };
-
-  useEffect(() => {
-    triggerNextToast = () => {
-      if (!visible) showNextToast();
     };
 
-    hideCurrentToast = handleImmediateHide;
+    hideToastExternal = () => hideToast(true);
 
     return () => {
-      triggerNextToast = null;
-      hideCurrentToast = null;
+      triggerToast = null;
+      hideToastExternal = null;
       clearHideTimeout();
     };
-  }, [visible, toastData]);
+  }, []);
 
   const handleManualClose = () => {
     hideToast();
@@ -162,7 +161,6 @@ export const CustomToastModal = () => {
       statusBarTranslucent
       onRequestClose={handleManualClose}
     >
-      {/* This TouchableWithoutFeedback lets touches pass through the whole screen */}
       <TouchableWithoutFeedback>
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Animated.View
@@ -173,7 +171,7 @@ export const CustomToastModal = () => {
                 transform: [{ translateY }],
               },
             ]}
-            pointerEvents="box-none" // ⬅️ lets all touches go through!
+            pointerEvents="box-none"
           >
             <View style={styles.row}>
               <Icon name={icon} size={24} color={color} style={{ marginRight: 10 }} />
@@ -190,7 +188,6 @@ export const CustomToastModal = () => {
     </Modal>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {

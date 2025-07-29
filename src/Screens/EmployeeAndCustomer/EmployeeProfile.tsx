@@ -2129,7 +2129,7 @@ const EmployeeProfileScreen = () => {
             console.log(`Day ${slot.day || index + 1}: ${slot.start || 'N/A'} - ${slot.end || 'N/A'}`);
           });
         } else {
-          console.warn('No valid business hours found in salon details.');
+          // console.warn('No valid business hours found in salon details.');
           setSalonBusinessHours([]);
         }
       } catch (error: any) {

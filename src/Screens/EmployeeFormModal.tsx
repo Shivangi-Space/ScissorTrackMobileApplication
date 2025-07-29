@@ -332,13 +332,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     ],
                 }));
 
-                Toast.show({
-                    type: 'success',
-                    text1: 'Certificate uploaded successfully',
-                    position: 'bottom',
-                    visibilityTime: 3000,
-                    autoHide: true,
-                });
+                // Toast.show({
+                //     type: 'success',
+                //     text1: 'Certificate uploaded successfully',
+                //     position: 'bottom',
+                //     visibilityTime: 3000,
+                //     autoHide: true,
+                // });
+                showToast(
+                    'Success',
+                    'Certificate upload successfully',
+                    'success'
+                )
             }
         } catch (error) {
             if (!DocumentPicker.isCancel(error)) {
@@ -721,7 +726,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         // );
                     });
                 } else {
-                    console.warn('No valid business hours found in salon details.');
+                    // console.warn('No valid business hours found in salon details.');
                     setSalonBusinessHours([]);
                 }
             } catch (error: any) {
@@ -779,7 +784,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     // Case 2: response.data.data contains the skills array
                     fetchedSkills = response.data.data;
                 } else {
-                    console.warn("Unexpected skills response structure:", response);
+                    // console.warn("Unexpected skills response structure:", response);
                 }
 
                 setSkills(fetchedSkills);
@@ -1123,13 +1128,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         setNewSkill('');
         setShowAddSkillModal(false);
 
-        Toast.show({
-            type: 'success',
-            text1: 'Skill added and selected successfully',
-            position: 'bottom',
-            visibilityTime: 3000,
-            autoHide: true,
-        });
+        // Toast.show({
+        //     type: 'success',
+        //     text1: 'Skill added and selected successfully',
+        //     position: 'bottom',
+        //     visibilityTime: 3000,
+        //     autoHide: true,
+        // });
+        showToast(
+            'Success',
+            'Skill added successfully',
+            'success'
+        )
     };
 
     const removeSkill = (skillToRemove: Skill) => {
@@ -2753,6 +2763,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         }));
         setShiftTimeError(''); // Clear error
         setShiftTimeModalVisible(false);
+        showToast(
+            'Sucess',
+            'Shift times added successfully',
+            'success'
+        )
         return true; // Return true for successful save
     };
 

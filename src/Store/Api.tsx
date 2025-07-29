@@ -665,7 +665,7 @@ export async function getAllServiceCategory(
 
     return response.data;
   } catch (error: any) {
-    console.error('❌ API Error:', error?.response?.data || error.message);
+    // console.error('❌ API Error:', error?.response?.data || error.message);
     return { success: false, error: 'Failed to fetch service categories' };
   }
 }
