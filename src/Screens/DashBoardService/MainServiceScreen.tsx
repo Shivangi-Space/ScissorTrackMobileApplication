@@ -127,7 +127,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
 
   const [employeeList, setEmployeeList] = useState<Employee[]>([]);
-  const [addModalVisiblee, setAddModalVisiblee] = useState(true);
+  const [addModalVisiblee, setAddModalVisiblee] = useState(false);
   const [deleteData, setDeleteData] = useState({});
   const [allList, setAllList] = useState([]);
   const [isModalVisible, setModalVisible] = useState(true);
@@ -993,7 +993,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
       console.log('✅ All validation passed, proceeding with API call...');
 
-      // 🔥 SHOW GLOBAL LOADER FIRST
+      // setAddModalVisiblee(false);
       setIsAdding(true);
 
       // Remove stored service name
@@ -1052,9 +1052,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           'success'
         )
         await Promise.all([
-          resetAddServiceForm(),
+          setIsAdding(true),
           getAllList(customerIds, idSalon),
-          setSelectedCategory(null)
+          setSelectedCategory(null),
+          resetAddServiceForm(),
         ])
       }
 
@@ -1738,8 +1739,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             <TouchableOpacity
               // onPress={toggleModal}
               onPress={async () => {
-                await toggleModal();        // 👈 Then load data and reset form
                 setAddModalVisiblee(true);  // 👈 Show the modal first
+                await toggleModal();        // 👈 Then load data and reset form
+                
               }}
               
               style={styles.AddButtonContainer}>
@@ -1755,7 +1757,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           )}
 
 
-          {isModalVisible ? null : (
+          {/* {isModalVisible ? null : ( */}
             <Modal
               isVisible={addModalVisiblee}
               animationIn="slideInUp"
@@ -2924,7 +2926,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 gap: 2,
               }}>
                 <TouchableOpacity
-                  style={{
+                disabled={isAdding}
+                style={[                         
+                  {
                     backgroundColor: '#fff',
                     borderRadius: 10,
                     borderWidth: 1.5,
@@ -2935,8 +2939,15 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     alignItems: 'center',
                     marginHorizontal: responsiveWidth(2),
                     marginRight: 6,
+                  },
+                  isAdding && { opacity: 0.5 } 
+                ]}
+                  // onPress={toggleModal}
+                  onPress={async () => {
+                    setAddModalVisiblee(false);  // 👈 Show the modal first
+                    await toggleModal();        // 👈 Then load data and reset form
+                    
                   }}
-                  onPress={toggleModal}
                 >
                   <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                 </TouchableOpacity>
@@ -2964,7 +2975,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                 </TouchableOpacity>
               </View>
             </Modal>
-          )}
+          {/* )} */}
 
           <Modal isVisible={updateModalVisible}>
             <View>
@@ -3240,18 +3251,22 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     //   flex: 1, height: responsiveHeight(6),
                     //   marginRight: responsiveWidth(2),
                     // }]}
-                    style={{
-                      backgroundColor: '#fff',
-                      borderRadius: 10,
-                      borderWidth: 1.5,
-                      borderColor: '#E8E7E7',
-                      flex: 1,
-                      height: responsiveHeight(6),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      marginHorizontal: responsiveWidth(2),
-                      marginRight: 6,
-                    }}
+                    disabled={isAdding}
+                    style={[
+                      {
+                        backgroundColor: '#fff',
+                        borderRadius: 10,
+                        borderWidth: 1.5,
+                        borderColor: '#E8E7E7',
+                        flex: 1,
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginHorizontal: responsiveWidth(2),
+                        marginRight: 6,
+                      },
+                      isAdding && { opacity: 0.5 }  
+                    ]}
                     onPress={toggleAddCategory}>
                     <Text style={styles.CancalText}>Cancel</Text>
                   </TouchableOpacity>

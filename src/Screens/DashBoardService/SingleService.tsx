@@ -3876,18 +3876,22 @@ const SingleService = () => {
             gap: 2,
           }}>
             <TouchableOpacity
-              style={{
-                backgroundColor: '#fff',
-                borderRadius: 10,
-                borderWidth: 1.5,
-                borderColor: '#E8E7E7',
-                flex: 1,
-                height: responsiveHeight(6),
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginHorizontal: responsiveWidth(2),
-                marginRight: 6,
-              }}
+            disabled={isAdding}
+              style={[
+                {
+                  backgroundColor: '#fff',
+                  borderRadius: 10,
+                  borderWidth: 1.5,
+                  borderColor: '#E8E7E7',
+                  flex: 1,
+                  height: responsiveHeight(6),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: responsiveWidth(2),
+                  marginRight: 6,
+                },
+                isAdding && { opacity: 0.5 }  
+              ]}
               onPress={() => {
                 setUpdateModalVisible(false);
                 setVailidationErrors({});
@@ -4322,17 +4326,21 @@ const SingleService = () => {
             </Text> */}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 4, backgroundColor: '#fff', marginBottom: responsiveHeight(-1.4) }}>
               <TouchableOpacity
-                style={{
-                  backgroundColor: '#fff',
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: '#E8E7E7',
-                  flex: 1,
-                  marginRight: responsiveWidth(2),
-                  height: responsiveHeight(6),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+              disabled={isAddingCategory}
+                style={[
+                  {
+                    backgroundColor: '#fff',
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: '#E8E7E7',
+                    flex: 1,
+                    marginRight: responsiveWidth(2),
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                  isAddingCategory && {opacity: 0.5}
+                ]}
                 onPress={toggle}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>

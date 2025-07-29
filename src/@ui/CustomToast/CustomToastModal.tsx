@@ -108,8 +108,13 @@ export const CustomToastModal = () => {
       duration: immediate ? 0 : 300,
       easing: Easing.in(Easing.ease),
       useNativeDriver: true,
-    }).start(() => {
-      setVisible(false);
+    }).start(({ finished }) => {
+      // Only hide modal after animation completes
+      if (finished) {
+        requestAnimationFrame(() => {
+          setVisible(false);
+        });
+      }
     });
   };
 
@@ -123,7 +128,7 @@ export const CustomToastModal = () => {
       clearHideTimeout();
       hideTimeoutRef.current = setTimeout(() => {
         hideToast();
-      }, 5000);
+      }, 2000);
     });
   };
 
