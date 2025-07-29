@@ -721,7 +721,7 @@ const SingleService = () => {
   // Initialize serviceId from route params
   useEffect(() => {
     if (service?.serviceId) {
-      console.log('Setting serviceId from route params:', service.serviceId);
+      // console.log('Setting serviceId from route params:', service.serviceId);
       setServiceId(service.serviceId);
     }
   }, [service]);
@@ -738,19 +738,19 @@ const SingleService = () => {
   const fetchServiceData = async () => {
     try {
       if (!service?.serviceId || !service?.customerId || !service?.salonId) {
-        console.log('Missing required IDs for fetching service data:', {
-          serviceId: service?.serviceId,
-          customerId: service?.customerId,
-          salonId: service?.salonId
-        });
+        // console.log('Missing required IDs for fetching service data:', {
+        //   serviceId: service?.serviceId,
+        //   customerId: service?.customerId,
+        //   salonId: service?.salonId
+        // });
         return;
       }
 
-      console.log('Fetching complete service data with:', {
-        customerId: service.customerId,
-        salonId: service.salonId,
-        serviceId: service.serviceId
-      });
+      // console.log('Fetching complete service data with:', {
+      //   customerId: service.customerId,
+      //   salonId: service.salonId,
+      //   serviceId: service.serviceId
+      // });
 
       setIsLoading(true);
 
@@ -764,12 +764,12 @@ const SingleService = () => {
 
       const endTime = Date.now(); // End timer
       const duration = endTime - startTime; // ms
-      console.log(`⏱ API response time: ${duration} ms (${(duration / 1000).toFixed(2)} seconds)`);
+      // console.log(`⏱ API response time: ${duration} ms (${(duration / 1000).toFixed(2)} seconds)`);
 
-      console.log('Single Service API Response:', response);
+      // console.log('Single Service API Response:', response);
 
       if (response?.data) {
-        console.log('Complete service data received:', response.data);
+        // console.log('Complete service data received:', response.data);
 
         // Set the employeeFromInvoice from the API response
         setInvoiceEmployees(response.data.employeeFromInvoice || []);
@@ -799,7 +799,7 @@ const SingleService = () => {
             })),
           ];
 
-          console.log('Combined Employees:', combined);
+          // console.log('Combined Employees:', combined);
           setCombinedEmployees(combined);
         }
 
@@ -816,7 +816,7 @@ const SingleService = () => {
             })),
           ];
 
-          console.log('Combined Employees:', combined);
+          // console.log('Combined Employees:', combined);
           setCombinedEmployees(combined);
         }
 
@@ -904,57 +904,58 @@ const SingleService = () => {
   };
 
   const handleAddCategory = async () => {
-    if (!categoryName.trim()) {
+    if (isAddingCategory) return;
+
+    const trimmedName = categoryName.trim();
+
+    // Validation checks
+    if (!trimmedName) {
       setCategoryNameError('This field is required');
       return;
     }
 
-    if (categoryName.length > 25) {
-      setCategoryNameError('Category name cannot exceed 25 characters');
+    if (trimmedName.length > 50) {
+      setCategoryNameError("Category name can't exceed 50 characters");
       return;
     }
 
-    // Check if category already exists (case-insensitive)
+    // Check if category already exists
     const exists = allCategory.some(
-      (cat: { serviceCategoryName: string }) => cat.serviceCategoryName.toLowerCase() === categoryName.trim().toLowerCase()
+      (cat: { serviceCategoryName: string }) =>
+        cat.serviceCategoryName.toLowerCase() === trimmedName.toLowerCase()
     );
-
     if (exists) {
       setCategoryNameError('This category already exists');
       return;
     }
 
-    setCategoryNameError('');
-
     try {
-      await createCategoryService(customerId, idSalon, {
-        serviceCategoryName: categoryName.trim(),
+      setIsAddingCategory(true);
+      const result = await createCategoryService(customerId, idSalon, {
+        serviceCategoryName: trimmedName,
       });
 
-      // Toast.show({
-      //   text1: 'Category added successfully',
-      //   text1Style: { fontSize: 16 },
-      //   type: 'success',
-      //   position: 'bottom',
-      //   visibilityTime: 3000,
-      //   autoHide: true,
-      // });
+      // console.log('🔍 Result received:', result);
+      // console.log('🔍 Result type:', typeof result);
+      // console.log('🔍 Is error?', result?.error || result?.status === 'error');
 
-      // Refresh the category list
-      await getCategory(customerId, idSalon);
-      // Reset states and close modal
+      if (result && !result.error) {
+        // console.log('✅ Showing success toast');
+        showToast(
+          'Success',
+          'Category created successfully',
+          'success'
+        );
+      }
+
       setCategoryName('');
       setCategoryNameError('');
       setAddModalVisible(false);
+      getCategory(customerId, idSalon);
     } catch (error) {
-      Toast.show({
-        text1: 'Failed to add category',
-        text1Style: { fontSize: 14, color: 'red' },
-        type: 'error',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      showToast('Error', 'Failed to add category', 'error');
+    } finally {
+      setIsAddingCategory(false);
     }
   };
   const handleCategorySelect = (category: any) => {
@@ -1006,8 +1007,8 @@ const SingleService = () => {
       }
 
       // Log the complete service data for debugging
-      console.log('Complete service data:', JSON.stringify(serviceResponse.data, null, 2));
-      console.log('Service Provider Employees:', JSON.stringify(serviceResponse.data.serviceProviderEmployees, null, 2));
+      // console.log('Complete service data:', JSON.stringify(serviceResponse.data, null, 2));
+      // console.log('Service Provider Employees:', JSON.stringify(serviceResponse.data.serviceProviderEmployees, null, 2));
 
       // Get all employees
       const response = await getAllEmployeeList(customerId, idSalon);
@@ -1019,21 +1020,21 @@ const SingleService = () => {
         const assignedEmployeeIds = serviceEmployees.map((emp: any) => {
           if (typeof emp === 'object' && emp !== null) {
             const id = emp.employeeId || emp.id;
-            console.log('Processing employee:', emp, 'Extracted ID:', id);
+            // console.log('Processing employee:', emp, 'Extracted ID:', id);
             return id;
           }
-          console.log('Processing employee (string):', emp);
+          // console.log('Processing employee (string):', emp);
           return emp;
         }).filter(Boolean);
 
-        console.log('Final assigned employee IDs:', assignedEmployeeIds);
+        // console.log('Final assigned employee IDs:', assignedEmployeeIds);
 
         // Update employee list with service assignments and active status
         const updatedEmployees = response.data
           .filter((emp: any) => emp.employeeStatus === 'active')
           .map((emp: any) => {
             const isAssigned = assignedEmployeeIds.includes(emp.employeeId);
-            console.log(`Employee ${emp.employeeName} (${emp.employeeId}) assigned:`, isAssigned);
+            // console.log(`Employee ${emp.employeeName} (${emp.employeeId}) assigned:`, isAssigned);
             return {
               ...emp,
               isAssigned,
@@ -1042,7 +1043,7 @@ const SingleService = () => {
             };
           });
 
-        console.log('Final employee list with assignments:', updatedEmployees);
+        // console.log('Final employee list with assignments:', updatedEmployees);
 
         // Update both states
         setEmployeeList(updatedEmployees);
@@ -1097,7 +1098,7 @@ const SingleService = () => {
 
   const getCategory = async (customerId: any, salonId: any) => {
     try {
-      console.log('Fetching categories for:', { customerId, salonId });
+      // console.log('Fetching categories for:', { customerId, salonId });
       const response = await getAllServiceCategory(customerId, salonId);
 
       if (response?.data && response?.data.length > 0) {
@@ -1153,7 +1154,7 @@ const SingleService = () => {
   useFocusEffect(
     useCallback(() => {
       if (customerId && idSalon) {
-        console.log('Screen focused. Refreshing data with:', { customerId, idSalon });
+        // console.log('Screen focused. Refreshing data with:', { customerId, idSalon });
 
         getCategory(customerId, idSalon);
 
@@ -1170,17 +1171,17 @@ const SingleService = () => {
 
   const getCustomerList = async (customerId: any, idSalon: any, serviceId: any) => {
     try {
-      console.log('Fetching customer list for single service:', { customerId, idSalon, serviceId });
+      // console.log('Fetching customer list for single service:', { customerId, idSalon, serviceId });
 
       // setCustomerList([]);
       // setCustomers([]);
       setIsLoading(true);  // ✅ loader starts
 
       const response = await getSingleServiceData(customerId, idSalon, serviceId);
-      console.log('Single Service API Response:', response);
+      // console.log('Single Service API Response:', response);
 
       if (response?.data?.customerList && Array.isArray(response.data.customerList)) {
-        console.log('Customer list from API:', response.data.customerList);
+        // console.log('Customer list from API:', response.data.customerList);
 
         const formattedCustomers = response.data.customerList.map((customer: any) => ({
           clientId: customer.clientId,
@@ -1209,27 +1210,27 @@ const SingleService = () => {
     } catch (error: any) {
       console.error('Error fetching single service customer list:', error);
     } finally {
-      console.log('Stopping loader for customer tab'); // ✅ Add this
+      // console.log('Stopping loader for customer tab'); // ✅ Add this
       setIsLoading(false); // ✅ Must be here
     }
   };
 
   const getEmployeeList = async (customerIds: any, idSalon: any) => {
     try {
-      console.log('Fetching employee list for:', { customerIds, idSalon });
+      // console.log('Fetching employee list for:', { customerIds, idSalon });
 
       // setEmployeeList([]);
 
       setIsLoading(true);  // ✅ loader starts
       const response = await getAllEmployeeList(customerIds, idSalon);
-      console.log('Employee API Response:', response);
+      // console.log('Employee API Response:', response);
 
       const employeeLists = response.data.filter(
         (d: any) => d.employeeStatus === 'active',
       );
 
       if (employeeLists.length > 0) {
-        console.log('Active Employees found:', employeeLists.length);
+        // console.log('Active Employees found:', employeeLists.length);
         setEmployeeList(employeeLists);
       } else {
         console.warn('No active employees found');
@@ -1248,7 +1249,7 @@ const SingleService = () => {
     const fetchData = async () => {
       if (customerId && idSalon) {
         setIsLoading(true);
-        console.log('Tab changed to:', selectedTab);
+        // console.log('Tab changed to:', selectedTab);
 
         if (selectedTab === 'Customer') {
           setIsLoading(true);
@@ -1276,7 +1277,7 @@ const SingleService = () => {
               const employeeLists = response.data.filter(
                 (d: any) => d.employeeStatus === 'active',
               );
-              console.log('Active Employees found:', employeeLists.length);
+              // console.log('Active Employees found:', employeeLists.length);
               setEmployeeList(employeeLists);
             }
           } catch (error) {
@@ -1377,7 +1378,7 @@ const SingleService = () => {
             .map((emp: any) => emp.employeeId)
           : [];
 
-        console.log('Setting service data with employeeIds:', employeeIds);
+        // console.log('Setting service data with employeeIds:', employeeIds);
 
         setUpdateServiceFormData({
           customerId: service.customerId || '',
@@ -1397,7 +1398,7 @@ const SingleService = () => {
 
         // Only set selected employee IDs if we have valid IDs
         if (employeeIds.length > 0) {
-          console.log('Setting selected employee IDs:', employeeIds);
+          // console.log('Setting selected employee IDs:', employeeIds);
           setSelectedEmployeeIds(employeeIds);
         }
       } catch (error) {
@@ -1433,7 +1434,7 @@ const SingleService = () => {
       if (customerId !== null && salonId !== null) {
         setCustomerId(customerId);
         setIdSalon(salonId);
-        console.log('Retrieved from storage:', { customerId, salonId });
+        // console.log('Retrieved from storage:', { customerId, salonId });
       } else {
         console.warn('Customer ID or Salon ID not found in storage');
       }
@@ -1482,13 +1483,6 @@ const SingleService = () => {
       setIsLoading(true);
       const response = await deleteService(deleteData);
 
-      // Toast.show({
-      //   text1: 'Service deleted successfully',
-      //   type: 'success',
-      //   position: 'bottom',
-      //   visibilityTime: 3000,
-      //   autoHide: true,
-      // });
       showToast(
         'Sucess',
         'Service deleted successfully',
@@ -1756,30 +1750,20 @@ const SingleService = () => {
         updateData.repetitionCount = Number(updateServiceFormData.repetitionCount);
       }
 
-      console.log('Update Service Request:', updateData);
+      // console.log('Update Service Request:', updateData);
       const response = await updateService(updateData);
 
-      if (response.success) {
-        // Toast.show({
-        //   text1: 'Service updated successfully',
-        //   type: 'success',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
+      if (response.success) {        
 
+        setUpdateModalVisible(false);
         showToast(
           'Success',
           'Service updated successfully',
           'success'
         )
-
-        setUpdateModalVisible(false);
-
         // Refresh all data
         await Promise.all([
           fetchServiceData(),  // Refresh service data
-          // fetchEmployees(),    // Refresh employee list
           getEmployeeList(customerId, idSalon),  // Refresh employee list
           getCustomerList(customerId, idSalon, serviceId)  // Refresh customer list
         ]);
@@ -1790,7 +1774,7 @@ const SingleService = () => {
         }
       }
       else {
-        console.log('API returned unsuccessful response:', response);
+        // console.log('API returned unsuccessful response:', response);
         throw new Error(response.error?.message || 'Failed to update service');
       }
     } catch (error: any) {
@@ -3792,10 +3776,22 @@ const SingleService = () => {
 
                       setShowEmployeeModal(false);
 
+                      // Show success toast
+                      // showToast(
+                      //   'Success',
+                      //   'Employee created successfully',
+                      //   'success'
+                      // );
+
                       // Optional: re-fetch from backend
                       await fetchEmployees();
                     } catch (error) {
                       console.error('Error adding new employee:', error);
+                      showToast(
+                        'Error',
+                        'Failed to create employee',
+                        'error'
+                      );
                     }
                   }}
                 />
@@ -4347,58 +4343,7 @@ const SingleService = () => {
                   height: responsiveHeight(6),
                   borderRadius: 10,
                 }}
-                onPress={async () => {
-                  if (isAddingCategory) return;
-
-                  const trimmedName = categoryName.trim();
-
-                  if (!trimmedName) {
-                    setCategoryNameError('This field is required');
-                    return;
-                  }
-
-                  if (trimmedName.length > 50) {
-                    setCategoryNameError("Category name can't exceed 50 characters");
-                    return;
-                  }
-
-                  const exists = allCategory.some(
-                    (cat: { serviceCategoryName: string }) =>
-                      cat.serviceCategoryName.toLowerCase() === trimmedName.toLowerCase()
-                  );
-                  if (exists) {
-                    setCategoryNameError('This category already exists');
-                    return;
-                  }
-
-                  try {
-                    setIsAddingCategory(true);
-                    const result = await createCategoryService(customerId, idSalon, {
-                      serviceCategoryName: trimmedName,
-                    });
-
-                    console.log('🔍 Result received:', result);
-                    console.log('🔍 Result type:', typeof result);
-                    console.log('🔍 Is error?', result?.error || result?.status === 'error');
-
-                    if (result && !result.error) {
-                      console.log('✅ Showing success toast');
-                      showToast(
-                        'Success',
-                        'Category created successfully',
-                         'success');
-                    }
-
-                    setCategoryName('');
-                    setCategoryNameError('');
-                    setAddModalVisible(false);
-                    getCategory(customerId, idSalon);
-                  } catch (error) {
-                    showToast('Error', 'Failed to add category', 'error');
-                  } finally {
-                    setIsAddingCategory(false);
-                  }
-                }}
+                onPress={handleAddCategory}
               >
                 <LinearGradient
                   colors={['#273186', '#E194D3']}

@@ -11,14 +11,8 @@ interface ToastConfig {
   text2Style?: any;
 }
 
-export const showToast = ({
-  text1,
-  text2,
-  type = 'info',
-  position = 'top',
-  visibilityTime = 2000,
-  text1Style = { fontSize: 16 },
-  text2Style,
+export const showToast = (p0: string, p1: string, p2: string, {
+  text1, text2, type = 'info', position = 'top', visibilityTime = 2000, text1Style = { fontSize: 16 }, text2Style,
 }: ToastConfig) => {
   Toast.show({
     text1,

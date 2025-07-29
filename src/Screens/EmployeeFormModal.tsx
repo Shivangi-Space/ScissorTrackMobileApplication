@@ -2033,10 +2033,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
             // ✅ SUCCESS CASE
             if (response?.data?.statusCode && response.data.statusCode === 200) {
-                // Update the employee list
-                // await getList(customerId, idSalon);
-                // await refreshInBackground();
-                // Call onSubmit callback
                 onSubmit(response.data);
                 showToast(
                     'Success',
@@ -2833,7 +2829,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
 
     return (
-        <Modal
+        <>
+            <Modal
             isVisible={visible}
             animationIn="slideInUp"
             animationOut="slideOutDown"
@@ -5542,7 +5539,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 </ScrollView>
             </View>
 
-            <CustomToastModal />
+            
             {/* Buttons */}
             <View style={{
                 position: 'absolute',
@@ -5746,7 +5743,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     </LinearGradient>
                 </TouchableOpacity>
             </View>
+           
         </Modal>
+
+        <CustomToastModal />
+        </>
     );
 };
 

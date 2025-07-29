@@ -7,9 +7,11 @@ import {
   Easing,
   TouchableOpacity,
   Modal,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -20,7 +22,7 @@ let toastQueue: {
 }[] = [];
 
 let triggerNextToast: (() => void) | null = null;
-let hideCurrentToast: (() => void) | null = null; // 🔸 Add function to hide current toast
+let hideCurrentToast: (() => void) | null = null;
 
 export const showToast = (
   title: string,
@@ -28,19 +30,14 @@ export const showToast = (
   type: ToastType = 'success'
 ) => {
   toastQueue.push({ title, message, type });
-  // 🔸 Notify if component is ready
   if (triggerNextToast) {
-    triggerNextToast();
+    triggerNextToast(); // Immediately attempt to show
   }
 };
 
-// 🔸 New function to handle call events
 export const handleCallEvent = (eventType: 'incoming' | 'cancelled' | 'ended') => {
-  if (eventType === 'incoming' || eventType === 'cancelled' || eventType === 'ended') {
-    // Hide current toast immediately when call starts, gets cancelled, or ends
-    if (hideCurrentToast) {
-      hideCurrentToast();
-    }
+  if (hideCurrentToast) {
+    hideCurrentToast(); // Force immediate hide if toast showing
   }
 };
 
@@ -51,11 +48,11 @@ export const CustomToastModal = () => {
     message: string;
     type: ToastType;
   }>({ title: '', message: '', type: 'success' });
-  
+
   const translateY = useRef(new Animated.Value(-120)).current;
-  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 🔸 Track timeout
-  const startTimeRef = useRef<number>(0); // 🔸 Track when toast started showing
-  
+  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const startTimeRef = useRef<number>(0);
+
   const typeStyles = {
     success: {
       icon: 'check-circle-outline',
@@ -88,91 +85,59 @@ export const CustomToastModal = () => {
 
   const hideToast = (immediate: boolean = false) => {
     clearHideTimeout();
-    
+
     Animated.timing(translateY, {
       toValue: -120,
-      duration: immediate ? 0 : 300, // 🔸 Immediate hide for call scenarios
+      duration: immediate ? 0 : 300,
       easing: Easing.in(Easing.ease),
       useNativeDriver: true,
     }).start(() => {
       setVisible(false);
-      startTimeRef.current = 0; // 🔸 Reset start time
-      // 🔸 After hiding, try to show next toast
+      startTimeRef.current = 0;
       showNextToast();
     });
   };
 
   const showAnimatedToast = () => {
-    startTimeRef.current = Date.now(); // 🔸 Record start time
-    
+    startTimeRef.current = Date.now();
+
     Animated.timing(translateY, {
       toValue: 0,
       duration: 300,
       easing: Easing.out(Easing.ease),
       useNativeDriver: true,
     }).start(() => {
-      // 🔸 Set timeout to hide after 5 seconds (instead of 3 seconds)
       hideTimeoutRef.current = setTimeout(() => {
         hideToast();
-      }, 5000);
+      }, 5000); // Always show toast for full 5 seconds
     });
   };
 
   const showNextToast = () => {
     if (toastQueue.length === 0) return;
-    
+
     const nextToast = toastQueue.shift();
     if (nextToast) {
       setToastData(nextToast);
       setVisible(true);
-      // 🔸 Reset translateY to start fresh
       translateY.setValue(-120);
       showAnimatedToast();
     }
   };
 
-  // 🔸 Function to handle immediate hide (for calls)
   const handleImmediateHide = () => {
     if (visible) {
-      hideToast(true); // Hide immediately
+      hideToast(true);
     }
   };
 
-  // 🔸 Function to handle call scenarios with restart logic
-  const handleCallScenario = () => {
-    if (visible) {
-      const currentTime = Date.now();
-      const elapsedTime = currentTime - startTimeRef.current;
-      
-      // If toast has been showing for less than 5 seconds, hold the remaining time
-      if (elapsedTime < 5000) {
-        clearHideTimeout(); // Stop current timer
-        hideToast(true); // Hide immediately
-        
-        // Add current toast back to the beginning of queue with remaining time
-        const remainingTime = 5000 - elapsedTime;
-        toastQueue.unshift(toastData);
-        
-        // After call ends, restart the toast with fresh 5-second timer
-        setTimeout(() => {
-          showNextToast();
-        }, 100); // Small delay to ensure clean state
-      } else {
-        // If toast was almost done, just hide it
-        hideToast(true);
-      }
-    }
-  };
-
-  // 🔸 Setup triggers
   useEffect(() => {
     triggerNextToast = () => {
       if (!visible) showNextToast();
     };
-    
+
     hideCurrentToast = handleImmediateHide;
-    
-    // Cleanup triggers on unmount
+
     return () => {
       triggerNextToast = null;
       hideCurrentToast = null;
@@ -180,7 +145,6 @@ export const CustomToastModal = () => {
     };
   }, [visible, toastData]);
 
-  // 🔸 Manual close handler
   const handleManualClose = () => {
     hideToast();
   };
@@ -191,32 +155,40 @@ export const CustomToastModal = () => {
   const { icon, color, border } = typeStyles[type];
 
   return (
-    <Modal transparent animationType="none" visible={visible}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <Animated.View
-          style={[
-            styles.toastBox,
-            {
-              borderLeftColor: border,
-              transform: [{ translateY }],
-            },
-          ]}
-          pointerEvents="auto"
-        >
-          <View style={styles.row}>
-            <Icon name={icon} size={24} color={color} style={{ marginRight: 10 }} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.message, { color }]}>{message}</Text>
+    <Modal
+      transparent
+      animationType="none"
+      visible={visible}
+      statusBarTranslucent
+      onRequestClose={handleManualClose}
+    >
+      {/* This TouchableWithoutFeedback lets touches pass through the whole screen */}
+      <TouchableWithoutFeedback>
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          <Animated.View
+            style={[
+              styles.toastBox,
+              {
+                borderLeftColor: border,
+                transform: [{ translateY }],
+              },
+            ]}
+            pointerEvents="box-none" // ⬅️ lets all touches go through!
+          >
+            <View style={styles.row}>
+              <Icon name={icon} size={24} color={color} style={{ marginRight: 10 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.message, { color }]}>{message}</Text>
+              </View>
+              <TouchableOpacity onPress={handleManualClose}>
+                <Icon name="close" size={20} color="#888" />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity onPress={handleManualClose}>
-              <Icon name="close" size={20} color="#888" />
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      </View>
+          </Animated.View>
+        </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
-  
 };
 
 
@@ -231,7 +203,7 @@ const styles = StyleSheet.create({
   toastBox: {
     backgroundColor: '#fff',
     borderLeftWidth: 5,
-    marginTop: responsiveHeight(2),
+    marginTop: responsiveHeight(6),
     borderRadius: 8,
     padding: 16,
     marginHorizontal: responsiveWidth(3.5),

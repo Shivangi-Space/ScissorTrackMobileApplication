@@ -5,13 +5,14 @@ import { enableScreens } from 'react-native-screens';
 import AuthStack from './src/Navigation/AuthStack';
 import { AuthProvider } from './src/Screens/Context/authContext';
 import Toast from 'react-native-toast-message';
+import { CustomToastModal } from './src/@ui/CustomToast/CustomToastModal';
 enableScreens();
 const App = () => {
   return (
     <AuthProvider>
     <GestureHandlerRootView style={{flex: 1}}>
       <AuthStack />
-      <Toast/>
+      <CustomToastModal/>
     </GestureHandlerRootView>
     </AuthProvider>
     // <ListOfServices />

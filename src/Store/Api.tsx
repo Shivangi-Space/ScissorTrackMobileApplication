@@ -917,7 +917,7 @@ export async function getSingleServiceData(
       }
     );
 
-    console.log('Single Service API Response:', response.data);
+    // console.log('Single Service API Response:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching single service:', {

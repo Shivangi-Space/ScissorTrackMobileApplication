@@ -471,7 +471,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   // Improved error handling in API calls
   const getCategory = async (customerId: any, salonId: any) => {
     try {
-      console.log('Fetching categories for:', { customerId, salonId });
+      // console.log('Fetching categories for:', { customerId, salonId });
       const response = await getAllServiceCategory(customerId, salonId);
 
       if (response?.data && response?.data.length > 0) {
@@ -516,7 +516,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     if (!customerIds || !idSalon || isFetching) return;
 
     setIsFetching(true);
-    console.log('Fetching Employee List...');
+    // console.log('Fetching Employee List...');
 
     try {
       const response = await getAllEmployeeList(customerIds, idSalon);
@@ -859,33 +859,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
       // 🔥 API CALL
       const response = await createService(serviceData);
-      console.log('📡 API Response:', response);
-
       // 🔥 SUCCESS HANDLING
       if (response && (response?.status === 200 || response?.status === 201 || response?.data)) {
-        showToast(
-          'Success',
-          'Service created successfully',
-          'success'
-        );
         console.log('✅ Service created successfully');
-
         // Reset form and refresh data
         resetAddServiceForm();
         setSelectedCategory(null);
         await getAllList(customerIds, idSalon);
-
-        // Show success toast
-        // Toast.show({
-        //   text1: 'Service created successfully',
-        //   text1Style: { fontSize: 16 },
-        //   type: 'success',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
-
-      } else {
+        setTimeout(() => {
+          showToast('Success', 'Service created successfully', 'success');
+        }, 200); // Delay by 200ms
+        
+      }
+       else {
         // If response doesn't indicate success, throw error
         throw new Error('Service creation failed - Invalid response');
       }
@@ -1388,7 +1374,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }, [navigation]);
 
   return (
-    <KeyboardAvoidingView
+    <>
+      <KeyboardAvoidingView
       style={{ flex: 1, paddingBottom: responsiveHeight(-5) }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
@@ -3115,8 +3102,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           </View>
         </Modal>
       </View>
-      <CustomToastModal />
     </KeyboardAvoidingView>
+    <CustomToastModal />
+    </>
   );
 };
 

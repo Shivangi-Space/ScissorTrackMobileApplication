@@ -104,6 +104,7 @@ const Dashboard = ({ navigation, route }: any) => {
   const card4TransX = useRef(new Animated.Value(responsiveWidth(100))).current;
   const invoiceTransX = useRef(new Animated.Value(-responsiveWidth(100))).current;
   const performanceTransX = useRef(new Animated.Value(responsiveWidth(100))).current;
+  const rangeButtonRowTransY = useRef(new Animated.Value(-responsiveHeight(50))).current;
 
   const initializeSalonData = useCallback((data: any) => {
     if (!data || isSalonDataInitialized || !data.salonId || !data.customerId) return;
@@ -734,6 +735,12 @@ const Dashboard = ({ navigation, route }: any) => {
         useNativeDriver: true,
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       }),
+      Animated.timing(rangeButtonRowTransY, {
+        toValue: 0, // Animate to its final position (0 for no translation)
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
     ]).start();
   }, []);
 
@@ -829,7 +836,14 @@ const Dashboard = ({ navigation, route }: any) => {
             </View>
           </LinearGradient>
         </Animated.View>
-        <View style={styles.rangeButtonRow}>
+
+        <Animated.View style={[
+          styles.rangeButtonRow,
+          {
+            transform: [{ translateY: rangeButtonRowTransY }], // Apply translation
+            opacity: fadeAnim, // Apply fade animation
+          },
+        ]}>
           {['Today', 'Week', 'Month', 'Custom'].map((range) => (
             <TouchableOpacity
               key={range}
@@ -839,7 +853,7 @@ const Dashboard = ({ navigation, route }: any) => {
               <Text style={[styles.rangeButtonText, selectedRange === range && styles.rangeButtonTextSelected]}>{range}</Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </Animated.View>
 
         {/* Date filter */}
 
