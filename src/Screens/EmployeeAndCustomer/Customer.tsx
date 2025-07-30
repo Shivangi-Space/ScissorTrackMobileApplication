@@ -455,20 +455,15 @@ const Customer = ({ navigation }: CustomerProps) => {
 
       // }
       if (response && response?.data) {
-        // Show toast before closing modal and resetting form
+        // Show toast immediately
         showToast(
           'Success',
           'Customer created successfully',
           'success'
         );
         
-        // Close modal after toast is shown
-        setAddModalVisible(false);
-        
-        // Reset form
+        // Then proceed with other actions
         resetForm();
-        
-        // Refresh list
         await getList(customerId, idSalon);
       }
     } catch (error) {

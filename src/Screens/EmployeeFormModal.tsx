@@ -1944,17 +1944,20 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 ...employeeData,
                 employeeDOB: employeeData.employeeDOB, // Already in DD/MM/YYYY
             });
-            console.log('Creating employee thoroughly', response);
+            console.log('Creating employee thoroughly', response?.data?.statusCode && response.data.statusCode === 200);
 
             // ✅ SUCCESS CASE
             if (response?.data?.statusCode && response.data.statusCode === 200) {
-                onSubmit(response.data);
+                console.log('✅ SUCCESS BLOCK EXECUTED'); // Add this line
+                console.log('Response:', response.data); // Add this line
                 showToast(
                     'Success',
                     'Employee created successfully',
                     'success'
                 );
 
+                onSubmit(response.data);
+                
                 // Reset form data
                 resetForm();
 

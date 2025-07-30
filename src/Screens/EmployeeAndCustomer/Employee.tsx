@@ -80,6 +80,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import EmployeeFormModal from '../EmployeeFormModal';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 interface AddEmployeeProps {
   navigation: NativeStackNavigationProp<RootStackParamList, 'AddEmployee'>;
@@ -2295,7 +2296,8 @@ const Employee = ({ }: EmployeeProps) => {
   fourteenYearsAgo.setFullYear(fourteenYearsAgo.getFullYear() - 14);
 
   return (
-    <View style={styles.container}>
+    <>
+      <View style={styles.container}>
       <AppMainHeader 
         title='Employees'
         leftButtonType='menu'
@@ -4624,7 +4626,11 @@ const Employee = ({ }: EmployeeProps) => {
           </View>
         </View>
       </Modal>
+
+
     </View>
+    <CustomToastModal/>
+    </>
 
   );
 };

@@ -49,6 +49,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 // interface ExpenseData {
 //   expenseId: string;
@@ -148,7 +149,7 @@ const SingleExpenseScreen = () => {
   });
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
   const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
-   const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
+  const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
   const [customDatePickerType, setCustomDatePickerType] = useState<'start' | 'end' | null>(null);
   const [editExpenseData, setEditExpenseData] = useState({
     customerId: '',
@@ -895,15 +896,6 @@ const SingleExpenseScreen = () => {
 
       const isSettled = editExpenseData.amountSettled === 'yes';
 
-      // const updateData = {
-      //   ...editExpenseData,
-      //   customerId: storedCustomerId,
-      //   salonId: storedSalonId,
-      //   expenseId: expense.expenseId,
-      //   categoryId: selectedCategory?.categoryId,
-      //   expenseCategoryName: selectedCategory?.categoryName,
-      // };
-
       const updateData = {
         customerId: storedCustomerId,
         salonId: storedSalonId,
@@ -928,20 +920,6 @@ const SingleExpenseScreen = () => {
       const response = await UpdateExpense(updateData);
 
       if (response?.status === 200) {
-        // const updatedExpense = {
-        //   ...expense,
-        //   expenseCreatedDate: editExpenseData.expenseCreatedDate,
-        //   expenseName: editExpenseData.expenseName,
-        //   expenseAmount: editExpenseData.expenseAmount,
-        //   expenseDescription: editExpenseData.expenseDescription,
-        //   paymentStatus: editExpenseData.paymentStatus,
-        //   paymentMode: editExpenseData.paymentMode,
-        //   expenseCategoryName: selectedCategory?.categoryName || expense.expenseCategoryName,
-        //   expenseCategoryId: selectedCategory?.categoryId || expense.categoryId,
-        //   amountSettled: editExpenseData.amountSettled,
-        //   settlementMode: editExpenseData.settlementMode,
-        // };
-
         const updatedExpense = {
           ...expense,
           expenseName: editExpenseData.expenseName,
@@ -975,20 +953,25 @@ const SingleExpenseScreen = () => {
           setExpenseDetails(refreshedData.data);
         }
 
-        Toast.show({
-          type: 'success',
-          text1: 'Expense updated successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Expense updated successfully',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Succes',
+          'Expense updated successfully',
+          'success'
+        )
 
         if (route.params?.refreshExpenseList) {
           await route.params.refreshExpenseList();
         }
 
         setIsEditModalVisible(false);
-        navigation.goBack();
+        // navigation.goBack();
       }
     } catch (error: any) {
       console.error('Error updating expense:', error);
@@ -1091,13 +1074,18 @@ const SingleExpenseScreen = () => {
       // Check if the response indicates success
       if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
         setIsDeleteModalVisible(false);
-        Toast.show({
-          type: 'success',
-          text1: 'Expense deleted successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Expense deleted successfully',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Succes',
+          'Expense deleted successfully',
+          'success'
+        )
 
         if (route.params?.refreshExpenseList) {
           await route.params.refreshExpenseList();
@@ -1179,9 +1167,9 @@ const SingleExpenseScreen = () => {
   if (loading) {
     return (
       <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color="#884EA0" />
+        <ActivityIndicator size="large" color="#8A2BE2" />
         <Text style={{
-          color: '#884EA0',
+          color: '#8A2BE2',
           fontSize: 15,
           fontWeight: '500',
           marginTop: 10,
@@ -1261,13 +1249,18 @@ const SingleExpenseScreen = () => {
           }
         }
 
-        Toast.show({
-          type: 'success',
-          text1: 'Category added successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Category added successfully',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Succes',
+          'Category created successfully',
+          'success'
+        )
         setNewCategory('');
         setShowAddCategoryModal(false);
       }
@@ -1352,6 +1345,11 @@ const SingleExpenseScreen = () => {
           //   text1: 'Image selected successfully',
           //   position: 'top',
           // });
+          showToast(
+            'Succes',
+            'Receipt uploaded successfully',
+            'success'
+          )
         }
       }
     } catch (error) {
@@ -1386,10 +1384,10 @@ const SingleExpenseScreen = () => {
 
   const handleCustomDateChange = (event: any, selectedDate: Date) => {
     setShowCustomDatePicker(false);
-    if(event.type === 'set' && selectedDate) {
-      if(customDatePickerType === 'start') {
+    if (event.type === 'set' && selectedDate) {
+      if (customDatePickerType === 'start') {
         setCustomStartDate(selectedDate);
-        if(customEndDate && selectedDate > customEndDate) {
+        if (customEndDate && selectedDate > customEndDate) {
           setCustomEndDate(null);
         }
       }
@@ -2352,18 +2350,22 @@ const SingleExpenseScreen = () => {
           gap: 2,
         }}>
           <TouchableOpacity
-            style={{
-              backgroundColor: '#fff',
-              borderRadius: 10,
-              borderWidth: 1.5,
-              borderColor: '#E8E7E7',
-              flex: 1,
-              height: responsiveHeight(6),
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginHorizontal: responsiveWidth(2),
-              marginRight: 6,
-            }}
+            disabled={isUpdating}
+            style={[
+              {
+                backgroundColor: '#fff',
+                borderRadius: 10,
+                borderWidth: 1.5,
+                borderColor: '#E8E7E7',
+                flex: 1,
+                height: responsiveHeight(6),
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginHorizontal: responsiveWidth(2),
+                marginRight: 6,
+              },
+              isUpdating && { opacity: 0.5 }
+            ]}
             onPress={handleCancelEdit}
           >
             <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
@@ -2430,7 +2432,7 @@ const SingleExpenseScreen = () => {
         isVisible={showAddCategoryModal}
         animationIn="slideInUp"
         animationOut="slideOutDown"
-        onBackdropPress={() => setShowAddCategoryModal(false)}
+        // onBackdropPress={() => setShowAddCategoryModal(false)}
         useNativeDriver={true}
         hideModalContentWhileAnimating={true}
         animationInTiming={300}
@@ -2439,6 +2441,7 @@ const SingleExpenseScreen = () => {
         style={{
           margin: 0,
           justifyContent: 'flex-end',
+          marginHorizontal: responsiveWidth(4),
         }}
       >
         <View style={{
@@ -2464,17 +2467,25 @@ const SingleExpenseScreen = () => {
           >
             <Text style={{ color: '#fff', fontSize: responsiveFontSize(2), fontWeight: '600' }}>Add Category</Text>
           </LinearGradient>
-          <View style={{ padding: responsiveWidth(5), backgroundColor: '#fff' }}>
+          <View style={{ padding: responsiveWidth(4), backgroundColor: '#fff' }}>
+            <Text style={{
+              color: '#666',
+              fontSize: responsiveFontSize(1.6),
+              fontWeight: '500',
+              marginBottom: responsiveHeight(1),
+            }}>Expense category *</Text>
             <TextInput
               style={{
-                backgroundColor: '#f5f5f5',
+                backgroundColor: '#F5F5F8',
                 borderRadius: responsiveWidth(3),
                 paddingHorizontal: responsiveWidth(4),
                 height: responsiveHeight(6),
+                // marginBottom: categoryError ? 8 : 16,
                 marginBottom: responsiveHeight(1),
                 fontSize: responsiveFontSize(1.8),
-                borderWidth: 0,
                 color: '#000',
+                borderWidth: 0,
+                borderColor: categoryError ? 'red' : 'transparent',
               }}
               placeholder="Enter category name *"
               placeholderTextColor={'grey'}
@@ -2489,31 +2500,55 @@ const SingleExpenseScreen = () => {
               }}
             />
             {categoryError && (
-              <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
+              <Text style={{
+                color: 'red',
+                fontSize: responsiveFontSize(1.5), // Smaller font
+                marginTop: responsiveHeight(0), // Reduced margin
+                marginBottom: responsiveHeight(1), // Reduced margin
+                marginLeft: responsiveWidth(1),
+              }}>
                 {categoryError}
               </Text>
             )}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2) }}>
+            <View style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingHorizontal: responsiveWidth(0), // Reduced padding
+              borderTopColor: '#f0f0f0',
+              backgroundColor: '#fff',
+              marginTop: responsiveHeight(1),
+              gap: 4,
+            }}>
               <TouchableOpacity
-                style={{
-                  backgroundColor: '#fff',
-                  borderRadius: responsiveWidth(2),
-                  borderWidth: 1,
-                  borderColor: '#E8E7E7',
-                  flex: 1,
-                  marginRight: responsiveWidth(2),
-                  height: responsiveHeight(6),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
+                style={[
+                  {
+                    backgroundColor: '#fff',
+                    borderRadius: 10,
+                    borderWidth: 1.5,
+                    borderColor: '#E8E7E7',
+                    flex: 1,
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    // marginHorizontal: responsiveWidth(2),
+                    marginRight: 6,
+                  },
+                  isAdding && { opacity: 0.5 }
+                ]}
                 onPress={() => {
                   resetCategoryModal(); setShowAddCategoryModal(false)
                 }}
               >
-                <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                <Text style={{
+                                      color: '#888282',
+                                      fontSize: responsiveFontSize(1.9),
+                                      fontWeight: '800',
+                                      textAlign: 'center',
+                                    }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ flex: 1, height: responsiveHeight(6) }}
+                style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', }}
                 onPress={handleAddCategory}
                 disabled={isAdding}
               >
@@ -2528,7 +2563,7 @@ const SingleExpenseScreen = () => {
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: responsiveFontSize(1.9) }}>
                     {isAdding ? 'Adding...' : 'Add'}
                   </Text>
                 </LinearGradient>
@@ -2538,6 +2573,7 @@ const SingleExpenseScreen = () => {
         </View>
       </Modal>
 
+      <CustomToastModal />
     </View>
   );
 };

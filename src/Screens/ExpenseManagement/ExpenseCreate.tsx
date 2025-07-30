@@ -45,6 +45,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 import AddButton from '../../@ui/AddButton/AddButton';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 interface Category {
   categoryId?: string; // cateoryId is optional since it might not be available when adding a new categry
@@ -721,11 +722,11 @@ const ExpenseCreate = () => {
         resetCategoryModal();
         setShowAddCategoryModal(false);
 
-        Toast.show({
-          type: 'success',
-          text1: 'Category added successfully',
-          position: 'top',
-        });
+        showToast(
+          'Success',
+          'Category created successfully',
+          'success'
+        );
       }
     } catch (error: any) {
       console.error('Category creation error:', error);
@@ -1059,11 +1060,17 @@ const ExpenseCreate = () => {
 
         toggleModal();
 
-        Toast.show({
-          type: 'success',
-          text1: 'Expense created successfully',
-          position: 'top',
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Expense created successfully',
+        //   position: 'top',
+        // });
+        showToast(
+          'Success',
+          'Expense created successfully',
+          'success'
+        );
+
 
         // Refresh the list
         getList(storedCustomerId, storedSalonId, '', '');
@@ -1202,6 +1209,7 @@ const ExpenseCreate = () => {
           expenseReceipt: selectedImage.base64 || '',
           receiptFileName: selectedImage.fileName || 'receipt_image'
         }));
+        
       }
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -2044,7 +2052,7 @@ const ExpenseCreate = () => {
                       </View>
 
                       {validationErrors.expenseCategoryName && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(1) }}>
                           {validationErrors.expenseCategoryName}
                         </Text>
                       )}
@@ -2078,7 +2086,7 @@ const ExpenseCreate = () => {
                         value={expenseData.expenseName}
                       />
                       {validationErrors.expenseName && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
                           {validationErrors.expenseName}
                         </Text>
                       )}
@@ -2117,7 +2125,7 @@ const ExpenseCreate = () => {
                         value={expenseData.expenseAmount}
                       />
                       {validationErrors.expenseAmount && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
                           {validationErrors.expenseAmount}
                         </Text>
                       )}
@@ -2167,7 +2175,7 @@ const ExpenseCreate = () => {
                         </View>
                       </TouchableOpacity>
                       {validationErrors.expenseCreatedDate && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
                           {validationErrors.expenseCreatedDate}
                         </Text>
                       )}
@@ -2294,7 +2302,7 @@ const ExpenseCreate = () => {
                         />
                       </View>
                       {validationErrors.expensePaidBy && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
                           {validationErrors.expensePaidBy}
                         </Text>
                       )}
@@ -2379,7 +2387,7 @@ const ExpenseCreate = () => {
                       </View>
 
                       {validationErrors.amountSettled && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
+                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
                           {validationErrors.amountSettled}
                         </Text>
                       )}
@@ -2575,7 +2583,15 @@ const ExpenseCreate = () => {
                         marginBottom: responsiveHeight(1),
                       }}>Receipt</Text>
                       <TouchableOpacity
-                        onPress={handleImageUpload}
+                        // onPress={handleImageUpload}
+                        onPress={async() => {
+                          handleImageUpload();
+                          showToast(
+                            'Success',
+                            'Receipt uploaded successfully',
+                            'success'
+                          );
+                        }}
                         style={{
                           flexDirection: 'row',
                           backgroundColor: '#f5f5f5',
@@ -2596,6 +2612,44 @@ const ExpenseCreate = () => {
                           {expenseData.receiptFileName || 'Upload receipt'}
                         </Text>
                       </TouchableOpacity>
+
+                      {receiptPreview && (
+                        <View style={{
+                          marginBottom: responsiveHeight(2),
+                          borderRadius: responsiveWidth(3),
+                          overflow: 'hidden',
+                        }}>
+                          <Image
+                            source={{ uri: receiptPreview }}
+                            style={{
+                              width: '100%',
+                              height: responsiveHeight(20),
+                              borderRadius: responsiveWidth(3),
+                            }}
+                            resizeMode="contain"
+                          />
+                          <TouchableOpacity
+                            onPress={() => {
+                              setReceiptPreview(null);
+                              setReceiptBase64(null);
+                              setExpenseData(prev => ({
+                                ...prev,
+                                expenseReceipt: '',
+                                receiptFileName: ''
+                              }));
+                            }}
+                            style={{
+                              position: 'absolute',
+                              top: responsiveHeight(1),
+                              right: responsiveWidth(2),
+                              backgroundColor: 'rgba(0,0,0,0.5)',
+                              borderRadius: responsiveWidth(2),
+                              padding: responsiveWidth(1),
+                            }}>
+                            <MaterialIcons name="close" size={20} color="#fff" />
+                          </TouchableOpacity>
+                        </View>
+                      )}
                     </View>
                   </ScrollView>
                 </ScrollView>
@@ -2666,13 +2720,14 @@ const ExpenseCreate = () => {
             animationOut="slideOutDown"
             animationInTiming={300}
             animationOutTiming={300}
-            onBackdropPress={() => {
-              setShowAddCategoryModal(false);
-              resetCategoryModal();
-            }}
+            // onBackdropPress={() => {
+            //   setShowAddCategoryModal(false);
+            //   resetCategoryModal();
+            // }}
             style={{
               margin: 0,
               justifyContent: 'flex-end',
+              marginHorizontal: responsiveWidth(4),
             }}
           >
             <View style={{
@@ -2701,33 +2756,46 @@ const ExpenseCreate = () => {
                 </Text>
               </LinearGradient>
 
-              <View style={{ padding: responsiveWidth(5), backgroundColor: '#fff' }}>
+              <View style={{ padding: responsiveWidth(5), backgroundColor: '#fff', paddingHorizontal: responsiveWidth(3), }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(1),
+                }}>Expense category *</Text>
                 <TextInput
                   style={{
                     backgroundColor: '#F5F5F8',
-                    borderRadius: 12,
+                    borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
-                    marginBottom: categoryError ? 8 : 16,
+                    // marginBottom: categoryError ? 8 : 16,
+                    marginBottom: responsiveHeight(1),
                     fontSize: responsiveFontSize(1.8),
-                    color: '#222',
+                    color: '#000',
                     borderWidth: 0,
                     borderColor: categoryError ? 'red' : 'transparent',
                   }}
                   placeholder="Enter category name *"
-                  placeholderTextColor="#888"
+                  placeholderTextColor={'grey'}
                   value={newCategory}
                   onChangeText={(text) => {
                     setNewCategory(text);
-                    setCategoryError('');
+                    // setCategoryError('');
+                    if (text.trim().length > 50) {
+                      setCategoryError("Category name can't exceed 50 characters");
+                    } else {
+                      setCategoryError('');
+                    }
                   }}
                 />
                 {categoryError && (
                   <Text style={{
                     color: 'red',
-                    fontSize: 12,
-                    marginBottom: 16,
-                    marginLeft: 4
+                    fontSize: responsiveFontSize(1.5), // Smaller font
+                    marginTop: responsiveHeight(0), // Reduced margin
+                    marginBottom: responsiveHeight(1), // Reduced margin
+                    marginLeft: responsiveWidth(1),
                   }}>
                     {categoryError}
                   </Text>
@@ -2737,35 +2805,43 @@ const ExpenseCreate = () => {
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  marginTop: responsiveHeight(2)
+                  paddingHorizontal: responsiveWidth(0), // Reduced padding
+                  borderTopColor: '#f0f0f0',
+                  backgroundColor: '#fff',
+                  marginTop: responsiveHeight(1),
+                  gap: 4,
                 }}>
                   <TouchableOpacity
-                    style={{
-                      backgroundColor: '#fff',
-                      width: responsiveWidth(25),
-                      borderRadius: responsiveWidth(2),
-                      borderWidth: 1,
-                      borderColor: '#E8E7E7',
-                      flex: 1,
-                      marginRight: responsiveWidth(2),
-                      height: responsiveHeight(6),
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}
+                    disabled={isAdding}
+                    style={[
+                      {
+                        backgroundColor: '#fff',
+                        borderRadius: 10,
+                        borderWidth: 1.5,
+                        borderColor: '#E8E7E7',
+                        flex: 1,
+                        height: responsiveHeight(6),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        // marginHorizontal: responsiveWidth(2),
+                        marginRight: 6,
+                      },
+                      isAdding && { opacity: 0.5 }
+                    ]}
                     onPress={() => {
                       resetCategoryModal();
                       setShowAddCategoryModal(false);
                     }}
                   >
-                    <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                    <Text style={{
+                      color: '#888282',
+                      fontSize: responsiveFontSize(1.9),
+                      fontWeight: '800',
+                      textAlign: 'center',
+                    }}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={{
-                      flex: 1,
-                      height: responsiveHeight(6),
-                      borderRadius: 8,
-                      overflow: 'hidden'
-                    }}
+                    style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', }}
                     onPress={handleAddCategory}
                     disabled={isAdding}
                   >
@@ -2780,7 +2856,12 @@ const ExpenseCreate = () => {
                         alignItems: 'center',
                       }}
                     >
-                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                      <Text style={{
+                        color: 'white',
+                        fontSize: responsiveFontSize(1.9),
+                        fontWeight: '800',
+                        textAlign: 'center',
+                      }}>
                         {isAdding ? 'Adding...' : 'Add'}
                       </Text>
                     </LinearGradient>
@@ -2921,6 +3002,7 @@ const ExpenseCreate = () => {
           )}
         </View>
       </KeyboardAvoidingView>
+      <CustomToastModal />
     </View>
   );
 };

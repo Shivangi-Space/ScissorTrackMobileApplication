@@ -3208,7 +3208,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     borderRadius: responsiveWidth(3),
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
+                    // marginBottom: responsiveHeight(1),
                     marginHorizontal: responsiveWidth(0),
                     fontSize: responsiveFontSize(1.8),
                     borderWidth: 0,
@@ -3262,7 +3262,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         height: responsiveHeight(6),
                         justifyContent: 'center',
                         alignItems: 'center',
-                        marginHorizontal: responsiveWidth(2),
+                        // marginHorizontal: responsiveWidth(2),
                         marginRight: 6,
                       },
                       isAdding && { opacity: 0.5 }  
@@ -3274,7 +3274,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                     // style={[styles.UpdateBtn, {
                     //   flex: 1, height: responsiveHeight(6),
                     // }]}
-                    style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+                    style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden',
+                      //  marginHorizontal: responsiveWidth(2),
+                       }}
                     onPress={handleAddCategory}>
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
@@ -4033,9 +4035,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: 'red',
-    fontSize: responsiveFontSize(1.3), // Smaller font
-    marginTop: responsiveHeight(-1), // Reduced margin
-    marginBottom: responsiveHeight(0.3), // Reduced margin
+    fontSize: responsiveFontSize(1.5), // Smaller font
+    marginTop: responsiveHeight(1), // Reduced margin
+    marginBottom: responsiveHeight(0), // Reduced margin
     marginLeft: responsiveWidth(1),
   },
   helperText: {
