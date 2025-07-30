@@ -5673,8 +5673,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                 </Modal>
 
-                <CustomToastModal />
             </KeyboardAvoidingView>
+            
+            <CustomToastModal />
         </>
     );
 };
