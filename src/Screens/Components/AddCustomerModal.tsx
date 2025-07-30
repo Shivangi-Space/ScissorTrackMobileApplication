@@ -57,6 +57,10 @@ interface AddCustomerModalProps {
   onSubmit: (formData: any) => Promise<void>;
   customerId: string | null;
   salonId: string | null;
+  prefilledData?: {
+    clientName?: string;
+    clientPhoneNumber?: string;
+  }; // Added prefilled data prop
 }
 
 const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
@@ -65,6 +69,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   onSubmit,
   customerId,
   salonId,
+  prefilledData, // New prop
 }) => {
   const [client, setClient] = useState({
     customerId: customerId ?? '',
@@ -89,6 +94,35 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   const [date, setDate] = useState(new Date());
   const [open, setOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+
+  // Effect to handle prefilled data when modal opens
+  useEffect(() => {
+    if (visible) {
+      setClient(prev => ({
+        ...prev,
+        customerId: customerId ?? '',
+        salonId: salonId ?? '',
+        clientName: prefilledData?.clientName || '',
+        clientPhoneNumber: prefilledData?.clientPhoneNumber || '',
+        clientDateofBirth: '',
+        clientEmail: '',
+        clientGender: '',
+      }));
+      
+      // Clear validation errors when modal opens
+      setValidationErrors({
+        customerId: '',
+        salonId: '',
+        clientName: '',
+        clientPhoneNumber: '',
+        clientDateofBirth: '',
+        clientEmail: '',
+        clientGender: '',
+      });
+      
+      setDate(new Date());
+    }
+  }, [visible, prefilledData, customerId, salonId]);
 
   const resetForm = () => {
     setClient({
@@ -219,7 +253,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, {paddingBottom: responsiveHeight(2)}]} // Reduced from 12
+        contentContainerStyle={[styles.scrollContent, {paddingBottom: responsiveHeight(2)}]}
       >
         {/* Customer Name */}
         <View style={styles.inputContainer}>

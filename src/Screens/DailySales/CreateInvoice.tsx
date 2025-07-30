@@ -101,18 +101,37 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     clientGender: '',
     services: ''
   });
+  const [prefilledModalData, setPrefilledModalData] = useState({
+    clientName: '',
+    clientPhoneNumber: ''
+  });
 
   const [refreshKey, setRefreshKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+
   const filteredCustomers = React.useMemo(() => {
     if (!searchQuery) {
       return customers;
     }
-    return customers.filter(customer =>
+
+    const filtered = customers.filter(customer =>
       customer.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (customer.phone && customer.phone.includes(searchQuery))
     );
+
+    // If no matches found and search query exists, add "Add this" option
+    if (filtered.length === 0 && searchQuery.trim()) {
+      return [{
+        label: `Add "${searchQuery}"`,
+        value: 'add_new_customer',
+        isAddNew: true,
+        searchTerm: searchQuery.trim()
+      }];
+    }
+
+    return filtered;
   }, [customers, searchQuery]);
+
   const [isAdding, setIsAdding] = useState(false);
 
   useEffect(() => {
@@ -160,21 +179,27 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setIsCustomersLoading(true);
 
       const response = await getAllClientList(customerId, salonId, '');
-      console.log('API Response:', response); // Debug log
+      console.log('API Response:', response);
 
       if (response?.data) {
-        // Ensure data is an array before mapping
         const customersData = Array.isArray(response.data)
           ? response.data
-          : [response.data]; // Handle case where single object is returned
+          : [response.data];
 
-        const formattedCustomers = customersData.map((customer: any) => ({
-          label: customer.clientName || 'Unnamed Customer',
-          value: customer.clientId,
-          phone: customer.clientPhoneNumber,
-          email: customer.clientEmail || '',
-          gender: customer.clientGender || ''
-        }));
+        const formattedCustomers = customersData.map((customer: any) => {
+          // If no name or name is empty/whitespace, use phone number as label
+          const customerName = customer.clientName?.trim();
+          const phoneNumber = customer.clientPhoneNumber;
+
+          return {
+            label: customerName ? customerName : phoneNumber || 'Unknown',
+            value: customer.clientId,
+            phone: phoneNumber,
+            email: customer.clientEmail || '',
+            gender: customer.clientGender || '',
+            hasName: !!customerName // Track if customer has a name
+          };
+        });
 
         setCustomers(formattedCustomers);
       } else {
@@ -203,11 +228,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
 
-   useEffect(() => {
-      if (customerId && salonId) {
-        fetchCustomers();
-      }
-    }, [customerId, salonId]);
+  useEffect(() => {
+    if (customerId && salonId) {
+      fetchCustomers();
+    }
+  }, [customerId, salonId]);
 
   const handleAddNewCustomer = async (formData: any) => {
     try {
@@ -230,26 +255,32 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       const response = await createClient(payload);
 
       if (response?.data) {
-        // Force a refresh of the customer list
-        setRefreshKey(prev => prev + 1);
+        await fetchCustomers();
 
-        // Auto-select the new customer
         setSelectedCustomer(response.data.clientId);
         setPhone(formData.clientPhoneNumber);
 
-        // Close the add customer modal
-        setShowAddCustomerForm(false);
+        // For display, use phone as name if no name provided
+        const displayName = formData.clientName?.trim()
+          ? formData.clientName.trim()
+          : formData.clientPhoneNumber;
 
-        // Call the callback if needed
-        // if (onCustomerAdd) {
-        //   onCustomerAdd({
-        //     id: response.data.clientId,
-        //     name: formData.clientName,
-        //     phone: formData.clientPhoneNumber,
-        //     email: formData.clientEmail || '',
-        //     gender: formData.clientGender || ''
-        //   });
-        // }
+        setCustomer({
+          id: response.data.clientId,
+          name: displayName,
+          phone: formData.clientPhoneNumber,
+          email: formData.clientEmail || '',
+          gender: formData.clientGender || '',
+          hasName: !!formData.clientName?.trim()
+        });
+
+        setShowAddCustomerForm(false);
+        setPrefilledModalData({
+          clientName: '',
+          clientPhoneNumber: ''
+        });
+        setSearchQuery('');
+        setRefreshKey(prev => prev + 1);
 
         Toast.show({
           type: 'success',
@@ -272,11 +303,122 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setIsAdding(false);
     }
   };
+
   useEffect(() => {
     console.log('Customers list updated:', customers);
   }, [customers]);
 
-  // Update the handleCustomerAdded function
+  const handleCustomerSelection = (item) => {
+    if (item.isAddNew) {
+      const searchTerm = item.searchTerm;
+      const isPhoneNumber = /^\d+$/.test(searchTerm);
+
+      if (isPhoneNumber) {
+        setPrefilledModalData({
+          clientName: '',
+          clientPhoneNumber: searchTerm
+        });
+      } else {
+        setPrefilledModalData({
+          clientName: searchTerm,
+          clientPhoneNumber: ''
+        });
+      }
+
+      setSearchQuery('');
+      setShowAddCustomerForm(true);
+    } else {
+      setSelectedCustomer(item.value);
+
+      const selectedCustomerData = customers.find(customer => customer.value === item.value);
+
+      if (selectedCustomerData) {
+        // For display in customer card, use phone as name if no name exists
+        const displayName = selectedCustomerData.hasName
+          ? selectedCustomerData.label
+          : selectedCustomerData.phone;
+
+        setCustomer({
+          id: selectedCustomerData.value,
+          name: displayName,
+          phone: selectedCustomerData.phone || '',
+          email: selectedCustomerData.email || '',
+          gender: selectedCustomerData.gender || '',
+          hasName: selectedCustomerData.hasName
+        });
+      }
+
+      setValidationErrors({ ...validationErrors, selectedCustomer: '' });
+    }
+  };
+
+  const handleRemoveCustomer = () => {
+    setCustomer(null);
+    setSelectedCustomer(''); // Clear the dropdown selection
+  };
+
+  const renderCustomerItem = (item, selected) => {
+    if (item.isAddNew) {
+      return (
+        <View style={{
+          paddingVertical: responsiveHeight(1.2),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: '#E8F5E8',
+          borderWidth: 1,
+          borderColor: '#4CAF50',
+          marginVertical: responsiveHeight(0.2),
+        }}>
+          <Text style={{
+            color: '#2E7D32',
+            fontSize: responsiveFontSize(1.7),
+            fontWeight: '600',
+            paddingLeft: responsiveWidth(2),
+          }}>
+            {item.label}
+          </Text>
+          <Text style={{
+            color: '#4CAF50',
+            fontSize: responsiveFontSize(1.4),
+            paddingLeft: responsiveWidth(2),
+            marginTop: responsiveHeight(0.2),
+          }}>
+            Tap to add new customer
+          </Text>
+        </View>
+      );
+    }
+
+    // Normal customer item
+    return (
+      <View style={{
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(3),
+        borderRadius: responsiveWidth(2),
+        backgroundColor: selected ? '#E194D3' : 'transparent',
+      }}>
+        <Text style={{
+          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+          fontSize: responsiveFontSize(1.7),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}>
+          {item.label}
+        </Text>
+        {/* Only show phone as subtitle if customer has a name */}
+        {item.hasName && item.phone && (
+          <Text style={{
+            color: selected ? '#eee' : '#666',
+            fontSize: responsiveFontSize(1.4),
+            paddingLeft: responsiveWidth(2),
+          }}>
+            {item.phone}
+          </Text>
+        )}
+      </View>
+    );
+  };
+
   const handleCustomerAdded = (newCustomer: Customer) => {
     setCustomer({
       id: newCustomer.id,
@@ -351,137 +493,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setPaymentMode('Cash');
   };
 
-  // const handleCreateInvoice = () => {
-  //   try {
-  //     if (!selectedDate) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Invoice date is required',
-  //         text2: 'Please select a date before generating the invoice.',
-  //         position: 'bottom'
-  //       });
-  //       return;
-  //     }
-
-  //     const invoiceDate = selectedDate; // date selected by user
-  //     const dateCreated = new Date();   // current timestamp for invoice creation
-
-  //     // Calculate totals with proper discount handling
-  //     const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
-  //     const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
-  //     const subtotal = serviceSubtotal + productSubtotal;
-
-  //     // Calculate discount amounts
-  //     let discountAmount = 0;
-  //     let serviceDiscountAmount = 0;
-  //     let productDiscountAmount = 0;
-
-  //     if (discount) {
-  //       if (discount.type === 'flat') {
-  //         const serviceRatio = serviceSubtotal / subtotal;
-  //         const productRatio = productSubtotal / subtotal;
-
-  //         serviceDiscountAmount = discount.value * serviceRatio;
-  //         productDiscountAmount = discount.value * productRatio;
-  //         discountAmount = discount.value;
-  //       } else if (discount.type === 'percentage') {
-  //         serviceDiscountAmount = (serviceSubtotal * discount.value) / 100;
-  //         productDiscountAmount = (productSubtotal * discount.value) / 100;
-  //         discountAmount = serviceDiscountAmount + productDiscountAmount;
-  //       }
-  //     }
-
-  //     const finalTotal = subtotal - discountAmount;
-
-  //     // Prepare invoice data object
-  //     const invoiceData = {
-  //       customerId,
-  //       salonId,
-  //       clientId: customer?.id || '',
-  //       invoiceDate,  // <-- user selected date as Date object
-  //       dateCreated,  // <-- actual creation timestamp as Date object
-  //       clientName: customer?.name || '',
-  //       clientPhoneNumber: customer?.phone || '',
-  //       clientDOB: '',
-  //       clientEmail: customer?.email || '',
-  //       services: services.map(service => {
-  //         const serviceTotal = service.amount * service.count;
-  //         const serviceDiscount = discount?.type === 'flat'
-  //           ? (serviceTotal / subtotal) * discount.value
-  //           : discount?.type === 'percentage'
-  //             ? (serviceTotal * discount.value) / 100
-  //             : 0;
-
-  //         return {
-  //           serviceId: service.id,
-  //           serviceName: service.name,
-  //           serviceAmount: service.amount,
-  //           count: service.count,
-  //           employee: service.employeeId ? [{
-  //             employeeId: service.employeeId,
-  //             employeeCommission: service.employeeCommission ? `${service.employeeCommission}%` : '0%'
-  //           }] : [],
-  //           amount: service.amount,
-  //           discountedAmount: serviceTotal - serviceDiscount,
-  //           serviceDiscount
-  //         };
-  //       }),
-  //       products: products.map(product => {
-  //         const productTotal = product.amount * product.count;
-  //         const productDiscount = discount?.type === 'flat'
-  //           ? (productTotal / subtotal) * discount.value
-  //           : discount?.type === 'percentage'
-  //             ? (productTotal * discount.value) / 100
-  //             : 0;
-
-  //         return {
-  //           productId: product.id,
-  //           productName: product.name,
-  //           productAmount: product.amount,
-  //           count: product.count,
-  //           employee: product.employeeId ? [{
-  //             employeeId: product.employeeId,
-  //             employeeCommission: product.employeeCommission ? `${product.employeeCommission}%` : '0%'
-  //           }] : [],
-  //           amount: product.amount,
-  //           totalAmount: productTotal,
-  //           purchasingAmount: product.amount,
-  //           productDiscount
-  //         };
-  //       }),
-  //       discountType: discount?.type || 'none',
-  //       discount: Number(discount?.value || 0),
-  //       paymentMethod: paymentMode.toLowerCase(),
-  //       total: finalTotal,
-  //       totalBeforeDiscount: subtotal,
-  //       totalDiscount: discountAmount,
-  //       afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
-  //       afterDiscountProductAmount: productSubtotal - productDiscountAmount
-  //     };
-
-  //     // Logging invoiceDate and dateCreated
-  //     console.log('Invoice Date (user selected):', invoiceDate);
-  //     console.log('Date Created (timestamp):', dateCreated);
-  //     console.log('Invoice Data:', invoiceData);
-
-  //     navigation.navigate('InvoicePreview', {
-  //       invoice: invoiceData,
-  //       mode: 'create',
-  //       onInvoiceCreated: resetForm,
-  //       invoiceDate,   // sending Date object
-  //       dateCreated    // sending Date object
-  //     });
-
-  //   } catch (error) {
-  //     console.error('Error creating invoice:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error creating invoice',
-  //       text2: error instanceof Error ? error.message : 'Unknown error occurred',
-  //       position: 'bottom'
-  //     });
-  //   }
-  // };
 
   const handleCreateInvoice = () => {
     try {
@@ -660,7 +671,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       />
 
       <ScrollView style={styles.content}
-         keyboardShouldPersistTaps="handled" 
+        keyboardShouldPersistTaps="handled"
       >
         {/* Invoice Date */}
         <View style={styles.dateSection}>
@@ -798,38 +809,35 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                         initialNumToRender: 20,
                         removeClippedSubviews: false
                       }}
-                      onChange={item => {
-                        setSelectedCustomer(item.value);
-                        // setPhone(item.phone || '');
-                        setValidationErrors({ ...validationErrors, selectedCustomer: '' });
-                      }}
+                      onChange={handleCustomerSelection}
                       activeColor="#E194D3"
-                      renderItem={(item, selected) => (
-                        <View style={{
-                          paddingVertical: responsiveHeight(1),
-                          paddingHorizontal: responsiveWidth(3),
-                          borderRadius: responsiveWidth(2),
-                          backgroundColor: selected ? '#E194D3' : 'transparent',
-                        }}>
-                          <Text style={{
-                            color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-                            fontSize: responsiveFontSize(1.7),
-                            paddingVertical: responsiveHeight(0.5),
-                            paddingLeft: responsiveWidth(2),
-                          }}>
-                            {item.label}
-                          </Text>
-                          {item.phone && (
-                            <Text style={{
-                              color: selected ? '#eee' : '#666',
-                              fontSize: responsiveFontSize(1.4),
-                              paddingLeft: responsiveWidth(2),
-                            }}>
-                              {item.phone}
-                            </Text>
-                          )}
-                        </View>
-                      )}
+                      // renderItem={(item, selected) => (
+                      //   <View style={{
+                      //     paddingVertical: responsiveHeight(1),
+                      //     paddingHorizontal: responsiveWidth(3),
+                      //     borderRadius: responsiveWidth(2),
+                      //     backgroundColor: selected ? '#E194D3' : 'transparent',
+                      //   }}>
+                      //     <Text style={{
+                      //       color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+                      //       fontSize: responsiveFontSize(1.7),
+                      //       paddingVertical: responsiveHeight(0.5),
+                      //       paddingLeft: responsiveWidth(2),
+                      //     }}>
+                      //       {item.label}
+                      //     </Text>
+                      //     {item.phone && (
+                      //       <Text style={{
+                      //         color: selected ? '#eee' : '#666',
+                      //         fontSize: responsiveFontSize(1.4),
+                      //         paddingLeft: responsiveWidth(2),
+                      //       }}>
+                      //         {item.phone}
+                      //       </Text>
+                      //     )}
+                      //   </View>
+                      // )}
+                      renderItem={renderCustomerItem}
                     />
                   </View>
                 </View>
@@ -869,10 +877,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             <View style={styles.customerCard}>
               <View style={styles.customerInfo}>
                 <Text style={styles.customerName}>{customer.name}</Text>
-                <Text style={styles.customerPhone}>{customer.phone}</Text>
-                {/* {customer.email && <Text style={styles.customerPhone}>{customer.email}</Text>} */}
+                {/* Only show phone as separate line if customer has a name and phone is different */}
+                {customer.hasName && customer.phone && customer.name !== customer.phone && (
+                  <Text style={styles.customerPhone}>{customer.phone}</Text>
+                )}
               </View>
-              <TouchableOpacity onPress={() => setCustomer(null)}>
+              <TouchableOpacity onPress={handleRemoveCustomer}>
                 <MaterialIcons name="close" size={20} color="#000" />
               </TouchableOpacity>
             </View>
@@ -1064,10 +1074,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       )}
       <AddCustomerModal
         visible={showAddCustomerForm}
-        onClose={() => setShowAddCustomerForm(false)}
+        onClose={() => {
+          setShowAddCustomerForm(false);
+          // Clear prefilled data when modal closes
+          setPrefilledModalData({
+            clientName: '',
+            clientPhoneNumber: ''
+          });
+        }}
         salonId={salonId}
         customerId={customerId}
-        onSubmit={handleAddNewCustomer} />
+        prefilledData={prefilledModalData} // Pass prefilled data
+        onSubmit={handleAddNewCustomer}
+      />
     </SafeAreaView>
   );
 };
