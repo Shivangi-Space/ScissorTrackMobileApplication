@@ -2324,6 +2324,9 @@ const Employee = ({ }: EmployeeProps) => {
 
       {/* Employees list */}
       {/* FULLSCREEN LOADER LIKE SERVICES SCREEN */}
+      <View style={{
+        height: '83.4%'
+      }}>
       {(isLoading && !hasInitialData) ? (
         <View style={{
           flex: 1,
@@ -2499,6 +2502,7 @@ const Employee = ({ }: EmployeeProps) => {
         // )
       )}
 
+      </View>
       <EmployeeFormModal
         visible={showEmployeeModal}
         setVisible={setShowEmployeeModal}
