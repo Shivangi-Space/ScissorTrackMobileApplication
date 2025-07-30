@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ScrollView,
   SafeAreaView,
   Image,
+  TextInput,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -19,10 +20,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
-import AddCustomerModal from '../Components/AddCustomerInvoiceModal'
+import AddCustomerModal from '../Components/AddCustomerModal';
 import AddProductModal from '../Components/AddInventoryInvoiceModal';
 import AddServiceModal from '../Components/AddServiceInvoiceModal';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
+import { Dropdown } from 'react-native-element-dropdown';
+import { createClient, getAllClientList } from '../../Store/Api';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -34,7 +37,7 @@ interface CreateInvoiceProps {
 interface Customer {
   id: string;
   name: string;
-  phone?: string;
+  phone: string;
   email?: string;
   gender?: string;
 }
@@ -74,6 +77,44 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [showAddProductModal, setShowAddProductModal] = useState(false);
   const [showAddServiceModal, setShowAddServiceModal] = useState(false);
 
+  // Customer states
+  const [selectedCustomer, setSelectedCustomer] = useState<string>('');
+  const [phone, setPhone] = useState<string>('');
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [isCustomersLoading, setIsCustomersLoading] = useState(false);
+  const [showAddCustomerForm, setShowAddCustomerForm] = useState(false);
+  const [client, setClient] = useState<ClientFormData>({
+    customerId: '',
+    salonId: '',
+    clientName: '',
+    clientPhoneNumber: '',
+    clientDateofBirth: '',
+    clientEmail: '',
+    clientGender: '',
+    services: []
+  });
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({
+    clientName: '',
+    clientPhoneNumber: '',
+    clientEmail: '',
+    selectedCustomer: '',
+    clientGender: '',
+    services: ''
+  });
+
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const filteredCustomers = React.useMemo(() => {
+    if (!searchQuery) {
+      return customers;
+    }
+    return customers.filter(customer =>
+      customer.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (customer.phone && customer.phone.includes(searchQuery))
+    );
+  }, [customers, searchQuery]);
+  const [isAdding, setIsAdding] = useState(false);
+
   useEffect(() => {
     resetForm();
   }, []);
@@ -111,20 +152,129 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   };
 
   const handleAddCustomer = () => {
-    navigation.navigate('AddCustomer', {
-      mode: 'invoice',
-      onCustomerAdd: (newCustomer: Customer) => {
-        console.log('Received new customer:', newCustomer);
-        setCustomer({
-          id: newCustomer.id,
-          name: newCustomer.name,
-          phone: newCustomer.phone || '',
-          email: newCustomer.email || '',
-          gender: newCustomer.gender || ''
-        });
-      },
-    });
+    setShowAddCustomerModal(true);
   };
+
+  const fetchCustomers = async () => {
+    try {
+      setIsCustomersLoading(true);
+
+      const response = await getAllClientList(customerId, salonId, '');
+      console.log('API Response:', response); // Debug log
+
+      if (response?.data) {
+        // Ensure data is an array before mapping
+        const customersData = Array.isArray(response.data)
+          ? response.data
+          : [response.data]; // Handle case where single object is returned
+
+        const formattedCustomers = customersData.map((customer: any) => ({
+          label: customer.clientName || 'Unnamed Customer',
+          value: customer.clientId,
+          phone: customer.clientPhoneNumber,
+          email: customer.clientEmail || '',
+          gender: customer.clientGender || ''
+        }));
+
+        setCustomers(formattedCustomers);
+      } else {
+        console.warn('Invalid response format from getAllClientList:', response);
+        setCustomers([]);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Invalid customer data format',
+          position: 'bottom',
+          visibilityTime: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching customers:', error);
+      setCustomers([]);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to fetch customers',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsCustomersLoading(false);
+    }
+  };
+
+   useEffect(() => {
+      if (customerId && salonId) {
+        fetchCustomers();
+      }
+    }, [customerId, salonId]);
+
+  const handleAddNewCustomer = async (formData: any) => {
+    try {
+      setIsAdding(true);
+
+      const currentDate = new Date();
+      const day = String(currentDate.getDate()).padStart(2, '0');
+      const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+      const year = currentDate.getFullYear();
+      const formattedCreationDate = `${day}/${month}/${year}`;
+
+      const payload = {
+        ...formData,
+        customerId: customerId || '',
+        salonId: salonId || '',
+        clientStatus: 'active',
+        dateCreated: formattedCreationDate,
+      };
+
+      const response = await createClient(payload);
+
+      if (response?.data) {
+        // Force a refresh of the customer list
+        setRefreshKey(prev => prev + 1);
+
+        // Auto-select the new customer
+        setSelectedCustomer(response.data.clientId);
+        setPhone(formData.clientPhoneNumber);
+
+        // Close the add customer modal
+        setShowAddCustomerForm(false);
+
+        // Call the callback if needed
+        // if (onCustomerAdd) {
+        //   onCustomerAdd({
+        //     id: response.data.clientId,
+        //     name: formData.clientName,
+        //     phone: formData.clientPhoneNumber,
+        //     email: formData.clientEmail || '',
+        //     gender: formData.clientGender || ''
+        //   });
+        // }
+
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Customer added successfully',
+          position: 'bottom',
+          visibilityTime: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error creating customer:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to add customer',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsAdding(false);
+    }
+  };
+  useEffect(() => {
+    console.log('Customers list updated:', customers);
+  }, [customers]);
 
   // Update the handleCustomerAdded function
   const handleCustomerAdded = (newCustomer: Customer) => {
@@ -503,29 +653,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.openDrawer()} style={styles.backButton}>
-            <MaterialIcons name="menu" size={28} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Create Invoice</Text>
-          </View>
-        </View>
-      </LinearGradient> */}
 
-      <AppMainHeader 
+      <AppMainHeader
         title='Create Invoice'
         leftButtonType='back'
       />
 
-      <ScrollView style={styles.content}>
+      <ScrollView style={styles.content}
+         keyboardShouldPersistTaps="handled" 
+      >
         {/* Invoice Date */}
         <View style={styles.dateSection}>
           <TouchableOpacity
@@ -568,24 +704,167 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
         {/* Customer Section */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.label}>Customer name</Text>
-            <TouchableOpacity
-              //  onPress={handleAddCustomer}
-              onPress={() => setShowAddCustomerModal(true)}
-            >
-              <Text style={styles.addLink}>+ Add Customer</Text>
-            </TouchableOpacity>
+
+          <View>
+            <Text style={{
+              color: '#000',
+              fontSize: responsiveFontSize(1.8),
+              fontWeight: '500',
+              // marginTop: responsiveHeight(1),
+              marginBottom: responsiveHeight(1),
+            }}>Customer</Text>
+
+            <View style={{
+              flexDirection: 'row', alignItems: 'center'
+            }}>
+              {customers.length === 0 ? (
+                <View style={{
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  width: '83%',
+                  justifyContent: 'center',
+                  marginBottom: responsiveHeight(1)
+                }}>
+                  <Text style={{
+                    color: '#888',
+                    fontSize: responsiveFontSize(1.7),
+                  }}>
+                    No customers found
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%' }}>
+                  <View style={{ flex: 1, zIndex: 10 }}>
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                      }}
+                      itemTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                      }}
+                      placeholderStyle={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                      }}
+                      selectedTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(0.5),
+                        marginVertical: responsiveHeight(0.5),
+                      }}
+                      data={filteredCustomers}
+                      maxHeight={180}
+                      labelField="label"
+                      valueField="value"
+                      value={selectedCustomer}
+                      placeholder="Select customer"
+                      search
+                      searchPlaceholder="Search by name or number"
+                      // onChangeText={setSearchQuery}
+                      renderInputSearch={() => (
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            fontSize: responsiveFontSize(1.7),
+                            paddingHorizontal: responsiveWidth(4),
+                            marginHorizontal: responsiveWidth(1),
+                            marginTop: responsiveHeight(0.5),
+                            color: '#000',
+                            backgroundColor: '#f5f5f5',
+                            borderRadius: responsiveWidth(2),
+                            marginBottom: responsiveHeight(1),
+                          }}
+                          placeholder="Search by name or number"
+                          placeholderTextColor="#888"
+                          value={searchQuery}
+                          onChangeText={text => setSearchQuery(text)} // ✅ Triggers external filtering
+                        />
+                      )}
+                      flatListProps={{
+                        extraData: refreshKey,
+                        initialNumToRender: 20,
+                        removeClippedSubviews: false
+                      }}
+                      onChange={item => {
+                        setSelectedCustomer(item.value);
+                        // setPhone(item.phone || '');
+                        setValidationErrors({ ...validationErrors, selectedCustomer: '' });
+                      }}
+                      activeColor="#E194D3"
+                      renderItem={(item, selected) => (
+                        <View style={{
+                          paddingVertical: responsiveHeight(1),
+                          paddingHorizontal: responsiveWidth(3),
+                          borderRadius: responsiveWidth(2),
+                          backgroundColor: selected ? '#E194D3' : 'transparent',
+                        }}>
+                          <Text style={{
+                            color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+                            fontSize: responsiveFontSize(1.7),
+                            paddingVertical: responsiveHeight(0.5),
+                            paddingLeft: responsiveWidth(2),
+                          }}>
+                            {item.label}
+                          </Text>
+                          {item.phone && (
+                            <Text style={{
+                              color: selected ? '#eee' : '#666',
+                              fontSize: responsiveFontSize(1.4),
+                              paddingLeft: responsiveWidth(2),
+                            }}>
+                              {item.phone}
+                            </Text>
+                          )}
+                        </View>
+                      )}
+                    />
+                  </View>
+                </View>
+              )}
+
+              <TouchableOpacity
+                onPress={() => setShowAddCustomerForm(true)}
+                style={{
+                  marginLeft: responsiveWidth(2),
+                  borderRadius: responsiveWidth(2),
+                  width: responsiveHeight(5.5),
+                  height: responsiveHeight(5.5),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
+                  locations={[0, 1]}
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveHeight(5),
+                    borderRadius: responsiveHeight(3),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
           </View>
-          {/* Add Customer Modal */}
-          {showAddCustomerModal && (
-            <AddCustomerModal
-              onClose={() => setShowAddCustomerModal(false)}
-              onCustomerAdd={handleCustomerAdded}
-              salonId={salonId}
-              customerId={customerId}
-            />
-          )}
+
           {customer ? (
             <View style={styles.customerCard}>
               <View style={styles.customerInfo}>
@@ -608,7 +887,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             <TouchableOpacity onPress={() => setShowAddServiceModal(true)}>
               <Text style={styles.addLink}>+ Add Service</Text>
             </TouchableOpacity>
-          </View> 
+          </View>
 
           {services.map((service) => (
             <View key={service.id} style={styles.serviceCard}>
@@ -758,15 +1037,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
       {/* Modals */}
       {showAddServiceModal && (
-  <AddServiceModal
-    visible={true}
-    onClose={() => setShowAddServiceModal(false)}
-    onServiceAdd={(newService: Service) => {
-      setServices(prev => [...prev, newService]);
-      setShowAddServiceModal(false);
-    }}
-  />
-)}
+        <AddServiceModal
+          visible={true}
+          onClose={() => setShowAddServiceModal(false)}
+          onServiceAdd={(newService: Service) => {
+            setServices(prev => [...prev, newService]);
+            setShowAddServiceModal(false);
+          }}
+        />
+      )}
 
       <AddProductModal
         visible={showAddProductModal}
@@ -783,6 +1062,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           onChange={handleDateChange}
         />
       )}
+      <AddCustomerModal
+        visible={showAddCustomerForm}
+        onClose={() => setShowAddCustomerForm(false)}
+        salonId={salonId}
+        customerId={customerId}
+        onSubmit={handleAddNewCustomer} />
     </SafeAreaView>
   );
 };
@@ -864,7 +1149,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   section: {
-    marginVertical: responsiveWidth(4),
+    marginVertical: responsiveWidth(2),
     borderBottomWidth: 1,
     borderBottomColor: '#D7D7D7',
     paddingBottom: responsiveHeight(2),

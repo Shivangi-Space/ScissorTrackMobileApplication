@@ -741,7 +741,7 @@ const Inventory = () => {
           ) : isLoadingProducts ? (
             <View style={styles.centerContainer}>
               <ActivityIndicator size="large" color="#8A2BE2" />
-              <Text style={styles.loadingText}>Loading products...</Text>
+              <Text style={styles.loadingText}>Loading inventory...</Text>
             </View>
           ) : (
             <>

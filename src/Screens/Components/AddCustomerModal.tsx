@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Image,
   Platform,
+  Modal,
 } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -195,7 +196,14 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   if (!visible) return null;
 
   return (
-    <View style={styles.modalContainer}>
+    <Modal
+    transparent
+    animationType="slide"
+    visible={true}
+    onRequestClose={onClose}
+    >
+      <View style={styles.modalOverlay}>
+      <View style={styles.modalContainer}>
       {/* Gradient Header */}
       <LinearGradient
         colors={['#273186', '#E194D3']}
@@ -409,10 +417,18 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
         </View>
       )}
     </View>
+      </View>
+    </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
   modalContainer: {
     position: 'absolute',
     bottom: 0,
