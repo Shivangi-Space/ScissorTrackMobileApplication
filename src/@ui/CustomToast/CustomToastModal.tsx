@@ -24,17 +24,6 @@ let triggerToast: ((toast: {
 
 let hideToastExternal: (() => void) | null = null;
 
-// export const showToast = (
-//   title: string,
-//   message: string,
-//   type: ToastType = 'success'
-// ) => {
-//   if (triggerToast) {
-//     triggerToast({ title, message, type });
-//   } else {
-//     console.warn('⚠️ Toast system not ready yet');
-//   }
-// };
 export const showToast = (
   title: string,
   message: string,

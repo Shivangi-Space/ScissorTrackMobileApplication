@@ -5,7 +5,6 @@ import { useNavigation, useFocusEffect, useRoute, DrawerActions, NavigationProp 
 import LinearGradient from 'react-native-linear-gradient';
 import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import { deleteClient, updateClient, getAllClientList, getSingleClient } from '../../Store/Api';
-import { showToast } from '../../utils/toast';
 import { Dropdown } from 'react-native-element-dropdown';
 import { ScrollView } from 'react-native-gesture-handler';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -18,6 +17,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getAllServiceList } from '../../Store/Api';
 import { RootStackParamList, DrawerParamList, Client, Service, ServiceListItem, Certificate } from '../../navigation/types';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 // Update the validation function
 const validateCustomerName = (name: string): string => {
@@ -264,13 +264,11 @@ const CustomerProfileScreen = () => {
       await deleteClient(deleteData);
 
       // Show success message
-      showToast({
-        text1: 'Customer deleted successfully',
-        type: 'success',
-        text1Style: { fontSize: 16 },
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
+      showToast(
+        'Success',
+        'Customer deleted successfully',
+        'success'
+      );
 
       // Navigate back to Dashboard which has the drawer
       navigation.reset({
@@ -287,13 +285,11 @@ const CustomerProfileScreen = () => {
 
     } catch (error) {
       console.error('Error deleting customer:', error);
-      showToast({
-        text1: 'Failed to delete customer',
-        type: 'error',
-        text1Style: { fontSize: 16 },
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
+      showToast(
+        'Error',
+        'Failed to delete customer',
+        'error'
+      );
     } finally {
       setIsLoading(false);
       setDeleteModalVisible(false);
@@ -372,15 +368,14 @@ const CustomerProfileScreen = () => {
           clientDOB: formattedDOB || '-',
           services: updateFormData.services,
         }));
+        showToast(
+          'Success',
+          'Customer updated successfully',
+          'success'
+        );
         
         setUpdateModalVisible(false);
-        showToast({
-          text1: 'Customer updated successfully',
-          type: 'success',
-          text1Style: { fontSize: 16 },
-          position: 'bottom',
-          visibilityTime: 3000,
-        });
+       
       } else {
         throw new Error(response?.data?.message || 'Update failed');
       }
@@ -1126,6 +1121,7 @@ const CustomerProfileScreen = () => {
           </Modal>
         </>
       )}
+      <CustomToastModal />
     </View>
   );
 };

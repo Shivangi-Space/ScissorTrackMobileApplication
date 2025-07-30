@@ -65,6 +65,7 @@ import JobRoleDropdown from '../JobRoleDropdown';
 import PhoneInput from 'react-native-phone-number-input';
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 // import RNFetchBlob from 'react-native-blob-util';
 
@@ -1564,6 +1565,11 @@ const EmployeeProfileScreen = () => {
       }));
 
       setNewSkill('');
+      showToast(
+        'Success',
+        'Skill added successfully',
+        'success'
+      )
       setShowAddSkillModal(false);
     }
   };
@@ -2351,13 +2357,19 @@ const EmployeeProfileScreen = () => {
 
         setIsRefetching(false); // Stop loader
 
-        Toast.show({
-          type: 'success',
-          text1: 'Employee updated successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Employee updated successfully',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Success',
+          'Employee updated successfully',
+          'success'
+        );
+
 
         if (route.params?.refreshEmployeeList) {
           await route.params.refreshEmployeeList();
@@ -2398,14 +2410,19 @@ const EmployeeProfileScreen = () => {
         console.log('📋 Final nested validationErrors:', JSON.stringify(errors, null, 2));
         setValidationErrors(errors);
       } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Failed to update employee',
-          text2: error.message || 'Please try again',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'error',
+        //   text1: 'Failed to update employee',
+        //   text2: error.message || 'Please try again',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Error',
+          'Failed to update employee',
+          'error'
+        );
       }
     } finally {
       setIsUpdating(false);
@@ -2495,17 +2512,21 @@ const EmployeeProfileScreen = () => {
       const response = await deleteEmployee(deleteData);
 
       if (response) {
-        Toast.show({
-          type: 'success',
-          text1: 'Employee deleted successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Employee deleted successfully',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
 
         // Close the modal
         setIsDeleteModalVisible(false);
-
+        showToast(
+          'Success',
+          'Employee deleted successfully',
+          'success'
+        );
         // Navigate back to Employee screen while preserving navigation state
         navigation.navigate('MainTabs', {
           screen: 'Employee',
@@ -2514,13 +2535,18 @@ const EmployeeProfileScreen = () => {
       }
     } catch (error) {
       console.error('Error deleting employee:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to delete employee',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   type: 'error',
+      //   text1: 'Failed to delete employee',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+      showToast(
+        'Error',
+        'Failed to delete employee',
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -2748,25 +2774,35 @@ const EmployeeProfileScreen = () => {
           ],
         }));
 
-        Toast.show({
-          type: 'success',
-          text1: 'Certificate uploaded successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'success',
+        //   text1: 'Certificate uploaded successfully',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Success',
+          'Certificate uploaded successfully',
+          'success'
+        );
       }
     } catch (error) {
       if (!DocumentPicker.isCancel(error)) {
         console.error('Error uploading certificate:', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Error uploading certificate',
-          text2: 'Please try again',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   type: 'error',
+        //   text1: 'Error uploading certificate',
+        //   text2: 'Please try again',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Error',
+          'Error uploading certificate',
+          'error'
+        );
       }
     }
   };
@@ -3462,10 +3498,13 @@ const EmployeeProfileScreen = () => {
                       // marginLeft: 6,
                     }}>
 
-                    {/* {editableData.employeeDOB || 'Date of birth'} */}
                     {editableData.employeeDOB
-                      ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                      ? editableData.employeeDOB
                       : 'Date of birth'}
+
+                    {/* {editableData.employeeDOB
+                      ? moment(editableData.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
+                      : 'Date of birth'} */}
                   </Text>
                   <Image
                     source={require('../../assets/Icons/inputfieldCalendar.png')}
@@ -3480,11 +3519,17 @@ const EmployeeProfileScreen = () => {
 
                 {showDatePicker && (
                   <DateTimePicker
+                    // value={
+                    //   editableData.employeeDOB
+                    //     ? moment(editableData.employeeDOB, 'YYYY-MM-DD').toDate()
+                    //     : fourteenYearsAgo
+                    // }
                     value={
                       editableData.employeeDOB
-                        ? moment(editableData.employeeDOB, 'YYYY-MM-DD').toDate()
+                        ? moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate()
                         : fourteenYearsAgo
                     }
+
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                     onChange={(event, selectedDate) => {
@@ -3492,8 +3537,10 @@ const EmployeeProfileScreen = () => {
                       if (event.type === 'set' && selectedDate) {
                         // User picked a date
                         setDate(selectedDate);
-                        const formattedDate = selectedDate.toISOString().split('T')[0];
-                        const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
+                        // const formattedDate = selectedDate.toISOString().split('T')[0];
+                        // const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
+                        const formattedDate = moment(selectedDate).format('YYYY-MM-DD'); // API format
+                        const displayFormat = moment(selectedDate).format('DD/MM/YYYY'); // UI display
                         setSelectedDOB(displayFormat);
                         handleInputChange('employeeDOB', formattedDate);
                       }
@@ -6116,6 +6163,8 @@ const EmployeeProfileScreen = () => {
           </View>
         </View>
       </Modal>
+
+      <CustomToastModal />
     </View>
   );
 };

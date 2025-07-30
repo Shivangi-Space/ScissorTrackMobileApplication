@@ -56,6 +56,7 @@ import { DrawerActions } from '@react-navigation/native';
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 import AddButton from '../../@ui/AddButton/AddButton';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 const data = [
   { label: 'Male', value: 'Male' },
@@ -383,7 +384,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       setAddModalVisible(false);
 
       // Show global loader
-      setIsAdding(true);
+      // setIsAdding(true);
 
       // Get current date in DD/MM/YYYY format
       const currentDate = new Date();
@@ -428,6 +429,11 @@ const Customer = ({ navigation }: CustomerProps) => {
       };
 
       const response = await createClient(payload);
+      showToast(
+        'Success',
+        'Customer created successfully',
+        'success'
+      );
 
       if (response && response?.data) {
         await getList(customerId, idSalon);
@@ -441,16 +447,17 @@ const Customer = ({ navigation }: CustomerProps) => {
           clientEmail: '',
           clientGender: '',
         }));
-        Toast.show({
-          text1: 'Customer created successfully',
-          text1Style: { fontSize: 16 },
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Customer created successfully',
+        //   text1Style: { fontSize: 16 },
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
         resetForm(); // Reset form after successful submission
         await getList(customerId, idSalon);
+
       }
     } catch (error) {
       if (error instanceof yup.ValidationError) {
@@ -535,14 +542,19 @@ const Customer = ({ navigation }: CustomerProps) => {
       );
       setFilteredCustomer(updatedList);
       setDeleteModalVisible(false);
-      Toast.show({
-        text1: 'Customer deleted succesfully ',
-        text1Style: { fontSize: 16 },
-        type: 'error',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Customer deleted succesfully ',
+      //   text1Style: { fontSize: 16 },
+      //   type: 'error',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+      showToast(
+        'Success',
+        'Customer deleted successfully',
+        'success'
+      );
     } catch (error) {
       console.log(error);
     }
@@ -694,6 +706,7 @@ const Customer = ({ navigation }: CustomerProps) => {
   };
 
   return (
+   <>
     <KeyboardAvoidingView
       style={{
         flex: 1,
@@ -1409,6 +1422,8 @@ const Customer = ({ navigation }: CustomerProps) => {
         containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} 
       />
     </KeyboardAvoidingView>
+    <CustomToastModal />
+    </>
   );
 };
 

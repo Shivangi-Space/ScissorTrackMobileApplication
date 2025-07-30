@@ -19,6 +19,7 @@ import * as yup from 'yup';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 // Define types for route params
 type SingleCustomerRouteParams = {
@@ -111,14 +112,14 @@ const SingleCustomerScreen = () => {
   const { customerIds: customerId, salonId: idSalon, isLoading: isInitialDataLoading } = useInitialData(); // Use the hook
 
   // Helper function to show toast messages (works on both Android and iOS)
-  const showToast = (message: string) => {
-    if (Platform.OS === 'android') {
-      ToastAndroid.show(message, ToastAndroid.SHORT);
-    } else {
-      // For iOS, you can use Alert or any other iOS-compatible toast library
-      Alert.alert('', message);
-    }
-  };
+  // const showToast = (message: string) => {
+  //   if (Platform.OS === 'android') {
+  //     ToastAndroid.show(message, ToastAndroid.SHORT);
+  //   } else {
+  //     // For iOS, you can use Alert or any other iOS-compatible toast library
+  //     Alert.alert('', message);
+  //   }
+  // };
 
   const refreshData = async () => {
     try {
@@ -840,26 +841,37 @@ const SingleCustomerScreen = () => {
       await deleteClient(deleteData);
 
       // Show success message
-      Toast.show({
-        text1: 'Customer deleted successfully',
-        type: 'success',
-        text1Style: { fontSize: 16 },
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
+      // Toast.show({
+      //   text1: 'Customer deleted successfully',
+      //   type: 'success',
+      //   text1Style: { fontSize: 16 },
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      // });
+
 
       // Navigate back to Customer list
       navigation.goBack();
+      showToast(
+        'Success',
+        'Customer deleted successfully',
+        'success'
+      );
 
     } catch (error) {
       console.error('Error deleting customer:', error);
-      Toast.show({
-        text1: 'Failed to delete customer',
-        type: 'error',
-        text1Style: { fontSize: 16 },
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
+      // Toast.show({
+      //   text1: 'Failed to delete customer',
+      //   type: 'error',
+      //   text1Style: { fontSize: 16 },
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      // });
+      showToast(
+        'Error',
+        'Failed to delete customer',
+        'error'
+      );
     } finally {
       setIsDeleting(false);
       setDeleteModalVisible(false);
@@ -2078,7 +2090,12 @@ const SingleCustomerScreen = () => {
                   }));
 
                   setUpdateModalVisible(false);
-                  showToast('Customer updated successfully');
+                  // showToast('Customer updated successfully');
+                  showToast(
+                    'Success',
+                    'Customer updated successfully',
+                    'success'
+                  );
                 } else {
                   throw new Error(response?.data?.message || 'Update failed');
                 }
@@ -2146,6 +2163,8 @@ const SingleCustomerScreen = () => {
           </View>
         </View>
       </Modal>
+
+      <CustomToastModal/>
     </View>
   );
 };
