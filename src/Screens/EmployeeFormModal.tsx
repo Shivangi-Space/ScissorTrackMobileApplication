@@ -1829,7 +1829,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 abortEarly: false,
                 context: { type: employeeData.employeeSalaryDetails.type } // ✅ Pass context for conditional validation
             });
-
+            console.log('Submitting DOB:', employeeData.employeeDOB);
             // Set required fields
             employeeData.employeeJoiningDate = selectedJoiningDate;
             employeeData.employeeDOB = selectedDOB;
@@ -1939,7 +1939,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             employeeData.countryCode = selectedCountryCode;
 
             // API call
-            const response = await createEmployee(employeeData);
+            // const response = await createEmployee(employeeData);
+            const response = await createEmployee({
+                ...employeeData,
+                employeeDOB: employeeData.employeeDOB, // Already in DD/MM/YYYY
+            });
             console.log('Creating employee thoroughly', response);
 
             // ✅ SUCCESS CASE

@@ -429,35 +429,47 @@ const Customer = ({ navigation }: CustomerProps) => {
       };
 
       const response = await createClient(payload);
-      showToast(
-        'Success',
-        'Customer created successfully',
-        'success'
-      );
 
+      // if (response && response?.data) {
+      //   await getList(customerId, idSalon);
+      //   setClient((prev: any) => ({
+      //     ...prev,
+      //     customerId: customerId ?? '',
+      //     salonId: idSalon ?? '',
+      //     clientName: '',
+      //     clientPhoneNumber: '',
+      //     clientDateofBirth: '',
+      //     clientEmail: '',
+      //     clientGender: '',
+      //   }));
+      //   // Toast.show({
+      //   //   text1: 'Customer created successfully',
+      //   //   text1Style: { fontSize: 16 },
+      //   //   type: 'success',
+      //   //   position: 'bottom',
+      //   //   visibilityTime: 3000,
+      //   //   autoHide: true,
+      //   // });
+      //   resetForm(); // Reset form after successful submission
+      //   await getList(customerId, idSalon);
+
+      // }
       if (response && response?.data) {
+        // Show toast before closing modal and resetting form
+        showToast(
+          'Success',
+          'Customer created successfully',
+          'success'
+        );
+        
+        // Close modal after toast is shown
+        setAddModalVisible(false);
+        
+        // Reset form
+        resetForm();
+        
+        // Refresh list
         await getList(customerId, idSalon);
-        setClient((prev: any) => ({
-          ...prev,
-          customerId: customerId ?? '',
-          salonId: idSalon ?? '',
-          clientName: '',
-          clientPhoneNumber: '',
-          clientDateofBirth: '',
-          clientEmail: '',
-          clientGender: '',
-        }));
-        // Toast.show({
-        //   text1: 'Customer created successfully',
-        //   text1Style: { fontSize: 16 },
-        //   type: 'success',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
-        resetForm(); // Reset form after successful submission
-        await getList(customerId, idSalon);
-
       }
     } catch (error) {
       if (error instanceof yup.ValidationError) {

@@ -2977,13 +2977,13 @@ const EmployeeProfileScreen = () => {
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Date of Birth</Text>
-                  {/* <Text style={styles.detailValue}>{editableData?.employeeDOB || ' '}</Text> */}
+                  <Text style={styles.detailValue}>{editableData?.employeeDOB || ' '}</Text>
 
-                  <Text style={styles.detailValue}>
+                  {/* <Text style={styles.detailValue}>
                     {employee?.employeeDOB
                       ? moment(employee?.employeeDOB, 'YYYY-MM-DD').format('DD/MM/YYYY')
                       : '-'}
-                  </Text>
+                  </Text> */}
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Gender</Text>
@@ -3525,10 +3525,17 @@ const EmployeeProfileScreen = () => {
                     //     : fourteenYearsAgo
                     // }
                     value={
-                      editableData.employeeDOB
-                        ? moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate()
-                        : fourteenYearsAgo
-                    }
+        editableData.employeeDOB
+          ? (() => {
+              // Check if date is in DD/MM/YYYY format or YYYY-MM-DD format
+              if (editableData.employeeDOB.includes('/')) {
+                return moment(editableData.employeeDOB, 'DD/MM/YYYY').toDate();
+              } else {
+                return moment(editableData.employeeDOB, 'YYYY-MM-DD').toDate();
+              }
+            })()
+          : fourteenYearsAgo
+      }
 
                     mode="date"
                     display={Platform.OS === 'ios' ? 'spinner' : 'default'}
@@ -3540,12 +3547,12 @@ const EmployeeProfileScreen = () => {
                         // const formattedDate = selectedDate.toISOString().split('T')[0];
                         // const displayFormat = moment(formattedDate).format('DD/MM/YYYY');
                         const formattedDate = moment(selectedDate).format('YYYY-MM-DD'); // API format
-                        const displayFormat = moment(selectedDate).format('DD/MM/YYYY'); // UI display
-                        setSelectedDOB(displayFormat);
-                        handleInputChange('employeeDOB', formattedDate);
+          const displayFormat = moment(selectedDate).format('DD/MM/YYYY'); // UI display
+          setSelectedDOB(displayFormat);
+          handleInputChange('employeeDOB', displayFormat);
                       }
                       // For both set/cancel, hide the date picker
-                      setShowDatePicker(false);
+                      // setShowDatePicker(false);
                     }}
                     maximumDate={fourteenYearsAgo}
                   />
