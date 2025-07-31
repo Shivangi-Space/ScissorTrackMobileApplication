@@ -364,13 +364,13 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           paddingVertical: responsiveHeight(1.2),
           paddingHorizontal: responsiveWidth(3),
           borderRadius: responsiveWidth(2),
-          backgroundColor: '#E8F5E8',
-          borderWidth: 1,
-          borderColor: '#4CAF50',
+          backgroundColor: '#E194D3',
+          // borderWidth: 1,
+          // borderColor: '#4CAF50',
           marginVertical: responsiveHeight(0.2),
         }}>
           <Text style={{
-            color: '#2E7D32',
+            color: '#fff',
             fontSize: responsiveFontSize(1.7),
             fontWeight: '600',
             paddingLeft: responsiveWidth(2),
@@ -378,7 +378,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             {item.label}
           </Text>
           <Text style={{
-            color: '#4CAF50',
+            color: '#fff',
             fontSize: responsiveFontSize(1.4),
             paddingLeft: responsiveWidth(2),
             marginTop: responsiveHeight(0.2),

@@ -4762,24 +4762,49 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             <View style={styles.radioContainer}>
                                                                 <TouchableOpacity
                                                                     style={styles.checkboxRow}
+                                                                    // onPress={() => {
+                                                                    //     setEmployeeData(prevData => ({
+                                                                    //         ...prevData,
+                                                                    //         employeeSalaryDetails: {
+                                                                    //             ...prevData.employeeSalaryDetails,
+                                                                    //             salaryType: {
+                                                                    //                 ...prevData.employeeSalaryDetails
+                                                                    //                     .salaryType,
+                                                                    //                 commissionSalary: {
+                                                                    //                     ...prevData?.employeeSalaryDetails
+                                                                    //                         ?.salaryType?.commissionSalary,
+                                                                    //                     targetBased: 'Yes',
+                                                                    //                 },
+                                                                    //             },
+                                                                    //         },
+                                                                    //     }));
+                                                                    //     setIsServiceModalVisible(true);
+                                                                    // }}
                                                                     onPress={() => {
+                                                                        // Clear any existing commission data first
+                                                                        setCommissionValue('');
+                                                                        setTargetValue('');
+                                                                        setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
+                                                                        
                                                                         setEmployeeData(prevData => ({
                                                                             ...prevData,
                                                                             employeeSalaryDetails: {
                                                                                 ...prevData.employeeSalaryDetails,
                                                                                 salaryType: {
-                                                                                    ...prevData.employeeSalaryDetails
-                                                                                        .salaryType,
+                                                                                    ...prevData.employeeSalaryDetails.salaryType,
                                                                                     commissionSalary: {
-                                                                                        ...prevData?.employeeSalaryDetails
-                                                                                            ?.salaryType?.commissionSalary,
+                                                                                        ...prevData?.employeeSalaryDetails?.salaryType?.commissionSalary,
                                                                                         targetBased: 'Yes',
+                                                                                        // Clear previous values when switching
+                                                                                        commissionValue: '',
+                                                                                        targetValue: '',
                                                                                     },
                                                                                 },
                                                                             },
                                                                         }));
                                                                         setIsServiceModalVisible(true);
-                                                                    }}>
+                                                                    }}
+                                                                    >
                                                                     <View style={styles.circularCheckbox}>
                                                                         {employeeData?.employeeSalaryDetails
                                                                             ?.salaryType.commissionSalary
@@ -4796,24 +4821,49 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                                                 <TouchableOpacity
                                                                     style={styles.checkboxRow}
+                                                                    // onPress={() => {
+                                                                    //     setEmployeeData(prevData => ({
+                                                                    //         ...prevData,
+                                                                    //         employeeSalaryDetails: {
+                                                                    //             ...prevData.employeeSalaryDetails,
+                                                                    //             salaryType: {
+                                                                    //                 ...prevData.employeeSalaryDetails
+                                                                    //                     .salaryType,
+                                                                    //                 commissionSalary: {
+                                                                    //                     ...prevData.employeeSalaryDetails
+                                                                    //                         .salaryType.commissionSalary,
+                                                                    //                     targetBased: 'No',
+                                                                    //                 },
+                                                                    //             },
+                                                                    //         },
+                                                                    //     }));
+                                                                    //     setIsServiceModalVisible(true);
+                                                                    // }}
                                                                     onPress={() => {
+                                                                        // Clear any existing commission data first
+                                                                        setCommissionValue('');
+                                                                        setTargetValue('');
+                                                                        setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
+                                                                        
                                                                         setEmployeeData(prevData => ({
                                                                             ...prevData,
                                                                             employeeSalaryDetails: {
                                                                                 ...prevData.employeeSalaryDetails,
                                                                                 salaryType: {
-                                                                                    ...prevData.employeeSalaryDetails
-                                                                                        .salaryType,
+                                                                                    ...prevData.employeeSalaryDetails.salaryType,
                                                                                     commissionSalary: {
-                                                                                        ...prevData.employeeSalaryDetails
-                                                                                            .salaryType.commissionSalary,
+                                                                                        ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
                                                                                         targetBased: 'No',
+                                                                                        // Clear previous values when switching
+                                                                                        commissionValue: '',
+                                                                                        targetValue: '',
                                                                                     },
                                                                                 },
                                                                             },
                                                                         }));
                                                                         setIsServiceModalVisible(true);
-                                                                    }}>
+                                                                    }}
+                                                                    >
                                                                     <View style={styles.circularCheckbox}>
                                                                         {employeeData?.employeeSalaryDetails
                                                                             ?.salaryType?.commissionSalary
@@ -4827,27 +4877,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     </View>
                                                                     <Text style={styles.radioText}>No</Text>
                                                                 </TouchableOpacity>
-
-                                                                {/* Display added services */}
-                                                                {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
-                                  (service, index) => (
-                                    <View
-                                      key={index}
-                                      style={styles.serviceItem}>
-                                      {service.serviceName ? (
-                                        <Text style={styles.serviceText}>
-                                          Service: {service.serviceName}
-                                        </Text>
-                                      ) : null}
-
-                                      {service.targetValue ? (
-                                        <Text style={styles.serviceText}>
-                                          Target: {service.targetValue}
-                                        </Text>
-                                      ) : null}
-                                    </View>
-                                  ),
-                                )} */}
 
                                                                 {/* Service Modal */}
                                                                 <Modal
@@ -4892,149 +4921,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                             paddingHorizontal: responsiveWidth(3.6),
                                                                             alignItems: 'center',
                                                                         }}>
-
-                                                                            {/* Newly added */}
-                                                                            {/* <TouchableOpacity
-                                                                        style={[
-                                                                            styles.modalDropdown,
-                                                                            modalValidationErrors.service ? { borderColor: 'red' } : {},
-                                                                            {
-                                                                                justifyContent: 'space-between',
-                                                                                flexDirection: 'row',
-                                                                                alignItems: 'center',
-                                                                                width: '100%',
-                                                                                marginBottom: 5,
-                                                                                backgroundColor: '#f5f5f5',
-                                                                            },
-                                                                        ]}
-                                                                        // onPress={() => {
-                                                                        //   if (dropdownRef.current) {
-                                                                        //     dropdownRef.current.open();
-                                                                        //   }
-                                                                        // }}
-                                                                        onPress={() => {
-                                                                            if (!isLoadingServices) {
-                                                                                if (dropdownRef.current) {
-                                                                                    dropdownRef.current.open();
-                                                                                }
-                                                                            }
-                                                                        }}
-                                                                    >
-                                                                        <Text style={{ color: 'grey' }}>
-                                                                            {selectedService?.serviceName ||
-                                                                                'Select service *'}
-                                                                        </Text>
-                                                                        <MaterialIcons
-                                                                            name="arrow-drop-down"
-                                                                            size={24}
-                                                                            color="#8A2BE2"
-                                                                        />
-                                                                    </TouchableOpacity>
-
-
-                                                                    {modalValidationErrors.service && (
-                                                                        <Text style={{
-                                                                            color: 'red',
-                                                                            fontSize: 10,
-                                                                            marginBottom: 10,
-                                                                            marginLeft: 5,
-                                                                            alignSelf: 'flex-start',
-                                                                        }}>{modalValidationErrors.service}</Text>
-                                                                    )}
-
-                                                                    <Dropdown
-                                                                        ref={dropdownRef}
-                                                                        style={[
-                                                                            styles.modalDropdown,
-                                                                            {
-                                                                                position: 'absolute',
-                                                                                top: 0,
-                                                                                opacity: 0,
-                                                                                marginLeft: 20,
-                                                                                width: '100%',
-                                                                                marginTop: responsiveHeight(7),
-                                                                                height: 20,
-                                                                                maxHeight: 100,
-                                                                            },
-                                                                        ]}
-                                                                        itemTextStyle={{ color: 'black' }}
-                                                                        placeholderStyle={[
-                                                                            styles.placeholderStyle,
-                                                                            { color: 'grey' },
-                                                                        ]}
-                                                                        selectedTextStyle={
-                                                                            styles.selectedTextStyle
-                                                                        }
-                                                                        maxHeight={300}
-                                                                        // data={serviceList}
-                                                                        data={serviceList.length > 0 ? serviceList : [{ label: 'No service found', value: 'no-service' }]}
-
-                                                                        labelField="label"
-                                                                        valueField="value"
-                                                                        placeholder={
-                                                                            selectedService?.serviceName ||
-                                                                            'Select service *'
-
-                                                                        }
-                                                                        value={selectedService?.serviceId}
-                                                                        onChange={item => {
-                                                                            if (item?.value !== 'no-service') {
-                                                                                setSelectedService({
-                                                                                    serviceId: item.value,
-                                                                                    serviceName: item.label,
-                                                                                });
-                                                                                setSelectedServiceDetails({
-                                                                                    serviceId: item.value,
-                                                                                    label: item.label,
-                                                                                    serviceAmount:
-                                                                                        item.serviceAmount,
-                                                                                });
-                                                                                // Clear validation error
-                                                                                setModalValidationErrors(prev => ({
-                                                                                    ...prev,
-                                                                                    service: '',
-                                                                                    commission: '',
-                                                                                    target: '',
-
-                                                                                }))
-                                                                            }
-                                                                        }}
-                                                                        disable={isLoadingServices}
-                                                                        search
-                                                                        searchPlaceholder="Search for a service..."
-                                                                        iconStyle={{
-                                                                            tintColor: '#8A2BE2',
-                                                                            marginRight: responsiveWidth(5),
-                                                                        }} // Change the icon color here and applying right margin
-
-                                                                        //added
-                                                                        containerStyle={{
-                                                                            borderRadius: 10,
-                                                                            backgroundColor: '#FFFFFF',
-                                                                            // shadowColor: '#000',
-                                                                            // shadowOffset: { width: 0, height: 2 },
-                                                                            // shadowOpacity: 0.1,
-                                                                            // shadowRadius: 4,
-                                                                            // elevation: 3,
-                                                                            marginTop: 2
-                                                                        }}
-                                                                        activeColor="#F4F6F8"
-                                                                        dropdownPosition="bottom"
-                                                                        renderItem={(item, selected) => (
-                                                                            <View style={{
-                                                                                padding: responsiveHeight(1.5),
-                                                                                backgroundColor: selected ? '#F4F6F8' : '#FFFFFF',
-                                                                                // opacity: item.value === 'no-service'? 0 : 1,
-                                                                            }}>
-                                                                                <Text style={{
-                                                                                    color: item.value === 'no-service' ? 'grey' : selected ? '#8A2BE2' : 'black',
-                                                                                    fontSize: responsiveFontSize(1.5)
-                                                                                }}>
-                                                                                    {item.label}
-                                                                                </Text>
-                                                                            </View>
-                                                                        )}
-                                                                    /> */}
 
                                                                             {/* ✅ Helper Text when targetBased is Yes */}
                                                                             {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && (
@@ -5263,10 +5149,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         </View>
 
 
-                                                        {/* Display commission values directly (not from services array) */}
-                                                        {/* {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
-                                                    employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue > 0 && ( */}
-                                                        {Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue) > 0 && (
+                                                        {/* {Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue) > 0 && ( */}
+                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue && 
+ employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' && 
+ employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (
                                                             <View style={styles.servicesContainer}>
                                                                 <View style={styles.serviceListItem}>
                                                                     <View style={styles.serviceContent}>
@@ -5282,8 +5168,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                                                         {/* Target - Only show if targetValue exists and targetBased is 'Yes' */}
                                                                         {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
-                                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
-                                                                            Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue) > 0 && (
+                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
+                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '' &&
+                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '0' && (
                                                                                 <View style={styles.serviceTargetRow}>
                                                                                     <Text style={styles.serviceListText}>
                                                                                         Target:

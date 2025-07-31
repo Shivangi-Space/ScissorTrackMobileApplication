@@ -42,7 +42,7 @@ export const salonJobRoles = [
             },
             {
                 "jobRoleId": "K5T4U",
-                "jobRoleName": "Threading & Waxing Expert"
+                "jobRoleName": "Threading and Waxing Expert"
             }
         ]
     },
@@ -80,7 +80,7 @@ export const salonJobRoles = [
             },
             {
                 "jobRoleId": "T5U6A",
-                "jobRoleName": "Threading & Waxing Expert"
+                "jobRoleName": "Threading and Waxing Expert"
             },
             {
                 "jobRoleId": "V7W8B",
@@ -126,7 +126,7 @@ export const salonJobRoles = [
             },
             {
                 "jobRoleId": "S3T4U",
-                "jobRoleName": "Threading & Waxing Expert"
+                "jobRoleName": "Threading and Waxing Expert"
             },
             {
                 "jobRoleId": "V5W6X",
@@ -360,7 +360,7 @@ export const salonJobRoles = [
             },
             {
                 "jobRoleId": "N7W8T",
-                "jobRoleName": "Threading & Waxing Expert"
+                "jobRoleName": "Threading and Waxing Expert"
             },
             {
                 "jobRoleId": "F9C0X",
