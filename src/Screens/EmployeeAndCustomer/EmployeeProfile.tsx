@@ -2202,24 +2202,286 @@ const EmployeeProfileScreen = () => {
     return mapped;
   };
 
+  // const handleUpdate = async () => {
+  //   try {
+  //     setIsUpdating(true);
+
+  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //     const storedSalonId = await getSalonId();
+
+  //     if (!storedCustomerId || !storedSalonId) {
+  //       throw new Error('Missing required customer ID or salon ID');
+  //     }
+
+  //     // Clean inputs
+  //     editableData.employeeEmail = editableData.employeeEmail?.trim().toLowerCase() || '';
+  //     editableData.employeeMobileNumber = editableData.employeeMobileNumber?.trim();
+
+  //     const { employeeType, employeeSalaryDetails } = editableData;
+  //     const { type, salaryType } = employeeSalaryDetails;
+
+  //     // Structure salary data based on employee type and salary type
+  //     if (employeeType === 'Full-time') {
+  //       if (type === 'Fixed') {
+  //         employeeSalaryDetails.salaryType = {
+  //           fixedSalary: { fixedSalaryValue: salaryType.fixedSalary.fixedSalaryValue },
+  //           commissionSalary: { targetBased: null, commissionValue: '', targetValue: '' },
+  //           hourlySalary: { perHourSalary: '' },
+  //         };
+  //       } else if (type === 'Commission') {
+  //         employeeSalaryDetails.salaryType = {
+  //           fixedSalary: { fixedSalaryValue: '' },
+  //           commissionSalary: {
+  //             targetBased: null,
+  //             commissionValue: salaryType.commissionSalary.commissionValue,
+  //             targetValue: '',
+  //           },
+  //           hourlySalary: { perHourSalary: '' },
+  //         };
+  //       } else if (type === 'Fixed + Commission') {
+  //         const rawTargetBased = salaryType.commissionSalary.targetBased;
+  //         const targetBased = rawTargetBased === 'Yes' || rawTargetBased === 'No' ? rawTargetBased : '';
+
+  //         employeeSalaryDetails.salaryType = {
+  //           fixedSalary: { fixedSalaryValue: salaryType.fixedSalary.fixedSalaryValue },
+  //           commissionSalary: {
+  //             targetBased,
+  //             commissionValue: salaryType.commissionSalary.commissionValue,
+  //             targetValue: targetBased === 'Yes' ? salaryType.commissionSalary.targetValue : '',
+  //           },
+  //           hourlySalary: { perHourSalary: '' },
+  //         };
+  //       }
+  //     } else if (employeeType === 'Freelance') {
+  //       if (type === 'Hourly') {
+  //         employeeSalaryDetails.salaryType = {
+  //           fixedSalary: { fixedSalaryValue: '' },
+  //           commissionSalary: { targetBased: null, commissionValue: '', targetValue: '' },
+  //           hourlySalary: { perHourSalary: salaryType.hourlySalary.perHourSalary },
+  //         };
+  //       } else if (type === 'Commission') {
+  //         employeeSalaryDetails.salaryType = {
+  //           fixedSalary: { fixedSalaryValue: '' },
+  //           commissionSalary: {
+  //             targetBased: null,
+  //             commissionValue: salaryType.commissionSalary.commissionValue,
+  //             targetValue: '',
+  //           },
+  //           hourlySalary: { perHourSalary: '' },
+  //         };
+  //       }
+  //     }
+
+  //     // ✅ Run Yup validation using context type
+  //     await updateFormSchema.validate(editableData, {
+  //       abortEarly: false,
+  //       context: {
+  //         type: editableData.employeeSalaryDetails.type,
+  //         targetBased: editableData.employeeSalaryDetails.salaryType?.commissionSalary?.targetBased,
+  //       },
+  //     });
+
+
+  //     setValidationErrors({}); // Clear old errors
+  //     setIsEditModalVisible(false); // 👈 Close modal
+  //     setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect to reload data & control loader
+
+
+  //     // ✅ Parse salary numbers after validation
+  //     const parsedSalaryType = {
+  //       fixedSalary: {
+  //         fixedSalaryValue: Number(employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue || 0),
+  //       },
+  //       commissionSalary: {
+  //         targetBased: employeeSalaryDetails.salaryType.commissionSalary.targetBased || null,
+  //         commissionValue: Number(employeeSalaryDetails.salaryType.commissionSalary.commissionValue || 0),
+  //         targetValue: Number(employeeSalaryDetails.salaryType.commissionSalary.targetValue || 0),
+  //       },
+  //       hourlySalary: {
+  //         perHourSalary: Number(employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || 0),
+  //       },
+  //     };
+
+  //     const updateData = {
+  //       customerId: storedCustomerId,
+  //       salonId: storedSalonId,
+  //       employeeId: editableData.employeeId,
+  //       employeeName: editableData.employeeName,
+  //       employeeEmail: editableData.employeeEmail,
+  //       employeeMobileNumber: editableData.employeeMobileNumber,
+  //       employeeAddress: editableData.employeeAddress,
+  //       employeeJobRole: editableData.employeeJobRole,
+  //       employeeDOB: editableData.employeeDOB,
+  //       employeeJoiningDate: editableData.employeeJoiningDate,
+  //       employeeGender: editableData.employeeGender,
+  //       employeeType: editableData.employeeType,
+  //       countryCode: selectedCountryCode, // ✅ Add this line 
+  //       employeeSkills: editableData.employeeSkills.map((skill: any) => ({
+  //         skillName: skill.skillName,
+  //       })),
+  //       employeeCertificates: editableData.employeeCertificates || [],
+  //       employeeShiftTime: editableData.employeeShiftTime || [],
+  //       employeeSalaryDetails: {
+  //         type: employeeSalaryDetails.type,
+  //         salaryType: parsedSalaryType,
+  //       },
+  //       employeeStatus: 'active',
+  //     };
+
+  //     console.log('📤 Payload sent to UpdateEmployee API:', JSON.stringify(updateData, null, 2));
+
+  //     const response = await UpdateEmployee(updateData);
+  //     console.log('✅ API response:', response);
+
+  //     if (response?.status === 200) {
+  //       // setIsEditModalVisible(false); // ✅ CLOSE MODAL FIRST
+
+  //       setIsRefetching(true); // Loader starts now
+
+  //       const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId, 'today');
+
+  //       if (refreshedData?.data) {
+  //         setEmployee(refreshedData.data);
+  //       }
+  //       const updatedSkills = refreshedData.data.employeeSkills || [];
+  //       setSkills(prev => {
+  //         // Merge existing skills with new ones, avoiding duplicates
+  //         const existingSkillIds = new Set(prev.map(s => s.skillId));
+  //         const newSkills = updatedSkills.filter(
+  //           skill => !existingSkillIds.has(skill.skillId)
+  //         );
+  //         return [...prev, ...newSkills];
+  //       });
+  //       // Update selected skills
+  //       setSelectedSkills(updatedSkills);
+
+  //       setIsRefetching(false); // Stop loader
+
+  //       // Toast.show({
+  //       //   type: 'success',
+  //       //   text1: 'Employee updated successfully',
+  //       //   position: 'bottom',
+  //       //   visibilityTime: 3000,
+  //       //   autoHide: true,
+  //       // });
+  //       showToast(
+  //         'Success',
+  //         'Employee updated successfully',
+  //         'success'
+  //       );
+
+
+  //       if (route.params?.refreshEmployeeList) {
+  //         await route.params.refreshEmployeeList();
+  //       }
+  //     }
+
+  //     else {
+  //       throw new Error(response?.message || 'Failed to update employee');
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ Error updating employee:', error);
+
+  //     if (error instanceof yup.ValidationError) {
+  //       const errors: any = {};
+
+  //       console.log('❌ Validation failed. Details:');
+  //       error.inner.forEach((e: any, index: number) => {
+  //         console.log(`Error ${index + 1}:`);
+  //         console.log(`  → Path: ${e.path}`);
+  //         console.log(`  → Message: ${e.message}`);
+
+  //         if (e.path) {
+  //           const pathSegments = e.path.split('.');
+
+  //           // Build nested error object
+  //           let currentLevel = errors;
+  //           pathSegments.forEach((segment: string, i: number) => {
+  //             if (i === pathSegments.length - 1) {
+  //               currentLevel[segment] = e.message;
+  //             } else {
+  //               currentLevel[segment] = currentLevel[segment] || {};
+  //               currentLevel = currentLevel[segment];
+  //             }
+  //           });
+  //         }
+  //       });
+
+  //       console.log('📋 Final nested validationErrors:', JSON.stringify(errors, null, 2));
+  //       setValidationErrors(errors);
+  //     } else {
+  //       // Toast.show({
+  //       //   type: 'error',
+  //       //   text1: 'Failed to update employee',
+  //       //   text2: error.message || 'Please try again',
+  //       //   position: 'bottom',
+  //       //   visibilityTime: 3000,
+  //       //   autoHide: true,
+  //       // });
+  //       showToast(
+  //         'Error',
+  //         'Failed to update employee',
+  //         'error'
+  //       );
+  //     }
+  //   } finally {
+  //     setIsUpdating(false);
+  //   }
+  // };
   const handleUpdate = async () => {
     try {
       setIsUpdating(true);
-
+  
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
-
+  
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
       }
-
+  
       // Clean inputs
       editableData.employeeEmail = editableData.employeeEmail?.trim().toLowerCase() || '';
       editableData.employeeMobileNumber = editableData.employeeMobileNumber?.trim();
-
+  
       const { employeeType, employeeSalaryDetails } = editableData;
       const { type, salaryType } = employeeSalaryDetails;
-
+  
+      // ✅ Add validation for Freelance employees before processing
+      const errors = {};
+      
+      if (employeeType === 'Freelance') {
+        if (type === 'Hourly') {
+          const hourlyValue = salaryType?.hourlySalary?.perHourSalary?.trim();
+          if (!hourlyValue || hourlyValue === '' || hourlyValue === '0') {
+            errors.employeeSalaryDetails = {
+              salaryType: {
+                hourlySalary: {
+                  perHourSalary: 'This field is required'
+                }
+              }
+            };
+          }
+        } else if (type === 'Commission') {
+          const commissionValue = salaryType?.commissionSalary?.commissionValue?.trim();
+          if (!commissionValue || commissionValue === '' || commissionValue === '0') {
+            errors.employeeSalaryDetails = {
+              salaryType: {
+                commissionSalary: {
+                  commissionValue: 'This field is required'
+                }
+              }
+            };
+          }
+        }
+      }
+  
+      // If there are validation errors, stop processing and show errors
+      if (Object.keys(errors).length > 0) {
+        setValidationErrors(errors);
+        setIsUpdating(false);
+        return; // ✅ Stop execution here
+      }
+  
       // Structure salary data based on employee type and salary type
       if (employeeType === 'Full-time') {
         if (type === 'Fixed') {
@@ -2241,7 +2503,7 @@ const EmployeeProfileScreen = () => {
         } else if (type === 'Fixed + Commission') {
           const rawTargetBased = salaryType.commissionSalary.targetBased;
           const targetBased = rawTargetBased === 'Yes' || rawTargetBased === 'No' ? rawTargetBased : '';
-
+  
           employeeSalaryDetails.salaryType = {
             fixedSalary: { fixedSalaryValue: salaryType.fixedSalary.fixedSalaryValue },
             commissionSalary: {
@@ -2271,7 +2533,7 @@ const EmployeeProfileScreen = () => {
           };
         }
       }
-
+  
       // ✅ Run Yup validation using context type
       await updateFormSchema.validate(editableData, {
         abortEarly: false,
@@ -2280,13 +2542,11 @@ const EmployeeProfileScreen = () => {
           targetBased: editableData.employeeSalaryDetails.salaryType?.commissionSalary?.targetBased,
         },
       });
-
-
+  
       setValidationErrors({}); // Clear old errors
       setIsEditModalVisible(false); // 👈 Close modal
       setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect to reload data & control loader
-
-
+  
       // ✅ Parse salary numbers after validation
       const parsedSalaryType = {
         fixedSalary: {
@@ -2301,7 +2561,7 @@ const EmployeeProfileScreen = () => {
           perHourSalary: Number(employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || 0),
         },
       };
-
+  
       const updateData = {
         customerId: storedCustomerId,
         salonId: storedSalonId,
@@ -2327,19 +2587,17 @@ const EmployeeProfileScreen = () => {
         },
         employeeStatus: 'active',
       };
-
+  
       console.log('📤 Payload sent to UpdateEmployee API:', JSON.stringify(updateData, null, 2));
-
+  
       const response = await UpdateEmployee(updateData);
       console.log('✅ API response:', response);
-
+  
       if (response?.status === 200) {
-        // setIsEditModalVisible(false); // ✅ CLOSE MODAL FIRST
-
         setIsRefetching(true); // Loader starts now
-
+  
         const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId, 'today');
-
+  
         if (refreshedData?.data) {
           setEmployee(refreshedData.data);
         }
@@ -2354,46 +2612,36 @@ const EmployeeProfileScreen = () => {
         });
         // Update selected skills
         setSelectedSkills(updatedSkills);
-
+  
         setIsRefetching(false); // Stop loader
-
-        // Toast.show({
-        //   type: 'success',
-        //   text1: 'Employee updated successfully',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
+  
         showToast(
           'Success',
           'Employee updated successfully',
           'success'
         );
-
-
+  
         if (route.params?.refreshEmployeeList) {
           await route.params.refreshEmployeeList();
         }
-      }
-
-      else {
+      } else {
         throw new Error(response?.message || 'Failed to update employee');
       }
     } catch (error) {
       console.error('❌ Error updating employee:', error);
-
+  
       if (error instanceof yup.ValidationError) {
         const errors: any = {};
-
+  
         console.log('❌ Validation failed. Details:');
         error.inner.forEach((e: any, index: number) => {
           console.log(`Error ${index + 1}:`);
           console.log(`  → Path: ${e.path}`);
           console.log(`  → Message: ${e.message}`);
-
+  
           if (e.path) {
             const pathSegments = e.path.split('.');
-
+  
             // Build nested error object
             let currentLevel = errors;
             pathSegments.forEach((segment: string, i: number) => {
@@ -2406,18 +2654,10 @@ const EmployeeProfileScreen = () => {
             });
           }
         });
-
+  
         console.log('📋 Final nested validationErrors:', JSON.stringify(errors, null, 2));
         setValidationErrors(errors);
       } else {
-        // Toast.show({
-        //   type: 'error',
-        //   text1: 'Failed to update employee',
-        //   text2: error.message || 'Please try again',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
         showToast(
           'Error',
           'Failed to update employee',
@@ -5915,7 +6155,7 @@ const EmployeeProfileScreen = () => {
                     </>
                   )}
 
-                  {editableData.employeeType === 'Freelance' && (
+                  {/* {editableData.employeeType === 'Freelance' && (
                     <>
                       {editableData.employeeSalaryDetails.type ===
                         'Hourly' && (
@@ -6021,7 +6261,125 @@ const EmployeeProfileScreen = () => {
                           </View>
                         )}
                     </>
-                  )}
+                  )} */}
+                  {editableData.employeeType === 'Freelance' && (
+  <>
+    {editableData.employeeSalaryDetails.type === 'Hourly' && (
+      <View style={{ marginBottom: 0 }}>
+        <Text style={{
+          color: '#666',
+          fontSize: responsiveFontSize(1.6),
+          fontWeight: '500',
+          marginLeft: responsiveWidth(3.5),
+          marginTop: responsiveHeight(1),
+          marginBottom: responsiveHeight(1)
+        }}>Hourly salary *</Text>
+        <TextInput
+          style={{
+            backgroundColor: '#f5f5f5',
+            borderRadius: responsiveWidth(3),
+            paddingHorizontal: responsiveWidth(4),
+            height: responsiveHeight(6),
+            marginBottom: responsiveHeight(0),
+            fontSize: responsiveFontSize(1.7),
+            marginHorizontal: responsiveWidth(3.5),
+            // borderWidth: validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary ? 1 : 0,
+            // borderColor: validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary ? '#ff0000' : 'transparent',
+            color: '#000',
+            fontWeight: '400'
+          }}
+          placeholder="Enter salary amount per hour"
+          keyboardType="numeric"
+          placeholderTextColor="grey"
+          value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary)}
+          onChangeText={value =>
+            setEditableData((prevData: { employeeSalaryDetails: { salaryType: any; }; }) => ({
+              ...prevData,
+              employeeSalaryDetails: {
+                ...prevData.employeeSalaryDetails,
+                salaryType: {
+                  ...prevData.employeeSalaryDetails.salaryType,
+                  hourlySalary: { perHourSalary: value },
+                },
+              },
+            }))
+          }
+        />
+        {/* ✅ Error message display */}
+        {validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary && (
+          <Text style={{
+            color: '#ff0000',
+            fontSize: responsiveFontSize(1.4),
+            marginLeft: responsiveWidth(3.5),
+            marginTop: responsiveHeight(0.5),
+            marginBottom: responsiveHeight(1)
+          }}>
+            {validationErrors.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary}
+          </Text>
+        )}
+      </View>
+    )}
+
+    {editableData.employeeSalaryDetails.type === 'Commission' && (
+      <View style={{ marginBottom: 0 }}>
+        <Text style={{
+          color: '#666',
+          fontSize: responsiveFontSize(1.6),
+          fontWeight: '500',
+          marginLeft: responsiveWidth(3.5),
+          marginTop: responsiveHeight(1),
+          marginBottom: responsiveHeight(1)
+        }}>Commission percentage *</Text>
+        <TextInput
+          style={{
+            backgroundColor: '#f5f5f5',
+            borderRadius: responsiveWidth(3),
+            paddingHorizontal: responsiveWidth(4),
+            height: responsiveHeight(6),
+            marginBottom: responsiveHeight(0),
+            fontSize: responsiveFontSize(1.7),
+            marginHorizontal: responsiveWidth(3.5),
+            // borderWidth: validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue ? 1 : 0,
+            // borderColor: validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue ? '#ff0000' : 'transparent',
+            color: '#000',
+            fontWeight: '400'
+          }}
+          placeholder="Enter commission percentage"
+          keyboardType="numeric"
+          placeholderTextColor="grey"
+          value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue)}
+          onChangeText={value =>
+            setEditableData(prevData => ({
+              ...prevData,
+              employeeSalaryDetails: {
+                ...prevData.employeeSalaryDetails,
+                salaryType: {
+                  ...prevData.employeeSalaryDetails.salaryType,
+                  commissionSalary: {
+                    ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                    commissionValue: value,
+                  },
+                },
+              },
+            }))
+          }
+        />
+        {/* ✅ Error message display */}
+        {validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue && (
+          <Text style={{
+            color: '#ff0000',
+            fontSize: responsiveFontSize(1.4),
+            marginLeft: responsiveWidth(3.5),
+            marginTop: responsiveHeight(0.5),
+            marginBottom: responsiveHeight(1)
+          }}>
+            {validationErrors.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}
+          </Text>
+        )}
+      </View>
+    )}
+  </>
+)}
                 </View>
               )}
 
