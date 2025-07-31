@@ -24,7 +24,7 @@ const JobRoleDropdown = ({
     const [isAdding, setIsAdding] = useState(false);
     const [isKeyboardVisible, setKeyboardVisible] = useState(false);
     const [selectedJobRoleId, setSelectedJobRoleId] = useState(null);
-
+    const [jobRoleValidationError, setJobRoleValidationError] = useState('');
 
     // Function to fetch salon details using the existing getSingleSalon function
     const fetchSalonDetails = async (customerId, salonId) => {
@@ -171,64 +171,84 @@ const JobRoleDropdown = ({
         setSearchText('');
     };
 
+    // const handleCustomJobRole = () => {
+    //     const trimmed = searchText.trim();
+
+    //     if (trimmed.length === 0) return;
+
+    //     if (trimmed.length > 25) {
+    //         setJobRoleValidationError('Employee name must be of 25 characters');
+    //         return;
+    //     }
+
+    //     // Allow only if it's not a duplicate
+    //     if (!jobRoles.some(role =>
+    //         role.jobRoleName.toLowerCase() === trimmed.toLowerCase()
+    //     )) {
+    //         onJobRoleSelect(trimmed);
+    //         setIsDropdownOpen(false);
+    //         setSearchText('');
+    //         setJobRoleValidationError('');
+    //     }
+    // };
     const handleCustomJobRole = () => {
-        if (searchText.trim() && !jobRoles.some(role =>
-            role.jobRoleName.toLowerCase() === searchText.toLowerCase()
-        )) {
-            onJobRoleSelect(searchText.trim());
+        const trimmed = searchText.trim();
+    
+        if (trimmed.length === 0) return;
+    
+        // Max length check
+        if (trimmed.length > 25) {
+            setJobRoleValidationError('Job role cannot exceed 25 characters');
+            return;
+        }
+    
+        // Regex to allow only alphabets and spaces
+        const isValid = /^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(trimmed);
+        if (!isValid) {
+            setJobRoleValidationError('Only alphabet characters are allowed with space between names');
+            return;
+        }
+    
+        // Allow only if not a duplicate
+        const alreadyExists = jobRoles.some(
+            role => role.jobRoleName.toLowerCase() === trimmed.toLowerCase()
+        );
+        if (!alreadyExists) {
+            onJobRoleSelect(trimmed);
             setIsDropdownOpen(false);
             setSearchText('');
+            setJobRoleValidationError('');
         }
     };
-
-    // const renderJobRoleItem = ({ item }) => (
-    //     <TouchableOpacity
-    //         style={{
-    //             paddingVertical: responsiveHeight(1.5),
-    //             paddingHorizontal: responsiveWidth(4),
-    //             borderBottomWidth: 0.5,
-    //             borderBottomColor: '#e0e0e0',
-    //             backgroundColor: isSelected ? 'cyan' : '#fff', // Highlight selected
-    //         }}
-    //         onPress={() => handleJobRoleSelect(item)}
-    //     >
-    //         <Text style={{
-    //             fontSize: responsiveFontSize(1.7),
-    //             color: isSelected ? '#fff' : '#333', // White text if selected
-    //             fontWeight: '400'
-    //         }}>
-    //             {item.jobRoleName}
-    //         </Text>
-    //     </TouchableOpacity>
-    // );
+    
 
     const renderJobRoleItem = ({ item }) => {
         const isSelected = item.jobRoleId === selectedJobRoleId; // ✅ define this
-      
+
         return (
-          <TouchableOpacity
-            style={{
-              paddingVertical: responsiveHeight(1.5),
-              paddingHorizontal: responsiveWidth(4),
-              borderBottomWidth: 0.5,
-              borderBottomColor: '#e0e0e0',
-              backgroundColor: isSelected ? '#E194D3' : 'transparent', // ✅ highlight selected item
-            }}
-            onPress={() => handleJobRoleSelect(item)}
-          >
-            <Text
-              style={{
-                fontSize: responsiveFontSize(1.7),
-                color: isSelected ? '#fff' : '#333', // ✅ white text if selected
-                // fontWeight: '500',
-              }}
+            <TouchableOpacity
+                style={{
+                    paddingVertical: responsiveHeight(1.5),
+                    paddingHorizontal: responsiveWidth(4),
+                    borderBottomWidth: 0.5,
+                    borderBottomColor: '#e0e0e0',
+                    backgroundColor: isSelected ? '#E194D3' : 'transparent', // ✅ highlight selected item
+                }}
+                onPress={() => handleJobRoleSelect(item)}
             >
-              {item.jobRoleName}
-            </Text>
-          </TouchableOpacity>
+                <Text
+                    style={{
+                        fontSize: responsiveFontSize(1.7),
+                        color: isSelected ? '#fff' : '#333', // ✅ white text if selected
+                        // fontWeight: '500',
+                    }}
+                >
+                    {item.jobRoleName}
+                </Text>
+            </TouchableOpacity>
         );
-      };
-      
+    };
+
     // Show loading state
     if (loading) {
         return (
@@ -392,14 +412,14 @@ const JobRoleDropdown = ({
                     {selectedJobRole ||
                         (!salonDetails ? 'Loading...' :
                             jobRoles.length === 0 ? 'No job roles available' :
-                                'Select job role')}
+                                'Click to select or add job role')}
                 </Text>
-                {/* <Ionicons
-                    name="chevron-down"
+                <Ionicons
+                    name="briefcase-outline"
                     size={responsiveFontSize(2.3)}
-                    color="#8A2BE2" // match dropdown icon color
+                    color="#999"
                     style={{ marginLeft: responsiveWidth(2) }}
-                /> */}
+                />
             </TouchableOpacity>
 
             {validationError ? (
@@ -481,15 +501,35 @@ const JobRoleDropdown = ({
                                         paddingHorizontal: responsiveWidth(3),
                                         height: responsiveHeight(6),
                                         marginTop: responsiveHeight(2),
-                                        marginBottom: responsiveHeight(2),
+                                        marginBottom: responsiveHeight(1),
                                         fontSize: responsiveFontSize(1.7),
-                                        
+
                                     }}
                                     placeholder="Search or add custom job role"
                                     placeholderTextColor={'grey'}
                                     value={searchText}
-                                    onChangeText={setSearchText}
+                                    // onChangeText={setSearchText}
+                                    onChangeText={(text) => {
+                                        setSearchText(text);
+                                        if (text.length <= 25) {
+                                            setJobRoleValidationError('');
+                                        }
+                                    }}
+
                                 />
+                                {jobRoleValidationError !== '' && (
+                                    <Text
+                                        style={{
+                                            color: 'red',
+                                            fontSize: 10,
+                                            marginLeft: responsiveWidth(1),
+                                            marginBottom: responsiveHeight(1),
+                                        }}
+                                    >
+                                        {jobRoleValidationError}
+                                    </Text>
+                                )}
+
 
                                 {/* {searchText && !filteredJobRoles.some(role =>
                                 role.jobRoleName.toLowerCase() === searchText.toLowerCase()
@@ -543,24 +583,24 @@ const JobRoleDropdown = ({
 
                                 {filteredJobRoles.length > 0 ? (
                                     <View
-                                    style={{
-                                      height: Math.min(
-                                        filteredJobRoles.length * responsiveHeight(6.8), // 🔁 Adjust per-item height
-                                        responsiveHeight(35) // 🔒 Maximum height cap
-                                      ),
-                                      borderWidth: 1,
-                                      borderColor: '#e0e0e0',
-                                      borderRadius: responsiveWidth(2),
-                                      overflow: 'hidden',
-                                    }}
-                                  >
-                                    <FlatList
-                                      data={filteredJobRoles}
-                                      renderItem={renderJobRoleItem}
-                                      keyExtractor={(item) => item.jobRoleId}
-                                      showsVerticalScrollIndicator={false}
-                                    />
-                                  </View>
+                                        style={{
+                                            height: Math.min(
+                                                filteredJobRoles.length * responsiveHeight(6.8), // 🔁 Adjust per-item height
+                                                responsiveHeight(35) // 🔒 Maximum height cap
+                                            ),
+                                            borderWidth: 1,
+                                            borderColor: '#e0e0e0',
+                                            borderRadius: responsiveWidth(2),
+                                            overflow: 'hidden',
+                                        }}
+                                    >
+                                        <FlatList
+                                            data={filteredJobRoles}
+                                            renderItem={renderJobRoleItem}
+                                            keyExtractor={(item) => item.jobRoleId}
+                                            showsVerticalScrollIndicator={false}
+                                        />
+                                    </View>
                                 ) : (
                                     <Text
                                         style={{

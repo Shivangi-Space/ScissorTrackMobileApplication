@@ -822,6 +822,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 salaryType: salaryTypeStructure,
             },
         }));
+        setValidationErrors((prevErrors) => ({
+            ...prevErrors,
+            salaryType: '',
+        }));
     };
 
 
@@ -1947,7 +1951,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             console.log('Creating employee thoroughly', response?.data?.statusCode && response.data.statusCode === 200);
 
             // ✅ SUCCESS CASE
-            if (response?.data?.statusCode && response.data.statusCode === 200) {
+            if (response?.data?.statusCode && response?.data?.statusCode === 200) {
                 console.log('✅ SUCCESS BLOCK EXECUTED'); // Add this line
                 console.log('Response:', response.data); // Add this line
                 showToast(
@@ -1957,7 +1961,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 );
 
                 onSubmit(response.data);
-                
+
                 // Reset form data
                 resetForm();
 
@@ -2282,7 +2286,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
                 'Only alphabet characters are allowed with space between names',
             )
-            .max(25, 'Employee name must be 25 characters')
+            .max(25, 'Employee name cannot exceed 25 characters')
             .required('This field is required'),
 
         employeeEmail: yup
@@ -4785,7 +4789,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         setCommissionValue('');
                                                                         setTargetValue('');
                                                                         setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
-                                                                        
+
                                                                         setEmployeeData(prevData => ({
                                                                             ...prevData,
                                                                             employeeSalaryDetails: {
@@ -4804,7 +4808,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         }));
                                                                         setIsServiceModalVisible(true);
                                                                     }}
-                                                                    >
+                                                                >
                                                                     <View style={styles.circularCheckbox}>
                                                                         {employeeData?.employeeSalaryDetails
                                                                             ?.salaryType.commissionSalary
@@ -4844,7 +4848,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         setCommissionValue('');
                                                                         setTargetValue('');
                                                                         setModalValidationErrors(prev => ({ ...prev, target: '', commission: '', service: '' }));
-                                                                        
+
                                                                         setEmployeeData(prevData => ({
                                                                             ...prevData,
                                                                             employeeSalaryDetails: {
@@ -4863,7 +4867,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         }));
                                                                         setIsServiceModalVisible(true);
                                                                     }}
-                                                                    >
+                                                                >
                                                                     <View style={styles.circularCheckbox}>
                                                                         {employeeData?.employeeSalaryDetails
                                                                             ?.salaryType?.commissionSalary
@@ -5150,63 +5154,63 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
                                                         {/* {Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue) > 0 && ( */}
-                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue && 
- employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' && 
- employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (
-                                                            <View style={styles.servicesContainer}>
-                                                                <View style={styles.serviceListItem}>
-                                                                    <View style={styles.serviceContent}>
-                                                                        {/* Commission - Always show */}
-                                                                        <View style={styles.serviceCommRow}>
-                                                                            <Text style={styles.serviceListText}>
-                                                                                Commission:{' '}
-                                                                            </Text>
-                                                                            <Text style={styles.serviceListText}>
-                                                                                {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue}%
-                                                                            </Text>
-                                                                        </View>
+                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
+                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' &&
+                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (
+                                                                <View style={styles.servicesContainer}>
+                                                                    <View style={styles.serviceListItem}>
+                                                                        <View style={styles.serviceContent}>
+                                                                            {/* Commission - Always show */}
+                                                                            <View style={styles.serviceCommRow}>
+                                                                                <Text style={styles.serviceListText}>
+                                                                                    Commission:{' '}
+                                                                                </Text>
+                                                                                <Text style={styles.serviceListText}>
+                                                                                    {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue}%
+                                                                                </Text>
+                                                                            </View>
 
-                                                                        {/* Target - Only show if targetValue exists and targetBased is 'Yes' */}
-                                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
-                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
-                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '' &&
-                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '0' && (
-                                                                                <View style={styles.serviceTargetRow}>
-                                                                                    <Text style={styles.serviceListText}>
-                                                                                        Target:
-                                                                                    </Text>
-                                                                                    <Text style={styles.serviceListText}>
-                                                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue}
-                                                                                    </Text>
-                                                                                </View>
-                                                                            )}
-                                                                    </View>
-                                                                    <TouchableOpacity
-                                                                        style={styles.removeServiceButton}
-                                                                        onPress={() => {
-                                                                            setEmployeeData(prevData => ({
-                                                                                ...prevData,
-                                                                                employeeSalaryDetails: {
-                                                                                    ...prevData.employeeSalaryDetails,
-                                                                                    salaryType: {
-                                                                                        ...prevData.employeeSalaryDetails.salaryType,
-                                                                                        commissionSalary: {
-                                                                                            ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-                                                                                            commissionValue: 0,
-                                                                                            targetValue: 0,
-                                                                                            targetBased: '', // <-- Reset this field too
+                                                                            {/* Target - Only show if targetValue exists and targetBased is 'Yes' */}
+                                                                            {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
+                                                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
+                                                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '' &&
+                                                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '0' && (
+                                                                                    <View style={styles.serviceTargetRow}>
+                                                                                        <Text style={styles.serviceListText}>
+                                                                                            Target:
+                                                                                        </Text>
+                                                                                        <Text style={styles.serviceListText}>
+                                                                                            {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue}
+                                                                                        </Text>
+                                                                                    </View>
+                                                                                )}
+                                                                        </View>
+                                                                        <TouchableOpacity
+                                                                            style={styles.removeServiceButton}
+                                                                            onPress={() => {
+                                                                                setEmployeeData(prevData => ({
+                                                                                    ...prevData,
+                                                                                    employeeSalaryDetails: {
+                                                                                        ...prevData.employeeSalaryDetails,
+                                                                                        salaryType: {
+                                                                                            ...prevData.employeeSalaryDetails.salaryType,
+                                                                                            commissionSalary: {
+                                                                                                ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                                                commissionValue: 0,
+                                                                                                targetValue: 0,
+                                                                                                targetBased: '', // <-- Reset this field too
+                                                                                            },
                                                                                         },
                                                                                     },
-                                                                                },
-                                                                            }));
-                                                                        }}>
-                                                                        <View style={styles.crossCircle}>
-                                                                            <Text style={styles.removeButtonText}>{'\u00D7'}</Text>
-                                                                        </View>
-                                                                    </TouchableOpacity>
+                                                                                }));
+                                                                            }}>
+                                                                            <View style={styles.crossCircle}>
+                                                                                <Text style={styles.removeButtonText}>{'\u00D7'}</Text>
+                                                                            </View>
+                                                                        </TouchableOpacity>
+                                                                    </View>
                                                                 </View>
-                                                            </View>
-                                                        )}
+                                                            )}
                                                     </View>
                                                 </View>
                                             )}
@@ -5561,7 +5565,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 </Modal>
 
             </KeyboardAvoidingView>
-            
+
             <CustomToastModal />
         </>
     );

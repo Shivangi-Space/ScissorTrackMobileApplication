@@ -2513,8 +2513,9 @@ const Employee = ({ }: EmployeeProps) => {
         <EmployeeFormModal
           visible={showEmployeeModal}
           setVisible={setShowEmployeeModal}
-          onClose={() => {
+          onClose={async () => {
             setShowEmployeeModal(false); // ✅ no getList here
+            await getList(customerId, idSalon, true); 
           }}
           onSubmit={async () => {
             try {
