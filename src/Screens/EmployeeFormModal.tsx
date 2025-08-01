@@ -2347,10 +2347,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         employeeName: yup
             .string()
             .matches(
-                /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+                // /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+                /^[A-Za-z]+(?: [A-Za-z]+)*$/, 
                 'Only alphabet characters are allowed with space between names',
             )
-            .max(50, 'Employee name cannot exceed 50 characters')
+            .max(100, 'Employee name cannot exceed 100 characters')
             .required('This field is required'),
 
         // employeeEmail: yup
@@ -2416,7 +2417,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         employeeAddress: yup
             .string()
             .nullable()
-            .transform((curr, orig) => (orig === '' ? null : curr)),
+            .transform((curr, orig) => (orig === '' ? null : curr))
+            .max(100, 'Address cannot exceed 100 characters'),
         employeeBankDetails: yup.object().shape({
             employeeBankName: yup
                 .string()
@@ -3348,7 +3350,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         style={{
                                             color: 'red',
                                             fontSize: 10,
-                                            marginLeft: responsiveWidth(6),
+                                            marginLeft: responsiveWidth(4),
                                             marginTop: 4,
                                         }}>
                                         {validationErrors.employeeAddress}

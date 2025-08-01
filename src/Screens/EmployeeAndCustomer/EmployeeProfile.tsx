@@ -1317,10 +1317,11 @@ const EmployeeProfileScreen = () => {
   const updateFormSchema = yup.object().shape({
     employeeName: yup.string()
       .matches(
-        /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+        // /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
+        /^[A-Za-z]+(?: [A-Za-z]+)*$/,
         'Only alphabet characters are allowed with space between names',
       )
-      .max(50, 'Employee name cannot exceed 50 characters')
+      .max(100, 'Employee name cannot exceed 100 characters')
       .required('This field is required'),
 
     // employeeEmail: yup
@@ -1373,7 +1374,8 @@ const EmployeeProfileScreen = () => {
     employeeAddress: yup
       .string()
       .nullable()
-      .transform((curr, orig) => (orig === '' ? null : curr)),
+      .transform((curr, orig) => (orig === '' ? null : curr))
+      .max(100, 'Address cannot exceed 100 characters'),
 
     employeeBankDetails: yup.object().shape({
       employeeBankName: yup
@@ -3230,7 +3232,7 @@ const EmployeeProfileScreen = () => {
                     {validationErrors.employeeName}
                   </Text>
                 ) : null}
-              </View>
+              </View> 
 
               {/* Mobile Number */}
               <View style={{ marginBottom: responsiveHeight(0), }}>
@@ -3553,6 +3555,17 @@ const EmployeeProfileScreen = () => {
                     handleInputChange('employeeAddress', text)
                   }
                 />
+                {validationErrors.employeeAddress ? (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginLeft: responsiveWidth(3.5),
+                      marginBottom: responsiveHeight(0),
+                    }}>
+                    {validationErrors.employeeAddress}
+                  </Text>
+                ) : null}
               </View>
 
               <Text style={{
