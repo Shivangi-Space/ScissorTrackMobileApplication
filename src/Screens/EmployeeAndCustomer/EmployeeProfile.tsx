@@ -493,38 +493,6 @@ const EmployeeProfileScreen = () => {
   const phoneInput = useRef(null);
   const [countryList, setCountryList] = useState<CountryItem[]>([]);
 
-  // const [editableData, setEditableData] = useState(employee || {});
-  // const [editableData, setEditableData] = useState({
-  //   ...employee,
-  //   employeeSalaryDetails: {
-  //     type: '',
-  //     salaryType: {
-  //       fixedSalary: { fixedSalaryValue: '' },
-  //       commissionSalary: { 
-  //         targetBased: 'No',
-  //         services: [],
-  //         commissionValue: ''
-  //       }
-  //     }
-  //   }
-  // });
-
-  // const [editableData, setEditableData] = useState({
-  //   ...employee,
-  //   employeeSalaryDetails: {
-  //     type: '',
-  //     salaryType: {
-  //       fixedSalary: { fixedSalaryValue: '' },
-  //       commissionSalary: {
-  //         targetBased: 'No',
-  //         services: [],
-  //         commissionValue: ''
-  //       },
-  //       hourlySalary: { perHourSalary: '' }
-  //     }
-  //   }
-  // });
-
   const [editableData, setEditableData] = useState<EmployeeData>({
     employeeId: '',
     employeeName: '',
@@ -571,9 +539,9 @@ const EmployeeProfileScreen = () => {
   const [hasChangedEmployeeType, setHasChangedEmployeeType] = useState(false);
   const [hasSelectedSalaryType, setHasSelectedSalaryType] = useState(false);
 
-  useEffect(() => {
-    console.log('Current editableData:', JSON.stringify(editableData, null, 2));
-  }, [editableData]);
+  // useEffect(() => {
+  //   console.log('Current editableData:', JSON.stringify(editableData, null, 2));
+  // }, [editableData]);
 
 
   const [validationErrors, setValidationErrors] = useState({
@@ -628,20 +596,6 @@ const EmployeeProfileScreen = () => {
     });
   };
 
-  // useEffect(() => {
-  //   const fetchCountries = async () => {
-  //     const result: any = await processCountries();
-  //     const formattedCountries = result.map((country: any) => {
-  //       const fullCountry = Country.getCountryByCode(country.value);
-  //       return {
-  //         label: `${country.label} (+${fullCountry?.phonecode})`,
-  //         value: `+${fullCountry?.phonecode}`,
-  //       };
-  //     });
-  //     setCountryList(formattedCountries);
-  //   };
-  //   fetchCountries();
-  // }, []);
 
   useEffect(() => {
     const fetchCountries = async () => {
@@ -767,43 +721,6 @@ const EmployeeProfileScreen = () => {
     return value === 0 || value === '0' ? '' : value || '';
   };
 
-
-  // const toggleUpdateForm = (open: boolean) => {
-  //   setShowDatePicker(false);
-  //   setCalendarVisible(false);
-  //   setJoiningCalendarVisible(false);
-
-  //   setIsEditModalVisible(open);
-
-  //   if (open) {
-  //     // When opening the modal, optionally reset or set editableData from employee info
-  //     setEditableData({
-  //       ...employee, // set with current employee data you want to edit
-  //       employeeSalaryDetails: {
-  //         type: '',
-  //         salaryType: {
-  //           fixedSalary: { fixedSalaryValue: 0 },
-  //           commissionSalary: {
-  //             targetBased: 'No',
-  //             services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-  //           },
-  //           hourlySalary: { perHourSalary: 0 },
-  //         },
-  //       },
-  //     });
-
-  //     setValidationErrors({
-  //       employeeName: '',
-  //       employeeEmail: '',
-  //       employeeMobileNumber: '',
-  //       employeeJobRole: '',
-  //       employeeJoiningDate: '',
-  //       employeeType: '',
-  //     });
-  //   }
-  // };
-
-
   const toggleUpdateForm = (open: boolean) => {
     setShowDatePicker(false);
     setCalendarVisible(false);
@@ -812,21 +729,7 @@ const EmployeeProfileScreen = () => {
     setIsEditModalVisible(open);
 
     if (open) {
-      // When opening the modal, set editable data and clear validation errors
-      // setEditableData({
-      //   ...employee,
-      //   employeeSalaryDetails: {
-      //     type: '',
-      //     salaryType: {
-      //       fixedSalary: { fixedSalaryValue: 0 },
-      //       commissionSalary: {
-      //         targetBased: 'No',
-      //         services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-      //       },
-      //       hourlySalary: { perHourSalary: 0 },
-      //     },
-      //   },
-      // });
+      console.log('Initial editableData when opening modal:', JSON.stringify(editableData, null, 2));
       setEditableData({ ...employee });
       // Ensure skills are properly initialized
       if (employee?.employeeSkills) {
@@ -914,15 +817,7 @@ const EmployeeProfileScreen = () => {
     day: string;
     field: string;
   } | null>(null);
-  // const [workingHours, setWorkingHours] = useState({
-  //   Mon: { start: '', end: '', period: 'AM' },
-  //   Tue: { start: '', end: '', period: 'AM' },
-  //   Wed: { start: '', end: '', period: 'AM' },
-  //   Thu: { start: '', end: '', period: 'AM' },
-  //   Fri: { start: '', end: '', period: 'AM' },
-  //   Sat: { start: '', end: '', period: 'AM' },
-  //   Sun: { start: '', end: '', period: 'AM' },
-  // });
+
   const [workingHours, setWorkingHours] = useState({
     Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
     Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
@@ -947,34 +842,27 @@ const EmployeeProfileScreen = () => {
       { label: 'Commission', value: 'Commission' },
     ],
   };
+
+  const getSalaryOptions = (employeeType: string) => {
+    const salaryOptions = {
+      'Full-time': [
+        { label: 'Fixed', value: 'Fixed' },
+        { label: 'Commission', value: 'Commission' },
+        { label: 'Fixed + Commission', value: 'Fixed + Commission' },
+      ],
+      'Freelance': [
+        { label: 'Hourly', value: 'Hourly' },
+        { label: 'Commission', value: 'Commission' },
+      ],
+    };
+
+    return salaryOptions[employeeType] || [];
+  };
   // Add this useEffect to fetch skills
   useEffect(() => {
     fetchSkills();
   }, []);
-  // const fetchSkills = async () => {
-  //   setIsLoadingSkills(true);
-  //   try {
-  //     const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-  //     if (response?.data?.success) {
-  //       const formattedSkills = response.data.data.map(skill => ({
-  //         skillId: skill._id,
-  //         skillName: skill.skillName
-  //       }));
-  //       setSkills(formattedSkills);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching skills:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Failed to load skills',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   } finally {
-  //     setIsLoadingSkills(false);
-  //   }
-  // };
+
   const fetchSkills = async () => {
     setIsLoadingSkills(true);
     try {
@@ -1066,25 +954,6 @@ const EmployeeProfileScreen = () => {
   }, [shiftTimeModalVisible]);
 
 
-  // useEffect(() => {
-  //   if (employee?.employeeShiftTime) {
-  //     const formattedHours = employee.employeeShiftTime.reduce(
-  //       (acc, shift) => ({
-  //         ...acc,
-  //         [shift.day]: {
-  //           start: shift.startTime || '',
-  //           end: shift.endTime || '',
-  //           period: shift.period || 'AM',
-  //         },
-  //       }),
-  //       {},
-  //     );
-  //     setWorkingHours(prev => ({
-  //       ...prev,
-  //       ...formattedHours,
-  //     }));
-  //   }
-  // }, [employee]);
   useEffect(() => {
     if (employee?.employeeShiftTime && Array.isArray(employee.employeeShiftTime)) {
       const formattedHours = employee.employeeShiftTime.reduce(
@@ -1191,100 +1060,6 @@ const EmployeeProfileScreen = () => {
           // Update employee
           setEmployee(response.data);
 
-          // setEditableData({
-          //   employeeId: response.data.employeeId || '',
-          //   employeeName: response.data.employeeName || '',
-          //   employeeEmail: response.data.employeeEmail || '',
-          //   employeeMobileNumber: response.data.employeeMobileNumber || '',
-          //   employeeAddress: response.data.employeeAddress || '',
-          //   employeeGender: response.data.employeeGender || '',
-          //   employeeJobRole: response.data.employeeJobRole || '',
-          //   employeeDOB: response.data.employeeDOB || '',
-          //   employeeJoiningDate: response.data.employeeJoiningDate || '',
-          //   employeeType: response.data.employeeType || {},
-          //   employeeSkills: response.data.employeeSkills || [],
-          //   employeeCertificates: response.data.employeeCertificates || [],
-          //   employeeShiftTime: response.data.employeeShiftTime || [],
-          //   employeeSalaryDetails: {
-          //     type: response.data.employeeSalaryDetails?.type || '',
-          //     salaryType: {
-          //       fixedSalary: {
-          //         fixedSalaryValue:
-          //           response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
-          //       },
-          //       // commissionSalary: {
-          //       //   targetBased:
-          //       //     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || '',
-          //       //   commissionValue:
-          //       //     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-          //       //   targetValue:
-          //       //     response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-          //       // },
-          //       commissionSalary: {
-          //         targetBased:
-          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes'
-          //             ? 'Yes'
-          //             : response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'No'
-          //             ? 'No'
-          //             : '',
-          //         commissionValue:
-          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-          //         targetValue:
-          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-          //       },
-
-
-          //       hourlySalary: {
-          //         perHourSalary:
-          //           response.data.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
-          //       },
-          //     },
-          //   },
-          // });
-          // setEditableData({
-          //   employeeId: response.data.employeeId || '',
-          //   employeeName: response.data.employeeName || '',
-          //   employeeEmail: response.data.employeeEmail || '',
-          //   employeeMobileNumber: response.data.employeeMobileNumber || '',
-          //   employeeAddress: response.data.employeeAddress || '',
-          //   employeeGender: response.data.employeeGender || '',
-          //   employeeJobRole: response.data.employeeJobRole || '',
-          //   employeeDOB: response.data.employeeDOB || '',
-          //   employeeJoiningDate: response.data.employeeJoiningDate || '',
-          //   employeeType: response.data.employeeType || {},
-          //   employeeSkills: response.data.employeeSkills || [],
-          //   employeeCertificates: response.data.employeeCertificates || [],
-          //   employeeShiftTime: response.data.employeeShiftTime || [],
-          //   employeeSalaryDetails: {
-          //     type: response.data.employeeSalaryDetails?.type || '',
-          //     salaryType: {
-          //       fixedSalary: {
-          //         fixedSalaryValue:
-          //           response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
-          //       },
-          //       commissionSalary: {
-          //         // targetBased:
-          //         //   response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes'
-          //         //     ? 'Yes'
-          //         //     : response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'No'
-          //         //     ? 'No'
-          //         //     : '',
-          //         targetBased: (() => {
-          //           const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
-          //           return val === 'Yes' || val === 'No' ? val : '';
-          //         })(),
-          //         commissionValue:
-          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-          //         targetValue:
-          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-          //       },
-          //       hourlySalary: {
-          //         perHourSalary:
-          //           response.data.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
-          //       },
-          //     },
-          //   },
-          // });
           setEditableData({
             employeeId: response.data.employeeId || '',
             employeeName: response.data.employeeName || '',
@@ -1423,92 +1198,57 @@ const EmployeeProfileScreen = () => {
     fetchIdsAndEmployee();
   }, [employeeId]);
 
-  useEffect(() => {
-    if (employee && !hasStartedUpdatingRef.current) {
-      setEditableData({
-        ...employee,
-        employeeSalaryDetails: {
-          ...employee.employeeSalaryDetails,
-          type: employee.employeeSalaryDetails?.type || '',
-          salaryType: {
-            fixedSalary: {
-              fixedSalaryValue:
-                employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString() || '',
-            },
-            // commissionSalary: {
-            //   targetBased:
-            //     employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-            //   services:
-            //     employee.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
-            //   commissionValue:
-            //     employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString() || '',
-            // },
-
-            commissionSalary: {
-              targetBased:
-                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
-              commissionValue:
-                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-              targetValue:
-                employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-            },
-            hourlySalary: {
-              perHourSalary:
-                employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString() || '',
-            },
-          },
-        },
-      });
-
-      // Dynamically set salary options based on employee type
-      const employeeType = employee?.employeeType;
-      if (employeeType === 'Full-time' || employeeType === 'Freelance') {
-        setSalaryTypeData(salaryOptions[employeeType]);
-      }
-    }
-  }, [employee]);
-
-
   // useEffect(() => {
-  //   const fetchSkills = async () => {
-  //     try {
-  //       const data = await getAllEmployeeSkillsList(customerId, salonId);
-  //       if (data) {
-  //         setSkills(data);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching skills:', error);
-  //       setSkills([]);
+  //   if (employee && !hasStartedUpdatingRef.current) {
+  //     setEditableData({
+  //       ...employee,
+  //       employeeSalaryDetails: {
+  //         ...employee.employeeSalaryDetails,
+  //         type: employee.employeeSalaryDetails?.type || '',
+  //         salaryType: {
+  //           fixedSalary: {
+  //             fixedSalaryValue:
+  //               employee.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString() || '',
+  //           },
+  //           // commissionSalary: {
+  //           //   targetBased:
+  //           //     employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
+  //           //   services:
+  //           //     employee.employeeSalaryDetails?.salaryType?.commissionSalary?.services || [],
+  //           //   commissionValue:
+  //           //     employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString() || '',
+  //           // },
+
+  //           commissionSalary: {
+  //             targetBased:
+  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No',
+  //             commissionValue:
+  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
+  //             targetValue:
+  //               employee.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
+  //           },
+  //           hourlySalary: {
+  //             perHourSalary:
+  //               employee.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString() || '',
+  //           },
+  //         },
+  //       },
+  //     });
+
+  //     // Dynamically set salary options based on employee type
+  //     const employeeType = employee?.employeeType;
+  //     if (employeeType === 'Full-time' || employeeType === 'Freelance') {
+  //       setSalaryTypeData(salaryOptions[employeeType]);
   //     }
-  //   };
-
-  //   const loadEmployeeSkills = () => {
-  //     if (editableData?.employeeSkills) {
-  //       setSelectedSkills(editableData.employeeSkills);
-  //     }
-  //   };
-
-  //   if (customerId && salonId) {
-  //     fetchSkills();
   //   }
+  // }, [employee]);
+  useEffect(() => {
+    if (employee && !hasStartedUpdatingRef.current && !isEditModalVisible) {
+      // Only update when NOT in edit mode
+      setEditableData(normalizeEmployeeData(employee));
+    }
+  }, [employee, isEditModalVisible]);
 
-  //   loadEmployeeSkills();
-  // }, [customerId, salonId, editableData]);
-
-  // const fetchSkills = async () => {
-  //   try {
-  //     const data = await getAllEmployeeSkillsList(customerId, salonId);
-  //     setSkills(Array.isArray(data) ? data : []); // Ensure it's an array
-  //   } catch (error) {
-  //     console.error('Error fetching skills:', error);
-  //     setSkills([]); // Fallback to empty array on error
-  //   }
-  // };
-
-
-  // Handle skill selection from the dropdown
-
-  // Handle skill select, add, and remove as before
   const handleSkillSelect = (item: Skill) => {
     // Skip if this is the "no skills" placeholder
     if (item.skillId === 'no-skill') return;
@@ -1580,12 +1320,20 @@ const EmployeeProfileScreen = () => {
         /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
         'Only alphabet characters are allowed with space between names',
       )
-      .max(25, 'Employee name cannot exceed 25 characters')
+      .max(50, 'Employee name cannot exceed 50 characters')
       .required('This field is required'),
 
+    // employeeEmail: yup
+    //   .string()
+    //   .email('Invalid email format')
+    //   .nullable()
+    //   .transform((curr, orig) => (orig === '' ? null : curr)),
     employeeEmail: yup
       .string()
-      .email('Invalid email format')
+      .matches(
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+        'Invalid email format'
+      )
       .nullable()
       .transform((curr, orig) => (orig === '' ? null : curr)),
 
@@ -1826,6 +1574,7 @@ const EmployeeProfileScreen = () => {
 
 
   const handleSalaryTypeChange = (selectedSalaryType: string) => {
+    console.log('Salary type changing from:', editableData.employeeSalaryDetails.type, 'to:', selectedSalaryType);
 
     hasStartedUpdatingRef.current = true;
 
@@ -1875,6 +1624,7 @@ const EmployeeProfileScreen = () => {
           },
         },
       };
+      console.log('Salary type after change:', editableData.employeeSalaryDetails.type);
     });
   };
 
@@ -2204,25 +1954,37 @@ const EmployeeProfileScreen = () => {
 
   const handleUpdate = async () => {
     try {
+      console.log('Attempting to update with data:', JSON.stringify(editableData, null, 2));
+      if (editableData.employeeType && !editableData.employeeSalaryDetails.type) {
+        console.log('Validation failed - salary type not selected');
+        setValidationErrors(prev => ({
+          ...prev,
+          employeeSalaryDetails: {
+            ...prev.employeeSalaryDetails,
+            type: 'Please select a salary type',
+          },
+        }));
+        return; // Stop the update process
+      }
       setIsUpdating(true);
-  
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
-  
+
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
       }
-  
+
       // Clean inputs
       editableData.employeeEmail = editableData.employeeEmail?.trim().toLowerCase() || '';
       editableData.employeeMobileNumber = editableData.employeeMobileNumber?.trim();
-  
+
       const { employeeType, employeeSalaryDetails } = editableData;
       const { type, salaryType } = employeeSalaryDetails;
-  
+
       // ✅ Add validation for Freelance employees before processing
       const errors = {};
-      
+
       if (employeeType === 'Freelance') {
         if (type === 'Hourly') {
           const hourlyValue = salaryType?.hourlySalary?.perHourSalary?.trim();
@@ -2248,14 +2010,14 @@ const EmployeeProfileScreen = () => {
           }
         }
       }
-  
+
       // If there are validation errors, stop processing and show errors
       if (Object.keys(errors).length > 0) {
         setValidationErrors(errors);
         setIsUpdating(false);
         return; // ✅ Stop execution here
       }
-  
+
       // Structure salary data based on employee type and salary type
       if (employeeType === 'Full-time') {
         if (type === 'Fixed') {
@@ -2277,7 +2039,7 @@ const EmployeeProfileScreen = () => {
         } else if (type === 'Fixed + Commission') {
           const rawTargetBased = salaryType.commissionSalary.targetBased;
           const targetBased = rawTargetBased === 'Yes' || rawTargetBased === 'No' ? rawTargetBased : '';
-  
+
           employeeSalaryDetails.salaryType = {
             fixedSalary: { fixedSalaryValue: salaryType.fixedSalary.fixedSalaryValue },
             commissionSalary: {
@@ -2307,7 +2069,7 @@ const EmployeeProfileScreen = () => {
           };
         }
       }
-  
+
       // ✅ Run Yup validation using context type
       await updateFormSchema.validate(editableData, {
         abortEarly: false,
@@ -2316,11 +2078,11 @@ const EmployeeProfileScreen = () => {
           targetBased: editableData.employeeSalaryDetails.salaryType?.commissionSalary?.targetBased,
         },
       });
-  
+
       setValidationErrors({}); // Clear old errors
       setIsEditModalVisible(false); // 👈 Close modal
       setRefreshEmployeeDetailsTrigger(prev => prev + 1); // 👈 Triggers useEffect to reload data & control loader
-  
+
       // ✅ Parse salary numbers after validation
       const parsedSalaryType = {
         fixedSalary: {
@@ -2335,7 +2097,7 @@ const EmployeeProfileScreen = () => {
           perHourSalary: Number(employeeSalaryDetails.salaryType.hourlySalary.perHourSalary || 0),
         },
       };
-  
+
       const updateData = {
         customerId: storedCustomerId,
         salonId: storedSalonId,
@@ -2361,17 +2123,17 @@ const EmployeeProfileScreen = () => {
         },
         employeeStatus: 'active',
       };
-  
+
       console.log('📤 Payload sent to UpdateEmployee API:', JSON.stringify(updateData, null, 2));
-  
+
       const response = await UpdateEmployee(updateData);
       console.log('✅ API response:', response);
-  
+
       if (response?.status === 200) {
         setIsRefetching(true); // Loader starts now
-  
+
         const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId, 'today');
-  
+
         if (refreshedData?.data) {
           setEmployee(refreshedData.data);
         }
@@ -2386,15 +2148,15 @@ const EmployeeProfileScreen = () => {
         });
         // Update selected skills
         setSelectedSkills(updatedSkills);
-  
+
         setIsRefetching(false); // Stop loader
-  
+
         showToast(
           'Success',
           'Employee updated successfully',
           'success'
         );
-  
+
         if (route.params?.refreshEmployeeList) {
           await route.params.refreshEmployeeList();
         }
@@ -2403,19 +2165,19 @@ const EmployeeProfileScreen = () => {
       }
     } catch (error) {
       console.error('❌ Error updating employee:', error);
-  
+
       if (error instanceof yup.ValidationError) {
         const errors: any = {};
-  
+
         console.log('❌ Validation failed. Details:');
         error.inner.forEach((e: any, index: number) => {
           console.log(`Error ${index + 1}:`);
           console.log(`  → Path: ${e.path}`);
           console.log(`  → Message: ${e.message}`);
-  
+
           if (e.path) {
             const pathSegments = e.path.split('.');
-  
+
             // Build nested error object
             let currentLevel = errors;
             pathSegments.forEach((segment: string, i: number) => {
@@ -2428,7 +2190,7 @@ const EmployeeProfileScreen = () => {
             });
           }
         });
-  
+
         console.log('📋 Final nested validationErrors:', JSON.stringify(errors, null, 2));
         setValidationErrors(errors);
       } else {
@@ -2442,6 +2204,10 @@ const EmployeeProfileScreen = () => {
       setIsUpdating(false);
     }
   };
+
+  useEffect(() => {
+    console.log('Current editableData:', JSON.stringify(editableData, null, 2));
+  }, [editableData]);
 
   const getSalonIdFromLocalStorage = async () => {
     try {
@@ -2475,42 +2241,104 @@ const EmployeeProfileScreen = () => {
   type EmployeeType = 'Full-time' | 'Freelance';
 
   // Function to handle Employee Type change
+  // const handleEmployeeTypeChange = (value: EmployeeType) => {
+  //   console.log('Employee type changing from:', editableData.employeeType, 'to:', value);
+
+  //   hasStartedUpdatingRef.current = true;
+
+  //   const prevSalaryType = prevSalaryTypeRef.current;
+  //   if (value !== editableData.employeeType) {
+  //     setHasChangedEmployeeType(true); // only mark true if it actually changed
+  //   } else {
+  //     setHasChangedEmployeeType(false); // reset if it’s same as original
+  //   }
+
+  //   // Set updated salary options (Fixed / Commission / etc.)
+  //   setSalaryTypeData(salaryOptions[value]);
+  //   // Check if previous salary type was Commission
+  //   const shouldResetSalaryType = prevSalaryType === 'Commission';
+
+  //   // 👇 Fully reset employeeSalaryDetails when employeeType changes
+  //   setEditableData(prev => ({
+  //     ...prev,
+  //     employeeType: value,
+  //     employeeSalaryDetails: {
+  //       ...prev.employeeSalaryDetails,
+  //       // type: '', // Clear selected salary type
+  //       type: shouldResetSalaryType ? '' : prev.employeeSalaryDetails.type,
+  //       salaryType: {
+  //         fixedSalary: { fixedSalaryValue: '' },
+  //         commissionSalary: { commissionValue: '', targetBased: '', targetValue: '' },
+  //         hourlySalary: { perHourSalary: '' },
+  //       },
+  //     },
+  //   }));
+
+  //   setHasSelectedSalaryType(false); // reset this flag too when employee type changes
+
+  //   console.log('Updated salary type data: ', salaryOptions[value]);
+  // };
+
   const handleEmployeeTypeChange = (value: EmployeeType) => {
+    console.log('Employee type changing from:', editableData.employeeType, 'to:', value);
 
-    hasStartedUpdatingRef.current = true;
-
-    const prevSalaryType = prevSalaryTypeRef.current;
-    if (value !== editableData.employeeType) {
-      setHasChangedEmployeeType(true); // only mark true if it actually changed
-    } else {
-      setHasChangedEmployeeType(false); // reset if it’s same as original
-    }
-
-    // Set updated salary options (Fixed / Commission / etc.)
-    setSalaryTypeData(salaryOptions[value]);
-    // Check if previous salary type was Commission
-    const shouldResetSalaryType = prevSalaryType === 'Commission';
-
-    // 👇 Fully reset employeeSalaryDetails when employeeType changes
-    setEditableData(prev => ({
-      ...prev,
+    // Create a completely new state object
+    const newData = {
+      ...editableData,
       employeeType: value,
       employeeSalaryDetails: {
-        ...prev.employeeSalaryDetails,
-        // type: '', // Clear selected salary type
-        type: shouldResetSalaryType ? '' : prev.employeeSalaryDetails.type,
+        type: '', // Reset salary type
         salaryType: {
           fixedSalary: { fixedSalaryValue: '' },
-          commissionSalary: { commissionValue: '', targetBased: '', targetValue: '' },
-          hourlySalary: { perHourSalary: '' },
-        },
+          commissionSalary: {
+            targetBased: '',
+            commissionValue: '',
+            targetValue: ''
+          },
+          hourlySalary: { perHourSalary: '' }
+        }
+      }
+    };
+
+    // Update all related state at once
+    setEditableData(newData);
+    setSalaryTypeData(salaryOptions[value]);
+    setHasChangedEmployeeType(true);
+    setHasSelectedSalaryType(false);
+
+    // Clear any salary type validation errors
+    setValidationErrors(prev => ({
+      ...prev,
+      employeeSalaryDetails: {
+        ...prev.employeeSalaryDetails,
+        type: '',
       },
     }));
 
-    setHasSelectedSalaryType(false); // reset this flag too when employee type changes
-
-    console.log('Updated salary type data: ', salaryOptions[value]);
+    console.log('State fully updated:', JSON.stringify(newData, null, 2));
   };
+
+  useEffect(() => {
+    console.log('Checking for state overwrites...');
+    // Add any other effects that might modify editableData
+  }, [/* dependencies that might affect state */]);
+
+  useEffect(() => {
+    console.log('Salary type in state:', editableData.employeeSalaryDetails.type);
+  }, [editableData.employeeSalaryDetails.type]);
+
+  useEffect(() => {
+    console.log('Salary type changed to:', editableData.employeeSalaryDetails.type);
+  }, [editableData.employeeSalaryDetails.type]);
+
+  useEffect(() => {
+    return () => {
+      // Reset flags when component unmounts
+      hasStartedUpdatingRef.current = false;
+      setHasChangedEmployeeType(false);
+      setHasSelectedSalaryType(false);
+    };
+  }, []);
 
   const handleDeleteEmployee = async () => {
     try {
@@ -2526,14 +2354,6 @@ const EmployeeProfileScreen = () => {
       const response = await deleteEmployee(deleteData);
 
       if (response) {
-        // Toast.show({
-        //   type: 'success',
-        //   text1: 'Employee deleted successfully',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
-
         // Close the modal
         setIsDeleteModalVisible(false);
         showToast(
@@ -2566,6 +2386,68 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+  // const handleAddService = () => {
+  //   console.log('Target set or not:', {
+  //     commissionValue: commissionValue,
+  //     targetValue: targetValue,
+  //     editableData: editableData,
+  //     selectedService: selectedService,
+  //   });
+
+  //   // Reset validation errors
+  //   setModalValidationErrors({ service: '', commission: '', target: '' });
+  //   let hasErrors = false;
+  //   const newErrors = {
+  //     service: '',
+  //     commission: '',
+  //     target: ''
+  //   };
+
+  //   // Validate commission
+  //   if (!commissionValue) {
+  //     newErrors.commission = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   // Validate target if targetBased is 'Yes'
+  //   if (
+  //     editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
+  //     !targetValue
+  //   ) {
+  //     newErrors.target = 'This field is required';
+  //     hasErrors = true;
+  //   }
+
+  //   setModalValidationErrors(newErrors);
+
+  //   if (!hasErrors) {
+  //     const targetBased = editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No';
+
+  //     setEditableData((prevData: any) => {
+  //       return {
+  //         ...prevData,
+  //         employeeSalaryDetails: {
+  //           ...(prevData?.employeeSalaryDetails || {}),
+  //           salaryType: {
+  //             ...(prevData?.employeeSalaryDetails?.salaryType || {}),
+  //             commissionSalary: {
+  //               ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
+  //               commissionValue: parseFloat(commissionValue) || 0,
+  //               targetValue: targetBased === 'Yes' ? (parseFloat(targetValue) || 0) : 0,
+  //             },
+  //           },
+  //         },
+  //       };
+  //     });
+
+  //     // Reset modal state
+  //     setIsServiceModalVisible(false);
+  //     setSelectedService(null);
+  //     setCommissionValue('');
+  //     setTargetValue('');
+  //     setModalValidationErrors({ service: '', commission: '', target: '' });
+  //   }
+  // };
   const handleAddService = () => {
     console.log('Target set or not:', {
       commissionValue: commissionValue,
@@ -2587,6 +2469,12 @@ const EmployeeProfileScreen = () => {
     if (!commissionValue) {
       newErrors.commission = 'This field is required';
       hasErrors = true;
+    } else if (parseFloat(commissionValue) === 0) {
+      newErrors.commission = 'Commission percentage cannot be zero';
+      hasErrors = true;
+    } else if (parseFloat(commissionValue) > 100) {
+      newErrors.commission = 'Commission percentage cannot exceed 100%';
+      hasErrors = true;
     }
 
     // Validate target if targetBased is 'Yes'
@@ -2595,6 +2483,12 @@ const EmployeeProfileScreen = () => {
       !targetValue
     ) {
       newErrors.target = 'This field is required';
+      hasErrors = true;
+    } else if (
+      editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
+      parseFloat(targetValue) === 0
+    ) {
+      newErrors.target = 'Target value cannot be zero';
       hasErrors = true;
     }
 
@@ -2628,7 +2522,6 @@ const EmployeeProfileScreen = () => {
       setModalValidationErrors({ service: '', commission: '', target: '' });
     }
   };
-
 
   const fetchServices = async () => {
     try {
@@ -2788,13 +2681,6 @@ const EmployeeProfileScreen = () => {
           ],
         }));
 
-        // Toast.show({
-        //   type: 'success',
-        //   text1: 'Certificate uploaded successfully',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
         showToast(
           'Success',
           'Certificate uploaded successfully',
@@ -2804,14 +2690,7 @@ const EmployeeProfileScreen = () => {
     } catch (error) {
       if (!DocumentPicker.isCancel(error)) {
         console.error('Error uploading certificate:', error);
-        // Toast.show({
-        //   type: 'error',
-        //   text1: 'Error uploading certificate',
-        //   text2: 'Please try again',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
+
         showToast(
           'Error',
           'Error uploading certificate',
@@ -2893,6 +2772,18 @@ const EmployeeProfileScreen = () => {
         autoHide: true,
       });
     }
+  };
+
+  const formatIndianNumber = (amount: number | string) => {
+    if (!amount || isNaN(Number(amount))) return '0';
+
+    const [integerPart, decimalPart] = amount.toString().split('.');
+
+    // Format only the integer part using Intl
+    const formattedInteger = Number(integerPart).toLocaleString('en-IN');
+
+    // Attach decimal part (limit to 2 digits if present)
+    return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
   };
 
 
@@ -3050,8 +2941,10 @@ const EmployeeProfileScreen = () => {
                       textAlign: 'right',
                     }}>
                     ₹{' '}
-                    {employee?.employeeSalaryDetails?.salaryType?.fixedSalary
-                      ?.fixedSalaryValue || ''}
+                    {formatIndianNumber(
+                      employee?.employeeSalaryDetails?.salaryType?.fixedSalary
+                        ?.fixedSalaryValue || ''
+                    )}
                   </Text>
                 </View>
               )}
@@ -3091,8 +2984,10 @@ const EmployeeProfileScreen = () => {
                         textAlign: 'right',
                       }}>
                       ₹{' '}
-                      {employee?.employeeSalaryDetails?.salaryType?.fixedSalary
-                        ?.fixedSalaryValue || ''}
+                      {formatIndianNumber(
+                        employee?.employeeSalaryDetails?.salaryType?.fixedSalary
+                          ?.fixedSalaryValue || ''
+                      )}
                     </Text>
                   </View>
 
@@ -3142,8 +3037,10 @@ const EmployeeProfileScreen = () => {
                       textAlign: 'right',
                     }}>
                     ₹{' '}
-                    {employee?.employeeSalaryDetails?.salaryType?.hourlySalary
-                      ?.perHourSalary || ''}
+                    {formatIndianNumber(
+                      employee?.employeeSalaryDetails?.salaryType?.hourlySalary
+                        ?.perHourSalary || ''
+                    )}
                     /hr
                   </Text>
                 </View>
@@ -4161,8 +4058,15 @@ const EmployeeProfileScreen = () => {
 
                             const isValid = handleSaveShiftTimes();
                             if (isValid) {
-                              // resetShiftTimes();
-                              setShiftTimeModalVisible(false); // Close the modal only
+                              if (autoFilledDays.length === 0) {
+                                // Remove shift times if auto-filled days are cleared
+                                setEditableData(prev => ({
+                                  ...prev,
+                                  employeeShiftTime: [],
+                                }));
+                              }
+
+                              setShiftTimeModalVisible(false);
                             }
                           }}>
                           <LinearGradient
@@ -4306,13 +4210,6 @@ const EmployeeProfileScreen = () => {
                       maxHeight={300}
                       labelField="skillName"
                       valueField="skillId"
-                      // placeholder={
-                      //   skills.length === 0
-                      //     ? "Select skills"
-                      //     : selectedSkills.length > 3
-                      //       ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                      //       : selectedSkills.map(skill => skill.skillName).join(', ')
-                      // }
                       placeholder={
                         selectedSkills.length === 0
                           ? "Select skills"
@@ -4718,86 +4615,46 @@ const EmployeeProfileScreen = () => {
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Employee type *</Text>
-                {/* <Dropdown
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    marginHorizontal: responsiveWidth(3.5),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  itemTextStyle={{ color: 'black' }}
-                  placeholderStyle={{
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    fontSize: responsiveFontSize(1.8),
-                    color: '#999999', // Subtle gray placeholder text
-                    fontFamily: 'Roboto-Regular',
-                  }}
-                  selectedTextStyle={{
-                    fontSize: responsiveFontSize(1.6),
-                    color: 'black',
-                    fontFamily: 'Roboto-Medium',
-                  }}
-                  data={employeeTypeData}
-                  maxHeight={300}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Employee type *"
-                  value={editableData?.employeeType} // Ensure it reflects selected value
-                  onChange={item => {
-                    handleEmployeeTypeChange(item.value);
-                    handleInputChange('employeeType', item.value);
-                  }}
-                  iconStyle={{
-                    tintColor: '#8A2BE2',
-                    marginRight: responsiveWidth(2),
-                  }} // Change the icon color here and applying right margin
 
-                  containerStyle={{
-                    borderRadius: 10,
-                    backgroundColor: '#FFFFFF',
-                    // shadowColor: '#000',
-                    // shadowOffset: { width: 0, height: 2 },
-                    // shadowOpacity: 0.1,
-                    // shadowRadius: 4,
-                    // elevation: 3,
-                    marginTop: 2
-                  }}
-                  activeColor="#E194D3"
-                  dropdownPosition="bottom"
-                  renderItem={(item, selected) => (
-                    <View style={{
-                      paddingVertical: responsiveHeight(1),
-                      paddingHorizontal: responsiveWidth(3),
-                      borderRadius: responsiveWidth(2),
-                      backgroundColor: selected ? '#E194D3' : 'transparent',
-                    }}>
-                      <Text style={{
-                        color: selected ? '#fff' : '#000',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                        paddingLeft: responsiveWidth(2),
-                        fontWeight: selected ? '600' : '400',
-                      }}>
-                        {item.label}
-                      </Text>
-                    </View>
-                  )}
-                /> */}
                 <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
-                  <DropdownComponentUI
+                  {/* <DropdownComponentUI
                     data={employeeTypeData}
                     value={editableData.employeeType}
                     placeholder="Employee type"
                     onChange={item => {
                       handleEmployeeTypeChange(item.value);
                       handleInputChange('employeeType', item.value);
+                    }}
+                    showSearch={false}
+                    labelField="label"
+                    valueField="value"
+                    maxHeight={300}
+                    widthPercent={84.5}
+                  /> */}
+                  <DropdownComponentUI
+                    data={employeeTypeData}
+                    value={editableData.employeeType}
+                    placeholder="Employee type"
+                    onChange={(item) => {
+                      // Reset salary details when employee type changes
+                      const newData = {
+                        ...editableData,
+                        employeeType: item.value,
+                        employeeSalaryDetails: {
+                          type: '', // Reset salary type
+                          salaryType: {
+                            fixedSalary: { fixedSalaryValue: '' },
+                            commissionSalary: {
+                              targetBased: '',
+                              commissionValue: '',
+                              targetValue: ''
+                            },
+                            hourlySalary: { perHourSalary: '' }
+                          }
+                        }
+                      };
+                      setEditableData(newData);
+                      setSalaryTypeData(getSalaryOptions(item.value)); // Update salary options
                     }}
                     showSearch={false}
                     labelField="label"
@@ -4826,31 +4683,117 @@ const EmployeeProfileScreen = () => {
                 <View style={{
                   marginBottom: 15,
                 }}>
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
-                    marginLeft: responsiveWidth(3.5),
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1)
-                  }}>Salary type *</Text>
-                 
-                  <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
-                    <DropdownComponentUI
-                      data={salaryTypeData}
-                      value={editableData?.employeeSalaryDetails?.type}
-                      placeholder="Salary type"
-                      onChange={item => {
-                        handleSalaryTypeChange(item.value);
-                      }}
-                      showSearch={false}
-                      labelField="label"
-                      valueField="value"
-                      maxHeight={300}
-                      widthPercent={84.5}
-                    />
+                  <View>
+                    <Text style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginLeft: responsiveWidth(3.5),
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1)
+                    }}>Salary type *</Text>
 
+                    <View style={{ marginHorizontal: responsiveWidth(3.5), marginBottom: responsiveHeight(1) }}>
+                      {/* <DropdownComponentUI
+                        data={salaryTypeData}
+                        value={editableData?.employeeSalaryDetails?.type || ''}
+                        placeholder="Salary type"
+                        // placeholder={editableData.employeeSalaryDetails.type ? undefined : "Select salary type"}
+                        // onChange={item => {
+                        //   handleSalaryTypeChange(item.value);
+                        // }}
+                        // onChange={item => {
+                        //   handleSalaryTypeChange(item.value);
+                        //   // Clear validation error when a selection is made
+                        //   setValidationErrors(prev => ({
+                        //     ...prev,
+                        //     employeeSalaryDetails: {
+                        //       ...prev.employeeSalaryDetails,
+                        //       type: '',
+                        //     },
+                        //   }));
+                        // }}
+                        onChange={item => {
+                          const newData = {
+                            ...editableData,
+                            employeeSalaryDetails: {
+                              type: item.value,
+                              salaryType: {
+                                fixedSalary: { fixedSalaryValue: '' },
+                                commissionSalary: {
+                                  targetBased: '',
+                                  commissionValue: '',
+                                  targetValue: ''
+                                },
+                                hourlySalary: { perHourSalary: '' }
+                              }
+                            }
+                          };
+                          setEditableData(newData);
+                          console.log('Salary type selected:', item.value);
+                        }}
+                        showSearch={false}
+                        labelField="label"
+                        valueField="value"
+                        maxHeight={300}
+                        widthPercent={84.5}
+                      /> */}
+
+                      <DropdownComponentUI
+                        // data={salaryTypeData}
+                        data={getSalaryOptions(editableData.employeeType)}  
+                        value={editableData.employeeSalaryDetails.type}
+                        placeholder="Salary type"
+                        onChange={(item) => {
+                          setEditableData(prev => ({
+                            ...prev,
+                            employeeSalaryDetails: {
+                              type: item.value,
+                              salaryType: {
+                                fixedSalary: {
+                                  fixedSalaryValue: item.value.includes('Fixed')
+                                    ? prev.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue
+                                    : ''
+                                },
+                                commissionSalary: {
+                                  targetBased: prev.employeeSalaryDetails.salaryType.commissionSalary.targetBased,
+                                  commissionValue: item.value.includes('Commission')
+                                    ? prev.employeeSalaryDetails.salaryType.commissionSalary.commissionValue
+                                    : '',
+                                  targetValue: prev.employeeSalaryDetails.salaryType.commissionSalary.targetValue
+                                },
+                                hourlySalary: {
+                                  perHourSalary: item.value === 'Hourly'
+                                    ? prev.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary
+                                    : ''
+                                }
+                              }
+                            }
+                          }));
+                        }}
+                        showSearch={false}
+                        labelField="label"
+                        valueField="value"
+                        maxHeight={300}
+                        widthPercent={84.5}
+                      />
+
+                    </View>
+
+                    {/* Add error message display */}
+                    {validationErrors?.employeeSalaryDetails?.type && (
+                      <Text style={{
+                        color: 'red',
+                        fontSize: 10,
+                        marginLeft: responsiveWidth(3.5),
+                        marginTop: responsiveHeight(0),
+                        marginBottom: responsiveHeight(1),
+                      }}>
+                        {validationErrors.employeeSalaryDetails.type}
+                      </Text>
+                    )}
                   </View>
+
 
                   {/* New view */}
                   {editableData.employeeType === 'Full-time' && (
@@ -4916,7 +4859,7 @@ const EmployeeProfileScreen = () => {
 
                             />
                             {validationErrors?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue && (
-                              <Text style={{ color: 'red', fontSize: 10, marginLeft: 20, marginTop: responsiveHeight(4)  }}>
+                              <Text style={{ color: 'red', fontSize: 10, marginLeft: responsiveWidth(3.5), marginTop: responsiveHeight(4) }}>
                                 {validationErrors.employeeSalaryDetails.salaryType.fixedSalary.fixedSalaryValue}
                               </Text>
                             )}
@@ -4942,7 +4885,7 @@ const EmployeeProfileScreen = () => {
                                 borderRadius: responsiveWidth(3),
                                 paddingHorizontal: responsiveWidth(4),
                                 height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(2),
+                                marginBottom: responsiveHeight(1),
                                 fontSize: responsiveFontSize(1.7),
                                 marginHorizontal: responsiveWidth(3.5),
                                 borderWidth: 0,
@@ -5173,27 +5116,6 @@ const EmployeeProfileScreen = () => {
                                     }}>No</Text>
                                   </TouchableOpacity>
 
-                                  {/* Display added services */}
-                                  {/* {employeeData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
-                                    (service, index) => (
-                                      <View
-                                        key={index}
-                                        style={styles.serviceItem}>
-                                        {service.serviceName ? (
-                                          <Text style={styles.serviceText}>
-                                            Service: {service.serviceName}
-                                          </Text>
-                                        ) : null}
-  
-                                        {service.targetValue ? (
-                                          <Text style={styles.serviceText}>
-                                            Target: {service.targetValue}
-                                          </Text>
-                                        ) : null}
-                                      </View>
-                                    ),
-                                  )} */}
-
                                   {/* Service Modal */}
                                   <Modal
                                     visible={isServiceModalVisible}
@@ -5345,7 +5267,7 @@ const EmployeeProfileScreen = () => {
                                             // onChangeText={setCommissionValue}
                                             onChangeText={(text) => {
                                               setCommissionValue(text);
-                                              // Clear only if there's a commission error to avoid re-render
+
                                               setModalValidationErrors(prevErrors => {
                                                 if (prevErrors.commission) {
                                                   return { ...prevErrors, commission: '' };
@@ -5466,268 +5388,6 @@ const EmployeeProfileScreen = () => {
                                 </View>
                               </View>
 
-
-                              {/* Display added services */}
-
-                              {/* {editableData.employeeSalaryDetails.salaryType
-                                .commissionSalary.services &&
-                                editableData.employeeSalaryDetails.salaryType
-                                  .commissionSalary.services.length > 0 && (
-                                  <View style={styles.servicesContainer}>
-                                    {editableData.employeeSalaryDetails.salaryType.commissionSalary.services.map(
-                                      (service, index) =>
-                                        // service.serviceName && (
-                                        <View
-                                          key={index}
-                                          style={{
-                                            flexDirection: 'row',
-                                            justifyContent: 'space-between',
-                                            alignItems: 'center',
-                                            paddingHorizontal: responsiveWidth(3.5),
-                                            // gap: 10,
-                                            borderRadius: 5,
-                                            width: '100%',
-                                            gap: responsiveWidth(3.5),
-                                            marginBottom: responsiveHeight(1)
-                                          }}>
-                                          <View style={{
-                                            backgroundColor: '#F9F9F9',
-                                            // borderWidth: 1,
-                                            // borderColor: 'black',
-                                            width: responsiveWidth(75),
-                                            // marginLeft: responsiveHeight(1.5),
-                                            borderRadius: 10,
-                                            // marginTop: responsiveHeight(2),
-                                            padding: 15,
-                                          }}>
-                                            
-                                            <View
-                                              style={{
-                                                flexDirection: 'row',
-                                                justifyContent: 'space-between',
-                                              }}>
-                                              <Text
-                                                style={{
-                                                  color: '#000',
-                                                  fontSize: responsiveFontSize(1.7),
-                                                  marginBottom: 3,
-                                                }}>
-                                                Service:
-                                              </Text>
-                                              <Text
-                                                style={{
-                                                  color: '#000',
-                                                  fontSize: responsiveFontSize(1.7),
-                                                  marginBottom: 3,
-                                                }}>
-                                                {service.serviceName}
-                                              </Text>
-                                            </View>
-
-                                           
-                                            <View
-                                              style={{
-                                                flexDirection: 'row',
-                                                justifyContent: 'space-between',
-                                              }}>
-                                              <Text
-                                                style={{
-                                                  color: '#000',
-                                                  fontSize: responsiveFontSize(1.7),
-                                                  marginBottom: 3,
-                                                }}>
-                                                Commission:{' '}
-                                              </Text>
-                                              <Text
-                                                style={{
-                                                  color: '#000',
-                                                  fontSize: responsiveFontSize(1.7),
-                                                  marginBottom: 3,
-                                                }}>
-                                                {service.commissionValue}%
-                                              </Text>
-                                            </View>
-
-                                            {service.targetValue !== undefined && service.targetValue !== null && service.targetValue !== '' && Number(service.targetValue) !== 0 && (
-                                              <View
-                                                style={{
-                                                  flexDirection: 'row',
-                                                  justifyContent: 'space-between',
-                                                }}>
-                                                <Text
-                                                  style={{
-                                                    color: '#000',
-                                                    fontSize: responsiveFontSize(1.7),
-                                                    marginBottom: 3,
-                                                  }}>
-                                                  Target:
-                                                </Text>
-                                                <Text
-                                                  style={{
-                                                    color: '#000',
-                                                    fontSize: responsiveFontSize(1.7),
-                                                    marginBottom: 3,
-                                                  }}>
-                                                  {service.targetValue}
-                                                </Text>
-                                              </View>
-                                            )}
-                                          </View>
-                                          <TouchableOpacity
-                                            style={{
-                                              marginRight: responsiveHeight(1.5),
-                                            }}
-                                            onPress={() => {
-                                              setEditableData(prevData => ({
-                                                ...prevData,
-                                                employeeSalaryDetails: {
-                                                  ...prevData.employeeSalaryDetails,
-                                                  salaryType: {
-                                                    ...prevData
-                                                      .employeeSalaryDetails
-                                                      .salaryType,
-                                                    commissionSalary: {
-                                                      ...prevData
-                                                        .employeeSalaryDetails
-                                                        .salaryType
-                                                        .commissionSalary,
-                                                      services:
-                                                        prevData.employeeSalaryDetails.salaryType.commissionSalary.services.filter(
-                                                          (_: any, i: any) =>
-                                                            i !== index,
-                                                        ),
-                                                    },
-                                                  },
-                                                },
-                                              }));
-                                            }}>
-                                            <View style={{
-                                              backgroundColor: '#F9F9F9',
-                                              height: responsiveHeight(3),
-                                              width: responsiveWidth(5.9),
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              borderRadius: 10,
-                                            }}>
-                                              <Text
-                                                style={
-                                                  styles.removeButtonText
-                                                }>
-                                                ×
-                                              </Text>
-                                            </View>
-                                          </TouchableOpacity>
-                                        </View>
-                                      // ),
-                                    )}
-                                  </View>
-                                )} */}
-
-                              {/* {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
-                                editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue > 0 && ( */}
-                              {/* {Number(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || '0') > 0 && (
-                                  <View style={styles.servicesContainer}>
-                                    <View style={{
-                                      flexDirection: 'row',
-                                      justifyContent: 'space-between',
-                                      alignItems: 'center',
-                                      paddingHorizontal: responsiveWidth(3.5),
-                                      borderRadius: 5,
-                                      width: '100%',
-                                      gap: responsiveWidth(3.5),
-                                      marginBottom: responsiveHeight(1)
-                                    }}>
-                                      <View style={{
-                                        backgroundColor: '#F9F9F9',
-                                        width: responsiveWidth(75),
-                                        borderRadius: 10,
-                                        padding: 15,
-                                      }}>
-
-                                     
-                                        <View style={{
-                                          flexDirection: 'row',
-                                          justifyContent: 'space-between',
-                                        }}>
-                                          <Text style={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.7),
-                                            marginBottom: 3,
-                                          }}>
-                                            Commission:{' '}
-                                          </Text>
-                                          <Text style={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.7),
-                                            marginBottom: 3,
-                                          }}>
-                                            {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue}%
-                                          </Text>
-                                        </View>
-
-                                      
-                                        {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
-                                          Number(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue || '0') > 0 && (
-                                            <View style={{
-                                              flexDirection: 'row',
-                                              justifyContent: 'space-between',
-                                            }}>
-                                              <Text style={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                marginBottom: 3,
-                                              }}>
-                                                Target:
-                                              </Text>
-                                              <Text style={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                marginBottom: 3,
-                                              }}>
-                                                {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue}
-                                              </Text>
-                                            </View>
-                                          )}
-                                      </View>
-
-                                      <TouchableOpacity
-                                        style={{
-                                          marginRight: responsiveHeight(1.5),
-                                        }}
-                                        onPress={() => {
-                                          setEditableData(prevData => ({
-                                            ...prevData,
-                                            employeeSalaryDetails: {
-                                              ...prevData.employeeSalaryDetails,
-                                              salaryType: {
-                                                ...prevData.employeeSalaryDetails.salaryType,
-                                                commissionSalary: {
-                                                  ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-                                                  commissionValue: '0',
-                                                  targetValue: '0',
-                                                  targetBased: '', // <-- Reset this field too
-                                                },
-                                              },
-                                            },
-                                          }));
-                                        }}>
-                                        <View style={{
-                                          backgroundColor: '#F9F9F9',
-                                          height: responsiveHeight(3),
-                                          width: responsiveWidth(5.9),
-                                          alignItems: 'center',
-                                          justifyContent: 'center',
-                                          borderRadius: 10,
-                                        }}>
-                                          <Text style={styles.removeButtonText}>
-                                         
-                                            {'\u00D7'}
-                                          </Text>
-                                        </View>
-                                      </TouchableOpacity>
-                                    </View>
-                                  </View>
-                                )} */}
                               {editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
                                 editableData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue !== '0' && (
                                   <View style={styles.servicesContainer}>
@@ -5830,231 +5490,124 @@ const EmployeeProfileScreen = () => {
                     </>
                   )}
 
-                  {/* {editableData.employeeType === 'Freelance' && (
-                    <>
-                      {editableData.employeeSalaryDetails.type ===
-                        'Hourly' && (
-                          <View style={{ marginBottom: 0, }}>
-                            <Text style={{
-                              color: '#666',
-                              fontSize: responsiveFontSize(1.6),
-                              fontWeight: '500',
-                              marginLeft: responsiveWidth(3.5),
-                              marginTop: responsiveHeight(1),
-                              marginBottom: responsiveHeight(1)
-                            }}>Hourly salary *</Text>
-                            <TextInput
-                              style={{
-                                backgroundColor: '#f5f5f5',
-                                borderRadius: responsiveWidth(3),
-                                paddingHorizontal: responsiveWidth(4),
-                                height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(0),
-                                fontSize: responsiveFontSize(1.7),
-                                marginHorizontal: responsiveWidth(3.5),
-                                borderWidth: 0,
-                                color: '#000',
-                                fontWeight: '400'
-                              }}
-                              placeholder="Enter salary amount per hour"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              // value={String(
-                              //   editableData?.employeeSalaryDetails?.salaryType
-                              //     ?.hourlySalary?.perHourSalary || '',
-                              // )}
-                              value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary)}
-
-                              onChangeText={value =>
-                                setEditableData((prevData: { employeeSalaryDetails: { salaryType: any; }; }) => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      hourlySalary: { perHourSalary: value },
-                                    },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )}
-
-                      {editableData.employeeSalaryDetails.type ===
-                        'Commission' && (
-                          <View style={{ marginBottom: 0, }}>
-                            <Text style={{
-                              color: '#666',
-                              fontSize: responsiveFontSize(1.6),
-                              fontWeight: '500',
-                              marginLeft: responsiveWidth(3.5),
-                              marginTop: responsiveHeight(1),
-                              marginBottom: responsiveHeight(1)
-                            }}>Commission percentage *</Text>
-                            <TextInput
-                              style={{
-                                backgroundColor: '#f5f5f5',
-                                borderRadius: responsiveWidth(3),
-                                paddingHorizontal: responsiveWidth(4),
-                                height: responsiveHeight(6),
-                                marginBottom: responsiveHeight(3),
-                                fontSize: responsiveFontSize(1.7),
-                                marginHorizontal: responsiveWidth(3.5),
-                                borderWidth: 0,
-                                color: '#000',
-                                fontWeight: '400'
-                              }}
-                              placeholder="Enter commission percentage"
-                              keyboardType="numeric"
-                              placeholderTextColor="grey"
-                              // value={
-                              //   editableData.employeeSalaryDetails.salaryType
-                              //     .commissionSalary.commissionValue
-                              // }
-                              value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue)}
-
-                              onChangeText={value =>
-                                setEditableData(prevData => ({
-                                  ...prevData,
-                                  employeeSalaryDetails: {
-                                    ...prevData.employeeSalaryDetails,
-                                    salaryType: {
-                                      ...prevData.employeeSalaryDetails
-                                        .salaryType,
-                                      commissionSalary: {
-                                        ...prevData.employeeSalaryDetails
-                                          .salaryType.commissionSalary,
-                                        commissionValue: value,
-                                      },
-                                    },
-                                  },
-                                }))
-                              }
-                            />
-                          </View>
-                        )}
-                    </>
-                  )} */}
                   {editableData.employeeType === 'Freelance' && (
-  <>
-    {editableData.employeeSalaryDetails.type === 'Hourly' && (
-      <View style={{ marginBottom: 0 }}>
-        <Text style={{
-          color: '#666',
-          fontSize: responsiveFontSize(1.6),
-          fontWeight: '500',
-          marginLeft: responsiveWidth(3.5),
-          marginTop: responsiveHeight(1),
-          marginBottom: responsiveHeight(1)
-        }}>Hourly salary *</Text>
-        <TextInput
-          style={{
-            backgroundColor: '#f5f5f5',
-            borderRadius: responsiveWidth(3),
-            paddingHorizontal: responsiveWidth(4),
-            height: responsiveHeight(6),
-            marginBottom: responsiveHeight(0),
-            fontSize: responsiveFontSize(1.7),
-            marginHorizontal: responsiveWidth(3.5),
-            // borderWidth: validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary ? 1 : 0,
-            // borderColor: validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary ? '#ff0000' : 'transparent',
-            color: '#000',
-            fontWeight: '400'
-          }}
-          placeholder="Enter salary amount per hour"
-          keyboardType="numeric"
-          placeholderTextColor="grey"
-          value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary)}
-          onChangeText={value =>
-            setEditableData((prevData: { employeeSalaryDetails: { salaryType: any; }; }) => ({
-              ...prevData,
-              employeeSalaryDetails: {
-                ...prevData.employeeSalaryDetails,
-                salaryType: {
-                  ...prevData.employeeSalaryDetails.salaryType,
-                  hourlySalary: { perHourSalary: value },
-                },
-              },
-            }))
-          }
-        />
-        {/* ✅ Error message display */}
-        {validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary && (
-          <Text style={{
-            color: '#ff0000',
-            fontSize: responsiveFontSize(1.4),
-            marginLeft: responsiveWidth(3.5),
-            marginTop: responsiveHeight(0.5),
-            marginBottom: responsiveHeight(1)
-          }}>
-            {validationErrors.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary}
-          </Text>
-        )}
-      </View>
-    )}
+                    <>
+                      {editableData.employeeSalaryDetails.type === 'Hourly' && (
+                        <View style={{ marginBottom: 0 }}>
+                          <Text style={{
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.6),
+                            fontWeight: '500',
+                            marginLeft: responsiveWidth(3.5),
+                            marginTop: responsiveHeight(1),
+                            marginBottom: responsiveHeight(1)
+                          }}>Hourly salary *</Text>
+                          <TextInput
+                            style={{
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: responsiveWidth(3),
+                              paddingHorizontal: responsiveWidth(4),
+                              height: responsiveHeight(6),
+                              marginBottom: responsiveHeight(0),
+                              fontSize: responsiveFontSize(1.7),
+                              marginHorizontal: responsiveWidth(3.5),
+                              // borderWidth: validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary ? 1 : 0,
+                              // borderColor: validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary ? '#ff0000' : 'transparent',
+                              color: '#000',
+                              fontWeight: '400'
+                            }}
+                            placeholder="Enter salary amount per hour"
+                            keyboardType="numeric"
+                            placeholderTextColor="grey"
+                            value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary)}
+                            onChangeText={value =>
+                              setEditableData((prevData: { employeeSalaryDetails: { salaryType: any; }; }) => ({
+                                ...prevData,
+                                employeeSalaryDetails: {
+                                  ...prevData.employeeSalaryDetails,
+                                  salaryType: {
+                                    ...prevData.employeeSalaryDetails.salaryType,
+                                    hourlySalary: { perHourSalary: value },
+                                  },
+                                },
+                              }))
+                            }
+                          />
+                          {/* ✅ Error message display */}
+                          {validationErrors?.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary && (
+                            <Text style={{
+                              color: '#ff0000',
+                              fontSize: responsiveFontSize(1.4),
+                              marginLeft: responsiveWidth(3.5),
+                              marginTop: responsiveHeight(0.5),
+                              marginBottom: responsiveHeight(1)
+                            }}>
+                              {validationErrors.employeeSalaryDetails.salaryType.hourlySalary.perHourSalary}
+                            </Text>
+                          )}
+                        </View>
+                      )}
 
-    {editableData.employeeSalaryDetails.type === 'Commission' && (
-      <View style={{ marginBottom: 0 }}>
-        <Text style={{
-          color: '#666',
-          fontSize: responsiveFontSize(1.6),
-          fontWeight: '500',
-          marginLeft: responsiveWidth(3.5),
-          marginTop: responsiveHeight(1),
-          marginBottom: responsiveHeight(1)
-        }}>Commission percentage *</Text>
-        <TextInput
-          style={{
-            backgroundColor: '#f5f5f5',
-            borderRadius: responsiveWidth(3),
-            paddingHorizontal: responsiveWidth(4),
-            height: responsiveHeight(6),
-            marginBottom: responsiveHeight(0),
-            fontSize: responsiveFontSize(1.7),
-            marginHorizontal: responsiveWidth(3.5),
-            // borderWidth: validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue ? 1 : 0,
-            // borderColor: validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue ? '#ff0000' : 'transparent',
-            color: '#000',
-            fontWeight: '400'
-          }}
-          placeholder="Enter commission percentage"
-          keyboardType="numeric"
-          placeholderTextColor="grey"
-          value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue)}
-          onChangeText={value =>
-            setEditableData(prevData => ({
-              ...prevData,
-              employeeSalaryDetails: {
-                ...prevData.employeeSalaryDetails,
-                salaryType: {
-                  ...prevData.employeeSalaryDetails.salaryType,
-                  commissionSalary: {
-                    ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-                    commissionValue: value,
-                  },
-                },
-              },
-            }))
-          }
-        />
-        {/* ✅ Error message display */}
-        {validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue && (
-          <Text style={{
-            color: '#ff0000',
-            fontSize: responsiveFontSize(1.4),
-            marginLeft: responsiveWidth(3.5),
-            marginTop: responsiveHeight(0.5),
-            marginBottom: responsiveHeight(1)
-          }}>
-            {validationErrors.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}
-          </Text>
-        )}
-      </View>
-    )}
-  </>
-)}
+                      {editableData.employeeSalaryDetails.type === 'Commission' && (
+                        <View style={{ marginBottom: 0 }}>
+                          <Text style={{
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.6),
+                            fontWeight: '500',
+                            marginLeft: responsiveWidth(3.5),
+                            marginTop: responsiveHeight(1),
+                            marginBottom: responsiveHeight(1)
+                          }}>Commission percentage *</Text>
+                          <TextInput
+                            style={{
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: responsiveWidth(3),
+                              paddingHorizontal: responsiveWidth(4),
+                              height: responsiveHeight(6),
+                              marginBottom: responsiveHeight(0),
+                              fontSize: responsiveFontSize(1.7),
+                              marginHorizontal: responsiveWidth(3.5),
+                              // borderWidth: validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue ? 1 : 0,
+                              // borderColor: validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue ? '#ff0000' : 'transparent',
+                              color: '#000',
+                              fontWeight: '400'
+                            }}
+                            placeholder="Enter commission percentage"
+                            keyboardType="numeric"
+                            placeholderTextColor="grey"
+                            value={displayIfNotZero(editableData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue)}
+                            onChangeText={value =>
+                              setEditableData(prevData => ({
+                                ...prevData,
+                                employeeSalaryDetails: {
+                                  ...prevData.employeeSalaryDetails,
+                                  salaryType: {
+                                    ...prevData.employeeSalaryDetails.salaryType,
+                                    commissionSalary: {
+                                      ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                      commissionValue: value,
+                                    },
+                                  },
+                                },
+                              }))
+                            }
+                          />
+                          {/* ✅ Error message display */}
+                          {validationErrors?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue && (
+                            <Text style={{
+                              color: '#ff0000',
+                              fontSize: responsiveFontSize(1.4),
+                              marginLeft: responsiveWidth(3.5),
+                              marginTop: responsiveHeight(0.5),
+                              marginBottom: responsiveHeight(1)
+                            }}>
+                              {validationErrors.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}
+                            </Text>
+                          )}
+                        </View>
+                      )}
+                    </>
+                  )}
                 </View>
               )}
 

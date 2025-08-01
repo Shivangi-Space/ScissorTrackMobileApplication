@@ -197,8 +197,8 @@ const JobRoleDropdown = ({
         if (trimmed.length === 0) return;
     
         // Max length check
-        if (trimmed.length > 25) {
-            setJobRoleValidationError('Job role cannot exceed 25 characters');
+        if (trimmed.length > 50) {
+            setJobRoleValidationError('Job role cannot exceed 50 characters');
             return;
         }
     
@@ -511,7 +511,7 @@ const JobRoleDropdown = ({
                                     // onChangeText={setSearchText}
                                     onChangeText={(text) => {
                                         setSearchText(text);
-                                        if (text.length <= 25) {
+                                        if (text.length <= 50) {
                                             setJobRoleValidationError('');
                                         }
                                     }}

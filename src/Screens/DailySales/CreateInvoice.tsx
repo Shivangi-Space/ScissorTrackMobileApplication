@@ -25,7 +25,7 @@ import AddProductModal from '../Components/AddInventoryInvoiceModal';
 import AddServiceModal from '../Components/AddServiceInvoiceModal';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import { Dropdown } from 'react-native-element-dropdown';
-import { createClient, getAllClientList } from '../../Store/Api';
+import { createClient, createService, getAllClientList, getAllServiceList } from '../../Store/Api';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -108,6 +108,17 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const [refreshKey, setRefreshKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Service states
+  const [allServices, setAllServices] = useState<any[]>([]);
+  const [isServicesLoading, setIsServicesLoading] = useState(false);
+  const [serviceSearchQuery, setServiceSearchQuery] = useState('');
+  const [selectedServiceId, setSelectedServiceId] = useState<string>('');
+  const [showAddServiceForm, setShowAddServiceForm] = useState(false);
+  const [prefilledServiceData, setPrefilledServiceData] = useState({
+    serviceName: '',
+    serviceAmount: ''
+  });
 
   const filteredCustomers = React.useMemo(() => {
     if (!searchQuery) {
@@ -399,7 +410,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       }}>
         <Text style={{
           color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-          fontSize: responsiveFontSize(1.7),
+          fontSize: responsiveFontSize(1.6),
           paddingVertical: responsiveHeight(0.5),
           paddingLeft: responsiveWidth(2),
         }}>
@@ -413,6 +424,269 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             paddingLeft: responsiveWidth(2),
           }}>
             {item.phone}
+          </Text>
+        )}
+      </View>
+    );
+  };
+
+  // Add this filtered services computation
+  const filteredServices = React.useMemo(() => {
+    if (!serviceSearchQuery) {
+      return allServices;
+    }
+
+    const filtered = allServices.filter(service =>
+      (service.label && service.label.toLowerCase().includes(serviceSearchQuery.toLowerCase())) ||
+      (service.amount && service.amount.toString().includes(serviceSearchQuery))
+    );
+
+    // If no matches found and search query exists, add "Add this" option
+    if (filtered.length === 0 && serviceSearchQuery.trim()) {
+      return [{
+        label: `Add "${serviceSearchQuery}"`,
+        value: 'add_new_service',
+        isAddNew: true,
+        searchTerm: serviceSearchQuery.trim(),
+        amount: null
+      }];
+    }
+
+    return filtered;
+  }, [allServices, serviceSearchQuery]);
+
+  // Add this function to fetch services
+  const fetchServices = async () => {
+    try {
+      setIsServicesLoading(true);
+
+      // Replace 'getAllServicesList' with your actual API function
+      const response = await getAllServiceList(customerId, salonId);
+      console.log('Services API Response:', response);
+
+      if (response?.data) {
+        const servicesData = Array.isArray(response.data)
+          ? response.data
+          : [response.data];
+
+        const formattedServices = servicesData.map((service: any) => {
+          const serviceName = service.serviceName?.trim();
+          const serviceAmount = service.serviceAmount;
+
+          return {
+            label: serviceName || 'Unknown Service',
+            value: service.serviceId || '',
+            amount: serviceAmount || 0,
+            employeeId: service.employeeId || '',
+            employeeName: service.employeeName || '',
+            employeeCommission: service.employeeCommission || 0,
+            hasName: !!serviceName
+          };
+        });
+
+        setAllServices(formattedServices);
+      } else {
+        console.warn('Invalid response format from getAllServicesList:', response);
+        setAllServices([]);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Invalid services data format',
+          position: 'bottom',
+          visibilityTime: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching services:', error);
+      setAllServices([]);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to fetch services',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsServicesLoading(false);
+    }
+  };
+
+  // Add this useEffect to fetch services when customerId and salonId are available
+  useEffect(() => {
+    if (customerId && salonId) {
+      fetchServices();
+    }
+  }, [customerId, salonId]);
+
+  // Add this function to handle service selection
+  const handleServiceSelection = (item) => {
+    if (item && item.isAddNew) {
+      const searchTerm = item.searchTerm || '';
+      const isAmount = /^\d+$/.test(searchTerm);
+
+      if (isAmount) {
+        setPrefilledServiceData({
+          serviceName: '',
+          serviceAmount: searchTerm
+        });
+      } else {
+        setPrefilledServiceData({
+          serviceName: searchTerm,
+          serviceAmount: ''
+        });
+      }
+
+      setServiceSearchQuery('');
+      setShowAddServiceForm(true);
+    } else if (item && item.value) {
+      setSelectedServiceId(item.value);
+
+      const selectedServiceData = allServices.find(service => service.value === item.value);
+
+      if (selectedServiceData) {
+        // Add the selected service to services array
+        const newService = {
+          id: selectedServiceData.value || Date.now().toString(),
+          name: selectedServiceData.label || 'Unknown Service',
+          amount: selectedServiceData.amount || 0,
+          count: 1, // Default count
+          employeeId: selectedServiceData.employeeId || '',
+          employeeName: selectedServiceData.employeeName || '',
+          employeeCommission: selectedServiceData.employeeCommission || 0
+        };
+
+        setServices(prevServices => [...prevServices, newService]);
+      }
+
+      // Reset selection
+      setSelectedServiceId('');
+      setServiceSearchQuery('');
+    }
+  };
+
+  // Add this function to handle new service creation
+  const handleAddNewService = async (formData: any) => {
+    try {
+      setIsAdding(true);
+
+      const currentDate = new Date();
+      const day = String(currentDate.getDate()).padStart(2, '0');
+      const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+      const year = currentDate.getFullYear();
+      const formattedCreationDate = `${day}/${month}/${year}`;
+
+      const payload = {
+        ...formData,
+        customerId: customerId || '',
+        salonId: salonId || '',
+        serviceStatus: 'active',
+        dateCreated: formattedCreationDate,
+      };
+
+      // Replace 'createService' with your actual API function
+      const response = await createService(payload);
+
+      if (response?.data) {
+        await fetchServices();
+
+        // Add the new service to the services list
+        const newService = {
+          id: response.data.serviceId,
+          name: formData.serviceName,
+          amount: formData.serviceAmount,
+          count: 1,
+          employeeId: formData.employeeId || '',
+          employeeName: formData.employeeName || '',
+          employeeCommission: formData.employeeCommission || 0
+        };
+
+        setServices(prevServices => [...prevServices, newService]);
+
+        setShowAddServiceForm(false);
+        setPrefilledServiceData({
+          serviceName: '',
+          serviceAmount: ''
+        });
+        setServiceSearchQuery('');
+        setRefreshKey(prev => prev + 1);
+
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Service added successfully',
+          position: 'bottom',
+          visibilityTime: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error creating service:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to add service',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  // Add this function to render service items
+  const renderServiceItem = (item, selected) => {
+    if (item.isAddNew) {
+      return (
+        <View style={{
+          paddingVertical: responsiveHeight(1.2),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: '#E194D3',
+          marginVertical: responsiveHeight(0.2),
+        }}>
+          <Text style={{
+            color: '#fff',
+            fontSize: responsiveFontSize(1.7),
+            fontWeight: '600',
+            paddingLeft: responsiveWidth(2),
+          }}>
+            {item.label || ''}
+          </Text>
+          <Text style={{
+            color: '#fff',
+            fontSize: responsiveFontSize(1.4),
+            paddingLeft: responsiveWidth(2),
+            marginTop: responsiveHeight(0.2),
+          }}>
+            Tap to add new service
+          </Text>
+        </View>
+      );
+    }
+
+    // Normal service item
+    return (
+      <View style={{
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(3),
+        borderRadius: responsiveWidth(2),
+        backgroundColor: selected ? '#E194D3' : 'transparent',
+      }}>
+        <Text style={{
+          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+          fontSize: responsiveFontSize(1.6),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}>
+          {item.label || 'Unknown Service'}
+        </Text>
+        {/* Show amount as subtitle */}
+        {item.amount !== undefined && (
+          <Text style={{
+            color: selected ? '#eee' : '#666',
+            fontSize: responsiveFontSize(1.4),
+            paddingLeft: responsiveWidth(2),
+          }}>
+            ₹{item.amount || 0}
           </Text>
         )}
       </View>
@@ -889,9 +1163,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           ) : null}
         </View>
 
+
         {/* Services Section */}
-        {/* Services Section */}
-        <View style={styles.section}>
+        {/* <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.label}>Services*</Text>
             <TouchableOpacity onPress={() => setShowAddServiceModal(true)}>
@@ -899,6 +1173,159 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
+          {services.map((service) => (
+            <View key={service.id} style={styles.serviceCard}>
+              <View style={styles.serviceInfo}>
+                <View style={styles.serviceHeader}>
+                  <Text style={styles.serviceName}>
+                    {service.name} ×{service.count}
+                  </Text>
+                  <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
+                </View>
+              </View>
+              <View style={styles.servicePriceContainer}>
+                <Text style={styles.servicePrice}>₹ {service.amount}</Text>
+                <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
+              </View>
+              <View style={styles.serviceCommissionContainer}>
+                <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
+                  <MaterialIcons name="close" size={20} color="#000" />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View> */}
+        <View style={styles.section}>
+          <View>
+            <Text style={{
+              color: '#000',
+              fontSize: responsiveFontSize(1.8),
+              fontWeight: '500',
+              marginBottom: responsiveHeight(1),
+            }}>Services*</Text>
+
+            <View style={{
+              flexDirection: 'row', alignItems: 'center'
+            }}>
+              {allServices.length === 0 ? (
+                <View style={{
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  width: '83%',
+                  justifyContent: 'center',
+                  marginBottom: responsiveHeight(1)
+                }}>
+                  <Text style={{
+                    color: '#888',
+                    fontSize: responsiveFontSize(1.7),
+                  }}>
+                    {isServicesLoading ? 'Loading services...' : 'No services found'}
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%' }}>
+                  <View style={{ flex: 1, zIndex: 9 }}>
+                    <Dropdown
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                      }}
+                      itemTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                      }}
+                      placeholderStyle={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                      }}
+                      selectedTextStyle={{
+                        color: '#000',
+                        fontSize: responsiveFontSize(1.7),
+                        paddingVertical: responsiveHeight(0.5),
+                      }}
+                      containerStyle={{
+                        borderRadius: responsiveWidth(2),
+                        marginHorizontal: responsiveWidth(0.5),
+                        marginVertical: responsiveHeight(0.5),
+                      }}
+                      data={filteredServices}
+                      maxHeight={180}
+                      labelField="label"
+                      valueField="value"
+                      value={selectedServiceId}
+                      placeholder="Select service"
+                      search
+                      searchPlaceholder="Search by name or amount"
+                      renderInputSearch={() => (
+                        <TextInput
+                          style={{
+                            height: responsiveHeight(5),
+                            fontSize: responsiveFontSize(1.7),
+                            paddingHorizontal: responsiveWidth(4),
+                            marginHorizontal: responsiveWidth(1),
+                            marginTop: responsiveHeight(0.5),
+                            color: '#000',
+                            backgroundColor: '#f5f5f5',
+                            borderRadius: responsiveWidth(2),
+                            marginBottom: responsiveHeight(1),
+                          }}
+                          placeholder="Search by name or amount"
+                          placeholderTextColor="#888"
+                          value={serviceSearchQuery}
+                          onChangeText={text => setServiceSearchQuery(text)}
+                        />
+                      )}
+                      flatListProps={{
+                        extraData: refreshKey,
+                        initialNumToRender: 20,
+                        removeClippedSubviews: false
+                      }}
+                      onChange={handleServiceSelection}
+                      activeColor="#E194D3"
+                      renderItem={renderServiceItem}
+                    />
+                  </View>
+                </View>
+              )}
+
+              <TouchableOpacity
+                onPress={() => setShowAddServiceForm(true)}
+                style={{
+                  marginLeft: responsiveWidth(2),
+                  borderRadius: responsiveWidth(2),
+                  width: responsiveHeight(5.5),
+                  height: responsiveHeight(5.5),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <LinearGradient
+                  colors={['#E194D3', '#273186']}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
+                  locations={[0, 1]}
+                  style={{
+                    height: responsiveHeight(5),
+                    width: responsiveHeight(5),
+                    borderRadius: responsiveHeight(3),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Display selected services */}
           {services.map((service) => (
             <View key={service.id} style={styles.serviceCard}>
               <View style={styles.serviceInfo}>
@@ -1046,7 +1473,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       </TouchableOpacity>
 
       {/* Modals */}
-      {showAddServiceModal && (
+      <AddServiceModal
+        visible={showAddServiceForm}
+        onClose={() => {
+          setShowAddServiceForm(false);
+          setPrefilledServiceData({
+            serviceName: '',
+            serviceAmount: ''
+          });
+        }}
+        salonId={salonId}
+        customerId={customerId}
+        prefilledData={prefilledServiceData}
+        onSubmit={handleAddNewService}
+      />
+
+      {/* {showAddServiceModal && (
         <AddServiceModal
           visible={true}
           onClose={() => setShowAddServiceModal(false)}
@@ -1055,7 +1497,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             setShowAddServiceModal(false);
           }}
         />
-      )}
+      )} */}
 
       <AddProductModal
         visible={showAddProductModal}
@@ -1198,13 +1640,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   customerName: {
-    fontSize: 16,
+    fontSize: responsiveFontSize(2),
     fontWeight: '600',
     color: '#333333',
     marginBottom: 4,
   },
   customerPhone: {
-    fontSize: 14,
+    fontSize: responsiveFontSize(1.6),
     color: '#666666',
     marginTop: 4,
   },

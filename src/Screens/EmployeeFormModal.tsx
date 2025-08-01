@@ -829,6 +829,67 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     };
 
 
+    // const handleAddService = () => {
+    //     console.log('Target set or not:', {
+    //         commissionValue: commissionValue,
+    //         targetValue: targetValue,
+    //         employeeData: employeeData,
+    //         selectedService: selectedService,
+    //     });
+
+    //     // Reset validation errors
+    //     setModalValidationErrors({ service: '', commission: '', target: '' });
+    //     let hasErrors = false;
+    //     const newErrors = {
+    //         service: '',
+    //         commission: '',
+    //         target: ''
+    //     };
+
+    //     // Validate commission
+    //     if (!commissionValue) {
+    //         newErrors.commission = 'This field is required';
+    //         hasErrors = true;
+    //     }
+
+    //     // Validate target if targetBased is 'Yes'
+    //     if (employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' && !targetValue) {
+    //         newErrors.target = 'This field is required';
+    //         hasErrors = true;
+    //     }
+
+    //     setModalValidationErrors(newErrors);
+
+    //     if (!hasErrors) {
+    //         const targetBased = employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased || 'No';
+
+    //         setEmployeeData((prevData: any) => {
+    //             const updatedData = {
+    //                 ...prevData,
+    //                 employeeSalaryDetails: {
+    //                     ...(prevData?.employeeSalaryDetails || {}),
+    //                     salaryType: {
+    //                         ...(prevData?.employeeSalaryDetails?.salaryType || {}),
+    //                         commissionSalary: {
+    //                             ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
+    //                             commissionValue: parseFloat(commissionValue) || 0, // Convert to number and set the entered commission value
+    //                             targetValue: targetBased === 'Yes' ? (parseFloat(targetValue) || 0) : 0, // Only set target if targetBased is 'Yes'
+    //                         },
+    //                     },
+    //                 },
+    //             };
+
+    //             return updatedData;
+    //         });
+
+    //         // Reset modal state
+    //         setIsServiceModalVisible(false);
+    //         setSelectedService(null);
+    //         setCommissionValue('');
+    //         setTargetValue('');
+    //         setModalValidationErrors({ service: '', commission: '', target: '' });
+    //     }
+    // };
     const handleAddService = () => {
         console.log('Target set or not:', {
             commissionValue: commissionValue,
@@ -849,6 +910,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         // Validate commission
         if (!commissionValue) {
             newErrors.commission = 'This field is required';
+            hasErrors = true;
+        }
+        else if (Number(commissionValue) === 0) {
+            newErrors.commission = 'Commission percentage cannot be zero';
             hasErrors = true;
         }
 
@@ -872,8 +937,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             ...(prevData?.employeeSalaryDetails?.salaryType || {}),
                             commissionSalary: {
                                 ...(prevData?.employeeSalaryDetails?.salaryType?.commissionSalary || {}),
-                                commissionValue: parseFloat(commissionValue) || 0, // Convert to number and set the entered commission value
-                                targetValue: targetBased === 'Yes' ? (parseFloat(targetValue) || 0) : 0, // Only set target if targetBased is 'Yes'
+                                commissionValue: parseFloat(commissionValue) || 0,
+                                targetValue: targetBased === 'Yes' ? (parseFloat(targetValue) || 0) : 0,
                             },
                         },
                     },
@@ -890,7 +955,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             setModalValidationErrors({ service: '', commission: '', target: '' });
         }
     };
-
 
     const capitalizeFirstLetter = (string: string) => {
         return string.charAt(0).toUpperCase() + string.slice(1);
@@ -2286,14 +2350,23 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 /^[A-Za-z]+(\s*[A-Za-z]*)*$/,
                 'Only alphabet characters are allowed with space between names',
             )
-            .max(25, 'Employee name cannot exceed 25 characters')
+            .max(50, 'Employee name cannot exceed 50 characters')
             .required('This field is required'),
 
+        // employeeEmail: yup
+        //     .string()
+        //     .email('Invalid email format')   // ✅ Allow any valid email address
+        //     .nullable()
+        //     .transform((curr, orig) => (orig === '' ? null : curr)),
         employeeEmail: yup
             .string()
-            .email('Invalid email format')   // ✅ Allow any valid email address
+            .matches(
+                /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+                'Invalid email format'
+            )
             .nullable()
             .transform((curr, orig) => (orig === '' ? null : curr)),
+
 
         employeeJobRole: yup
             .string()
@@ -4759,8 +4832,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 marginLeft: responsiveWidth(3.5),
                                                                 marginTop: responsiveHeight(1),
                                                             }}>
-                                                                {/* Do you want to add target? */}
-                                                                {/* Do you want to give commission on target basis? */}
+
                                                                 Want to give commission on targets?
                                                             </Text>
                                                             <View style={styles.radioContainer}>
@@ -5021,19 +5093,49 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                     placeholder="Enter commission percentage *"
                                                                                     keyboardType="numeric"
                                                                                     value={commissionValue}
+                                                                                    // onChangeText={(value) => {
+                                                                                    //     const numValue = Number(value);
+                                                                                    //     if (!isNaN(numValue) && numValue <= 100) {
+                                                                                    //         setCommissionValue(value);
+                                                                                    //         setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                    //     } else if (value === '') {
+                                                                                    //         setCommissionValue('');
+                                                                                    //         setModalValidationErrors(prev => ({ ...prev, commission: '' }));
+                                                                                    //     } else {
+                                                                                    //         setModalValidationErrors(prev => ({
+                                                                                    //             ...prev,
+                                                                                    //             commission: 'Commission percentage cannot exceed 100%'
+                                                                                    //         }));
+                                                                                    //     }
+                                                                                    // }}
                                                                                     onChangeText={(value) => {
                                                                                         const numValue = Number(value);
-                                                                                        if (!isNaN(numValue) && numValue <= 100) {
-                                                                                            setCommissionValue(value);
-                                                                                            setModalValidationErrors(prev => ({ ...prev, commission: '' }));
-                                                                                        } else if (value === '') {
+                                                                                        if (value === '') {
                                                                                             setCommissionValue('');
                                                                                             setModalValidationErrors(prev => ({ ...prev, commission: '' }));
-                                                                                        } else {
+                                                                                        }
+                                                                                        else if (isNaN(numValue)) {
+                                                                                            setModalValidationErrors(prev => ({
+                                                                                                ...prev,
+                                                                                                commission: 'Please enter a valid number'
+                                                                                            }));
+                                                                                        }
+                                                                                        else if (numValue === 0) {
+                                                                                            setCommissionValue(value);
+                                                                                            setModalValidationErrors(prev => ({
+                                                                                                ...prev,
+                                                                                                commission: 'Commission percentage cannot be zero'
+                                                                                            }));
+                                                                                        }
+                                                                                        else if (numValue > 100) {
                                                                                             setModalValidationErrors(prev => ({
                                                                                                 ...prev,
                                                                                                 commission: 'Commission percentage cannot exceed 100%'
                                                                                             }));
+                                                                                        }
+                                                                                        else {
+                                                                                            setCommissionValue(value);
+                                                                                            setModalValidationErrors(prev => ({ ...prev, commission: '' }));
                                                                                         }
                                                                                     }}
                                                                                     placeholderTextColor="grey"
@@ -5154,13 +5256,13 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
 
                                                         {/* {Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue) > 0 && ( */}
-                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
+                                                        {/* {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
                                                             employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' &&
                                                             employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (
                                                                 <View style={styles.servicesContainer}>
                                                                     <View style={styles.serviceListItem}>
                                                                         <View style={styles.serviceContent}>
-                                                                            {/* Commission - Always show */}
+                                                                   
                                                                             <View style={styles.serviceCommRow}>
                                                                                 <Text style={styles.serviceListText}>
                                                                                     Commission:{' '}
@@ -5170,7 +5272,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 </Text>
                                                                             </View>
 
-                                                                            {/* Target - Only show if targetValue exists and targetBased is 'Yes' */}
                                                                             {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
                                                                                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
                                                                                 employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '' &&
@@ -5188,7 +5289,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                         <TouchableOpacity
                                                                             style={styles.removeServiceButton}
                                                                             onPress={() => {
-                                                                                setEmployeeData(prevData => ({
+                                                                                setEmployeeData((prevData: { employeeSalaryDetails: { salaryType: { commissionSalary: any; }; }; }) => ({
                                                                                     ...prevData,
                                                                                     employeeSalaryDetails: {
                                                                                         ...prevData.employeeSalaryDetails,
@@ -5204,13 +5305,86 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                     },
                                                                                 }));
                                                                             }}>
-                                                                            <View style={styles.crossCircle}>
-                                                                                <Text style={styles.removeButtonText}>{'\u00D7'}</Text>
+                                                                             <Ionicons
+                                                                                    name="close-circle-outline"
+                                                                                    size={responsiveFontSize(2.3)}
+                                                                                    color="#999"
+                                                                                    style={{ marginLeft: responsiveWidth(2) }}
+                                                                                />
+                                                                        </TouchableOpacity>
+                                                                    </View>
+                                                                </View>
+                                                            )} */}
+
+                                                        {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
+                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' &&
+                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (
+                                                                <View style={styles.servicesContainer}>
+                                                                    <View style={styles.serviceListItem}>
+                                                                        <View style={styles.serviceContent}>
+                                                                            {/* Commission - Always show */}
+                                                                            <View style={styles.serviceCommRow}>
+                                                                                <Text style={styles.serviceListText}>
+                                                                                    Commission:{' '}
+                                                                                </Text>
+                                                                                <Text style={styles.serviceListText}>
+                                                                                    {employeeData.employeeSalaryDetails.salaryType.commissionSalary.commissionValue}%
+                                                                                </Text>
+                                                                            </View>
+
+                                                                            {/* Target - Show if targetBased is 'Yes' and value is valid */}
+                                                                            {employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetBased === 'Yes' &&
+                                                                                employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue &&
+                                                                                employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue !== '' &&
+                                                                                employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue !== '0' && (
+                                                                                    <View style={styles.serviceTargetRow}>
+                                                                                        <Text style={styles.serviceListText}>
+                                                                                            Target:
+                                                                                        </Text>
+                                                                                        <Text style={styles.serviceListText}>
+                                                                                            {employeeData.employeeSalaryDetails.salaryType.commissionSalary.targetValue}
+                                                                                        </Text>
+                                                                                    </View>
+                                                                                )}
+                                                                        </View>
+
+                                                                        <TouchableOpacity
+                                                                            style={styles.removeServiceButton}
+                                                                            onPress={() => {
+                                                                                setEmployeeData(prevData => ({
+                                                                                    ...prevData,
+                                                                                    employeeSalaryDetails: {
+                                                                                        ...prevData.employeeSalaryDetails,
+                                                                                        salaryType: {
+                                                                                            ...prevData.employeeSalaryDetails.salaryType,
+                                                                                            commissionSalary: {
+                                                                                                ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
+                                                                                                commissionValue: '0',
+                                                                                                targetValue: '0',
+                                                                                                targetBased: '',
+                                                                                            },
+                                                                                        },
+                                                                                    },
+                                                                                }));
+                                                                            }}
+                                                                        >
+                                                                            <View style={{
+                                                                                backgroundColor: '#F9F9F9',
+                                                                                height: responsiveHeight(3),
+                                                                                width: responsiveWidth(5.9),
+                                                                                alignItems: 'center',
+                                                                                justifyContent: 'center',
+                                                                                borderRadius: 10,
+                                                                            }}>
+                                                                                <Text style={styles.removeButtonText}>
+                                                                                    {'\u00D7'}
+                                                                                </Text>
                                                                             </View>
                                                                         </TouchableOpacity>
                                                                     </View>
                                                                 </View>
                                                             )}
+
                                                     </View>
                                                 </View>
                                             )}

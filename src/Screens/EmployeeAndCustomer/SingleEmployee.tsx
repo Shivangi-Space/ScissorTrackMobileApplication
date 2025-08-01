@@ -124,18 +124,112 @@ const SingleEmployeeScreen = () => {
     }
   };
 
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     let isMounted = true;
+
+  //     const fetchEmployeeDetails = async () => {
+  //       if (!employeeId || !org?.customerId || !org?.salonId) return;
+
+  //       try {
+  //         if (isInitialLoad) {
+  //           setLoading(true);
+  //         } else {
+  //           setIsLoading(true); // Use a less intrusive loading state
+  //         }
+  //         const filterDate = getFilterDateValue(selectedTimeRange);
+  //         const response = await getSingleEmployee(
+  //           org.customerId,
+  //           org.salonId,
+  //           employeeId,
+  //           filterDate
+  //         );
+
+  //         console.log('Raw API Response:', JSON.stringify(response, null, 2));
+
+  //         if (isMounted && response?.data) {
+  //           setEmployee(response.data);
+
+  //           const servicesData = response.data.servicesProvided || [];
+  //           const servicesGivenData = response.data.servicesFromInvoice || [];
+
+  //           setServicesProvided(servicesData);
+  //           setServicesFromInvoice(servicesGivenData);
+
+  //           const initialServices =
+  //             servicesFromInvoice
+
+  //           const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
+  //           setUniqueServices(serviceCategories);
+
+  //           const productsData = response?.data?.productsSold || [];
+
+  //           const enrichedProducts = productsData.map(product => ({
+  //             productId: product.productId,
+  //             inventoryId: product.inventoryId,
+  //             productName: product.productName || 'Unknown Product',
+  //             price: product.price || 0,
+  //             sku: product.sku || '',
+  //             brand: product.brand ? {
+  //               brandId: product.brand.brandId,
+  //               brandName: product.brand.brandName
+  //             } : null,
+  //             category: {
+  //               productCategoryId: product.productCategoryId,
+  //               productCategoryName: product.productCategoryName ||
+  //                 (categoryMap[product.productCategoryId] || 'Uncategorized')
+  //             },
+  //             stockDetails: {
+  //               stockQuantity: product.stockQuantity || 0,
+  //               currentStock: product.currentStock || 0,
+  //               minimumStock: product.minimumStock || 5
+  //             },
+  //             createdAt: product.createdAt,
+  //             updatedAt: product.updatedAt
+  //           }));
+
+  //           setProductList(productsData);
+  //           setFilteredProductList(productsData);
+
+  //           const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
+  //           const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
+  //           const allExpenses = [
+  //             ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
+  //             ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
+  //           ];
+  //           setExpenseList(allExpenses);
+  //           setfilteredExpenseList(allExpenses);
+  //         }
+  //       } catch (error) {
+  //         console.error('Error fetching employee details:', error);
+  //       } finally {
+  //         if (isMounted) {
+  //           setLoading(false);
+  //           setIsLoading(false);
+  //           setIsInitialLoad(false);
+  //         }
+  //       }
+  //     };
+
+  //     fetchEmployeeDetails();
+
+  //     return () => {
+  //       isMounted = false;
+  //     };
+  //   }, [employeeId, org?.customerId, org?.salonId, selectedTimeRange, startDate, endDate, isInitialLoad]) // ✅ Add filterDate here
+  // );
   useFocusEffect(
     useCallback(() => {
       let isMounted = true;
-
+  
       const fetchEmployeeDetails = async () => {
         if (!employeeId || !org?.customerId || !org?.salonId) return;
-
+  
         try {
           if (isInitialLoad) {
             setLoading(true);
           } else {
-            setIsLoading(true); // Use a less intrusive loading state
+            setIsLoading(true);
           }
           const filterDate = getFilterDateValue(selectedTimeRange);
           const response = await getSingleEmployee(
@@ -144,26 +238,23 @@ const SingleEmployeeScreen = () => {
             employeeId,
             filterDate
           );
-
+  
           console.log('Raw API Response:', JSON.stringify(response, null, 2));
-
+  
           if (isMounted && response?.data) {
             setEmployee(response.data);
-
+  
             const servicesData = response.data.servicesProvided || [];
             const servicesGivenData = response.data.servicesFromInvoice || [];
-
+  
             setServicesProvided(servicesData);
             setServicesFromInvoice(servicesGivenData);
-
-            const initialServices =
-              servicesFromInvoice
-
+  
             const serviceCategories = ['all', ...new Set(servicesData.map(service => service.serviceCategoryName))];
             setUniqueServices(serviceCategories);
-
+  
             const productsData = response?.data?.productsSold || [];
-
+  
             const enrichedProducts = productsData.map(product => ({
               productId: product.productId,
               inventoryId: product.inventoryId,
@@ -187,18 +278,23 @@ const SingleEmployeeScreen = () => {
               createdAt: product.createdAt,
               updatedAt: product.updatedAt
             }));
-
+  
             setProductList(productsData);
             setFilteredProductList(productsData);
-
+  
+            // ✅ FIXED: Properly handle expenses based on time range
             const paidExpenses = response.data.expenseDetails?.paidExpenses || [];
             const dueExpenses = response.data.expenseDetails?.dueExpenses || [];
             const allExpenses = [
               ...paidExpenses.map(expense => ({ ...expense, status: 'paid' })),
               ...dueExpenses.map(expense => ({ ...expense, status: 'due' }))
             ];
+            
+            // Set the full expense list
             setExpenseList(allExpenses);
-            setfilteredExpenseList(allExpenses);
+            
+            // Apply current filter to the new expense data
+            applyExpenseFilter(allExpenses, selectedExpenseFilter);
           }
         } catch (error) {
           console.error('Error fetching employee details:', error);
@@ -210,13 +306,13 @@ const SingleEmployeeScreen = () => {
           }
         }
       };
-
+  
       fetchEmployeeDetails();
-
+  
       return () => {
         isMounted = false;
       };
-    }, [employeeId, org?.customerId, org?.salonId, selectedTimeRange, startDate, endDate, isInitialLoad]) // ✅ Add filterDate here
+    }, [employeeId, org?.customerId, org?.salonId, selectedTimeRange, startDate, endDate, isInitialLoad])
   );
 
   const handleTimeRangeChange = (range: string) => {
@@ -273,7 +369,7 @@ const SingleEmployeeScreen = () => {
       };
     });
 
-    console.log('Enriched products:', enriched);
+    console.log('Enriched inventory:', enriched);
 
     setProductList(enriched);
     applyProductFilter(enriched, selectedProductFilter || 'all');
@@ -407,11 +503,15 @@ const SingleEmployeeScreen = () => {
       setfilteredExpenseList(expenses);
     } else {
       const filtered = expenses.filter(expense => expense.status === filterValue);
-      setfilteredExpenseList(filtered); // ✅ Correct
-
+      setfilteredExpenseList(filtered);
     }
   };
-
+  useEffect(() => {
+    if (expenseList.length > 0) {
+      applyExpenseFilter(expenseList, selectedExpenseFilter);
+    }
+  }, [expenseList, selectedExpenseFilter]);
+  
   const formatDate = (dateString) => {
     if (!dateString) return 'No date';
 
@@ -695,7 +795,7 @@ const SingleEmployeeScreen = () => {
                   </View>
                   <View style={styles.amountContainer}>
                     <Text style={styles.amountText}>
-                      ₹{expense.expenseAmount}
+                    ₹{formatIndianNumber(expense.expenseAmount)}
                     </Text>
                     <Image
                       source={require('../../assets/Icons/arrowleft.png')}
@@ -740,6 +840,7 @@ const SingleEmployeeScreen = () => {
       </View>
     )
   }
+  
 
   return (
     <View style={styles.container}>
@@ -896,7 +997,7 @@ const SingleEmployeeScreen = () => {
                   <Text style={styles.cardLabel}>Total Income</Text>
                   <Text style={styles.cardValue}>
                     {/* ₹ {employee?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '0'} */}
-                    ₹ {employee?.totalCommissionAmount}
+                    ₹ {formatIndianNumber(employee?.totalCommissionAmount)}
                   </Text>
                 </View>
               </View>
@@ -907,12 +1008,14 @@ const SingleEmployeeScreen = () => {
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>
-                {selectedTab === 'Products' ? 'Product-based Income' : 'Service-based Income'}
+                {selectedTab === 'Products' ? 'Inventory-based Income' : 'Service-based Income'}
               </Text>
               <Text style={styles.cardValue}>
-                ₹{selectedTab === 'Products'
+                ₹{formatIndianNumber(
+                  selectedTab === 'Products'
                   ? employee?.totalProductCommissionAmount || 0
-                  : employee?.totalServiceCommissionAmount || 0}
+                  : employee?.totalServiceCommissionAmount || 0
+                )}
               </Text>
             </View>
           </View>
@@ -948,7 +1051,7 @@ const SingleEmployeeScreen = () => {
             <>
               <View style={styles.card}>
                 <View style={styles.cardContent}>
-                  <Text style={styles.cardLabel}>Product sold count</Text>
+                  <Text style={styles.cardLabel}>Inventory sold count</Text>
                   <Text style={styles.cardValue}>
                     {employee?.totalProductCount || 0}
                   </Text>
@@ -957,9 +1060,11 @@ const SingleEmployeeScreen = () => {
 
               <View style={styles.card}>
                 <View style={styles.cardContent}>
-                  <Text style={styles.cardLabel}>Product income</Text>
+                  <Text style={styles.cardLabel}>Inventory income</Text>
                   <Text style={styles.cardValue}>
-                    ₹{employee?.totalProductIncome || 0}
+                    ₹{formatIndianNumber(
+                      employee?.totalProductIncome || 0
+                    )}
                   </Text>
                 </View>
               </View>
@@ -972,7 +1077,9 @@ const SingleEmployeeScreen = () => {
                 <View style={styles.cardContent}>
                   <Text style={styles.cardLabel}>Expense paid amount</Text>
                   <Text style={styles.cardValue}>
-                    ₹{employee?.expenseDetails?.totalPaidAmount || 0}
+                    ₹{formatIndianNumber(
+                      employee?.expenseDetails?.totalPaidAmount || 0
+                    )}
                   </Text>
                 </View>
               </View>
@@ -981,7 +1088,9 @@ const SingleEmployeeScreen = () => {
                 <View style={styles.cardContent}>
                   <Text style={styles.cardLabel}>Expense due amount</Text>
                   <Text style={styles.cardValue}>
-                    ₹{employee?.expenseDetails?.totalDueAmount || 0}
+                    ₹{formatIndianNumber(
+                      employee?.expenseDetails?.totalDueAmount || 0
+                    )}
                   </Text>
                 </View>
               </View>
@@ -1015,7 +1124,7 @@ const SingleEmployeeScreen = () => {
             styles.tabText,
             selectedTab === 'Products' && styles.activeTabText,
           ]}>
-            Products
+            Inventory
           </Text>
         </TouchableOpacity>
 
@@ -1078,14 +1187,19 @@ const SingleEmployeeScreen = () => {
                 styles.subTab, // same style used for service tabs
                 selectedExpenseFilter === status && styles.activeTab
               ]}
+              // onPress={() => {
+              //   setSelectedExpenseFilter(status);
+              //   if (status === 'all') {
+              //     setfilteredExpenseList([...expenseList]);
+              //   } else {
+              //     const filtered = expenseList.filter(exp => exp.status === status);
+              //     setfilteredExpenseList(filtered);
+              //   }
+              // }}
               onPress={() => {
                 setSelectedExpenseFilter(status);
-                if (status === 'all') {
-                  setfilteredExpenseList([...expenseList]);
-                } else {
-                  const filtered = expenseList.filter(exp => exp.status === status);
-                  setfilteredExpenseList(filtered);
-                }
+                // ✅ FIXED: Apply filter to current expense list
+                applyExpenseFilter(expenseList, status);
               }}
             >
               <Text
