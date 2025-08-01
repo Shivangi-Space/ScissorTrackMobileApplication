@@ -2520,6 +2520,15 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 }),
 
                 commissionSalary: yup.object().shape({
+                    targetBased: yup
+                        .string()
+                        .when('$type', {
+                            is: 'Fixed + Commission',
+                            then: (schema) => schema
+                                .required('This field is required') // Custom message here
+                                .oneOf(['Yes', 'No'], 'This field is required'), // Same custom message
+                            otherwise: (schema) => schema.nullable()
+                        }),
                     commissionValue: yup
                         .number()
                         .typeError('Commission percentage must be a number')
@@ -2750,7 +2759,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         setShiftTimeModalVisible(false);
         showToast(
             'Sucess',
-            'Shift times added successfully',
+            'Shift time added successfully',
             'success'
         )
         return true; // Return true for successful save
@@ -4833,7 +4842,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 marginTop: responsiveHeight(1),
                                                             }}>
 
-                                                                Want to give commission on targets?
+                                                                Want to give commission on targets? *
                                                             </Text>
                                                             <View style={styles.radioContainer}>
                                                                 <TouchableOpacity
@@ -4878,6 +4887,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 },
                                                                             },
                                                                         }));
+                                                                        setValidationErrors(prev => ({ ...prev, targetBased: '' }));
                                                                         setIsServiceModalVisible(true);
                                                                     }}
                                                                 >
@@ -4937,6 +4947,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 },
                                                                             },
                                                                         }));
+                                                                        setValidationErrors(prev => ({ ...prev, targetBased: '' }));
                                                                         setIsServiceModalVisible(true);
                                                                     }}
                                                                 >
@@ -5253,6 +5264,16 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 </Modal>
                                                             </View>
                                                         </View>
+                                                        {validationErrors?.targetBased && (
+                                                            <Text style={{
+                                                                color: 'red',
+                                                                fontSize: 10,
+                                                                marginLeft: responsiveWidth(3.5),
+                                                                marginTop: 4,
+                                                            }}>
+                                                                {validationErrors.targetBased}
+                                                            </Text>
+                                                        )}
 
 
                                                         {/* {Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue) > 0 && ( */}
@@ -6734,8 +6755,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'flex-start',
         marginTop: 8,
-        marginLeft: 15,
-        gap: 1,
+        marginLeft: 12,
+        gap: 0,
     },
     radioButton: {
         paddingVertical: 8,
@@ -6818,7 +6839,7 @@ const styles = StyleSheet.create({
     checkboxRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginRight: 20,
+        marginRight: 12,
     },
     circularCheckbox: {
         height: 12,
