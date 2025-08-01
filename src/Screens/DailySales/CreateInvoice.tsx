@@ -23,6 +23,7 @@ import Toast from 'react-native-toast-message';
 import AddCustomerModal from '../Components/AddCustomerModal';
 import AddProductModal from '../Components/AddInventoryInvoiceModal';
 import AddServiceModal from '../Components/AddServiceInvoiceModal';
+import AddServiceFormModal from '../Components/AddServiceModal';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import { Dropdown } from 'react-native-element-dropdown';
 import { createClient, createService, getAllClientList, getAllServiceList } from '../../Store/Api';
@@ -119,6 +120,16 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     serviceName: '',
     serviceAmount: ''
   });
+  const [showAddServiceFormModal, setShowAddServiceFormModal] = useState(false);
+  const [serviceModalData, setServiceModalData] = useState<Service>({
+    id: '',
+    name: '',
+    amount: 0,
+    count: 1,
+    employeeId: '',
+    employeeName: '',
+    employeeCommission: 0
+  });
 
   const filteredCustomers = React.useMemo(() => {
     if (!searchQuery) {
@@ -162,6 +173,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   useEffect(() => {
     console.log('Customer state changed:', customer);
   }, [customer]);
+
+  const capitalizeFirstLetter = (string: string) => {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
 
   const getSalonIdFromLocalStorage = async () => {
     try {
@@ -455,7 +470,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     return filtered;
   }, [allServices, serviceSearchQuery]);
 
-  // Add this function to fetch services
+
   const fetchServices = async () => {
     try {
       setIsServicesLoading(true);
@@ -469,14 +484,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           ? response.data
           : [response.data];
 
+        // Log raw services data from API
+        console.log('Raw Services Data from API:', servicesData);
+
         const formattedServices = servicesData.map((service: any) => {
           const serviceName = service.serviceName?.trim();
-          const serviceAmount = service.serviceAmount;
+          const currentServiceAmount = service.currentServiceAmount || 0; // Use currentServiceAmount
+
+          console.log(`Service: ${serviceName}, Current Amount: ${currentServiceAmount}`);
 
           return {
             label: serviceName || 'Unknown Service',
             value: service.serviceId || '',
-            amount: serviceAmount || 0,
+            amount: currentServiceAmount, // Use currentServiceAmount instead of serviceAmount
             employeeId: service.employeeId || '',
             employeeName: service.employeeName || '',
             employeeCommission: service.employeeCommission || 0,
@@ -484,6 +504,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           };
         });
 
+        console.log('Formatted Services for Dropdown:', formattedServices);
         setAllServices(formattedServices);
       } else {
         console.warn('Invalid response format from getAllServicesList:', response);
@@ -510,7 +531,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setIsServicesLoading(false);
     }
   };
-
   // Add this useEffect to fetch services when customerId and salonId are available
   useEffect(() => {
     if (customerId && salonId) {
@@ -521,6 +541,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   // Add this function to handle service selection
   const handleServiceSelection = (item) => {
     if (item && item.isAddNew) {
+      // Handle adding new service
       const searchTerm = item.searchTerm || '';
       const isAmount = /^\d+$/.test(searchTerm);
 
@@ -539,28 +560,70 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setServiceSearchQuery('');
       setShowAddServiceForm(true);
     } else if (item && item.value) {
-      setSelectedServiceId(item.value);
-
+      // Find the selected service data
       const selectedServiceData = allServices.find(service => service.value === item.value);
 
       if (selectedServiceData) {
-        // Add the selected service to services array
-        const newService = {
-          id: selectedServiceData.value || Date.now().toString(),
-          name: selectedServiceData.label || 'Unknown Service',
+        // Open the AddServiceModal with prefilled data
+        setServiceModalData({
+          id: selectedServiceData.value,
+          name: selectedServiceData.label,
           amount: selectedServiceData.amount || 0,
-          count: 1, // Default count
+          count: 1,
           employeeId: selectedServiceData.employeeId || '',
           employeeName: selectedServiceData.employeeName || '',
           employeeCommission: selectedServiceData.employeeCommission || 0
-        };
+        });
 
-        setServices(prevServices => [...prevServices, newService]);
+        setShowAddServiceModal(true);
       }
 
       // Reset selection
       setSelectedServiceId('');
       setServiceSearchQuery('');
+    }
+  };
+
+  const handleNewServiceAdded = async (newService: any) => {
+    try {
+      // Close the add service form modal
+      setShowAddServiceFormModal(false);
+
+      // Refresh the services list
+      await fetchServices();
+
+      // Auto-add the newly created service to the services array
+      const newServiceItem = {
+        id: newService.serviceId,
+        name: newService.serviceName,
+        amount: newService.currentServiceAmount || 0,
+        count: 1,
+        employeeId: newService.serviceProviderEmployees?.[0]?.employeeId || '',
+        employeeName: newService.serviceProviderEmployees?.[0]?.employeeName || '',
+        employeeCommission: newService.defaultServiceCommission
+          ? parseFloat(newService.defaultServiceCommission)
+          : 0,
+      };
+
+      setServices(prevServices => [...prevServices, newServiceItem]);
+
+      // Show success message
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Service added successfully',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } catch (error) {
+      console.error('Error handling new service:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to add service',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
     }
   };
 
@@ -632,7 +695,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
 
-  // Add this function to render service items
   const renderServiceItem = (item, selected) => {
     if (item.isAddNew) {
       return (
@@ -663,7 +725,13 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       );
     }
 
-    // Normal service item
+    // Normal service item - log when rendering
+    console.log('Rendering service item:', {
+      serviceName: item.label,
+      currentAmount: item.amount,
+      serviceId: item.value
+    });
+
     return (
       <View style={{
         paddingVertical: responsiveHeight(1),
@@ -677,16 +745,16 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           paddingVertical: responsiveHeight(0.5),
           paddingLeft: responsiveWidth(2),
         }}>
-          {item.label || 'Unknown Service'}
+          {capitalizeFirstLetter(item.label || 'Unknown Service')}
         </Text>
-        {/* Show amount as subtitle */}
+        {/* Show currentServiceAmount as subtitle */}
         {item.amount !== undefined && (
           <Text style={{
             color: selected ? '#eee' : '#666',
             fontSize: responsiveFontSize(1.4),
             paddingLeft: responsiveWidth(2),
           }}>
-            ₹{item.amount || 0}
+            ₹{item.amount || 0} {/* This will now show currentServiceAmount */}
           </Text>
         )}
       </View>
@@ -1165,36 +1233,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
 
         {/* Services Section */}
-        {/* <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.label}>Services*</Text>
-            <TouchableOpacity onPress={() => setShowAddServiceModal(true)}>
-              <Text style={styles.addLink}>+ Add Service</Text>
-            </TouchableOpacity>
-          </View>
-
-          {services.map((service) => (
-            <View key={service.id} style={styles.serviceCard}>
-              <View style={styles.serviceInfo}>
-                <View style={styles.serviceHeader}>
-                  <Text style={styles.serviceName}>
-                    {service.name} ×{service.count}
-                  </Text>
-                  <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
-                </View>
-              </View>
-              <View style={styles.servicePriceContainer}>
-                <Text style={styles.servicePrice}>₹ {service.amount}</Text>
-                <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
-              </View>
-              <View style={styles.serviceCommissionContainer}>
-                <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
-                  <MaterialIcons name="close" size={20} color="#000" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))}
-        </View> */}
         <View style={styles.section}>
           <View>
             <Text style={{
@@ -1263,6 +1301,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                       placeholder="Select service"
                       search
                       searchPlaceholder="Search by name or amount"
+                      onFocus={() => {
+                        // Log dropdown list when opened
+                        console.log('Service Dropdown Opened - Available Services:');
+                        console.log('Filtered Services List:', filteredServices);
+                        filteredServices.forEach((service, index) => {
+                          console.log(`${index + 1}. ${service.label} - ₹${service.amount} (ID: ${service.value})`);
+                        });
+                      }}
                       renderInputSearch={() => (
                         <TextInput
                           style={{
@@ -1287,7 +1333,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                         initialNumToRender: 20,
                         removeClippedSubviews: false
                       }}
-                      onChange={handleServiceSelection}
+                      // onChange={handleServiceSelection}
+                      onChange={(item) => handleServiceSelection(item)}
                       activeColor="#E194D3"
                       renderItem={renderServiceItem}
                     />
@@ -1296,7 +1343,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
               )}
 
               <TouchableOpacity
-                onPress={() => setShowAddServiceForm(true)}
+                onPress={() => {
+                  console.log("Add Service button pressed");
+                  setShowAddServiceFormModal(true);
+                }}
                 style={{
                   marginLeft: responsiveWidth(2),
                   borderRadius: responsiveWidth(2),
@@ -1322,6 +1372,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                   <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
                 </LinearGradient>
               </TouchableOpacity>
+
             </View>
           </View>
 
@@ -1473,7 +1524,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       </TouchableOpacity>
 
       {/* Modals */}
-      <AddServiceModal
+      {/* <AddServiceModal
         visible={showAddServiceForm}
         onClose={() => {
           setShowAddServiceForm(false);
@@ -1486,18 +1537,25 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         customerId={customerId}
         prefilledData={prefilledServiceData}
         onSubmit={handleAddNewService}
+      /> */}
+
+      <AddServiceFormModal
+        isVisible={showAddServiceFormModal}
+        onClose={() => setShowAddServiceFormModal(false)}
+        onServiceAdded={handleNewServiceAdded}
+        customerIds={customerId}
+        salonId={salonId}
       />
 
-      {/* {showAddServiceModal && (
-        <AddServiceModal
-          visible={true}
-          onClose={() => setShowAddServiceModal(false)}
-          onServiceAdd={(newService: Service) => {
-            setServices(prev => [...prev, newService]);
-            setShowAddServiceModal(false);
-          }}
-        />
-      )} */}
+      <AddServiceModal  
+        visible={showAddServiceModal}
+        onClose={() => setShowAddServiceModal(false)}
+        onServiceAdd={(newService) => {
+          setServices(prev => [...prev, newService]);
+          setShowAddServiceModal(false);
+        }}
+        initialData={serviceModalData}
+      />
 
       <AddProductModal
         visible={showAddProductModal}

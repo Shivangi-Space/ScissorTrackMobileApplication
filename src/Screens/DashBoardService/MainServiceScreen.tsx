@@ -3534,7 +3534,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(0), // Reduced padding
     paddingVertical: responsiveHeight(1.5),
     // borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    // borderTopColor: '#f0f0f0',
     backgroundColor: '#fff',
     marginTop: responsiveHeight(1),
     gap: 4,

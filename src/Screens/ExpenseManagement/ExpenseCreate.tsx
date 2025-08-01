@@ -784,51 +784,6 @@ const ExpenseCreate = () => {
     }, [customerId, idSalon, expenseCategoryName, expenseCreatedDate]),
   );
 
-  // const getList = async (
-  //   customerId: any,
-  //   idSalon: any,
-  //   expenseReceipt: string,
-  //   expensePaidBy: string,
-  // ) => {
-  //   try {
-  //     setLoading(true);
-
-  //     const response = await getAllExpensesList(customerId, idSalon);
-
-  //     if (response?.data?.length > 0) {
-  //       // Filter and sort expenses similar to employee list
-  //       const sortedExpenses = response.data
-  //         .filter((expense: any) => expense.expenseStatus !== 'delete')
-  //         // .sort((a: any, b: any) => {
-  //         //   return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  //         // });
-  //         .sort((a: any, b: any) => {
-  //           // Convert DD/MM/YYYY to Date objects for proper sorting
-  //           const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
-  //           const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
-  //           const dateA = new Date(yearA, monthA - 1, dayA);
-  //           const dateB = new Date(yearB, monthB - 1, dayB);
-  //           return dateB.getTime() - dateA.getTime();
-  //         });
-  //         console.log('Sorted expenses:', sortedExpenses); // Add this log
-
-  //       setAllList(sortedExpenses);
-  //       setExpenseList(sortedExpenses);
-  //       setFilteredAllExpenseList(sortedExpenses);
-  //     } else {
-  //       setAllList([]);
-  //       setExpenseList([]);
-  //       setFilteredAllExpenseList([]);
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error fetching expense list:', error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // In the getList function, add a filter for active expenses
-
   const getList = async (customerId: string, salonId: string, expenseReceipt: string, expensePaidBy: string) => {
     try {
       const response = await getAllExpensesList(customerId, salonId);
@@ -1287,6 +1242,13 @@ const ExpenseCreate = () => {
       setIsLoadingEmployees(false);
     }
   };
+
+  useEffect(() => {
+    if (addModalVisible) {
+      // Reload employees when modal opens
+      fetchEmployees();
+    }
+  }, [addModalVisible]);
 
   // Add useEffect to fetch employees when component mounts
   useEffect(() => {
