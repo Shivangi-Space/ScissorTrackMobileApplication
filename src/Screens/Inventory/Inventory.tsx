@@ -72,8 +72,14 @@ const Inventory = () => {
     brand: '',
     price: '',
     stock: '',
-    category: ''
+    category: '',
+    inventoryType: ''
   });
+
+  const inventoryTypes = [
+    { label: 'Inventory', value: 'inventory' },
+    { label: 'Expense', value: 'expense' }
+  ];
 
   const [searchText, setSearchText] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
@@ -90,6 +96,7 @@ const Inventory = () => {
       price: '',
       stock: '',
       category: '',
+      inventoryType: '' // Reset to default
     });
     setSelectedBrand(null);
     setSelectedProductCategory(null);
@@ -135,6 +142,7 @@ const Inventory = () => {
     stock: '',
     sku: '',
     category: '',
+    inventoryType: ''
   });
 
   // Add this useEffect to fetch categories when component mounts
@@ -450,6 +458,77 @@ const Inventory = () => {
     }
   };
 
+  // const handleAddProduct = async () => {
+  //   try {
+  //     const errors = {
+  //       name: !productFormData.name ? 'This field is required' : '',
+  //       brand: !selectedBrand ? 'This field is required' : '',
+  //       price: !productFormData.price ? 'This field is required' : '',
+  //       stock: !productFormData.stock ? 'This field is required' : '',
+  //       category: !selectedProductCategory ? 'This field is required' : ''
+  //     };
+  //     setFormErrors(errors);
+  //     if (Object.values(errors).some(error => error !== '')) {
+  //       return;
+  //     }
+
+  //     setIsAdding(true);
+
+  //     // Build the productPayload object
+  //     const productPayload = {
+  //       customerId: customerIds,
+  //       salonId: salonId,
+  //       inventoryType: productFormData.inventoryType, // Add inventoryType
+  //       productName: productFormData.name,
+  //       brandId: selectedBrand.brandId,
+  //       price: parseFloat(productFormData.price),
+  //       productCategoryId: selectedProductCategory.categoryId,
+  //       productStatus: 'active',
+  //       sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku.trim() : null,
+  //       stockDetails: {
+  //         stockQuantity: parseInt(productFormData.stock)
+  //       }
+  //     };
+
+  //     console.log('Creating product with payload:', productPayload);
+  //     const response = await createProduct(productPayload);
+  //     console.log('Product creation response:', response);
+
+  //     if (response?.data) {
+  //       Toast.show({
+  //         text1: 'Product added successfully',
+  //         type: 'success',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       resetProductForm();
+  //       setFormErrors({
+  //         name: '',
+  //         brand: '',
+  //         price: '',
+  //         stock: '',
+  //         category: ''
+  //       });
+  //       setIsModalVisible(false);
+  //       fetchProducts();
+  //     } else {
+  //       throw new Error(response?.message || 'Failed to add product');
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error adding product:', error);
+  //     Toast.show({
+  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleAddProduct = async () => {
     try {
       const errors = {
@@ -457,34 +536,36 @@ const Inventory = () => {
         brand: !selectedBrand ? 'This field is required' : '',
         price: !productFormData.price ? 'This field is required' : '',
         stock: !productFormData.stock ? 'This field is required' : '',
-        category: !selectedProductCategory ? 'This field is required' : ''
+        category: !selectedProductCategory ? 'This field is required' : '',
+        inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
       };
+      
       setFormErrors(errors);
       if (Object.values(errors).some(error => error !== '')) {
         return;
       }
-
+  
       setIsAdding(true);
-
-      // Build the productPayload object
+  
+      // Build the productPayload object according to API requirements
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
+        inventoryType: productFormData.inventoryType, // "inventory" or "expense"
         productName: productFormData.name,
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
-        productStatus: 'active',
-        sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku.trim() : null,
+        sku: productFormData.sku || null, // Send null if empty
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
       };
-
+  
       console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
       console.log('Product creation response:', response);
-
+  
       if (response?.data) {
         Toast.show({
           text1: 'Product added successfully',
@@ -499,7 +580,8 @@ const Inventory = () => {
           brand: '',
           price: '',
           stock: '',
-          category: ''
+          category: '',
+          inventoryType: ''
         });
         setIsModalVisible(false);
         fetchProducts();
@@ -519,7 +601,6 @@ const Inventory = () => {
       setIsAdding(false);
     }
   };
-
 
   const products = [
     {
@@ -838,6 +919,43 @@ const Inventory = () => {
                 // marginBottom: responsiveHeight(5),
               }}
             >
+
+              {/* Inventory Type Dropdown */}
+              <View style={{ marginBottom: responsiveHeight(1), marginHorizontal: responsiveWidth(3.5) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Inventory type *</Text>
+
+                <DropdownComponentUI
+                  data={inventoryTypes}
+                  onFocus={() => { }}
+                  onBlur={() => { }}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select inventory type"
+                  widthPercent={84}
+                  isMultiSelect={false}
+                  showSearch={false}
+                  value={productFormData.inventoryType}
+                  onChange={(item) => {
+                    handleInputChange('inventoryType', item.value);
+                    setFormErrors({ ...formErrors, inventoryType: '' });
+                  }}
+                />
+                {formErrors.inventoryType && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: responsiveFontSize(1.4),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(0),
+                    marginLeft: responsiveWidth(1),
+                  }}>{formErrors.inventoryType}</Text>
+                )}
+              </View>
 
               <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
                 <Text style={{

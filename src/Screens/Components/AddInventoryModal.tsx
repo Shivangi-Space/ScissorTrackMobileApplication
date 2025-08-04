@@ -26,6 +26,7 @@ import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ProductDetails from '../ParticularProductFolder/ProductDetails';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 interface AddInventoryModalProps {
   visible: boolean;
@@ -42,8 +43,9 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
 }) => {
   const navigation = useNavigation();
   const [selectedCategory, setSelectedCategory] = useState('All');
+  // Add state for search
   const [searchFocused, setSearchFocused] = useState(false);
-  // const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isCategoryModalVisible, setIsCategoryModalVisible] = useState(false);
   const [org, setOrg]: any = useContext(AuthContext);
@@ -63,7 +65,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
-
   const handleInputChange = (field: string, value: string) => {
     setProductFormData(prev => ({
       ...prev,
@@ -81,8 +82,14 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     brand: '',
     price: '',
     stock: '',
-    category: ''
+    category: '',
+    inventoryType: ''
   });
+
+  const inventoryTypes = [
+    { label: 'Inventory', value: 'inventory' },
+    { label: 'Expense', value: 'expense' }
+  ];
 
   const [searchText, setSearchText] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
@@ -99,6 +106,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       price: '',
       stock: '',
       category: '',
+      inventoryType: '' // Reset to default
     });
     setSelectedBrand(null);
     setSelectedProductCategory(null);
@@ -120,7 +128,8 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       product.productStatus === 'active' &&
       (
         product.productName?.toLowerCase().includes(searchTerm) ||
-        product.sku?.toLowerCase().includes(searchTerm)
+        product.sku?.toLowerCase().includes(searchTerm) ||
+        product.brand?.toLowerCase().includes(searchTerm)
       )
     );
     setFilteredProducts(filtered);
@@ -143,6 +152,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     stock: '',
     sku: '',
     category: '',
+    inventoryType: ''
   });
 
   // Add this useEffect to fetch categories when component mounts
@@ -269,7 +279,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
 
         setProductCategories(activeCategories);
       } else {
-        console.warn('🚨 No categories found in API response.');
+        // console.warn('🚨 No categories found in API response.');
         setProductCategories([]);
       }
     } catch (error) {
@@ -290,7 +300,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     try {
       const response = await getAllBrand(customerIds, salonId);
       console.log('Brands Response:', response);
-  
+
       if (response?.data) {
         const formattedBrands = response.data
           .filter(brand => brand.brandStatus === 'active')
@@ -301,7 +311,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
             createdAt: brand.dateCreated || Date.now()
           }))
           .sort((a, b) => b.createdAt - a.createdAt);
-        
+
         setBrands(formattedBrands);
         console.log('Formatted Brands:', formattedBrands);
       }
@@ -334,20 +344,20 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     }
   }, [customerIds, salonId]);
 
-  //   const toggleAddProductModal = () => {
-  //     setIsModalVisible(!isModalVisible);
-  //     if (isModalVisible) { // If closing the modal
-  //       resetProductForm();
-  //       setFormErrors({
-  //         name: '',
-  //         brand: '',
-  //         price: '',
-  //         stock: '',
-  //         // sku: '',
-  //         category: ''
-  //       });
-  //     }
-  //   };
+  const toggleAddProductModal = () => {
+    setIsModalVisible(!isModalVisible);
+    if (isModalVisible) { // If closing the modal
+      resetProductForm();
+      setFormErrors({
+        name: '',
+        brand: '',
+        price: '',
+        stock: '',
+        // sku: '',
+        category: '',
+      });
+    }
+  };
 
   const toggleAddBrand = () => {
     setIsAddBrandModalVisible(!isAddBrandModalVisible);
@@ -458,146 +468,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     }
   };
 
-  // const handleAddProduct = async () => {
-  //   try {
-  //     const errors = {
-  //       name: !productFormData.name ? 'This field is required' : '',
-  //       brand: !selectedBrand ? 'This field is required' : '',
-  //       price: !productFormData.price ? 'This field is required' : '',
-  //       stock: !productFormData.stock ? 'This field is required' : '',
-  //       category: !selectedProductCategory ? 'This field is required' : ''
-  //     };
-  //     setFormErrors(errors);
-  //     if (Object.values(errors).some(error => error !== '')) {
-  //       return;
-  //     }
-
-  //     setIsAdding(true);
-
-  //     const productPayload = {
-  //       customerId: customerIds,
-  //       salonId: salonId,
-  //       productName: productFormData.name,
-  //       brandId: selectedBrand.brandId,
-  //       price: parseFloat(productFormData.price),
-  //       productCategoryId: selectedProductCategory.categoryId,
-  //       productStatus: 'active',
-  //       sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku : `SKU${Date.now()}`, // <-- changed here
-  //       stockDetails: {
-  //         stockQuantity: parseInt(productFormData.stock)
-  //       }
-  //     };
-
-  //     console.log('Creating product with payload:', productPayload);
-  //     const response = await createProduct(productPayload);
-  //     console.log('Product creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Product added successfully',
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //       resetProductForm();
-  //       setFormErrors({
-  //         name: '',
-  //         brand: '',
-  //         price: '',
-  //         stock: '',
-  //         category: ''
-  //       });
-  //       setIsModalVisible(false);
-  //       fetchProducts();
-  //     } else {
-  //       throw new Error(response?.message || 'Failed to add product');
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding product:', error);
-  //     Toast.show({
-  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
-  //       type: 'error',
-  //       position: 'top',
-  //       visibilityTime: 3000,
-  //     });
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
-  // const handleAddProduct = async () => {
-  //   try {
-  //     const errors = {
-  //       name: !productFormData.name ? 'This field is required' : '',
-  //       brand: !selectedBrand ? 'This field is required' : '',
-  //       price: !productFormData.price ? 'This field is required' : '',
-  //       stock: !productFormData.stock ? 'This field is required' : '',
-  //       category: !selectedProductCategory ? 'This field is required' : ''
-  //     };
-  //     setFormErrors(errors);
-  //     if (Object.values(errors).some(error => error !== '')) {
-  //       return;
-  //     }
-
-  //     setIsAdding(true);
-
-  //     // Build the productPayload object
-  //     const productPayload: any = {
-  //       customerId: customerIds,
-  //       salonId: salonId,
-  //       productName: productFormData.name,
-  //       brandId: selectedBrand.brandId,
-  //       price: parseFloat(productFormData.price),
-  //       productCategoryId: selectedProductCategory.categoryId,
-  //       productStatus: 'active',
-  //       stockDetails: {
-  //         stockQuantity: parseInt(productFormData.stock)
-  //       }
-  //     };
-
-  //     // Only add SKU if provided by the user
-  //     if (productFormData.sku && productFormData.sku.trim() !== '') {
-  //       productPayload.sku = productFormData.sku.trim();
-  //     }
-
-  //     console.log('Creating product with payload:', productPayload);
-  //     const response = await createProduct(productPayload);
-  //     console.log('Product creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Product added successfully',
-  //         type: 'success',
-  //         position: 'top',
-  //         visibilityTime: 3000,
-  //       });
-  //       resetProductForm();
-  //       setFormErrors({
-  //         name: '',
-  //         brand: '',
-  //         price: '',
-  //         stock: '',
-  //         category: ''
-  //       });
-  //       setIsModalVisible(false);
-  //       fetchProducts();
-  //     } else {
-  //       throw new Error(response?.message || 'Failed to add product');
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding product:', error);
-  //     Toast.show({
-  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
-  //       type: 'error',
-  //       position: 'top',
-  //       visibilityTime: 3000,
-  //     });
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
-
   const handleAddProduct = async () => {
     try {
       const errors = {
@@ -605,34 +475,36 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         brand: !selectedBrand ? 'This field is required' : '',
         price: !productFormData.price ? 'This field is required' : '',
         stock: !productFormData.stock ? 'This field is required' : '',
-        category: !selectedProductCategory ? 'This field is required' : ''
+        category: !selectedProductCategory ? 'This field is required' : '',
+        inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
       };
+      
       setFormErrors(errors);
       if (Object.values(errors).some(error => error !== '')) {
         return;
       }
-
+  
       setIsAdding(true);
-
-      // Build the productPayload object
+  
+      // Build the productPayload object according to API requirements
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
+        inventoryType: productFormData.inventoryType, // "inventory" or "expense"
         productName: productFormData.name,
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
-        productStatus: 'active',
-        sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku.trim() : null,
+        sku: productFormData.sku || null, // Send null if empty
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
       };
-
+  
       console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
       console.log('Product creation response:', response);
-
+  
       if (response?.data) {
         Toast.show({
           text1: 'Product added successfully',
@@ -647,12 +519,11 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
           brand: '',
           price: '',
           stock: '',
-          category: ''
+          category: '',
+          inventoryType: ''
         });
-        // setIsModalVisible(false);
-        onClose();
+        setIsModalVisible(false);
         fetchProducts();
-        onProductAdded(response.data); // Call the callback with the new product
       } else {
         throw new Error(response?.message || 'Failed to add product');
       }
@@ -669,7 +540,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       setIsAdding(false);
     }
   };
-
 
   const products = [
     {
@@ -716,23 +586,30 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       animationOut="slideOutDown"
       // onBackdropPress={() => setIsModalVisible(false)}
       // onBackdropPress={toggleAddProductModal}
-      onBackdropPress={onClose} // Use the prop from parent
       useNativeDriver={true}
       hideModalContentWhileAnimating={true}
       animationInTiming={300}
       animationOutTiming={300}
-      backdropOpacity={0.5}
-      transparent={true} // Add this
-      backdropColor="black"   
+      backdropOpacity={0.3}
       style={{
-        marginTop: 0,
+        marginTop: responsiveHeight(15),
         justifyContent: 'flex-end',
         marginHorizontal: responsiveWidth(4.1),
       }}
 
     >
-      <KeyboardAvoidingView>
-        <View style={{ borderTopLeftRadius: responsiveWidth(5), borderTopRightRadius: responsiveWidth(5), overflow: 'hidden', backgroundColor: 'transparent', }}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={{ flex: 1 }}
+      >
+        <View style={{
+          borderTopLeftRadius: responsiveWidth(5),
+          borderTopRightRadius: responsiveWidth(5),
+          overflow: 'hidden',
+          backgroundColor: 'transparent',
+          flex: 1,
+          marginBottom: responsiveHeight(-3)
+        }}>
           <LinearGradient
             colors={['#273186', '#E194D3']}
             start={{ x: 0.1, y: 0.1 }}
@@ -754,7 +631,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               borderBottomLeftRadius: responsiveWidth(5),
               borderBottomRightRadius: responsiveWidth(5),
               paddingTop: responsiveHeight(1),
-              paddingBottom: responsiveHeight(2),
+              paddingBottom: responsiveHeight(12),
               shadowColor: '#000',
               shadowOpacity: 0.08,
               shadowRadius: 8,
@@ -762,6 +639,144 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               // marginBottom: responsiveHeight(5),
             }}
           >
+
+            <View style={{ marginBottom: responsiveHeight(1), marginHorizontal: responsiveWidth(3.5) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1),
+                }}>Inventory type *</Text>
+
+                <DropdownComponentUI
+                  data={inventoryTypes}
+                  onFocus={() => { }}
+                  onBlur={() => { }}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select inventory type"
+                  widthPercent={84}
+                  isMultiSelect={false}
+                  showSearch={false}
+                  value={productFormData.inventoryType}
+                  onChange={(item) => {
+                    handleInputChange('inventoryType', item.value);
+                    setFormErrors({ ...formErrors, inventoryType: '' });
+                  }}
+                />
+                {formErrors.inventoryType && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: responsiveFontSize(1.4),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(0),
+                    marginLeft: responsiveWidth(1),
+                  }}>{formErrors.inventoryType}</Text>
+                )}
+              </View>
+
+            <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
+              <Text style={{
+                color: '#666',
+                fontSize: responsiveFontSize(1.6),
+                fontWeight: '500',
+                marginTop: responsiveHeight(1),
+                marginBottom: responsiveHeight(1),
+              }}>Select inventory category *</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+
+                {productCategories.length > 0 ? (
+                  <DropdownComponentUI
+                    data={productCategories
+                      .map(category => ({
+                        categoryId: category.productCategoryId,
+                        categoryName: capitalizeFirstLetter(category.productCategoryName),
+                        disabled: false
+                      }))}
+                    onFocus={() => setShowProductCategoryDropdown(true)}
+                    onBlur={() => setShowProductCategoryDropdown(false)}
+                    labelField="categoryName"
+                    valueField="categoryId"
+                    placeholder="Select category"
+                    searchPlaceholder="Search category"
+                    widthPercent={70}
+                    isMultiSelect={false}
+                    showSearch={true}
+                    value={selectedProductCategory?.categoryId}
+                    onChange={(item) => {
+                      if (!item.disabled) {
+                        handleProductCategorySelect(item);
+                        setFormErrors({ ...formErrors, category: '' });
+                      }
+                    }}
+                  />
+                ) : (
+                  <View style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    flex: 1,
+                    borderWidth: 0,
+                    justifyContent: 'center'
+                  }}>
+                    <Text style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.8)
+                    }}>
+                      No categories found
+                    </Text>
+                  </View>
+                )}
+
+
+                <TouchableOpacity
+                  onPress={toggleAddProductCategory}
+                  style={{
+                    marginLeft: responsiveWidth(3),
+                    height: responsiveHeight(5),
+                    width: responsiveHeight(5),
+                    borderRadius: responsiveHeight(2.5),
+                    overflow: 'hidden',
+                    zIndex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      flex: 1,
+                      width: '100%',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <Text style={{
+                      color: '#fff',
+                      fontSize: responsiveFontSize(2.5),
+                      fontWeight: '400',
+                      textAlign: 'center',
+                      lineHeight: responsiveHeight(4),
+                      height: responsiveHeight(4)
+                    }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+              {formErrors.category && (
+                <Text style={{
+                  color: 'red',
+                  fontSize: responsiveFontSize(1.4),
+                  marginTop: responsiveHeight(-0.5),
+                  marginBottom: responsiveHeight(0),
+                  marginLeft: responsiveWidth(1),
+                }}>{formErrors.category}</Text>
+              )}
+            </View>
+
             <View style={{ marginBottom: responsiveHeight(1) }}>
               <Text style={{
                 color: '#666',
@@ -807,137 +822,86 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                 marginTop: responsiveHeight(1),
                 marginBottom: responsiveHeight(1),
               }}>Brand name *</Text>
-             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
-  {brands.length > 0 ? (
-    <Dropdown
-      style={{
-        backgroundColor: '#f5f5f5',
-        borderRadius: responsiveWidth(3),
-        paddingHorizontal: responsiveWidth(4),
-        height: responsiveHeight(6),
-        flex: 1,
-        borderWidth: 0,
-      }}
-      itemTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-      placeholderStyle={{ color: '#888', fontSize: responsiveFontSize(1.8) }}
-      selectedTextStyle={{ color: '#000', fontSize: responsiveFontSize(1.8) }}
-      containerStyle={{
-        borderRadius: responsiveWidth(2),
-        marginHorizontal: responsiveWidth(0.5),
-        marginVertical: responsiveHeight(0.2),
-      }}
-      showsVerticalScrollIndicator={true}
-      activeColor="#E194D3"
-      data={brands}
-      maxHeight={responsiveHeight(40)}
-      labelField="brandName"
-      valueField="brandId"
-      placeholder="Select brand *"
-      search
-      searchPlaceholder="Search brand"
-      value={selectedBrand?.brandId}
-      onFocus={() => setShowBrandDropdown(true)}
-      onBlur={() => setShowBrandDropdown(false)}
-      onChange={(item) => {
-        handleBrandSelect(item);
-        setFormErrors({ ...formErrors, brand: '' });
-      }}
-      disable={isLoadingBrands}
-      iconStyle={{ tintColor: '#6643b5' }}
-      renderEmptyMessage={() => (
-        <View style={{
-          padding: responsiveHeight(2),
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}>
-          <Text style={{
-            fontSize: responsiveFontSize(1.8),
-            color: '#666',
-            textAlign: 'center'
-          }}>
-            No brands found
-          </Text>
-        </View>
-      )}
-      inputSearchStyle={{
-        borderRadius: responsiveWidth(2)
-      }}
-      renderItem={(item, selected) => (
-        <View style={{
-          paddingVertical: responsiveHeight(1),
-          paddingHorizontal: responsiveWidth(3),
-          borderRadius: responsiveWidth(2),
-        }}>
-          <Text style={{
-            color: selected ? '#fff' : '#000',
-            fontSize: responsiveFontSize(1.8)
-          }}>
-            {item.brandName}
-          </Text>
-        </View>
-      )}
-    />
-  ) : (
-    <View style={{
-      backgroundColor: '#f5f5f5',
-      borderRadius: responsiveWidth(3),
-      paddingHorizontal: responsiveWidth(4),
-      height: responsiveHeight(6),
-      flex: 1,
-      borderWidth: 0,
-      justifyContent: 'center'
-    }}>
-      <Text style={{
-        color: '#888',
-        fontSize: responsiveFontSize(1.8)
-      }}>
-        No brand found
-      </Text>
-    </View>
-  )}
 
-    <TouchableOpacity
-      onPress={toggleAddBrand}
-      style={{
-        marginLeft: responsiveWidth(3),
-        height: responsiveHeight(5),
-        width: responsiveHeight(5),
-        borderRadius: responsiveHeight(2.5),
-        overflow: 'hidden',
-        zIndex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={{
-          flex: 1,
-          width: '100%',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-      >
-        <Text style={{
-          color: '#fff',
-          fontSize: responsiveFontSize(2.5),
-          fontWeight: '400',
-          textAlign: 'center',
-          lineHeight: responsiveHeight(4),
-          height: responsiveHeight(4)
-        }}>+</Text>
-      </LinearGradient>
-    </TouchableOpacity>
-</View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
+                {brands.length > 0 ? (
+                  <DropdownComponentUI
+                    data={brands}
+                    showSearch={true}
+                    value={selectedBrand?.brandId}
+                    onChange={(item) => {
+                      handleBrandSelect(item);
+                      setFormErrors({ ...formErrors, brand: '' });
+                    }}
+                    onFocus={() => setShowBrandDropdown(true)}
+                    onBlur={() => setShowBrandDropdown(false)}
+                    labelField="brandName"
+                    valueField="brandId"
+                    placeholder="Select brand"
+                    searchPlaceholder="Search brand"
+                    widthPercent={70}
+                    isMultiSelect={false}
+                  />
+                ) : (
+                  <View style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    flex: 1,
+                    borderWidth: 0,
+                    justifyContent: 'center'
+                  }}>
+                    <Text style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.8)
+                    }}>
+                      No brand found
+                    </Text>
+                  </View>
+                )}
 
+                <TouchableOpacity
+                  onPress={toggleAddBrand}
+                  style={{
+                    marginLeft: responsiveWidth(3),
+                    height: responsiveHeight(5),
+                    width: responsiveHeight(5),
+                    borderRadius: responsiveHeight(2.5),
+                    overflow: 'hidden',
+                    zIndex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      flex: 1,
+                      width: '100%',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <Text style={{
+                      color: '#fff',
+                      fontSize: responsiveFontSize(2.5),
+                      fontWeight: '400',
+                      textAlign: 'center',
+                      lineHeight: responsiveHeight(4),
+                      height: responsiveHeight(4)
+                    }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
               {formErrors.brand && (
                 <Text style={{
                   color: 'red',
                   fontSize: responsiveFontSize(1.4),
-                  marginTop: responsiveHeight(-1),
-                  marginBottom: responsiveHeight(2),
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(0),
                   marginLeft: responsiveWidth(1),
                 }}>{formErrors.brand}</Text>
               )}
@@ -1010,9 +974,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                   <View style={styles.btnFlex}>
                     <TouchableOpacity
                       style={styles.CancalBtn}
-
-                      onPress={toggleAddBrand}
-                    >
+                      onPress={toggleAddBrand}>
                       <Text style={styles.CancalText}>Cancel</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -1111,7 +1073,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               )}
             </View>
 
-            <View style={{ marginBottom: responsiveHeight(0) }}>
+            <View style={{ marginBottom: responsiveHeight(8) }}>
               <Text style={{
                 color: '#666',
                 fontSize: responsiveFontSize(1.6),
@@ -1126,7 +1088,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                   borderRadius: responsiveWidth(3),
                   paddingHorizontal: responsiveWidth(4),
                   height: responsiveHeight(6),
-                  marginBottom: responsiveHeight(1),
+                  marginBottom: responsiveHeight(5),
                   fontSize: responsiveFontSize(1.7),
                   marginHorizontal: responsiveWidth(3.5),
                   borderWidth: 0,
@@ -1139,156 +1101,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                 onChangeText={(value) => handleInputChange('sku', value)}
               />
             </View>
-
-            <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
-              <Text style={{
-                color: '#666',
-                fontSize: responsiveFontSize(1.6),
-                fontWeight: '500',
-                marginTop: responsiveHeight(1),
-                marginBottom: responsiveHeight(1),
-              }}>Select inventory category *</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-              <Dropdown
-  style={{
-    backgroundColor: '#f5f5f5',
-    borderColor: '#e5e5e5',
-    borderRadius: responsiveWidth(3),
-    paddingHorizontal: responsiveWidth(4),
-    height: responsiveHeight(6),
-    width: responsiveWidth(70),
-    fontSize: responsiveFontSize(1.7),
-    borderWidth: 0,
-    color: '#000',
-    fontWeight: '400'
-  }}
-  itemTextStyle={{
-    color: '#000',
-    fontSize: responsiveFontSize(1.8),
-    paddingVertical: responsiveHeight(0.5),
-  }}
-  placeholderStyle={{
-    color: '#888',
-    fontSize: responsiveFontSize(1.8),
-    paddingVertical: responsiveHeight(0.5),
-  }}
-  selectedTextStyle={{
-    color: '#000',
-    fontSize: responsiveFontSize(1.8),
-    paddingVertical: responsiveHeight(0.5),
-  }}
-  activeColor="#E194D3"
-  containerStyle={{
-    borderRadius: responsiveWidth(2),
-    marginHorizontal: responsiveWidth(0.5),
-    marginVertical: responsiveHeight(0.2),
-  }}
-  data={
-    productCategories.length > 0
-      ? productCategories.map(category => ({
-          categoryId: category.productCategoryId,
-          categoryName: capitalizeFirstLetter(category.productCategoryName),
-          disabled: false,
-        }))
-      : [{
-          categoryId: 'no-categories',
-          categoryName: 'No categories found',
-          disabled: true,
-        }]
-  }
-  maxHeight={responsiveHeight(40)}
-  labelField="categoryName"
-  valueField="categoryId"
-  placeholder={productCategories.length === 0 ? 'No category found' : 'Select category'}
-  search={productCategories.length > 0}
-  searchPlaceholder="Search category"
-  value={selectedProductCategory?.categoryId}
-  onFocus={() => {
-    if (productCategories.length > 0) setShowProductCategoryDropdown(true);
-  }}
-  onBlur={() => setShowProductCategoryDropdown(false)}
-  onChange={(item) => {
-    if (!item.disabled) {
-      handleProductCategorySelect(item);
-      setFormErrors({ ...formErrors, category: '' });
-    }
-  }}
-  inputSearchStyle={{
-    borderRadius: responsiveWidth(2)
-  }}
-  disable={isLoadingProductCategories || productCategories.length === 0}
-  iconStyle={{
-    tintColor: productCategories.length === 0 ? 'transparent' : '#6643b5'
-  }}
-  renderItem={(item, selected) => (
-    <View
-      style={{
-        paddingVertical: responsiveHeight(1),
-        paddingHorizontal: responsiveWidth(3),
-        borderRadius: responsiveWidth(2),
-        backgroundColor: selected ? '#E194D3' : 'transparent',
-      }}
-    >
-      <Text
-        style={{
-          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-          fontSize: responsiveFontSize(1.8),
-          paddingVertical: responsiveHeight(0.5),
-          paddingLeft: responsiveWidth(2),
-        }}
-      >
-        {item.categoryName}
-      </Text>
-    </View>
-  )}
-/>
-
-                <TouchableOpacity
-                  onPress={toggleAddProductCategory}
-                  style={{
-                    marginLeft: responsiveWidth(3),
-                    height: responsiveHeight(5),
-                    width: responsiveHeight(5),
-                    borderRadius: responsiveHeight(2.5),
-                    overflow: 'hidden',
-                    zIndex: 1,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <LinearGradient
-                    colors={['#E194D3', '#273186']}
-                    start={{ x: 0.65, y: 0.95 }}
-                    end={{ x: 0.41, y: 0.01 }}
-                    locations={[0, 1]}
-                    style={{
-                      flex: 1,
-                      width: '100%',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <Text style={{
-                      color: '#fff',
-                      fontSize: responsiveFontSize(2.5),
-                      fontWeight: '400',
-                      textAlign: 'center',
-                      lineHeight: responsiveHeight(4),
-                      height: responsiveHeight(4)
-                    }}>+</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </View>
-              {formErrors.category && (
-                <Text style={{
-                  color: 'red',
-                  fontSize: responsiveFontSize(1.4),
-                  marginTop: responsiveHeight(-0.5),
-                  marginBottom: responsiveHeight(0),
-                  marginLeft: responsiveWidth(1),
-                }}>{formErrors.category}</Text>
-              )}
-            </View>
-
 
             {/* Add Category Modal */}
             <Modal
@@ -1423,7 +1235,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               style={styles.cancelButton}
               // onPress={() => setIsModalVisible(false)}
               // onPress={toggleAddProductModal}
-              onPress={onClose}
+               onPress={onClose}
             >
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
@@ -1682,6 +1494,10 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   buttonContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     backgroundColor: '#fff',

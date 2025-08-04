@@ -950,341 +950,295 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
-  // const handleCreateInvoice = async () => {
-  //   try {
-  //     setIsLoading(true);
+//  const handleCreateInvoice = async () => {
+//     try {
+//       setIsLoading(true);
   
-  //     // Get the invoiceDate from route or invoice object (Date or ISO string)
-  //     const rawDate = route.params.invoiceDate || invoice.invoiceDate;
-  //     if (!rawDate) throw new Error('Invoice date is required');
+//       // Get the invoiceDate from route or invoice object (Date or ISO string)
+//       const rawDate = route.params.invoiceDate || invoice.invoiceDate;
+//       if (!rawDate) throw new Error('Invoice date is required');
   
-  //     // Format invoiceDate as DD/MM/YYYY
-  //     const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
+//       // Format invoiceDate as DD/MM/YYYY
+//       const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
   
-  //     console.log('Invoice date:', invoiceDate);
-  //     console.log('Current invoice state:', {
-  //       invoice,
-  //       date: invoiceDate,
-  //       discount: invoice.discount
-  //     });
+//       console.log('Using existing customer ID:', invoice.clientId);
+//       console.log('Current invoice state:', {
+//         invoice,
+//         date: invoiceDate,
+//         discount: invoice.discount
+//       });
   
-  //     // Log customer info
-  //     console.log('Customer Info:', {
-  //       id: invoice.customerId,
-  //       details: invoice.customer
-  //     });
+//       // Build services array in required format
+//       const servicesPayload = invoice.services.map(service => {
+//         const employeeIds = Array.isArray(service.employeeId)
+//           ? service.employeeId
+//           : service.employeeId
+//             ? [service.employeeId]
+//             : [];
+//         const employeeCommissions = service.employeeCommission || [];
   
-  //     // Log raw services and products for inspection
-  //     console.log('Raw invoice.services:', JSON.stringify(invoice.services, null, 2));
-  //     console.log('Raw invoice.products:', JSON.stringify(invoice.products, null, 2));
+//         return {
+//           serviceId: service.id,
+//           employee: employeeIds.map((empId: string, idx: number) => ({
+//             employeeId: empId,
+//             employeeCommission: employeeCommissions[idx]
+//               ? `${employeeCommissions[idx]}%`
+//               : '0%'
+//           }))
+//         };
+//       });
   
-  //     // Build services array in required format
-  //     const servicesPayload = invoice.services.map(service => {
-  //       const employeeIds = Array.isArray(service.employeeId)
-  //         ? service.employeeId
-  //         : service.employeeId
-  //           ? [service.employeeId]
-  //           : [];
-  //       const employeeCommissions = service.employeeCommission || [];
+//       // Build products array in required format
+//       const productsPayload = invoice.products.map(product => {
+//         const employeeIds = Array.isArray(product.employeeId)
+//           ? product.employeeId
+//           : product.employeeId
+//             ? [product.employeeId]
+//             : [];
+//         const employeeCommissions = product.employeeCommission || [];
   
-  //       return {
-  //         serviceId: service.id,
-  //         employee: employeeIds.map((empId: string, idx: number) => ({
-  //           employeeId: empId,
-  //           employeeCommission: employeeCommissions[idx]
-  //             ? `${employeeCommissions[idx]}%`
-  //             : '0%'
-  //         }))
-  //       };
-  //     });
+//         return {
+//           productId: product.id,
+//           quantityUsed: product.count || 1,
+//           employee: employeeIds.map((empId: string, idx: number) => ({
+//             employeeId: empId,
+//             employeeCommission: employeeCommissions[idx]
+//               ? `${employeeCommissions[idx]}%`
+//               : '0%'
+//           }))
+//         };
+//       });
   
-  //     // Build products array in required format
-  //     const productsPayload = invoice.products.map(product => {
-  //       const employeeIds = Array.isArray(product.employeeId)
-  //         ? product.employeeId
-  //         : product.employeeId
-  //           ? [product.employeeId]
-  //           : [];
-  //       const employeeCommissions = product.employeeCommission || [];
+//       const invoiceData = {
+//         customerId: invoice.customerId,
+//         salonId: invoice.salonId,
+//         clientId: invoice.clientId, // Use the existing client ID
+//         invDate: invoiceDate,
+//         clientName: invoice.customer?.name || '',
+//         clientPhoneNumber: invoice.customer?.phone || '',
+//         clientDOB: '',
+//         employeeId: invoice.employeeId || '',
+//         clientEmail: invoice.customer?.email || '',
+//         services: servicesPayload,
+//         products: productsPayload,
+//         discountType: invoice.discount?.type || 'none',
+//         discount: Number(invoice.discount?.value || 0),
+//         paymentMethod: (invoice.paymentMode || '').toLowerCase()
+//       };
   
-  //       return {
-  //         productId: product.id,
-  //         quantityUsed: product.count || 1,
-  //         employee: employeeIds.map((empId: string, idx: number) => ({
-  //           employeeId: empId,
-  //           employeeCommission: employeeCommissions[idx]
-  //             ? `${employeeCommissions[idx]}%`
-  //             : '0%'
-  //         }))
-  //       };
-  //     });
+//       console.log('Creating invoice with data:', invoiceData);
   
-  //     // Collect all unique employee IDs
-  //     const employeeIdsFromServices = servicesPayload.flatMap(service =>
-  //       service.employee.map(emp => emp.employeeId)
-  //     );
-  //     const employeeIdsFromProducts = productsPayload.flatMap(product =>
-  //       product.employee.map(emp => emp.employeeId)
-  //     );
-  //     const allEmployeeIds = [...new Set([...employeeIdsFromServices, ...employeeIdsFromProducts])];
+//       // Ensure at least one service or product
+//       if (!invoiceData.services.length && !invoiceData.products.length) {
+//         throw new Error('Invoice must have at least one service or product');
+//       }
   
-  //     console.log('Employee IDs involved in invoice:', allEmployeeIds);
+//       // API call
+//       const response = await createInvoice(invoiceData);
   
-  //     const invoiceData = {
-  //       customerId: invoice.customerId,
-  //       salonId: invoice.salonId,
-  //       clientId: invoice.clientId || '',
-  //       invDate: invoiceDate,
-  //       clientName: invoice.customer?.name || '',
-  //       clientPhoneNumber: invoice.customer?.phone || '',
-  //       clientDOB: '',
-  //       employeeId: invoice.employeeId || '',
-  //       clientEmail: invoice.customer?.email || '',
-  //       services: servicesPayload,
-  //       products: productsPayload,
-  //       discountType: invoice.discount?.type || 'none',
-  //       discount: Number(invoice.discount?.value || 0),
-  //       paymentMethod: (invoice.paymentMode || '').toLowerCase()
-  //     };
+//       if (response.data.statuscode === 200) {
+//         Toast.show({
+//           type: 'success',
+//           text1: 'Invoice created successfully',
+//           position: 'bottom',
+//           visibilityTime: 3000,
+//           autoHide: true,
+//         });
   
-  //     console.log('Creating invoice with data:', {
-  //       invoiceDate,
-  //       routeParams: route.params,
-  //       requestBody: invoiceData,
-  //       discountInfo: {
-  //         type: invoiceData.discountType,
-  //         value: invoiceData.discount
-  //       },
-  //       customerDetails: invoice.customer,
-  //       involvedEmployees: allEmployeeIds
-  //     });
+//         // Navigate to invoices list with selected date
+//         navigation.reset({
+//           index: 0,
+//           routes: [
+//             {
+//               name: 'Dashboard',
+//               state: {
+//                 routes: [{
+//                   name: 'InvoicesList',
+//                   params: {
+//                     selectedDate: invoiceDate
+//                   }
+//                 }]
+//               }
+//             }
+//           ]
+//         });
+//       } else {
+//         throw new Error(response.data.message || 'Failed to create invoice');
+//       }
   
-  //     // Ensure at least one service or product
-  //     if (!invoiceData.services.length && !invoiceData.products.length) {
-  //       throw new Error('Invoice must have at least one service or product');
-  //     }
-  
-  //     // API call
-  //     const response = await createInvoice(invoiceData);
-  //     const responseData = response.data;
-  
-  //     // Log response data normally
-  //     console.log('Invoice Response:', JSON.stringify(responseData, null, 2));
-  
-  //     // Log employees inside response services and products, if any
-  //     if (responseData?.services) {
-  //       const respServiceEmployees = responseData.services.flatMap((srv: any) =>
-  //         (srv.employee || []).map((emp: any) => emp.employeeId)
-  //       );
-  //       console.log('Employees in response services:', respServiceEmployees);
-  //     }
-  
-  //     if (responseData?.products) {
-  //       const respProductEmployees = responseData.products.flatMap((prd: any) =>
-  //         (prd.employee || []).map((emp: any) => emp.employeeId)
-  //       );
-  //       console.log('Employees in response products:', respProductEmployees);
-  //     }
-  
-  //     if (responseData.statuscode === 200) {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Invoice created successfully',
-  //         position: 'bottom',
-  //         visibilityTime: 3000,
-  //         autoHide: true,
-  //       });
-  
-  //       // Navigate to invoices list with selected date
-  //       navigation.reset({
-  //         index: 0,
-  //         routes: [
-  //           {
-  //             name: 'Dashboard',
-  //             state: {
-  //               routes: [{
-  //                 name: 'InvoicesList',
-  //                 params: {
-  //                   selectedDate: invoiceDate
-  //                 }
-  //               }]
-  //             }
-  //           }
-  //         ]
-  //       });
-  //     } else {
-  //       throw new Error(responseData.message || 'Failed to create invoice');
-  //     }
-  
-  //   } catch (error: any) {
-  //     console.error('Error creating invoice:', {
-  //       error,
-  //       message: error.message,
-  //       response: error.response?.data,
-  //       request: error.request
-  //     });
-  
-  //     let errorMessage = 'Failed to create invoice';
-  //     if (error.message === 'Network Error') {
-  //       errorMessage = 'Network error: Please check your internet connection';
-  //     } else if (error.response?.data?.message) {
-  //       errorMessage = error.response.data.message;
-  //     } else if (error.message) {
-  //       errorMessage = error.message;
-  //     }
-  
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error creating invoice',
-  //       text2: errorMessage,
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-  const handleCreateInvoice = async () => {
-    try {
-      setIsLoading(true);
-  
-      // Get the invoiceDate from route or invoice object (Date or ISO string)
-      const rawDate = route.params.invoiceDate || invoice.invoiceDate;
-      if (!rawDate) throw new Error('Invoice date is required');
-  
-      // Format invoiceDate as DD/MM/YYYY
-      const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
-  
-      console.log('Using existing customer ID:', invoice.clientId);
-      console.log('Current invoice state:', {
-        invoice,
-        date: invoiceDate,
-        discount: invoice.discount
-      });
-  
-      // Build services array in required format
-      const servicesPayload = invoice.services.map(service => {
-        const employeeIds = Array.isArray(service.employeeId)
-          ? service.employeeId
-          : service.employeeId
-            ? [service.employeeId]
-            : [];
-        const employeeCommissions = service.employeeCommission || [];
-  
-        return {
-          serviceId: service.id,
-          employee: employeeIds.map((empId: string, idx: number) => ({
-            employeeId: empId,
-            employeeCommission: employeeCommissions[idx]
-              ? `${employeeCommissions[idx]}%`
-              : '0%'
-          }))
-        };
-      });
-  
-      // Build products array in required format
-      const productsPayload = invoice.products.map(product => {
-        const employeeIds = Array.isArray(product.employeeId)
-          ? product.employeeId
-          : product.employeeId
-            ? [product.employeeId]
-            : [];
-        const employeeCommissions = product.employeeCommission || [];
-  
-        return {
-          productId: product.id,
-          quantityUsed: product.count || 1,
-          employee: employeeIds.map((empId: string, idx: number) => ({
-            employeeId: empId,
-            employeeCommission: employeeCommissions[idx]
-              ? `${employeeCommissions[idx]}%`
-              : '0%'
-          }))
-        };
-      });
-  
-      const invoiceData = {
-        customerId: invoice.customerId,
-        salonId: invoice.salonId,
-        clientId: invoice.clientId, // Use the existing client ID
-        invDate: invoiceDate,
-        clientName: invoice.customer?.name || '',
-        clientPhoneNumber: invoice.customer?.phone || '',
-        clientDOB: '',
-        employeeId: invoice.employeeId || '',
-        clientEmail: invoice.customer?.email || '',
-        services: servicesPayload,
-        products: productsPayload,
-        discountType: invoice.discount?.type || 'none',
-        discount: Number(invoice.discount?.value || 0),
-        paymentMethod: (invoice.paymentMode || '').toLowerCase()
-      };
-  
-      console.log('Creating invoice with data:', invoiceData);
-  
-      // Ensure at least one service or product
-      if (!invoiceData.services.length && !invoiceData.products.length) {
-        throw new Error('Invoice must have at least one service or product');
-      }
-  
-      // API call
-      const response = await createInvoice(invoiceData);
-  
-      if (response.data.statuscode === 200) {
-        Toast.show({
-          type: 'success',
-          text1: 'Invoice created successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-  
-        // Navigate to invoices list with selected date
-        navigation.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'Dashboard',
-              state: {
-                routes: [{
-                  name: 'InvoicesList',
-                  params: {
-                    selectedDate: invoiceDate
-                  }
-                }]
-              }
-            }
-          ]
-        });
-      } else {
-        throw new Error(response.data.message || 'Failed to create invoice');
-      }
-  
-    } catch (error: any) {
-      console.error('Error creating invoice:', error);
+//     } catch (error: any) {
+//       console.error('Error creating invoice:', error);
       
-      let errorMessage = 'Failed to create invoice';
-      if (error.message === 'Network Error') {
-        errorMessage = 'Network error: Please check your internet connection';
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
+//       let errorMessage = 'Failed to create invoice';
+//       if (error.message === 'Network Error') {
+//         errorMessage = 'Network error: Please check your internet connection';
+//       } else if (error.response?.data?.message) {
+//         errorMessage = error.response.data.message;
+//       } else if (error.message) {
+//         errorMessage = error.message;
+//       }
   
+//       Toast.show({
+//         type: 'error',
+//         text1: 'Error creating invoice',
+//         text2: errorMessage,
+//         position: 'bottom',
+//         visibilityTime: 3000,
+//         autoHide: true,
+//       });
+//     } finally {
+//       setIsLoading(false);
+//     }
+//   };
+
+const handleCreateInvoice = async () => {
+  try {
+    setIsLoading(true);
+
+    // Get the invoiceDate from route or invoice object (Date or ISO string)
+    const rawDate = route.params.invoiceDate || invoice.invoiceDate || invoice.date;
+    if (!rawDate) throw new Error('Invoice date is required');
+
+    // Format invoiceDate as DD/MM/YYYY
+    const formattedDate = moment(rawDate).format('DD/MM/YYYY');
+
+    console.log('Creating invoice with data:', {
+      invoiceDate: formattedDate,
+      invoiceData: invoice
+    });
+
+    // Build services array in required format
+    const servicesPayload = invoice.services.map(service => {
+      // Handle single employee case (convert to array if needed)
+      const employees = [];
+      if (service.employeeId) {
+        employees.push({
+          employeeId: service.employeeId,
+          employeeCommission: service.employeeCommission 
+            ? `${service.employeeCommission}%` 
+            : '0%'
+        });
+      }
+
+      return {
+        serviceId: service.id,
+        serviceCount: service.count || 1,
+        employee: employees
+      };
+    });
+
+    // Build products array in required format
+    const productsPayload = invoice.products.map(product => {
+      // Handle single employee case (convert to array if needed)
+      const employees = [];
+      if (product.employeeId) {
+        employees.push({
+          employeeId: product.employeeId,
+          employeeCommission: product.employeeCommission 
+            ? `${product.employeeCommission}%` 
+            : '0%'
+        });
+      }
+
+      return {
+        productId: product.id,
+        quantityUsed: product.count || 1,
+        employee: employees
+      };
+    });
+
+    // Prepare the final payload
+    const invoiceData = {
+      customerId: invoice.customerId,
+      salonId: invoice.salonId,
+      invDate: formattedDate,
+      clientId: invoice.clientId || '',
+      clientName: invoice.customer?.name || '',
+      clientPhoneNumber: invoice.customer?.phone || '',
+      clientDOB: '',
+      clientEmail: invoice.customer?.email || '',
+      services: servicesPayload,
+      products: productsPayload,
+      discountType: invoice.discount?.type || 'none',
+      discount: Number(invoice.discount?.value || 0),
+      paymentMethod: (invoice.paymentMode || 'cash').toLowerCase()
+    };
+
+    console.log('Final API payload:', JSON.stringify(invoiceData, null, 2));
+
+    // Validate required fields
+    if (!invoiceData.customerId || !invoiceData.salonId || !invoiceData.invDate) {
+      throw new Error('Missing required fields (customerId, salonId, or invoice date)');
+    }
+
+    // Ensure at least one service or product
+    if (invoiceData.services.length === 0 && invoiceData.products.length === 0) {
+      throw new Error('Invoice must have at least one service or product');
+    }
+
+    // API call
+    const response = await createInvoice(invoiceData);
+    console.log('Invoice creation response: ', JSON.stringify(response, null, 2));
+
+    if (response.data?.statuscode === 200) {
       Toast.show({
-        type: 'error',
-        text1: 'Error creating invoice',
-        text2: errorMessage,
+        type: 'success',
+        text1: 'Invoice created successfully',
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
-    } finally {
-      setIsLoading(false);
+
+      // Navigate to invoices list with selected date
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'Dashboard',
+            state: {
+              routes: [{
+                name: 'InvoicesList',
+                params: {
+                  selectedDate: formattedDate
+                }
+              }]
+            }
+          }
+        ]
+      });
+    } else {
+      throw new Error(response.data?.message || 'Failed to create invoice');
     }
-  };
+
+  } catch (error: any) {
+    console.error('Error creating invoice:', {
+      error: error.message,
+      stack: error.stack,
+      response: error.response?.data
+    });
+
+    let errorMessage = 'Failed to create invoice';
+    if (error.message === 'Network Error') {
+      errorMessage = 'Network error: Please check your internet connection';
+    } else if (error.response?.data?.message) {
+      errorMessage = error.response.data.message;
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
+
+    Toast.show({
+      type: 'error',
+      text1: 'Error creating invoice',
+      text2: errorMessage,
+      position: 'bottom',
+      visibilityTime: 3000,
+      autoHide: true,
+    });
+  } finally {
+    setIsLoading(false);
+  }
+};
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -1383,7 +1337,7 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           </View>
 
           {/* Products Section */}
-          {invoice.products && invoice.products.length > 0 && (
+          {/* {invoice.products && invoice.products.length > 0 && (
             <View style={[styles.servicesTable, styles.productsTable]}>
               <View style={styles.tableHeader}>
                 <Text style={[styles.headerCell]}>PRODUCTS</Text>
@@ -1413,7 +1367,40 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                 </View>
               ))}
             </View>
+          )} */}
+
+{invoice.products && invoice.products.length > 0 && (
+  <View style={[styles.servicesTable, styles.productsTable]}>
+    <View style={styles.tableHeader}>
+      <Text style={[styles.headerCell]}>PRODUCTS</Text>
+      <Text style={[styles.headerCelll]}>AMOUNT</Text>
+      <Text style={[styles.headerCelllll]}>TOTAL</Text>
+    </View>
+
+    {invoice.products.map((product: Product, index: number) => (
+      <View key={`product-${index}`} style={styles.tableRow}>
+        <View style={[styles.serviceNameContainer, { flex: 2 }]}>
+          <Text style={styles.serviceName}>
+            {capitalizeFirstLetter(product.name)}
+            {product.count > 1 ? ` ×${product.count}` : ''}
+          </Text>
+          {/* Add employee info for products - same as services */}
+          {product.employeeCommission && product.employeeName && (
+            <Text style={styles.serviceCommission}>
+              {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
+            </Text>
           )}
+        </View>
+        <View style={[styles.cellContainer]}>
+          <Text style={styles.cellText}>₹ {product.amount}</Text>
+        </View>
+        <View style={[styles.cellContainerrr]}>
+          <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
+        </View>
+      </View>
+    ))}
+  </View>
+)}
 
         <View style={styles.summary}>
           <View style={styles.summaryRow}>

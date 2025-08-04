@@ -31,6 +31,7 @@ import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import { Dropdown } from 'react-native-element-dropdown';
 import { createClient, createService, getAllClientList, getAllProducts, getAllServiceList } from '../../Store/Api';
 import AddInventoryModal from '../Components/AddInventoryModal';
+import AddDiscount from '../Components/AddDiscountModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -156,6 +157,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     employeeName: '',
     employeeCommission: 0
   });
+
+  const [showAddDiscountModal, setShowAddDiscountModal] = useState(false);
 
   const filteredCustomers = React.useMemo(() => {
     if (!searchQuery) {
@@ -996,6 +999,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             label: productName || 'Unknown Product',
             value: product.productId || '',
             amount: productPrice,
+            brand: product.brand || '',
             employeeId: product.employeeId || '',
             employeeName: product.employeeName || '',
             employeeCommission: product.employeeCommission || 0,
@@ -1118,6 +1122,35 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     );
   };
 
+  // const handleProductSelection = (item) => {
+  //   if (item && item.isAddNew) {
+  //     // Handle adding new product - directly open AddInventoryModal
+  //     setShowAddProductModal(false); // Ensure AddProductModal is closed
+  //     setShowAddInventoryModal(true); // Open AddInventoryModal directly
+  //     setSearchProductQuery(''); // Clear search query
+  //   } else if (item && item.value) {
+  //     // Existing product selection logic
+  //     const selectedProductData = allProducts.find(product => product.value === item.value);
+
+  //     if (selectedProductData) {
+  //       setProductModalData({
+  //         id: selectedProductData.value,
+  //         name: selectedProductData.label,
+  //         amount: selectedProductData.amount || 0,
+  //         count: 1,
+  //         employeeId: selectedProductData.employeeId || '',
+  //         employeeName: selectedProductData.employeeName || '',
+  //         employeeCommission: selectedProductData.employeeCommission || 0
+  //       });
+
+  //       setShowAddProductModal(true); // Open AddProductModal with prefilled data
+  //     }
+
+  //     setSelectedProductId('');
+  //     setSearchProductQuery('');
+  //   }
+  // };
+
   const handleProductSelection = (item) => {
     if (item && item.isAddNew) {
       // Handle adding new product - directly open AddInventoryModal
@@ -1129,9 +1162,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       const selectedProductData = allProducts.find(product => product.value === item.value);
 
       if (selectedProductData) {
+        // Set the product modal data with all necessary fields
         setProductModalData({
           id: selectedProductData.value,
           name: selectedProductData.label,
+          brand: selectedProductData.brand || '', // Add brand if available
           amount: selectedProductData.amount || 0,
           count: 1,
           employeeId: selectedProductData.employeeId || '',
@@ -1167,6 +1202,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   };
 
   const handleAddProduct = () => {
+    setShowAddInventoryModal(true);
     setShowAddProductModal(true);
   };
 
@@ -1175,12 +1211,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setShowAddProductModal(false);
   };
 
+  // const handleAddDiscount = () => {
+  //   navigation.navigate('AddDiscount', {
+  //     onDiscountAdd: (newDiscount: { type: 'flat' | 'percentage'; value: number }) => {
+  //       setDiscount(newDiscount);
+  //     },
+  //   });
+  // };
   const handleAddDiscount = () => {
-    navigation.navigate('AddDiscount', {
-      onDiscountAdd: (newDiscount: { type: 'flat' | 'percentage'; value: number }) => {
-        setDiscount(newDiscount);
-      },
-    });
+    setShowAddDiscountModal(true);
   };
 
   const handlePaymentModeChange = (mode: 'Cash' | 'Online') => {
@@ -1365,7 +1404,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
       console.log('Invoice Date (user selected):', invoiceDate);
       console.log('Date Created (timestamp):', dateCreated);
-      console.log('Invoice Data:', invoiceData);
+      console.log('Invoice Data:', JSON.stringify(invoiceData, null, 2));
       console.log(
         'Employees in services payload:',
         JSON.stringify(
@@ -1812,7 +1851,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         </View> */}
 
           {/* Customer Section - Fixed Scroll */}
-          <View style={{ position: 'relative', zIndex: 20 }}>
+          <View style={{ position: 'relative', zIndex: 1000 }}>
             <View style={styles.section}>
               <View>
                 <Text style={{
@@ -1824,7 +1863,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
                 <View style={{
                   position: 'relative',
-                  zIndex: 20
+                  zIndex: 1000
                 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View style={{ flex: 1, zIndex: 10 }}>
@@ -1894,7 +1933,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                                 borderWidth: 1,
                                 borderColor: '#eee',
                                 elevation: 10,
-                                zIndex: 999,
+                                zIndex: 1000,
                                 maxHeight: responsiveHeight(30),
                               }}
                             >
@@ -2361,7 +2400,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 marginBottom: responsiveHeight(1),
               }}>Products</Text>
 
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: responsiveWidth(3) }}>
                 <View style={{ flex: 1, zIndex: 10 }}>
                   {allProducts.length === 0 ? (
                     <View style={{
@@ -2442,19 +2481,28 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                                   setShowProductDropdown(false);
                                 }}
                               >
-                                {renderProductItem(item, selectedProductId === item.value)}
+                                <View style={{
+                                  paddingVertical: responsiveHeight(1),
+                                  paddingHorizontal: responsiveWidth(3),
+                                  borderRadius: responsiveWidth(2),
+                                  backgroundColor: selectedProductId === item.value ? '#E194D3' : 'transparent',
+                                }}>
+                                  <Text style={{
+                                    color: selectedProductId === item.value ? '#fff' : '#000',
+                                    fontSize: responsiveFontSize(1.6),
+                                  }}>
+                                    {capitalizeFirstLetter(item.label || 'Unknown Product')}
+                                  </Text>
+                                  {item.amount !== undefined && (
+                                    <Text style={{
+                                      color: selectedProductId === item.value ? '#eee' : '#666',
+                                      fontSize: responsiveFontSize(1.4),
+                                    }}>
+                                      ₹{item.amount || 0}
+                                    </Text>
+                                  )}
+                                </View>
                               </TouchableOpacity>
-                            )}
-                            keyboardShouldPersistTaps="always"
-                            nestedScrollEnabled={true}
-                            style={{ maxHeight: responsiveHeight(20) }}
-                            contentContainerStyle={{ paddingVertical: responsiveHeight(1) }}
-                            ListEmptyComponent={() => (
-                              <View style={styles.dropdownItem}>
-                                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.7) }}>
-                                  No matching products found
-                                </Text>
-                              </View>
                             )}
                           />
                         </View>
@@ -2464,20 +2512,24 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                 </View>
 
                 <TouchableOpacity
+                  // onPress={() => {
+                  //   if (allProducts.length === 0) {
+                  //     setShowAddInventoryModal(true);
+                  //   } else {
+                  //     setShowAddProductModal(true);
+                  //   }
+                  // }}
+                  // style={{
+                  //   marginLeft: responsiveWidth(2),
+                  //   borderRadius: responsiveWidth(2),
+                  //   width: responsiveHeight(5.5),
+                  //   height: responsiveHeight(5.5),
+                  //   justifyContent: 'center',
+                  //   alignItems: 'center',
+                  // }}
                   onPress={() => {
-                    if (allProducts.length === 0) {
-                      setShowAddInventoryModal(true);
-                    } else {
-                      setShowAddProductModal(true);
-                    }
-                  }}
-                  style={{
-                    marginLeft: responsiveWidth(2),
-                    borderRadius: responsiveWidth(2),
-                    width: responsiveHeight(5.5),
-                    height: responsiveHeight(5.5),
-                    justifyContent: 'center',
-                    alignItems: 'center',
+                    // Always open AddInventoryModal when "+" is clicked
+                    setShowAddInventoryModal(true);
                   }}
                 >
                   <LinearGradient
@@ -2527,6 +2579,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             ))}
           </View>
 
+          {/* Discount Section */}
           {/* Discount Section */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -2682,6 +2735,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         customerId={customerId}
         prefilledData={prefilledModalData} // Pass prefilled data
         onSubmit={handleAddNewCustomer}
+      />
+
+      <AddDiscount
+        visible={showAddDiscountModal}
+        onClose={() => setShowAddDiscountModal(false)}
+        onDiscountAdd={(newDiscount) => {
+          setDiscount(newDiscount);
+          setShowAddDiscountModal(false);
+        }}
       />
     </SafeAreaView>
   );

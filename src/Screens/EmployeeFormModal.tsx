@@ -2850,8 +2850,8 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     animationIn="slideInUp"
                     animationOut="slideOutDown"
                     onRequestClose={() => {
-                        setVisible(false);
-                        onClose();
+                        // setVisible(false);
+                        // onClose();
                     }}
                     // onBackdropPress={() => {
                     //     setVisible(false);
@@ -2861,6 +2861,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                     hideModalContentWhileAnimating={true}
                     animationInTiming={300}
                     animationOutTiming={300}
+                    backdropPressToClose={false} // Add this line
                     backdropOpacity={0.3}
                     style={{
                         marginHorizontal: responsiveWidth(4),

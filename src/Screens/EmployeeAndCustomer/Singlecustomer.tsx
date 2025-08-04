@@ -1395,7 +1395,7 @@ const SingleCustomerScreen = () => {
             styles.tabText,
             selectedTab === 'Products' && styles.activeTabText,
           ]}>
-            Products
+            Inventory
           </Text>
         </TouchableOpacity>
       </View>
@@ -1539,7 +1539,7 @@ const SingleCustomerScreen = () => {
                   styles.serviceFilterTabText,
                   selectedProductFilter === productName && styles.activeServiceFilterTabText
                 ]}>
-                  {productName === 'all' ? 'All Products' :
+                  {productName === 'all' ? 'All Inventory' :
                     productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
                 </Text>
               </TouchableOpacity>
@@ -2399,6 +2399,7 @@ const styles = StyleSheet.create({
   serviceFilterContainer: {
     paddingHorizontal: responsiveWidth(4),
     paddingVertical: responsiveHeight(2),
+    borderRadius: responsiveWidth(20)
   },
   serviceFilterTabContainer: {
     flexDirection: 'row',
