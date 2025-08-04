@@ -8,6 +8,9 @@ import {
   SafeAreaView,
   Image,
   TextInput,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -26,7 +29,8 @@ import AddServiceModal from '../Components/AddServiceInvoiceModal';
 import AddServiceFormModal from '../Components/AddServiceModal';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import { Dropdown } from 'react-native-element-dropdown';
-import { createClient, createService, getAllClientList, getAllServiceList } from '../../Store/Api';
+import { createClient, createService, getAllClientList, getAllProducts, getAllServiceList } from '../../Store/Api';
+import AddInventoryModal from '../Components/AddInventoryModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -75,7 +79,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [salonId, setSalonId] = useState<string>('');
   const [org, setOrg]: any = useContext(AuthContext);
   const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
-  const [showAddProductModal, setShowAddProductModal] = useState(false);
   const [showAddServiceModal, setShowAddServiceModal] = useState(false);
 
   // Customer states
@@ -116,12 +119,35 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [serviceSearchQuery, setServiceSearchQuery] = useState('');
   const [selectedServiceId, setSelectedServiceId] = useState<string>('');
   const [showAddServiceForm, setShowAddServiceForm] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [dropdownVisible, setDropdownVisible] = useState(false);
+  const [scrollOffset, setScrollOffset] = useState(0);
   const [prefilledServiceData, setPrefilledServiceData] = useState({
     serviceName: '',
     serviceAmount: ''
   });
   const [showAddServiceFormModal, setShowAddServiceFormModal] = useState(false);
   const [serviceModalData, setServiceModalData] = useState<Service>({
+    id: '',
+    name: '',
+    amount: 0,
+    count: 1,
+    employeeId: '',
+    employeeName: '',
+    employeeCommission: 0
+  });
+
+  // Product states
+  const [allProducts, setAllProducts] = useState<any[]>([]);
+  const [isProductsLoading, setIsProductsLoading] = useState(false);
+  const [productSearchQuery, setProductSearchQuery] = useState('');
+  const [searchProductQuery, setSearchProductQuery] = useState(''); // Add this line
+  const [showAddInventoryModal, setShowAddInventoryModal] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<string>('');
+  const [showProductDropdown, setShowProductDropdown] = useState(false);
+  const [showAddProductModal, setShowAddProductModal] = useState(false);
+
+  const [productModalData, setProductModalData] = useState<Product>({
     id: '',
     name: '',
     amount: 0,
@@ -200,44 +226,75 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setShowAddCustomerModal(true);
   };
 
+  // const fetchCustomers = async () => {
+  //   try {
+  //     setIsCustomersLoading(true);
+  //     const response = await getAllClientList(customerId, salonId, '');
+
+  //     if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+  //       const formattedCustomers = response.data.map((customer: any) => {
+  //         const customerName = customer.clientName?.trim();
+  //         const phoneNumber = customer.clientPhoneNumber;
+
+  //         return {
+  //           label: customerName || phoneNumber || 'Unknown',
+  //           value: customer.clientId,
+  //           phone: phoneNumber,
+  //           email: customer.clientEmail || '',
+  //           gender: customer.clientGender || '',
+  //           hasName: !!customerName
+  //         };
+  //       });
+
+  //       setCustomers(formattedCustomers);
+  //     } else {
+  //       // Explicitly set empty array when no customers found
+  //       setCustomers([]);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching customers:', error);
+  //     setCustomers([]);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to fetch customers',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //     });
+  //   } finally {
+  //     setIsCustomersLoading(false);
+  //   }
+  // };
+
   const fetchCustomers = async () => {
     try {
       setIsCustomersLoading(true);
-
       const response = await getAllClientList(customerId, salonId, '');
-      console.log('API Response:', response);
 
-      if (response?.data) {
-        const customersData = Array.isArray(response.data)
-          ? response.data
-          : [response.data];
-
-        const formattedCustomers = customersData.map((customer: any) => {
-          // If no name or name is empty/whitespace, use phone number as label
+      if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+        const formattedCustomers = response.data.map((customer: any) => {
           const customerName = customer.clientName?.trim();
           const phoneNumber = customer.clientPhoneNumber;
 
+          // Skip customers with no name and no phone number
+          if (!customerName && !phoneNumber) {
+            return null;
+          }
+
           return {
-            label: customerName ? customerName : phoneNumber || 'Unknown',
+            label: customerName || phoneNumber,
             value: customer.clientId,
             phone: phoneNumber,
             email: customer.clientEmail || '',
             gender: customer.clientGender || '',
-            hasName: !!customerName // Track if customer has a name
+            hasName: !!customerName
           };
-        });
+        }).filter(Boolean); // Remove null entries
 
         setCustomers(formattedCustomers);
       } else {
-        console.warn('Invalid response format from getAllClientList:', response);
+        // Explicitly set empty array when no customers found
         setCustomers([]);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Invalid customer data format',
-          position: 'bottom',
-          visibilityTime: 3000,
-        });
       }
     } catch (error) {
       console.error('Error fetching customers:', error);
@@ -446,6 +503,30 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   };
 
   // Add this filtered services computation
+  // const filteredServices = React.useMemo(() => {
+  //   if (!serviceSearchQuery) {
+  //     return allServices;
+  //   }
+
+  //   const filtered = allServices.filter(service =>
+  //     (service.label && service.label.toLowerCase().includes(serviceSearchQuery.toLowerCase())) ||
+  //     (service.amount && service.amount.toString().includes(serviceSearchQuery))
+  //   );
+
+  //   // If no matches found and search query exists, add "Add this" option
+  //   if (filtered.length === 0 && serviceSearchQuery.trim()) {
+  //     return [{
+  //       label: `Add "${serviceSearchQuery}"`,
+  //       value: 'add_new_service',
+  //       isAddNew: true,
+  //       searchTerm: serviceSearchQuery.trim(),
+  //       amount: null
+  //     }];
+  //   }
+
+  //   return filtered;
+  // }, [allServices, serviceSearchQuery]);
+
   const filteredServices = React.useMemo(() => {
     if (!serviceSearchQuery) {
       return allServices;
@@ -469,7 +550,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
     return filtered;
   }, [allServices, serviceSearchQuery]);
-
 
   const fetchServices = async () => {
     try {
@@ -538,33 +618,72 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   }, [customerId, salonId]);
 
-  // Add this function to handle service selection
+  // const handleServiceSelection = (item) => {
+  //   if (item && item.isAddNew) {
+  //     // Handle adding new service
+  //     const searchTerm = item.searchTerm || '';
+  //     const isAmount = /^\d+$/.test(searchTerm);
+
+  //     if (isAmount) {
+  //       setPrefilledServiceData({
+  //         serviceName: '',
+  //         serviceAmount: searchTerm
+  //       });
+  //     } else {
+  //       setPrefilledServiceData({
+  //         serviceName: searchTerm,
+  //         serviceAmount: ''
+  //       });
+  //     }
+
+  //     setServiceSearchQuery('');
+  //     setShowAddServiceFormModal(true); // Open the AddServiceFormModal
+  //   } else if (item && item.value) {
+  //     // Existing service selection logic...
+  //     const selectedServiceData = allServices.find(service => service.value === item.value);
+
+  //     if (selectedServiceData) {
+  //       setServiceModalData({
+  //         id: selectedServiceData.value,
+  //         name: selectedServiceData.label,
+  //         amount: selectedServiceData.amount || 0,
+  //         count: 1,
+  //         employeeId: selectedServiceData.employeeId || '',
+  //         employeeName: selectedServiceData.employeeName || '',
+  //         employeeCommission: selectedServiceData.employeeCommission || 0
+  //       });
+
+  //       setShowAddServiceModal(true);
+  //     }
+
+  //     setSelectedServiceId('');
+  //     setServiceSearchQuery('');
+  //   }
+  // };
+
   const handleServiceSelection = (item) => {
     if (item && item.isAddNew) {
       // Handle adding new service
       const searchTerm = item.searchTerm || '';
-      const isAmount = /^\d+$/.test(searchTerm);
 
-      if (isAmount) {
-        setPrefilledServiceData({
-          serviceName: '',
-          serviceAmount: searchTerm
-        });
-      } else {
-        setPrefilledServiceData({
-          serviceName: searchTerm,
-          serviceAmount: ''
-        });
-      }
+      // Prefill the service name in the modal
+      setServiceModalData({
+        id: '',
+        name: searchTerm, // Prefill with search term
+        amount: 0,
+        count: 1,
+        employeeId: '',
+        employeeName: '',
+        employeeCommission: 0
+      });
 
-      setServiceSearchQuery('');
-      setShowAddServiceForm(true);
+      setShowAddServiceFormModal(true); // Open the AddServiceFormModal
+      setServiceSearchQuery(''); // Clear search query
     } else if (item && item.value) {
-      // Find the selected service data
+      // Existing service selection logic...
       const selectedServiceData = allServices.find(service => service.value === item.value);
 
       if (selectedServiceData) {
-        // Open the AddServiceModal with prefilled data
         setServiceModalData({
           id: selectedServiceData.value,
           name: selectedServiceData.label,
@@ -578,56 +697,84 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         setShowAddServiceModal(true);
       }
 
-      // Reset selection
       setSelectedServiceId('');
       setServiceSearchQuery('');
     }
   };
 
+  // const handleNewServiceAdded = async (newService: any) => {
+  //   try {
+  //     // Close the add service form modal
+  //     setShowAddServiceFormModal(false);
+
+  //     // Refresh the services list
+  //     await fetchServices();
+
+  //     // Auto-add the newly created service to the services array
+  //     const newServiceItem = {
+  //       id: newService.serviceId,
+  //       name: newService.serviceName,
+  //       amount: newService.currentServiceAmount || 0,
+  //       count: 1,
+  //       employeeId: newService.serviceProviderEmployees?.[0]?.employeeId || '',
+  //       employeeName: newService.serviceProviderEmployees?.[0]?.employeeName || '',
+  //       employeeCommission: newService.defaultServiceCommission
+  //         ? parseFloat(newService.defaultServiceCommission)
+  //         : 0,
+  //     };
+
+  //     setServices(prevServices => [...prevServices, newServiceItem]);
+
+  //     // Show success message
+  //     Toast.show({
+  //       type: 'success',
+  //       text1: 'Success',
+  //       text2: 'Service added successfully',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //     });
+  //   } catch (error) {
+  //     console.error('Error handling new service:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to add service',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //     });
+  //   }
+  // };
+
+  // Add this function to handle new service creation
+
   const handleNewServiceAdded = async (newService: any) => {
     try {
-      // Close the add service form modal
-      setShowAddServiceFormModal(false);
-
       // Refresh the services list
       await fetchServices();
 
-      // Auto-add the newly created service to the services array
-      const newServiceItem = {
+      // Set the service data for AddServiceModal
+      const defaultEmployee = newService.serviceProviderEmployees?.[0];
+
+      setServiceModalData({
         id: newService.serviceId,
         name: newService.serviceName,
         amount: newService.currentServiceAmount || 0,
         count: 1,
-        employeeId: newService.serviceProviderEmployees?.[0]?.employeeId || '',
-        employeeName: newService.serviceProviderEmployees?.[0]?.employeeName || '',
+        employeeId: defaultEmployee?.employeeId || '',
+        employeeName: defaultEmployee?.employeeName || '',
         employeeCommission: newService.defaultServiceCommission
           ? parseFloat(newService.defaultServiceCommission)
           : 0,
-      };
-
-      setServices(prevServices => [...prevServices, newServiceItem]);
-
-      // Show success message
-      Toast.show({
-        type: 'success',
-        text1: 'Success',
-        text2: 'Service added successfully',
-        position: 'bottom',
-        visibilityTime: 3000,
       });
+
+      // Open the AddServiceModal
+      // setShowAddServiceModal(true);
+
     } catch (error) {
       console.error('Error handling new service:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to add service',
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
     }
   };
 
-  // Add this function to handle new service creation
   const handleAddNewService = async (formData: any) => {
     try {
       setIsAdding(true);
@@ -695,6 +842,72 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
 
+  // const renderServiceItem = (item, selected) => {
+  //   if (item.isAddNew) {
+  //     return (
+  //       <View style={{
+  //         paddingVertical: responsiveHeight(1.2),
+  //         paddingHorizontal: responsiveWidth(3),
+  //         borderRadius: responsiveWidth(2),
+  //         backgroundColor: '#E194D3',
+  //         marginVertical: responsiveHeight(0.2),
+  //       }}>
+  //         <Text style={{
+  //           color: '#fff',
+  //           fontSize: responsiveFontSize(1.7),
+  //           fontWeight: '600',
+  //           paddingLeft: responsiveWidth(2),
+  //         }}>
+  //           {item.label || ''}
+  //         </Text>
+  //         <Text style={{
+  //           color: '#fff',
+  //           fontSize: responsiveFontSize(1.4),
+  //           paddingLeft: responsiveWidth(2),
+  //           marginTop: responsiveHeight(0.2),
+  //         }}>
+  //           Tap to add new service
+  //         </Text>
+  //       </View>
+  //     );
+  //   }
+
+  //   // Normal service item - log when rendering
+  //   console.log('Rendering service item:', {
+  //     serviceName: item.label,
+  //     currentAmount: item.amount,
+  //     serviceId: item.value
+  //   });
+
+  //   return (
+  //     <View style={{
+  //       paddingVertical: responsiveHeight(1),
+  //       paddingHorizontal: responsiveWidth(3),
+  //       borderRadius: responsiveWidth(2),
+  //       backgroundColor: selected ? '#E194D3' : 'transparent',
+  //     }}>
+  //       <Text style={{
+  //         color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+  //         fontSize: responsiveFontSize(1.6),
+  //         paddingVertical: responsiveHeight(0.5),
+  //         paddingLeft: responsiveWidth(2),
+  //       }}>
+  //         {capitalizeFirstLetter(item.label || 'Unknown Service')}
+  //       </Text>
+  //       {/* Show currentServiceAmount as subtitle */}
+  //       {item.amount !== undefined && (
+  //         <Text style={{
+  //           color: selected ? '#eee' : '#666',
+  //           fontSize: responsiveFontSize(1.4),
+  //           paddingLeft: responsiveWidth(2),
+  //         }}>
+  //           ₹{item.amount || 0} {/* This will now show currentServiceAmount */}
+  //         </Text>
+  //       )}
+  //     </View>
+  //   );
+  // };
+
   const renderServiceItem = (item, selected) => {
     if (item.isAddNew) {
       return (
@@ -725,13 +938,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       );
     }
 
-    // Normal service item - log when rendering
-    console.log('Rendering service item:', {
-      serviceName: item.label,
-      currentAmount: item.amount,
-      serviceId: item.value
-    });
-
+    // Normal service item
     return (
       <View style={{
         paddingVertical: responsiveHeight(1),
@@ -747,14 +954,13 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         }}>
           {capitalizeFirstLetter(item.label || 'Unknown Service')}
         </Text>
-        {/* Show currentServiceAmount as subtitle */}
         {item.amount !== undefined && (
           <Text style={{
             color: selected ? '#eee' : '#666',
             fontSize: responsiveFontSize(1.4),
             paddingLeft: responsiveWidth(2),
           }}>
-            ₹{item.amount || 0} {/* This will now show currentServiceAmount */}
+            ₹{item.amount || 0}
           </Text>
         )}
       </View>
@@ -770,6 +976,194 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       gender: newCustomer.gender || ''
     });
     setShowAddCustomerModal(false);
+  };
+
+  const fetchProducts = async () => {
+    try {
+      setIsProductsLoading(true);
+      const response = await getAllProducts(customerId, salonId, "all");
+
+      if (response?.data) {
+        const productsData = Array.isArray(response.data)
+          ? response.data
+          : [response.data];
+
+        const formattedProducts = productsData.map((product: any) => {
+          const productName = product.productName?.trim();
+          const productPrice = product.price || 0;
+
+          return {
+            label: productName || 'Unknown Product',
+            value: product.productId || '',
+            amount: productPrice,
+            employeeId: product.employeeId || '',
+            employeeName: product.employeeName || '',
+            employeeCommission: product.employeeCommission || 0,
+            hasName: !!productName
+          };
+        });
+
+        setAllProducts(formattedProducts);
+      } else {
+        setAllProducts([]);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Invalid products data format',
+          position: 'bottom',
+          visibilityTime: 3000,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setAllProducts([]);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to fetch products',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } finally {
+      setIsProductsLoading(false);
+    }
+  };
+
+  const filteredProducts = React.useMemo(() => {
+    if (!searchProductQuery) {
+      return allProducts;
+    }
+
+    const filtered = allProducts.filter(product =>
+      product.label.toLowerCase().includes(searchProductQuery.toLowerCase()) ||
+      (product.amount && product.amount.toString().includes(searchProductQuery))
+    );
+
+    // If no matches found and search query exists, add "Add this" option
+    if (filtered.length === 0 && searchProductQuery.trim()) {
+      return [{
+        label: `Add "${searchProductQuery}"`,
+        value: 'add_new_product',
+        isAddNew: true,
+        searchTerm: searchProductQuery.trim(),
+        amount: null
+      }];
+    }
+
+    return filtered;
+  }, [allProducts, searchProductQuery]);
+
+  useEffect(() => {
+    if (customerId && salonId) {
+      fetchProducts();
+    }
+  }, [customerId, salonId]);
+
+  const renderProductItem = (item, selected) => {
+    if (item.isAddNew) {
+      return (
+        <View style={{
+          paddingVertical: responsiveHeight(1.2),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: '#E194D3',
+          marginVertical: responsiveHeight(0.2),
+        }}>
+          <Text style={{
+            color: '#fff',
+            fontSize: responsiveFontSize(1.7),
+            fontWeight: '600',
+            paddingLeft: responsiveWidth(2),
+          }}>
+            {item.label || ''}
+          </Text>
+          <Text style={{
+            color: '#fff',
+            fontSize: responsiveFontSize(1.4),
+            paddingLeft: responsiveWidth(2),
+            marginTop: responsiveHeight(0.2),
+          }}>
+            Tap to add new product
+          </Text>
+        </View>
+      );
+    }
+
+    // Normal product item
+    return (
+      <View style={{
+        paddingVertical: responsiveHeight(1),
+        paddingHorizontal: responsiveWidth(3),
+        borderRadius: responsiveWidth(2),
+        backgroundColor: selected ? '#E194D3' : 'transparent',
+      }}>
+        <Text style={{
+          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+          fontSize: responsiveFontSize(1.6),
+          paddingVertical: responsiveHeight(0.5),
+          paddingLeft: responsiveWidth(2),
+        }}>
+          {capitalizeFirstLetter(item.label || 'Unknown Product')}
+        </Text>
+        {item.amount !== undefined && (
+          <Text style={{
+            color: selected ? '#eee' : '#666',
+            fontSize: responsiveFontSize(1.4),
+            paddingLeft: responsiveWidth(2),
+          }}>
+            ₹{item.amount || 0}
+          </Text>
+        )}
+      </View>
+    );
+  };
+
+  const handleProductSelection = (item) => {
+    if (item && item.isAddNew) {
+      // Handle adding new product - directly open AddInventoryModal
+      setShowAddProductModal(false); // Ensure AddProductModal is closed
+      setShowAddInventoryModal(true); // Open AddInventoryModal directly
+      setSearchProductQuery(''); // Clear search query
+    } else if (item && item.value) {
+      // Existing product selection logic
+      const selectedProductData = allProducts.find(product => product.value === item.value);
+
+      if (selectedProductData) {
+        setProductModalData({
+          id: selectedProductData.value,
+          name: selectedProductData.label,
+          amount: selectedProductData.amount || 0,
+          count: 1,
+          employeeId: selectedProductData.employeeId || '',
+          employeeName: selectedProductData.employeeName || '',
+          employeeCommission: selectedProductData.employeeCommission || 0
+        });
+
+        setShowAddProductModal(true); // Open AddProductModal with prefilled data
+      }
+
+      setSelectedProductId('');
+      setSearchProductQuery('');
+    }
+  };
+
+  const handleNewProductAdded = async (newProduct: any) => {
+    try {
+      // Refresh the products list
+      await fetchProducts();
+
+      // Close the inventory modal
+      setShowAddInventoryModal(false);
+
+      // Show success message
+      Toast.show({
+        type: 'success',
+        text1: 'Product added successfully',
+        position: 'bottom',
+      });
+    } catch (error) {
+      console.error('Error handling new product:', error);
+    }
   };
 
   const handleAddProduct = () => {
@@ -1007,488 +1401,1192 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
 
+      {showAddInventoryModal && (
+        <View style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          zIndex: 10, // Ensure it appears above everything except the modal
+        }} />
+      )}
+
+
       <AppMainHeader
         title='Create Invoice'
         leftButtonType='back'
       />
 
-      <ScrollView style={styles.content}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* Invoice Date */}
-        <View style={styles.dateSection}>
-          <TouchableOpacity
-            style={styles.dateButton}
-            onPress={() => setShowDatePicker(true)}
-          >
-            {selectedDate ? (
-              <View style={styles.selectedDateContainer}>
-                <Text style={styles.dateText}>
-                  {selectedDate.toLocaleDateString()}
-                </Text>
-                <Image
-                  source={require('../../assets/Icons/inputfieldCalendar.png')}
-                  style={{
-                    width: 16,
-                    height: 16,
-                    marginRight: responsiveWidth(1),
-                    alignSelf: 'center',
-                  }}
-                />
-              </View>
-            ) : (
-              <View style={styles.placeholderContainer}>
-                <Text style={styles.placeholderText}>Invoice date *</Text>
-                {/* <MaterialIcons name="calendar-today" size={20} color="#6C33A3" /> */}
-                <Image
-                  source={require('../../assets/Icons/inputfieldCalendar.png')}
-                  style={{
-                    width: 16,
-                    height: 16,
-                    marginRight: responsiveWidth(1),
-                    alignSelf: 'center',
-                  }}
-                />
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
-
-
-        {/* Customer Section */}
-        <View style={styles.section}>
-
-          <View>
-            <Text style={{
-              color: '#000',
-              fontSize: responsiveFontSize(1.8),
-              fontWeight: '500',
-              // marginTop: responsiveHeight(1),
-              marginBottom: responsiveHeight(1),
-            }}>Customer</Text>
-
-            <View style={{
-              flexDirection: 'row', alignItems: 'center'
-            }}>
-              {customers.length === 0 ? (
-                <View style={{
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: responsiveWidth(3),
-                  paddingHorizontal: responsiveWidth(4),
-                  height: responsiveHeight(6),
-                  width: '83%',
-                  justifyContent: 'center',
-                  marginBottom: responsiveHeight(1)
-                }}>
-                  <Text style={{
-                    color: '#888',
-                    fontSize: responsiveFontSize(1.7),
-                  }}>
-                    No customers found
+        <ScrollView style={styles.content}
+          // keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="always"
+          contentContainerStyle={{ flexGrow: 1 }}
+          scrollEnabled={!dropdownVisible}
+        >
+          {/* Invoice Date */}
+          <View style={styles.dateSection}>
+            <TouchableOpacity
+              style={styles.dateButton}
+              onPress={() => setShowDatePicker(true)}
+            >
+              {selectedDate ? (
+                <View style={styles.selectedDateContainer}>
+                  <Text style={styles.dateText}>
+                    {selectedDate.toLocaleDateString()}
                   </Text>
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
+                    }}
+                  />
                 </View>
               ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%' }}>
-                  <View style={{ flex: 1, zIndex: 10 }}>
-                    <Dropdown
-                      style={{
+                <View style={styles.placeholderContainer}>
+                  <Text style={styles.placeholderText}>Invoice date *</Text>
+                  {/* <MaterialIcons name="calendar-today" size={20} color="#6C33A3" /> */}
+                  <Image
+                    source={require('../../assets/Icons/inputfieldCalendar.png')}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      marginRight: responsiveWidth(1),
+                      alignSelf: 'center',
+                    }}
+                  />
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* Customer Section */}
+          {/* <View style={{ position: 'relative', zIndex: 20 }}>
+          <View style={styles.section}>
+            <View>
+              <Text style={{
+                color: '#000',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginBottom: responsiveHeight(1),
+              }}>Customer</Text>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flex: 1, zIndex: 10 }}>
+                  {customers.length === 0 ? (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      marginBottom: responsiveHeight(1)
+                    }}>
+                      <Text style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                      }}>
+                        No customer found
+                      </Text>
+                    </View>
+                  ) : (
+                    <>
+                      <View style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
                         marginBottom: responsiveHeight(1),
-                      }}
-                      itemTextStyle={{
-                        color: '#000',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                      }}
-                      placeholderStyle={{
-                        color: '#888',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                      }}
-                      selectedTextStyle={{
-                        color: '#000',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                      }}
-                      containerStyle={{
-                        borderRadius: responsiveWidth(2),
-                        marginHorizontal: responsiveWidth(0.5),
-                        marginVertical: responsiveHeight(0.5),
-                      }}
-                      data={filteredCustomers}
-                      maxHeight={180}
-                      labelField="label"
-                      valueField="value"
-                      value={selectedCustomer}
-                      placeholder="Select customer"
-                      search
-                      searchPlaceholder="Search by name or number"
-                      // onChangeText={setSearchQuery}
-                      renderInputSearch={() => (
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        position: 'relative',
+                      }}>
+                        <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
                         <TextInput
                           style={{
-                            height: responsiveHeight(5),
+                            flex: 1,
+                            height: '100%',
                             fontSize: responsiveFontSize(1.7),
-                            paddingHorizontal: responsiveWidth(4),
-                            marginHorizontal: responsiveWidth(1),
-                            marginTop: responsiveHeight(0.5),
                             color: '#000',
-                            backgroundColor: '#f5f5f5',
-                            borderRadius: responsiveWidth(2),
-                            marginBottom: responsiveHeight(1),
                           }}
-                          placeholder="Search by name or number"
+                          placeholder="Search or select customer"
                           placeholderTextColor="#888"
                           value={searchQuery}
-                          onChangeText={text => setSearchQuery(text)} // ✅ Triggers external filtering
+                          onChangeText={setSearchQuery}
+                          onFocus={() => setDropdownVisible(true)}
                         />
-                      )}
-                      flatListProps={{
-                        extraData: refreshKey,
-                        initialNumToRender: 20,
-                        removeClippedSubviews: false
-                      }}
-                      onChange={handleCustomerSelection}
-                      activeColor="#E194D3"
-                      // renderItem={(item, selected) => (
-                      //   <View style={{
-                      //     paddingVertical: responsiveHeight(1),
-                      //     paddingHorizontal: responsiveWidth(3),
-                      //     borderRadius: responsiveWidth(2),
-                      //     backgroundColor: selected ? '#E194D3' : 'transparent',
-                      //   }}>
-                      //     <Text style={{
-                      //       color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-                      //       fontSize: responsiveFontSize(1.7),
-                      //       paddingVertical: responsiveHeight(0.5),
-                      //       paddingLeft: responsiveWidth(2),
-                      //     }}>
-                      //       {item.label}
-                      //     </Text>
-                      //     {item.phone && (
-                      //       <Text style={{
-                      //         color: selected ? '#eee' : '#666',
-                      //         fontSize: responsiveFontSize(1.4),
-                      //         paddingLeft: responsiveWidth(2),
-                      //       }}>
-                      //         {item.phone}
-                      //       </Text>
-                      //     )}
-                      //   </View>
-                      // )}
-                      renderItem={renderCustomerItem}
-                    />
-                  </View>
-                </View>
-              )}
+                        <TouchableOpacity
+                          onPress={() => setDropdownVisible(!dropdownVisible)}
+                        >
+                          <MaterialIcons
+                            name={dropdownVisible ? 'arrow-drop-up' : 'arrow-drop-down'}
+                            size={24}
+                            color="#888"
+                          />
+                        </TouchableOpacity>
+                      </View>
 
-              <TouchableOpacity
-                onPress={() => setShowAddCustomerForm(true)}
-                style={{
-                  marginLeft: responsiveWidth(2),
-                  borderRadius: responsiveWidth(2),
-                  width: responsiveHeight(5.5),
-                  height: responsiveHeight(5.5),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                <LinearGradient
-                  colors={['#E194D3', '#273186']}
-                  start={{ x: 0.65, y: 0.95 }}
-                  end={{ x: 0.41, y: 0.01 }}
-                  locations={[0, 1]}
+                     {dropdownVisible && (
+                        <View style={{
+                          position: 'absolute',
+                          top: responsiveHeight(7),
+                          left: 0,
+                          width: '100%',
+                          backgroundColor: '#fff',
+                          borderRadius: responsiveWidth(2),
+                          maxHeight: responsiveHeight(20),
+                          borderWidth: 1,
+                          borderColor: '#eee',
+                          elevation: 3,
+                          zIndex: 100,
+                        }}>
+                          <FlatList
+                            data={filteredCustomers}
+                            keyExtractor={(item) => item.value}
+                            showsVerticalScrollIndicator={true}
+                            renderItem={({ item }) => (
+                              <TouchableOpacity
+                                style={{
+                                  paddingVertical: responsiveHeight(1.5),
+                                  paddingHorizontal: responsiveWidth(3),
+                                  borderBottomWidth: 1,
+                                  borderBottomColor: '#f5f5f5',
+                                }}
+                                onPress={() => {
+                                  handleCustomerSelection(item);
+                                  setDropdownVisible(false);
+                                }}
+                              >
+                                {renderCustomerItem(item, selectedCustomer === item.value)}
+                              </TouchableOpacity>
+                            )}
+                          />
+                        </View>
+                      )}
+                    </>
+                  )}
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    setShowAddCustomerForm(true);
+                    setDropdownVisible(false);
+                  }}
                   style={{
-                    height: responsiveHeight(5),
-                    width: responsiveHeight(5),
-                    borderRadius: responsiveHeight(3),
+                    marginLeft: responsiveWidth(2),
+                    borderRadius: responsiveWidth(2),
+                    width: responsiveHeight(5.5),
+                    height: responsiveHeight(5.5),
                     justifyContent: 'center',
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {customer ? (
-            <View style={styles.customerCard}>
-              <View style={styles.customerInfo}>
-                <Text style={styles.customerName}>{customer.name}</Text>
-                {/* Only show phone as separate line if customer has a name and phone is different */}
-                {customer.hasName && customer.phone && customer.name !== customer.phone && (
-                  <Text style={styles.customerPhone}>{customer.phone}</Text>
-                )}
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(3),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={handleRemoveCustomer}>
-                <MaterialIcons name="close" size={20} color="#000" />
-              </TouchableOpacity>
             </View>
-          ) : null}
-        </View>
 
-
-        {/* Services Section */}
-        <View style={styles.section}>
-          <View>
-            <Text style={{
-              color: '#000',
-              fontSize: responsiveFontSize(1.8),
-              fontWeight: '500',
-              marginBottom: responsiveHeight(1),
-            }}>Services*</Text>
-
-            <View style={{
-              flexDirection: 'row', alignItems: 'center'
-            }}>
-              {allServices.length === 0 ? (
-                <View style={{
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: responsiveWidth(3),
-                  paddingHorizontal: responsiveWidth(4),
-                  height: responsiveHeight(6),
-                  width: '83%',
-                  justifyContent: 'center',
-                  marginBottom: responsiveHeight(1)
-                }}>
-                  <Text style={{
-                    color: '#888',
-                    fontSize: responsiveFontSize(1.7),
-                  }}>
-                    {isServicesLoading ? 'Loading services...' : 'No services found'}
-                  </Text>
+            {customer && (
+              <View style={styles.customerCard}>
+                <View style={styles.customerInfo}>
+                  <Text style={styles.customerName}>{customer.name}</Text>
+                  {customer.hasName && customer.phone && customer.name !== customer.phone && (
+                    <Text style={styles.customerPhone}>{customer.phone}</Text>
+                  )}
                 </View>
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%' }}>
-                  <View style={{ flex: 1, zIndex: 9 }}>
-                    <Dropdown
-                      style={{
+                <TouchableOpacity onPress={() => {
+                  handleRemoveCustomer();
+                  setSearchQuery('');
+                }}>
+                  <MaterialIcons name="close" size={20} color="#000" />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View> */}
+
+          {/* Customer Section - Modified */}
+          {/* <View style={{ position: 'relative', zIndex: 20 }}>
+          <View style={styles.section}>
+            <View>
+              <Text style={{
+                color: '#000',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginBottom: responsiveHeight(1),
+              }}>Customer</Text>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flex: 1, zIndex: 10 }}>
+                  {customers.length === 0 ? (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      marginBottom: responsiveHeight(1)
+                    }}>
+                      <Text style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                      }}>
+                        No customer found
+                      </Text>
+                    </View>
+                  ) : (
+                    <>
+                      <View style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
                         paddingHorizontal: responsiveWidth(4),
                         height: responsiveHeight(6),
                         marginBottom: responsiveHeight(1),
-                      }}
-                      itemTextStyle={{
-                        color: '#000',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                      }}
-                      placeholderStyle={{
-                        color: '#888',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                      }}
-                      selectedTextStyle={{
-                        color: '#000',
-                        fontSize: responsiveFontSize(1.7),
-                        paddingVertical: responsiveHeight(0.5),
-                      }}
-                      containerStyle={{
-                        borderRadius: responsiveWidth(2),
-                        marginHorizontal: responsiveWidth(0.5),
-                        marginVertical: responsiveHeight(0.5),
-                      }}
-                      data={filteredServices}
-                      maxHeight={180}
-                      labelField="label"
-                      valueField="value"
-                      value={selectedServiceId}
-                      placeholder="Select service"
-                      search
-                      searchPlaceholder="Search by name or amount"
-                      onFocus={() => {
-                        // Log dropdown list when opened
-                        console.log('Service Dropdown Opened - Available Services:');
-                        console.log('Filtered Services List:', filteredServices);
-                        filteredServices.forEach((service, index) => {
-                          console.log(`${index + 1}. ${service.label} - ₹${service.amount} (ID: ${service.value})`);
-                        });
-                      }}
-                      renderInputSearch={() => (
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        position: 'relative',
+                      }}>
+                        <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
                         <TextInput
                           style={{
-                            height: responsiveHeight(5),
+                            flex: 1,
+                            height: '100%',
                             fontSize: responsiveFontSize(1.7),
-                            paddingHorizontal: responsiveWidth(4),
-                            marginHorizontal: responsiveWidth(1),
-                            marginTop: responsiveHeight(0.5),
                             color: '#000',
-                            backgroundColor: '#f5f5f5',
-                            borderRadius: responsiveWidth(2),
-                            marginBottom: responsiveHeight(1),
                           }}
-                          placeholder="Search by name or amount"
+                          placeholder="Search or select customer"
                           placeholderTextColor="#888"
-                          value={serviceSearchQuery}
-                          onChangeText={text => setServiceSearchQuery(text)}
+                          value={searchQuery}
+                          onChangeText={setSearchQuery}
+                          onFocus={() => setDropdownVisible(true)}
                         />
-                      )}
-                      flatListProps={{
-                        extraData: refreshKey,
-                        initialNumToRender: 20,
-                        removeClippedSubviews: false
-                      }}
-                      // onChange={handleServiceSelection}
-                      onChange={(item) => handleServiceSelection(item)}
-                      activeColor="#E194D3"
-                      renderItem={renderServiceItem}
-                    />
-                  </View>
-                </View>
-              )}
+                        <TouchableOpacity
+                          onPress={() => setDropdownVisible(!dropdownVisible)}
+                        >
+                          <MaterialIcons
+                            name={dropdownVisible ? 'arrow-drop-up' : 'arrow-drop-down'}
+                            size={24}
+                            color="#888"
+                          />
+                        </TouchableOpacity>
+                      </View>
 
-              <TouchableOpacity
-                onPress={() => {
-                  console.log("Add Service button pressed");
-                  setShowAddServiceFormModal(true);
-                }}
-                style={{
-                  marginLeft: responsiveWidth(2),
-                  borderRadius: responsiveWidth(2),
-                  width: responsiveHeight(5.5),
-                  height: responsiveHeight(5.5),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                <LinearGradient
-                  colors={['#E194D3', '#273186']}
-                  start={{ x: 0.65, y: 0.95 }}
-                  end={{ x: 0.41, y: 0.01 }}
-                  locations={[0, 1]}
+                      {dropdownVisible && (
+                        <View style={{
+                          position: 'absolute',
+                          top: responsiveHeight(7),
+                          left: 0,
+                          right: 0,
+                          backgroundColor: '#fff',
+                          borderRadius: responsiveWidth(2),
+                          height: responsiveHeight(25),
+                          borderWidth: 1,
+                          borderColor: '#eee',
+                          elevation: 10,
+                          zIndex: 9999,
+                          overflow: 'hidden', // Important  
+                          maxHeight: responsiveHeight(25),
+                        }}>
+                          <View style={{
+                            flex: 1,
+                            paddingVertical: 5,
+                          }}>
+                            {filteredCustomers.map((item, index) => (
+                              <TouchableOpacity
+                                key={`customer-${item.value || index}`}
+                                style={{
+                                  paddingVertical: responsiveHeight(1.5),
+                                  paddingHorizontal: responsiveWidth(3),
+                                  borderBottomWidth: index !== 5 ? 1 : 0,
+                                  borderBottomColor: '#f5f5f5',
+                                }}
+                                onPress={() => {
+                                  handleCustomerSelection(item);
+                                  setDropdownVisible(false);
+                                }}
+                              >
+                                {renderCustomerItem(item, selectedCustomer === item.value)}
+                              </TouchableOpacity>
+                            ))}
+
+                            {filteredCustomers.length > 6 && (
+                              <TouchableOpacity
+                                style={{
+                                  paddingVertical: responsiveHeight(1),
+                                  paddingHorizontal: responsiveWidth(3),
+                                  backgroundColor: '#f8f8f8',
+                                  alignItems: 'center',
+                                }}
+                                onPress={() => {
+                                  // Show more items or open modal
+                                  console.log('Show more items');
+                                }}
+                              >
+                                <Text style={{
+                                  color: '#666',
+                                  fontSize: responsiveFontSize(1.5),
+                                }}>
+                                  +{filteredCustomers.length - 6} more items
+                                </Text>
+                              </TouchableOpacity>
+                            )}
+                          </View>
+                        </View>
+                      )}
+                    </>
+                  )}
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    setShowAddCustomerForm(true);
+                    setDropdownVisible(false);
+                  }}
                   style={{
-                    height: responsiveHeight(5),
-                    width: responsiveHeight(5),
-                    borderRadius: responsiveHeight(3),
+                    marginLeft: responsiveWidth(2),
+                    borderRadius: responsiveWidth(2),
+                    width: responsiveHeight(5.5),
+                    height: responsiveHeight(5.5),
                     justifyContent: 'center',
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
-                </LinearGradient>
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(3),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {customer && (
+              <View style={styles.customerCard}>
+                <View style={styles.customerInfo}>
+                  <Text style={styles.customerName}>{customer.name}</Text>
+                  {customer.hasName && customer.phone && customer.name !== customer.phone && (
+                    <Text style={styles.customerPhone}>{customer.phone}</Text>
+                  )}
+                </View>
+                <TouchableOpacity onPress={() => {
+                  handleRemoveCustomer();
+                  setSearchQuery('');
+                }}>
+                  <MaterialIcons name="close" size={20} color="#000" />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View> */}
+
+          {/* Customer Section - Fixed Scroll */}
+          <View style={{ position: 'relative', zIndex: 20 }}>
+            <View style={styles.section}>
+              <View>
+                <Text style={{
+                  color: '#000',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(1),
+                }}>Customer</Text>
+
+                <View style={{
+                  position: 'relative',
+                  zIndex: 20
+                }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ flex: 1, zIndex: 10 }}>
+                      {customers.length === 0 ? (
+                        <View style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          justifyContent: 'center',
+                          marginBottom: responsiveHeight(1)
+                        }}>
+                          <Text style={{
+                            color: '#888',
+                            fontSize: responsiveFontSize(1.7),
+                          }}>
+                            No customer found
+                          </Text>
+                        </View>
+                      ) : (
+                        <>
+                          <View style={{
+                            backgroundColor: '#f5f5f5',
+                            borderRadius: responsiveWidth(3),
+                            paddingHorizontal: responsiveWidth(4),
+                            height: responsiveHeight(6),
+                            marginBottom: responsiveHeight(1),
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            position: 'relative',
+                            zIndex: 10
+                          }}>
+                            <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
+                            <TextInput
+                              style={{
+                                flex: 1,
+                                height: '100%',
+                                fontSize: responsiveFontSize(1.7),
+                                color: '#000',
+                              }}
+                              placeholder="Search or select customer"
+                              placeholderTextColor="#888"
+                              value={searchQuery}
+                              onChangeText={setSearchQuery}
+                              onFocus={() => setDropdownVisible(true)}
+                            />
+                            <TouchableOpacity
+                              onPress={() => setDropdownVisible(!dropdownVisible)}
+                            >
+                              <MaterialIcons
+                                name={dropdownVisible ? 'arrow-drop-up' : 'arrow-drop-down'}
+                                size={24}
+                                color="#888"
+                              />
+                            </TouchableOpacity>
+                          </View>
+
+                          {dropdownVisible && (
+                            <View
+                              style={{
+                                position: 'absolute',
+                                top: responsiveHeight(6.5), // same as your input height
+                                left: 0,
+                                right: 0,
+                                backgroundColor: '#fff',
+                                borderRadius: responsiveWidth(2),
+                                borderWidth: 1,
+                                borderColor: '#eee',
+                                elevation: 10,
+                                zIndex: 999,
+                                maxHeight: responsiveHeight(30),
+                              }}
+                            >
+                              <FlatList
+                                data={filteredCustomers}
+                                keyExtractor={(item, index) => item.value || index.toString()}
+                                renderItem={({ item }) => (
+                                  <TouchableOpacity
+                                    onPress={() => {
+                                      handleCustomerSelection(item);
+                                      setDropdownVisible(false);
+                                    }}
+                                  >
+                                    {renderCustomerItem(item, selectedCustomer === item.value)}
+                                  </TouchableOpacity>
+                                )}
+                                keyboardShouldPersistTaps="always"
+                                nestedScrollEnabled={true}
+                                style={{ maxHeight: responsiveHeight(20) }}
+                                contentContainerStyle={{ paddingVertical: responsiveHeight(1) }}
+                                ListEmptyComponent={() => (
+                                  <View style={styles.dropdownItem}>
+                                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.7) }}>
+                                      No customers found
+                                    </Text>
+                                  </View>
+                                )}
+                              />
+                            </View>
+                          )}
+
+                        </>
+                      )}
+                    </View>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        setShowAddCustomerForm(true);
+                        setDropdownVisible(false);
+                      }}
+                      style={{
+                        marginLeft: responsiveWidth(2),
+                        borderRadius: responsiveWidth(2),
+                        width: responsiveHeight(5.5),
+                        height: responsiveHeight(5.5),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <LinearGradient
+                        colors={['#E194D3', '#273186']}
+                        start={{ x: 0.65, y: 0.95 }}
+                        end={{ x: 0.41, y: 0.01 }}
+                        locations={[0, 1]}
+                        style={{
+                          height: responsiveHeight(5),
+                          width: responsiveHeight(5),
+                          borderRadius: responsiveHeight(3),
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
+              {customer && (
+                <View style={styles.customerCard}>
+                  <View style={styles.customerInfo}>
+                    <Text style={styles.customerName}>{customer.name}</Text>
+                    {customer.hasName && customer.phone && customer.name !== customer.phone && (
+                      <Text style={styles.customerPhone}>{customer.phone}</Text>
+                    )}
+                  </View>
+                  <TouchableOpacity onPress={() => {
+                    handleRemoveCustomer();
+                    setSearchQuery('');
+                  }}>
+                    <MaterialIcons name="close" size={20} color="#000" />
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+          </View>
+
+
+          {/* Services Section */}
+          {/* <View style={styles.section}>
+            <View>
+              <Text style={{
+                color: '#000',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginBottom: responsiveHeight(1),
+              }}>Services*</Text>
+
+              <View style={{
+                flexDirection: 'row', alignItems: 'center'
+              }}>
+                {allServices.length === 0 ? (
+                  <View style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    width: '83%',
+                    justifyContent: 'center',
+                    marginBottom: responsiveHeight(1)
+                  }}>
+                    <Text style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.7),
+                    }}>
+                      {isServicesLoading ? 'Loading services...' : 'No services found'}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%' }}>
+                    <View style={{ flex: 1, zIndex: 9 }}>
+                      <Dropdown
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          marginBottom: responsiveHeight(1),
+                        }}
+                        itemTextStyle={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5),
+                        }}
+                        placeholderStyle={{
+                          color: '#888',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5),
+                        }}
+                        selectedTextStyle={{
+                          color: '#000',
+                          fontSize: responsiveFontSize(1.7),
+                          paddingVertical: responsiveHeight(0.5),
+                        }}
+                        containerStyle={{
+                          borderRadius: responsiveWidth(2),
+                          marginHorizontal: responsiveWidth(0.5),
+                          marginVertical: responsiveHeight(0.5),
+                        }}
+                        data={filteredServices}
+                        maxHeight={180}
+                        labelField="label"
+                        valueField="value"
+                        value={selectedServiceId}
+                        placeholder="Select service"
+                        search
+                        searchPlaceholder="Search by name or amount"
+                        onFocus={() => {
+                          // Log dropdown list when opened
+                          console.log('Service Dropdown Opened - Available Services:');
+                          console.log('Filtered Services List:', filteredServices);
+                          filteredServices.forEach((service, index) => {
+                            console.log(`${index + 1}. ${service.label} - ₹${service.amount} (ID: ${service.value})`);
+                          });
+                        }}
+                        renderInputSearch={() => (
+                          <TextInput
+                            style={{
+                              height: responsiveHeight(5),
+                              fontSize: responsiveFontSize(1.7),
+                              paddingHorizontal: responsiveWidth(4),
+                              marginHorizontal: responsiveWidth(1),
+                              marginTop: responsiveHeight(0.5),
+                              color: '#000',
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: responsiveWidth(2),
+                              marginBottom: responsiveHeight(1),
+                            }}
+                            placeholder="Search by name or amount"
+                            placeholderTextColor="#888"
+                            value={serviceSearchQuery}
+                            onChangeText={text => setServiceSearchQuery(text)}
+                          />
+                        )}
+                        flatListProps={{
+                          extraData: refreshKey,
+                          initialNumToRender: 20,
+                          removeClippedSubviews: false
+                        }}
+                        // onChange={handleServiceSelection}
+                        onChange={(item) => handleServiceSelection(item)}
+                        activeColor="#E194D3"
+                        renderItem={renderServiceItem}
+                      />
+                    </View>
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  onPress={() => {
+                    console.log("Add Service button pressed");
+                    setShowAddServiceFormModal(true);
+                  }}
+                  style={{
+                    marginLeft: responsiveWidth(2),
+                    borderRadius: responsiveWidth(2),
+                    width: responsiveHeight(5.5),
+                    height: responsiveHeight(5.5),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(3),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+
+              </View>
+            </View>
+
+            {services.map((service) => (
+              <View key={service.id} style={styles.serviceCard}>
+                <View style={styles.serviceInfo}>
+                  <View style={styles.serviceHeader}>
+                    <Text style={styles.serviceName}>
+                      {service.name} ×{service.count}
+                    </Text>
+                    <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
+                  </View>
+                </View>
+                <View style={styles.servicePriceContainer}>
+                  <Text style={styles.servicePrice}>₹ {service.amount}</Text>
+                  <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
+                </View>
+                <View style={styles.serviceCommissionContainer}>
+                  <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
+                    <MaterialIcons name="close" size={20} color="#000" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+          </View> */}
+
+          {/* Services Section */}
+          <View style={[styles.section, { zIndex: 100 }]}>
+            <View>
+              <Text style={{
+                color: '#000',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginBottom: responsiveHeight(1),
+              }}>Services*</Text>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {allServices.length === 0 ? (
+                  <View style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    justifyContent: 'center',
+                    marginBottom: responsiveHeight(1),
+                    width: '83%'
+                  }}>
+                    <Text style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.7),
+                    }}>
+                      {isServicesLoading ? 'Loading services...' : 'No services found'}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={{ flex: 1, zIndex: 100 }}>
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      position: 'relative',
+                    }}>
+                      <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
+                      <TextInput
+                        style={{
+                          flex: 1,
+                          height: '100%',
+                          fontSize: responsiveFontSize(1.7),
+                          color: '#000',
+                        }}
+                        placeholder="Search or select service"
+                        placeholderTextColor="#888"
+                        value={serviceSearchQuery}
+                        onChangeText={setServiceSearchQuery}
+                        onFocus={() => setShowDropdown(true)}
+                      />
+                      <TouchableOpacity
+                        onPress={() => {
+                          fetchServices(),
+                            setShowDropdown(!showDropdown)
+                        }}
+                      >
+                        <MaterialIcons
+                          name={showDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}
+                          size={24}
+                          color="#888"
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    {showDropdown && (
+                      <View style={{
+                        position: 'absolute',
+                        top: responsiveHeight(6.5),
+                        left: 0,
+                        right: 0,
+                        backgroundColor: '#fff',
+                        borderRadius: responsiveWidth(2),
+                        borderWidth: 1,
+                        borderColor: '#eee',
+                        elevation: 10,
+                        zIndex: 1000,
+                        maxHeight: responsiveHeight(30),
+                      }}>
+                        <FlatList
+                          data={filteredServices}
+                          keyExtractor={(item, index) => item.value || index.toString()}
+                          renderItem={({ item }) => (
+                            <TouchableOpacity
+                              onPress={() => {
+                                handleServiceSelection(item);
+                                setShowDropdown(false);
+                              }}
+                            >
+                              {renderServiceItem(item, selectedServiceId === item.value)}
+                            </TouchableOpacity>
+                          )}
+                          keyboardShouldPersistTaps="always"
+                          nestedScrollEnabled={true}
+                          style={{ maxHeight: responsiveHeight(20) }}
+                          contentContainerStyle={{ paddingVertical: responsiveHeight(1) }}
+                          ListEmptyComponent={() => (
+                            <View style={styles.dropdownItem}>
+                              <Text style={{ color: '#888', fontSize: responsiveFontSize(1.7) }}>
+                                No services found
+                              </Text>
+                            </View>
+                          )}
+                        />
+                      </View>
+                    )}
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  onPress={() => {
+                    console.log("Add Service button pressed");
+                    setShowAddServiceFormModal(true);
+                  }}
+                  style={{
+                    marginLeft: responsiveWidth(2),
+                    borderRadius: responsiveWidth(2),
+                    width: responsiveHeight(5.5),
+                    height: responsiveHeight(5.5),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(3),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Display selected services */}
+            {services.map((service) => (
+              <View key={service.id} style={styles.serviceCard}>
+                <View style={styles.serviceInfo}>
+                  <View style={styles.serviceHeader}>
+                    <Text style={styles.serviceName}>
+                      {capitalizeFirstLetter(service.name)} ×{service.count}
+                    </Text>
+                    <Text style={styles.serviceEmployee}>{capitalizeFirstLetter(service.employeeName)}</Text>
+                  </View>
+                </View>
+                <View style={styles.servicePriceContainer}>
+                  <Text style={styles.servicePrice}>₹ {service.amount}</Text>
+                  <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
+                </View>
+                <View style={styles.serviceCommissionContainer}>
+                  <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
+                    <MaterialIcons name="close" size={20} color="#000" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+          </View>
+
+          {/* Products Section */}
+          {/* <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.label}>Products</Text>
+              <TouchableOpacity onPress={() => setShowAddProductModal(true)}>
+                <Text style={styles.addLink}>+ Add Product</Text>
               </TouchableOpacity>
-
             </View>
-          </View>
 
-          {/* Display selected services */}
-          {services.map((service) => (
-            <View key={service.id} style={styles.serviceCard}>
-              <View style={styles.serviceInfo}>
-                <View style={styles.serviceHeader}>
-                  <Text style={styles.serviceName}>
-                    {service.name} ×{service.count}
-                  </Text>
-                  <Text style={styles.serviceEmployee}>{service.employeeName}</Text>
+            {products.map((product) => (
+              <View key={product.id} style={styles.serviceCard}>
+                <View style={styles.serviceInfo}>
+                  <View style={styles.serviceHeader}>
+                    <Text style={styles.serviceName}>
+                      {product.name} ×{product.count}
+                    </Text>
+                    <Text style={styles.serviceEmployee}>{product.employeeName}</Text>
+                  </View>
+                </View>
+                <View style={styles.servicePriceContainer}>
+                  <Text style={styles.servicePrice}>₹ {product.amount}</Text>
+                </View>
+                <View style={styles.serviceCommissionContainer}>
+                  <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
+                    <MaterialIcons name="close" size={20} color="#000" />
+                  </TouchableOpacity>
                 </View>
               </View>
-              <View style={styles.servicePriceContainer}>
-                <Text style={styles.servicePrice}>₹ {service.amount}</Text>
-                <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
-              </View>
-              <View style={styles.serviceCommissionContainer}>
-                <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
-                  <MaterialIcons name="close" size={20} color="#000" />
+            ))}
+          </View> */}
+
+          {/* Products Section */}
+          <View style={[styles.section, { zIndex: 10 }]}>
+            <View>
+              <Text style={{
+                color: '#000',
+                fontSize: responsiveFontSize(1.8),
+                fontWeight: '500',
+                marginBottom: responsiveHeight(1),
+              }}>Products</Text>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flex: 1, zIndex: 10 }}>
+                  {allProducts.length === 0 ? (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      marginBottom: responsiveHeight(1)
+                    }}>
+                      <Text style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                      }}>
+                        No products found
+                      </Text>
+                    </View>
+                  ) : (
+                    <>
+                      <View style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        marginBottom: responsiveHeight(1),
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        position: 'relative',
+                      }}>
+                        <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
+                        <TextInput
+                          style={{
+                            flex: 1,
+                            height: '100%',
+                            fontSize: responsiveFontSize(1.7),
+                            color: '#000',
+                          }}
+                          placeholder="Search or select product"
+                          placeholderTextColor="#888"
+                          value={searchProductQuery}
+                          onChangeText={setSearchProductQuery}
+                          onFocus={() => allProducts.length > 0 && setShowProductDropdown(true)}
+                        />
+                        {allProducts.length > 0 && (
+                          <TouchableOpacity
+                            onPress={() => setShowProductDropdown(!showProductDropdown)}
+                          >
+                            <MaterialIcons
+                              name={showProductDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}
+                              size={24}
+                              color="#888"
+                            />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+
+                      {showProductDropdown && allProducts.length > 0 && (
+                        <View style={{
+                          position: 'absolute',
+                          top: responsiveHeight(6.5),
+                          left: 0,
+                          right: 0,
+                          backgroundColor: '#fff',
+                          borderRadius: responsiveWidth(2),
+                          borderWidth: 1,
+                          borderColor: '#eee',
+                          elevation: 10,
+                          zIndex: 1000,
+                          maxHeight: responsiveHeight(30),
+                        }}>
+                          <FlatList
+                            data={filteredProducts}
+                            keyExtractor={(item, index) => item.value || index.toString()}
+                            renderItem={({ item }) => (
+                              <TouchableOpacity
+                                onPress={() => {
+                                  handleProductSelection(item);
+                                  setShowProductDropdown(false);
+                                }}
+                              >
+                                {renderProductItem(item, selectedProductId === item.value)}
+                              </TouchableOpacity>
+                            )}
+                            keyboardShouldPersistTaps="always"
+                            nestedScrollEnabled={true}
+                            style={{ maxHeight: responsiveHeight(20) }}
+                            contentContainerStyle={{ paddingVertical: responsiveHeight(1) }}
+                            ListEmptyComponent={() => (
+                              <View style={styles.dropdownItem}>
+                                <Text style={{ color: '#888', fontSize: responsiveFontSize(1.7) }}>
+                                  No matching products found
+                                </Text>
+                              </View>
+                            )}
+                          />
+                        </View>
+                      )}
+                    </>
+                  )}
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    if (allProducts.length === 0) {
+                      setShowAddInventoryModal(true);
+                    } else {
+                      setShowAddProductModal(true);
+                    }
+                  }}
+                  style={{
+                    marginLeft: responsiveWidth(2),
+                    borderRadius: responsiveWidth(2),
+                    width: responsiveHeight(5.5),
+                    height: responsiveHeight(5.5),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <LinearGradient
+                    colors={['#E194D3', '#273186']}
+                    start={{ x: 0.65, y: 0.95 }}
+                    end={{ x: 0.41, y: 0.01 }}
+                    locations={[0, 1]}
+                    style={{
+                      height: responsiveHeight(5),
+                      width: responsiveHeight(5),
+                      borderRadius: responsiveHeight(3),
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                  </LinearGradient>
                 </TouchableOpacity>
               </View>
             </View>
-          ))}
-        </View>
 
-        {/* Products Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.label}>Products</Text>
-            <TouchableOpacity onPress={() => setShowAddProductModal(true)}>
-              <Text style={styles.addLink}>+ Add Product</Text>
-            </TouchableOpacity>
-          </View>
-
-          {products.map((product) => (
-            <View key={product.id} style={styles.serviceCard}>
-              <View style={styles.serviceInfo}>
-                <View style={styles.serviceHeader}>
-                  <Text style={styles.serviceName}>
-                    {product.name} ×{product.count}
-                  </Text>
-                  <Text style={styles.serviceEmployee}>{product.employeeName}</Text>
+            {/* Display selected products */}
+            {products.map((product) => (
+              <View key={product.id} style={styles.serviceCard}>
+                <View style={styles.serviceInfo}>
+                  <View style={styles.serviceHeader}>
+                    <Text style={styles.serviceName}>
+                      {capitalizeFirstLetter(product.name)} ×{product.count}
+                    </Text>
+                    {product.employeeName && (
+                      <Text style={styles.serviceEmployee}>{capitalizeFirstLetter(product.employeeName)}</Text>
+                    )}
+                  </View>
+                </View>
+                <View style={styles.servicePriceContainer}>
+                  <Text style={styles.servicePrice}>₹ {product.amount}</Text>
+                  {product.employeeCommission && (
+                    <Text style={styles.serviceCommission}>{product.employeeCommission}%</Text>
+                  )}
+                </View>
+                <View style={styles.serviceCommissionContainer}>
+                  <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
+                    <MaterialIcons name="close" size={20} color="#000" />
+                  </TouchableOpacity>
                 </View>
               </View>
-              <View style={styles.servicePriceContainer}>
-                <Text style={styles.servicePrice}>₹ {product.amount}</Text>
-              </View>
-              <View style={styles.serviceCommissionContainer}>
-                <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
-                  <MaterialIcons name="close" size={20} color="#000" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* Discount Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.label}>Discount</Text>
-            <TouchableOpacity onPress={handleAddDiscount}>
-              <Text style={styles.addLink}>+ Add Discount</Text>
-            </TouchableOpacity>
+            ))}
           </View>
-          {discount && (
-            <View style={styles.discountCard}>
-              <Text style={styles.discountType}>
-                {discount.type === 'flat' ? 'Flat Discount' : 'Percentage Discount'}
-              </Text>
-              <View style={styles.discountInfo}>
-                <Text style={styles.discountAmount}>
-                  {discount.type === 'flat' ? `₹${discount.value}` : `${discount.value}%`}
+
+          {/* Discount Section */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.label}>Discount</Text>
+              <TouchableOpacity onPress={handleAddDiscount}>
+                <Text style={styles.addLink}>+ Add Discount</Text>
+              </TouchableOpacity>
+            </View>
+            {discount && (
+              <View style={styles.discountCard}>
+                <Text style={styles.discountType}>
+                  {discount.type === 'flat' ? 'Flat Discount' : 'Percentage Discount'}
                 </Text>
-                <TouchableOpacity onPress={handleRemoveDiscount}>
-                  <MaterialIcons name="close" size={20} color="#000" />
+                <View style={styles.discountInfo}>
+                  <Text style={styles.discountAmount}>
+                    {discount.type === 'flat' ? `₹${discount.value}` : `${discount.value}%`}
+                  </Text>
+                  <TouchableOpacity onPress={handleRemoveDiscount}>
+                    <MaterialIcons name="close" size={20} color="#000" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+          </View>
+
+          {/* Payment Mode */}
+          <View style={styles.section}>
+            <View style={styles.paymentModeContainer}>
+              <Text style={styles.label}>Payment mode</Text>
+              <View style={styles.paymentOptions}>
+                <TouchableOpacity
+                  style={[
+                    styles.paymentOption,
+                    paymentMode === 'Cash' && styles.paymentOptionSelected
+                  ]}
+                  onPress={() => handlePaymentModeChange('Cash')}
+                >
+                  <Text style={[
+                    styles.paymentOptionText,
+                    paymentMode === 'Cash' && styles.paymentOptionTextSelected
+                  ]}>Cash</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.paymentOption,
+                    paymentMode === 'Online' && styles.paymentOptionSelected
+                  ]}
+                  onPress={() => handlePaymentModeChange('Online')}
+                >
+                  <Text style={[
+                    styles.paymentOptionText,
+                    paymentMode === 'Online' && styles.paymentOptionTextSelected
+                  ]}>Online</Text>
                 </TouchableOpacity>
               </View>
             </View>
-          )}
-        </View>
-
-        {/* Payment Mode */}
-        <View style={styles.section}>
-          <View style={styles.paymentModeContainer}>
-            <Text style={styles.label}>Payment mode</Text>
-            <View style={styles.paymentOptions}>
-              <TouchableOpacity
-                style={[
-                  styles.paymentOption,
-                  paymentMode === 'Cash' && styles.paymentOptionSelected
-                ]}
-                onPress={() => handlePaymentModeChange('Cash')}
-              >
-                <Text style={[
-                  styles.paymentOptionText,
-                  paymentMode === 'Cash' && styles.paymentOptionTextSelected
-                ]}>Cash</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.paymentOption,
-                  paymentMode === 'Online' && styles.paymentOptionSelected
-                ]}
-                onPress={() => handlePaymentModeChange('Online')}
-              >
-                <Text style={[
-                  styles.paymentOptionText,
-                  paymentMode === 'Online' && styles.paymentOptionTextSelected
-                ]}>Online</Text>
-              </TouchableOpacity>
-            </View>
           </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+
+      </KeyboardAvoidingView>
 
       {/* Total Amount */}
       <View style={styles.totalSection}>
@@ -1523,21 +2621,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         </LinearGradient>
       </TouchableOpacity>
 
-      {/* Modals */}
-      {/* <AddServiceModal
-        visible={showAddServiceForm}
-        onClose={() => {
-          setShowAddServiceForm(false);
-          setPrefilledServiceData({
-            serviceName: '',
-            serviceAmount: ''
-          });
-        }}
-        salonId={salonId}
-        customerId={customerId}
-        prefilledData={prefilledServiceData}
-        onSubmit={handleAddNewService}
-      /> */}
 
       <AddServiceFormModal
         isVisible={showAddServiceFormModal}
@@ -1545,9 +2628,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         onServiceAdded={handleNewServiceAdded}
         customerIds={customerId}
         salonId={salonId}
+        prefilledServiceName={serviceModalData.name} // Pass the prefilled name
       />
 
-      <AddServiceModal  
+      <AddServiceModal
         visible={showAddServiceModal}
         onClose={() => setShowAddServiceModal(false)}
         onServiceAdd={(newService) => {
@@ -1557,12 +2641,24 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         initialData={serviceModalData}
       />
 
+
+      <AddInventoryModal
+        visible={showAddInventoryModal}
+        onClose={() => setShowAddInventoryModal(false)}
+        onProductAdded={handleNewProductAdded}
+        customerIds={customerId}
+        salonId={salonId}
+      />
+
       <AddProductModal
         visible={showAddProductModal}
         onClose={() => setShowAddProductModal(false)}
-        onProductAdd={handleAddProduct}
+        onProductAdd={(newProduct) => {
+          setProducts(prev => [...prev, newProduct]);
+          setShowAddProductModal(false);
+        }}
+        initialData={productModalData}
       />
-
 
       {showDatePicker && (
         <DateTimePicker

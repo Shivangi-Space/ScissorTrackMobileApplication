@@ -721,9 +721,11 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       hideModalContentWhileAnimating={true}
       animationInTiming={300}
       animationOutTiming={300}
-      backdropOpacity={0.3}
+      backdropOpacity={0.5}
+      transparent={true} // Add this
+      backdropColor="black"   
       style={{
-        marginTop: responsiveHeight(25),
+        marginTop: 0,
         justifyContent: 'flex-end',
         marginHorizontal: responsiveWidth(4.1),
       }}

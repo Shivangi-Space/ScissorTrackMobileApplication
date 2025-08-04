@@ -129,15 +129,57 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
     }, [visible, initialData]);
 
     useEffect(() => {
+        if (visible && initialData) {
+          setServiceData(initialData);
+          
+          // If the service has an employeeId, try to find and select the employee
+          if (initialData.employeeId) {
+            const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
+            if (selectedEmp) {
+              setSelectedEmployee(selectedEmp);
+            }
+          }
+        }
+      }, [visible, initialData, employees]);    
+
+    useEffect(() => {
         getCustomerIdFromLocalStorage();
     }, []);
 
     useEffect(() => {
-        if (customerId && salonId) {
-            fetchServices();
-            fetchEmployees();
+        // Fetch customer ID from storage when component mounts
+        const loadData = async () => {
+            await getCustomerIdFromLocalStorage();
+        };
+        loadData();
+    }, []);
+    
+    useEffect(() => {
+        if (org) {
+            setSalonId(org.salonId);
         }
-    }, [customerId, salonId]);
+    }, [org]);
+    
+    useEffect(() => {
+        if (visible) {
+            // Always fetch services and employees when modal opens
+            if (customerId && salonId) {
+                fetchServices();
+                fetchEmployees();
+            }
+            
+            // Set initial data if provided
+            if (initialData) {
+                setServiceData(initialData);
+            }
+        }
+    }, [visible, customerId, salonId]); // Add visible as dependency
+    
+    useEffect(() => {
+        if (!visible) {
+            resetForm();
+        }
+    }, [visible]);
 
     const getCustomerIdFromLocalStorage = async () => {
         try {
@@ -174,29 +216,6 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
         }
     };
 
-    // const fetchEmployees = async () => {
-    //     try {
-    //         setIsLoading(true);
-    //         const response = await getAllEmployeeList(customerId, salonId);
-    //         if (response?.data) {
-    //             const formattedEmployees = response.data.map((employee: any) => ({
-    //                 label: employee.employeeName,
-    //                 value: employee.employeeId
-    //             }));
-    //             setEmployees(formattedEmployees);
-    //         }
-    //     } catch (error) {
-    //         console.error('Error fetching employees:', error);
-    //         Toast.show({
-    //             type: 'error',
-    //             text1: 'Failed to fetch employees',
-    //             position: 'bottom',
-    //         });
-    //     } finally {
-    //         setIsLoading(false);
-    //     }
-    // };
-
     const fetchEmployees = async () => {
         try {
             setIsLoading(true);
@@ -223,39 +242,83 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
         }
     };
 
+    // const handleNewServiceAdded = async (newService: any) => {
+    //     try {
+    //         // Close the add service form modal
+    //         setShowAddServiceFormModal(false);
+
+    //         // Refresh the services list
+    //         await fetchServices();
+
+    //         // Auto-select the newly added service
+    //         const defaultEmployee = newService.serviceProviderEmployees?.[0];
+
+    //         setServiceData({
+    //             id: newService.serviceId,
+    //             name: newService.serviceName,
+    //             amount: newService.currentServiceAmount || 0,
+    //             count: 1,
+    //             employeeId: defaultEmployee?.employeeId || '',
+    //             employeeName: defaultEmployee?.employeeName || '',
+    //             employeeCommission: newService.defaultServiceCommission
+    //                 ? parseFloat(newService.defaultServiceCommission)
+    //                 : 0,
+    //         });
+
+    //         // Show success message
+    //         Toast.show({
+    //             type: 'success',
+    //             text1: 'Service added successfully',
+    //             position: 'bottom',
+    //         });
+    //     } catch (error) {
+    //         console.error('Error handling new service:', error);
+    //     }
+    // };
+
     const handleNewServiceAdded = async (newService: any) => {
         try {
-            // Close the add service form modal
-            setShowAddServiceFormModal(false);
-
-            // Refresh the services list
-            await fetchServices();
-
-            // Auto-select the newly added service
-            const defaultEmployee = newService.serviceProviderEmployees?.[0];
-
-            setServiceData({
-                id: newService.serviceId,
-                name: newService.serviceName,
-                amount: newService.currentServiceAmount || 0,
-                count: 1,
-                employeeId: defaultEmployee?.employeeId || '',
-                employeeName: defaultEmployee?.employeeName || '',
-                employeeCommission: newService.defaultServiceCommission
-                    ? parseFloat(newService.defaultServiceCommission)
-                    : 0,
-            });
-
-            // Show success message
-            Toast.show({
-                type: 'success',
-                text1: 'Service added successfully',
-                position: 'bottom',
-            });
+          // Close the add service form modal
+          setShowAddServiceFormModal(false);
+      
+          // Refresh the services list
+          await fetchServices();
+      
+          // Auto-select the newly added service with prefilled data
+          const defaultEmployee = newService.serviceProviderEmployees?.[0];
+      
+          setServiceData({
+            id: newService.serviceId,
+            name: newService.serviceName,
+            amount: newService.currentServiceAmount || 0,
+            count: 1,
+            employeeId: defaultEmployee?.employeeId || '',
+            employeeName: defaultEmployee?.employeeName || '',
+            employeeCommission: newService.defaultServiceCommission
+              ? parseFloat(newService.defaultServiceCommission)
+              : 0,
+          });
+      
+          // Show success message
+          Toast.show({
+            type: 'success',
+            text1: 'Service added successfully',
+            position: 'bottom',
+          });
+      
+          // Open the AddServiceModal with the prefilled data
+          if (onClose) {
+            onClose(); // Close the current modal first if needed
+          }
+          
+          // You might need to trigger the parent component to reopen AddServiceModal
+          // with the initialData prop set to the new service data
+          // This depends on how your modal is controlled in the parent component
+      
         } catch (error) {
-            console.error('Error handling new service:', error);
+          console.error('Error handling new service:', error);
         }
-    };
+      };
 
     const handleServiceSelect = (item: any) => {
         const defaultEmployee = item.serviceProviderEmployees?.[0];
@@ -296,32 +359,26 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
 
     const getCommissionOptions = () => {
         if (!selectedEmployee || !selectedEmployee.employeeType) return [];
-
+    
         const employeeType = selectedEmployee.employeeType.toLowerCase();
         const salaryType = selectedEmployee.salaryDetails?.type?.toLowerCase() || '';
-
+    
         console.log("Getting options for:", {
             employeeType,
             salaryType,
             employee: selectedEmployee
         });
-
-        if (employeeType.includes('full')) { // matches "full-time" or similar
-            if (salaryType.includes('fixed') && !salaryType.includes('commission')) {
-                return [
-                    { label: 'Employee Commission', value: 'employee' },
-                    { label: 'Custom Commission', value: 'custom' },
-                    { label: 'None', value: 'none' }
-                ];
-            } else if (salaryType.includes('commission')) {
-                return [
-                    { label: 'Service Commission', value: 'service' },
-                    { label: 'Employee Commission', value: 'employee' },
-                    { label: 'Custom Commission', value: 'custom' },
-                    { label: 'None', value: 'none' }
-                ];
-            }
-        } else if (employeeType.includes('free')) { // matches "freelance" or similar
+    
+        // For full-time employees with fixed salary (no commission)
+        if (employeeType.includes('full') && salaryType.includes('fixed') && !salaryType.includes('commission')) {
+            return [
+                { label: 'Service Commission', value: 'service' },
+                { label: 'Custom Commission', value: 'custom' },
+                { label: 'None', value: 'none' }
+            ];
+        }
+        // For full-time employees with commission
+        else if (employeeType.includes('full') && salaryType.includes('commission')) {
             return [
                 { label: 'Service Commission', value: 'service' },
                 { label: 'Employee Commission', value: 'employee' },
@@ -329,7 +386,16 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                 { label: 'None', value: 'none' }
             ];
         }
-
+        // For freelance employees
+        else if (employeeType.includes('free')) {
+            return [
+                { label: 'Service Commission', value: 'service' },
+                { label: 'Employee Commission', value: 'employee' },
+                { label: 'Custom Commission', value: 'custom' },
+                { label: 'None', value: 'none' }
+            ];
+        }
+    
         return [];
     };
 
@@ -567,38 +633,6 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                         </View>
                                     )}
 
-                                    {/* ➕ Add Service Button */}
-                                    {/* <TouchableOpacity
-                                    onPress={() => {
-                                        console.log("Add button pressed"); // Add this for debugging
-                                        setShowAddServiceFormModal(true);
-                                    }}
-                                    style={{
-                                        marginLeft: responsiveWidth(2),
-                                        marginTop: responsiveHeight(-1),
-                                        borderRadius: responsiveWidth(2),
-                                        width: responsiveHeight(6),
-                                        height: responsiveHeight(6),
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                    }}>
-                                    <LinearGradient
-                                        colors={['#E194D3', '#273186']}
-                                        start={{ x: 0.65, y: 0.95 }}
-                                        end={{ x: 0.41, y: 0.01 }}
-                                        locations={[0, 1]}
-                                        style={{
-                                            height: responsiveHeight(5),
-                                            width: responsiveHeight(5),
-                                            borderRadius: responsiveHeight(3),
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            overflow: 'hidden',
-                                        }}
-                                    >
-                                        <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
-                                    </LinearGradient>
-                                </TouchableOpacity> */}
                                 </View>
                             </View>
 
