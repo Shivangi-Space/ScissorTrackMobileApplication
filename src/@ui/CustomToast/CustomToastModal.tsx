@@ -142,6 +142,23 @@ export const CustomToastModal = () => {
     hideToast();
   };
 
+  useEffect(() => {
+    // This will ensure the functions are set even if the component remounts
+    if (!triggerToast) {
+      triggerToast = (toast) => {
+        setToastData(toast);
+        setVisible(true);
+        translateY.setValue(-120);
+        showAnimatedToast();
+      };
+    }
+
+    if (!hideToastExternal) {
+      hideToastExternal = () => hideToast(true);
+    }
+  }, []);
+
+
   if (!visible) return null;
 
   const { message, type } = toastData;
@@ -154,6 +171,7 @@ export const CustomToastModal = () => {
       visible={visible}
       statusBarTranslucent
       onRequestClose={handleManualClose}
+      pointerEvents='box-none'
     >
       <TouchableWithoutFeedback>
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">

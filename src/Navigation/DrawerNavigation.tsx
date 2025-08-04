@@ -11,7 +11,7 @@ import InventoryTabNavigation from '../Screens/Inventory/InventoryTabNavigation'
 import { Header, Customer } from '../Screens/index';
 import DashboardServices from '../Screens/DashBoardService/MainServiceScreen';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Platform, Keyboard, View } from 'react-native';
+import { StyleSheet, Platform, Keyboard, View, Image } from 'react-native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import TabButton from '../Screens/TabButton';
 import More from '../Screens/More/More';
@@ -25,6 +25,10 @@ import ServicesIcon from '../assets/Icons/hairdryer.png';
 import PeopleIcon from '../assets/Icons/teamwork.png';
 import ProductIcon from '../assets/Icons/application.png';
 import InvoiceIcon from '../assets/Icons/plus.png';
+import InvoicesListIcon from '../assets/Icons/invoice.png';
+import CustomerIcon from '../assets/Icons/businessman.png';
+import ExpenseIcon from '../assets/Icons/expenses.png';
+import InventoryIcon from '../assets/Icons/ready-stock.png'
 
 const Drawer = createDrawerNavigator();
 const Tab = createBottomTabNavigator();
@@ -54,7 +58,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Dashboard',
           drawerIcon: ({color}) => (
-            <Icon name="dashboard" size={24} color={color} />
+            // <Icon name="dashboard" size={24} color={color} />
+            <Image 
+            source={HomeIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />
@@ -64,7 +72,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Services',
           drawerIcon: ({color}) => (
-            <Icon name="miscellaneous-services" size={24} color={color} />
+            // <Icon name="miscellaneous-services" size={24} color={color} />
+            <Image 
+            source={ServicesIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />
@@ -74,7 +86,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Employees',
           drawerIcon: ({color}) => (
-            <Icon name="people" size={24} color={color} />
+            // <Icon name="people" size={24} color={color} />
+            <Image 
+            source={PeopleIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />
@@ -84,7 +100,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Invoices',
           drawerIcon: ({color}) => (
-            <Icon name="receipt" size={24} color={color} />
+            // <Icon name="receipt" size={24} color={color} />
+            <Image 
+            source={InvoicesListIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />
@@ -94,7 +114,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Customer',
           drawerIcon: ({color}) => (
-            <Icon name="people" size={24} color={color} />
+            // <Icon name="people" size={24} color={color} />
+            <Image 
+            source={CustomerIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />
@@ -104,7 +128,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Expense',
           drawerIcon: ({color}) => (
-            <Icon name="payments" size={24} color={color} />
+            // <Icon name="payments" size={24} color={color} />
+            <Image 
+            source={ExpenseIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />
@@ -114,7 +142,11 @@ const DrawerNavigation = () => {
         options={{
           drawerLabel: 'Inventory',
           drawerIcon: ({color}) => (
-            <Icon name="inventory" size={24} color={color} />
+            // <Icon name="inventory" size={24} color={color} />
+            <Image 
+            source={InventoryIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
           ),
         }}
       />

@@ -296,7 +296,7 @@ const SingleExpenseScreen = () => {
         paymentMode: expense.paymentMode,
         expensePaidBy: expense.paidBy?.employeeName || 'Self',
         amountSettled: isSettled ? 'yes' : 'no',
-        settlementMode: isSettled ? expense.paymentMode.toLowerCase() : '',
+        settlementMode: isSettled ? expense.paymentMode : '',
         settlementDate: isSettled ? expense.SettlementDate : '',
       });
 
@@ -679,10 +679,10 @@ const SingleExpenseScreen = () => {
         expenseDescription: expense.expenseDescription || '',
         expenseCreatedDate: expense.expenseCreatedDate,
         paymentStatus: isSettled ? 'Paid' : 'Due',
-        paymentMode: expense.paymentMode,
+        paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : '', // Safe check here
         expensePaidBy: expense.paidBy?.employeeName || 'Self',
         amountSettled: isSettled ? 'yes' : 'no',
-        settlementMode: isSettled ? expense.paymentMode.toLowerCase() : '',
+        settlementMode: isSettled && expense.paymentMode ? expense.paymentMode.toLowerCase() : '', // Safe check here
         settlementDate: isSettled ? expense.SettlementDate : '',
       };
 
@@ -1525,7 +1525,7 @@ const SingleExpenseScreen = () => {
 
 
         {/* Settlement Section */}
-        <View style={[styles.settlementContainer]}>
+        {/* <View style={[styles.settlementContainer]}>
           <View style={styles.settlementCard}>
             <View style={styles.settlementRow}>
               <Text style={styles.sectionTitle}>Settle this amount?</Text>
@@ -1541,7 +1541,27 @@ const SingleExpenseScreen = () => {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </View> */}
+
+        {expense?.SettlementStatus?.toLowerCase() !== 'pay' && (
+          <View style={[styles.settlementContainer]}>
+            <View style={styles.settlementCard}>
+              <View style={styles.settlementRow}>
+                <Text style={styles.sectionTitle}>Settle this amount?</Text>
+                <TouchableOpacity
+                  onPress={() => handleSettlementChange('yes')}
+                  style={styles.radioOption}
+                >
+                  <View style={styles.radioButton}>
+                    {settlementData.amountSettled === 'yes' && (
+                      <View style={styles.radioButtonInner} />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
       </ScrollView>
 
 
@@ -1622,7 +1642,7 @@ const SingleExpenseScreen = () => {
                 }}>Expense category *</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: errors.expenseCategoryName ? responsiveHeight(0.5) : responsiveHeight(1) }}>
 
-                  <DropdownComponentUI
+                  {/* <DropdownComponentUI
                     data={categories.length > 0
                       ? categories.map(category => ({
                         categoryId: category.categoryId,
@@ -1654,6 +1674,47 @@ const SingleExpenseScreen = () => {
                     searchPlaceholder="Search category"
                     widthPercent={70}
                     isMultiSelect={false}
+                  /> */}
+                  <DropdownComponentUI
+                    data={categories.length > 0
+                      ? categories.map(category => ({
+                        categoryId: category.categoryId,
+                        categoryName: category.categoryName.charAt(0).toUpperCase() + category.categoryName.slice(1),
+                        disabled: false
+                      }))
+                      : [{
+                        categoryId: 'no-categories',
+                        categoryName: 'No categories found',
+                        disabled: true
+                      }]
+                    }
+                    showSearch={true}
+                    value={selectedCategory?.categoryId}
+                    onChange={item => {
+                      if (!item.disabled) {
+                        handleCategorySelect(item);
+                        setErrors(prevErrors => ({
+                          ...prevErrors,
+                          expenseCategoryName: '',
+                        }));
+                      }
+                    }}
+                    labelField="categoryName"
+                    valueField="categoryId"
+                    placeholder={selectedCategory?.categoryName || "Select category"}
+                    searchPlaceholder="Search category"
+                    widthPercent={70}
+                    isMultiSelect={false}
+                    // Add style props to ensure black text color
+                    style={{
+                      color: '#000', // Black color for the selected item
+                      controlStyle: {
+                        color: '#000' // Ensure the control (input) also shows black text
+                      },
+                      singleValueStyle: {
+                        color: '#000' // Specifically target the selected value
+                      }
+                    }}
                   />
 
                   {/* Add Category Button */}
@@ -2206,6 +2267,31 @@ const SingleExpenseScreen = () => {
                 </View>
               )}
 
+              {showDatePicker && (
+                <DateTimePicker
+                  value={selectedDate || new Date()}
+                  mode="date"
+                  display="default"
+                  onChange={(event, date) => {
+                    setShowDatePicker(false);
+                    if (event.type === 'set' && date) {
+                      const formattedDate = moment(date).format('DD/MM/YYYY');
+                      setSelectedDate(date);
+                      setEditExpenseData(prev => ({
+                        ...prev,
+                        expenseCreatedDate: formattedDate
+                      }));
+                      if (errors.expenseCreatedDate) {
+                        setErrors(prev => ({
+                          ...prev,
+                          expenseCreatedDate: ''
+                        }));
+                      }
+                    }
+                  }}
+                />
+              )}
+
               {/* Add this DateTimePicker outside the modal */}
               {showSettlementDatePicker && (
                 <DateTimePicker
@@ -2541,11 +2627,11 @@ const SingleExpenseScreen = () => {
                 }}
               >
                 <Text style={{
-                                      color: '#888282',
-                                      fontSize: responsiveFontSize(1.9),
-                                      fontWeight: '800',
-                                      textAlign: 'center',
-                                    }}>Cancel</Text>
+                  color: '#888282',
+                  fontSize: responsiveFontSize(1.9),
+                  fontWeight: '800',
+                  textAlign: 'center',
+                }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', }}

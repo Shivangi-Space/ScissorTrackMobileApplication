@@ -3927,429 +3927,384 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 </View>
 
                                 {/* Add Skill */}
-                                <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
-                                    <Text style={{
-                                        color: '#666',
-                                        fontSize: responsiveFontSize(1.6),
-                                        fontWeight: '500',
-                                        marginTop: responsiveHeight(1),
-                                        marginBottom: responsiveHeight(1),
-                                    }}>Add skills</Text>
-                                    <View style={{
-                                        display: 'flex',
-                                        flexDirection: 'row',
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                        gap: responsiveWidth(3),  // small gap; adjust if needed
-                                    }}>
-                                        {/* Conditional rendering based on skills availability */}
-                                        {skills.length === 0 ? (
-                                            // Show "No skills found" placeholder when no skills available
-                                            <View
-                                                style={{
-                                                    backgroundColor: '#f5f5f5',
-                                                    borderRadius: responsiveWidth(3),
-                                                    paddingHorizontal: responsiveWidth(4),
-                                                    height: responsiveHeight(6),
-                                                    width: responsiveWidth(70),
-                                                    justifyContent: 'center',
-                                                    marginBottom: responsiveHeight(1)
-                                                }}>
-                                                <Text
-                                                    style={{
-                                                        color: '#888',
-                                                        fontSize: responsiveFontSize(1.7),
-                                                    }}>
-                                                    No skills found
-                                                </Text>
-                                            </View>
-                                        ) : (
-                                            <Dropdown
-                                                style={{
-                                                    backgroundColor: '#f5f5f5',
-                                                    borderColor: '#e5e5e5',
-                                                    borderRadius: responsiveWidth(3),
-                                                    paddingHorizontal: responsiveWidth(4),
-                                                    height: responsiveHeight(6),
-                                                    width: responsiveWidth(70),
-                                                    marginBottom: responsiveHeight(1),
-                                                    fontSize: responsiveFontSize(1.7),
-                                                    borderWidth: 0,
-                                                    color: '#000',
-                                                    fontWeight: '400'
-                                                }}
-                                                itemTextStyle={{
-                                                    color: '#000',
-                                                    fontSize: responsiveFontSize(1.7),
-                                                    paddingVertical: responsiveHeight(0.5),
-                                                }}
-                                                placeholderStyle={{
-                                                    color: selectedSkills.length > 0 ? '#000' : '#888',
-                                                    fontSize: responsiveFontSize(1.7),
-
-                                                }}
-                                                containerStyle={{
-                                                    borderRadius: responsiveWidth(2),
-                                                    // marginHorizontal: responsiveWidth(0.5),
-                                                    marginVertical: responsiveHeight(0.2),
-                                                    overflow: 'hidden',
-                                                }}
-                                                selectedTextStyle={{
-                                                    color: '#000',
-                                                    fontSize: responsiveFontSize(1.7),
-                                                    paddingVertical: responsiveHeight(0.5),
-                                                }}
-                                                inputSearchStyle={{
-                                                    color: 'black',
-                                                    fontSize: responsiveFontSize(2),
-                                                    borderRadius: responsiveWidth(3),
-                                                }}
-
-                                                data={
-                                                    Array.isArray(skills) && skills.length > 0
-                                                        ? skills.map(skill => ({
-                                                            skillId: skill.skillId,
-                                                            skillName: skill.skillName,
-                                                            disabled: false,
-                                                        }))
-                                                        : []
-                                                }
-                                                maxHeight={300}
-                                                labelField="skillName"
-                                                valueField="skillId"
-                                                placeholder={
-                                                    selectedSkills.length === 0
-                                                        ? "Select skills"
-                                                        : selectedSkills.length > 3
-                                                            ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                                                            : selectedSkills.map(skill => skill.skillName).join(', ')
-                                                }
-                                                value={selectedSkills
-                                                    .filter(skill => skill.skillId !== 'no-skill')
-                                                    .map(skill => skill.skillId)
-                                                }
-                                                onChange={(item) => {
-                                                    if (item.disabled) return;
-                                                    handleSkillSelect(item);
-                                                }}
-                                                containerStyle={{
-                                                    borderRadius: responsiveWidth(3),
-                                                    backgroundColor: '#FFFFFF',
-                                                    marginTop: 2,
-                                                    elevation: 5,
-                                                    shadowColor: '#000',
-                                                    shadowOffset: { width: 0, height: 2 },
-                                                    shadowOpacity: 0.1,
-                                                    shadowRadius: 4,
-                                                }}
-                                                activeColor="#E194D3"
-                                                search
-                                                searchPlaceholder="Search skills..."
-                                                searchPlaceholderStyle={{
-                                                    color: '#666666',
-                                                    fontSize: responsiveFontSize(1.8),
-                                                    fontFamily: 'Roboto-Regular'
-                                                }}
-                                                searchInputStyle={{
-                                                    color: '#000',
-                                                    fontSize: responsiveFontSize(1.8),
-                                                    fontFamily: 'Roboto-Regular',
-                                                    borderBottomWidth: 1,
-                                                    borderBottomColor: '#e5e5e5',
-                                                    paddingVertical: 8,
-
-                                                }}
-
-                                                showsVerticalScrollIndicator={true}
-                                                dropdownPosition="bottom"
-                                                multiple={true}
-                                                iconStyle={{
-                                                    tintColor: '#8A2BE2',
-                                                    marginRight: responsiveWidth(5),
-                                                    display: 'flex'
-                                                }}
-                                                renderItem={(item) => {
-                                                    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
-                                                    return (
-                                                        <View
-                                                            style={{
-                                                                paddingVertical: responsiveHeight(1),
-                                                                paddingHorizontal: responsiveWidth(3),
-                                                                borderRadius: responsiveWidth(2),
-                                                                backgroundColor: isSelected ? '#E194D3' : 'transparent',
-                                                            }}
-                                                        >
-                                                            <Text
-                                                                style={{
-                                                                    color: isSelected ? '#fff' : '#000',
-                                                                    fontSize: responsiveFontSize(1.7),
-                                                                    paddingVertical: responsiveHeight(0.5),
-                                                                    paddingLeft: responsiveWidth(2),
-                                                                    fontWeight: isSelected ? '600' : '400',
-                                                                }}
-                                                            >
-                                                                {capitalizeFirstLetter(item.skillName)}
-                                                            </Text>
-                                                        </View>
-                                                    );
-                                                }}
-
-                                                renderSelectedItem={({ item }) => {
-                                                    if (item.skillId === 'no-skill') return null;
-                                                    return (
-                                                        <View style={{ marginRight: 5 }}>
-                                                            <Text style={{
-                                                                color: '#000',
-                                                                fontSize: responsiveFontSize(1.8),
-                                                            }}>
-                                                                {item.skillName}
-                                                            </Text>
-                                                        </View>
-                                                    );
-                                                }}
-                                            />
-                                        )}
-
-                                        {/* Add button  */}
-                                        <TouchableOpacity
-                                            onPress={() => setShowAddSkillModal(true)}
-                                            style={[styles.AddButtonWithInputField, {
-                                                marginRight: responsiveWidth(-5),
-                                                // backgroundColor: 'red',
-                                                marginBottom: responsiveHeight(1.1)
-                                            }]}
-                                        >
-                                            <LinearGradient
-                                                colors={['#E194D3', '#273186']}
-                                                start={{ x: 0.65, y: 0.95 }}
-                                                end={{ x: 0.41, y: 0.01 }}
-                                                locations={[0, 1]}
-                                                style={{
-                                                    height: responsiveHeight(5),
-                                                    width: responsiveHeight(5),
-                                                    borderRadius: responsiveHeight(3),
-                                                    justifyContent: 'center',
-                                                    alignItems: 'center',
-                                                    overflow: 'hidden',
-                                                }}
-                                            >
-                                                <Text style={styles.AddText}>+</Text>
-                                            </LinearGradient>
-                                        </TouchableOpacity>
-
-                                        {/* Add skill modal */}
-                                        <Modal
-                                            isVisible={showAddSkillModal}
-                                            hideModalContentWhileAnimating={true}
-                                            animationInTiming={300}
-                                            animationOutTiming={300}
-                                            animationIn="slideInUp"
-                                            animationOut="slideOutDown"
-                                            style={{
-                                                justifyContent: 'flex-end',
-                                                // alignItems: 'center',
-                                                marginHorizontal: responsiveWidth(4),
-                                                marginVertical: responsiveHeight(0)
-                                            }}
-                                        >
-                                            <View style={{
-                                                backgroundColor: '#fff',
-                                                borderTopLeftRadius: responsiveWidth(5),
-                                                borderTopRightRadius: responsiveWidth(5),
-                                                overflow: 'hidden',
-                                                maxHeight: responsiveHeight(55),
-                                                width: '100%',
-                                            }}>
-                                                {/* Gradient Header */}
-                                                <LinearGradient
-                                                    colors={['#273186', '#E194D3']}
-                                                    start={{ x: 0.1, y: 0.1 }}
-                                                    end={{ x: 1, y: 0.5 }}
-                                                    style={{
-                                                        borderTopLeftRadius: responsiveWidth(5),
-                                                        borderTopRightRadius: responsiveWidth(5),
-                                                        paddingVertical: responsiveHeight(3),
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                    }}
-                                                >
-                                                    <Text style={{
-                                                        color: '#fff',
-                                                        fontSize: responsiveFontSize(2.5),
-                                                        fontWeight: '700',
-                                                    }}>Add Skill</Text>
-                                                </LinearGradient>
-                                                <View style={{
-                                                    backgroundColor: '#fff',
-                                                    borderBottomLeftRadius: 20,
-                                                    borderBottomRightRadius: 20,
-                                                    paddingTop: 20,
-                                                    paddingBottom: 10,
-                                                    paddingHorizontal: responsiveWidth(3.5),
-                                                    // alignItems: 'center',
-                                                }}>
-                                                    <Text style={{
-                                                        color: '#666',
-                                                        fontSize: responsiveFontSize(1.6),
-                                                        fontWeight: '500',
-                                                        // marginTop: responsiveHeight(1),
-                                                        marginBottom: responsiveHeight(1),
-                                                    }}>Skill name</Text>
-                                                    {/* Input field for new skill */}
-                                                    <TextInput
-                                                        style={{
-                                                            backgroundColor: '#f5f5f5',
-                                                            borderColor: '#e5e5e5',
-                                                            borderRadius: responsiveWidth(3),
-                                                            paddingHorizontal: responsiveWidth(4),
-                                                            height: responsiveHeight(6),
-                                                            marginBottom: responsiveHeight(1),
-                                                            fontSize: responsiveFontSize(1.7),
-                                                            borderWidth: 0,
-                                                            color: '#000',
-                                                            fontWeight: '400'
-                                                        }}
-                                                        placeholder="Enter skill name"
-                                                        placeholderTextColor={'grey'}
-                                                        value={newSkill}
-                                                        // onChangeText={setNewSkill}
-                                                        onChangeText={(text) => {
-                                                            setNewSkill(text);
-                                                            if (text.trim()) setSkillError('');
-                                                        }}
-                                                    />
-                                                    {skillError ? (
-                                                        <Text style={{
-                                                            color: 'red',
-                                                            fontSize: 10,
-                                                            marginLeft: responsiveWidth(0),
-                                                            marginBottom: responsiveHeight(1),
-                                                        }}>
-                                                            {skillError}
-                                                        </Text>
-                                                    ) : null}
-
-                                                    {/* Buttons */}
-                                                    <View
-                                                        style={{
-                                                            flexDirection: 'row',
-                                                            justifyContent: 'space-between',
-                                                            alignItems: 'center',
-                                                            width: '100%', backgroundColor: '#fff',
-                                                            marginBottom: responsiveHeight(0),
-                                                            paddingTop: 14,
-                                                            marginHorizontal: responsiveWidth(0.5),
-                                                            gap: responsiveWidth(4),
-                                                        }}
-                                                    >
-                                                        <TouchableOpacity
-                                                            onPress={() => {
-                                                                setNewSkill('');
-                                                                setSkillError(''); // ✅ clear validation error
-                                                                setShowAddSkillModal(false);
-                                                            }}
-                                                            style={{
-                                                                backgroundColor: '#fff',
-                                                                borderRadius: 10,
-                                                                borderWidth: 1.5,
-                                                                borderColor: '#E8E7E7',
-                                                                flex: 1,
-                                                                height: responsiveHeight(6),
-                                                                justifyContent: 'center',
-                                                                alignItems: 'center',
-                                                                // marginRight: 6,
-                                                            }}
-                                                        >
-                                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                                                        </TouchableOpacity>
-                                                        <TouchableOpacity
-                                                            onPress={handleAddManualSkill}
-                                                            style={{
-                                                                flex: 1,
-                                                                height: responsiveHeight(6),
-                                                                borderRadius: 10,
-                                                                overflow: 'hidden',
-                                                            }}
-                                                            // disabled={!newSkill.trim() || isAdding}
-                                                            disabled={isAdding}
-
-                                                        >
-                                                            <LinearGradient
-                                                                colors={['#273186', '#E194D3']}
-                                                                start={{ x: 0.1, y: 0.1 }}
-                                                                end={{ x: 1, y: 0.5 }}
-                                                                style={{
-                                                                    borderRadius: responsiveWidth(2),
-                                                                    height: responsiveHeight(6),
-                                                                    justifyContent: 'center',
-                                                                    alignItems: 'center',
-                                                                }}
-                                                            >
-                                                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
-                                                                    {isAdding ? 'Adding...' : 'Add'}
-                                                                </Text>
-                                                            </LinearGradient>
-                                                        </TouchableOpacity>
-                                                    </View>
-                                                </View>
-                                            </View>
-                                        </Modal>
-
-                                        {/* Display Selected Skills */}
-                                        {/* {selectedSkills.length > 0 && (
-                  <View style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    marginTop: 10,
-                    marginLeft: responsiveHeight(2.5)
-                  }}>
-                    {selectedSkills.map((skill, index) => (
-                      <View
-                        key={skill.skillId}
+                                <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), zIndex: 999999, elevation: 999999 }}>
+    <Text style={{
+        color: '#666',
+        fontSize: responsiveFontSize(1.6),
+        fontWeight: '500',
+        marginTop: responsiveHeight(1),
+        marginBottom: responsiveHeight(1),
+    }}>Add skills</Text>
+    <View style={{
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: responsiveWidth(3),
+        zIndex: 999999,
+        elevation: 999999,
+    }}>
+        {/* Conditional rendering based on skills availability */}
+        {skills.length === 0 ? (
+            // Show "No skills found" placeholder when no skills available
+            <View
+                style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    width: responsiveWidth(70),
+                    justifyContent: 'center',
+                    marginBottom: responsiveHeight(1)
+                }}>
+                <Text
+                    style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                    }}>
+                    No skills found
+                </Text>
+            </View>
+        ) : (
+            <Dropdown
+                style={{
+                    backgroundColor: '#f5f5f5',
+                    borderColor: '#e5e5e5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    width: responsiveWidth(70),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400',
+                    zIndex: 999999,
+                    elevation: 999999,
+                }}
+                itemTextStyle={{
+                    color: '#000',
+                    fontSize: responsiveFontSize(1.7),
+                    paddingVertical: responsiveHeight(0.5),
+                }}
+                placeholderStyle={{
+                    color: selectedSkills.length > 0 ? '#000' : '#888',
+                    fontSize: responsiveFontSize(1.7),
+                }}
+                containerStyle={{
+                    borderRadius: responsiveWidth(2),
+                    marginVertical: responsiveHeight(0.2),
+                    overflow: 'hidden',
+                    zIndex: 999999,
+                    elevation: 999999,
+                }}
+                selectedTextStyle={{
+                    color: '#000',
+                    fontSize: responsiveFontSize(1.7),
+                    paddingVertical: responsiveHeight(0.5),
+                }}
+                inputSearchStyle={{
+                    color: 'black',
+                    fontSize: responsiveFontSize(2),
+                    borderRadius: responsiveWidth(3),
+                    backgroundColor: '#fff',
+                    borderBottomWidth: 1,
+                    borderBottomColor: '#e5e5e5',
+                    paddingVertical: 10,
+                    paddingHorizontal: 15,
+                    zIndex: 999999,
+                    elevation: 999999,
+                }}
+                data={
+                    Array.isArray(skills) && skills.length > 0
+                        ? skills.map(skill => ({
+                            skillId: skill.skillId,
+                            skillName: skill.skillName,
+                            disabled: false,
+                        }))
+                        : []
+                }
+                maxHeight={300}
+                labelField="skillName"
+                valueField="skillId"
+                placeholder={
+                    selectedSkills.length === 0
+                        ? "Select skills"
+                        : selectedSkills.length > 3
+                            ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
+                            : selectedSkills.map(skill => skill.skillName).join(', ')
+                }
+                value={selectedSkills
+                    .filter(skill => skill.skillId !== 'no-skill')
+                    .map(skill => skill.skillId)
+                }
+                onChange={(item) => {
+                    if (item.disabled) return;
+                    handleSkillSelect(item);
+                }}
+                containerStyle={{
+                    borderRadius: responsiveWidth(3),
+                    backgroundColor: '#FFFFFF',
+                    marginTop: 2,
+                    elevation: 999999,
+                    zIndex: 999999,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 4,
+                }}
+                activeColor="#E194D3"
+                search
+                searchPlaceholder="Search skills..."
+                searchPlaceholderStyle={{
+                    color: '#666666',
+                    fontSize: responsiveFontSize(1.8),
+                    fontFamily: 'Roboto-Regular'
+                }}
+                searchInputStyle={{
+                    color: '#000',
+                    fontSize: responsiveFontSize(1.8),
+                    fontFamily: 'Roboto-Regular',
+                    borderBottomWidth: 1,
+                    borderBottomColor: '#e5e5e5',
+                    paddingVertical: 8,
+                    backgroundColor: '#fff',
+                    zIndex: 999999,
+                    elevation: 999999,
+                }}
+                showsVerticalScrollIndicator={true}
+                dropdownPosition="bottom"
+                multiple={true}
+                iconStyle={{
+                    tintColor: '#8A2BE2',
+                    marginRight: responsiveWidth(5),
+                    display: 'flex'
+                }}
+                renderItem={(item) => {
+                    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
+                    return (
+                        <View
+                            style={{
+                                paddingVertical: responsiveHeight(1),
+                                paddingHorizontal: responsiveWidth(3),
+                                borderRadius: responsiveWidth(2),
+                                backgroundColor: isSelected ? '#E194D3' : 'transparent',
+                                zIndex: 999999,
+                                elevation: 999999,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: isSelected ? '#fff' : '#000',
+                                    fontSize: responsiveFontSize(1.7),
+                                    paddingVertical: responsiveHeight(0.5),
+                                    paddingLeft: responsiveWidth(2),
+                                    fontWeight: isSelected ? '600' : '400',
+                                }}
+                            >
+                                {capitalizeFirstLetter(item.skillName)}
+                            </Text>
+                        </View>
+                    );
+                }}
+                renderSelectedItem={({ item }) => {
+                    if (item.skillId === 'no-skill') return null;
+                    return (
+                        <View style={{ marginRight: 5 }}>
+                            <Text style={{
+                                color: '#000',
+                                fontSize: responsiveFontSize(1.8),
+                            }}>
+                                {item.skillName}
+                            </Text>
+                        </View>
+                    );
+                }}
+            />
+        )}
+        {/* Add button  */}
+        <TouchableOpacity
+            onPress={() => setShowAddSkillModal(true)}
+            style={[styles.AddButtonWithInputField, {
+                marginRight: responsiveWidth(-5),
+                marginBottom: responsiveHeight(1.1),
+                zIndex: 1000, // Lower zIndex than dropdown
+                elevation: 1000,
+            }]}
+        >
+            <LinearGradient
+                colors={['#E194D3', '#273186']}
+                start={{ x: 0.65, y: 0.95 }}
+                end={{ x: 0.41, y: 0.01 }}
+                locations={[0, 1]}
+                style={{
+                    height: responsiveHeight(5),
+                    width: responsiveHeight(5),
+                    borderRadius: responsiveHeight(3),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    overflow: 'hidden',
+                }}
+            >
+                <Text style={styles.AddText}>+</Text>
+            </LinearGradient>
+        </TouchableOpacity>
+        {/* Add skill modal - rest of the modal code remains same */}
+        <Modal
+            isVisible={showAddSkillModal}
+            hideModalContentWhileAnimating={true}
+            animationInTiming={300}
+            animationOutTiming={300}
+            animationIn="slideInUp"
+            animationOut="slideOutDown"
+            style={{
+                justifyContent: 'flex-end',
+                marginHorizontal: responsiveWidth(4),
+                marginVertical: responsiveHeight(0),
+                zIndex: 9999999,
+                elevation: 9999999,
+            }}
+        >
+            <View style={{
+                backgroundColor: '#fff',
+                borderTopLeftRadius: responsiveWidth(5),
+                borderTopRightRadius: responsiveWidth(5),
+                overflow: 'hidden',
+                maxHeight: responsiveHeight(55),
+                width: '100%',
+                zIndex: 9999999,
+                elevation: 9999999,
+            }}>
+                {/* Gradient Header */}
+                <LinearGradient
+                    colors={['#273186', '#E194D3']}
+                    start={{ x: 0.1, y: 0.1 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={{
+                        borderTopLeftRadius: responsiveWidth(5),
+                        borderTopRightRadius: responsiveWidth(5),
+                        paddingVertical: responsiveHeight(3),
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <Text style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: '700',
+                    }}>Add Skill</Text>
+                </LinearGradient>
+                <View style={{
+                    backgroundColor: '#fff',
+                    borderBottomLeftRadius: 20,
+                    borderBottomRightRadius: 20,
+                    paddingTop: 20,
+                    paddingBottom: 10,
+                    paddingHorizontal: responsiveWidth(3.5),
+                }}>
+                    <Text style={{
+                        color: '#666',
+                        fontSize: responsiveFontSize(1.6),
+                        fontWeight: '500',
+                        marginBottom: responsiveHeight(1),
+                    }}>Skill name</Text>
+                    {/* Input field for new skill */}
+                    <TextInput
                         style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          backgroundColor: '#F4F6F8',
-                          paddingHorizontal: 12,
-                          paddingVertical: 6,
-                          borderRadius: 5,
-                          marginRight: 8,
-                          marginBottom: 8,
-                          borderWidth: 1,
-                          borderColor: '#e5e5e5'
+                            backgroundColor: '#f5f5f5',
+                            borderColor: '#e5e5e5',
+                            borderRadius: responsiveWidth(3),
+                            paddingHorizontal: responsiveWidth(4),
+                            height: responsiveHeight(6),
+                            marginBottom: responsiveHeight(1),
+                            fontSize: responsiveFontSize(1.7),
+                            borderWidth: 0,
+                            color: '#000',
+                            fontWeight: '400'
                         }}
-                      >
+                        placeholder="Enter skill name"
+                        placeholderTextColor={'grey'}
+                        value={newSkill}
+                        onChangeText={(text) => {
+                            setNewSkill(text);
+                            if (text.trim()) setSkillError('');
+                        }}
+                    />
+                    {skillError ? (
                         <Text style={{
-                          color: '#000000',
-                          fontSize: responsiveFontSize(1.8),
-                          fontFamily: 'Roboto-Regular',
-                          marginRight: 4
+                            color: 'red',
+                            fontSize: 10,
+                            marginLeft: responsiveWidth(0),
+                            marginBottom: responsiveHeight(1),
                         }}>
-                          {skill.skillName}
+                            {skillError}
                         </Text>
-                        <TouchableOpacity onPress={() => removeSkill(skill)}>
-                          <MaterialIcons name="close" size={20} color="#666666" />
+                    ) : null}
+                    {/* Buttons */}
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            width: '100%', 
+                            backgroundColor: '#fff',
+                            marginBottom: responsiveHeight(0),
+                            paddingTop: 14,
+                            marginHorizontal: responsiveWidth(0.5),
+                            gap: responsiveWidth(4),
+                        }}
+                    >
+                        <TouchableOpacity
+                            onPress={() => {
+                                setNewSkill('');
+                                setSkillError('');
+                                setShowAddSkillModal(false);
+                            }}
+                            style={{
+                                backgroundColor: '#fff',
+                                borderRadius: 10,
+                                borderWidth: 1.5,
+                                borderColor: '#E8E7E7',
+                                flex: 1,
+                                height: responsiveHeight(6),
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                            }}
+                        >
+                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
                         </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                )} */}
-                                        {/* {selectedSkills.length > 0 && (
-                                    <View style={{ marginTop: responsiveHeight(1), marginLeft: responsiveHeight(2.5) }}>
-                                        <Text style={{
-                                            fontSize: responsiveFontSize(1.8),
-                                            color: '#000000',
-                                            fontFamily: 'Roboto-Regular',
-                                            fontWeight: '500',
-                                        }}>
-                                            Selected Skills: {selectedSkills.map(skill => skill.skillName).join(', ')}
-                                        </Text>
-                                    </View>
-                                )} */}
-
-
-                                    </View>
-                                </View>
+                        <TouchableOpacity
+                            onPress={handleAddManualSkill}
+                            style={{
+                                flex: 1,
+                                height: responsiveHeight(6),
+                                borderRadius: 10,
+                                overflow: 'hidden',
+                            }}
+                            disabled={isAdding}
+                        >
+                            <LinearGradient
+                                colors={['#273186', '#E194D3']}
+                                start={{ x: 0.1, y: 0.1 }}
+                                end={{ x: 1, y: 0.5 }}
+                                style={{
+                                    borderRadius: responsiveWidth(2),
+                                    height: responsiveHeight(6),
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                                    {isAdding ? 'Adding...' : 'Add'}
+                                </Text>
+                            </LinearGradient>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </View>
+        </Modal>
+    </View>
+</View>
 
                                 {/* Certificate */}
                                 <View style={{ marginBottom: responsiveHeight(0), }}>

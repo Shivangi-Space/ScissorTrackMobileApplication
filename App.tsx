@@ -11,8 +11,8 @@ const App = () => {
   return (
     <AuthProvider>
     <GestureHandlerRootView style={{flex: 1}}>
+    <CustomToastModal/>
       <AuthStack />
-      <CustomToastModal/>
     </GestureHandlerRootView>
     </AuthProvider>
     // <ListOfServices />

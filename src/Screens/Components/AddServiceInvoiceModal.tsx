@@ -552,7 +552,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                             borderRadius: responsiveWidth(3),
                                             paddingHorizontal: responsiveWidth(4),
                                             height: responsiveHeight(6),
-                                            width: '83%',
+                                            width: '100%',
                                             justifyContent: 'center',
                                             marginBottom: responsiveHeight(1),
                                         }}>
@@ -615,7 +615,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                                                 fontSize: responsiveFontSize(1.7),
                                                                 paddingLeft: responsiveWidth(2),
                                                             }}>
-                                                                {item.label}
+                                                                {capitalizeFirstLetter(item.label)}
                                                             </Text>
                                                             {item.description && (
                                                                 <Text style={{

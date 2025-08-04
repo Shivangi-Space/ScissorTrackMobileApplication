@@ -1694,17 +1694,19 @@ const SingleService = () => {
 
 
       // Service commission validation
-      const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
-      const commission = parseFloat(commissionRaw);
+ // Service commission validation
+const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
+const commission = parseFloat(commissionRaw);
 
-      if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
-        errors.defaultServiceCommission = 'Invalid percentage format';
-      } else if (commission > 100) {
-        errors.defaultServiceCommission = "Commission can't exceed 100%";
-      } else if (commission < 0) {
-        errors.defaultServiceCommission = "Commission can't be negative";
-      }
-
+if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
+  errors.defaultServiceCommission = 'Invalid percentage format';
+} else if (commission === 0) {
+  errors.defaultServiceCommission = "Commission percentage cannot be zero";
+} else if (commission > 100) {
+  errors.defaultServiceCommission = "Commission cannot exceed 100%";
+} else if (commission < 0) {
+  errors.defaultServiceCommission = "Commission cannot be negative";
+}
 
 
       if (Object.keys(errors).length > 0) {
@@ -1797,19 +1799,50 @@ const SingleService = () => {
     });
   };
 
+  // const handleCommissionChange = (text: string) => {
+  //   const sanitized = text.replace(/[^0-9.]/g, '');
+  //   handleUpdateInputChange('defaultServiceCommission', sanitized);
+
+  //   const value = parseFloat(sanitized);
+
+  //   // Show error if > 100
+  //   if (!isNaN(value) && value > 100) {
+  //     setVailidationErrors(prev => ({
+  //       ...prev,
+  //       defaultServiceCommission: "Commission can't exceed 100%",
+  //     }));
+  //   } else if (!isNaN(value) && value < 0) {
+  //     setVailidationErrors(prev => ({
+  //       ...prev,
+  //       defaultServiceCommission: "Commission can't be negative",
+  //     }));
+  //   } else {
+  //     // Clear error if valid
+  //     setVailidationErrors(prev => ({
+  //       ...prev,
+  //       defaultServiceCommission: '',
+  //     }));
+  //   }
+  // };
+
   const handleCommissionChange = (text: string) => {
-    const sanitized = text.replace(/[^0-9.]/g, '');
+    const sanitized = text.replace(/[^0-9]/g, '');
     handleUpdateInputChange('defaultServiceCommission', sanitized);
-
+  
     const value = parseFloat(sanitized);
-
-    // Show error if > 100
-    if (!isNaN(value) && value > 100) {
+  
+    // Validation checks
+    if (value === 0) {
+      setVailidationErrors(prev => ({
+        ...prev,
+        defaultServiceCommission: "Commission percentage cannot be zero",
+      }));
+    } else if (value > 100) {
       setVailidationErrors(prev => ({
         ...prev,
         defaultServiceCommission: "Commission can't exceed 100%",
       }));
-    } else if (!isNaN(value) && value < 0) {
+    } else if (value < 0) {
       setVailidationErrors(prev => ({
         ...prev,
         defaultServiceCommission: "Commission can't be negative",
@@ -1822,8 +1855,6 @@ const SingleService = () => {
       }));
     }
   };
-
-
 
   const debouncedHandleUpdate = debounce((service: any) => {
     if (!service) {
@@ -3053,7 +3084,7 @@ const SingleService = () => {
                   Would you like to repeat this service?
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0), }}>
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     onPress={() => setRepeatService('yes')}
                     style={{
                       marginRight: responsiveWidth(5),
@@ -3067,12 +3098,6 @@ const SingleService = () => {
                       alignItems: 'center', justifyContent: 'center',
                       marginRight: 5,
                     }}>
-                      {/* {repeatService === 'yes' && (
-                        <View style={{
-                          height: 8, width: 8, borderRadius: 6,
-                          backgroundColor: '#7E57C2',
-                        }} />
-                      )} */}
                       {repeatService === 'yes' && updateServiceFormData.repetitionCount !== '' && updateServiceFormData.repetitionCount !== '0' && (
                         <View style={{
                           height: 8, width: 8, borderRadius: 6,
@@ -3096,12 +3121,6 @@ const SingleService = () => {
                       alignItems: 'center', justifyContent: 'center',
                       marginRight: 5,
                     }}>
-                      {/* {repeatService === 'no' && (
-                        <View style={{
-                          height: 8, width: 8, borderRadius: 6,
-                          backgroundColor: '#7E57C2',
-                        }} />
-                      )} */}
                       {(repeatService === 'no' || updateServiceFormData.repetitionCount === '' || updateServiceFormData.repetitionCount === '0') && (
                         <View style={{
                           height: 8, width: 8, borderRadius: 6,
@@ -3110,7 +3129,56 @@ const SingleService = () => {
                       )}
                     </View>
                     <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
+
+                  {/* Yes Radio Button */}
+<TouchableOpacity
+  onPress={() => setRepeatService('yes')}
+  style={{
+    marginRight: responsiveWidth(5),
+    flexDirection: 'row',
+    alignItems: 'center',
+  }}
+>
+  <View style={{
+    height: 12, width: 12, borderRadius: 12,
+    borderWidth: 1, borderColor: '#7E57C2',
+    alignItems: 'center', justifyContent: 'center',
+    marginRight: 5,
+  }}>
+    {repeatService === 'yes' && (
+      <View style={{
+        height: 8, width: 8, borderRadius: 6,
+        backgroundColor: '#7E57C2',
+      }} />
+    )}
+  </View>
+  <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
+</TouchableOpacity>
+
+{/* No Radio Button */}
+<TouchableOpacity
+  onPress={() => {
+    setRepeatService('no');
+    handleUpdateInputChange('repetitionIntervalDays', '');
+  }}
+  style={{ flexDirection: 'row', alignItems: 'center' }}
+>
+  <View style={{
+    height: 12, width: 12, borderRadius: 12,
+    borderWidth: 1, borderColor: '#7E57C2',
+    alignItems: 'center', justifyContent: 'center',
+    marginRight: 5,
+  }}>
+    {repeatService !== 'yes' && (
+      <View style={{
+        height: 8, width: 8, borderRadius: 6,
+        backgroundColor: '#7E57C2',
+      }} />
+    )}
+  </View>
+  <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
+</TouchableOpacity>
                 </View>
               </View>
 
@@ -3828,11 +3896,14 @@ const SingleService = () => {
                     placeholderTextColor={'grey'}
                     value={updateServiceFormData.defaultServiceCommission}
                     // onChangeText={handleCommissionChange}
-                    onChangeText={(text) => {
-                      // ✅ Remove any decimal points and allow only numbers
-                      const numericValue = text.replace(/[^0-9]/g, '');
-                      handleCommissionChange(numericValue);
-                    }}
+                    // onChangeText={(text) => {
+                    //   // ✅ Remove any decimal points and allow only numbers
+                    //   const numericValue = text.replace(/[^0-9]/g, '');
+                    //   handleCommissionChange(numericValue);
+                    // }}
+                    onChangeText={handleCommissionChange}
+                    maxLength={3} // Limits input to 3 digits (100 max)
+              
                   />
                   {/* % Icon */}
                   {updateServiceFormData.defaultServiceCommission !== '' && (

@@ -1325,9 +1325,11 @@ const SingleCustomerScreen = () => {
               </Text>
             </View>
           </View>
-          <View style={styles.card}>
+          <View style={[styles.card, {
+            paddingHorizontal: responsiveWidth(2.5),
+          }]}>
             <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Product Count</Text>
+              <Text style={styles.cardLabel}>Inventory Count</Text>
               <Text style={styles.cardValue}>
                 {cardData.productCount}
               </Text>

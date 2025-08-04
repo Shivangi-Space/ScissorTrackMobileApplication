@@ -509,6 +509,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       return;
     }
     try {
+      setIsOtpRequestInProgress(true); 
       const payload = {
         phoneNumber: formData.phoneNumber,
         flag: 'salon',
@@ -660,33 +661,6 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     getCustomerId();
   }, []);
 
-  // Request storage permission
-  const requestStoragePermission = async () => {
-    if (Platform.OS === 'android') {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES, // Use for Android 13+
-          {
-            title: 'Storage Permission Required',
-            message: 'App needs access to your photos to upload certificates',
-            buttonPositive: 'OK',
-          }
-        );
-
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (error) {
-        console.warn('Permission request error:', error);
-        return false;
-      }
-    }
-    return true; // iOS doesn't need manual permission
-  };
-
-
-  // Request permission when the component mounts
-  useEffect(() => {
-    requestStoragePermission();
-  }, []);
 
   useEffect(() => {
     if (customerId) {

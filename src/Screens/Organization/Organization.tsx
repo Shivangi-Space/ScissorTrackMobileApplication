@@ -242,7 +242,10 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
       if (!formData.salonName?.trim()) {
         errors.salonName = 'This field is required';
+      } else if (formData.salonName.length > 100) {
+        errors.salonName = 'Salon name cannot exceed 100 characters';
       }
+      
       // Email validation
       const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       if (!formData.email?.trim()) {
@@ -287,7 +290,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
           'Error',
           'Please fill all the required fields',
           'error'
-        )
+        );
         setIsAdding(false);
         return;
       }
@@ -644,6 +647,7 @@ const Organization = ({ navigation }: OrganizationProps) => {
   const areMandatoryFieldsFilled = () => {
     return (
       formData.salonName?.trim() &&
+      formData.salonName.length <= 100 && 
       formData.email?.trim() &&
       formData.phoneNumber?.trim() &&
       formData.shopNumber?.trim() &&
@@ -759,13 +763,36 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
                     },
                   ]}
-                  onChangeText={text => {
-                    handleInputChange('salonName', text); // Don't filter out anything
+                  // onChangeText={text => {
+                  //   handleInputChange('salonName', text); // Don't filter out anything
 
-                    if (text.length > 50) {
+                  //   if (text.length > 50) {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       salonName: 'Salon name must be 50 characters',
+                  //     }));
+                  //   }
+                  // }}
+                  onChangeText={text => {
+                    handleInputChange('salonName', text); // Allow all text input
+                    
+                    // Show validation error when user exceeds 100 characters
+                    if (text.length > 100) {
                       setValidationErrors(prev => ({
                         ...prev,
-                        salonName: 'Salon name must be 50 characters',
+                        salonName: 'Salon name cannot exceed 100 characters',
+                      }));
+                    } else if (text.trim() === '') {
+                      // Show required field error if empty
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        salonName: 'This field is required',
+                      }));
+                    } else {
+                      // Clear error if within limit and not empty
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        salonName: '',
                       }));
                     }
                   }}
