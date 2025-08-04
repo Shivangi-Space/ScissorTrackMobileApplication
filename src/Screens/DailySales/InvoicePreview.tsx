@@ -121,6 +121,8 @@ interface ApiResponse {
 
 const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
   if (mode === 'create') {
+    const invoiceDate = data.invoiceDate ? new Date(data.invoiceDate) : new Date();
+    const dateCreated = data.dateCreated ? new Date(data.dateCreated) : new Date();
     console.log('Create mode - Received data:', data);
     console.log('Raw date fields:', data.invoiceDate, data.invDate, data.date);
     
@@ -138,7 +140,9 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
           ? Number(service.employee[0].employeeCommission.replace('%', ''))
           : undefined,
         discountedAmount: Number(service.discountedAmount || service.amount || 0),
-        serviceDiscount: Number(service.serviceDiscount || 0)
+        serviceDiscount: Number(service.serviceDiscount || 0),
+        invoiceDate, // Now Date object for internal use
+      dateCreated 
       };
     });
 

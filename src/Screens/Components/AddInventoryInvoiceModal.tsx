@@ -41,19 +41,6 @@ interface Product {
     dateCreated: string;
 }
 
-// interface AddProductModalProps {
-//     visible: boolean;
-//     onClose: () => void;
-//     onProductAdd: (product: {
-//         id: string;
-//         name: string;
-//         amount: number;
-//         count: number;
-//         employeeName?: string;
-//         employeeCommission?: number;
-//     }) => void;
-// }
-
 interface AddProductModalProps {
     visible: boolean;
     onClose: () => void;
@@ -604,16 +591,121 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
                                         />
                                     </View> */}
 
-                                    <View style={styles.inputGroup}>
-                                        <Text style={styles.label}>Inventory name *</Text>
-                                        <TextInput
-                                            style={[styles.input]}
-                                            placeholder="Product name"
-                                            placeholderTextColor="grey"
-                                            value={formData.productName}
-                                            editable={false}
-                                        />
-                                    </View>
+<View style={styles.inputGroup}>
+  <Text style={styles.label}>Inventory name *</Text>
+  <Dropdown
+    style={{
+      backgroundColor: '#f5f5f5',
+      borderRadius: responsiveWidth(3),
+      paddingHorizontal: responsiveWidth(4),
+      height: responsiveHeight(6),
+      marginBottom: responsiveHeight(1),
+    }}
+    itemTextStyle={{
+      color: '#000',
+      fontSize: responsiveFontSize(1.7),
+      paddingVertical: responsiveHeight(0.5),
+    }}
+    placeholderStyle={{
+      color: '#888',
+      fontSize: responsiveFontSize(1.7),
+      paddingVertical: responsiveHeight(0.5),
+    }}
+    selectedTextStyle={{
+      color: '#000',
+      fontSize: responsiveFontSize(1.7),
+      paddingVertical: responsiveHeight(0.5),
+    }}
+    containerStyle={{
+      borderRadius: responsiveWidth(2),
+      marginHorizontal: responsiveWidth(0.5),
+      marginVertical: responsiveHeight(0.5),
+    }}
+    data={products.map(product => ({
+      label: product.productName,
+      value: product.productId,
+      brand: product.brand,
+      price: product.price,
+      categoryName: product.category.categoryName
+    }))}
+    maxHeight={180}
+    labelField="label"
+    valueField="value"
+    value={formData.productId}
+    placeholder="Select product"
+    search
+    searchPlaceholder="Search by name"
+    renderInputSearch={() => (
+      <TextInput
+        style={{
+          height: responsiveHeight(5),
+          fontSize: responsiveFontSize(1.7),
+          paddingHorizontal: responsiveWidth(4),
+          marginHorizontal: responsiveWidth(1),
+          marginTop: responsiveHeight(0.5),
+          color: '#000',
+          backgroundColor: '#f5f5f5',
+          borderRadius: responsiveWidth(2),
+          marginBottom: responsiveHeight(1),
+        }}
+        placeholder="Search by name"
+        placeholderTextColor="#888"
+        value={searchProductQuery}
+        onChangeText={text => setSearchProductQuery(text)}
+      />
+    )}
+    onChange={item => {
+      if (item) {
+        setFormData({
+          ...formData,
+          productId: item.value,
+          productName: item.label,
+          brand: item.brand || '',
+          price: item.price,
+          categoryName: item.categoryName
+        });
+        setErrors(prev => ({ ...prev, product: '' }));
+      }
+    }}
+    renderItem={(item, selected) => (
+      <View
+        style={{
+          paddingVertical: responsiveHeight(1),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: selected ? '#E194D3' : 'transparent',
+        }}
+      >
+        <Text
+          style={{
+            color: selected ? '#fff' : '#000',
+            fontSize: responsiveFontSize(1.7),
+            paddingVertical: responsiveHeight(0.5),
+            paddingLeft: responsiveWidth(2),
+          }}
+        >
+          {item.label}
+        </Text>
+        {item.brand && (
+          <Text
+            style={{
+              color: selected ? '#eee' : '#666',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+            }}
+          >
+            {item.brand} • ₹{item.price}
+          </Text>
+        )}
+      </View>
+    )}
+    activeColor="#E194D3"
+    dropdownPosition="bottom"
+  />
+  {errors.product && (
+    <Text style={styles.errorText}>{errors.product}</Text>
+  )}
+</View>
 
                                     <View style={styles.inputGroup}>
                                         <Text style={styles.label}>Brand name *</Text>
@@ -1070,6 +1162,33 @@ const styles = StyleSheet.create({
         marginTop: 10,
         fontSize: 16,
         color: '#666',
+    },
+
+    // Radio buttons
+    radioOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: responsiveHeight(1),
+    },
+    radioCircle: {
+        height: responsiveHeight(2),
+        width: responsiveHeight(2),
+        borderRadius: responsiveHeight(1.25),
+        borderWidth: 1,
+        borderColor: '#7E57C2',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: responsiveWidth(3),
+    },
+    selectedRadio: {
+        height: responsiveHeight(1.2),
+        width: responsiveHeight(1.2),
+        borderRadius: responsiveHeight(0.75),
+        backgroundColor: '#7E57C2',
+    },
+    radioLabel: {
+        fontSize: responsiveFontSize(1.6),
+        color: '#333',
     },
 });
 

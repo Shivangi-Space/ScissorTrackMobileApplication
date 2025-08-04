@@ -478,15 +478,14 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         category: !selectedProductCategory ? 'This field is required' : '',
         inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
       };
-      
       setFormErrors(errors);
       if (Object.values(errors).some(error => error !== '')) {
         return;
       }
-  
+
       setIsAdding(true);
-  
-      // Build the productPayload object according to API requirements
+
+      // Build the productPayload object
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -495,17 +494,19 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
-        sku: productFormData.sku || null, // Send null if empty
+        productStatus: 'active',
+        sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku.trim() : null,
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
       };
-  
+
       console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
       console.log('Product creation response:', response);
-  
+
       if (response?.data) {
+        onClose();
         Toast.show({
           text1: 'Product added successfully',
           type: 'success',
@@ -519,8 +520,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
           brand: '',
           price: '',
           stock: '',
-          category: '',
-          inventoryType: ''
+          category: ''
         });
         setIsModalVisible(false);
         fetchProducts();
@@ -540,6 +540,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       setIsAdding(false);
     }
   };
+
 
   const products = [
     {
@@ -639,42 +640,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               // marginBottom: responsiveHeight(5),
             }}
           >
-
-            <View style={{ marginBottom: responsiveHeight(1), marginHorizontal: responsiveWidth(3.5) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Inventory type *</Text>
-
-                <DropdownComponentUI
-                  data={inventoryTypes}
-                  onFocus={() => { }}
-                  onBlur={() => { }}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Select inventory type"
-                  widthPercent={84}
-                  isMultiSelect={false}
-                  showSearch={false}
-                  value={productFormData.inventoryType}
-                  onChange={(item) => {
-                    handleInputChange('inventoryType', item.value);
-                    setFormErrors({ ...formErrors, inventoryType: '' });
-                  }}
-                />
-                {formErrors.inventoryType && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: responsiveFontSize(1.4),
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(0),
-                    marginLeft: responsiveWidth(1),
-                  }}>{formErrors.inventoryType}</Text>
-                )}
-              </View>
 
             <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
               <Text style={{
@@ -1088,7 +1053,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                   borderRadius: responsiveWidth(3),
                   paddingHorizontal: responsiveWidth(4),
                   height: responsiveHeight(6),
-                  marginBottom: responsiveHeight(5),
+                  marginBottom: responsiveHeight(1),
                   fontSize: responsiveFontSize(1.7),
                   marginHorizontal: responsiveWidth(3.5),
                   borderWidth: 0,

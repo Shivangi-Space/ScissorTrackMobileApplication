@@ -229,46 +229,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setShowAddCustomerModal(true);
   };
 
-  // const fetchCustomers = async () => {
-  //   try {
-  //     setIsCustomersLoading(true);
-  //     const response = await getAllClientList(customerId, salonId, '');
-
-  //     if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
-  //       const formattedCustomers = response.data.map((customer: any) => {
-  //         const customerName = customer.clientName?.trim();
-  //         const phoneNumber = customer.clientPhoneNumber;
-
-  //         return {
-  //           label: customerName || phoneNumber || 'Unknown',
-  //           value: customer.clientId,
-  //           phone: phoneNumber,
-  //           email: customer.clientEmail || '',
-  //           gender: customer.clientGender || '',
-  //           hasName: !!customerName
-  //         };
-  //       });
-
-  //       setCustomers(formattedCustomers);
-  //     } else {
-  //       // Explicitly set empty array when no customers found
-  //       setCustomers([]);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching customers:', error);
-  //     setCustomers([]);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Failed to fetch customers',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //     });
-  //   } finally {
-  //     setIsCustomersLoading(false);
-  //   }
-  // };
-
   const fetchCustomers = async () => {
     try {
       setIsCustomersLoading(true);
@@ -505,31 +465,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     );
   };
 
-  // Add this filtered services computation
-  // const filteredServices = React.useMemo(() => {
-  //   if (!serviceSearchQuery) {
-  //     return allServices;
-  //   }
-
-  //   const filtered = allServices.filter(service =>
-  //     (service.label && service.label.toLowerCase().includes(serviceSearchQuery.toLowerCase())) ||
-  //     (service.amount && service.amount.toString().includes(serviceSearchQuery))
-  //   );
-
-  //   // If no matches found and search query exists, add "Add this" option
-  //   if (filtered.length === 0 && serviceSearchQuery.trim()) {
-  //     return [{
-  //       label: `Add "${serviceSearchQuery}"`,
-  //       value: 'add_new_service',
-  //       isAddNew: true,
-  //       searchTerm: serviceSearchQuery.trim(),
-  //       amount: null
-  //     }];
-  //   }
-
-  //   return filtered;
-  // }, [allServices, serviceSearchQuery]);
-
   const filteredServices = React.useMemo(() => {
     if (!serviceSearchQuery) {
       return allServices;
@@ -621,49 +556,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   }, [customerId, salonId]);
 
-  // const handleServiceSelection = (item) => {
-  //   if (item && item.isAddNew) {
-  //     // Handle adding new service
-  //     const searchTerm = item.searchTerm || '';
-  //     const isAmount = /^\d+$/.test(searchTerm);
-
-  //     if (isAmount) {
-  //       setPrefilledServiceData({
-  //         serviceName: '',
-  //         serviceAmount: searchTerm
-  //       });
-  //     } else {
-  //       setPrefilledServiceData({
-  //         serviceName: searchTerm,
-  //         serviceAmount: ''
-  //       });
-  //     }
-
-  //     setServiceSearchQuery('');
-  //     setShowAddServiceFormModal(true); // Open the AddServiceFormModal
-  //   } else if (item && item.value) {
-  //     // Existing service selection logic...
-  //     const selectedServiceData = allServices.find(service => service.value === item.value);
-
-  //     if (selectedServiceData) {
-  //       setServiceModalData({
-  //         id: selectedServiceData.value,
-  //         name: selectedServiceData.label,
-  //         amount: selectedServiceData.amount || 0,
-  //         count: 1,
-  //         employeeId: selectedServiceData.employeeId || '',
-  //         employeeName: selectedServiceData.employeeName || '',
-  //         employeeCommission: selectedServiceData.employeeCommission || 0
-  //       });
-
-  //       setShowAddServiceModal(true);
-  //     }
-
-  //     setSelectedServiceId('');
-  //     setServiceSearchQuery('');
-  //   }
-  // };
-
   const handleServiceSelection = (item) => {
     if (item && item.isAddNew) {
       // Handle adding new service
@@ -704,51 +596,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setServiceSearchQuery('');
     }
   };
-
-  // const handleNewServiceAdded = async (newService: any) => {
-  //   try {
-  //     // Close the add service form modal
-  //     setShowAddServiceFormModal(false);
-
-  //     // Refresh the services list
-  //     await fetchServices();
-
-  //     // Auto-add the newly created service to the services array
-  //     const newServiceItem = {
-  //       id: newService.serviceId,
-  //       name: newService.serviceName,
-  //       amount: newService.currentServiceAmount || 0,
-  //       count: 1,
-  //       employeeId: newService.serviceProviderEmployees?.[0]?.employeeId || '',
-  //       employeeName: newService.serviceProviderEmployees?.[0]?.employeeName || '',
-  //       employeeCommission: newService.defaultServiceCommission
-  //         ? parseFloat(newService.defaultServiceCommission)
-  //         : 0,
-  //     };
-
-  //     setServices(prevServices => [...prevServices, newServiceItem]);
-
-  //     // Show success message
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Success',
-  //       text2: 'Service added successfully',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //     });
-  //   } catch (error) {
-  //     console.error('Error handling new service:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Failed to add service',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //     });
-  //   }
-  // };
-
-  // Add this function to handle new service creation
 
   const handleNewServiceAdded = async (newService: any) => {
     try {
@@ -844,72 +691,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setIsAdding(false);
     }
   };
-
-  // const renderServiceItem = (item, selected) => {
-  //   if (item.isAddNew) {
-  //     return (
-  //       <View style={{
-  //         paddingVertical: responsiveHeight(1.2),
-  //         paddingHorizontal: responsiveWidth(3),
-  //         borderRadius: responsiveWidth(2),
-  //         backgroundColor: '#E194D3',
-  //         marginVertical: responsiveHeight(0.2),
-  //       }}>
-  //         <Text style={{
-  //           color: '#fff',
-  //           fontSize: responsiveFontSize(1.7),
-  //           fontWeight: '600',
-  //           paddingLeft: responsiveWidth(2),
-  //         }}>
-  //           {item.label || ''}
-  //         </Text>
-  //         <Text style={{
-  //           color: '#fff',
-  //           fontSize: responsiveFontSize(1.4),
-  //           paddingLeft: responsiveWidth(2),
-  //           marginTop: responsiveHeight(0.2),
-  //         }}>
-  //           Tap to add new service
-  //         </Text>
-  //       </View>
-  //     );
-  //   }
-
-  //   // Normal service item - log when rendering
-  //   console.log('Rendering service item:', {
-  //     serviceName: item.label,
-  //     currentAmount: item.amount,
-  //     serviceId: item.value
-  //   });
-
-  //   return (
-  //     <View style={{
-  //       paddingVertical: responsiveHeight(1),
-  //       paddingHorizontal: responsiveWidth(3),
-  //       borderRadius: responsiveWidth(2),
-  //       backgroundColor: selected ? '#E194D3' : 'transparent',
-  //     }}>
-  //       <Text style={{
-  //         color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-  //         fontSize: responsiveFontSize(1.6),
-  //         paddingVertical: responsiveHeight(0.5),
-  //         paddingLeft: responsiveWidth(2),
-  //       }}>
-  //         {capitalizeFirstLetter(item.label || 'Unknown Service')}
-  //       </Text>
-  //       {/* Show currentServiceAmount as subtitle */}
-  //       {item.amount !== undefined && (
-  //         <Text style={{
-  //           color: selected ? '#eee' : '#666',
-  //           fontSize: responsiveFontSize(1.4),
-  //           paddingLeft: responsiveWidth(2),
-  //         }}>
-  //           ₹{item.amount || 0} {/* This will now show currentServiceAmount */}
-  //         </Text>
-  //       )}
-  //     </View>
-  //   );
-  // };
 
   const renderServiceItem = (item, selected) => {
     if (item.isAddNew) {
@@ -1122,35 +903,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     );
   };
 
-  // const handleProductSelection = (item) => {
-  //   if (item && item.isAddNew) {
-  //     // Handle adding new product - directly open AddInventoryModal
-  //     setShowAddProductModal(false); // Ensure AddProductModal is closed
-  //     setShowAddInventoryModal(true); // Open AddInventoryModal directly
-  //     setSearchProductQuery(''); // Clear search query
-  //   } else if (item && item.value) {
-  //     // Existing product selection logic
-  //     const selectedProductData = allProducts.find(product => product.value === item.value);
-
-  //     if (selectedProductData) {
-  //       setProductModalData({
-  //         id: selectedProductData.value,
-  //         name: selectedProductData.label,
-  //         amount: selectedProductData.amount || 0,
-  //         count: 1,
-  //         employeeId: selectedProductData.employeeId || '',
-  //         employeeName: selectedProductData.employeeName || '',
-  //         employeeCommission: selectedProductData.employeeCommission || 0
-  //       });
-
-  //       setShowAddProductModal(true); // Open AddProductModal with prefilled data
-  //     }
-
-  //     setSelectedProductId('');
-  //     setSearchProductQuery('');
-  //   }
-  // };
-
   const handleProductSelection = (item) => {
     if (item && item.isAddNew) {
       // Handle adding new product - directly open AddInventoryModal
@@ -1211,14 +963,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setShowAddProductModal(false);
   };
 
-  // const handleAddDiscount = () => {
-  //   navigation.navigate('AddDiscount', {
-  //     onDiscountAdd: (newDiscount: { type: 'flat' | 'percentage'; value: number }) => {
-  //       setDiscount(newDiscount);
-  //     },
-  //   });
-  // };
-  const handleAddDiscount = () => {
+ const handleAddDiscount = () => {
     setShowAddDiscountModal(true);
   };
 
@@ -1384,8 +1129,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         customerId,
         salonId,
         clientId: customer?.id || '',
-        invoiceDate,
-        dateCreated,
+        invoiceDate: selectedDate.toISOString(),
+        dateCreated: new Date().toISOString(),
         clientName: customer?.name || '',
         clientPhoneNumber: customer?.phone || '',
         clientDOB: '',
@@ -1404,7 +1149,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
       console.log('Invoice Date (user selected):', invoiceDate);
       console.log('Date Created (timestamp):', dateCreated);
-      console.log('Invoice Data:', JSON.stringify(invoiceData, null, 2));
+      console.log('Generate bill clicked:', JSON.stringify(invoiceData, null, 2));
       console.log(
         'Employees in services payload:',
         JSON.stringify(
@@ -1421,9 +1166,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       navigation.navigate('InvoicePreview', {
         invoice: invoiceData,
         mode: 'create',
-        onInvoiceCreated: resetForm,
-        invoiceDate,
-        dateCreated
+        // onInvoiceCreated: resetForm,
+        invoiceDate: selectedDate.toISOString(),
+        dateCreated: new Date().toISOString()
       });
 
     } catch (error) {
@@ -1922,49 +1667,44 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                           </View>
 
                           {dropdownVisible && (
-                            <View
-                              style={{
-                                position: 'absolute',
-                                top: responsiveHeight(6.5), // same as your input height
-                                left: 0,
-                                right: 0,
-                                backgroundColor: '#fff',
-                                borderRadius: responsiveWidth(2),
-                                borderWidth: 1,
-                                borderColor: '#eee',
-                                elevation: 10,
-                                zIndex: 1000,
-                                maxHeight: responsiveHeight(30),
-                              }}
-                            >
-                              <FlatList
-                                data={filteredCustomers}
-                                keyExtractor={(item, index) => item.value || index.toString()}
-                                renderItem={({ item }) => (
+                            <View style={{
+                              position: 'absolute',
+                              top: responsiveHeight(6.5),
+                              left: 0,
+                              right: 0,
+                              backgroundColor: '#fff',
+                              borderRadius: responsiveWidth(2),
+                              borderWidth: 1,
+                              borderColor: '#eee',
+                              elevation: 10,
+                              zIndex: 1000,
+                              maxHeight: responsiveHeight(30),
+                            }}>
+                              <ScrollView
+                                nestedScrollEnabled={true}
+                                keyboardShouldPersistTaps="always"
+                                style={{ maxHeight: responsiveHeight(20) }}
+                              >
+                                {filteredCustomers.map((item, index) => (
                                   <TouchableOpacity
+                                    key={`customer-${item.value || index}`}
                                     onPress={() => {
                                       handleCustomerSelection(item);
                                       setDropdownVisible(false);
                                     }}
+                                    style={{
+                                      paddingVertical: responsiveHeight(1.5),
+                                      paddingHorizontal: responsiveWidth(3),
+                                      borderBottomWidth: index !== filteredCustomers.length - 1 ? 1 : 0,
+                                      borderBottomColor: '#f5f5f5',
+                                    }}
                                   >
                                     {renderCustomerItem(item, selectedCustomer === item.value)}
                                   </TouchableOpacity>
-                                )}
-                                keyboardShouldPersistTaps="always"
-                                nestedScrollEnabled={true}
-                                style={{ maxHeight: responsiveHeight(20) }}
-                                contentContainerStyle={{ paddingVertical: responsiveHeight(1) }}
-                                ListEmptyComponent={() => (
-                                  <View style={styles.dropdownItem}>
-                                    <Text style={{ color: '#888', fontSize: responsiveFontSize(1.7) }}>
-                                      No customers found
-                                    </Text>
-                                  </View>
-                                )}
-                              />
+                                ))}
+                              </ScrollView>
                             </View>
                           )}
-
                         </>
                       )}
                     </View>
@@ -2258,7 +1998,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                       </TouchableOpacity>
                     </View>
 
-                    {showDropdown && (
+                    {/* {showDropdown && (
                       <View style={{
                         position: 'absolute',
                         top: responsiveHeight(6.5),
@@ -2297,6 +2037,40 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                             </View>
                           )}
                         />
+                      </View>
+                    )} */}
+
+                    {showDropdown && (
+                      <View style={{
+                        position: 'absolute',
+                        top: responsiveHeight(6.5),
+                        left: 0,
+                        right: 0,
+                        backgroundColor: '#fff',
+                        borderRadius: responsiveWidth(2),
+                        borderWidth: 1,
+                        borderColor: '#eee',
+                        elevation: 10,
+                        zIndex: 1000,
+                        maxHeight: responsiveHeight(30),
+                      }}>
+                        <ScrollView
+                          nestedScrollEnabled={true}
+                          keyboardShouldPersistTaps="always"
+                          style={{ maxHeight: responsiveHeight(20) }}
+                        >
+                          {filteredServices.map((item, index) => (
+                            <TouchableOpacity
+                              key={`service-${item.value || index}`}
+                              onPress={() => {
+                                handleServiceSelection(item);
+                                setShowDropdown(false);
+                              }}
+                            >
+                              {renderServiceItem(item, selectedServiceId === item.value)}
+                            </TouchableOpacity>
+                          ))}
+                        </ScrollView>
                       </View>
                     )}
                   </View>
@@ -2457,7 +2231,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                         )}
                       </View>
 
-                      {showProductDropdown && allProducts.length > 0 && (
+                      {/* {showProductDropdown && allProducts.length > 0 && (
                         <View style={{
                           position: 'absolute',
                           top: responsiveHeight(6.5),
@@ -2505,6 +2279,58 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                               </TouchableOpacity>
                             )}
                           />
+                        </View>
+                      )} */}
+                      {showProductDropdown && allProducts.length > 0 && (
+                        <View style={{
+                          position: 'absolute',
+                          top: responsiveHeight(6.5),
+                          left: 0,
+                          right: 0,
+                          backgroundColor: '#fff',
+                          borderRadius: responsiveWidth(2),
+                          borderWidth: 1,
+                          borderColor: '#eee',
+                          elevation: 10,
+                          zIndex: 1000,
+                          maxHeight: responsiveHeight(30),
+                        }}>
+                          <ScrollView
+                            nestedScrollEnabled={true}
+                            keyboardShouldPersistTaps="always"
+                          >
+                            {filteredProducts.map((item, index) => (
+                              <TouchableOpacity
+                                key={`product-${item.value || index}`}
+                                onPress={() => {
+                                  handleProductSelection(item);
+                                  setShowProductDropdown(false);
+                                }}
+                              >
+                                <View style={{
+                                  paddingVertical: responsiveHeight(1),
+                                  paddingHorizontal: responsiveWidth(3),
+                                  borderRadius: responsiveWidth(2),
+                                  backgroundColor: selectedProductId === item.value ? '#E194D3' : 'transparent',
+                                }}>
+                                  <Text style={{
+                                    color: selectedProductId === item.value ? '#fff' : '#000',
+                                    fontSize: responsiveFontSize(1.6),
+                                  }}>
+                                    {capitalizeFirstLetter(item.label || 'Unknown Product')}
+                                  </Text>
+                                  {item.amount !== undefined && (
+                                    <Text style={{
+                                      color: selectedProductId === item.value ? '#eee' : '#666',
+                                      fontSize: responsiveFontSize(1.4),
+                                    }}>
+                                      ₹{item.amount || 0}
+                                    </Text>
+                                  )}
+                                </View>
+                              </TouchableOpacity>
+                            ))}
+                          </ScrollView>
                         </View>
                       )}
                     </>

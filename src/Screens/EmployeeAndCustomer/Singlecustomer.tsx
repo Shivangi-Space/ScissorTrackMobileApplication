@@ -2399,7 +2399,6 @@ const styles = StyleSheet.create({
   serviceFilterContainer: {
     paddingHorizontal: responsiveWidth(4),
     paddingVertical: responsiveHeight(2),
-    borderRadius: responsiveWidth(20)
   },
   serviceFilterTabContainer: {
     flexDirection: 'row',
