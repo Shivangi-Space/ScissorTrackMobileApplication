@@ -1011,7 +1011,7 @@ const SingleEmployeeScreen = () => {
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>
-                {selectedTab === 'Products' ? 'Inventory-based Income' : 'Service-based Income'}
+                {selectedTab === 'Products' ? 'Product-based Income' : 'Service-based Income'}
               </Text>
               <Text style={styles.cardValue}>
                 ₹{formatIndianNumber(
@@ -1054,7 +1054,7 @@ const SingleEmployeeScreen = () => {
             <>
               <View style={styles.card}>
                 <View style={styles.cardContent}>
-                  <Text style={styles.cardLabel}>Inventory sold count</Text>
+                  <Text style={styles.cardLabel}>Product sold count</Text>
                   <Text style={styles.cardValue}>
                     {employee?.totalProductCount || 0}
                   </Text>
@@ -1063,7 +1063,7 @@ const SingleEmployeeScreen = () => {
 
               <View style={styles.card}>
                 <View style={styles.cardContent}>
-                  <Text style={styles.cardLabel}>Inventory income</Text>
+                  <Text style={styles.cardLabel}>Product income</Text>
                   <Text style={styles.cardValue}>
                     ₹{formatIndianNumber(
                       employee?.totalProductIncome || 0
@@ -1127,7 +1127,8 @@ const SingleEmployeeScreen = () => {
             styles.tabText,
             selectedTab === 'Products' && styles.activeTabText,
           ]}>
-            Inventory
+            {/* Inventory */}
+            Products
           </Text>
         </TouchableOpacity>
 

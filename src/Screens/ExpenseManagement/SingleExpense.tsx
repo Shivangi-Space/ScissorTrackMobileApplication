@@ -905,7 +905,7 @@ const SingleExpenseScreen = () => {
         expenseDescription: editExpenseData.expenseDescription,
         expenseCreatedDate: editExpenseData.expenseCreatedDate,
         // paymentMode: editExpenseData.paymentMode,
-        paymentMode: editExpenseData.paymentMode || expense.paymentMode || 'cash',
+        paymentMode: isSettled ? editExpenseData.settlementMode : (editExpenseData.paymentMode || expense.paymentMode || 'cash'),
         expenseReceipt: editExpenseData.expenseReceipt,
         categoryId: selectedCategory?.categoryId,
         paidBy: selectedPaidByEmployee ? {
@@ -928,7 +928,9 @@ const SingleExpenseScreen = () => {
           expenseAmount: editExpenseData.expenseAmount,
           expenseDescription: editExpenseData.expenseDescription,
           expenseCreatedDate: editExpenseData.expenseCreatedDate,
-          paymentMode: editExpenseData.paymentMode,
+          // paymentMode: editExpenseData.paymentMode,
+          paymentMode: isSettled ? editExpenseData.settlementMode : (editExpenseData.paymentMode || expense.paymentMode || 'cash'),
+
           expenseReceipt: editExpenseData.expenseReceipt,
           category: {
             categoryId: selectedCategory?.categoryId || '',
@@ -1447,19 +1449,24 @@ const SingleExpenseScreen = () => {
               </View>
             </View>
             <View style={styles.card}>
-              <View style={styles.cardContent}>
-                <Text style={styles.cardLabel}>Payment Status</Text>
-                <Text
-                  style={[
-                    styles.cardValue,
-                    { color: expense?.SettlementStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336' },
-                  ]}
-                >
-                  {expense?.SettlementStatus?.toLowerCase() === 'paid' ? 'Paid' : 'Due'}
-                </Text>
-
-              </View>
-            </View>
+  <View style={styles.cardContent}>
+    <Text style={styles.cardLabel}>Payment Status</Text>
+    <Text
+      style={[
+        styles.cardValue,
+        { 
+          color: expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' 
+            ? '#4CAF50' 
+            : '#f44336' 
+        },
+      ]}
+    >
+      {expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' 
+        ? 'Paid' 
+        : 'Due'}
+    </Text>
+  </View>
+</View>
           </View>
           <View style={styles.cardRow}>
             <View style={styles.card}>
