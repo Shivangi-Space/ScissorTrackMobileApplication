@@ -549,7 +549,8 @@ const SingleEmployeeScreen = () => {
         {servicesFromInvoice.length > 0 ? (
           servicesFromInvoice.map((service) => (
             <TouchableOpacity
-              key={service.serviceId}
+              // key={service.serviceId}
+              key={`service-${service.serviceId}-${service.invoiceId || ''}`}
               style={styles.serviceCard}
               onPress={async () => {
                 try {
@@ -664,7 +665,8 @@ const SingleEmployeeScreen = () => {
           <ScrollView>
             {productsToDisplay.map((product, index) => (
               <TouchableOpacity
-                key={index}
+                // key={index}
+                key={`product-${product.productId || product.inventoryId}-${index}`}
                 style={styles.serviceCard}
                 onPress={async () => {
                   try {
@@ -745,7 +747,8 @@ const SingleEmployeeScreen = () => {
           <ScrollView>
             {filteredExpenseList.map((expense, index) => (
               <TouchableOpacity
-                key={index}
+                // key={index}
+                key={`expense-${expense.expenseId}-${expense.expenseCreatedDate}`}
                 style={styles.serviceCard}
                 onPress={() => {
                   if (!expense?.expenseId) {

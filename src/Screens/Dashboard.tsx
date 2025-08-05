@@ -579,10 +579,59 @@ const Dashboard = ({ navigation, route }: any) => {
     setTimes(extractedTimes.reverse());
   }, [filteredInvoiceData]);
 
+  // const handleNavigateForInVoiceDetials = async (invoiceId: any) => {
+  //   try {
+  //     const invoice = filteredInvoiceData.find((inv: any) => inv.invoiceId === invoiceId);
+
+  //     if (!invoice) {
+  //       Toast.show({
+  //         text1: 'Invoice not found',
+  //         type: 'error',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     // Ensure all necessary arrays exist with default empty arrays
+  //     const invoiceData: any = {
+  //       ...invoice,
+  //       customer: (invoice as any).customer || {
+  //         gender: 'not specified',
+  //         customerName: (invoice as any).clientName || 'Customer',
+  //         phoneNumber: (invoice as any).phoneNumber || '',
+  //       },
+  //       services: (invoice as any).services || [],
+  //       products: (invoice as any).products || [],
+  //       payments: (invoice as any).payments || [],
+  //       items: (invoice as any).items || [],
+  //       // Add any other arrays that might be needed
+  //     };
+
+  //     navigation.navigate('InvoicePreview', {
+  //       invoiceId: invoiceId,
+  //       invoice: invoiceData,
+  //       customerId: customerId,
+  //       salonId: salonId,
+  //       customer: invoiceData.customer
+  //     });
+  //   } catch (error) {
+  //     console.error('Error navigating to invoice:', error);
+  //     Toast.show({
+  //       text1: 'Error loading invoice details',
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   }
+  // };
+  
   const handleNavigateForInVoiceDetials = async (invoiceId: any) => {
     try {
       const invoice = filteredInvoiceData.find((inv: any) => inv.invoiceId === invoiceId);
-
+  
       if (!invoice) {
         Toast.show({
           text1: 'Invoice not found',
@@ -593,29 +642,27 @@ const Dashboard = ({ navigation, route }: any) => {
         });
         return;
       }
-
-      // Ensure all necessary arrays exist with default empty arrays
-      const invoiceData: any = {
-        ...invoice,
-        customer: (invoice as any).customer || {
-          gender: 'not specified',
-          customerName: (invoice as any).clientName || 'Customer',
-          phoneNumber: (invoice as any).phoneNumber || '',
-        },
-        services: (invoice as any).services || [],
-        products: (invoice as any).products || [],
-        payments: (invoice as any).payments || [],
-        items: (invoice as any).items || [],
-        // Add any other arrays that might be needed
-      };
-
-      navigation.navigate('InvoicePreview', {
-        invoiceId: invoiceId,
-        invoice: invoiceData,
+  
+      // Ensure we have the required parameters
+      if (!customerId || !salonId || !invoiceId || !invoice.invoiceDate) {
+        Toast.show({
+          text1: 'Missing invoice details',
+          type: 'error',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
+  
+      // Navigate directly to SingleInvoiceDetail with all required params
+      navigation.navigate('SingleInvoiceDetail', {
         customerId: customerId,
         salonId: salonId,
-        customer: invoiceData.customer
+        invoiceId: invoiceId,
+        invoiceDate: invoice.invoiceDate, // Make sure this is in the correct format (YYYY/MM/DD)
       });
+  
     } catch (error) {
       console.error('Error navigating to invoice:', error);
       Toast.show({
@@ -627,6 +674,7 @@ const Dashboard = ({ navigation, route }: any) => {
       });
     }
   };
+  
   const getAdjustedFontSize = (text: any) => {
     const textLength = text ? text.length : 0;
 

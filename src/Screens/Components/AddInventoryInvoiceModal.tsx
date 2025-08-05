@@ -758,82 +758,103 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
                                             fontWeight: '500',
                                             marginBottom: responsiveHeight(1),
                                         }}>Select employee</Text>
-                                        <Dropdown
+                                       {employees.length === 0 ? (
+                                        <View 
                                             style={{
                                                 backgroundColor: '#f5f5f5',
                                                 borderRadius: responsiveWidth(3),
                                                 paddingHorizontal: responsiveWidth(4),
                                                 height: responsiveHeight(6),
-                                                marginBottom: responsiveHeight(1),
-                                                borderWidth: 0,
+                                                width: '100%',
+                                                justifyContent: 'center',
+                                                marginBottom: responsiveHeight(1)
                                             }}
-                                            placeholderStyle={{
+                                        >
+                                            <Text style={{
                                                 color: '#888',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                            }}
-                                            selectedTextStyle={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                            }}
-                                            itemTextStyle={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                            }}
-                                            inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
-                                            data={employees}
-                                            maxHeight={180}
-                                            labelField="label"
-                                            valueField="value"
-                                            placeholder="Select employee"
-                                            searchPlaceholder="Search employee"
-                                            value={capitalizeFirstLetter(formData.employeeId)}
-                                            onChange={handleEmployeeSelect}
-                                            iconStyle={{
-                                                tintColor: '#6643b5',
-                                                marginLeft: responsiveWidth(8),
-                                                backgroundColor: '#f5f5f5',
-                                            }}
-                                            containerStyle={{
-                                                borderRadius: responsiveWidth(3),
-                                                backgroundColor: '#FFFFFF',
-                                                marginTop: 2,
-                                                elevation: 5,
-                                                shadowColor: '#000',
-                                                shadowOffset: { width: 0, height: 2 },
-                                                shadowOpacity: 0.1,
-                                                shadowRadius: 4,
-                                            }}
-                                            activeColor="#E194D3"
-                                            dropdownPosition="bottom"
-                                            renderItem={(item, selected) => (
-                                                <View style={{
-                                                    paddingVertical: responsiveHeight(1),
-                                                    paddingHorizontal: responsiveWidth(3),
-                                                    borderRadius: responsiveWidth(2),
-                                                    backgroundColor: selected ? '#E194D3' : 'transparent',
+                                                fontSize: responsiveFontSize(1.7)
+                                            }}>
+                                                No employees found
+                                            </Text>
+                                        </View>
+                                       ) : (
+                                        <Dropdown
+                                        style={{
+                                            backgroundColor: '#f5f5f5',
+                                            borderRadius: responsiveWidth(3),
+                                            paddingHorizontal: responsiveWidth(4),
+                                            height: responsiveHeight(6),
+                                            marginBottom: responsiveHeight(1),
+                                            borderWidth: 0,
+                                        }}
+                                        placeholderStyle={{
+                                            color: '#888',
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                        }}
+                                        selectedTextStyle={{
+                                            color: '#000',
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                        }}
+                                        itemTextStyle={{
+                                            color: '#000',
+                                            fontSize: responsiveFontSize(1.7),
+                                            paddingVertical: responsiveHeight(0.5),
+                                        }}
+                                        inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                                        data={employees}
+                                        maxHeight={180}
+                                        labelField="label"
+                                        valueField="value"
+                                        placeholder="Select employee"
+                                        searchPlaceholder="Search employee"
+                                        value={capitalizeFirstLetter(formData.employeeId)}
+                                        onChange={handleEmployeeSelect}
+                                        iconStyle={{
+                                            tintColor: '#6643b5',
+                                            marginLeft: responsiveWidth(8),
+                                            backgroundColor: '#f5f5f5',
+                                        }}
+                                        containerStyle={{
+                                            borderRadius: responsiveWidth(3),
+                                            backgroundColor: '#FFFFFF',
+                                            marginTop: 2,
+                                            elevation: 5,
+                                            shadowColor: '#000',
+                                            shadowOffset: { width: 0, height: 2 },
+                                            shadowOpacity: 0.1,
+                                            shadowRadius: 4,
+                                        }}
+                                        activeColor="#E194D3"
+                                        dropdownPosition="bottom"
+                                        renderItem={(item, selected) => (
+                                            <View style={{
+                                                paddingVertical: responsiveHeight(1),
+                                                paddingHorizontal: responsiveWidth(3),
+                                                borderRadius: responsiveWidth(2),
+                                                backgroundColor: selected ? '#E194D3' : 'transparent',
+                                            }}>
+                                                <Text style={{
+                                                    color: selected ? '#fff' : '#000',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingLeft: responsiveWidth(2),
                                                 }}>
+                                                    {item.label}
+                                                </Text>
+                                                {item.employeeType && (
                                                     <Text style={{
-                                                        color: selected ? '#fff' : '#000',
-                                                        fontSize: responsiveFontSize(1.7),
+                                                        color: selected ? '#eee' : '#666',
+                                                        fontSize: responsiveFontSize(1.4),
                                                         paddingLeft: responsiveWidth(2),
                                                     }}>
-                                                        {item.label}
+                                                        {item.employeeType} • {item.salaryDetails?.type}
                                                     </Text>
-                                                    {item.employeeType && (
-                                                        <Text style={{
-                                                            color: selected ? '#eee' : '#666',
-                                                            fontSize: responsiveFontSize(1.4),
-                                                            paddingLeft: responsiveWidth(2),
-                                                        }}>
-                                                            {item.employeeType} • {item.salaryDetails?.type}
-                                                        </Text>
-                                                    )}
-                                                </View>
-                                            )}
-                                        />
+                                                )}
+                                            </View>
+                                        )}
+                                    />
+                                       )}
                                         {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
                                     </View>
 

@@ -794,30 +794,77 @@ const ExpenseCreate = () => {
 
   const getList = async (customerId: string, salonId: string, expenseReceipt: string, expensePaidBy: string) => {
     try {
-      const response = await getAllExpensesList(customerId, salonId);
-      if (response?.data) {
-        // Filter out deleted expenses (where expenseStatus is not 'deleted')
-        const activeExpenses = response.data.filter((expense: any) =>
-          // expense.expenseStatus !== 'deleted' && expense.expenseStatus !== 'inactive'
-          expense.expenseStatus === 'active'
-        );
+      setLoading(true);
+      let filterDate = 'all'; // Default to 'all'
 
-        // Sort expenses by date
-        const sortedExpenses = activeExpenses.sort((a: any, b: any) => {
+      // Determine the filterDate based on the current dateRange state
+      switch (dateRange) {
+        case 'today':
+          filterDate = 'today';
+          break;
+        case 'week':
+          filterDate = 'currentweek';
+          break;
+        case 'month':
+          filterDate = 'currentmonth';
+          break;
+        case 'custom':
+          if (customStartDate && customEndDate) {
+            // Format dates as DD/MM/YYYY and join with comma
+            const startDateStr = moment(customStartDate).format('DD/MM/YYYY');
+            const endDateStr = moment(customEndDate).format('DD/MM/YYYY');
+            filterDate = `${startDateStr},${endDateStr}`;
+          }
+          break;
+        default:
+          filterDate = 'all';
+      }
+
+      const { expenses, summary } = await getAllExpensesList(customerId, salonId, filterDate);
+
+      // Filter out deleted expenses (where expenseStatus is not 'active')
+      const activeExpenses = expenses.filter((expense: any) =>
+        expense.expenseStatus === 'active'
+      );
+
+      // Sort expenses by date
+      const sortedExpenses = activeExpenses.sort((a: any, b: any) => {
+        try {
           const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
           const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
 
           const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
           const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
           return dateB.getTime() - dateA.getTime();
-        });
+        } catch (error) {
+          console.error('Error parsing dates for sorting:', error);
+          return 0;
+        }
+      });
 
-        setExpenseList(sortedExpenses);
-        setAllList(sortedExpenses);
-        setFilteredAllExpenseList(sortedExpenses);
-      }
+      setExpenseList(sortedExpenses);
+      setAllList(sortedExpenses);
+      setFilteredAllExpenseList(sortedExpenses);
+
+      // Update card data with the summary from API
+      setCardData({
+        totalExpenseAmount: summary.totalExpenseAmount || 0,
+        totalDueAmount: summary.totalDueAmount || 0,
+        inventoryExpense: summary.totalInventoryExpense || 0,
+        totalPaidAmount: summary.totalPaidAmount || 0,
+      });
     } catch (error) {
-      console.error('Error fetching expenses:', error);
+      console.error('Error in getList:', error);
+      // Set empty arrays on error
+      setExpenseList([]);
+      setAllList([]);
+      setFilteredAllExpenseList([]);
+      setCardData({
+        totalExpenseAmount: 0,
+        totalDueAmount: 0,
+        inventoryExpense: 0,
+        totalPaidAmount: 0,
+      });
     } finally {
       setLoading(false);
     }
@@ -1001,7 +1048,7 @@ const ExpenseCreate = () => {
         expenseReceipt: receiptBase64 || '',
         expenseCreatedDate: finalExpenseCreatedDate,
         // Fix: Set SettlementStatus based on both amountSettled and paymentStatus
-        SettlementStatus: expenseData.amountSettled === 'yes' ? 'pay' : 'pending',
+        SettlementStatus: expenseData.amountSettled === 'yes' ? 'paid' : 'due',
         SettlementDate: expenseData.amountSettled === 'yes' ? expenseData.settlementDate : '',
         paymentMode: expenseData.amountSettled === 'yes' ? expenseData.settlementMode : '',
         paidBy: expenseData.expensePaidBy || 'Self',
@@ -1014,7 +1061,7 @@ const ExpenseCreate = () => {
 
       // Create Expense
       const response = await CreateExpenses(expensePayload);
-      // console.log('Create Expense API Response:', response);
+      console.log('Create Expense API Response:', JSON.stringify(response, null, 2));
 
       if (response?.data) {
         const newExpense = {
@@ -1336,22 +1383,22 @@ const ExpenseCreate = () => {
     setShowCustomDatePicker(true);
   };
 
-  const handleCustomDateChange = (event: any, selectedDate?: Date) => {
-    setShowCustomDatePicker(false);
+  // const handleCustomDateChange = (event: any, selectedDate?: Date) => {
+  //   setShowCustomDatePicker(false);
 
-    if (event.type === 'set' && selectedDate) {
-      if (customDatePickerType === 'start') {
-        setCustomStartDate(selectedDate);
-        if (customEndDate && selectedDate > customEndDate) {
-          setCustomEndDate(null);
-        }
-      } else if (customDatePickerType === 'end') {
-        setCustomEndDate(selectedDate);
-      }
-    }
+  //   if (event.type === 'set' && selectedDate) {
+  //     if (customDatePickerType === 'start') {
+  //       setCustomStartDate(selectedDate);
+  //       if (customEndDate && selectedDate > customEndDate) {
+  //         setCustomEndDate(null);
+  //       }
+  //     } else if (customDatePickerType === 'end') {
+  //       setCustomEndDate(selectedDate);
+  //     }
+  //   }
 
-    setCustomDatePickerType(null);
-  };
+  //   setCustomDatePickerType(null);
+  // };
 
   // const updateCardData = (expenseList: any[], range: string) => {
   //   // console.log('🔄 updateCardData called with:', { range, expenseListLength: expenseList.length });
@@ -1443,6 +1490,34 @@ const ExpenseCreate = () => {
 
   //   return filteredExpenses;
   // };
+
+
+  const handleCustomDateChange = (event: any, selectedDate?: Date) => {
+    setShowCustomDatePicker(false);
+
+    if (event.type === 'set' && selectedDate) {
+      if (customDatePickerType === 'start') {
+        setCustomStartDate(selectedDate);
+        if (customEndDate && selectedDate > customEndDate) {
+          setCustomEndDate(null);
+        }
+      } else if (customDatePickerType === 'end') {
+        setCustomEndDate(selectedDate);
+      }
+
+      // Refresh the list after date selection
+      const fetchData = async () => {
+        const storedCustomerId = await AsyncStorage.getItem('customerId');
+        const storedSalonId = await AsyncStorage.getItem('salonId');
+        if (storedCustomerId && storedSalonId) {
+          getList(storedCustomerId, storedSalonId, '', '');
+        }
+      };
+      fetchData();
+    }
+
+    setCustomDatePickerType(null);
+  };
 
   const updateCardData = (expenseList: any[], range: string) => {
     setIsCardDataLoading(true);
@@ -1637,7 +1712,7 @@ const ExpenseCreate = () => {
                 </TouchableOpacity>
               ))} */}
 
-              {['all', 'today', 'week', 'month', 'custom'].map((range) => (
+              {/* {['all', 'today', 'week', 'month', 'custom'].map((range) => (
                 <TouchableOpacity
                   key={range}
                   style={[
@@ -1646,6 +1721,32 @@ const ExpenseCreate = () => {
                   ]}
                   onPress={() => {
                     setDateRange(range);
+                  }}
+                >
+                  <Text style={[
+                    styles.dateRangeTabText,
+                    dateRange === range && styles.activeDateRangeTabText
+                  ]}>
+                    {range === 'all' ? 'All' : range.charAt(0).toUpperCase() + range.slice(1)}
+                  </Text>
+                </TouchableOpacity>
+              ))} */}
+
+              {['all', 'today', 'week', 'month', 'custom'].map((range) => (
+                <TouchableOpacity
+                  key={range}
+                  style={[
+                    styles.dateRangeTab,
+                    dateRange === range && styles.activeDateRangeTab
+                  ]}
+                  onPress={async () => {
+                    setDateRange(range);
+                    // Refresh the list when changing tabs
+                    const storedCustomerId = await AsyncStorage.getItem('customerId');
+                    const storedSalonId = await AsyncStorage.getItem('salonId');
+                    if (storedCustomerId && storedSalonId) {
+                      getList(storedCustomerId, storedSalonId, '', '');
+                    }
                   }}
                 >
                   <Text style={[
@@ -1734,57 +1835,22 @@ const ExpenseCreate = () => {
                     Try adjusting your search or add a new expense
                   </Text>
                 </>
-              ) : dateRange === 'custom' && (customStartDate || customEndDate) ? (
-                <>
-                  <Text style={styles.emptyTitle}>
-                    No expenses found for custom date range
-                  </Text>
-                  <Text style={styles.emptySubtitle}>
-                    {customStartDate && customEndDate
-                      ? `No expenses found between ${moment(customStartDate).format('DD/MM/YYYY')} and ${moment(customEndDate).format('DD/MM/YYYY')}`
-                      : customStartDate
-                        ? `No expenses found from ${moment(customStartDate).format('DD/MM/YYYY')} onwards`
-                        : `No expenses found until ${moment(customEndDate).format('DD/MM/YYYY')}`
-                    }{'\n'}
-                  </Text>
-                </>
-              ) : dateRange === 'today' ? (
-                <>
-                  <Text style={styles.emptyTitle}>
-                    No expenses for today
-                  </Text>
-                  <Text style={styles.emptySubtitle}>
-                    No expenses found for today ({moment().format('DD/MM/YYYY')}){'\n'}
-                    Tap '+' to add today's expense!
-                  </Text>
-                </>
-              ) : dateRange === 'week' ? (
-                <>
-                  <Text style={styles.emptyTitle}>
-                    No expenses this week
-                  </Text>
-                  <Text style={styles.emptySubtitle}>
-                    No expenses found for the last 7 days{'\n'}
-                    Tap '+' to add a new expense!
-                  </Text>
-                </>
-              ) : dateRange === 'month' ? (
-                <>
-                  <Text style={styles.emptyTitle}>
-                    No expenses this month
-                  </Text>
-                  <Text style={styles.emptySubtitle}>
-                    No expenses found for {moment().format('MMMM YYYY')}{'\n'}
-                    Tap '+' to add a new expense!
-                  </Text>
-                </>
               ) : (
                 <>
                   <Text style={styles.emptyTitle}>
-                    No Expenses added yet
+                    No Expenses found
                   </Text>
                   <Text style={styles.emptySubtitle}>
-                    Looks like you haven't added any expenses yet.{'\n'}
+                    {dateRange === 'all'
+                      ? "No expenses found in your records"
+                      : dateRange === 'today'
+                        ? `No expenses found for today (${moment().format('DD/MM/YYYY')})`
+                        : dateRange === 'week'
+                          ? "No expenses found this week"
+                          : dateRange === 'month'
+                            ? `No expenses found this month (${moment().format('MMMM YYYY')})`
+                            : "No expenses found for the selected date range"
+                    }{'\n'}
                     Tap '+' to add a new expense!
                   </Text>
                 </>
@@ -1801,7 +1867,7 @@ const ExpenseCreate = () => {
                   key={index}
                   style={styles.expenseCard}
                   // onPress={() => navigation.navigate('SingleExpense', { expense: expense })}
-                  onPress={() => navigation.navigate('SingleExpense', { 
+                  onPress={() => navigation.navigate('SingleExpense', {
                     expense: {
                       ...expense,
                       category: {
@@ -1843,12 +1909,15 @@ const ExpenseCreate = () => {
 
                     <View style={[
                       styles.paymentStatusBadge,
-                      expense.SettlementStatus === 'pay' ? styles.paidStatus : styles.pendingStatus
+                      expense.SettlementStatus?.toLowerCase() === 'paid' ? styles.paidStatus : styles.pendingStatus
                     ]}>
-                      <Text style={[styles.paymentStatusText, {
-                        color: expense?.SettlementStatus?.toLowerCase() === 'pay' ? '#4CAF50' : '#f44336'
-                      }]}>
-                        {expense.SettlementStatus === 'pay' ? 'Paid' : 'Due'}
+                      <Text style={[
+                        styles.paymentStatusText,
+                        {
+                          color: expense.SettlementStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336'
+                        }
+                      ]}>
+                        {expense.SettlementStatus?.toLowerCase() === 'paid' ? 'Paid' : 'Due'}
                       </Text>
                     </View>
                   </View>

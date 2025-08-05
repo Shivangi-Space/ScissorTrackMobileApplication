@@ -478,6 +478,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         category: !selectedProductCategory ? 'This field is required' : '',
         inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
       };
+
       setFormErrors(errors);
       if (Object.values(errors).some(error => error !== '')) {
         return;
@@ -485,7 +486,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
 
       setIsAdding(true);
 
-      // Build the productPayload object
+      // Build the productPayload object according to API requirements
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -494,8 +495,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
-        productStatus: 'active',
-        sku: productFormData.sku && productFormData.sku.trim() !== '' ? productFormData.sku.trim() : null,
+        sku: productFormData.sku || null, // Send null if empty
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
@@ -506,7 +506,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       console.log('Product creation response:', response);
 
       if (response?.data) {
-        onClose();
         Toast.show({
           text1: 'Product added successfully',
           type: 'success',
@@ -520,8 +519,11 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
           brand: '',
           price: '',
           stock: '',
-          category: ''
+          category: '',
+          inventoryType: ''
         });
+
+        onClose();
         setIsModalVisible(false);
         fetchProducts();
       } else {
@@ -640,6 +642,44 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               // marginBottom: responsiveHeight(5),
             }}
           >
+
+            {/* Inventory Type Dropdown */}
+            <View style={{ marginBottom: responsiveHeight(1), marginHorizontal: responsiveWidth(3.5) }}>
+              <Text style={{
+                color: '#666',
+                fontSize: responsiveFontSize(1.6),
+                fontWeight: '500',
+                marginTop: responsiveHeight(1),
+                marginBottom: responsiveHeight(1),
+              }}>Inventory type *</Text>
+
+              <DropdownComponentUI
+                data={inventoryTypes}
+                onFocus={() => { }}
+                onBlur={() => { }}
+                labelField="label"
+                valueField="value"
+                placeholder="Select inventory type"
+                widthPercent={84}
+                isMultiSelect={false}
+                showSearch={false}
+                value={productFormData.inventoryType}
+                onChange={(item) => {
+                  handleInputChange('inventoryType', item.value);
+                  setFormErrors({ ...formErrors, inventoryType: '' });
+                }}
+              />
+              {formErrors.inventoryType && (
+                <Text style={{
+                  color: 'red',
+                  fontSize: responsiveFontSize(1.4),
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(0),
+                  marginLeft: responsiveWidth(1),
+                }}>{formErrors.inventoryType}</Text>
+              )}
+            </View>
+
 
             <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
               <Text style={{
@@ -1038,7 +1078,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               )}
             </View>
 
-            <View style={{ marginBottom: responsiveHeight(8) }}>
+            <View style={{ marginBottom: responsiveHeight(10) }}>
               <Text style={{
                 color: '#666',
                 fontSize: responsiveFontSize(1.6),
@@ -1200,7 +1240,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               style={styles.cancelButton}
               // onPress={() => setIsModalVisible(false)}
               // onPress={toggleAddProductModal}
-               onPress={onClose}
+              onPress={onClose}
             >
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>

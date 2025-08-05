@@ -1535,35 +1535,72 @@ export async function getSingleProductApi(
     return error;
   }
 }
+// export async function getAllExpensesList(
+//   customerId: any,
+//   salonId: any
+//   // flag: any,
+// ) {
+//   try {
+//     const getAllExpensesUrl = 'https://scissor-track-apim-dev.azure-api.net/expense/getAllExpenses';
+//     const response = await axios.get(
+//       `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}`,
+//       {
+//         headers: {
+//           ...headers,
+//           'Content-Type': 'application/json',
+//           'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+
+//         }
+//       },
+//     );
+//     console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
+//     return response.data;
+//   } catch (error: any) {
+//     if (error.response) {
+//       console.log('Server responded with:', error.response.data);
+//     } else if (error.request) {
+//       console.log('No response received:', error.request);
+//     } else {
+//       console.log('Error setting up request:', error.message);
+//     }
+//     throw { error };
+//   }
+// }
+
 export async function getAllExpensesList(
   customerId: any,
-  salonId: any
-  // flag: any,
+  salonId: any,
+  filterDate: string
 ) {
   try {
     const getAllExpensesUrl = 'https://scissor-track-apim-dev.azure-api.net/expense/getAllExpenses';
     const response = await axios.get(
-      `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}`,
+      `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}&filterDate=${filterDate}`,
       {
         headers: {
           ...headers,
           'Content-Type': 'application/json',
           'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-
         }
       },
     );
+    
     console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
-    return response.data;
-  } catch (error: any) {
-    if (error.response) {
-      console.log('Server responded with:', error.response.data);
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-    } else {
-      console.log('Error setting up request:', error.message);
+    
+    // Handle 404 case where data is not found
+    if (response.data.statusCode === 404) {
+      return { expenses: [], summary: response.data.data?.summary || {} };
     }
-    throw { error };
+    
+    // Return the expenses array and summary from the response
+    return {
+      expenses: response.data.data?.expenses || [],
+      summary: response.data.data?.summary || {}
+    };
+  } catch (error: any) {
+    console.error('Error fetching expenses:', error);
+    // Return empty arrays in case of error
+    return { expenses: [], summary: {} };
   }
 }
 

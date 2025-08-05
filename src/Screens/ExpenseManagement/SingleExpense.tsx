@@ -904,20 +904,22 @@ const SingleExpenseScreen = () => {
         expenseAmount: parseFloat(editExpenseData.expenseAmount),
         expenseDescription: editExpenseData.expenseDescription,
         expenseCreatedDate: editExpenseData.expenseCreatedDate,
-        paymentMode: editExpenseData.paymentMode,
+        // paymentMode: editExpenseData.paymentMode,
+        paymentMode: editExpenseData.paymentMode || expense.paymentMode || 'cash',
         expenseReceipt: editExpenseData.expenseReceipt,
         categoryId: selectedCategory?.categoryId,
         paidBy: selectedPaidByEmployee ? {
           employeeId: selectedPaidByEmployee.value,
           employeeName: selectedPaidByEmployee.label
         } : null,
-        SettlementStatus: isSettled ? 'pay' : 'due',
+        SettlementStatus: isSettled ? 'paid' : 'due',
         SettlementDate: isSettled ? editExpenseData.settlementDate : '',
       };
 
-      console.log('📤 Sending update data to API:', updateData);
+      console.log('📤 Sending update data to API:', JSON.stringify(updateData, null, 2));
 
       const response = await UpdateExpense(updateData);
+      console.log("This is the response: ", JSON.stringify(response, null, 2) );
 
       if (response?.status === 200) {
         const updatedExpense = {
@@ -1450,10 +1452,10 @@ const SingleExpenseScreen = () => {
                 <Text
                   style={[
                     styles.cardValue,
-                    { color: expense?.SettlementStatus?.toLowerCase() === 'pay' ? '#4CAF50' : '#f44336' },
+                    { color: expense?.SettlementStatus?.toLowerCase() === 'paid' ? '#4CAF50' : '#f44336' },
                   ]}
                 >
-                  {expense?.SettlementStatus?.toLowerCase() === 'pay' ? 'Paid' : 'Due'}
+                  {expense?.SettlementStatus?.toLowerCase() === 'paid' ? 'Paid' : 'Due'}
                 </Text>
 
               </View>

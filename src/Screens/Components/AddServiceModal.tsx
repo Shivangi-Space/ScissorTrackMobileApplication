@@ -498,7 +498,7 @@ interface Employee {
             });
             setAllList(formattedList);
           } else {
-            console.warn('No services found in API response.');
+            // console.warn('No services found in API response.');
             setAllList([]);
           }
         } catch (error) {

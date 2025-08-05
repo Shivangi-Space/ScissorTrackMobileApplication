@@ -301,6 +301,7 @@ const formatInvoiceData = (data: any, mode: 'create' | 'view'): Invoice => {
   }
 };
 
+
 const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
   const { 
     invoice: initialInvoice, 
@@ -459,6 +460,33 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
   }, [mode, customerId, salonId, invoiceDate, invoiceId, initialInvoice]);
   
   
+  const formatDate = (dateString: string | Date): string => {
+    try {
+      if (!dateString) return 'N/A';
+      
+      // If it's already a Date object
+      if (dateString instanceof Date) {
+        return dateString.toLocaleDateString();
+      }
+      
+      // Try parsing ISO format
+      if (dateString.includes('T')) {
+        return new Date(dateString).toLocaleDateString();
+      }
+      
+      // Try parsing DD/MM/YYYY format
+      if (dateString.includes('/')) {
+        const [day, month, year] = dateString.split('/');
+        return new Date(`${month}/${day}/${year}`).toLocaleDateString();
+      }
+      
+      // Fallback to returning the raw string
+      return dateString;
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return 'Invalid Date';
+    }
+  };
 
   console.log('Invoice services:', invoice.services);
 
@@ -954,147 +982,6 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
-//  const handleCreateInvoice = async () => {
-//     try {
-//       setIsLoading(true);
-  
-//       // Get the invoiceDate from route or invoice object (Date or ISO string)
-//       const rawDate = route.params.invoiceDate || invoice.invoiceDate;
-//       if (!rawDate) throw new Error('Invoice date is required');
-  
-//       // Format invoiceDate as DD/MM/YYYY
-//       const invoiceDate = moment(rawDate).format('DD/MM/YYYY');
-  
-//       console.log('Using existing customer ID:', invoice.clientId);
-//       console.log('Current invoice state:', {
-//         invoice,
-//         date: invoiceDate,
-//         discount: invoice.discount
-//       });
-  
-//       // Build services array in required format
-//       const servicesPayload = invoice.services.map(service => {
-//         const employeeIds = Array.isArray(service.employeeId)
-//           ? service.employeeId
-//           : service.employeeId
-//             ? [service.employeeId]
-//             : [];
-//         const employeeCommissions = service.employeeCommission || [];
-  
-//         return {
-//           serviceId: service.id,
-//           employee: employeeIds.map((empId: string, idx: number) => ({
-//             employeeId: empId,
-//             employeeCommission: employeeCommissions[idx]
-//               ? `${employeeCommissions[idx]}%`
-//               : '0%'
-//           }))
-//         };
-//       });
-  
-//       // Build products array in required format
-//       const productsPayload = invoice.products.map(product => {
-//         const employeeIds = Array.isArray(product.employeeId)
-//           ? product.employeeId
-//           : product.employeeId
-//             ? [product.employeeId]
-//             : [];
-//         const employeeCommissions = product.employeeCommission || [];
-  
-//         return {
-//           productId: product.id,
-//           quantityUsed: product.count || 1,
-//           employee: employeeIds.map((empId: string, idx: number) => ({
-//             employeeId: empId,
-//             employeeCommission: employeeCommissions[idx]
-//               ? `${employeeCommissions[idx]}%`
-//               : '0%'
-//           }))
-//         };
-//       });
-  
-//       const invoiceData = {
-//         customerId: invoice.customerId,
-//         salonId: invoice.salonId,
-//         clientId: invoice.clientId, // Use the existing client ID
-//         invDate: invoiceDate,
-//         clientName: invoice.customer?.name || '',
-//         clientPhoneNumber: invoice.customer?.phone || '',
-//         clientDOB: '',
-//         employeeId: invoice.employeeId || '',
-//         clientEmail: invoice.customer?.email || '',
-//         services: servicesPayload,
-//         products: productsPayload,
-//         discountType: invoice.discount?.type || 'none',
-//         discount: Number(invoice.discount?.value || 0),
-//         paymentMethod: (invoice.paymentMode || '').toLowerCase()
-//       };
-  
-//       console.log('Creating invoice with data:', invoiceData);
-  
-//       // Ensure at least one service or product
-//       if (!invoiceData.services.length && !invoiceData.products.length) {
-//         throw new Error('Invoice must have at least one service or product');
-//       }
-  
-//       // API call
-//       const response = await createInvoice(invoiceData);
-  
-//       if (response.data.statuscode === 200) {
-//         Toast.show({
-//           type: 'success',
-//           text1: 'Invoice created successfully',
-//           position: 'bottom',
-//           visibilityTime: 3000,
-//           autoHide: true,
-//         });
-  
-//         // Navigate to invoices list with selected date
-//         navigation.reset({
-//           index: 0,
-//           routes: [
-//             {
-//               name: 'Dashboard',
-//               state: {
-//                 routes: [{
-//                   name: 'InvoicesList',
-//                   params: {
-//                     selectedDate: invoiceDate
-//                   }
-//                 }]
-//               }
-//             }
-//           ]
-//         });
-//       } else {
-//         throw new Error(response.data.message || 'Failed to create invoice');
-//       }
-  
-//     } catch (error: any) {
-//       console.error('Error creating invoice:', error);
-      
-//       let errorMessage = 'Failed to create invoice';
-//       if (error.message === 'Network Error') {
-//         errorMessage = 'Network error: Please check your internet connection';
-//       } else if (error.response?.data?.message) {
-//         errorMessage = error.response.data.message;
-//       } else if (error.message) {
-//         errorMessage = error.message;
-//       }
-  
-//       Toast.show({
-//         type: 'error',
-//         text1: 'Error creating invoice',
-//         text2: errorMessage,
-//         position: 'bottom',
-//         visibilityTime: 3000,
-//         autoHide: true,
-//       });
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   };
-
 const handleCreateInvoice = async () => {
   try {
     setIsLoading(true);
@@ -1303,7 +1190,8 @@ const handleCreateInvoice = async () => {
           </View>
           {/* <Text style={styles.invoiceDate}>{invoice.date}</Text> */}
           <Text style={styles.invoiceDate}>
-  {invoice.date ? new Date(invoice.date).toLocaleDateString() : 'N/A'}
+  {/* {invoice.date ? new Date(invoice.date).toLocaleDateString() : 'N/A'} */}
+  {formatDate(invoice.date)}
 </Text>
 
         </View>

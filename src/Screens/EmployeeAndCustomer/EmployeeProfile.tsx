@@ -1187,7 +1187,7 @@ const EmployeeProfileScreen = () => {
               }
             });
           } else {
-            console.warn('No certificates found for the employee.');
+            // console.warn('No certificates found for the employee.');
             setCertificates([]);
             setCertificatePreview(null);
           }
@@ -4331,6 +4331,7 @@ const EmployeeProfileScreen = () => {
                         .filter(skill => skill.skillId !== 'no-skill')
                         .map(skill => skill.skillId)
                       }
+                      dropdownPosition='auto'
                       search
                       searchPlaceholder="Search skills..."
                       multi={true}
