@@ -149,8 +149,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [showProductDropdown, setShowProductDropdown] = useState(false);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
 
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-
   const [productModalData, setProductModalData] = useState<Product>({
     id: '',
     name: '',
@@ -199,21 +197,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   }, [customers, searchQuery]);
 
   const [isAdding, setIsAdding] = useState(false);
-
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      setIsKeyboardVisible(true);
-    });
-    
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setIsKeyboardVisible(false);
-    });
-  
-    return () => {
-      keyboardDidShowListener?.remove();
-      keyboardDidHideListener?.remove();
-    };
-  }, []);
 
   useEffect(() => {
     resetForm();
@@ -1332,7 +1315,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         <ScrollView style={styles.content}
           // keyboardShouldPersistTaps="handled"
           keyboardShouldPersistTaps="always"
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{ flexGrow: 1, 
+            marginBottom: responsiveHeight(15), }}
           scrollEnabled={!dropdownVisible}
         >
           {/* Invoice Date */}
@@ -1945,7 +1929,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           </View>
 
           <View style={{
-            marginBottom: isKeyboardVisible ? responsiveHeight(8) : responsiveHeight(0)
           }}>
             {/* Total Amount */}
             <View style={styles.totalSection}>
@@ -2302,7 +2285,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: responsiveHeight(2),
     marginTop: responsiveHeight(2),
-    marginHorizontal: responsiveWidth(4),
+    // marginHorizontal: responsiveWidth(4),
   },
   totalLabel: {
     fontSize: 16,
@@ -2318,7 +2301,7 @@ const styles = StyleSheet.create({
   },
   generateButton: {
     marginBottom: responsiveHeight(4),
-    marginHorizontal: responsiveWidth(4),
+    // marginHorizontal: responsiveWidth(4),
     borderRadius: responsiveHeight(2),
     overflow: 'hidden',
   },
