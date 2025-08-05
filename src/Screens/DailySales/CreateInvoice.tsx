@@ -1316,7 +1316,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           // keyboardShouldPersistTaps="handled"
           keyboardShouldPersistTaps="always"
           contentContainerStyle={{ flexGrow: 1, 
-            marginBottom: responsiveHeight(15), }}
+            marginBottom: responsiveHeight(15), paddingBottom: responsiveHeight(15) }}
           scrollEnabled={!dropdownVisible}
         >
           {/* Invoice Date */}

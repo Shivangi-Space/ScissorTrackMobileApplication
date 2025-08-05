@@ -70,8 +70,8 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ visible, onClose, onDiscountA
         <View style={styles.modalContent}>
           <LinearGradient
             colors={['#E194D3', '#273186']}
-            start={{x: 0.65, y: 0.95}}
-            end={{x: 0.41, y: 0.01}}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
             locations={[0, 1]}
             style={styles.headerGradient}
           >
@@ -91,7 +91,7 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ visible, onClose, onDiscountA
                   <TouchableOpacity
                     key={type}
                     style={[
-                      styles.discountTypeButton, 
+                      styles.discountTypeButton,
                       discountType === typeLower && styles.discountTypeButtonSelected
                     ]}
                     onPress={() => {
@@ -116,9 +116,9 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ visible, onClose, onDiscountA
                 {discountType === 'flat' ? 'Discount amount' : 'Discount percentage'}
               </Text>
               <View style={styles.inputContainer}>
-                <Text style={styles.currencySymbol}>
-                  {discountType === 'flat' ? '₹' : ''}
-                </Text>
+                {discountType === 'flat' && (
+                  <Text style={styles.currencySymbol}>₹</Text>
+                )}
                 <TextInput
                   style={styles.input}
                   placeholder={discountType === 'flat' ? 'Enter amount' : 'Enter percentage'}
@@ -153,8 +153,8 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ visible, onClose, onDiscountA
               <TouchableOpacity style={styles.addButtonGradient} onPress={handleSubmit}>
                 <LinearGradient
                   colors={['#E194D3', '#273186']}
-                  start={{x: 0.65, y: 0.95}}
-                  end={{x: 0.41, y: 0.01}}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
                   locations={[0, 1]}
                   style={styles.gradientButtonBg}
                 >

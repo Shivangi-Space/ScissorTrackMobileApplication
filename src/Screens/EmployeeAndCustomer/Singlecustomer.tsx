@@ -1326,10 +1326,9 @@ const SingleCustomerScreen = () => {
             </View>
           </View>
           <View style={[styles.card, {
-            paddingHorizontal: responsiveWidth(2.5),
           }]}>
             <View style={styles.cardContent}>
-              <Text style={styles.cardLabel}>Inventory Count</Text>
+              <Text style={styles.cardLabel}>Product Count</Text>
               <Text style={styles.cardValue}>
                 {cardData.productCount}
               </Text>
@@ -1397,7 +1396,7 @@ const SingleCustomerScreen = () => {
             styles.tabText,
             selectedTab === 'Products' && styles.activeTabText,
           ]}>
-            Inventory
+            Products
           </Text>
         </TouchableOpacity>
       </View>
@@ -1541,7 +1540,7 @@ const SingleCustomerScreen = () => {
                   styles.serviceFilterTabText,
                   selectedProductFilter === productName && styles.activeServiceFilterTabText
                 ]}>
-                  {productName === 'all' ? 'All Inventory' :
+                  {productName === 'all' ? 'All Products' :
                     productName.charAt(0).toUpperCase() + productName.slice(1).toLowerCase()}
                 </Text>
               </TouchableOpacity>
