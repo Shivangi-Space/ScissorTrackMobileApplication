@@ -95,7 +95,8 @@ const serviceFormSchema = yup.object().shape({
     .number()
     .min(1, 'Commission percentage cannot be zero')
     .max(100, 'Commission cannot exceed 100%')
-    .nullable(),
+    .nullable()
+    .transform((value) => (isNaN(value) || value === null || value === '') ? undefined : value),
 
   // avgProcessingTime: yup
   //   .string()
@@ -1046,7 +1047,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         repetitionIntervalDays: serviceFormData.repetitionIntervalDays
           ? Number(serviceFormData.repetitionIntervalDays)
           : "",
-        defaultServiceCommission: serviceFormData.defaultServiceCommission
+        // defaultServiceCommission: serviceFormData.defaultServiceCommission
+        defaultServiceCommission: serviceFormData.defaultServiceCommission === "" 
+        ? 0 
+        : Number(serviceFormData.defaultServiceCommission)
       };
 
       console.log('🚀 Final API Payload:', JSON.stringify(serviceData, null, 2));

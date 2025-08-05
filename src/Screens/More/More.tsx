@@ -203,82 +203,115 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
     }).start();
   };
 
+  // const handleSwitchSalon = async () => {
+  //   try {
+  //     setShowLogoutModal(false); // Close modal if open
+  //   setIsLogoutModalVisible(true); // Show loading state
+
+  //     // Get customerId and salonId from context or AsyncStorage
+  //     const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
+  //     const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
+      
+  //     if (customerId && salonId) {
+  //       // Call logout API to end salon session (with salonId for switch salon)
+  //       try {
+  //         await logoutSession(customerId, salonId);
+  //         console.log('✅ Salon session logged out successfully');
+  //       } catch (apiError) {
+  //         console.error('❌ API salon logout failed, but continuing with local logout:', apiError);
+  //         // Continue with local logout even if API fails
+  //       }
+  //     }
+
+  //     // Get all keys from AsyncStorage
+  //     const allKeys = await AsyncStorage.getAllKeys();
+      
+  //     // Filter keys that start with 'salon_' to remove all salon-specific data
+  //     const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
+      
+  //     // Combine all keys to remove
+  //     const keysToRemove = [
+  //       'salonId',
+  //       'salonData',
+  //       'orgData',
+  //       'workingHours',
+  //       'closedDays',
+  //       'servicesData',
+  //       'salonCategories',
+  //       'appointments',
+  //       'clients',
+  //       'staff',
+  //       'inventory',
+  //       'settings',
+  //       'notifications',
+  //       'reports',
+  //       'analytics',
+  //       'cache',
+  //       ...salonKeys
+  //     ];
+      
+  //     // Remove all the keys
+  //     await AsyncStorage.multiRemove(keysToRemove);
+      
+  //     // Also clear the specific salon data key that drawer uses
+  //     if (salonId) {
+  //       await AsyncStorage.removeItem(`salon_${salonId}`);
+  //     }
+
+  //     // Clear salon data from context properly
+  //     const setOrg = context[3];
+  //     if (setOrg) {
+  //       setOrg({}); // Reset salon data in context
+  //     }
+
+  //     // Add a small delay to ensure all cleanup completes
+  //   await new Promise(resolve => setTimeout(resolve, 500));
+
+  //     // Reset navigation stack and navigate to SelectOrganization
+  //     navigation.reset({
+  //       index: 0,
+  //       routes: [{ name: 'SelectOrganization' }],
+  //     });
+  //   } catch (error) {
+  //     console.error('Error switching salon:', error);
+  //   } finally {
+  //   setIsLogoutModalVisible(false); // Hide loading state
+  // }
+  // };
+
   const handleSwitchSalon = async () => {
     try {
-      setShowLogoutModal(false); // Close modal if open
-    setIsLogoutModalVisible(true); // Show loading state
-
-      // Get customerId and salonId from context or AsyncStorage
-      const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
-      const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
-      
-      if (customerId && salonId) {
-        // Call logout API to end salon session (with salonId for switch salon)
-        try {
-          await logoutSession(customerId, salonId);
-          console.log('✅ Salon session logged out successfully');
-        } catch (apiError) {
-          console.error('❌ API salon logout failed, but continuing with local logout:', apiError);
-          // Continue with local logout even if API fails
-        }
-      }
-
-      // Get all keys from AsyncStorage
+      setShowLogoutModal(false);
+      setIsLogoutModalVisible(true);
+  
+      // Clear data
       const allKeys = await AsyncStorage.getAllKeys();
-      
-      // Filter keys that start with 'salon_' to remove all salon-specific data
-      const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
-      
-      // Combine all keys to remove
-      const keysToRemove = [
-        'salonId',
-        'salonData',
-        'orgData',
-        'workingHours',
-        'closedDays',
-        'servicesData',
-        'salonCategories',
-        'appointments',
-        'clients',
-        'staff',
-        'inventory',
-        'settings',
-        'notifications',
-        'reports',
-        'analytics',
-        'cache',
-        ...salonKeys
-      ];
-      
-      // Remove all the keys
-      await AsyncStorage.multiRemove(keysToRemove);
-      
-      // Also clear the specific salon data key that drawer uses
-      if (salonId) {
-        await AsyncStorage.removeItem(`salon_${salonId}`);
-      }
-
-      // Clear salon data from context properly
-      const setOrg = context[3];
-      if (setOrg) {
-        setOrg({}); // Reset salon data in context
-      }
-
-      // Add a small delay to ensure all cleanup completes
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Reset navigation stack and navigate to SelectOrganization
+      const salonKeys = allKeys.filter(key => 
+        key.startsWith('salon_') || 
+        key === 'salonId' ||
+        key === 'salonData' ||
+        key === 'orgData'
+      );
+      await AsyncStorage.multiRemove(salonKeys);
+  
+      // Reset navigation more safely
       navigation.reset({
         index: 0,
-        routes: [{ name: 'SelectOrganization' }],
+        routes: [{
+          name: 'SelectOrganization',
+          params: { 
+            clearAllData: true,
+            fromSwitch: true 
+          }
+        }],
       });
+      
     } catch (error) {
       console.error('Error switching salon:', error);
     } finally {
-    setIsLogoutModalVisible(false); // Hide loading state
-  }
+      setIsLogoutModalVisible(false);
+    }
   };
-
   return (
     <View style={styles.container}>
       <ScrollView

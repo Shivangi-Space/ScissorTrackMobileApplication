@@ -378,6 +378,40 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   };
 
+  useEffect(() => {
+    const initializeDashboard = async () => {
+      // If this is a new salon (from creation flow), ignore any cached data
+      if (route.params?.isNewSalon) {
+        console.log('🆕 Initializing new salon dashboard');
+        await AsyncStorage.multiRemove([
+          'workingHours',
+          'closedDays',
+          'servicesData',
+          'salonCategories',
+          'appointments',
+          'clients',
+          'staff',
+          'inventory',
+          'settings',
+          'notifications',
+          'reports',
+          'analytics',
+          'cache'
+        ]);
+        
+        // Force fetch fresh data
+        if (customerId && salonId) {
+          fetchDashboardData();
+        }
+        return;
+      }
+  
+      // Existing initialization logic...
+    };
+  
+    initializeDashboard();
+  }, [route.params?.isNewSalon, customerId, salonId]);
+
   const handleDateConfirm = (date: Date, isStart: boolean) => {
     const formattedDate = moment(date).format('DD/MM/YYYY');
     const apiFormattedDate = moment(date).format('YYYY/MM/DD'); // Format for API

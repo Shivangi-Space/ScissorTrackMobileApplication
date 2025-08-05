@@ -183,7 +183,8 @@ export const CustomToastModal = () => {
                 transform: [{ translateY }],
               },
             ]}
-            pointerEvents="box-none"
+            // pointerEvents="box-none"
+            pointerEvents="auto"
           >
             <View style={styles.row}>
               <Icon name={icon} size={24} color={color} style={{ marginRight: 10 }} />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
   Image,
   Platform,
 } from 'react-native';
+import { AuthContext } from '../Context/authContext';
 import Modal from 'react-native-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons'; // Import Ionicons
 import { useRoute, useNavigation } from '@react-navigation/native';
@@ -110,6 +111,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
     amounts: Record<string, string>;
   }>>({});
   const [selectedMainServices, setSelectedMainServices] = useState<string[]>([]);
+  const [, setOrg] = useContext(AuthContext); 
 
   // Add Category Modal State
   const [isAddCategoryModalVisible, setIsAddCategoryModalVisible] = useState(false);
@@ -271,6 +273,16 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
           businessHours: salonData.businessHours || [],
         })
       );
+
+      if (typeof setOrg === 'function') {
+        setOrg({
+          ...salonData,
+          salonId,
+          customerId: salonData.customerId,
+          salonLogo: salonData.salonLogo
+        });
+      }
+  
 
       const navigationData = {
         selectedMainServices,

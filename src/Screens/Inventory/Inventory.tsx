@@ -55,15 +55,85 @@ const Inventory = () => {
   const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
+
+  const validateInventoryName = (name) => {
+    if (name.length > 100) {
+      return 'Inventory name cannot exceed 100 characters';
+    }
+    return '';
+  };
+  
+  const validateCategoryName = (name) => {
+    if (name.length > 50) {
+      return 'Category name cannot exceed 50 characters';
+    }
+    return '';
+  };
+  
+  const validateBrandName = (name) => {
+    if (name.length > 50) {
+      return 'Brand name cannot exceed 50 characters';
+    }
+    return '';
+  };
+  
+  const validatePrice = (price) => {
+    if (price.length > 10) {
+      return 'Price cannot exceed more than 10 digits';
+    }
+    return '';
+  };
+
+  const validateStock = (stock) => {
+    if (stock.length > 5) {
+      return 'Stock Quantity cannot be more than 5 digits';
+    }
+    return '';
+  };
+
+  const validateSKU = (sku) => {
+    if (sku.length > 30) {
+      return 'SKU cannot exceed 30 characters';
+    }
+    return '';
+  };
+
+  
+  // const handleInputChange = (field: string, value: string) => {
+  //   setProductFormData(prev => ({
+  //     ...prev,
+  //     [field]: value
+  //   }));
+  //   // Clear error for the field being typed in
+  //   setFormErrors(prev => ({
+  //     ...prev,
+  //     [field]: ''
+  //   }));
+  // };
+
   const handleInputChange = (field: string, value: string) => {
+    // Apply character limits and validation
+    let validationError = '';
+    
+    if (field === 'name') {
+      validationError = validateInventoryName(value);
+    } else if (field === 'price') {
+      validationError = validatePrice(value);
+    } else if (field === 'stock') {
+      validationError = validateStock(value);
+    } else if (field === 'sku') {
+      validationError = validateSKU(value);
+    }
+    
     setProductFormData(prev => ({
       ...prev,
       [field]: value
     }));
-    // Clear error for the field being typed in
+    
+    // Set validation error for the specific field
     setFormErrors(prev => ({
       ...prev,
-      [field]: ''
+      [field]: validationError
     }));
   };
 
@@ -73,7 +143,8 @@ const Inventory = () => {
     price: '',
     stock: '',
     category: '',
-    inventoryType: ''
+    inventoryType: '',
+    sku: ''
   });
 
   const inventoryTypes = [
@@ -390,12 +461,65 @@ const Inventory = () => {
     }
   };
 
+  // const handleAddBrand = async () => {
+  //   if (!brandName.trim()) {
+  //     setBrandNameError('This field is required');
+  //     return;
+  //   }
+
+  //   try {
+  //     const brandPayload = {
+  //       customerId: customerIds,
+  //       salonId: salonId,
+  //       brandName: brandName.trim(),
+  //       brandStatus: "active"
+  //     };
+
+  //     console.log('Sending brand payload:', brandPayload);
+  //     const response = await createBrand(brandPayload);
+  //     console.log('Brand creation response:', response);
+
+  //     if (response?.data) {
+  //       Toast.show({
+  //         text1: 'Brand added successfully',
+  //         text1Style: { fontSize: 16 },
+  //         type: 'success',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       resetBrandForm();
+  //       setBrandName('');
+  //       setIsAddBrandModalVisible(false);
+  //       fetchBrands();
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error adding brand details:', error);
+  //     const errorMessage = error.response?.data?.message ||
+  //       'Failed to add brand. Please try again later.';
+  //     Toast.show({
+  //       text1: errorMessage,
+  //       text1Style: { fontSize: 14, color: 'red' },
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   }
+  // };
   const handleAddBrand = async () => {
     if (!brandName.trim()) {
       setBrandNameError('This field is required');
       return;
     }
-
+  
+    // Check character limit
+    const brandValidationError = validateBrandName(brandName);
+    if (brandValidationError) {
+      setBrandNameError(brandValidationError);
+      return;
+    }
+  
     try {
       const brandPayload = {
         customerId: customerIds,
@@ -403,11 +527,11 @@ const Inventory = () => {
         brandName: brandName.trim(),
         brandStatus: "active"
       };
-
+  
       console.log('Sending brand payload:', brandPayload);
       const response = await createBrand(brandPayload);
       console.log('Brand creation response:', response);
-
+  
       if (response?.data) {
         Toast.show({
           text1: 'Brand added successfully',
@@ -458,15 +582,95 @@ const Inventory = () => {
     }
   };
 
+  // const handleAddProduct = async () => {
+  //   try {
+  //     const errors = {
+  //       name: !productFormData.name ? 'This field is required' : '',
+  //       brand: !selectedBrand ? 'This field is required' : '',
+  //       price: !productFormData.price ? 'This field is required' : '',
+  //       stock: !productFormData.stock ? 'This field is required' : '',
+  //       category: !selectedProductCategory ? 'This field is required' : '',
+  //       inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
+  //     };
+      
+  //     setFormErrors(errors);
+  //     if (Object.values(errors).some(error => error !== '')) {
+  //       return;
+  //     }
+  
+  //     setIsAdding(true);
+  
+  //     // Build the productPayload object according to API requirements
+  //     const productPayload = {
+  //       customerId: customerIds,
+  //       salonId: salonId,
+  //       inventoryType: productFormData.inventoryType, // "inventory" or "expense"
+  //       productName: productFormData.name,
+  //       brandId: selectedBrand.brandId,
+  //       price: parseFloat(productFormData.price),
+  //       productCategoryId: selectedProductCategory.categoryId,
+  //       sku: productFormData.sku || null, // Send null if empty
+  //       stockDetails: {
+  //         stockQuantity: parseInt(productFormData.stock)
+  //       }
+  //     };
+  
+  //     console.log('Creating product with payload:', productPayload);
+  //     const response = await createProduct(productPayload);
+  //     console.log('Product creation response:', response);
+  
+  //     if (response?.data) {
+  //       Toast.show({
+  //         text1: 'Product added successfully',
+  //         type: 'success',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       resetProductForm();
+  //       setFormErrors({
+  //         name: '',
+  //         brand: '',
+  //         price: '',
+  //         stock: '',
+  //         category: '',
+  //         inventoryType: ''
+  //       });
+  //       setIsModalVisible(false);
+  //       fetchProducts();
+  //     } else {
+  //       throw new Error(response?.message || 'Failed to add product');
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error adding product:', error);
+  //     Toast.show({
+  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleAddProduct = async () => {
     try {
+      // Check for character limit validations first
+      const nameError = validateInventoryName(productFormData.name);
+      const priceError = validatePrice(productFormData.price);
+      const stockError = validateStock(productFormData.stock); // Add stock validation
+      const skuError = validateSKU(productFormData.sku); // Add SKU validation
+      
       const errors = {
-        name: !productFormData.name ? 'This field is required' : '',
+        name: !productFormData.name ? 'This field is required' : nameError,
         brand: !selectedBrand ? 'This field is required' : '',
-        price: !productFormData.price ? 'This field is required' : '',
+        price: !productFormData.price ? 'This field is required' : priceError,
         stock: !productFormData.stock ? 'This field is required' : '',
         category: !selectedProductCategory ? 'This field is required' : '',
-        inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
+        inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
+        sku: skuError
       };
       
       setFormErrors(errors);
@@ -480,12 +684,12 @@ const Inventory = () => {
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
-        inventoryType: productFormData.inventoryType, // "inventory" or "expense"
+        inventoryType: productFormData.inventoryType,
         productName: productFormData.name,
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
-        sku: productFormData.sku || null, // Send null if empty
+        sku: productFormData.sku || null,
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
@@ -510,7 +714,8 @@ const Inventory = () => {
           price: '',
           stock: '',
           category: '',
-          inventoryType: ''
+          inventoryType: '',
+          sku: ''
         });
         setIsModalVisible(false);
         fetchProducts();
@@ -993,7 +1198,7 @@ const Inventory = () => {
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
                   marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(2),
+                  marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Inventory name *</Text>
                 <TextInput
@@ -1029,7 +1234,7 @@ const Inventory = () => {
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
-                  marginTop: responsiveHeight(1),
+                  // marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Brand name *</Text>
 
@@ -1167,9 +1372,14 @@ const Inventory = () => {
                       placeholder="Enter brand name"
                       placeholderTextColor={'grey'}
                       value={brandName}
+                      // onChangeText={text => {
+                      //   setBrandName(text);
+                      //   setBrandNameError('');
+                      // }}
                       onChangeText={text => {
                         setBrandName(text);
-                        setBrandNameError('');
+                        const validationError = validateBrandName(text);
+                        setBrandNameError(validationError || (!text.trim() ? '' : ''));
                       }}
                     />
                     {brandNameError ? (
@@ -1213,7 +1423,7 @@ const Inventory = () => {
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
                   marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(2),
+                  marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Price *</Text>
                 <TextInput
@@ -1251,7 +1461,7 @@ const Inventory = () => {
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
                   marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(2),
+                  marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Stock quantity *</Text>
                 <TextInput
@@ -1289,7 +1499,7 @@ const Inventory = () => {
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
                   marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(2),
+                  marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
                 }}>Stock keeping unit (SKU)</Text>
                 <TextInput
@@ -1305,7 +1515,7 @@ const Inventory = () => {
                     color: '#000',
                     fontWeight: '400'
                   }}
-                  placeholder="Enter sku"
+                  placeholder="Enter SKU"
                   placeholderTextColor="grey"
                   value={productFormData.sku}
                   onChangeText={(value) => handleInputChange('sku', value)}
@@ -1362,9 +1572,14 @@ const Inventory = () => {
                       placeholder="Enter category name"
                       placeholderTextColor={'grey'}
                       value={productCategoryName}
+                      // onChangeText={text => {
+                      //   setProductCategoryName(text);
+                      //   setProductCategoryNameError('');
+                      // }}
                       onChangeText={text => {
                         setProductCategoryName(text);
-                        setProductCategoryNameError('');
+                        const validationError = validateCategoryName(text);
+                        setProductCategoryNameError(validationError || (!text.trim() ? '' : ''));
                       }}
                     />
                     {productCategoryNameError ? (
@@ -1384,19 +1599,64 @@ const Inventory = () => {
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={styles.UpdateBtn}
+                        // onPress={async () => {
+                        //   try {
+                        //     if (!productCategoryName.trim()) {
+                        //       setProductCategoryNameError('This field is required');
+                        //       return;
+                        //     }
+
+                        //     const response = await createProductCategory({
+                        //       customerId: customerIds,
+                        //       salonId: salonId,
+                        //       productCategoryName: productCategoryName.trim()
+                        //     });
+
+                        //     if (response?.data) {
+                        //       Toast.show({
+                        //         text1: 'Category created successfully',
+                        //         type: 'success',
+                        //         position: 'bottom',
+                        //         visibilityTime: 3000,
+                        //         autoHide: true,
+                        //       });
+                        //       fetchProductCategories(); // Refresh the categories list
+                        //       setProductCategoryName('');
+                        //       toggleAddProductCategory(); // Close the modal
+                        //     } else {
+                        //       throw new Error('Failed to create category');
+                        //     }
+                        //   } catch (error) {
+                        //     console.error('Error creating category:', error);
+                        //     Toast.show({
+                        //       text1: 'Failed to create category',
+                        //       type: 'error',
+                        //       position: 'bottom',
+                        //       visibilityTime: 3000,
+                        //       autoHide: true,
+                        //     });
+                        //   }
+                        // }}
                         onPress={async () => {
                           try {
                             if (!productCategoryName.trim()) {
                               setProductCategoryNameError('This field is required');
                               return;
                             }
-
+                      
+                            // Check character limit
+                            const categoryValidationError = validateCategoryName(productCategoryName);
+                            if (categoryValidationError) {
+                              setProductCategoryNameError(categoryValidationError);
+                              return;
+                            }
+                      
                             const response = await createProductCategory({
                               customerId: customerIds,
                               salonId: salonId,
                               productCategoryName: productCategoryName.trim()
                             });
-
+                      
                             if (response?.data) {
                               Toast.show({
                                 text1: 'Category created successfully',
@@ -1405,9 +1665,9 @@ const Inventory = () => {
                                 visibilityTime: 3000,
                                 autoHide: true,
                               });
-                              fetchProductCategories(); // Refresh the categories list
+                              fetchProductCategories();
                               setProductCategoryName('');
-                              toggleAddProductCategory(); // Close the modal
+                              toggleAddProductCategory();
                             } else {
                               throw new Error('Failed to create category');
                             }
