@@ -222,7 +222,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   }, [org]);
 
   useEffect(() => {
-    console.log('Customer state changed:', customer);
+    // console.log('Customer state changed:', customer);
   }, [customer]);
 
   const capitalizeFirstLetter = (string: string) => {
@@ -249,10 +249,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     //   setSelectedDate(selectedDate);
     // }
     try {
-      console.log('Date picker event:', event);
+      // console.log('Date picker event:', event);
       setShowDatePicker(false);
       if (selectedDate) {
-        console.log('Selected date:', selectedDate);
+        // console.log('Selected date:', selectedDate);
         setSelectedDate(selectedDate);
       }
     } catch (error) {
@@ -263,7 +263,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const handleAddCustomer = () => {
     // setShowAddCustomerModal(true);
     try {
-      console.log('Opening Add Customer modal');
+      // console.log('Opening Add Customer modal');
       setShowAddCustomerModal(true);
     } catch (error) {
       logError('handleAddCustomer', error);
@@ -438,7 +438,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setIsProcessingCustomer(true);
 
     try {
-      console.log('Adding new customer with data:', formData);
+      // console.log('Adding new customer with data:', formData);
       setIsAdding(true);
 
       const currentDate = new Date();
@@ -458,7 +458,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       const response = await createClient(payload);
 
       if (response?.data) {
-        console.log('Customer created successfully:', response?.data);
+        // console.log('Customer created successfully:', response?.data);
 
         // Close modal FIRST before other state updates
         setShowAddCustomerForm(false);
@@ -516,7 +516,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   }, [customers]);
 
   const handleCustomerSelection = (item) => {
-    console.log('Customer selected:', item);
+    // console.log('Customer selected:', item);
     try {
       if (item.isAddNew) {
         const searchTerm = item.searchTerm;
@@ -568,7 +568,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     // setCustomer(null);
     // setSelectedCustomer(''); 
     try {
-      console.log('Removing customer');
+      // console.log('Removing customer');
       setCustomer(null);
       setSelectedCustomer('');
     } catch (error) {
@@ -1225,7 +1225,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const handleRemoveService = (serviceId: string) => {
     // setServices(services.filter(service => service.id !== serviceId));
     try {
-      console.log('Removing service:', serviceId);
+      // console.log('Removing service:', serviceId);
       setServices(services.filter(service => service.id !== serviceId));
     } catch (error) {
       logError('handleRemoveService', error);
@@ -1296,7 +1296,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const handleCreateInvoice = () => {
     try {
-      console.log('Creating invoice...');
+      // console.log('Creating invoice...');
       if (!selectedDate) {
         Toast.show({
           type: 'error',
@@ -1311,8 +1311,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       const dateCreated = new Date();   // current timestamp for invoice creation
 
       // Log raw input arrays to debug employee data structure
-      console.log('Raw services array:', services);
-      console.log('Raw products array:', products);
+      // console.log('Raw services array:', services);
+      // console.log('Raw products array:', products);
 
       // Calculate totals
       const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
@@ -1402,9 +1402,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       const productEmployees = productsPayload.flatMap(p => p.employee.map(emp => emp.employeeId));
       const allEmployees = [...new Set([...serviceEmployees, ...productEmployees])];
 
-      console.log('Employees in services:', serviceEmployees);
-      console.log('Employees in products:', productEmployees);
-      console.log('All unique employees:', allEmployees);
+      // console.log('Employees in services:', serviceEmployees);
+      // console.log('Employees in products:', productEmployees);
+      // console.log('All unique employees:', allEmployees);
 
       const invoiceData = {
         customerId,
@@ -1428,20 +1428,20 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         afterDiscountProductAmount: productSubtotal - productDiscountAmount
       };
 
-      console.log('Invoice Date (user selected):', invoiceDate);
-      console.log('Date Created (timestamp):', dateCreated);
-      console.log('Generate bill clicked:', JSON.stringify(invoiceData, null, 2));
-      console.log(
-        'Employees in services payload:',
-        JSON.stringify(
-          servicesPayload.map(s => ({
-            serviceName: s.serviceName,
-            employees: s.employee
-          })),
-          null,
-          2
-        )
-      );
+      // console.log('Invoice Date (user selected):', invoiceDate);
+      // console.log('Date Created (timestamp):', dateCreated);
+      // console.log('Generate bill clicked:', JSON.stringify(invoiceData, null, 2));
+      // console.log(
+      //   'Employees in services payload:',
+      //   JSON.stringify(
+      //     servicesPayload.map(s => ({
+      //       serviceName: s.serviceName,
+      //       employees: s.employee
+      //     })),
+      //     null,
+      //     2
+      //   )
+      // );
 
 
       navigation.navigate('InvoicePreview', {

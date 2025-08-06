@@ -93,7 +93,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
 
     const capitalizeFirstLetter = (string: string) => {
         return string.charAt(0).toUpperCase() + string.slice(1);
-      };
+    };
 
     const resetForm = () => {
         setServiceData({
@@ -130,17 +130,17 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
 
     useEffect(() => {
         if (visible && initialData) {
-          setServiceData(initialData);
-          
-          // If the service has an employeeId, try to find and select the employee
-          if (initialData.employeeId) {
-            const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
-            if (selectedEmp) {
-              setSelectedEmployee(selectedEmp);
+            setServiceData(initialData);
+
+            // If the service has an employeeId, try to find and select the employee
+            if (initialData.employeeId) {
+                const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
+                if (selectedEmp) {
+                    setSelectedEmployee(selectedEmp);
+                }
             }
-          }
         }
-      }, [visible, initialData, employees]);    
+    }, [visible, initialData, employees]);
 
     useEffect(() => {
         getCustomerIdFromLocalStorage();
@@ -153,13 +153,13 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
         };
         loadData();
     }, []);
-    
+
     useEffect(() => {
         if (org) {
             setSalonId(org.salonId);
         }
     }, [org]);
-    
+
     useEffect(() => {
         if (visible) {
             // Always fetch services and employees when modal opens
@@ -167,14 +167,14 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                 fetchServices();
                 fetchEmployees();
             }
-            
+
             // Set initial data if provided
             if (initialData) {
                 setServiceData(initialData);
             }
         }
     }, [visible, customerId, salonId]); // Add visible as dependency
-    
+
     useEffect(() => {
         if (!visible) {
             resetForm();
@@ -278,50 +278,67 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
 
     const handleNewServiceAdded = async (newService: any) => {
         try {
-          // Close the add service form modal
-          setShowAddServiceFormModal(false);
-      
-          // Refresh the services list
-          await fetchServices();
-      
-          // Auto-select the newly added service with prefilled data
-          const defaultEmployee = newService.serviceProviderEmployees?.[0];
-      
-          setServiceData({
-            id: newService.serviceId,
-            name: newService.serviceName,
-            amount: newService.currentServiceAmount || 0,
-            count: 1,
-            employeeId: defaultEmployee?.employeeId || '',
-            employeeName: defaultEmployee?.employeeName || '',
-            employeeCommission: newService.defaultServiceCommission
-              ? parseFloat(newService.defaultServiceCommission)
-              : 0,
-          });
-      
-          // Show success message
-          Toast.show({
-            type: 'success',
-            text1: 'Service added successfully',
-            position: 'bottom',
-          });
-      
-          // Open the AddServiceModal with the prefilled data
-          if (onClose) {
-            onClose(); // Close the current modal first if needed
-          }
-          
-          // You might need to trigger the parent component to reopen AddServiceModal
-          // with the initialData prop set to the new service data
-          // This depends on how your modal is controlled in the parent component
-      
-        } catch (error) {
-          console.error('Error handling new service:', error);
-        }
-      };
+            // Close the add service form modal
+            setShowAddServiceFormModal(false);
 
+            // Refresh the services list
+            await fetchServices();
+
+            // Auto-select the newly added service with prefilled data
+            const defaultEmployee = newService.serviceProviderEmployees?.[0];
+
+            setServiceData({
+                id: newService.serviceId,
+                name: newService.serviceName,
+                amount: newService.currentServiceAmount || 0,
+                count: 1,
+                employeeId: defaultEmployee?.employeeId || '',
+                employeeName: defaultEmployee?.employeeName || '',
+                employeeCommission: newService.defaultServiceCommission
+                    ? parseFloat(newService.defaultServiceCommission)
+                    : 0,
+            });
+
+            // Show success message
+            Toast.show({
+                type: 'success',
+                text1: 'Service added successfully',
+                position: 'bottom',
+            });
+
+            // Open the AddServiceModal with the prefilled data
+            if (onClose) {
+                onClose(); // Close the current modal first if needed
+            }
+
+            // You might need to trigger the parent component to reopen AddServiceModal
+            // with the initialData prop set to the new service data
+            // This depends on how your modal is controlled in the parent component
+
+        } catch (error) {
+            console.error('Error handling new service:', error);
+        }
+    };
+
+    // const handleServiceSelect = (item: any) => {
+    //     const defaultEmployee = item.serviceProviderEmployees?.[0];
+
+    //     setServiceData({
+    //         id: item.value,
+    //         name: item.label,
+    //         amount: item.serviceAmount || 0,
+    //         count: 1,
+    //         employeeId: defaultEmployee?.employeeId || '',
+    //         employeeName: defaultEmployee?.employeeName || '',
+    //         employeeCommission: item.defaultServiceCommission ? parseFloat(item.defaultServiceCommission) : 0,
+    //     });
+    //     setErrors(prev => ({ ...prev, service: '' }));
+    // };
     const handleServiceSelect = (item: any) => {
         const defaultEmployee = item.serviceProviderEmployees?.[0];
+        const defaultCommission = item.defaultServiceCommission
+            ? parseFloat(item.defaultServiceCommission)
+            : 0;
 
         setServiceData({
             id: item.value,
@@ -330,10 +347,22 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
             count: 1,
             employeeId: defaultEmployee?.employeeId || '',
             employeeName: defaultEmployee?.employeeName || '',
-            employeeCommission: item.defaultServiceCommission ? parseFloat(item.defaultServiceCommission) : 0,
+            employeeCommission: defaultCommission,
         });
         setErrors(prev => ({ ...prev, service: '' }));
     };
+    useEffect(() => {
+        if (commissionOption === 'service' && serviceData.id) {
+            const selectedService = services.find(s => s.value === serviceData.id);
+            if (selectedService?.defaultServiceCommission) {
+                const commissionValue = parseFloat(selectedService.defaultServiceCommission) || 0;
+                setServiceData(prev => ({
+                    ...prev,
+                    employeeCommission: commissionValue
+                }));
+            }
+        }
+    }, [serviceData.id, services, commissionOption]);
 
     const handleEmployeeSelect = (item: any) => {
         console.log("Selected employee item:", item); // Debug log
@@ -359,16 +388,16 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
 
     const getCommissionOptions = () => {
         if (!selectedEmployee || !selectedEmployee.employeeType) return [];
-    
+
         const employeeType = selectedEmployee.employeeType.toLowerCase();
         const salaryType = selectedEmployee.salaryDetails?.type?.toLowerCase() || '';
-    
+
         console.log("Getting options for:", {
             employeeType,
             salaryType,
             employee: selectedEmployee
         });
-    
+
         // For full-time employees with fixed salary (no commission)
         if (employeeType.includes('full') && salaryType.includes('fixed') && !salaryType.includes('commission')) {
             return [
@@ -395,7 +424,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                 { label: 'None', value: 'none' }
             ];
         }
-    
+
         return [];
     };
 
@@ -411,18 +440,46 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
         console.log("Current Commission Option:", commissionOption);
     }, [commissionOption]);
 
+    // const handleCommissionOptionSelect = (option: string) => {
+    //     setCommissionOption(option);
+
+    //     let commissionValue = 0;
+    //     if (option === 'employee' && selectedEmployee?.salaryDetails?.salaryType?.commissionSalary?.commissionValue) {
+    //         commissionValue = typeof selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue === 'string'
+    //             ? parseFloat(selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue) || 0
+    //             : selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue;
+    //     } else if (option === 'custom') {
+    //         commissionValue = parseFloat(customCommission) || 0;
+    //     } else if (option === 'service' && serviceData.employeeCommission) {
+    //         commissionValue = serviceData.employeeCommission;
+    //     }
+
+    //     setServiceData(prev => ({
+    //         ...prev,
+    //         employeeCommission: commissionValue
+    //     }));
+    // };
+
+
     const handleCommissionOptionSelect = (option: string) => {
         setCommissionOption(option);
 
         let commissionValue = 0;
+
         if (option === 'employee' && selectedEmployee?.salaryDetails?.salaryType?.commissionSalary?.commissionValue) {
             commissionValue = typeof selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue === 'string'
                 ? parseFloat(selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue) || 0
                 : selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue;
-        } else if (option === 'custom') {
+        }
+        else if (option === 'custom') {
             commissionValue = parseFloat(customCommission) || 0;
-        } else if (option === 'service' && serviceData.employeeCommission) {
-            commissionValue = serviceData.employeeCommission;
+        }
+        else if (option === 'service') {
+            // Get the currently selected service to find its default commission
+            const selectedService = services.find(s => s.value === serviceData.id);
+            commissionValue = selectedService?.defaultServiceCommission
+                ? parseFloat(selectedService.defaultServiceCommission)
+                : 0;
         }
 
         setServiceData(prev => ({
@@ -850,9 +907,17 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                                         </View>
                                                     )}
 
+                                                    {/* {(commissionOption === 'employee' || commissionOption === 'service') && (
+                                                        <Text style={styles.commissionValueText}>
+                                                            {serviceData.employeeCommission}% commission will be applied
+                                                        </Text>
+                                                    )} */}
+
                                                     {(commissionOption === 'employee' || commissionOption === 'service') && (
                                                         <Text style={styles.commissionValueText}>
                                                             {serviceData.employeeCommission}% commission will be applied
+                                                            {commissionOption === 'service' && ' (Default)'}
+                                                            {commissionOption === 'employee' && ' (Default)'}
                                                         </Text>
                                                     )}
                                                 </>
@@ -1085,7 +1150,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
         borderWidth: 1,
         borderColor: '#ddd',
-        marginRight: 8, 
+        marginRight: 8,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -1108,9 +1173,9 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(2)
     },
     buttonTextt: {
-         color: '#fff', 
-         fontWeight: '700', 
-         fontSize: responsiveFontSize(2)
+        color: '#fff',
+        fontWeight: '700',
+        fontSize: responsiveFontSize(2)
     },
     inputError: {
         borderColor: 'red',

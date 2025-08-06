@@ -1029,13 +1029,22 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
                                             )}
 
                                             {(commissionOption === 'employee' || commissionOption === 'none') && (
-                                                <Text style={styles.commissionValueText}>
-                                                    {`${formData.employeeCommission ?? 0}% commission will be applied`}
+                                                <Text style={{
+                                                    fontSize: responsiveFontSize(1.5),
+                                                    color: '#666',
+                                                    marginTop: responsiveHeight(1),
+                                                    fontStyle: 'italic',
+                                                }}>
+                                                    {`${formData.employeeCommission ?? 0}% commission will be applied (Default)`}
                                                 </Text>
                                             )}
                                         </>
                                     ) : (
-                                        <Text style={styles.selectEmployeeText}>
+                                        <Text style={{
+                                            fontSize: responsiveFontSize(1.5),
+                                            color: '#888',
+                                            fontStyle: 'italic',
+                                        }}>
                                             No commission options available for this employee
                                         </Text>
                                     )}
