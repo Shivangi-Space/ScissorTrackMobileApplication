@@ -3222,7 +3222,7 @@ const styles = StyleSheet.create({
   searchIcon: {
     width: responsiveWidth(5),
     height: responsiveWidth(5),
-    tintColor: '#7A92A5',
+    color: '#7A92A5',
     marginHorizontal: responsiveWidth(2),
     resizeMode: 'contain',
     opacity: 0.7
@@ -3844,7 +3844,7 @@ const styles = StyleSheet.create({
     width: responsiveWidth(5),
     height: responsiveWidth(5),
     marginTop: responsiveHeight(0.5),
-    tintColor: '#6643B5',
+    color: '#6643B5',
     marginRight: responsiveWidth(1),
   },
   dateText: {

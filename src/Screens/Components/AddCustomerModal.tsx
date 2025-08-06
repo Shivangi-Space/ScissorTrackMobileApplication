@@ -183,6 +183,50 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
     }
   };
 
+  // const handleSubmit = async () => {
+  //   try {
+  //     if (client.clientName && client.clientName.trim().length > 100) {
+  //       setValidationErrors(prev => ({
+  //         ...prev,
+  //         clientName: 'Customer name can\'t exceed 100 characters',
+  //       }));
+  //       return;
+  //     }
+
+  //     await clientFormSchema.validate(client, { abortEarly: false });
+
+  //     setIsAdding(true);
+      
+  //     // Format DOB from YYYY-MM-DD to DD/MM/YYYY
+  //     let formattedDOB = '';
+  //     if (client.clientDateofBirth) {
+  //       const [yyyy, mm, dd] = client.clientDateofBirth.split('-');
+  //       formattedDOB = `${dd}/${mm}/${yyyy}`;
+  //     }
+
+  //     const submitData = {
+  //       ...client,
+  //       clientDOB: formattedDOB || '',
+  //     };
+
+  //     await onSubmit(submitData);
+  //     resetForm();
+  //     onClose();
+  //   } catch (error) {
+  //     if (error instanceof yup.ValidationError) {
+  //       const errors: any = {};
+  //       error.inner.forEach((e: any) => {
+  //         errors[e.path] = e.message;
+  //       });
+  //       setValidationErrors(errors);
+  //     } else {
+  //       console.error('validation error:', error);
+  //     }
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleSubmit = async () => {
     try {
       if (client.clientName && client.clientName.trim().length > 100) {
@@ -192,26 +236,29 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
         }));
         return;
       }
-
+  
       await clientFormSchema.validate(client, { abortEarly: false });
-
+  
       setIsAdding(true);
       
-      // Format DOB from YYYY-MM-DD to DD/MM/YYYY
       let formattedDOB = '';
       if (client.clientDateofBirth) {
         const [yyyy, mm, dd] = client.clientDateofBirth.split('-');
         formattedDOB = `${dd}/${mm}/${yyyy}`;
       }
-
+  
       const submitData = {
         ...client,
         clientDOB: formattedDOB || '',
       };
-
+  
+      // Call onSubmit and wait for it to complete
       await onSubmit(submitData);
+      
+      // Reset form only after successful submission
       resetForm();
-      onClose();
+      
+      // Don't call onClose here - let the parent handle it
     } catch (error) {
       if (error instanceof yup.ValidationError) {
         const errors: any = {};

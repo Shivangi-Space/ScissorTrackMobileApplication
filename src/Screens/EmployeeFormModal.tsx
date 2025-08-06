@@ -4370,7 +4370,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         fontSize: responsiveFontSize(1.6),
                                                         fontWeight: '500',
                                                         marginBottom: responsiveHeight(1),
-                                                    }}>Skill name</Text>
+                                                    }}>Skill name *</Text>
                                                     {/* Input field for new skill */}
                                                     <TextInput
                                                         style={{

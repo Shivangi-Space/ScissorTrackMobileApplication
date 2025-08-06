@@ -39,6 +39,7 @@ import {
   getTotalEarning,
   getTotalExpense,
   getSingleSalon,
+  getProductIncome
 } from '../Store/Api';
 import LinearGradient from 'react-native-linear-gradient';
 import { DrawerActions } from '@react-navigation/native';
@@ -46,6 +47,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
 import DateTimePicker from 'react-native-modal-datetime-picker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -83,7 +85,8 @@ const Dashboard = ({ navigation, route }: any) => {
     expense: '0',
     earnings: '0',
     serviceIncome: '0',
-    netProfit: '0'
+    netProfit: '0',
+    productIncome: '0'
   });
 
 
@@ -102,6 +105,7 @@ const Dashboard = ({ navigation, route }: any) => {
   const card2TransX = useRef(new Animated.Value(responsiveWidth(100))).current;
   const card3TransX = useRef(new Animated.Value(-responsiveWidth(100))).current;
   const card4TransX = useRef(new Animated.Value(responsiveWidth(100))).current;
+  const card5TransX = useRef(new Animated.Value(responsiveWidth(100))).current;
   const invoiceTransX = useRef(new Animated.Value(-responsiveWidth(100))).current;
   const performanceTransX = useRef(new Animated.Value(responsiveWidth(100))).current;
   const rangeButtonRowTransY = useRef(new Animated.Value(-responsiveHeight(50))).current;
@@ -272,7 +276,7 @@ const Dashboard = ({ navigation, route }: any) => {
   const fetchDashboardData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
-      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0', productIncome: '0' });
       setAllInvoice([]);
       setFilteredInvoiceData([]);
       return;
@@ -292,7 +296,7 @@ const Dashboard = ({ navigation, route }: any) => {
     });
 
     if (selectedRange === 'Custom' && !invoiceDate) {
-      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0', productIncome: '0' });
       setAllInvoice([]);
       setFilteredInvoiceData([]);
       setIsLoading(false);
@@ -304,9 +308,16 @@ const Dashboard = ({ navigation, route }: any) => {
       let serviceIncomeValue = '0';
       let earningsValue = '0';
       let netProfitValue = '0';
+      let productIncomeValue = '0';
 
       if (selectedRange === 'Today') {
-        const profitRes = await getNetProfit(customerId, salonId, invoiceDate, '');
+        const [expenseRes, serviceRes, earningRes, profitRes, productRes] = await Promise.all([
+          getNetProfit(customerId, salonId, invoiceDate, ''),
+          getTotalService(customerId, salonId, invoiceDate, ''),
+          getTotalEarning(customerId, salonId, invoiceDate),
+          getNetProfit(customerId, salonId, invoiceDate, ''),
+          getProductIncome(customerId, salonId, invoiceDate)
+        ]);
         console.log('📊 Today API Response (getNetProfit):', {
           params: { customerId, salonId, invoiceDate, type: '' },
           response: profitRes?.data,
@@ -314,15 +325,17 @@ const Dashboard = ({ navigation, route }: any) => {
         });
 
         expenseValue = String(profitRes?.data?.totalExpense ?? 0);
-        serviceIncomeValue = String(profitRes?.data?.serviceIncome ?? 0);
-        earningsValue = String(profitRes?.data?.totalIncome ?? 0);
+        serviceIncomeValue = String(serviceRes?.data?.serviceIncome ?? 0);
+        earningsValue = String(earningRes?.data?.totalIncome ?? 0);
         netProfitValue = String(profitRes?.data?.netProfit ?? 0);
+        productIncomeValue = String(productRes?.data ?? 0); // Updated this line
       } else {
-        const [expenseRes, serviceRes, earningRes, profitRes] = await Promise.all([
+        const [expenseRes, serviceRes, earningRes, profitRes, productRes] = await Promise.all([
           getTotalExpense(customerId, salonId, invoiceDate),
           getTotalService(customerId, salonId, invoiceDate, ''),
           getTotalEarning(customerId, salonId, invoiceDate),
-          getNetProfit(customerId, salonId, invoiceDate, '')
+          getNetProfit(customerId, salonId, invoiceDate, ''),
+          getProductIncome(customerId, salonId, invoiceDate)
         ]);
 
         // Log all API responses for non-Today ranges
@@ -350,6 +363,7 @@ const Dashboard = ({ navigation, route }: any) => {
         serviceIncomeValue = String(serviceRes?.data?.serviceIncome ?? 0);
         earningsValue = String(earningRes?.data?.totalIncome ?? earningRes?.data?.data ?? 0);
         netProfitValue = String(profitRes?.data?.netProfit ?? profitRes?.data?.data ?? 0);
+        productIncomeValue = String(productRes?.data ?? 0); // Updated this line
       }
 
       const invoiceRes = await getAllInvoice(customerId, salonId, invoiceDate);
@@ -363,14 +377,15 @@ const Dashboard = ({ navigation, route }: any) => {
         expense: expenseValue,
         serviceIncome: serviceIncomeValue,
         earnings: earningsValue,
-        netProfit: netProfitValue
+        netProfit: netProfitValue,
+        productIncome: productIncomeValue
       });
 
       setAllInvoice(invoiceRes?.data || []);
       setFilteredInvoiceData(invoiceRes?.data || []);
     } catch (error) {
       console.error('❌ Error fetching dashboard data:', error);
-      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
+      setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0', productIncome: '0' });
       setAllInvoice([]);
       setFilteredInvoiceData([]);
     } finally {
@@ -398,17 +413,17 @@ const Dashboard = ({ navigation, route }: any) => {
           'analytics',
           'cache'
         ]);
-        
+
         // Force fetch fresh data
         if (customerId && salonId) {
           fetchDashboardData();
         }
         return;
       }
-  
+
       // Existing initialization logic...
     };
-  
+
     initializeDashboard();
   }, [route.params?.isNewSalon, customerId, salonId]);
 
@@ -661,11 +676,11 @@ const Dashboard = ({ navigation, route }: any) => {
   //     });
   //   }
   // };
-  
+
   const handleNavigateForInVoiceDetials = async (invoiceId: any) => {
     try {
       const invoice = filteredInvoiceData.find((inv: any) => inv.invoiceId === invoiceId);
-  
+
       if (!invoice) {
         Toast.show({
           text1: 'Invoice not found',
@@ -676,7 +691,7 @@ const Dashboard = ({ navigation, route }: any) => {
         });
         return;
       }
-  
+
       // Ensure we have the required parameters
       if (!customerId || !salonId || !invoiceId || !invoice.invoiceDate) {
         Toast.show({
@@ -688,7 +703,7 @@ const Dashboard = ({ navigation, route }: any) => {
         });
         return;
       }
-  
+
       // Navigate directly to SingleInvoiceDetail with all required params
       navigation.navigate('SingleInvoiceDetail', {
         customerId: customerId,
@@ -696,7 +711,7 @@ const Dashboard = ({ navigation, route }: any) => {
         invoiceId: invoiceId,
         invoiceDate: invoice.invoiceDate, // Make sure this is in the correct format (YYYY/MM/DD)
       });
-  
+
     } catch (error) {
       console.error('Error navigating to invoice:', error);
       Toast.show({
@@ -708,7 +723,7 @@ const Dashboard = ({ navigation, route }: any) => {
       });
     }
   };
-  
+
   const getAdjustedFontSize = (text: any) => {
     const textLength = text ? text.length : 0;
 
@@ -800,6 +815,12 @@ const Dashboard = ({ navigation, route }: any) => {
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       }),
       Animated.timing(card4TransX, {
+        toValue: 0,
+        duration: 1000,
+        useNativeDriver: true,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }),
+      Animated.timing(card5TransX, {
         toValue: 0,
         duration: 1000,
         useNativeDriver: true,
@@ -993,6 +1014,7 @@ const Dashboard = ({ navigation, route }: any) => {
               onConfirm={(date) => handleDateConfirm(date, true)}
               onCancel={() => setIsStartDatePickerVisible(false)}
               date={startDate}
+              onHide={() => setIsEndDatePickerVisible(false)} // Add this
             />
 
             <DateTimePicker
@@ -1001,12 +1023,13 @@ const Dashboard = ({ navigation, route }: any) => {
               onConfirm={(date) => handleDateConfirm(date, false)}
               onCancel={() => setIsEndDatePickerVisible(false)}
               date={endDate}
+              onHide={() => setIsEndDatePickerVisible(false)} // Add this
             />
           </View>
         )}
 
-        {/* Cards Section - 2x2 grid with parallel animation */}
         <View style={styles.cardsGrid}>
+          {/* First Row */}
           <View style={styles.cardRow}>
             <Animated.View style={{ transform: [{ translateX: card1TransX }] }}>
               <View style={styles.dashboardCard}>
@@ -1023,6 +1046,7 @@ const Dashboard = ({ navigation, route }: any) => {
               </View>
             </Animated.View>
           </View>
+          {/* Second Row */}
           <View style={styles.cardRow}>
             <Animated.View style={{ transform: [{ translateX: card3TransX }] }}>
               <View style={styles.dashboardCard}>
@@ -1039,9 +1063,19 @@ const Dashboard = ({ navigation, route }: any) => {
               </View>
             </Animated.View>
           </View>
+
+          {/* Product Income Card - Centered */}
+          <View style={styles.centerCardContainer}>
+            <Animated.View style={{ transform: [{ translateX: card5TransX }] }}>
+              <View style={styles.dashboardCard}>
+                <Ionicons name="cube-outline" size={20} color="#6643b5" style={styles.cardIcon} />
+                <Text style={styles.cardValue}>{cardData.productIncome || '0'}</Text>
+                <Text style={styles.cardLabel}>Product Income</Text>
+              </View>
+            </Animated.View>
+          </View>
         </View>
 
-        {/* Recent Invoices Section with fixed animation */}
         <Animated.View
           style={[
             {
@@ -1092,21 +1126,6 @@ const Dashboard = ({ navigation, route }: any) => {
                         <Text style={styles.invoiceAmount}>
                           ₹{invoice.totalInvoiceAmount || '0'}
                         </Text>
-                        {/* <View style={[
-                          styles.statusBadge,
-                          invoice.status === 'paid' ? styles.statusPaid :
-                            invoice.status === 'pending' ? styles.statusPending :
-                              styles.statusOverdue
-                        ]}>
-                          <Text style={[
-                            styles.statusText,
-                            invoice.status === 'paid' ? styles.statusTextPaid :
-                              invoice.status === 'pending' ? styles.statusTextPending :
-                                styles.statusTextOverdue
-                          ]}>
-                            {invoice.status || 'pending'}
-                          </Text>
-                        </View> */}
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -1842,6 +1861,11 @@ const styles = StyleSheet.create({
 
 
   },
+  centerCardContainer: {
+    marginVertical: 8, // Adjust as needed
+    alignSelf: 'center',
+  },
+
   dashboardCard: {
     width: responsiveWidth(40),
     aspectRatio: 1.6,

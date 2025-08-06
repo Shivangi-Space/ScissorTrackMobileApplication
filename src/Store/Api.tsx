@@ -63,6 +63,7 @@ import {
   GET_TOTAL_EXPENSE,
   GET_PRODUCT_CATEGORY_LIST,
   CREATE_PRODUCT_CATEGORY,
+  GET_PRODUCT_INCOME,
 } from '@env';
 import { OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE } from '@env';
 
@@ -1909,6 +1910,27 @@ export async function getTotalExpense(customerId: string, salonId: string, expDa
     return response.data;
   } catch (error: any) {
     console.error('❌ Error fetching total expense:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getProductIncome(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_PRODUCT_INCOME_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getProductIncome';
+    const response = await axios.get(GET_PRODUCT_INCOME_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
+      }
+    });
+    return {
+      data: response.data.data?.productIncome || 0,
+      statuscode: response.data.statuscode,
+      message: response.data.message
+    };
+  } catch (error: any) {
+    console.error('❌ Error fetching product income:', error?.response?.data || error.message);
     throw error;
   }
 }

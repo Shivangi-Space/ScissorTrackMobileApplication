@@ -1014,7 +1014,13 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         return {
           serviceId: service.id,
           serviceCount: service.count || 1,
-          employee: employees
+          // employee: employees
+          employee: [{
+            employeeId: service.employeeId,
+            employeeCommission: service.employeeCommission !== undefined 
+              ? `${service.employeeCommission}%` 
+              : '0%' // Default to 0% if not specified
+          }]
         };
       });
 
@@ -1034,7 +1040,13 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
         return {
           productId: product.id,
           quantityUsed: product.count || 1,
-          employee: employees
+          // employee: employees
+          employee: [{
+            employeeId: product.employeeId,
+            employeeCommission: product.employeeCommission !== undefined 
+              ? `${product.employeeCommission}%` 
+              : '0%' // Default to 0% if not specified
+          }]
         };
       });
 
@@ -1211,10 +1223,10 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                     {capitalizeFirstLetter(service.name)}
                     {service.count > 1 ? ` ×${service.count}` : ''}
                   </Text>
-                  {service.employeeCommission && service.employeeName && (
+                  {/* Always show employee info even if commission is 0 */}
+                  {service.employeeName && (
                     <Text style={styles.serviceCommission}>
-                      {capitalizeFirstLetter(service.employeeName)}:
-                      {service.employeeCommission}%
+                      {capitalizeFirstLetter(service.employeeName)}: {service.employeeCommission || 0}%
                     </Text>
                   )}
                 </View>
@@ -1276,10 +1288,10 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
                       {capitalizeFirstLetter(product.name)}
                       {product.count > 1 ? ` ×${product.count}` : ''}
                     </Text>
-                    {/* Add employee info for products - same as services */}
-                    {product.employeeCommission && product.employeeName && (
+                    {/* Always show employee info even if commission is 0 */}
+                    {product.employeeName && (
                       <Text style={styles.serviceCommission}>
-                        {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
+                        {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission || 0}%
                       </Text>
                     )}
                   </View>

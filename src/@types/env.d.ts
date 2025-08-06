@@ -67,6 +67,7 @@ declare module '@env' {
     export const GET_NET_PROFIT = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getNetProfit';
     export const GET_TOTAL_EARNING = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalEarning';
     export const GET_TOTAL_EXPENSE = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalExpense';
+    export const GET_PRODUCT_INCOME = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getProductIncome';
 
     export const OCP_APIM_SUBSCRIPTION_KEY ='617db5eebdb54e3fba3e664c90d94890';
     export const CONTENT_TYPE= 'application/json';

@@ -89,7 +89,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   }, []);
 
   const fetchInvoiceDetails = async () => {
-    console.log('🗓️ invoiceDate before API call:', invoiceDate);
+    console.log('🗓️ invoiceDate before API call:', JSON.stringify(invoiceDate, null, 2));
     // invoiceDate is a Date object passed from props/state
     if (!customerId || !salonId || !invoiceId || !invoiceDate) {
       Toast.show({
@@ -111,7 +111,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   
       const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
   
-      console.log('💡 Raw response:', response);
+      console.log('💡 Raw response:', JSON.stringify(response, null, 2));
   
       if (response?.data && response.statuscode === 200) {
         const invoiceDetails = {

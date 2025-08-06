@@ -89,6 +89,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [customers, setCustomers] = useState<any[]>([]);
   const [isCustomersLoading, setIsCustomersLoading] = useState(false);
   const [showAddCustomerForm, setShowAddCustomerForm] = useState(false);
+  const [isProcessingCustomer, setIsProcessingCustomer] = useState(false);
   const [client, setClient] = useState<ClientFormData>({
     customerId: '',
     salonId: '',
@@ -172,6 +173,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
 
+  const ErrorBoundary = ({ children }) => {
+    try {
+      return children;
+    } catch (error) {
+      console.error('Error in component:', error);
+      return null;
+    }
+  };
 
   const filteredCustomers = React.useMemo(() => {
     if (!searchQuery) {
@@ -261,59 +270,86 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   };
 
+  // const fetchCustomers = async () => {
+  //   try {
+  //     console.log('Starting customer fetch');
+  //     setIsCustomersLoading(true);
+  //     const response = await getAllClientList(customerId, salonId, '');
+
+  //     console.log('Customer API response:', response);
+  //     if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+  //       const formattedCustomers = response.data.map((customer: any) => {
+  //         const customerName = customer.clientName?.trim();
+  //         const phoneNumber = customer.clientPhoneNumber;
+
+  //         // Skip customers with no name and no phone number
+  //         if (!customerName && !phoneNumber) {
+  //           return null;
+  //         }
+
+  //         return {
+  //           label: customerName || phoneNumber,
+  //           value: customer.clientId,
+  //           phone: phoneNumber,
+  //           email: customer.clientEmail || '',
+  //           gender: customer.clientGender || '',
+  //           hasName: !!customerName
+  //         };
+  //       }).filter(Boolean); // Remove null entries
+
+  //       setCustomers(formattedCustomers);
+  //     } else {
+  //       // Explicitly set empty array when no customers found
+  //       // setCustomers([]);
+  //       console.warn('Invalid customer data format:', response);
+  //       setCustomers([]);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error',
+  //         text2: 'Invalid customer data format',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //       });
+  //     }
+  //   } catch (error) {
+  //     logError('fetchCustomers', error);
+  //     setCustomers([]);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to fetch customers',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //     });
+  //   } finally {
+  //     console.log('Finished customer fetch');
+  //     setIsCustomersLoading(false);
+  //   }
+  // };
+
   const fetchCustomers = async () => {
     try {
-      console.log('Starting customer fetch');
       setIsCustomersLoading(true);
       const response = await getAllClientList(customerId, salonId, '');
 
-      console.log('Customer API response:', response);
-      if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
-        const formattedCustomers = response.data.map((customer: any) => {
-          const customerName = customer.clientName?.trim();
-          const phoneNumber = customer.clientPhoneNumber;
-
-          // Skip customers with no name and no phone number
-          if (!customerName && !phoneNumber) {
-            return null;
-          }
-
-          return {
-            label: customerName || phoneNumber,
+      if (response?.data) {
+        const formattedCustomers = response.data
+          .filter(customer => customer.clientName?.trim() || customer.clientPhoneNumber)
+          .map(customer => ({
+            label: customer.clientName?.trim() || customer.clientPhoneNumber,
             value: customer.clientId,
-            phone: phoneNumber,
+            phone: customer.clientPhoneNumber,
             email: customer.clientEmail || '',
             gender: customer.clientGender || '',
-            hasName: !!customerName
-          };
-        }).filter(Boolean); // Remove null entries
+            hasName: !!customer.clientName?.trim()
+          }));
 
         setCustomers(formattedCustomers);
-      } else {
-        // Explicitly set empty array when no customers found
-        // setCustomers([]);
-        console.warn('Invalid customer data format:', response);
-        setCustomers([]);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Invalid customer data format',
-          position: 'bottom',
-          visibilityTime: 3000,
-        });
       }
     } catch (error) {
       logError('fetchCustomers', error);
       setCustomers([]);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to fetch customers',
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
     } finally {
-      console.log('Finished customer fetch');
       setIsCustomersLoading(false);
     }
   };
@@ -324,7 +360,83 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     }
   }, [customerId, salonId]);
 
+  // const handleAddNewCustomer = async (formData: any) => {
+  //   try {
+  //     console.log('Adding new customer with data:', formData);
+  //     setIsAdding(true);
+
+  //     const currentDate = new Date();
+  //     const day = String(currentDate.getDate()).padStart(2, '0');
+  //     const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+  //     const year = currentDate.getFullYear();
+  //     const formattedCreationDate = `${day}/${month}/${year}`;
+
+  //     const payload = {
+  //       ...formData,
+  //       customerId: customerId || '',
+  //       salonId: salonId || '',
+  //       clientStatus: 'active',
+  //       dateCreated: formattedCreationDate,
+  //     };
+
+  //     const response = await createClient(payload);
+
+  //     if (response?.data) {
+  //       console.log('Customer created successfully:', response?.data);
+  //       await fetchCustomers();
+
+  //       setSelectedCustomer(response.data.clientId);
+  //       setPhone(formData.clientPhoneNumber);
+
+  //       // For display, use phone as name if no name provided
+  //       const displayName = formData.clientName?.trim()
+  //         ? formData.clientName.trim()
+  //         : formData.clientPhoneNumber;
+
+  //       setCustomer({
+  //         id: response.data.clientId,
+  //         name: displayName,
+  //         phone: formData.clientPhoneNumber,
+  //         email: formData.clientEmail || '',
+  //         gender: formData.clientGender || '',
+  //         hasName: !!formData.clientName?.trim()
+  //       });
+
+  //       setShowAddCustomerForm(false);
+  //       setPrefilledModalData({
+  //         clientName: '',
+  //         clientPhoneNumber: ''
+  //       });
+  //       setSearchQuery('');
+  //       setRefreshKey(prev => prev + 1);
+
+  //       Toast.show({
+  //         type: 'success',
+  //         text1: 'Success',
+  //         text2: 'Customer added successfully',
+  //         position: 'top ',
+  //         visibilityTime: 3000,
+  //       });
+  //     }
+  //   } catch (error) {
+  //     logError('handleAddNewCustomer', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to add customer',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //   } finally {
+  //     console.log('Finished adding customer');
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleAddNewCustomer = async (formData: any) => {
+    if (isProcessingCustomer) return; // Prevent duplicate submissions
+    setIsProcessingCustomer(true);
+
     try {
       console.log('Adding new customer with data:', formData);
       setIsAdding(true);
@@ -347,12 +459,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
       if (response?.data) {
         console.log('Customer created successfully:', response?.data);
-        await fetchCustomers();
 
+        // Close modal FIRST before other state updates
+        setShowAddCustomerForm(false);
+
+        // Then update other states
+        await fetchCustomers();
         setSelectedCustomer(response.data.clientId);
         setPhone(formData.clientPhoneNumber);
 
-        // For display, use phone as name if no name provided
         const displayName = formData.clientName?.trim()
           ? formData.clientName.trim()
           : formData.clientPhoneNumber;
@@ -366,7 +481,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           hasName: !!formData.clientName?.trim()
         });
 
-        setShowAddCustomerForm(false);
         setPrefilledModalData({
           clientName: '',
           clientPhoneNumber: ''
@@ -378,7 +492,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           type: 'success',
           text1: 'Success',
           text2: 'Customer added successfully',
-          position: 'top ',
+          position: 'top',
           visibilityTime: 3000,
         });
       }
@@ -392,8 +506,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         visibilityTime: 3000,
       });
     } finally {
-      console.log('Finished adding customer');
       setIsAdding(false);
+      setIsProcessingCustomer(false); // Reset processing flag
     }
   };
 
@@ -548,70 +662,101 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     return filtered;
   }, [allServices, serviceSearchQuery]);
 
+  // const fetchServices = async () => {
+  //   try {
+  //     console.log('Fetching services...');
+  //     setIsServicesLoading(true);
+
+  //     // Replace 'getAllServicesList' with your actual API function
+  //     const response = await getAllServiceList(customerId, salonId);
+  //     console.log('Services API Response:', response);
+
+  //     if (response?.data) {
+  //       const servicesData = Array.isArray(response.data)
+  //         ? response.data
+  //         : [response.data];
+
+  //       // Log raw services data from API
+  //       console.log('Raw Services Data from API:', servicesData);
+
+  //       const formattedServices = servicesData.map((service: any) => {
+  //         const serviceName = service.serviceName?.trim();
+  //         const currentServiceAmount = service.currentServiceAmount || 0; // Use currentServiceAmount
+
+  //         console.log(`Service: ${serviceName}, Current Amount: ${currentServiceAmount}`);
+
+  //         return {
+  //           label: serviceName || 'Unknown Service',
+  //           value: service.serviceId || '',
+  //           amount: currentServiceAmount, // Use currentServiceAmount instead of serviceAmount
+  //           employeeId: service.employeeId || '',
+  //           employeeName: service.employeeName || '',
+  //           employeeCommission: service.employeeCommission || 0,
+  //           hasName: !!serviceName
+  //         };
+  //       });
+
+  //       console.log('Formatted Services for Dropdown:', formattedServices);
+  //       setAllServices(formattedServices);
+  //     } else {
+  //       console.warn('Invalid response format from getAllServicesList:', response);
+  //       setAllServices([]);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error',
+  //         text2: 'Invalid services data format',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //       });
+  //     }
+  //   } catch (error) {
+  //     // console.error('Error fetching services:', error);
+  //     logError('fetchServices', error);
+  //     setAllServices([]);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to fetch services',
+  //       position: 'top',
+  //       visibilityTime: 3000,
+  //     });
+  //   } finally {
+  //     console.log('Finished fetching services');
+  //     setIsServicesLoading(false);
+  //   }
+  // };
+
+
+  // Add this useEffect to fetch services when customerId and salonId are available
+
   const fetchServices = async () => {
     try {
-      console.log('Fetching services...');
       setIsServicesLoading(true);
-
-      // Replace 'getAllServicesList' with your actual API function
       const response = await getAllServiceList(customerId, salonId);
-      console.log('Services API Response:', response);
 
       if (response?.data) {
-        const servicesData = Array.isArray(response.data)
-          ? response.data
-          : [response.data];
+        const servicesData = Array.isArray(response.data) ? response.data : [response.data];
 
-        // Log raw services data from API
-        console.log('Raw Services Data from API:', servicesData);
+        const formattedServices = servicesData.map(service => ({
+          label: service.serviceName?.trim() || 'Unknown Service',
+          value: service.serviceId || '',
+          amount: service.currentServiceAmount || 0,
+          employeeId: service.employeeId || '',
+          employeeName: service.employeeName || '',
+          employeeCommission: service.employeeCommission || 0,
+          hasName: !!service.serviceName?.trim()
+        }));
 
-        const formattedServices = servicesData.map((service: any) => {
-          const serviceName = service.serviceName?.trim();
-          const currentServiceAmount = service.currentServiceAmount || 0; // Use currentServiceAmount
-
-          console.log(`Service: ${serviceName}, Current Amount: ${currentServiceAmount}`);
-
-          return {
-            label: serviceName || 'Unknown Service',
-            value: service.serviceId || '',
-            amount: currentServiceAmount, // Use currentServiceAmount instead of serviceAmount
-            employeeId: service.employeeId || '',
-            employeeName: service.employeeName || '',
-            employeeCommission: service.employeeCommission || 0,
-            hasName: !!serviceName
-          };
-        });
-
-        console.log('Formatted Services for Dropdown:', formattedServices);
         setAllServices(formattedServices);
-      } else {
-        console.warn('Invalid response format from getAllServicesList:', response);
-        setAllServices([]);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Invalid services data format',
-          position: 'bottom',
-          visibilityTime: 3000,
-        });
       }
     } catch (error) {
-      // console.error('Error fetching services:', error);
       logError('fetchServices', error);
       setAllServices([]);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to fetch services',
-        position: 'top',
-        visibilityTime: 3000,
-      });
     } finally {
-      console.log('Finished fetching services');
       setIsServicesLoading(false);
     }
   };
-  // Add this useEffect to fetch services when customerId and salonId are available
+
   useEffect(() => {
     if (customerId && salonId) {
       fetchServices();
@@ -831,58 +976,87 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setShowAddCustomerModal(false);
   };
 
+  // const fetchProducts = async () => {
+  //   try {
+  //     console.log('Fetching products...');
+  //     setIsProductsLoading(true);
+  //     const response = await getAllProducts(customerId, salonId, "all");
+  //     console.log('Products API response:', response);
+
+  //     if (response?.data) {
+  //       const productsData = Array.isArray(response.data)
+  //         ? response.data
+  //         : [response.data];
+
+  //       const formattedProducts = productsData.map((product: any) => {
+  //         const productName = product.productName?.trim();
+  //         const productPrice = product.price || 0;
+
+  //         return {
+  //           label: productName || 'Unknown Product',
+  //           value: product.productId || '',
+  //           amount: productPrice,
+  //           brand: product.brand || '',
+  //           employeeId: product.employeeId || '',
+  //           employeeName: product.employeeName || '',
+  //           employeeCommission: product.employeeCommission || 0,
+  //           hasName: !!productName
+  //         };
+  //       });
+
+  //       setAllProducts(formattedProducts);
+  //     } else {
+  //       setAllProducts([]);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Error',
+  //         text2: 'Invalid products data format',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //       });
+  //     }
+  //   } catch (error) {
+  //     logError('fetchProducts', error);
+  //     console.error('Error fetching products:', error);
+  //     setAllProducts([]);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: 'Failed to fetch products',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //     });
+  //   } finally {
+  //     console.log('Finished fetching products');
+  //     setIsProductsLoading(false);
+  //   }
+  // };
+
   const fetchProducts = async () => {
     try {
-      console.log('Fetching products...');
       setIsProductsLoading(true);
       const response = await getAllProducts(customerId, salonId, "all");
-      console.log('Products API response:', response);
 
       if (response?.data) {
-        const productsData = Array.isArray(response.data)
-          ? response.data
-          : [response.data];
+        const productsData = Array.isArray(response.data) ? response.data : [response.data];
 
-        const formattedProducts = productsData.map((product: any) => {
-          const productName = product.productName?.trim();
-          const productPrice = product.price || 0;
-
-          return {
-            label: productName || 'Unknown Product',
-            value: product.productId || '',
-            amount: productPrice,
-            brand: product.brand || '',
-            employeeId: product.employeeId || '',
-            employeeName: product.employeeName || '',
-            employeeCommission: product.employeeCommission || 0,
-            hasName: !!productName
-          };
-        });
+        const formattedProducts = productsData.map(product => ({
+          label: product.productName?.trim() || 'Unknown Product',
+          value: product.productId || '',
+          amount: product.price || 0,
+          brand: product.brand || '',
+          employeeId: product.employeeId || '',
+          employeeName: product.employeeName || '',
+          employeeCommission: product.employeeCommission || 0,
+          hasName: !!product.productName?.trim()
+        }));
 
         setAllProducts(formattedProducts);
-      } else {
-        setAllProducts([]);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Invalid products data format',
-          position: 'bottom',
-          visibilityTime: 3000,
-        });
       }
     } catch (error) {
       logError('fetchProducts', error);
-      console.error('Error fetching products:', error);
       setAllProducts([]);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to fetch products',
-        position: 'bottom',
-        visibilityTime: 3000,
-      });
     } finally {
-      console.log('Finished fetching products');
       setIsProductsLoading(false);
     }
   };
@@ -1101,6 +1275,24 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setPaymentMode('Cash');
   };
 
+  useEffect(() => {
+    const loadInitialData = async () => {
+      if (customerId && salonId) {
+        try {
+          await Promise.all([
+            fetchCustomers(),
+            fetchServices(),
+            fetchProducts()
+          ]);
+        } catch (error) {
+          logError('loadInitialData', error);
+        }
+      }
+    };
+
+    loadInitialData();
+  }, [customerId, salonId]);
+
 
   const handleCreateInvoice = () => {
     try {
@@ -1315,9 +1507,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         <ScrollView style={styles.content}
           // keyboardShouldPersistTaps="handled"
           keyboardShouldPersistTaps="always"
-          contentContainerStyle={{ flexGrow: 1, 
-            marginBottom: responsiveHeight(15), paddingBottom: responsiveHeight(15) }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            marginBottom: responsiveHeight(15), paddingBottom: responsiveHeight(15)
+          }}
           scrollEnabled={!dropdownVisible}
+          showsVerticalScrollIndicator={false} // Add this line
         >
           {/* Invoice Date */}
           <View style={styles.dateSection}>
@@ -1543,13 +1738,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                     height: responsiveHeight(6),
                     justifyContent: 'center',
                     marginBottom: responsiveHeight(1),
-                    width: '83%'
+                    width: '85.5%'
                   }}>
                     <Text style={{
                       color: '#888',
                       fontSize: responsiveFontSize(1.7),
                     }}>
-                      {isServicesLoading ? 'Loading services...' : 'No services found'}
+                      {/* {isServicesLoading ? 'Loading services...' : 'No services found'} */}
+                      No services found
                     </Text>
                   </View>
                 ) : (
@@ -1851,14 +2047,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                       {capitalizeFirstLetter(product.name)} ×{product.count}
                     </Text>
                     {product.employeeName && (
-                      <Text style={styles.serviceEmployee}>{capitalizeFirstLetter(product.employeeName)}</Text>
+                      <Text style={styles.serviceEmployee}>
+                        {capitalizeFirstLetter(product.employeeName)}
+                      </Text>
                     )}
                   </View>
                 </View>
                 <View style={styles.servicePriceContainer}>
                   <Text style={styles.servicePrice}>₹ {product.amount}</Text>
-                  {product.employeeCommission && (
-                    <Text style={styles.serviceCommission}>{product.employeeCommission}%</Text>
+                  {product.employeeCommission !== undefined && (
+                    <Text style={styles.serviceCommission}>
+                      {product.employeeCommission}%
+                    </Text>
                   )}
                 </View>
                 <View style={styles.serviceCommissionContainer}>
@@ -1969,55 +2169,63 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
 
 
-      <ModalWithErrorBoundary name="AddServiceForm">
-        <AddServiceFormModal
-          isVisible={showAddServiceFormModal}
-          onClose={() => setShowAddServiceFormModal(false)}
-          onServiceAdded={handleNewServiceAdded}
-          customerIds={customerId}
-          salonId={salonId}
-          prefilledServiceName={serviceModalData.name} // Pass the prefilled name
-        />
-      </ModalWithErrorBoundary>
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddServiceForm">
+          <AddServiceFormModal
+            isVisible={showAddServiceFormModal}
+            onClose={() => setShowAddServiceFormModal(false)}
+            onServiceAdded={handleNewServiceAdded}
+            customerIds={customerId}
+            salonId={salonId}
+            prefilledServiceName={serviceModalData.name} // Pass the prefilled name
+          />
+        </ModalWithErrorBoundary>
+      </ErrorBoundary>
 
-      <ModalWithErrorBoundary name="AddServiceDetails">
-        <AddServiceModal
-          visible={showAddServiceModal}
-          onClose={() => setShowAddServiceModal(false)}
-          onServiceAdd={(newService) => {
-            setServices(prev => [...prev, newService]);
-            setShowAddServiceModal(false);
-          }}
-          initialData={serviceModalData}
-        />
-      </ModalWithErrorBoundary>
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddServiceDetails">
+          <AddServiceModal
+            visible={showAddServiceModal}
+            onClose={() => setShowAddServiceModal(false)}
+            onServiceAdd={(newService) => {
+              setServices(prev => [...prev, newService]);
+              setShowAddServiceModal(false);
+            }}
+            initialData={serviceModalData}
+          />
+        </ModalWithErrorBoundary>
+      </ErrorBoundary>
 
 
-      <ModalWithErrorBoundary name="AddInventoryModal">
-        <AddInventoryModal
-          visible={showAddInventoryModal}
-          // onClose={() => setShowAddInventoryModal(false)}
-          onClose={() => {
-            setShowAddInventoryModal(false);
-            fetchProducts(); // This will reload the products list
-          }}
-          onProductAdded={handleNewProductAdded}
-          customerIds={customerId}
-          salonId={salonId}
-        />
-      </ModalWithErrorBoundary>
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddInventoryModal">
+          <AddInventoryModal
+            visible={showAddInventoryModal}
+            // onClose={() => setShowAddInventoryModal(false)}
+            onClose={() => {
+              setShowAddInventoryModal(false);
+              fetchProducts(); // This will reload the products list
+            }}
+            onProductAdded={handleNewProductAdded}
+            customerIds={customerId}
+            salonId={salonId}
+          />
+        </ModalWithErrorBoundary>
+      </ErrorBoundary>
 
-      <ModalWithErrorBoundary name="AddInventoryDetails">
-        <AddProductModal
-          visible={showAddProductModal}
-          onClose={() => setShowAddProductModal(false)}
-          onProductAdd={(newProduct) => {
-            setProducts(prev => [...prev, newProduct]);
-            setShowAddProductModal(false);
-          }}
-          initialData={productModalData}
-        />
-      </ModalWithErrorBoundary>
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddInventoryDetails">
+          <AddProductModal
+            visible={showAddProductModal}
+            onClose={() => setShowAddProductModal(false)}
+            onProductAdd={(newProduct) => {
+              setProducts(prev => [...prev, newProduct]);
+              setShowAddProductModal(false);
+            }}
+            initialData={productModalData}
+          />
+        </ModalWithErrorBoundary>
+      </ErrorBoundary>
 
       {showDatePicker && (
         <DateTimePicker
@@ -2027,34 +2235,39 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
           onChange={handleDateChange}
         />
       )}
-      <ModalWithErrorBoundary name="AddCustomer">
-        <AddCustomerModal
-          visible={showAddCustomerForm}
-          onClose={() => {
-            setShowAddCustomerForm(false);
-            // Clear prefilled data when modal closes
-            setPrefilledModalData({
-              clientName: '',
-              clientPhoneNumber: ''
-            });
-          }}
-          salonId={salonId}
-          customerId={customerId}
-          prefilledData={prefilledModalData} // Pass prefilled data
-          onSubmit={handleAddNewCustomer}
-        />
-      </ModalWithErrorBoundary>
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddCustomer">
+          <AddCustomerModal
+            visible={showAddCustomerForm && !isProcessingCustomer} // Ensure modal stays closed during processing
+            onClose={() => {
+              if (!isProcessingCustomer) { // Only allow closing when not processing
+                setShowAddCustomerForm(false);
+                setPrefilledModalData({
+                  clientName: '',
+                  clientPhoneNumber: ''
+                });
+              }
+            }}
+            salonId={salonId}
+            customerId={customerId}
+            prefilledData={prefilledModalData}
+            onSubmit={handleAddNewCustomer}
+          />
+        </ModalWithErrorBoundary>
+      </ErrorBoundary>
 
-      <ModalWithErrorBoundary name="AddDiscount">
-        <AddDiscount
-          visible={showAddDiscountModal}
-          onClose={() => setShowAddDiscountModal(false)}
-          onDiscountAdd={(newDiscount) => {
-            setDiscount(newDiscount);
-            setShowAddDiscountModal(false);
-          }}
-        />
-      </ModalWithErrorBoundary>
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddDiscount">
+          <AddDiscount
+            visible={showAddDiscountModal}
+            onClose={() => setShowAddDiscountModal(false)}
+            onDiscountAdd={(newDiscount) => {
+              setDiscount(newDiscount);
+              setShowAddDiscountModal(false);
+            }}
+          />
+        </ModalWithErrorBoundary>
+      </ErrorBoundary>
     </SafeAreaView>
   );
 };

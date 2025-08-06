@@ -4513,7 +4513,7 @@ const EmployeeProfileScreen = () => {
                             fontWeight: '500',
                             // marginTop: responsiveHeight(1),
                             marginBottom: responsiveHeight(1),
-                          }}>Skill name</Text>
+                          }}>Skill name *</Text>
                           <TextInput
                             style={{
                               backgroundColor: '#f5f5f5',
