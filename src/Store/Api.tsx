@@ -170,6 +170,7 @@ import {
 
 } from '@env';
 import { OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE } from '@env';
+import { BASE_URL } from '../config';
 
 // Define the API headers with subscription key
 
@@ -606,23 +607,19 @@ export async function deleteEmployee(formData: any) {
   }
 }
 
+// SERVICE API FUNCTIONS
 
 export async function createService(serviceFormData: any) {
   try {
-    const CREATE_SERVICE =
-      'https://scissor-track-apim-dev.azure-api.net/services/createService';
+    const CREATE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_SERVICE}`;
 
     console.log(
       'createService Sending Data to API:',
       JSON.stringify(serviceFormData, null, 2),
     );
 
-    const response = await axios.post(CREATE_SERVICE, serviceFormData, {
-
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
+    const response = await axios.post(CREATE_SERVICE_URL, serviceFormData, {
+      headers: apiHeaders
     });
 
     console.log('createService API Response:', response.data);
@@ -641,15 +638,11 @@ export async function createService(serviceFormData: any) {
 
 export async function getAllServiceList(customerId: any, salonId: any) {
   try {
-    const GET_ALL_SERVICE_LIST =
-      'https://scissor-track-apim-dev.azure-api.net/services/getAllService';
+    const GET_ALL_SERVICE_LIST = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_SERVICE_LIST}`;
     const response = await axios.get(
       `${GET_ALL_SERVICE_LIST}?customerId=${customerId}&salonId=${salonId}`,
       {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
+        headers: apiHeaders
       }
     );
     return response.data;
@@ -657,33 +650,25 @@ export async function getAllServiceList(customerId: any, salonId: any) {
     return error;
   }
 }
+
 export async function createCategoryService(
   customerId: string,
   salonId: any,
   data: { serviceCategoryName: string }
 ) {
   try {
-    const CREATE_CATEGORY_SERVICE =
-      'https://scissor-track-apim-dev.azure-api.net/categoryService/createCategoryService';
+    const CREATE_CATEGORY_SERVICE = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_SERVICE_CATEGORY}`;
 
-    const response = await axios.post(
-      CREATE_CATEGORY_SERVICE,
-      {
-        customerId: customerId,
-        salonId: salonId,
-        serviceCategoryName: data.serviceCategoryName,
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-    console.log('🔵 Request Payload:', {
-      customerId: customerId,
-      salonId: salonId,
+    const payload = {
+      customerId,
+      salonId,
       serviceCategoryName: data.serviceCategoryName,
+    };
+
+    console.log('🔵 Request Payload:', JSON.stringify(payload, null, 2));
+
+    const response = await axios.post(CREATE_CATEGORY_SERVICE, payload, {
+      headers: apiHeaders // Using the predefined headers from your Api.tsx
     });
 
     console.log('✅ createCategoryService Response:', response.data);
@@ -694,13 +679,202 @@ export async function createCategoryService(
   }
 }
 
+export async function getAllServiceCategory(
+  customerId: string,
+  salonId: any
+) {
+  try {
+    const GET_ALL_SERVICE_CATEGORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_SERVICE_CATEGORY}`;
+
+    const response = await axios.get(GET_ALL_SERVICE_CATEGORY_URL, {
+      params: { 
+        customerId, 
+        salonId 
+      },
+      headers: apiHeaders
+    });
+
+    console.log('✅ Service Categories Response:', JSON.stringify(response.data, null, 2));
+
+    if (!response.data || response.data.length === 0) {
+      console.warn('⚠️ No service categories found');
+      return []; // Return empty array instead of undefined
+    }
+
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Failed to fetch service categories:', error.response?.data || error.message);
+    throw new Error(error.response?.data?.message || 'Failed to fetch service categories');
+  }
+}
+
+export async function deleteService(serviceData: any) {
+  try {
+    const DELETE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_DELETE_SERVICE}`;
+    
+    const response = await axios.post(DELETE_SERVICE_URL, serviceData, {
+      headers: apiHeaders
+    });
+
+    console.log('🚀 Service Deleted Successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Delete Service Error:', error.response?.data || error.message);
+    throw error; // Re-throw the error for handling in the calling component
+  }
+}
+
+export async function updateService(updateServiceData: any) {
+  try {
+    const UPDATE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_SERVICE}`;
+
+    // Construct the payload properly
+    const payload = {
+      customerId: updateServiceData.customerId,
+      salonId: updateServiceData.salonId,
+      serviceId: updateServiceData.serviceId,
+      serviceName: updateServiceData.serviceName,
+      serviceCategoryId: updateServiceData.serviceCategoryId,
+      serviceProviderEmployees: updateServiceData.serviceProviderEmployees || [],
+      serviceAmount: updateServiceData.serviceAmount,
+      serviceProviderEmployeesToRemove: updateServiceData.serviceProviderEmployeesToRemove || [],
+      serviceAmountId: updateServiceData.serviceAmountId,
+      avgProcessingTime: updateServiceData.avgProcessingTime,
+      repetitionInterval: updateServiceData.repetitionInterval,
+      employeeCommission: updateServiceData.employeeCommission
+    };
+
+    console.log('🚀 Update Service Payload:', JSON.stringify(payload, null, 2));
+
+    const response = await axios.post(UPDATE_SERVICE_URL, payload, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Update Service Response:', {
+      status: response.status,
+      data: response.data
+    });
+
+    return {
+      success: true,
+      data: response.data,
+      status: response.status
+    };
+    
+  } catch (error: any) {
+    console.error('❌ Update Service Error:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+
+    throw { // Throw the error instead of returning it
+      success: false,
+      error: error.response?.data || error.message,
+      status: error.response?.status || 500
+    };
+  }
+}
+
+export async function getSingleServiceData(
+  customerId: any,
+  salonId: any,
+  serviceId: any,
+) {
+  try {
+    const GET_SINGLE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SIGNLE_SERVICE}`;
+    
+    console.log('Fetching service data:', { customerId, salonId, serviceId });
+
+    const response = await axios.get(
+      `${GET_SINGLE_SERVICE_URL}?customerId=${customerId}&salonId=${salonId}&serviceId=${serviceId}`,
+      {
+        headers: apiHeaders
+      }
+    );
+
+    console.log('Single Service API Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Full API Error:', error);
+    if (error.response) {
+      console.error('❌ Response Data:', error.response.data);
+      console.error('❌ Response Status:', error.response.status);
+      console.error('❌ Response Headers:', error.response.headers);
+    }
+    throw new Error(error.response?.data?.message || error.message || 'Failed to fetch service data');
+  }
+}
+
+// INVENTORY API FUNCTIONS
+
+export async function createProduct(productData: any) {
+  const maxRetries = 3;
+  const retryDelay = 1000; // 1 second delay between retries
+  try {
+    const CREATE_INVENTORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_PRODUCT}`;
+    
+    const response = await axios.post(CREATE_INVENTORY_URL, productData, {
+      headers: apiHeaders
+    });
+    
+    console.log('Product created successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error creating product:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getAllProducts(customerId: any, salonId: any, productCategoryId?: string) {
+  try {
+    const GET_INVENTORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_PRODUCT_LIST}`;
+    
+    // Construct query parameters
+    const params = new URLSearchParams();
+    params.append('customerId', customerId);
+    params.append('salonId', salonId);
+    if (productCategoryId) {
+      params.append('productCategoryId', productCategoryId);
+    }
+
+    const response = await axios.get(
+      `${GET_INVENTORY_URL}?${params.toString()}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('✅ Products fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching products:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getSingleProduct(customerId: string, salonId: string, productId: string) {
+  try {
+    const SINGLE_PRODUCT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_PRODUCT}`;
+    
+    const response = await axios.get(
+      `${SINGLE_PRODUCT_URL}?customerId=${customerId}&salonId=${salonId}&productId=${productId}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('Single product fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching single product:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
 export async function createProductCategory(data: {
   customerId: string,
   salonId: string,
   productCategoryName: string
 }) {
   try {
-    const CREATE_PRODUCT_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/createCategoryProduct';
+    const CREATE_PRODUCT_CATEGORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_PRODUCT_CATEGORY}`;
 
     const payload = {
       customerId: data.customerId,
@@ -727,81 +901,6 @@ export async function createProductCategory(data: {
   }
 }
 
-export async function getProductCategoryList(customerId: string, salonId: string) {
-  try {
-    const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/categoryProduct/getAllProductCategoryList';
-    const response = await axios.get(
-      `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}`,
-      { headers: apiHeaders }
-    );
-
-    console.log('Product categories fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching product categories:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function createProduct(productData: any) {
-  const maxRetries = 3;
-  const retryDelay = 1000; // 1 second delay between retries
-  try {
-    const CREATE_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/createInventory';
-    const response = await axios.post(CREATE_INVENTORY_URL, productData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-    console.log('Product created successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error creating product:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function getSingleProduct(customerId: string, salonId: string, productId: string) {
-  try {
-    const SINGLE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/singleInventory';
-    const response = await axios.get(
-      `${SINGLE_PRODUCT_URL}?customerId=${customerId}&salonId=${salonId}&productId=${productId}`,
-      { headers: apiHeaders }
-    );
-
-    console.log('Single product fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching single product:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function deleteProduct(data: {
-  customerId: string;
-  salonId: string;
-  inventoryId: string;
-  productId: string;
-  productStatus: string;
-}) {
-  try {
-    const DELETE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/deleteInventory';
-
-    console.log('📤 Deleting product with data:', data);
-
-    const response = await axios.post(DELETE_PRODUCT_URL, data, {
-      headers: apiHeaders
-    });
-
-    console.log('✅ Product deleted successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('❌ Error deleting product:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
 export async function updateProduct(data: {
   customerId: string;
   salonId: string;
@@ -823,9 +922,9 @@ export async function updateProduct(data: {
   };
 }) {
   try {
-    const UPDATE_PRODUCT_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/updateInventory';
+    const UPDATE_PRODUCT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_PRODUCT}`;
 
-    console.log('📤 Updating product with data:', data);
+    console.log('📤 Updating product with data:', JSON.stringify(data, null, 2));
 
     const response = await axios.post(UPDATE_PRODUCT_URL, data, {
       headers: apiHeaders
@@ -834,11 +933,673 @@ export async function updateProduct(data: {
     console.log('✅ Product updated successfully:', response.data);
     return response.data;
   } catch (error: any) {
-    console.error('❌ Error updating product:', error?.response?.data || error.message);
+    console.error('❌ Error updating product:');
+    if (error.response) {
+      console.error('Status:', error.response.status);
+      console.error('Data:', error.response.data);
+      console.error('Headers:', error.response.headers);
+    } else {
+      console.error('Message:', error.message);
+    }
     throw error;
   }
 }
 
+export async function deleteProduct(data: {
+  customerId: string;
+  salonId: string;
+  inventoryId: string;
+  productId: string;
+  productStatus: string;
+}) {
+  try {
+    const DELETE_PRODUCT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_DELETE_PRODUCT}`;
+
+    console.log('📤 Deleting product with data:', data);
+
+    const response = await axios.post(DELETE_PRODUCT_URL, data, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Product deleted successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error deleting product:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+    throw error;
+  }
+}
+
+export async function getProductCategoryList(customerId: string, salonId: string) {
+  try {
+    const GET_PRODUCT_CATEGORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_PRODUCT_CATEGORY_LIST}`;
+    
+    const response = await axios.get(
+      `${GET_PRODUCT_CATEGORY_URL}?customerId=${customerId}&salonId=${salonId}`,
+      { headers: apiHeaders }
+    );
+
+    console.log('✅ Product categories fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error(
+      '❌ Error fetching product categories:', 
+      error.response?.data || error.message
+    );
+    console.error('❌ Full error object:', error);
+    throw error;
+  }
+}
+
+export async function createBrand(vendorData: any) {
+  try {
+    const CREATE_BRAND_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_BRAND}`;
+    
+    console.log('🚀 Sending brand data:', JSON.stringify(vendorData, null, 2));
+    
+    const response = await axios.post(CREATE_BRAND_URL, vendorData, {
+      headers: apiHeaders
+    });
+    
+    console.log('✅ Brand created successfully:', response.data);
+    return response.data;
+    
+  } catch (error: any) {
+    console.error('❌ Brand creation failed:', {
+      error: error.message,
+      response: error.response?.data,
+      status: error.response?.status,
+      headers: error.response?.headers
+    });
+    throw error; // Re-throw the error so calling code can handle it
+  }
+}
+
+export async function getAllBrand(customerId: string, salonId: string) {
+  try {
+    const GET_ALL_BRAND_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_BRAND}`;
+    
+    const response = await axios.get(
+      `${GET_ALL_BRAND_URL}?customerId=${customerId}&salonId=${salonId}`,
+      {
+        headers: apiHeaders
+      }
+    );
+    
+    console.log('Brands fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching brands:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+// CLIENT API FUNCTIONS
+
+export async function createClient(clientData: any) {
+  try {
+    const CREATE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_CLIENT}`;
+
+    const response = await axios.post(CREATE_CLIENT_URL, clientData, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Client created successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Client creation error:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+    
+    if (error.response) {
+      console.error('❌ Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.error('❌ No response received:', error.request);
+    } else {
+      console.error('❌ Request setup error:', error.message);
+    }
+    
+    throw error;
+  }
+}
+
+export async function getAllClientList(
+  customerId: string,
+  idSalon: string,
+  clientId?: string
+) {
+  try {
+    const GET_ALL_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_CLIENT}`;
+    
+    // Build query parameters
+    const params = new URLSearchParams();
+    params.append('customerId', customerId);
+    params.append('salonId', idSalon);
+    if (clientId) params.append('clientId', clientId);
+
+    const response = await axios.get(`${GET_ALL_CLIENT_URL}?${params.toString()}`, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Client list fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Client list fetch error:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+    throw error;
+  }
+}
+
+export async function deleteClient(formData: any) {
+  try {
+    const DELETE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_DELETE_CLIENT}`;
+
+    const response = await axios.post(DELETE_CLIENT_URL, formData, {
+      headers: apiHeaders
+    });
+
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Delete Client Error:', error.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function updateClient(formData: any) {
+  try {
+    const UPDATE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_CLIENT}`;
+    const response = await axios.post(UPDATE_CLIENT_URL, formData, {
+      headers: apiHeaders
+    });
+
+    return response;
+  } catch (error: any) {
+    console.log('error', error);
+    return error;
+  }
+}
+
+export async function getSingleClient(
+  customerId: any,
+  salonId: any,
+  clientId: any,
+) {
+  try {
+    const GET_SINGLE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_CLIENT}`;
+
+    const url = `${GET_SINGLE_CLIENT_URL}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`;
+
+
+    const response = await axios.get(url, {
+      headers: apiHeaders
+    });
+
+    console.log('Single Client Data:', response.data);
+    return response.data;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw error;
+  }
+}
+
+// EXPENSE API FUNCTIONS
+
+export async function getAllExpensesList(
+  customerId: any,
+  salonId: any,
+  filterDate: string
+) {
+  try {
+    const GET_ALL_EXPENSES_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_EXPENSES_LIST}`;
+    const response = await axios.get(
+      `${GET_ALL_EXPENSES_URL}?customerId=${customerId}&salonId=${salonId}&filterDate=${filterDate}`,
+      {
+        headers: apiHeaders
+      }
+    );
+    
+    console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
+    
+    // Handle 404 case where data is not found
+    if (response.data.statusCode === 404) {
+      return { expenses: [], summary: response.data.data?.summary || {} };
+    }
+    
+    // Return the expenses array and summary from the response
+    return {
+      expenses: response.data.data?.expenses || [],
+      summary: response.data.data?.summary || {}
+    };
+  } catch (error: any) {
+    console.error('Error fetching expenses:', error);
+    // Return empty arrays in case of error
+    return { expenses: [], summary: {} };
+  }
+}
+
+export async function CreateExpenses(expenseData: any) {
+  try {
+    const CREATE_EXPENSE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_EXPENSE}`;
+    const response = await axios.post(
+      CREATE_EXPENSE_URL,
+      {
+        ...expenseData,
+        expenseCategoryId: expenseData.categoryId,
+        expenseCategoryName: expenseData.categoryName,
+      },
+      { headers: apiHeaders }
+    );
+    console.log('Expense created successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+
+export async function getSingleExpense(
+  customerId: any,
+  salonId: any,
+  expenseId: any,
+  expenseCreatedDate: any,
+) {
+  try {
+    const GET_SINGLE_EXPENSE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_EXPENSE}`;
+    console.log('Fetching Expense:', { customerId, salonId, expenseId, expenseCreatedDate });
+    // Validate required parameters
+    if (!customerId || !salonId || !expenseId || !expenseCreatedDate) {
+      throw new Error('Missing required parameters');
+    }
+
+    const response = await axios.get(GET_SINGLE_EXPENSE_URL, {
+      params: {
+        customerId,
+        salonId,
+        expenseId,
+        expenseCreatedDate,
+      },
+      headers: apiHeaders
+    });
+    // console.log('Single expense fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Server responded with:', error.response.data);
+    } else if (error.request) {
+      console.log('No response received:', error.request);
+    } else {
+      console.log('Error setting up request:', error.message);
+    }
+    throw error;
+  }
+}
+
+export async function UpdateExpense(ExpenseData: any) {
+  try {
+    const UPDATE_EXPENSE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_EXPENSE}`;
+    const response = await axios.post(UPDATE_EXPENSE_URL, ExpenseData, {
+      headers: apiHeaders
+    }
+    );
+    console.log('Expense updated successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+
+export async function DeleteExpense(deleteData: any, salonId: any, expenseId: any, expenseCreatedDate: any) {
+  try {
+    const DELETE_EXPENSE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_DELETE_EXPENSE}`;
+
+    // Ensure we're sending the correct payload with expenseStatus
+    const payload = {
+      ...deleteData,
+      expenseStatus: 'delete',  // Add this field to mark it for deletion
+    };
+
+    console.log('Delete Expense Payload:', payload);
+
+    const response = await axios.post(DELETE_EXPENSE_URL, payload, {
+      headers: apiHeaders
+    });
+
+    if (response.status === 200) {
+      console.log('Delete Expense Success:', response.data);
+      return response;
+    } else {
+      throw new Error('Delete operation failed');
+    }
+  } catch (error: any) {
+    console.error('Delete Expense Error:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+
+export async function createExpenseCategory(categoryData: any) {
+  try {
+    const CREATE_EXPENSE_CATEGORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_EXPENSE_CATEGORY}`;
+
+    // Format the request payload to match API expectations exactly
+    const payload = {
+      customerId: categoryData.customerId,
+      salonId: categoryData.salonId,
+      expenseCategoryName: categoryData.expenseCategoryName, // Changed from categoryName to expenseCategoryName
+      expenseCategoryStatus: 'active'  // Changed from categoryStatus to expenseCategoryStatus
+    };
+
+    console.log('Creating expense category:', payload);
+
+    console.log('Sending category creation request:', payload);
+
+    const response = await axios.post(CREATE_EXPENSE_CATEGORY_URL, payload, {
+      headers: apiHeaders
+    });
+    console.log('Expense category created successfully:', response.data);
+    return response;
+  } catch (error: any) {
+    if (error.response) {
+      console.error('Server Error Details:', {
+        status: error.response.status,
+        data: error.response.data,
+        message: error.response.statusText
+      });
+    }
+    throw error;
+  }
+}
+
+export async function getExpenseCategories(customerId: string, salonId: any) {
+  try {
+    const GET_EXPENSE_CATEGORIES_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_EPENSE_CATEGORY_LIST}`;
+    const response = await axios.get(GET_EXPENSE_CATEGORIES_URL, {
+      params: {
+        customerId,
+        salonId
+      },
+      headers: apiHeaders
+    });
+
+    console.log('Expense categories fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching expense categories:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function UpdateExpenseCategory(CategoryData: any) {
+  try {
+    const UPDATE_EXPENSE_CATEGORY_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_EXPENSE_CATEGORY}`;
+    const response = await axios.post(UPDATE_EXPENSE_CATEGORY_URL, CategoryData, {
+      headers: apiHeaders
+    }
+    );
+    console.log('Expense category updated successfully:', response.data);
+    return response;
+  } catch (err: any) {
+    if (err.response) {
+      console.log('Server responded with:', err.response.data);
+    } else if (err.request) {
+      console.log('No response received:', err.request);
+    } else {
+      console.log('Error setting up request:', err.message);
+    }
+    throw err;
+  }
+}
+
+export const getSingleExpenseCategory = async (
+  customerId: any,
+  salonId: any,
+  categoryId: any
+) => {
+  try {
+    const GET_SINGLE_EXPENSE_CATEGORY_URL = 
+      `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_EXPENSE_CATEGORY}`;
+
+    const response = await axios.get(GET_SINGLE_EXPENSE_CATEGORY_URL, {
+      params: {
+        customerId,
+        salonId,
+        categoryId
+      },
+      headers: apiHeaders
+    });
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching single expense category:', error);
+    throw error;
+  }
+};
+
+
+// Invoice API functions
+
+export async function createInvoice(invoiceData: any) {
+  try {
+    const CREATE_INVOICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_INVOICE}`;
+
+    // Log the exact request payload
+    console.log('Creating invoice with API payload:', {
+      url: CREATE_INVOICE_URL,
+      invoiceDate: invoiceData.invoiceDate,
+      invoiceMetaDate: invoiceData.invoiceMetaDate,
+      fullPayload: invoiceData
+    });
+
+    const response = await axios.post(CREATE_INVOICE_URL, invoiceData, {
+      headers: apiHeaders
+    });
+
+    // Log the API response
+    console.log('Invoice API Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      data: response.data
+    });
+
+    return response;
+  } catch (error: any) {
+    console.error('Error creating invoice:', {
+      message: error?.message,
+      response: error?.response?.data,
+      request: error?.config?.data
+    });
+    throw error;
+  }
+}
+
+export async function getSingleInvoice(
+  customerId: any,
+  // salonId: any,
+  idSalon: any,
+  invoiceId: any,
+  invoiceDate: any,
+) {
+  try {
+    const GET_SINGLE_INVOICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_INVOICE}`;
+    
+    const response = await axios.get(
+      `${GET_SINGLE_INVOICE_URL}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}&invoiceId=${invoiceId}`,
+      {
+        headers: apiHeaders
+      }
+    );
+
+    console.log('✅ Single invoice fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching single invoice:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getAllInvoice(
+  customerId: any,
+  idSalon: any,
+  formattedDate: any,
+) {
+  try {
+    const GET_ALL_INVOICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_INVOICE}`;
+    
+    const response = await axios.get(
+      `${GET_ALL_INVOICE_URL}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${formattedDate}`,
+      {
+        headers: apiHeaders
+      }
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching invoices:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+// Dashboard API functions
+
+export async function getTotalService(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
+  try {
+    const GET_TOTAL_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_TOTAL_SERVICE}`;
+    const response = await axios.get(GET_TOTAL_SERVICE_URL, {
+      params: { customerId, salonId, invoiceDate, expDate },
+      headers: apiHeaders
+    });
+
+    // console.log('✅ Total Service Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching total service:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getNetProfit(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
+  try {
+    const GET_NET_PROFIT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_NET_PROFIT}`;
+    const response = await axios.get(GET_NET_PROFIT_URL, {
+      params: { customerId, salonId, invoiceDate, expDate },
+      headers: apiHeaders
+    });
+
+    // console.log('✅ Net Profit Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching net profit:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getTotalEarning(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_TOTAL_EARNING_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_TOTAL_EARNING}`;
+    const response = await axios.get(GET_TOTAL_EARNING_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: apiHeaders
+    });
+
+    // console.log('✅ Total Earning Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching total earning:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getTotalExpense(customerId: string, salonId: string, expDate: string) {
+  try {
+    const GET_TOTAL_EXPENSE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_TOTAL_EXPENSE}`;
+    const response = await axios.get(GET_TOTAL_EXPENSE_URL, {
+      // params: { customerId, salonId, invoiceDate, expDate },
+      params: { customerId, salonId, expDate },
+      headers: apiHeaders
+    });
+
+    // console.log('✅ Total Expense Response:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error fetching total expense:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getProductIncome(customerId: string, salonId: string, invoiceDate: string) {
+  try {
+    const GET_PRODUCT_INCOME_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_PRODUCT_INCOME}`;
+    const response = await axios.get(GET_PRODUCT_INCOME_URL, {
+      params: { customerId, salonId, invoiceDate },
+      headers: apiHeaders
+    });
+    return {
+      data: response.data.data?.productIncome || 0,
+      statuscode: response.data.statuscode,
+      message: response.data.message
+    };
+  } catch (error: any) {
+    console.error('❌ Error fetching product income:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+// LOGOUT SESSION API FUNCTION
+
+export async function logoutSession(customerId: string, salonId?: string) {
+  try {
+    const LOGOUT_SESSION_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_LOGOUT_SESSION}`;
+
+    const payload = {
+      action: 'clearSession',
+      customerId,
+      ...(salonId && { salonId }),
+    };
+
+    console.log('📤 Logging out session with payload:', payload);
+
+    const response = await axios.post(LOGOUT_SESSION_URL, payload, {
+      headers: apiHeaders
+    });
+
+    console.log('✅ Logout session successful:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('❌ Error logging out session:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+
+
+// Unused
 
 export async function createServiceCategory(categoryData: any) {
   console.log('📤 Creating Service Category...', categoryData);
@@ -867,62 +1628,7 @@ export async function createServiceCategory(categoryData: any) {
     };
   }
 }
-export async function getAllServiceCategory(
-  customerId: string,
-  salonId: any
-) {
-  // console.log('📤 Fetching service categories...');
 
-  const GET_ALL_SERVICE_CATEGORY = 'https://scissor-track-apim-dev.azure-api.net/categoryService/getAllCategoryService';
-
-  // console.log('🔹 API URL:', GET_ALL_SERVICE_CATEGORY);
-  // console.log('🔹 Params:', { customerId, salonId });
-
-  try {
-    const response = await axios.get(GET_ALL_SERVICE_CATEGORY, {
-      params: { customerId, salonId },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
-      },
-    });
-
-    // console.log('✅ API Response:', JSON.stringify(response.data, null, 2));
-
-    if (!response.data || response.data.length === 0) {
-      // console.warn('🚨 No categories found in API response');
-    }
-
-    return response.data;
-  } catch (error: any) {
-    // console.error('❌ API Error:', error?.response?.data || error.message);
-    return { success: false, error: 'Failed to fetch service categories' };
-  }
-}
-
-
-
-
-export async function getAllProducts(customerId: any, salonId: any, productCategoryId?: string) {
-  try {
-    const GET_INVENTORY_URL = 'https://scissor-track-apim-dev.azure-api.net/inventory/getInventory';
-    const response = await axios.get(
-      `${GET_INVENTORY_URL}?customerId=${customerId}&salonId=${salonId}&productCategoryId=${productCategoryId || ''}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-
-    console.log('Products fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching products:', error?.response?.data || error.message);
-    throw error;
-  }
-}
 
 export async function createVendor(vendorData: any) {
   try {
@@ -938,17 +1644,7 @@ export async function createVendor(vendorData: any) {
   }
 }
 
-export async function createBrand(vendorData: any) {
-  try {
-    const CREATE_BRAND_URL = 'https://scissor-track-apim-dev.azure-api.net/brand/createBrand';
-    const response = await axios.post(CREATE_BRAND_URL, vendorData, {
-      headers: apiHeaders
-    });
-    return response;
-  } catch (error: any) {
-    console.log('error', error);
-  }
-}
+
 
 export async function createDailyService(dailyData: any) {
   try {
@@ -987,78 +1683,6 @@ export async function createDailyProduct(productData: any) {
 }
 
 
-export async function deleteService(serviceData: any) {
-  try {
-    const DELETE_SERVICE = 'https://scissor-track-apim-dev.azure-api.net/services/serviceDelete'
-    const response = await axios.post(DELETE_SERVICE, serviceData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-    console.log('🚀 ~ file: Api.tsx:392 ~ deleteService ~ response:', response);
-
-    return response;
-  } catch (error: any) {
-    console.log('error', error);
-  }
-}
-export async function updateService(updateServiceData: any) {
-  try {
-    const UPDATE_SERVICE = 'https://scissor-track-apim-dev.azure-api.net/services/updateService';
-
-    // Log the request payload for debugging
-    console.log('📤 Update Service Request Payload:', {
-      customerId: updateServiceData.customerId,
-      salonId: updateServiceData.salonId,
-      serviceId: updateServiceData.serviceId,
-      serviceName: updateServiceData.serviceName,
-      serviceCategoryId: updateServiceData.serviceCategoryId,
-      serviceProviderEmployees: updateServiceData.serviceProviderEmployees,
-      serviceAmount: updateServiceData.serviceAmount,
-      serviceProviderEmployeesToRemove: updateServiceData.serviceProviderEmployeesToRemove,
-      serviceAmountId: updateServiceData.serviceAmountId,
-      avgProcessingTime: updateServiceData.avgProcessingTime,
-      repetitionInterval: updateServiceData.repetitionInterval,
-      employeeCommission: updateServiceData.employeeCommission
-    });
-
-    const response = await axios.post(UPDATE_SERVICE, updateServiceData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    // Log the response for debugging
-    console.log('✅ Update Service Response:', {
-      status: response.status,
-      data: response.data
-    });
-
-    if (response.status === 200 || response.data?.statuscode === 200) {
-      return {
-        success: true,
-        data: response.data,
-        status: response.status
-      };
-    } else {
-      throw new Error(response.data?.message || 'Failed to update service');
-    }
-  } catch (error: any) {
-    console.error('❌ Update Service Error:', {
-      message: error.message,
-      response: error.response?.data,
-      status: error.response?.status
-    });
-
-    return {
-      success: false,
-      error: error.response?.data || error.message,
-      status: error.response?.status || 500
-    };
-  }
-}
 export async function updateServiceCategory(formData: any) {
   try {
     const response = await axios.post(UPDATE_SERVICE_CATEGORY, formData, {
@@ -1090,163 +1714,6 @@ export async function deleteServiceCategory(formData: any) {
     return error;
   }
 }
-export async function getSingleServiceData(
-  customerId: any,
-  salonId: any,
-  serviceId: any,
-) {
-  try {
-    const GET_SINGLE_SERVICE_URL = 'https://scissor-track-apim-dev.azure-api.net/services/getSingleService';
-    console.log('Fetching service data:', { customerId, salonId, serviceId });
-
-    const response = await axios.get(
-      `${GET_SINGLE_SERVICE_URL}?customerId=${customerId}&salonId=${salonId}&serviceId=${serviceId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-
-    // console.log('Single Service API Response:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching single service:', {
-      message: error.message,
-      response: error.response?.data,
-      status: error.response?.status
-    });
-    throw error;
-  }
-}
-
-export async function createClient(clientData: any) {
-  try {
-    const CREATE_CLIENT =
-      'https://scissor-track-apim-dev.azure-api.net/client/createClient';
-
-    const response = await axios.post(CREATE_CLIENT, clientData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    console.log('Client created successfully:', response.data);
-    return response;
-  } catch (error: any) {
-    if (error.response) {
-      console.log('Server responded with:', error.response.data);
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-    } else {
-      console.log('Error setting up request:', error.message);
-    }
-    throw error;
-  }
-}
-
-export async function getAllClientList(
-  customerId: any,
-  idSalon: any,
-  clientId: any,
-) {
-  try {
-    const GET_ALL_CLIENT =
-      'https://scissor-track-apim-dev.azure-api.net/client/readClient';
-
-    const response = await axios.get(
-      `${GET_ALL_CLIENT}?customerId=${customerId}&salonId=${idSalon}&clientId=${clientId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-
-    console.log('Client list fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    if (error.response) {
-      console.log('Server responded with:', error.response.data);
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-    } else {
-      console.log('Error setting up request:', error.message);
-    }
-    throw error;
-  }
-}
-
-export async function deleteClient(formData: any) {
-  try {
-    const DELETE_CLIENT =
-      'https://scissor-track-apim-dev.azure-api.net/client/deleteClient';
-
-    const response = await axios.post(DELETE_CLIENT, formData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    return response;
-  } catch (error: any) {
-    console.log('error', error);
-    return error;
-  }
-}
-
-export async function updateClient(formData: any) {
-  try {
-    const UPDATE_CLIENT = 'https://scissor-track-apim-dev.azure-api.net/client/updateClient';
-    const response = await axios.post(UPDATE_CLIENT, formData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    return response;
-  } catch (error: any) {
-    console.log('error', error);
-    return error;
-  }
-}
-
-export async function getSingleClient(
-  customerId: any,
-  salonId: any,
-  clientId: any,
-) {
-  try {
-    const GET_SINGLE_CLIENT =
-      'https://scissor-track-apim-dev.azure-api.net/client/readSingleClient';
-    const response = await axios.get(
-      `${GET_SINGLE_CLIENT}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-
-    console.log('Single Client Data:', response.data);
-    return response.data;
-  } catch (error: any) {
-    if (error.response) {
-      console.log('Server responded with:', error.response.data);
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-    } else {
-      console.log('Error setting up request:', error.message);
-    }
-    throw error;
-  }
-}
 
 export async function getAllVendor(customerId: any, salonId: any) {
   try {
@@ -1263,26 +1730,6 @@ export async function getAllVendor(customerId: any, salonId: any) {
   } catch (error: any) {
     console.log('error', error);
     return error;
-  }
-}
-
-export async function getAllBrand(customerId: any, salonId: any) {
-  try {
-    const GET_ALL_BRAND_URL = 'https://scissor-track-apim-dev.azure-api.net/brand/getAllBrand';
-    const response = await axios.get(
-      `${GET_ALL_BRAND_URL}?customerId=${customerId}&salonId=${salonId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      },
-    );
-    console.log('Brands fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching brands:', error?.response?.data || error.message);
-    throw error;
   }
 }
 
@@ -1405,95 +1852,6 @@ export async function getOpeningBalances(customerId: any, idSalon: any) {
   }
 }
 
-export async function createInvoice(invoiceData: any) {
-  try {
-    const CREATE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/createInvoice';
-
-    // Log the exact request payload
-    console.log('Creating invoice with API payload:', {
-      url: CREATE_INVOICE_URL,
-      invoiceDate: invoiceData.invoiceDate,
-      invoiceMetaDate: invoiceData.invoiceMetaDate,
-      fullPayload: invoiceData
-    });
-
-    const response = await axios.post(CREATE_INVOICE_URL, invoiceData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    // Log the API response
-    console.log('Invoice API Response:', {
-      status: response.status,
-      statusText: response.statusText,
-      data: response.data
-    });
-
-    return response;
-  } catch (error: any) {
-    console.error('Error creating invoice:', {
-      message: error?.message,
-      response: error?.response?.data,
-      request: error?.config?.data
-    });
-    throw error;
-  }
-}
-
-export async function getSingleInvoice(
-  customerId: any,
-  // salonId: any,
-  idSalon: any,
-  invoiceId: any,
-  invoiceDate: any,
-) {
-  try {
-    const GET_SINGLE_INVOICE_URL = 'https://scissor-track-apim-dev.azure-api.net/inVoice/getSingleInvoice';
-    const response = await axios.get(
-      `${GET_SINGLE_INVOICE_URL}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${invoiceDate}&invoiceId=${invoiceId}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-
-    console.log('Single invoice fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching single invoice:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function getAllInvoice(
-  customerId: any,
-  idSalon: any,
-  formattedDate: any,
-) {
-  try {
-    const GET_ALL_INVOICE = 'https://scissor-track-apim-dev.azure-api.net/inVoice/getAllInvoice'
-    const response = await axios.get(
-      `${GET_ALL_INVOICE}?customerId=${customerId}&salonId=${idSalon}&invoiceDate=${formattedDate}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-
-    // console.log('Invoices fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching invoices:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
 export async function getParticularEmployeeProduct(
   customerId: any,
   idSalon: any,
@@ -1554,8 +1912,6 @@ export async function createErrorApi(data: any) {
     return error;
   }
 }
-
-
 
 export async function getSingleVendorApi(
   customerId: any,
@@ -1632,426 +1988,3 @@ export async function getSingleProductApi(
 //     throw { error };
 //   }
 // }
-
-export async function getAllExpensesList(
-  customerId: any,
-  salonId: any,
-  filterDate: string
-) {
-  try {
-    const getAllExpensesUrl = 'https://scissor-track-apim-dev.azure-api.net/expense/getAllExpenses';
-    const response = await axios.get(
-      `${getAllExpensesUrl}?customerId=${customerId}&salonId=${salonId}&filterDate=${filterDate}`,
-      {
-        headers: {
-          ...headers,
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      },
-    );
-    
-    console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
-    
-    // Handle 404 case where data is not found
-    if (response.data.statusCode === 404) {
-      return { expenses: [], summary: response.data.data?.summary || {} };
-    }
-    
-    // Return the expenses array and summary from the response
-    return {
-      expenses: response.data.data?.expenses || [],
-      summary: response.data.data?.summary || {}
-    };
-  } catch (error: any) {
-    console.error('Error fetching expenses:', error);
-    // Return empty arrays in case of error
-    return { expenses: [], summary: {} };
-  }
-}
-
-export async function CreateExpenses(expenseData: any) {
-  try {
-    const CREATE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/createExpense';
-    const response = await axios.post(CREATE_EXPENSE_URL, {
-      ...expenseData,
-      expenseCategoryId: expenseData.categoryId,
-      expenseCategoryName: expenseData.categoryName,
-    }, {
-      headers: {
-        ...headers,
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-    console.log('Expense created successfully:', response.data);
-    return response;
-  } catch (err: any) {
-    if (err.response) {
-      console.log('Server responded with:', err.response.data);
-    } else if (err.request) {
-      console.log('No response received:', err.request);
-    } else {
-      console.log('Error setting up request:', err.message);
-    }
-    throw err;
-  }
-}
-
-
-export async function getSingleExpense(
-  customerId: any,
-  salonId: any,
-  expenseId: any,
-  expenseCreatedDate: any,
-) {
-  try {
-    const GET_SINGLE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/getSingleExpense';
-    console.log('Fetching Expense:', { customerId, salonId, expenseId, expenseCreatedDate });
-    // Validate required parameters
-    if (!customerId || !salonId || !expenseId || !expenseCreatedDate) {
-      throw new Error('Missing required parameters');
-    }
-    const response = await axios.get(GET_SINGLE_EXPENSE_URL, {
-      params: {
-        customerId,
-        salonId,
-        expenseId, // Ensure this is the correct key
-        expenseCreatedDate,
-      },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-    // console.log('Single expense fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    if (error.response) {
-      console.log('Server responded with:', error.response.data);
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-    } else {
-      console.log('Error setting up request:', error.message);
-    }
-    throw error;
-  }
-}
-
-export async function UpdateExpense(ExpenseData: any) {
-  try {
-    const UPDATE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/updateExpense';
-    const response = await axios.post(UPDATE_EXPENSE_URL, ExpenseData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    }
-    );
-    console.log('Expense updated successfully:', response.data);
-    return response;
-  } catch (err: any) {
-    if (err.response) {
-      console.log('Server responded with:', err.response.data);
-    } else if (err.request) {
-      console.log('No response received:', err.request);
-    } else {
-      console.log('Error setting up request:', err.message);
-    }
-    throw err;
-  }
-}
-
-export async function DeleteExpense(deleteData: any, salonId: any, expenseId: any, expenseCreatedDate: any) {
-  try {
-    const DELETE_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/deleteExpense';
-
-    // Ensure we're sending the correct payload with expenseStatus
-    const payload = {
-      ...deleteData,
-      expenseStatus: 'delete',  // Add this field to mark it for deletion
-    };
-
-    console.log('Delete Expense Payload:', payload);
-
-    const response = await axios.post(DELETE_EXPENSE_URL, payload, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    if (response.status === 200) {
-      console.log('Delete Expense Success:', response.data);
-      return response;
-    } else {
-      throw new Error('Delete operation failed');
-    }
-  } catch (error: any) {
-    console.error('Delete Expense Error:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function createExpenseCategory(categoryData: any) {
-  try {
-    const CREATE_EXPENSE_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/createExpenseCategory';
-
-    // Format the request payload to match API expectations exactly
-    const payload = {
-      customerId: categoryData.customerId,
-      salonId: categoryData.salonId,
-      expenseCategoryName: categoryData.expenseCategoryName, // Changed from categoryName to expenseCategoryName
-      expenseCategoryStatus: 'active'  // Changed from categoryStatus to expenseCategoryStatus
-    };
-
-    console.log('Creating expense category:', payload);
-
-    console.log('Sending category creation request:', payload);
-
-    const response = await axios.post(CREATE_EXPENSE_CATEGORY_URL, payload, {
-      headers: {
-        ...headers,
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-    console.log('Expense category created successfully:', response.data);
-    return response;
-  } catch (error: any) {
-    if (error.response) {
-      console.error('Server Error Details:', {
-        status: error.response.status,
-        data: error.response.data,
-        message: error.response.statusText
-      });
-    }
-    throw error;
-  }
-}
-
-
-export async function getExpenseCategories(customerId: string, salonId: any) {
-  try {
-    const GET_EXPENSE_CATEGORIES_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/getExpenseCategories';
-    const response = await axios.get(GET_EXPENSE_CATEGORIES_URL, {
-      params: {
-        customerId,
-        salonId
-      },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    console.log('Expense categories fetched successfully:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching expense categories:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-export async function UpdateExpenseCategory(CategoryData: any) {
-  try {
-    const UPDATE_EXPENSE_CATEGORY_URL = 'https://scissor-track-apim-dev.azure-api.net/expense/updateExpenseCategory';
-    const response = await axios.post(UPDATE_EXPENSE_CATEGORY_URL, CategoryData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    }
-    );
-    console.log('Expense category updated successfully:', response.data);
-    return response;
-  } catch (err: any) {
-    if (err.response) {
-      console.log('Server responded with:', err.response.data);
-    } else if (err.request) {
-      console.log('No response received:', err.request);
-    } else {
-      console.log('Error setting up request:', err.message);
-    }
-    throw err;
-  }
-}
-export const getSingleExpenseCategory = async (
-  customerId: any,
-  salonId: any,
-  categoryId: any
-) => {
-  try {
-    const response = await axios.get(
-      `https://scissor-track-apim-dev.azure-api.net/expense/getSingleExpenseCategory`,
-      {
-        params: {
-          customerId,
-          salonId,
-          categoryId
-        },
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-        }
-      }
-    );
-    return response;
-  } catch (error) {
-    console.error('Error fetching single expense category:', error);
-    throw error;
-  }
-};
-
-export async function getTotalService(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
-  try {
-    const GET_TOTAL_SERVICE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getDailyServiceBalance';
-    const response = await axios.get(GET_TOTAL_SERVICE_URL, {
-      params: { customerId, salonId, invoiceDate, expDate },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    // console.log('✅ Total Service Response:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('❌ Error fetching total service:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function getNetProfit(customerId: string, salonId: string, invoiceDate: string, expDate: string) {
-  try {
-    const GET_NET_PROFIT_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getNetProfit';
-    const response = await axios.get(GET_NET_PROFIT_URL, {
-      params: { customerId, salonId, invoiceDate, expDate },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    // console.log('✅ Net Profit Response:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('❌ Error fetching net profit:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function getTotalEarning(customerId: string, salonId: string, invoiceDate: string) {
-  try {
-    const GET_TOTAL_EARNING_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalEarning';
-    const response = await axios.get(GET_TOTAL_EARNING_URL, {
-      params: { customerId, salonId, invoiceDate },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    // console.log('✅ Total Earning Response:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('❌ Error fetching total earning:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function getTotalExpense(customerId: string, salonId: string, expDate: string) {
-  try {
-    const GET_TOTAL_EXPENSE_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/totalExpense';
-    const response = await axios.get(GET_TOTAL_EXPENSE_URL, {
-      // params: { customerId, salonId, invoiceDate, expDate },
-      params: { customerId, salonId, expDate },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-
-    // console.log('✅ Total Expense Response:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('❌ Error fetching total expense:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-export async function getProductIncome(customerId: string, salonId: string, invoiceDate: string) {
-  try {
-    const GET_PRODUCT_INCOME_URL = 'https://scissor-track-apim-dev.azure-api.net/dashboard/getProductIncome';
-    const response = await axios.get(GET_PRODUCT_INCOME_URL, {
-      params: { customerId, salonId, invoiceDate },
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
-    });
-    return {
-      data: response.data.data?.productIncome || 0,
-      statuscode: response.data.statuscode,
-      message: response.data.message
-    };
-  } catch (error: any) {
-    console.error('❌ Error fetching product income:', error?.response?.data || error.message);
-    throw error;
-  }
-}
-
-// export async function logoutSession(customerId: string, salonId?: string) {
-//   try {
-//     const LOGOUT_SESSION_URL = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/logoutSession';
-    
-//     const payload = salonId 
-//       ? {
-//           customerId: customerId,
-//           salonId: salonId
-//         }
-//       : {
-//           customerId: customerId
-//         };
-
-//     console.log('📤 Logging out session for customerId:', customerId, salonId ? `and salonId: ${salonId}` : '');
-
-//     const response = await axios.post(LOGOUT_SESSION_URL, payload, {
-//       headers: {
-//         'Content-Type': 'application/json',
-//         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-//       }
-//     });
-
-//     console.log('✅ Logout session successful:', response.data);
-//     return response.data;
-//   } catch (error: any) {
-//     console.error('❌ Error logging out session:', error?.response?.data || error.message);
-//     throw error;
-//   }
-// }
-export async function logoutSession(customerId: string, salonId?: string) {
-  try {
-    const LOGOUT_SESSION_URL = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/logoutSession';
-
-    const payload = {
-      action: 'clearSession',
-      customerId,
-      ...(salonId && { salonId }),
-    };
-
-    console.log('📤 Logging out session with payload:', payload);
-
-    const response = await axios.post(LOGOUT_SESSION_URL, payload, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
-      },
-    });
-
-    console.log('✅ Logout session successful:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('❌ Error logging out session:', error?.response?.data || error.message);
-    throw error;
-  }
-}
