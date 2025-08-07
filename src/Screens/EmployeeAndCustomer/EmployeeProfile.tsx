@@ -35,7 +35,8 @@ import {
   UpdateEmployee,
   getAllEmployeeSkillsList,
   getAllServiceList,
-  getSingleSalon
+  getSingleSalon,
+  createEmployeeSkill
 } from '../../Store/Api';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import DateTimePickerModal from "react-native-modal-datetime-picker";
@@ -867,22 +868,40 @@ const EmployeeProfileScreen = () => {
   //   setIsLoadingSkills(true);
   //   try {
   //     const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-
-  //     // ✅ Directly map response.data
+  
   //     if (Array.isArray(response?.data)) {
+  //       // Format skills from API
   //       const formattedSkills = response.data.map(skill => ({
-  //         skillId: skill.skillId || skill._id, // fallback if _id is used
+  //         skillId: skill.skillId || skill._id,
   //         skillName: skill.skillName
   //       }));
-  //       // Merge with any existing skills in editableData
-  //       const existingSkillIds = new Set(formattedSkills.map(s => s.skillId));
-  //       const additionalSkills = (editableData?.employeeSkills || [])
-  //         .filter(skill => !existingSkillIds.has(skill.skillId));
-
-  //       setSkills([...formattedSkills, ...additionalSkills]);
-  //       setSkills(formattedSkills);
+  
+  //       // Get employee's current skills from editableData
+  //       const employeeSkills = editableData?.employeeSkills || [];
+        
+  //       // Merge with employee's current skills to ensure all are shown
+  //       const allSkills = [...formattedSkills];
+        
+  //       // Add any skills from employee that aren't in the main list
+  //       employeeSkills.forEach(empSkill => {
+  //         if (!allSkills.some(s => s.skillId === empSkill.skillId)) {
+  //           allSkills.push({
+  //             skillId: empSkill.skillId,
+  //             skillName: empSkill.skillName
+  //           });
+  //         }
+  //       });
+  
+  //       setSkills(allSkills);
+        
+  //       // Set selected skills (those that match between employee and all skills)
+  //       const matchedSkills = allSkills.filter(skill => 
+  //         employeeSkills.some(empSkill => empSkill.skillId === skill.skillId)
+  //       );
+  //       setSelectedSkills(matchedSkills);
   //     } else {
   //       setSkills([]);
+  //       setSelectedSkills([]);
   //     }
   //   } catch (error) {
   //     console.error('Error fetching skills:', error);
@@ -893,7 +912,8 @@ const EmployeeProfileScreen = () => {
   //       visibilityTime: 3000,
   //       autoHide: true,
   //     });
-  //     setSkills([]); // ✅ fallback to avoid empty dropdown
+  //     setSkills([]);
+  //     setSelectedSkills([]);
   //   } finally {
   //     setIsLoadingSkills(false);
   //   }
@@ -903,57 +923,36 @@ const EmployeeProfileScreen = () => {
     setIsLoadingSkills(true);
     try {
       const response = await getAllEmployeeSkillsList(org.customerId, org.salonId);
-  
+      
       if (Array.isArray(response?.data)) {
-        // Format skills from API
         const formattedSkills = response.data.map(skill => ({
           skillId: skill.skillId || skill._id,
           skillName: skill.skillName
         }));
-  
-        // Get employee's current skills from editableData
-        const employeeSkills = editableData?.employeeSkills || [];
         
-        // Merge with employee's current skills to ensure all are shown
-        const allSkills = [...formattedSkills];
+        setSkills(formattedSkills);
         
-        // Add any skills from employee that aren't in the main list
-        employeeSkills.forEach(empSkill => {
-          if (!allSkills.some(s => s.skillId === empSkill.skillId)) {
-            allSkills.push({
-              skillId: empSkill.skillId,
-              skillName: empSkill.skillName
-            });
-          }
-        });
-  
-        setSkills(allSkills);
-        
-        // Set selected skills (those that match between employee and all skills)
-        const matchedSkills = allSkills.filter(skill => 
-          employeeSkills.some(empSkill => empSkill.skillId === skill.skillId)
-        );
-        setSelectedSkills(matchedSkills);
+        // Update selected skills to match any existing skills from employee data
+        if (editableData?.employeeSkills) {
+          const matchedSkills = formattedSkills.filter(skill => 
+            editableData.employeeSkills.some(s => s.skillId === skill.skillId)
+          );
+          setSelectedSkills(matchedSkills);
+        }
       } else {
         setSkills([]);
         setSelectedSkills([]);
       }
     } catch (error) {
       console.error('Error fetching skills:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to load skills',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      showToast('Error', 'Failed to load skills', 'error');
       setSkills([]);
       setSelectedSkills([]);
     } finally {
       setIsLoadingSkills(false);
     }
   };
-
+  
   useEffect(() => {
     if (editableData?.employeeSkills && skills.length) {
       const matchedSkills = skills.filter(skill =>
@@ -1341,32 +1340,77 @@ const EmployeeProfileScreen = () => {
     }));
   };
 
-  const handleAddManualSkill = () => {
+  // const handleAddManualSkill = () => {
+  //   if (!newSkill.trim()) {
+  //     setSkillError('This field is required');
+  //     return;
+  //   }
+  //   if (newSkill.trim()) {
+  //     const newSkillItem = {
+  //       skillId: `manual_${Date.now()}`,
+  //       skillName: newSkill.trim(),
+  //     };
+
+  //     const updatedSkills = [...selectedSkills, newSkillItem];
+  //     setSelectedSkills(updatedSkills);
+  //     setSkills((prevSkills) => [...prevSkills, newSkillItem]);
+  //     setEditableData((prevData) => ({
+  //       ...prevData,
+  //       employeeSkills: updatedSkills,
+  //     }));
+
+  //     setNewSkill('');
+  //     showToast(
+  //       'Success',
+  //       'Skill added successfully',
+  //       'success'
+  //     )
+  //     setShowAddSkillModal(false);
+  //   }
+  // };
+
+  const handleAddManualSkill = async () => {
     if (!newSkill.trim()) {
       setSkillError('This field is required');
       return;
     }
-    if (newSkill.trim()) {
-      const newSkillItem = {
-        skillId: `manual_${Date.now()}`,
-        skillName: newSkill.trim(),
-      };
-
-      const updatedSkills = [...selectedSkills, newSkillItem];
-      setSelectedSkills(updatedSkills);
-      setSkills((prevSkills) => [...prevSkills, newSkillItem]);
-      setEditableData((prevData) => ({
-        ...prevData,
-        employeeSkills: updatedSkills,
-      }));
-
-      setNewSkill('');
-      showToast(
-        'Success',
-        'Skill added successfully',
-        'success'
-      )
-      setShowAddSkillModal(false);
+  
+    try {
+      setIsAdding(true);
+      
+      // Call the API to create the skill
+      const response = await createEmployeeSkill(org.customerId, org.salonId, newSkill.trim());
+      
+      if (response.success) {
+        // Create the new skill object with the response data
+        const newSkillItem = {
+          skillId: response.data.skillId || `manual_${Date.now()}`, // Use server-generated ID if available
+          skillName: newSkill.trim(),
+        };
+  
+        // Update state
+        const updatedSkills = [...selectedSkills, newSkillItem];
+        setSelectedSkills(updatedSkills);
+        setSkills(prevSkills => [...prevSkills, newSkillItem]);
+        setEditableData(prevData => ({
+          ...prevData,
+          employeeSkills: updatedSkills,
+        }));
+  
+        // Reset and close
+        setNewSkill('');
+        setShowAddSkillModal(false);
+        setSkillError('');
+        
+        showToast('Success', 'Skill added successfully', 'success');
+      } else {
+        throw new Error(response.message || 'Failed to create skill');
+      }
+    } catch (error) {
+      console.error('Error adding skill:', error);
+      showToast('Error', error.message || 'Failed to add skill', 'error');
+    } finally {
+      setIsAdding(false);
     }
   };
 
@@ -2194,9 +2238,9 @@ const EmployeeProfileScreen = () => {
         employeeGender: editableData.employeeGender,
         employeeType: editableData.employeeType,
         countryCode: selectedCountryCode, // ✅ Add this line 
-        employeeSkills: editableData.employeeSkills.map((skill: any) => ({
-          skillName: skill.skillName,
-        })),
+        employeeSkills: editableData.employeeSkills.map((skill: any) => 
+          typeof skill === 'string' ? skill : skill.skillId
+        ),
         employeeCertificates: editableData.employeeCertificates || [],
         employeeShiftTime: editableData.employeeShiftTime || [],
         employeeSalaryDetails: {

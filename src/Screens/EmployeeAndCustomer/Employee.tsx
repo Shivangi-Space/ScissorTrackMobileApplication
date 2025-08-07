@@ -2467,8 +2467,8 @@ const Employee = ({ }: EmployeeProps) => {
                           <Text style={styles.employeeCardRole}>{value.employeeJobRole}</Text>
                         </View>
                       </View>
-                      <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text>
-                      <View style={styles.employeeCardSpecializationsRow}>
+                      {/* <Text style={styles.employeeCardSpecializationLabel}>Specializations</Text> */}
+                      {/* <View style={styles.employeeCardSpecializationsRow}>
                         {(value.employeeSkills && value.employeeSkills.length > 0) ? (
                           value.employeeSkills.map((skill: any, idx: number) => (
                             <View key={idx} style={styles.employeeCardPill}>
@@ -2478,7 +2478,7 @@ const Employee = ({ }: EmployeeProps) => {
                         ) : (
                           <Text style={{ color: '#B0AFC2', fontSize: 13 }}>No specializations</Text>
                         )}
-                      </View>
+                      </View> */}
                       <View style={styles.employeeCardContactRow}>
                         <MaterialIcons name="email" size={16} color="#888" style={{ marginRight: 4 }} />
                         <Text style={styles.employeeCardContactText}>{value.employeeEmail}</Text>

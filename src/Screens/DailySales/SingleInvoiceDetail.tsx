@@ -102,17 +102,17 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
       });
       return;
     }
-  
+
     setIsLoading(true);
-  
+
     try {
       // getSingleInvoice expects invoiceDate as a Date object (not formatted string)
       console.log('API call params:', { customerId, salonId, invoiceId, invoiceDate });
-  
+
       const response = await getSingleInvoice(customerId, salonId, invoiceId, invoiceDate);
-  
+
       console.log('💡 Raw response:', JSON.stringify(response, null, 2));
-  
+
       if (response?.data && response.statuscode === 200) {
         const invoiceDetails = {
           ...response.data,
@@ -120,7 +120,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         };
         setInvoiceData(invoiceDetails);
       }
-      
+
       else {
         console.log('❌ No invoice data:', response.data);
         Toast.show({
@@ -361,9 +361,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                   <tr>
                     <td class="service-name">
                       ${service.serviceName}
-                      ${service.employee?.[0]?.employeeName ? 
-                        `<div class="employee-info">${service.employee[0].employeeName} (${service.employee[0].employeeCommission}%)</div>` 
-                        : ''}
+                      ${service.employee?.[0]?.employeeName ?
+          `<div class="employee-info">${service.employee[0].employeeName} (${service.employee[0].employeeCommission}%)</div>`
+          : ''}
                     </td>
                     <td class="service-amount">₹ ${service.serviceAmount.toLocaleString('en-IN')}</td>
                     <td class="service-total">₹ ${service.discountedServiceAmount.toLocaleString('en-IN')}</td>
@@ -387,9 +387,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                     <tr>
                       <td class="service-name">
                         ${product.productName}
-                        ${product.employee?.[0]?.employeeName ? 
-                          `<div class="employee-info">${product.employee[0].employeeName} (${product.employee[0].employeeCommission}%)</div>` 
-                          : ''}
+                        ${product.employee?.[0]?.employeeName ?
+              `<div class="employee-info">${product.employee[0].employeeName} (${product.employee[0].employeeCommission}%)</div>`
+              : ''}
                       </td>
                       <td class="service-amount">₹ ${product.productAmount.toLocaleString('en-IN')}</td>
                       <td class="service-total">₹ ${product.totalProductAmount.toLocaleString('en-IN')}</td>
@@ -406,9 +406,9 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
               </div>
               ${invoiceData?.discountType ? `
                 <div class="summary-row">
-                  <span class="summary-label">Discount ${invoiceData.discountType === 'percentage' 
-                    ? `(${invoiceData.discount}%)` 
-                    : '(flat)'}:</span>
+                  <span class="summary-label">Discount ${invoiceData.discountType === 'percentage'
+            ? `(${invoiceData.discount}%)`
+            : '(flat)'}:</span>
                   <span class="summary-value">₹ ${invoiceData.totalDiscount?.toLocaleString('en-IN')}</span>
                 </div>
               ` : ''}
@@ -456,23 +456,23 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
         });
         return;
       }
-      
+
       // Direct capture and save
       const uri = await viewShotRef.current.capture();
-      
+
       if (Platform.OS === 'android') {
         const fileName = `Invoice-${invoiceData?.invoiceId}-${Date.now()}.jpg`;
         const downloadPath = `${FileSystem.DownloadDirectoryPath}/${fileName}`;
-        
+
         await FileSystem.copyFile(uri, downloadPath);
-        
+
         Toast.show({
           text1: 'Invoice downloaded successfully',
           text2: `Saved to Downloads folder as ${fileName}`,
           type: 'success',
           position: 'bottom',
           visibilityTime: 3000,
-          autoHide: true, 
+          autoHide: true,
         });
       } else {
         // For iOS, use share sheet
@@ -520,16 +520,16 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
           </View>
         </LinearGradient> */}
 
-<AppProfileScreenHeader
-  title="Invoice Details"
-  renderRight={
-    <TouchableOpacity onPress={() => console.log('View Profile')}>
-      <Text style={{ color: '#fff', fontSize: responsiveFontSize(1.8), fontWeight: '500' }}>
-        View Profile
-      </Text>
-    </TouchableOpacity>
-  }
-/>
+        <AppProfileScreenHeader
+          title="Invoice Details"
+          renderRight={
+            <TouchableOpacity onPress={() => console.log('View Profile')}>
+              <Text style={{ color: '#fff', fontSize: responsiveFontSize(1.8), fontWeight: '500' }}>
+                View Profile
+              </Text>
+            </TouchableOpacity>
+          }
+        />
 
         <View style={styles.loadingContent}>
           <ActivityIndicator size="large" color="#6C33A3" />
@@ -543,8 +543,8 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
     <SafeAreaView style={styles.container}>
       <LinearGradient
         colors={['#E194D3', '#273186']}
-        start={{x: 0.65, y: 0.95}}
-        end={{x: 0.41, y: 0.01}}
+        start={{ x: 0.65, y: 0.95 }}
+        end={{ x: 0.41, y: 0.01 }}
         locations={[0, 1]}
         style={styles.headerGradient}
       >
@@ -570,8 +570,8 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
             </View>
             <Text style={styles.invoiceDate}>
               {invoiceData?.invoiceDate
-              ? invoiceData.invoiceDate.split('/').reverse().join('/')
-            : ''}
+                ? invoiceData.invoiceDate.split('/').reverse().join('/')
+                : ''}
             </Text>
           </View>
 
@@ -584,7 +584,14 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
 
             {invoiceData?.services && Array.isArray(invoiceData.services) && invoiceData.services.map((service, index) => (
               <View key={`service-${index}`} style={styles.tableRow}>
-                <Text style={styles.serviceCell}>{service.serviceName}</Text>
+                <View style={styles.serviceCellContainer}>
+                  <Text style={styles.serviceCell}>{capitalizeFirstLetter(service.serviceName)}</Text>
+                  {service.serviceCount > 1 && (
+                    <Text style={styles.countText}>
+                      <Text style={styles.crossIcon}>×</Text> {service.serviceCount}
+                    </Text>
+                  )}
+                </View>
                 <Text style={styles.amountCell}>₹ {service.serviceAmount}</Text>
                 <Text style={styles.totalCell}>₹ {service.discountedServiceAmount}</Text>
               </View>
@@ -601,7 +608,14 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
 
               {invoiceData.products.map((product, index) => (
                 <View key={`product-${index}`} style={styles.tableRow}>
-                  <Text style={styles.serviceCell}>{product.productName}</Text>
+                  <View style={styles.serviceCellContainer}>
+                    <Text style={styles.serviceCell}>{product.productName}</Text>
+                    {product.quantity > 1 && (
+                      <Text style={styles.countText}>
+                        <Text style={styles.crossIcon}>×</Text> {product.quantity}
+                      </Text>
+                    )}
+                  </View>
                   <Text style={styles.amountCell}>₹ {product.productAmount}</Text>
                   <Text style={styles.totalCell}>₹ {product.totalProductAmount}</Text>
                 </View>
@@ -833,7 +847,21 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(1.8),
     color: '#6C33A3',
     fontWeight: '500'
-  }
+  },
+  serviceCellContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  countText: {
+    fontSize: responsiveFontSize(1.6),
+    color: '#666',
+    marginLeft: 5,
+  },
+  crossIcon: {
+    fontSize: responsiveFontSize(1.4),
+    color: '#666',
+  },
 });
 
 export default SingleInvoiceDetails; 

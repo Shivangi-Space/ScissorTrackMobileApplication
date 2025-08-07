@@ -318,6 +318,21 @@ const SingleExpenseScreen = () => {
   }, [route.params?.expense]);
 
   useEffect(() => {
+    // Sync payment status between expenseDetails and editExpenseData
+    if (expenseDetails?.SettlementStatus && editExpenseData.paymentStatus) {
+      const isPaid = expenseDetails.SettlementStatus.toLowerCase() === 'paid';
+      if ((isPaid && editExpenseData.amountSettled !== 'yes') || 
+          (!isPaid && editExpenseData.amountSettled !== 'no')) {
+        setEditExpenseData(prev => ({
+          ...prev,
+          amountSettled: isPaid ? 'yes' : 'no',
+          paymentStatus: isPaid ? 'Paid' : 'Due'
+        }));
+      }
+    }
+  }, [expenseDetails, editExpenseData.paymentStatus]);
+
+  useEffect(() => {
     const fetchExpenseDetails = async () => {
       try {
         setLoading(true);
@@ -608,45 +623,48 @@ const SingleExpenseScreen = () => {
     }
   };
 
-  // Update the handleEditPress function
   // const handleEditPress = async () => {
   //   try {
-  //     // Set the edit modal visible
   //     setIsEditModalVisible(true);
+  //     const expense = route.params?.expense;
+
+  //     if (!expense) return;
 
   //     // Initialize form data with current expense data
+  //     // const isSettled = expense.SettlementStatus === 'pay';
+  //     const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid';
   //     const initialFormData = {
   //       customerId: expense.customerId,
   //       salonId: expense.salonId,
   //       expenseName: expense.expenseName,
-  //       expenseCategoryName: expense.expenseCategoryName,
+  //       expenseCategoryName: expense.category?.expenseCategoryName || '',
   //       expenseAmount: expense.expenseAmount.toString(),
   //       expenseReceipt: expense.expenseReceipt,
   //       expenseDescription: expense.expenseDescription || '',
   //       expenseCreatedDate: expense.expenseCreatedDate,
-  //       paymentStatus: expense.paymentStatus,
-  //       paymentMode: expense.paymentMode,
-  //       expensePaidBy: expense.expensePaidBy,
-  //       amountSettled: '', // Reset to empty so user has to select
-  //       settlementMode: '', // Reset to empty
-  //       settlementDate: '', // Reset to empty
+  //       paymentStatus: isSettled ? 'Paid' : 'Due',
+  //       paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : '', // Safe check here
+  //       expensePaidBy: expense.paidBy?.employeeName || 'Self',
+  //       amountSettled: isSettled ? 'yes' : 'no',
+  //       settlementMode: isSettled && expense.paymentMode ? expense.paymentMode.toLowerCase() : '', // Safe check here
+  //       settlementDate: isSettled ? expense.SettlementDate : '',
   //     };
 
-  //     // Set both formData and editExpenseData to keep them synchronized
-  //     setFormData(initialFormData);
   //     setEditExpenseData(initialFormData);
 
-  //     console.log('🔍 Form initialized with data:', initialFormData);
-
   //     // Set the current category
-  //     if (expense.expenseCategoryId && expense.expenseCategoryName) {
+  //     if (expense.category) {
   //       setSelectedCategory({
-  //         categoryId: expense.expenseCategoryId,
-  //         categoryName: expense.expenseCategoryName,
+  //         categoryId: expense.category.categoryId,
+  //         categoryName: expense.category.expenseCategoryName,
   //       });
-  //       setCategoryDetails({
-  //         categoryId: expense.expenseCategoryId,
-  //         categoryName: expense.expenseCategoryName,
+  //     }
+
+  //     // Set selected employee if paidBy exists
+  //     if (expense.paidBy) {
+  //       setSelectedPaidByEmployee({
+  //         label: expense.paidBy.employeeName,
+  //         value: expense.paidBy.employeeId
   //       });
   //     }
 
@@ -664,11 +682,13 @@ const SingleExpenseScreen = () => {
     try {
       setIsEditModalVisible(true);
       const expense = route.params?.expense;
-
+  
       if (!expense) return;
-
+  
+      // Determine if amount is settled based on SettlementStatus
+      const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid';
+  
       // Initialize form data with current expense data
-      const isSettled = expense.SettlementStatus === 'pay';
       const initialFormData = {
         customerId: expense.customerId,
         salonId: expense.salonId,
@@ -679,23 +699,22 @@ const SingleExpenseScreen = () => {
         expenseDescription: expense.expenseDescription || '',
         expenseCreatedDate: expense.expenseCreatedDate,
         paymentStatus: isSettled ? 'Paid' : 'Due',
-        paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : '', // Safe check here
+        paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : 'cash',
         expensePaidBy: expense.paidBy?.employeeName || 'Self',
         amountSettled: isSettled ? 'yes' : 'no',
-        settlementMode: isSettled && expense.paymentMode ? expense.paymentMode.toLowerCase() : '', // Safe check here
+        settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
         settlementDate: isSettled ? expense.SettlementDate : '',
       };
-
+  
       setEditExpenseData(initialFormData);
-
-      // Set the current category
-      if (expense.category) {
-        setSelectedCategory({
-          categoryId: expense.category.categoryId,
-          categoryName: expense.category.expenseCategoryName,
-        });
-      }
-
+  
+      // Also update the expenseDetails state to maintain consistency
+      setExpenseDetails(prev => ({
+        ...prev,
+        SettlementStatus: isSettled ? 'paid' : 'due',
+        paymentStatus: isSettled ? 'Paid' : 'Due'
+      }));
+  
       // Set selected employee if paidBy exists
       if (expense.paidBy) {
         setSelectedPaidByEmployee({
@@ -703,7 +722,7 @@ const SingleExpenseScreen = () => {
           value: expense.paidBy.employeeId
         });
       }
-
+  
       // Set receipt preview if exists
       if (expense.expenseReceipt) {
         setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
@@ -913,15 +932,23 @@ const SingleExpenseScreen = () => {
           employeeName: selectedPaidByEmployee.label
         } : null,
         SettlementStatus: isSettled ? 'paid' : 'due',
+        paymentStatus: isSettled ? 'paid' : 'due',
         SettlementDate: isSettled ? editExpenseData.settlementDate : '',
       };
 
       console.log('📤 Sending update data to API:', JSON.stringify(updateData, null, 2));
 
       const response = await UpdateExpense(updateData);
-      console.log("This is the response: ", JSON.stringify(response, null, 2) );
+      console.log("This is the response: ", JSON.stringify(response, null, 2));
 
       if (response?.status === 200) {
+        setExpenseDetails(prev => ({
+          ...prev,
+          SettlementStatus: isSettled ? 'paid' : 'due',
+          SettlementDate: isSettled ? editExpenseData.settlementDate : '',
+          paymentStatus: isSettled ? 'paid' : 'due'
+        }));
+  
         const updatedExpense = {
           ...expense,
           expenseName: editExpenseData.expenseName,
@@ -1448,20 +1475,42 @@ const SingleExpenseScreen = () => {
                 </Text>
               </View>
             </View>
-            <View style={styles.card}>
+            {/* <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Payment Status</Text>
+                <Text
+                  style={[
+                    styles.cardValue,
+                    {
+                      color: expenseDetails?.SettlementStatus?.toLowerCase() === 'paid'
+                        ? '#4CAF50'
+                        : '#f44336'
+                    },
+                  ]}
+                >
+                  {expenseDetails?.SettlementStatus?.toLowerCase() === 'paid'
+                    ? 'Paid'
+                    : 'Due'}
+                </Text>
+              </View>
+            </View> */}
+
+<View style={styles.card}>
   <View style={styles.cardContent}>
     <Text style={styles.cardLabel}>Payment Status</Text>
     <Text
       style={[
         styles.cardValue,
         { 
-          color: expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' 
+          color: (expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' || 
+                 editExpenseData.amountSettled === 'yes') 
             ? '#4CAF50' 
             : '#f44336' 
         },
       ]}
     >
-      {expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' 
+      {(expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' || 
+        editExpenseData.amountSettled === 'yes')
         ? 'Paid' 
         : 'Due'}
     </Text>

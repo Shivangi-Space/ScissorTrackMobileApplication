@@ -38,6 +38,7 @@ import {
     getSingleEmployee,
     getAllServiceList,
     getSingleSalon,
+    createEmployeeSkill,
 } from '../Store/Api';
 import { Avatar } from '@rneui/themed';
 import { ActivityIndicator } from 'react-native';
@@ -1077,39 +1078,75 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         console.log('After selection:', updatedSkills);
     };
 
-    const handleAddManualSkill = () => {
-        if (!newSkill.trim()) {
-            setSkillError('This field is required'); // show error
+    // const handleAddManualSkill = () => {
+    //     if (!newSkill.trim()) {
+    //         setSkillError('This field is required'); // show error
+    //         return;
+    //     }
+
+    //     const newSkillItem: Skill = {
+    //         skillId: Date.now().toString(),
+    //         skillName: newSkill.trim()
+    //     };
+
+    //     // Add to available skills list
+    //     setSkills(prevSkills => [...prevSkills, newSkillItem]);
+
+    //     // Automatically select the new skill
+    //     handleSkillSelect(newSkillItem);
+
+    //     setNewSkill('');
+    //     setShowAddSkillModal(false);
+
+    //     // Toast.show({
+    //     //     type: 'success',
+    //     //     text1: 'Skill added and selected successfully',
+    //     //     position: 'bottom',
+    //     //     visibilityTime: 3000,
+    //     //     autoHide: true,
+    //     // });
+    //     showToast(
+    //         'Success',
+    //         'Skill added successfully',
+    //         'success'
+    //     )
+    // };
+
+    const handleAddManualSkill = async () => {
+        try {
+          if (!newSkill.trim()) {
+            setSkillError('This field is required');
             return;
+          }
+      
+          setIsAdding(true);
+      
+          // Call the API to create the skill
+          const response = await createEmployeeSkill(customerId, salonId, newSkill.trim());
+      
+          if (response?.statusCode === 200 && response?.data?.skillId) {
+            const newSkillItem: Skill = {
+              skillId: response.data.skillId,
+              skillName: response.data.skillName
+            };
+      
+            setSkills(prevSkills => [...prevSkills, newSkillItem]);
+            handleSkillSelect(newSkillItem);
+            setNewSkill('');
+            setShowAddSkillModal(false);
+      
+            showToast('Success', 'Skill added successfully', 'success');
+          } else {
+            throw new Error(response?.message || 'Failed to create skill');
+          }
+        } catch (error: any) {
+          console.error('Error creating skill:', error);
+          showToast('Error', error.message || 'Failed to add skill', 'error');
+        } finally {
+          setIsAdding(false);
         }
-
-        const newSkillItem: Skill = {
-            skillId: Date.now().toString(),
-            skillName: newSkill.trim()
-        };
-
-        // Add to available skills list
-        setSkills(prevSkills => [...prevSkills, newSkillItem]);
-
-        // Automatically select the new skill
-        handleSkillSelect(newSkillItem);
-
-        setNewSkill('');
-        setShowAddSkillModal(false);
-
-        // Toast.show({
-        //     type: 'success',
-        //     text1: 'Skill added and selected successfully',
-        //     position: 'bottom',
-        //     visibilityTime: 3000,
-        //     autoHide: true,
-        // });
-        showToast(
-            'Success',
-            'Skill added successfully',
-            'success'
-        )
-    };
+      };
+      
 
     const removeSkill = (skillToRemove: Skill) => {
         setSelectedSkills(prevSkills =>
@@ -2000,10 +2037,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 }
             }
 
-            employeeData.employeeSkills = employeeData.employeeSkills.map((skill: any) => ({
-                skillName: skill.skillName
-            }));
-
+            employeeData.employeeSkills = employeeData.employeeSkills.map((skill: any) => skill.skillId);
             employeeData.countryCode = selectedCountryCode;
 
             // API call

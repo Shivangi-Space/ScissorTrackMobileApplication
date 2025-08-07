@@ -584,13 +584,20 @@ const Inventory = () => {
 
   // const handleAddProduct = async () => {
   //   try {
+  //     // Check for character limit validations first
+  //     const nameError = validateInventoryName(productFormData.name);
+  //     const priceError = validatePrice(productFormData.price);
+  //     const stockError = validateStock(productFormData.stock); // Add stock validation
+  //     const skuError = validateSKU(productFormData.sku); // Add SKU validation
+      
   //     const errors = {
-  //       name: !productFormData.name ? 'This field is required' : '',
+  //       name: !productFormData.name ? 'This field is required' : nameError,
   //       brand: !selectedBrand ? 'This field is required' : '',
-  //       price: !productFormData.price ? 'This field is required' : '',
+  //       price: !productFormData.price ? 'This field is required' : priceError,
   //       stock: !productFormData.stock ? 'This field is required' : '',
   //       category: !selectedProductCategory ? 'This field is required' : '',
-  //       inventoryType: !productFormData.inventoryType ? 'This field is required' : ''
+  //       inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
+  //       sku: skuError
   //     };
       
   //     setFormErrors(errors);
@@ -604,12 +611,12 @@ const Inventory = () => {
   //     const productPayload = {
   //       customerId: customerIds,
   //       salonId: salonId,
-  //       inventoryType: productFormData.inventoryType, // "inventory" or "expense"
+  //       inventoryType: productFormData.inventoryType,
   //       productName: productFormData.name,
   //       brandId: selectedBrand.brandId,
   //       price: parseFloat(productFormData.price),
   //       productCategoryId: selectedProductCategory.categoryId,
-  //       sku: productFormData.sku || null, // Send null if empty
+  //       sku: productFormData.sku || null,
   //       stockDetails: {
   //         stockQuantity: parseInt(productFormData.stock)
   //       }
@@ -634,7 +641,8 @@ const Inventory = () => {
   //         price: '',
   //         stock: '',
   //         category: '',
-  //         inventoryType: ''
+  //         inventoryType: '',
+  //         sku: ''
   //       });
   //       setIsModalVisible(false);
   //       fetchProducts();
@@ -657,17 +665,17 @@ const Inventory = () => {
 
   const handleAddProduct = async () => {
     try {
-      // Check for character limit validations first
+      // Validate fields
       const nameError = validateInventoryName(productFormData.name);
       const priceError = validatePrice(productFormData.price);
-      const stockError = validateStock(productFormData.stock); // Add stock validation
-      const skuError = validateSKU(productFormData.sku); // Add SKU validation
+      const stockError = validateStock(productFormData.stock);
+      const skuError = productFormData.sku ? validateSKU(productFormData.sku) : ''; // Only validate SKU if it exists
       
       const errors = {
         name: !productFormData.name ? 'This field is required' : nameError,
         brand: !selectedBrand ? 'This field is required' : '',
         price: !productFormData.price ? 'This field is required' : priceError,
-        stock: !productFormData.stock ? 'This field is required' : '',
+        stock: !productFormData.stock ? 'This field is required' : stockError,
         category: !selectedProductCategory ? 'This field is required' : '',
         inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
         sku: skuError
@@ -680,7 +688,7 @@ const Inventory = () => {
   
       setIsAdding(true);
   
-      // Build the productPayload object according to API requirements
+      // Build the product payload
       const productPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -689,7 +697,7 @@ const Inventory = () => {
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
         productCategoryId: selectedProductCategory.categoryId,
-        sku: productFormData.sku || null,
+        sku: productFormData.sku || null, // Ensure SKU is null if empty
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         }
@@ -735,7 +743,7 @@ const Inventory = () => {
       setIsAdding(false);
     }
   };
-
+  
   const products = [
     {
       id: 'SH001',
