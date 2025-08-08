@@ -34,6 +34,7 @@ interface AddInventoryModalProps {
   onProductAdded: (product: any) => void;
   customerIds: string | null;
   salonId: string | null;
+  searchedProductName?: string; // Add this line
 }
 
 const AddInventoryModal: React.FC<AddInventoryModalProps> = ({

@@ -83,6 +83,7 @@ declare module '@env' {
   export const REACT_APP_CONTENT_TYPE: string;
 
   export const REACT_APP_CREATE_SALON: string;
+  export const REACT_APP_GETSALONTYPE_AND_SERVICECATEGORY: string;
   export const REACT_APP_GET_SINGLE_SALON: string;
   export const REACT_APP_UPDATE_SALON: string;
   export const REACT_APP_GET_SINGLE_PRODUCT_API: string;
@@ -123,6 +124,39 @@ declare module '@env' {
   export const REACT_APP_GET_TOTAL_EARNING: string;
   export const REACT_APP_GET_TOTAL_EXPENSE: string;
   export const REACT_APP_GET_PRODUCT_INCOME: string;
+
+  export const REACT_APP_CREATE_SERVICE_CATEGORY: string;
+  export const REACT_APP_DELETE_SERVICE;
+  export const REACT_APP_UPDATE_SERVICE: string;
+  export const REACT_APP_GET_SIGNLE_SERVICE: string;
+  export const REACT_APP_GET_ALL_PRODUCT_LIST: string;
+  export const REACT_APP_GET_SINGLE_PRODUCT: string;
+  export const REACT_APP_CREATE_CLIENT: string;
+  export const REACT_APP_DELETE_CLIENT: string;
+  export const REACT_APP_UPDATE_CLIENT: string;
+  export const REACT_APP_GET_SINGLE_CLIENT: string;
+
+  export const REACT_APP_CREATE_INVOICE: string;
+  export const REACT_APP_GET_ALL_INVOICE: string;
+  export const REACT_APP_LOGOUT_SESSION: string;
+  export const REACT_APP_GET_SINGLE_VENDOR_API: string;
+  export const GET_SINGLE_PRODUCT_API: string;
+  export const CREATE_SERVICE_CATEGORY: string;
+  export const REACT_APP_CREATE_VENDOR: string;
+  export const REACT_APP_ERROR_API: string;
+  export const UPDATE_SERVICE_CATEGORY: string;
+  export const DELETE_SERVICE_CATEGORY: string;
+  export const UPDATE_EMPLOYEE: string;
+  export const REACT_APP_GET_ALL_VENDOR: string;
+  export const REACT_APP_UPDATE_VENDOR: string;
+  export const REACT_APP_UPDATE_BRAND: string;
+  export const REACT_APP_DELETE_VENDOR: string;
+  export const REACT_APP_DELETE_BRAND: string;
+  export const REACT_APP_GET_ALL_CUSTOMER_DETAILS: string;
+  export const REACT_APP_GET_CLOSING_BALANCE: string;
+  export const REACT_APP_GET_OPENING_BALANCE: string;
+  export const REACT_APP_GET_PARTICULAR_EMPLOYEE_SERVICE: string;
+  export const REACT_APP_GET_PARTICULAR_EMPLOYEE_PRODUCT: string;
 }
 
 

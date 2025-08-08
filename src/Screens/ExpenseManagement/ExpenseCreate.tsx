@@ -104,7 +104,7 @@ const ExpenseFormSchema = yup.object().shape({
     .string()
     .trim() // removes leading/trailing spaces
     .required('This field is required')
-    .max(25, 'Expense category name must be 25 characters'),
+    .max(50, 'Category name cannot exceed 50 characters'),
 
 
   expenseName: yup
@@ -488,6 +488,8 @@ const ExpenseCreate = () => {
     settlementMode: '', // Add validation for settlement mode
     settlementDate: '', // Add validation for settlement date
   });
+  const isExpenseNameTooLong = expenseData.expenseName?.length > 100;
+  const isDescriptionTooLong = expenseData.expenseDescription?.length > 100;
 
   const filterExpensesByDateRange = (expenses: any[], range: string) => {
     const now = moment();
@@ -550,13 +552,18 @@ const ExpenseCreate = () => {
 
     // Handle special cases for different fields
     if (field === 'expenseName') {
-      // Check length and show error if exceeds 50 characters
-      if (value.length > 50) {
+      // Check length and show error if exceeds 100 characters
+      if (value.length > 100) {
         setValidationErrors(prev => ({
           ...prev,
-          expenseName: 'Maximum 50 characters allowed',
+          expenseName: 'Expense name cannot exceed 100 characters',
         }));
-        return;
+      } else {
+        // Clear error if within limit
+        setValidationErrors(prev => ({
+          ...prev,
+          expenseName: '',
+        }));
       }
     }
 
@@ -600,6 +607,22 @@ const ExpenseCreate = () => {
         [field]: formattedDate,
       }));
       return;
+    }
+
+    if (field === 'expenseDescription') {
+      // Show error if exceeds 100 characters but don't restrict typing
+      if (value.length > 100) {
+        setValidationErrors(prev => ({
+          ...prev,
+          expenseDescription: 'Description cannot exceed 100 characters',
+        }));
+      } else {
+        // Clear error if within limit
+        setValidationErrors(prev => ({
+          ...prev,
+          expenseDescription: '',
+        }));
+      }
     }
 
     // For all other fields, update directly
@@ -674,8 +697,8 @@ const ExpenseCreate = () => {
 
     try {
       // Validate category name length
-      if (newCategory.trim().length > 25) {
-        setCategoryError('Expense category name must be 25 characters');
+      if (newCategory.trim().length > 50) {
+        setCategoryError('Category name cannot exceed 50 characters');
         return;
       }
 
@@ -756,7 +779,7 @@ const ExpenseCreate = () => {
   const categoryFieldSchema = yup.object({
     expenseCategoryName: yup
       .string()
-      .max(25, 'Expense category name must be 25 characters')
+      .max(50, 'Category name cannot exceed 50 characters')
       .required('This field is required'),
   });
 
@@ -975,6 +998,14 @@ const ExpenseCreate = () => {
 
       if (!expenseData.expenseName?.trim()) {
         errors.expenseName = 'This field is required';
+      } else if (expenseData.expenseName.trim().length > 100) {
+        // errors.expenseName = 'Expense name cannot exceed 100 characters';
+        setValidationErrors(prev => ({
+          ...prev,
+          expenseName: 'Expense name cannot exceed 100 characters',
+        }));
+        setIsAdding(false);
+        return;
       }
 
       if (!expenseData.expenseAmount) {
@@ -994,6 +1025,13 @@ const ExpenseCreate = () => {
       // Validate Settlement Date if Amount Settled is YES
       if (expenseData.amountSettled === 'yes' && !expenseData.settlementDate) {
         errors.settlementDate = 'Please select settlement date';
+      }
+
+      if (expenseData.expenseDescription?.length > 100) {
+        errors.expenseDescription = 'Description cannot exceed 100 characters';
+        setValidationErrors(errors);
+        setIsAdding(false);
+        return;
       }
 
       if (Object.keys(errors).length > 0) {
@@ -2399,7 +2437,7 @@ const ExpenseCreate = () => {
                             labelField="label"
                             valueField="value"
                             maxHeight={300}
-                            widthPercent={100}
+                            widthPercent={85}
                           />
                         )}
                       </View>
@@ -2411,7 +2449,11 @@ const ExpenseCreate = () => {
                     </View>
 
                     {/* Amount Settled */}
-                    <View style={{}}>
+                    <View style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}>
                       <Text style={{
                         color: '#666',
                         fontSize: responsiveFontSize(1.6),
@@ -2420,7 +2462,7 @@ const ExpenseCreate = () => {
                         marginBottom: responsiveHeight(1),
                       }}>Amount Settled?</Text>
 
-                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), gap: responsiveWidth(5) }}>
                         <TouchableOpacity
                           onPress={() => {
                             handleInputChange('amountSettled', 'yes');
@@ -2429,17 +2471,18 @@ const ExpenseCreate = () => {
                               amountSettled: '',
                             }));
                           }}
-                          style={{ flexDirection: 'row', alignItems: 'center', marginRight: responsiveWidth(8) }}
+                          style={{ flexDirection: 'row', alignItems: 'center', 
+                            // marginRight: responsiveWidth(8), 
+                            gap: responsiveWidth(2) }}
                         >
                           <View style={{
-                            height: 16,
-                            width: 16,
+                            height: 15,
+                            width: 15,
                             borderRadius: 8,
                             borderWidth: 1.5,
                             borderColor: '#8A2BE2',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            marginRight: 8,
                           }}>
                             {expenseData.amountSettled === 'yes' && (
                               <View style={{
@@ -2463,17 +2506,16 @@ const ExpenseCreate = () => {
                               settlementMode: '',
                             }));
                           }}
-                          style={{ flexDirection: 'row', alignItems: 'center' }}
+                          style={{ flexDirection: 'row', alignItems: 'center', gap: responsiveWidth(2) }}
                         >
                           <View style={{
-                            height: 16,
-                            width: 16,
+                            height: 15,
+                            width: 15,
                             borderRadius: 8,
                             borderWidth: 1.5,
                             borderColor: '#8A2BE2',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            marginRight: 8,
                           }}>
                             {expenseData.amountSettled === 'no' && (
                               <View style={{
@@ -2487,13 +2529,14 @@ const ExpenseCreate = () => {
                           <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>NO</Text>
                         </TouchableOpacity>
                       </View>
+                      </View>
 
                       {validationErrors.amountSettled && (
                         <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(0) }}>
                           {validationErrors.amountSettled}
                         </Text>
                       )}
-                    </View>
+                    
 
                     {/* Settlement Mode - Only show if Amount Settled is YES */}
                     {expenseData.amountSettled === 'yes' && (
@@ -2673,6 +2716,16 @@ const ExpenseCreate = () => {
                         onChangeText={text => handleInputChange('expenseDescription', text)}
                         value={expenseData.expenseDescription}
                       />
+                       {validationErrors.expenseDescription && (
+    <Text style={{ 
+      color: 'red', 
+      fontSize: responsiveFontSize(1.4), 
+      marginBottom: responsiveHeight(1), 
+      marginLeft: responsiveWidth(0) 
+    }}>
+      {validationErrors.expenseDescription}
+    </Text>
+  )}
                     </View>
 
                     {/* Receipt Upload */}
@@ -2791,7 +2844,7 @@ const ExpenseCreate = () => {
                 <TouchableOpacity
                   style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
                   onPress={() => { debouncedHandleSubmit(); }}
-                  disabled={isAdding}
+                  disabled={isAdding || isExpenseNameTooLong || isDescriptionTooLong}
                 >
                   <LinearGradient
                     colors={['#273186', '#E194D3']}
@@ -2885,7 +2938,7 @@ const ExpenseCreate = () => {
                     setNewCategory(text);
                     // setCategoryError('');
                     if (text.trim().length > 50) {
-                      setCategoryError("Category name can't exceed 50 characters");
+                      setCategoryError("Category name cannot exceed 50 characters");
                     } else {
                       setCategoryError('');
                     }
@@ -3222,7 +3275,7 @@ const styles = StyleSheet.create({
   searchIcon: {
     width: responsiveWidth(5),
     height: responsiveWidth(5),
-    color: '#7A92A5',
+    // color: '#7A92A5',
     marginHorizontal: responsiveWidth(2),
     resizeMode: 'contain',
     opacity: 0.7

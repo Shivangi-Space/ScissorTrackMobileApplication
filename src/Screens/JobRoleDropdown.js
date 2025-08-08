@@ -6,6 +6,7 @@ import { getSingleSalon } from '../Store/Api';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
+import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 
 const JobRoleDropdown = ({
     customerId,
@@ -88,6 +89,33 @@ const JobRoleDropdown = ({
         }
     };
 
+    // Function to clear all states when modal is closed
+    const clearModalStates = () => {
+        setSearchText('');
+        setJobRoleValidationError('');
+        setIsAdding(false);
+        // Reset filtered job roles to original job roles
+        setFilteredJobRoles(jobRoles);
+    };
+
+    // Function to handle modal close
+    const handleModalClose = () => {
+        setIsDropdownOpen(false);
+        clearModalStates();
+        // Dismiss keyboard if visible
+        if (isKeyboardVisible) {
+            Keyboard.dismiss();
+        }
+    };
+
+    // Function to handle cancel button
+    const handleCancel = () => {
+        handleModalClose();
+        // Optional: Clear the selected job role as well if needed
+        // onJobRoleSelect('');
+        // setSelectedJobRoleId(null);
+    };
+
     // Effect to fetch salon details when component mounts or IDs change
     useEffect(() => {
         if (customerId && salonId) {
@@ -167,30 +195,11 @@ const JobRoleDropdown = ({
     const handleJobRoleSelect = (jobRole) => {
         setSelectedJobRoleId(jobRole.jobRoleId); // ⬅️ Save selected job role
         onJobRoleSelect(jobRole.jobRoleName);
-        setIsDropdownOpen(false);
-        setSearchText('');
+        // setIsDropdownOpen(false);
+        // setSearchText('');
+        handleModalClose();
     };
 
-    // const handleCustomJobRole = () => {
-    //     const trimmed = searchText.trim();
-
-    //     if (trimmed.length === 0) return;
-
-    //     if (trimmed.length > 25) {
-    //         setJobRoleValidationError('Employee name must be of 25 characters');
-    //         return;
-    //     }
-
-    //     // Allow only if it's not a duplicate
-    //     if (!jobRoles.some(role =>
-    //         role.jobRoleName.toLowerCase() === trimmed.toLowerCase()
-    //     )) {
-    //         onJobRoleSelect(trimmed);
-    //         setIsDropdownOpen(false);
-    //         setSearchText('');
-    //         setJobRoleValidationError('');
-    //     }
-    // };
     const handleCustomJobRole = () => {
         const trimmed = searchText.trim();
     
@@ -213,12 +222,27 @@ const JobRoleDropdown = ({
         const alreadyExists = jobRoles.some(
             role => role.jobRoleName.toLowerCase() === trimmed.toLowerCase()
         );
+        // if (!alreadyExists) {
+        //     onJobRoleSelect(trimmed);
+        //     setIsDropdownOpen(false);
+        //     setSearchText('');
+        //     setJobRoleValidationError('');
+        // }
         if (!alreadyExists) {
-            onJobRoleSelect(trimmed);
-            setIsDropdownOpen(false);
-            setSearchText('');
-            setJobRoleValidationError('');
+            setIsAdding(true);
+            try {
+                onJobRoleSelect(trimmed);
+                handleModalClose(); // Use the new function to properly close modal
+            } catch (error) {
+                console.error('Error adding custom job role:', error);
+                setJobRoleValidationError('Failed to add job role');
+            } finally {
+                setIsAdding(false);
+            }
+        } else {
+            setJobRoleValidationError('This job role already exists');
         }
+
     };
     
 
@@ -438,10 +462,9 @@ const JobRoleDropdown = ({
                 transparent={true}
                 // animationType="fade"
                 animationType="slide"
-                onRequestClose={() => setIsDropdownOpen(false)}
-                style={{
-                    backgroundColor: 'red'
-                }}
+                // onRequestClose={() => setIsDropdownOpen(false)}
+                onRequestClose={handleModalClose}
+              
             >
                 <View
                     style={{
@@ -640,7 +663,8 @@ const JobRoleDropdown = ({
                                             alignItems: 'center',
                                             // marginRight: 6,
                                         }}
-                                        onPress={() => setIsDropdownOpen(false)}
+                                        // onPress={() => setIsDropdownOpen(false)}
+                                        onPress={handleCancel}
                                     >
                                         <Text style={{ color: '#888282', fontWeight: '700', fontSize: 18 }}>Cancel</Text>
                                     </TouchableOpacity>

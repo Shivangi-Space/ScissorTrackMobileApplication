@@ -9,6 +9,7 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { CustomToastModal, showToast } from '../@ui/CustomToast/CustomToastModal';
 
 interface DocumentPickerProps {
   formData: any;
@@ -54,13 +55,19 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
           visibilityTime: 3000,
         });
       } else {
-        Toast.show({
-          text1: 'Invalid file type',
-          text2: 'Please select a JPEG, PNG, or GIF image.',
-          type: 'error',
-          position: 'top',
-          visibilityTime: 3000,
-        });
+        // Toast.show({
+        //   text1: 'Invalid file type',
+        //   text2: 'Please select a JPEG, PNG, or GIF image.',
+        //   type: 'error',
+        //   position: 'top',
+        //   visibilityTime: 3000,
+        // });
+        showToast(
+          'Error',
+          'Please select a JPG or PNG image.',
+          'error'
+        );
+        
       }
     } catch (err) {
       if (!DocumentPicker.isCancel(err)) {
@@ -136,11 +143,12 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
           <Text style={{ marginTop: 4, fontSize: 12, color: '#888' }}>Add Logo</Text>
         </TouchableOpacity>
       )}
+      <CustomToastModal />
     </View>
   );
 };
 
-const styles = StyleSheet.create( {
+const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     alignItems: 'center',

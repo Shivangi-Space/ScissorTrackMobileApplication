@@ -1340,71 +1340,97 @@ const EmployeeProfileScreen = () => {
     }));
   };
 
-  // const handleAddManualSkill = () => {
+  // const handleAddManualSkill = async () => {
   //   if (!newSkill.trim()) {
   //     setSkillError('This field is required');
   //     return;
   //   }
-  //   if (newSkill.trim()) {
-  //     const newSkillItem = {
-  //       skillId: `manual_${Date.now()}`,
-  //       skillName: newSkill.trim(),
-  //     };
-
-  //     const updatedSkills = [...selectedSkills, newSkillItem];
-  //     setSelectedSkills(updatedSkills);
-  //     setSkills((prevSkills) => [...prevSkills, newSkillItem]);
-  //     setEditableData((prevData) => ({
-  //       ...prevData,
-  //       employeeSkills: updatedSkills,
-  //     }));
-
-  //     setNewSkill('');
-  //     showToast(
-  //       'Success',
-  //       'Skill added successfully',
-  //       'success'
-  //     )
-  //     setShowAddSkillModal(false);
+  
+  //   try {
+  //     setIsAdding(true);
+      
+  //     // Call the API to create the skill
+  //     const response = await createEmployeeSkill(org.customerId, org.salonId, newSkill.trim());
+      
+  //     if (response.success) {
+  //       // Create the new skill object with the response data
+  //       const newSkillItem = {
+  //         skillId: response.data.skillId || `manual_${Date.now()}`, // Use server-generated ID if available
+  //         skillName: newSkill.trim(),
+  //       };
+  
+  //       // Update state
+  //       const updatedSkills = [...selectedSkills, newSkillItem];
+  //       setSelectedSkills(updatedSkills);
+  //       setSkills(prevSkills => [...prevSkills, newSkillItem]);
+  //       setEditableData(prevData => ({
+  //         ...prevData,
+  //         employeeSkills: updatedSkills,
+  //       }));
+  
+  //       // Reset and close
+  //       setNewSkill('');
+  //       setShowAddSkillModal(false);
+  //       setSkillError('');
+        
+  //       showToast('Success', 'Skill added successfully', 'success');
+  //     } else {
+  //       throw new Error(response.message || 'Failed to create skill');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error adding skill:', error);
+  //     showToast('Error', error.message || 'Failed to add skill', 'error');
+  //   } finally {
+  //     setIsAdding(false);
   //   }
   // };
 
   const handleAddManualSkill = async () => {
-    if (!newSkill.trim()) {
+    const trimmedSkill = newSkill.trim();
+  
+    // Check for empty input
+    if (!trimmedSkill) {
       setSkillError('This field is required');
+      return;
+    }
+  
+    // Check for length limit
+    if (trimmedSkill.length > 50) {
+      setSkillError('Skill name cannot exceed 50 characters');
       return;
     }
   
     try {
       setIsAdding(true);
-      
-      // Call the API to create the skill
-      const response = await createEmployeeSkill(org.customerId, org.salonId, newSkill.trim());
-      
-      if (response.success) {
-        // Create the new skill object with the response data
+  
+      // ✅ API Call only
+      const response = await createEmployeeSkill(org.customerId, org.salonId, trimmedSkill);
+  
+      if (response?.statusCode === 200 && response?.data?.skillId) {
         const newSkillItem = {
-          skillId: response.data.skillId || `manual_${Date.now()}`, // Use server-generated ID if available
-          skillName: newSkill.trim(),
+          skillId: response.data.skillId,
+          skillName: response.data.skillName,
         };
   
-        // Update state
+        // Update selected and available skills
         const updatedSkills = [...selectedSkills, newSkillItem];
         setSelectedSkills(updatedSkills);
-        setSkills(prevSkills => [...prevSkills, newSkillItem]);
-        setEditableData(prevData => ({
-          ...prevData,
+        setSkills(prev => [...prev, newSkillItem]);
+  
+        // Reflect change in editable employee data
+        setEditableData(prev => ({
+          ...prev,
           employeeSkills: updatedSkills,
         }));
   
-        // Reset and close
+        // Reset input and modal
         setNewSkill('');
         setShowAddSkillModal(false);
         setSkillError('');
-        
+  
         showToast('Success', 'Skill added successfully', 'success');
       } else {
-        throw new Error(response.message || 'Failed to create skill');
+        throw new Error(response?.message || 'Failed to create skill');
       }
     } catch (error) {
       console.error('Error adding skill:', error);
@@ -1414,6 +1440,7 @@ const EmployeeProfileScreen = () => {
     }
   };
 
+  
   const updateFormSchema = yup.object().shape({
     employeeName: yup.string()
       .matches(
@@ -1857,52 +1884,104 @@ const EmployeeProfileScreen = () => {
   };
 
 
+  // const handleSaveShiftTimes = () => {
+  //   const hasValidShift = Object.values(workingHours).some(times => {
+  //     const isStartFilled = times.start !== '' && times.start !== '00:00';
+  //     const isEndFilled = times.end !== '' && times.end !== '00:00';
+  //     return isStartFilled && isEndFilled;
+  //   });
+
+  //   if (!hasValidShift) {
+  //     setShiftTimeError('Please select both start and end times for at least one day.');
+  //     return false;
+  //   }
+
+  //   const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
+  //     const isStartEmpty = times.start === '' || times.start === '00:00';
+  //     const isEndEmpty = times.end === '' || times.end === '00:00';
+  //     return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
+  //   });
+
+  //   if (hasInvalidShift) {
+  //     setShiftTimeError('Please select both start and end times for at least one day.');
+  //     return false;
+  //   }
+
+  //   const shiftTimes = Object.entries(workingHours)
+  //     .filter(([_, times]) => {
+  //       const isStartFilled = times.start !== '' && times.start !== '00:00';
+  //       const isEndFilled = times.end !== '' && times.end !== '00:00';
+  //       return isStartFilled && isEndFilled;
+  //     })
+  //     .map(([day, times]) => ({
+  //       day,
+  //       start: times.start,
+  //       end: times.end,
+  //       startPeriod: times.startPeriod || 'AM',
+  //       endPeriod: times.endPeriod || 'PM',
+  //     }));
+
+  //   setEditableData(prev => ({
+  //     ...prev,
+  //     employeeShiftTime: shiftTimes,
+  //   }));
+
+  //   setShiftTimeError('');
+  //   setShiftTimeModalVisible(false);
+  //   return true;
+  // };
+
   const handleSaveShiftTimes = () => {
-    const hasValidShift = Object.values(workingHours).some(times => {
-      const isStartFilled = times.start !== '' && times.start !== '00:00';
-      const isEndFilled = times.end !== '' && times.end !== '00:00';
-      return isStartFilled && isEndFilled;
+    // Check if any shift time is selected at all
+    const hasAnyShiftTime = Object.values(workingHours).some(times => {
+        return (times.start !== '' && times.start !== '00:00') || 
+               (times.end !== '' && times.end !== '00:00');
     });
 
-    if (!hasValidShift) {
-      setShiftTimeError('Please select both start and end times for at least one day.');
-      return false;
+    if (!hasAnyShiftTime) {
+        setShiftTimeError('Please select shift time');
+        return false;
     }
 
+    // Check for incomplete entries (only one time selected)
     const hasInvalidShift = Object.entries(workingHours).some(([_, times]) => {
-      const isStartEmpty = times.start === '' || times.start === '00:00';
-      const isEndEmpty = times.end === '' || times.end === '00:00';
-      return (!isStartEmpty && isEndEmpty) || (isStartEmpty && !isEndEmpty);
+        const isStartFilled = times.start !== '' && times.start !== '00:00';
+        const isEndFilled = times.end !== '' && times.end !== '00:00';
+        return (isStartFilled && !isEndFilled) || (!isStartFilled && isEndFilled);
     });
 
     if (hasInvalidShift) {
-      setShiftTimeError('Please select both start and end times for at least one day.');
-      return false;
+        setShiftTimeError('Please select both start and end times for at least one day.');
+        return false;
     }
 
+    // Filter and format valid shift times
     const shiftTimes = Object.entries(workingHours)
-      .filter(([_, times]) => {
-        const isStartFilled = times.start !== '' && times.start !== '00:00';
-        const isEndFilled = times.end !== '' && times.end !== '00:00';
-        return isStartFilled && isEndFilled;
-      })
-      .map(([day, times]) => ({
-        day,
-        start: times.start,
-        end: times.end,
-        startPeriod: times.startPeriod || 'AM',
-        endPeriod: times.endPeriod || 'PM',
-      }));
+        .filter(([_, times]) => {
+            const isStartFilled = times.start !== '' && times.start !== '00:00';
+            const isEndFilled = times.end !== '' && times.end !== '00:00';
+            return isStartFilled && isEndFilled;
+        })
+        .map(([day, times]) => ({
+            day,
+            start: times.start,
+            end: times.end,
+            startPeriod: times.startPeriod || 'AM',
+            endPeriod: times.endPeriod || 'PM',
+        }));
 
+    // Update state and close modal
     setEditableData(prev => ({
-      ...prev,
-      employeeShiftTime: shiftTimes,
+        ...prev,
+        employeeShiftTime: shiftTimes,
     }));
 
     setShiftTimeError('');
     setShiftTimeModalVisible(false);
+    showToast('Success', 'Shift time added successfully', 'success');
     return true;
-  };
+};
+
   useEffect(() => {
     if (shiftTimeModalVisible) {
       const mapped = convertBusinessHoursToWorkingHours(salonBusinessHours);
@@ -4441,7 +4520,6 @@ const EmployeeProfileScreen = () => {
                                 right: 10,
                                 top: 10,
                               }}>
-                                <Ionicons name="checkmark" size={16} color="#fff" />
                               </View>
                             )}
                           </View>
@@ -4574,7 +4652,17 @@ const EmployeeProfileScreen = () => {
                             placeholder="Enter skill name"
                             placeholderTextColor={'grey'}
                             value={newSkill}
-                            onChangeText={setNewSkill}
+                            // onChangeText={setNewSkill}
+                            onChangeText={(text) => {
+                              if (text.length > 50) {
+                                setSkillError('Skill name cannot exceed 50 characters');
+                              } else {
+                                setSkillError('');
+                              }
+                              setNewSkill(text);
+                            }}
+                            maxLength={51}
+                            
                           />
                           {skillError ? (
                             <Text style={{
@@ -4620,6 +4708,7 @@ const EmployeeProfileScreen = () => {
                           </TouchableOpacity>
                           <TouchableOpacity
                             onPress={handleAddManualSkill}
+                            disabled={newSkill.trim().length > 50 || isAdding}
                             style={{
                               flex: 1,
                               height: responsiveHeight(6),
@@ -5158,8 +5247,10 @@ const EmployeeProfileScreen = () => {
                                   flexDirection: 'row',
                                   justifyContent: 'flex-start',
                                   marginTop: 8,
-                                  marginLeft: 15,
+                                  marginLeft: 5,
+                                  marginRight: 5,
                                   gap: 1,
+                                  // backgroundColor: 'red'
                                 }}>
                                   <TouchableOpacity
                                     style={{

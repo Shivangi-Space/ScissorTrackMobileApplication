@@ -959,7 +959,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
       if (serviceFormData.serviceName?.trim().length > 100) {
         setVailidationErrors(prev => ({
           ...prev,
-          serviceName: "Service name can't exceed 100 characters",
+          serviceName: "Service name cannot exceed 100 characters",
         }));
         return; // Stop submission
       }
@@ -2469,7 +2469,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                         }}
                       />
                       <Text style={{
-                        color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0),
+                        color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0.5), marginTop: responsiveHeight(0.5)
                       }}>
                         Repetition interval should be between 1 to 90 days.
                       </Text>
@@ -2767,6 +2767,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                 const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
                                 return (
                                   <View
+                                  key={item.value} // Add this line
                                     style={{
                                       paddingVertical: responsiveHeight(1), // ye line me change kiya h
                                       paddingHorizontal: responsiveWidth(3), // ye line me change kiya h

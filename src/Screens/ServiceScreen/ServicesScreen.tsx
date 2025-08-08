@@ -255,6 +255,11 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         }
       } else if (response?.success && response.data) {
         salonId = response.data.salonId || response.data?.data?.salonId;
+        showToast(
+          'Success',
+          'Salon created successfully',
+          'success'
+        )
         console.log('✅ Created new salon with ID:', salonId);
       }
 

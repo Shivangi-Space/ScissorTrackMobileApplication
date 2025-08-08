@@ -264,6 +264,8 @@ const Organization = ({ navigation }: OrganizationProps) => {
       }
       if (!formData.address?.trim()) {
         errors.address = 'This field is required';
+      } else if (formData.address.length > 100) {
+        errors.address = 'Address cannot exceed 100 characters';
       }
       if (!formData.pincode?.trim()) {
         errors.pincode = 'This field is required';

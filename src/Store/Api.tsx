@@ -169,8 +169,9 @@ import {
   REACT_APP_GET_PARTICULAR_EMPLOYEE_PRODUCT,
 
 } from '@env';
-import { OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE } from '@env';
 import { BASE_URL } from '../config';
+// import { OCP_APIM_SUBSCRIPTION_KEY, CONTENT_TYPE } from '@env';
+// import { BASE_URL } from '../config';
 
 // Define the API headers with subscription key
 
@@ -247,11 +248,53 @@ const apiHeaders = {
 //   }
 // }
 
+// export async function createOrganization(formData: any) {
+//   try {
+//     const CREATE_SALON_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_SALON}`;
+
+//     // Construct the payload properly
+//     const payload = {
+//       customerId: formData.customerId,
+//       salonName: formData.salonName,
+//       salonType: formData.salonType || '',
+//       phoneNumber: formData.phoneNumber,
+//       countryCode: formData.countryCode,
+//       email: formData.email,
+//       address: formData.address,
+//       shopNumber: formData.shopNumber,
+//       landmark: formData.landmark,
+//       pincode: formData.pincode,
+//       city: formData.city,
+//       state: formData.state,
+//       country: formData.country,
+//       salonLogo: formData.salonLogo || '',
+//       closedDays: formData.closedDays || [],
+//       serviceCategories: Array.isArray(formData.serviceCategories)
+//         ? formData.serviceCategories
+//         : [],
+//       businessHours: formData.businessHours || [],
+//     };
+
+//     console.log('🚀 Final Payload:', JSON.stringify(payload, null, 2));
+
+//     // Send the constructed payload instead of formData
+//     const response = await axios.post(CREATE_SALON_URL, payload, { 
+//       headers: apiHeaders 
+//     });
+    
+//     return response.data;
+//   } catch (error: any) {
+//     console.error('❌ API Error:', error.response?.data || error.message);
+//     throw error;
+//   }
+// }
+
 export async function createOrganization(formData: any) {
   try {
-    const CREATE_SALON_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_SALON}`;
+    const CREATE_SALON_URL =
+      // 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
+      `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_SALON}`
 
-    // Construct the payload properly
     const payload = {
       customerId: formData.customerId,
       salonName: formData.salonName,
@@ -271,22 +314,42 @@ export async function createOrganization(formData: any) {
       serviceCategories: Array.isArray(formData.serviceCategories)
         ? formData.serviceCategories
         : [],
-      businessHours: formData.businessHours || [],
+      // businessHours: [
+      //   {
+      //     start: formData.businessHours?.start || '',
+      //     end: formData.businessHours?.end || '',
+      //   },
+      // ],
+      businessHours: formData.businessHours || [], // ✅ Send full array here
     };
 
-    console.log('🚀 Final Payload:', JSON.stringify(payload, null, 2));
+    console.log('🚀 Ordered Payload to API:', JSON.stringify(payload, null, 2));
 
-    // Send the constructed payload instead of formData
-    const response = await axios.post(CREATE_SALON_URL, payload, { 
-      headers: apiHeaders 
+    const response = await axios.post(CREATE_SALON_URL, payload, {
+      headers: apiHeaders
     });
-    
-    return response.data;
+
+    console.log('✅ Create Salon API Response', JSON.stringify(response.data, null, 2));
+
+    if (response.data?.serviceCategories) {
+      console.log('📦 Returned serviceCategories:', JSON.stringify(response.data.serviceCategories, null, 2));
+    }
+
+    if (response.data && response.status === 200) {
+      return {
+        success: true,
+        data: response.data,
+        statusCode: 200,
+      };
+    }
+
+    throw new Error(response.data?.message || 'Salon creation failed');
   } catch (error: any) {
     console.error('❌ API Error:', error.response?.data || error.message);
     throw error;
   }
 }
+
 
 export async function getAllSalonList(customerId: any) {
   try {
@@ -1134,10 +1197,10 @@ export async function getSingleClient(
 ) {
   try {
     const GET_SINGLE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_CLIENT}`;
-
     const url = `${GET_SINGLE_CLIENT_URL}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`;
 
-
+    console.log('Request URL:', url); // Log the request URL
+    
     const response = await axios.get(url, {
       headers: apiHeaders
     });
@@ -1145,14 +1208,24 @@ export async function getSingleClient(
     console.log('Single Client Data:', response.data);
     return response.data;
   } catch (error: any) {
+    console.error('Error in getSingleClient:', {
+      config: error.config,
+      response: error.response?.data,
+      status: error.response?.status,
+      headers: error.response?.headers,
+    });
+    
     if (error.response) {
       console.log('Server responded with:', error.response.data);
+      // Throw a more descriptive error
+      throw new Error(`Server error: ${error.response.status} - ${JSON.stringify(error.response.data)}`);
     } else if (error.request) {
       console.log('No response received:', error.request);
+      throw new Error('No response received from server');
     } else {
       console.log('Error setting up request:', error.message);
+      throw error;
     }
-    throw error;
   }
 }
 

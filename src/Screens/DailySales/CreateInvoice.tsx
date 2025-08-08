@@ -1612,7 +1612,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                               placeholderTextColor="#888"
                               value={searchQuery}
                               onChangeText={setSearchQuery}
-                              onFocus={() => setDropdownVisible(true)}
+                              // onFocus={() => setDropdownVisible(true)}
+                              onFocus={() => {
+                                fetchCustomers(); // Reload customers when focused
+                                setDropdownVisible(true);
+                              }}
                             />
                             <TouchableOpacity
                               onPress={() => setDropdownVisible(!dropdownVisible)}
@@ -1978,32 +1982,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
                                   setShowProductDropdown(false);
                                 }}
                               >
-                                <View style={{
-                                  paddingVertical: responsiveHeight(1.2),
-                                  paddingHorizontal: responsiveWidth(3),
-                                  borderRadius: responsiveWidth(2),
-                                  backgroundColor: selectedProductId === item.value ? '#E194D3' : 'transparent',
-                                  marginVertical: responsiveHeight(0.2),
-                                }}>
-                                  <Text style={{
-                                    color: selectedProductId === item.value ? '#fff' : '#000',
-                                    fontSize: responsiveFontSize(1.7),
-
-                                    paddingLeft: responsiveWidth(2),
-                                    paddingBottom: responsiveHeight(0.5)
-                                  }}>
-                                    {capitalizeFirstLetter(item.label || 'Unknown Product')}
-                                  </Text>
-                                  {item.amount !== undefined && (
-                                    <Text style={{
-                                      color: selectedProductId === item.value ? '#eee' : '#666',
-                                      fontSize: responsiveFontSize(1.4),
-                                      paddingLeft: responsiveWidth(2),
-                                    }}>
-                                      ₹{item.amount || 0}
-                                    </Text>
-                                  )}
-                                </View>
+                                {renderProductItem(item, selectedProductId === item.value)}
                               </TouchableOpacity>
                             ))}
                           </ScrollView>

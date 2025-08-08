@@ -12,6 +12,7 @@ import {
   FlatList,
   Platform,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import { Avatar } from '@rneui/themed';
 import React, { useContext } from 'react';
@@ -113,7 +114,7 @@ const clientFormSchema = yup.object().shape({
     .string()
     .matches(
       /^[0-9]{10}$/,
-      'Contact number must be 10 digits',
+      'Phone number must be of 10 digits',
     )
     .required('Phone number is required'),
 });
@@ -140,6 +141,7 @@ const Customer = ({ navigation }: CustomerProps) => {
   const [showDatePicker, setShowDatePicker] = useState<'start' | 'end' | null>(null);
   const [date, setDate] = useState(new Date());
   const [selectedDOB, setSelectedDOB] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const { customerIds: customerId, salonId: idSalon, isLoading: isInitialDataLoading } = useInitialData();
 
@@ -279,6 +281,27 @@ const Customer = ({ navigation }: CustomerProps) => {
       salonId: idSalon ?? '',
     });
   }, [customerId, idSalon]);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+  
+    const keyboardDidHideListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+  
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   const toggle = () => {
     if (addModalVisible) {
@@ -954,7 +977,8 @@ const Customer = ({ navigation }: CustomerProps) => {
               <ScrollView
                 contentContainerStyle={{
                   paddingHorizontal: responsiveWidth(3.5),
-                  paddingBottom: responsiveHeight(12),
+                  // paddingBottom: responsiveHeight(12),
+                  paddingBottom: keyboardHeight > 0 ? responsiveHeight(12) : responsiveHeight(10),
                   flexGrow: 1,
                 }}
               >

@@ -1114,39 +1114,39 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
     const handleAddManualSkill = async () => {
         try {
-          if (!newSkill.trim()) {
-            setSkillError('This field is required');
-            return;
-          }
-      
-          setIsAdding(true);
-      
-          // Call the API to create the skill
-          const response = await createEmployeeSkill(customerId, salonId, newSkill.trim());
-      
-          if (response?.statusCode === 200 && response?.data?.skillId) {
-            const newSkillItem: Skill = {
-              skillId: response.data.skillId,
-              skillName: response.data.skillName
-            };
-      
-            setSkills(prevSkills => [...prevSkills, newSkillItem]);
-            handleSkillSelect(newSkillItem);
-            setNewSkill('');
-            setShowAddSkillModal(false);
-      
-            showToast('Success', 'Skill added successfully', 'success');
-          } else {
-            throw new Error(response?.message || 'Failed to create skill');
-          }
+            if (!newSkill.trim()) {
+                setSkillError('This field is required');
+                return;
+            }
+
+            setIsAdding(true);
+
+            // Call the API to create the skill
+            const response = await createEmployeeSkill(customerId, salonId, newSkill.trim());
+
+            if (response?.statusCode === 200 && response?.data?.skillId) {
+                const newSkillItem: Skill = {
+                    skillId: response.data.skillId,
+                    skillName: response.data.skillName
+                };
+
+                setSkills(prevSkills => [...prevSkills, newSkillItem]);
+                handleSkillSelect(newSkillItem);
+                setNewSkill('');
+                setShowAddSkillModal(false);
+
+                showToast('Success', 'Skill added successfully', 'success');
+            } else {
+                throw new Error(response?.message || 'Failed to create skill');
+            }
         } catch (error: any) {
-          console.error('Error creating skill:', error);
-          showToast('Error', error.message || 'Failed to add skill', 'error');
+            console.error('Error creating skill:', error);
+            showToast('Error', error.message || 'Failed to add skill', 'error');
         } finally {
-          setIsAdding(false);
+            setIsAdding(false);
         }
-      };
-      
+    };
+
 
     const removeSkill = (skillToRemove: Skill) => {
         setSelectedSkills(prevSkills =>
@@ -2768,12 +2768,23 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     };
 
     const handleSaveShiftTimes = () => {
+
+        const hasAnyShiftTime = Object.entries(workingHours).some(
+            ([_, times]) => times.start !== '00:00' || times.end !== '00:00'
+        );
+
         // Check for incomplete entries
         const hasInvalidShift = Object.entries(workingHours).some(
             ([_, times]) =>
                 (times.start !== '00:00' && times.end === '00:00') ||
                 (times.start === '00:00' && times.end !== '00:00')
         );
+
+        if (!hasAnyShiftTime) {
+            setShiftTimeError('Please select shift time');
+            return false; // Return false for validation error
+        }
+
 
         if (hasInvalidShift) {
             setShiftTimeError('Please select both start and end times for at least one day.');
@@ -2921,7 +2932,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 fontWeight: '700',
                             }}>Add Employee</Text>
                         </LinearGradient>
-                        <ScrollView style={{
+                        <ScrollView
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                        style={{
                             backgroundColor: '#fff',
                             borderBottomLeftRadius: responsiveWidth(5),
                             borderBottomRightRadius: responsiveWidth(5),
@@ -2933,12 +2947,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             elevation: 5,
                             marginBottom: responsiveHeight(5),
                         }}
-                            keyboardShouldPersistTaps="handled"
-                            showsVerticalScrollIndicator={false}
+                            
                         >
                             <ScrollView
                                 showsVerticalScrollIndicator={false}
-                                keyboardShouldPersistTaps="handled"
+                                // keyboardShouldPersistTaps="handled"
                                 contentContainerStyle={{ paddingBottom: responsiveHeight(10) }}>
                                 <Text style={{
                                     marginLeft: responsiveWidth(3.4),
@@ -3864,7 +3877,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         color: 'red',
                                                         fontSize: responsiveFontSize(1.5),
                                                         marginLeft: responsiveWidth(5),
-                                                        marginBottom: responsiveHeight(1),
+                                                        marginBottom: responsiveHeight(2.5),
                                                         textAlign: 'left',
                                                     }}>
                                                     {shiftTimeError}
@@ -4179,7 +4192,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             </View>
                                         ) : (
                                             <Dropdown
-                                            adjustToContentHeight={true}
+                                                adjustToContentHeight={true}
                                                 style={{
                                                     backgroundColor: '#f5f5f5',
                                                     borderColor: '#e5e5e5',
@@ -4293,7 +4306,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             <Text
                                                                 style={{
                                                                     color: isSelected ? '#fff' : '#000',
-                                                            fontSize: responsiveFontSize(1.7),
+                                                                    fontSize: responsiveFontSize(1.7),
                                                                     paddingVertical: responsiveHeight(0.5),
                                                                     paddingLeft: responsiveWidth(2),
                                                                     fontWeight: isSelected ? '600' : '400',
@@ -4422,9 +4435,19 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         placeholder="Enter skill name"
                                                         placeholderTextColor={'grey'}
                                                         value={newSkill}
+                                                        // onChangeText={(text) => {
+                                                        //     setNewSkill(text);
+                                                        //     if (text.trim()) setSkillError('');
+                                                        // }}
                                                         onChangeText={(text) => {
                                                             setNewSkill(text);
-                                                            if (text.trim()) setSkillError('');
+                                                            if (!text.trim()) {
+                                                                setSkillError('This field is required');
+                                                            } else if (text.length > 50) {
+                                                                setSkillError('Skill name cannot exceed 50 characters');
+                                                            } else {
+                                                                setSkillError('');
+                                                            }
                                                         }}
                                                     />
                                                     {skillError ? (
@@ -4478,7 +4501,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 borderRadius: 10,
                                                                 overflow: 'hidden',
                                                             }}
-                                                            disabled={isAdding}
+                                                            disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
                                                         >
                                                             <LinearGradient
                                                                 colors={['#273186', '#E194D3']}
