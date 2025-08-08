@@ -2763,31 +2763,56 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                 marginVertical: responsiveHeight(0.2), // ye line me change kiya h
                                 overflow: 'hidden', // ye line me change kiya h
                               }}
+                              // renderItem={(item, selected) => {
+                              //   const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
+                              //   return (
+                              //     <View
+                              //     key={item.value} // Add this line
+                              //       style={{
+                              //         paddingVertical: responsiveHeight(1), // ye line me change kiya h
+                              //         paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
+                              //         borderRadius: responsiveWidth(2), // ye line me change kiya h
+                              //         backgroundColor: isSelected ? '#E194D3' : 'transparent', // ye line me change kiya h
+                              //       }}>
+                              //       <Text
+                              //         style={{
+                              //           // color: isSelected ? '#6643b5' : '#000',
+                              //           color: '#000',
+                              //           fontSize: responsiveFontSize(1.7),
+                              //           paddingVertical: responsiveHeight(0.5),
+                              //           paddingLeft: responsiveWidth(2),
+                              //         }}>
+                              //         {item.label}
+                              //       </Text>
+                              //     </View>
+                              //   );
+                              // }}
+                              //  placeholder="Select employees"
                               renderItem={(item, selected) => {
                                 const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
                                 return (
                                   <View
-                                  key={item.value} // Add this line
+                                    key={item.value} // Add this line
                                     style={{
-                                      paddingVertical: responsiveHeight(1), // ye line me change kiya h
-                                      paddingHorizontal: responsiveWidth(3), // ye line me change kiya h
-                                      borderRadius: responsiveWidth(2), // ye line me change kiya h
-                                      backgroundColor: isSelected ? '#E194D3' : 'transparent', // ye line me change kiya h
-                                    }}>
+                                      paddingVertical: responsiveHeight(1),
+                                      paddingHorizontal: responsiveWidth(3),
+                                      borderRadius: responsiveWidth(2),
+                                      backgroundColor: isSelected ? '#E194D3' : 'transparent',
+                                    }}
+                                  >
                                     <Text
                                       style={{
-                                        // color: isSelected ? '#6643b5' : '#000',
                                         color: '#000',
                                         fontSize: responsiveFontSize(1.7),
                                         paddingVertical: responsiveHeight(0.5),
                                         paddingLeft: responsiveWidth(2),
-                                      }}>
+                                      }}
+                                    >
                                       {item.label}
                                     </Text>
                                   </View>
                                 );
                               }}
-                              //  placeholder="Select employees"
                               selectedTextProps={{
                                 numberOfLines: 1,
                                 ellipsizeMode: 'tail',

@@ -1641,6 +1641,156 @@ const SingleService = () => {
     }
   };
 
+  // const handleUpdateService = async () => {
+  //   try {
+  //     setIsAdding(true);
+  //     // Clear validation errors before validation
+  //     setVailidationErrors({});
+  //     // Validate required fields
+  //     const errors: Partial<ValidationErrors> = {};
+  //     // if (!updateServiceFormData.serviceName) errors.serviceName = 'This field is required';
+  //     if (!updateServiceFormData.serviceName) {
+  //       errors.serviceName = 'This field is required';
+  //     } else if (updateServiceFormData.serviceName.trim().length > 100) {
+  //       errors.serviceName = "Service name can't exceed 100 characters";
+  //     }
+
+  //     // ✅ Service Amount validation
+  //     const serviceAmount = parseFloat(updateServiceFormData.serviceAmount || '0');
+  //     if (!updateServiceFormData.serviceAmount) {
+  //       errors.serviceAmount = 'This field is required';
+  //     } else if (serviceAmount > 999999999999999) {
+  //       errors.serviceAmount = 'Service amount is too large. Use a smaller number';
+  //     }
+
+
+  //     if (repeatService === 'yes') {
+  //       // Validate repetitionCount
+  //       const count = updateServiceFormData.repetitionCount || '';
+  //       if (!count) {
+  //         errors.repetitionCount = 'This field is required';
+  //       } else {
+  //         const countValue = parseInt(count, 10);
+  //         if (isNaN(countValue) || countValue <= 0) {
+  //           errors.repetitionCount = 'Please enter a valid number';
+  //         } else if (countValue > 60) {
+  //           errors.repetitionCount = 'Service repeat count should not be more than 60'
+  //         }
+  //       }
+
+  //       // Validate repetitionIntervalDays
+  //       const interval = updateServiceFormData.repetitionIntervalDays || '';
+  //       if (!interval) {
+  //         errors.repetitionIntervalDays = 'This field is required';
+  //       } else {
+  //         const intervalValue = parseInt(interval, 10);
+  //         if (isNaN(intervalValue) || intervalValue <= 0) {
+  //           errors.repetitionIntervalDays = 'Please enter a valid number';
+  //         } else if (intervalValue > 90) {
+  //           errors.repetitionIntervalDays = 'Service should be repeated within 90 days';
+  //         }
+  //       }
+  //     }
+
+
+  //     // Service commission validation
+  //     // Service commission validation
+  //     const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
+  //     const commission = parseFloat(commissionRaw);
+
+  //     if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
+  //       errors.defaultServiceCommission = 'Invalid percentage format';
+  //     } else if (commission === 0) {
+  //       errors.defaultServiceCommission = "Commission percentage cannot be zero";
+  //     } else if (commission > 100) {
+  //       errors.defaultServiceCommission = "Commission cannot exceed 100%";
+  //     } else if (commission < 0) {
+  //       errors.defaultServiceCommission = "Commission cannot be negative";
+  //     }
+
+
+  //     if (Object.keys(errors).length > 0) {
+  //       setVailidationErrors(errors as ValidationErrors);
+  //       setIsAdding(false); // ❗ Stop updating state if validation fails
+  //       return;
+  //     }
+
+  //     // Get current service data to compare
+  //     const currentEmployees = currentServiceData?.serviceProviderEmployees || [];
+  //     const currentEmployeeIds = currentEmployees.map((emp: any) => emp.employeeId);
+  //     const selectedEmployeeIds = updateServiceFormData.serviceProviderEmployees;
+
+  //     // Calculate employees to add and remove
+  //     const employeesToAdd = selectedEmployeeIds.filter(id => !currentEmployeeIds.includes(id));
+  //     const employeesToRemove = currentEmployeeIds.filter((id: string) => !selectedEmployeeIds.includes(id));
+
+  //     // Format employee commission
+  //     const employeeCommission = selectedEmployeeIds.reduce((acc: any, employeeId: string, index: number) => {
+  //       const commission = employeeCommissionValues[employeeId] || '0%';
+  //       acc[`employee${index + 1}`] = commission;
+  //       return acc;
+  //     }, {});
+
+  //     const updateData = {
+  //       customerId: updateServiceFormData.customerId,
+  //       salonId: updateServiceFormData.salonId,
+  //       serviceId: updateServiceFormData.serviceId,
+  //       serviceName: updateServiceFormData.serviceName,
+  //       serviceCategoryId: updateServiceFormData.serviceCategoryId,
+  //       serviceProviderEmployees: employeesToAdd,
+  //       serviceProviderEmployeesToRemove: employeesToRemove,
+  //       serviceAmount: updateServiceFormData.serviceAmount,
+  //       avgProcessingTime: updateServiceFormData.avgProcessingTime,
+  //       // repetitionInterval: Number(updateServiceFormData.repetitionInterval),
+  //       employeeCommission,
+  //       serviceDescription: updateServiceFormData.serviceDescription,
+  //       defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
+  //     };
+
+  //     if (repeatService === 'yes') {
+  //       updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays);
+  //       updateData.repetitionCount = Number(updateServiceFormData.repetitionCount);
+  //     }
+
+  //     // console.log('Update Service Request:', updateData);
+  //     const response = await updateService(updateData);
+
+  //     if (response.success) {
+
+  //       setUpdateModalVisible(false);
+  //       showToast(
+  //         'Success',
+  //         'Service updated successfully',
+  //         'success'
+  //       )
+  //       // Refresh all data
+  //       await Promise.all([
+  //         fetchServiceData(),  // Refresh service data
+  //         getEmployeeList(customerId, idSalon),  // Refresh employee list
+  //         getCustomerList(customerId, idSalon, serviceId)  // Refresh customer list
+  //       ]);
+
+  //       // Call parent callback if any
+  //       if (route.params?.onUpdate) {
+  //         route.params.onUpdate();
+  //       }
+  //     }
+  //     else {
+  //       // console.log('API returned unsuccessful response:', response);
+  //       throw new Error(response.error?.message || 'Failed to update service');
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Update Service Error:', error);
+  //     setIsAdding(false);
+  //     setVailidationErrors({
+  //       ...vailidationErrors,
+  //       general: error.message || 'Failed to update service'
+  //     });
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleUpdateService = async () => {
     try {
       setIsAdding(true);
@@ -1648,13 +1798,12 @@ const SingleService = () => {
       setVailidationErrors({});
       // Validate required fields
       const errors: Partial<ValidationErrors> = {};
-      // if (!updateServiceFormData.serviceName) errors.serviceName = 'This field is required';
       if (!updateServiceFormData.serviceName) {
         errors.serviceName = 'This field is required';
       } else if (updateServiceFormData.serviceName.trim().length > 100) {
         errors.serviceName = "Service name can't exceed 100 characters";
       }
-
+  
       // ✅ Service Amount validation
       const serviceAmount = parseFloat(updateServiceFormData.serviceAmount || '0');
       if (!updateServiceFormData.serviceAmount) {
@@ -1662,8 +1811,7 @@ const SingleService = () => {
       } else if (serviceAmount > 999999999999999) {
         errors.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
-
-
+  
       if (repeatService === 'yes') {
         // Validate repetitionCount
         const count = updateServiceFormData.repetitionCount || '';
@@ -1677,7 +1825,7 @@ const SingleService = () => {
             errors.repetitionCount = 'Service repeat count should not be more than 60'
           }
         }
-
+  
         // Validate repetitionIntervalDays
         const interval = updateServiceFormData.repetitionIntervalDays || '';
         if (!interval) {
@@ -1691,46 +1839,43 @@ const SingleService = () => {
           }
         }
       }
-
-
+  
       // Service commission validation
- // Service commission validation
-const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
-const commission = parseFloat(commissionRaw);
-
-if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
-  errors.defaultServiceCommission = 'Invalid percentage format';
-} else if (commission === 0) {
-  errors.defaultServiceCommission = "Commission percentage cannot be zero";
-} else if (commission > 100) {
-  errors.defaultServiceCommission = "Commission cannot exceed 100%";
-} else if (commission < 0) {
-  errors.defaultServiceCommission = "Commission cannot be negative";
-}
-
-
+      const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
+      const commission = parseFloat(commissionRaw);
+  
+      if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
+        errors.defaultServiceCommission = 'Invalid percentage format';
+      } else if (commission === 0) {
+        errors.defaultServiceCommission = "Commission percentage cannot be zero";
+      } else if (commission > 100) {
+        errors.defaultServiceCommission = "Commission cannot exceed 100%";
+      } else if (commission < 0) {
+        errors.defaultServiceCommission = "Commission cannot be negative";
+      }
+  
       if (Object.keys(errors).length > 0) {
         setVailidationErrors(errors as ValidationErrors);
         setIsAdding(false); // ❗ Stop updating state if validation fails
         return;
       }
-
+  
       // Get current service data to compare
       const currentEmployees = currentServiceData?.serviceProviderEmployees || [];
       const currentEmployeeIds = currentEmployees.map((emp: any) => emp.employeeId);
       const selectedEmployeeIds = updateServiceFormData.serviceProviderEmployees;
-
+  
       // Calculate employees to add and remove
       const employeesToAdd = selectedEmployeeIds.filter(id => !currentEmployeeIds.includes(id));
       const employeesToRemove = currentEmployeeIds.filter((id: string) => !selectedEmployeeIds.includes(id));
-
+  
       // Format employee commission
       const employeeCommission = selectedEmployeeIds.reduce((acc: any, employeeId: string, index: number) => {
         const commission = employeeCommissionValues[employeeId] || '0%';
         acc[`employee${index + 1}`] = commission;
         return acc;
       }, {});
-
+  
       const updateData = {
         customerId: updateServiceFormData.customerId,
         salonId: updateServiceFormData.salonId,
@@ -1741,22 +1886,19 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
         serviceProviderEmployeesToRemove: employeesToRemove,
         serviceAmount: updateServiceFormData.serviceAmount,
         avgProcessingTime: updateServiceFormData.avgProcessingTime,
-        // repetitionInterval: Number(updateServiceFormData.repetitionInterval),
         employeeCommission,
         serviceDescription: updateServiceFormData.serviceDescription,
-        defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
+        defaultServiceCommission: updateServiceFormData.defaultServiceCommission, // Add this line
       };
-
+  
       if (repeatService === 'yes') {
         updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays);
         updateData.repetitionCount = Number(updateServiceFormData.repetitionCount);
       }
-
-      // console.log('Update Service Request:', updateData);
+  
       const response = await updateService(updateData);
-
+  
       if (response.success) {        
-
         setUpdateModalVisible(false);
         showToast(
           'Success',
@@ -1769,14 +1911,13 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
           getEmployeeList(customerId, idSalon),  // Refresh employee list
           getCustomerList(customerId, idSalon, serviceId)  // Refresh customer list
         ]);
-
+  
         // Call parent callback if any
         if (route.params?.onUpdate) {
           route.params.onUpdate();
         }
       }
       else {
-        // console.log('API returned unsuccessful response:', response);
         throw new Error(response.error?.message || 'Failed to update service');
       }
     } catch (error: any) {
@@ -1828,9 +1969,9 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
   const handleCommissionChange = (text: string) => {
     const sanitized = text.replace(/[^0-9]/g, '');
     handleUpdateInputChange('defaultServiceCommission', sanitized);
-  
+
     const value = parseFloat(sanitized);
-  
+
     // Validation checks
     if (value === 0) {
       setVailidationErrors(prev => ({
@@ -3132,53 +3273,53 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
                   </TouchableOpacity> */}
 
                   {/* Yes Radio Button */}
-<TouchableOpacity
-  onPress={() => setRepeatService('yes')}
-  style={{
-    marginRight: responsiveWidth(5),
-    flexDirection: 'row',
-    alignItems: 'center',
-  }}
->
-  <View style={{
-    height: 12, width: 12, borderRadius: 12,
-    borderWidth: 1, borderColor: '#7E57C2',
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: 5,
-  }}>
-    {repeatService === 'yes' && (
-      <View style={{
-        height: 8, width: 8, borderRadius: 6,
-        backgroundColor: '#7E57C2',
-      }} />
-    )}
-  </View>
-  <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
-</TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setRepeatService('yes')}
+                    style={{
+                      marginRight: responsiveWidth(5),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <View style={{
+                      height: 12, width: 12, borderRadius: 12,
+                      borderWidth: 1, borderColor: '#7E57C2',
+                      alignItems: 'center', justifyContent: 'center',
+                      marginRight: 5,
+                    }}>
+                      {repeatService === 'yes' && (
+                        <View style={{
+                          height: 8, width: 8, borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />
+                      )}
+                    </View>
+                    <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
+                  </TouchableOpacity>
 
-{/* No Radio Button */}
-<TouchableOpacity
-  onPress={() => {
-    setRepeatService('no');
-    handleUpdateInputChange('repetitionIntervalDays', '');
-  }}
-  style={{ flexDirection: 'row', alignItems: 'center' }}
->
-  <View style={{
-    height: 12, width: 12, borderRadius: 12,
-    borderWidth: 1, borderColor: '#7E57C2',
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: 5,
-  }}>
-    {repeatService !== 'yes' && (
-      <View style={{
-        height: 8, width: 8, borderRadius: 6,
-        backgroundColor: '#7E57C2',
-      }} />
-    )}
-  </View>
-  <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
-</TouchableOpacity>
+                  {/* No Radio Button */}
+                  <TouchableOpacity
+                    onPress={() => {
+                      setRepeatService('no');
+                      handleUpdateInputChange('repetitionIntervalDays', '');
+                    }}
+                    style={{ flexDirection: 'row', alignItems: 'center' }}
+                  >
+                    <View style={{
+                      height: 12, width: 12, borderRadius: 12,
+                      borderWidth: 1, borderColor: '#7E57C2',
+                      alignItems: 'center', justifyContent: 'center',
+                      marginRight: 5,
+                    }}>
+                      {repeatService !== 'yes' && (
+                        <View style={{
+                          height: 8, width: 8, borderRadius: 6,
+                          backgroundColor: '#7E57C2',
+                        }} />
+                      )}
+                    </View>
+                    <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
 
@@ -3894,7 +4035,7 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
                     placeholder="Enter service commission"
                     keyboardType="numeric"
                     placeholderTextColor={'grey'}
-                    value={updateServiceFormData.defaultServiceCommission}
+                    value={updateServiceFormData?.defaultServiceCommission}
                     // onChangeText={handleCommissionChange}
                     // onChangeText={(text) => {
                     //   // ✅ Remove any decimal points and allow only numbers
@@ -3903,7 +4044,7 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
                     // }}
                     onChangeText={handleCommissionChange}
                     maxLength={3} // Limits input to 3 digits (100 max)
-              
+
                   />
                   {/* % Icon */}
                   {updateServiceFormData.defaultServiceCommission !== '' && (
@@ -3947,7 +4088,7 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
             gap: 2,
           }}>
             <TouchableOpacity
-            disabled={isAdding}
+              disabled={isAdding}
               style={[
                 {
                   backgroundColor: '#fff',
@@ -3961,7 +4102,7 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
                   marginHorizontal: responsiveWidth(2),
                   marginRight: 6,
                 },
-                isAdding && { opacity: 0.5 }  
+                isAdding && { opacity: 0.5 }
               ]}
               onPress={() => {
                 setUpdateModalVisible(false);
@@ -4397,7 +4538,7 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
             </Text> */}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: responsiveHeight(2), gap: 4, backgroundColor: '#fff', marginBottom: responsiveHeight(-1.4) }}>
               <TouchableOpacity
-              disabled={isAddingCategory}
+                disabled={isAddingCategory}
                 style={[
                   {
                     backgroundColor: '#fff',
@@ -4410,7 +4551,7 @@ if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
                     justifyContent: 'center',
                     alignItems: 'center',
                   },
-                  isAddingCategory && {opacity: 0.5}
+                  isAddingCategory && { opacity: 0.5 }
                 ]}
                 onPress={toggle}
               >

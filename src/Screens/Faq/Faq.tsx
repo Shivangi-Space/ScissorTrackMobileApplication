@@ -28,32 +28,32 @@ interface FAQItem {
 const faqData: FAQItem[] = [
   {
     id: "1",
-    question: "What is scissor track?",
-    answer: " Scissor track is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
+    question: "What is ScissorTrack?",
+    answer: " ScissorTrack is a salon management software designed to help salon owners and admins efficiently manage their business operations, such as staff, customers, services, inventory, billing, and marketing.",
   },
   {
     id: "2",
     question: "Can I manage employee schedules?",
     answer:
-      "Yes, scissor track allows admins or salon owners to assign staff members to services, set working hours, manage shifts, and track performance.",
+      "Yes, ScissorTrack allows admins or salon owners to assign staff members to services, set working hours, manage shifts, and track performance.",
   },
   {
     id: "3",
-    question: "What features does scissor track offers?",
+    question: "What features does ScissorTrack offers?",
     answer:
-      "Scissor track provides essential features including:   Employee and customer management ,Billing and invoicing, Inventory tracking, Service management, and Expense management",
+      "ScissorTrack provides essential features including:   Employee and customer management ,Billing and invoicing, Inventory tracking, Service management, and Expense management",
   },
   {
     id: "4",
-    question: "Who can use scissor track?",
+    question: "Who can use ScissorTrack?",
     answer:
-      "Scissor track is designed for salon owners and administrators who need a streamlined solution to manage their salon business efficiently.",
+      "ScissorTrack is designed for salon owners and administrators who need a streamlined solution to manage their salon business efficiently.",
   },
   {
     id: "5",
-    question: "How can I get started with scissor track?",
+    question: "How can I get started with ScissorTrack?",
     answer:
-      "To get started with scissor track, simply sign in using your email address. Once logged in, create your salon profile by entering the required details. After completing the setup, you can begin managing your salon operations seamlessly.",
+      "To get started with ScissorTrack, simply sign in using your email address. Once logged in, create your salon profile by entering the required details. After completing the setup, you can begin managing your salon operations seamlessly.",
   },
 ];
 

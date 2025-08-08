@@ -2108,7 +2108,10 @@ const ExpenseCreate = () => {
                                 }));
                               }
                             }}
-                            onFocus={() => setShowDropdown(true)}
+                            onFocus={() =>{
+                              fetchEmployees(),
+                              setShowDropdown(true)
+                            }}
                             onBlur={() => setShowDropdown(false)}
                             labelField="categoryName"
                             valueField="categoryId"
@@ -3832,7 +3835,7 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(3),
     paddingHorizontal: responsiveWidth(4),
     paddingTop: responsiveHeight(2),
-    paddingBottom: responsiveHeight(2),
+    paddingBottom: responsiveHeight(0),
   },
   emptyImage: {
     height: responsiveHeight(12),

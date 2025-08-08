@@ -843,7 +843,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               flex: 1,
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: 15,
+              marginBottom: responsiveHeight(20),
             }}>
             <Image
               source={require('../../assets/Images/MaskGroup.png')}

@@ -914,69 +914,450 @@ const SingleCustomerScreen = () => {
     return num.toLocaleString('en-IN');
   };
 
+  // const renderInvoiceItem = ({ item }: { item: any }) => (
+  //   <TouchableOpacity
+  //     style={styles.invoiceCard}
+  //     onPress={async () => {
+  //       try {
+  //         console.log('🔍 Fetching invoice details for:', {
+  //           customerId: item.clientId,
+  //           salonId: client.salonId,
+  //           invoiceId: item.id,
+  //           invoiceDate: convertDateFormat(item.date)
+  //         });
+
+  //         const response = await getSingleInvoice(
+  //           item.clientId || '',
+  //           client.salonId,
+  //           item.id,
+  //           convertDateFormat(item.date)
+  //         );
+
+  //         console.log('📄 API Response:', response);
+
+  //         if (response?.data && response.statuscode === 200) {
+  //           const navigationParams = {
+  //             customerId: item.clientId || '',
+  //             salonId: client.salonId,
+  //             invoiceId: item.id,
+  //             invoiceDate: convertDateFormat(item.date),
+  //             invoiceData: response.data,
+  //             serviceData: client?.services || [] // Pass service data
+  //           };
+
+  //           console.log('✅ Navigating with fetched data:', navigationParams);
+  //           navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
+  //         } else {
+  //           console.log('❌ No data from API, using list data');
+  //           // Fallback to list data if API fails
+  //           const navigationParams = {
+  //             customerId: item.clientId || '',
+  //             salonId: client.salonId,
+  //             invoiceId: item.id,
+  //             invoiceDate: convertDateFormat(item.date),
+  //             invoiceData: item,
+  //             serviceData: client?.services || [] // Pass service data
+  //           };
+  //           navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
+  //         }
+  //       } catch (error) {
+  //         console.error('❌ Error fetching invoice:', error);
+  //         showToast('Failed to fetch invoice details');
+
+  //         // Fallback to list data
+  //         const navigationParams = {
+  //           customerId: item.clientId || '',
+  //           salonId: client.salonId,
+  //           invoiceId: item.id,
+  //           invoiceDate: convertDateFormat(item.date),
+  //           invoiceData: item,
+  //           serviceData: client?.services || [] // Pass service data
+  //         };
+  //         navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
+  //       }
+  //     }}
+  //   >
+  //     <View style={styles.invoiceHeader}>
+  //       <View style={styles.avatarSection}>
+  //         <View style={styles.avatarContainer}>
+  //           <Image
+  //             source={
+  //               item.clientGender === 'Female'
+  //                 ? require('../../assets/Icons/femaleAvatar.png')
+  //                 : item.clientGender === 'Male'
+  //                   ? require('../../assets/Icons/maleAvatar.png')
+  //                   : require('../../assets/Icons/userAvatar.png')
+  //             }
+  //             style={styles.avatarImagee}
+  //           />
+  //         </View>
+  //         <View>
+  //           <Text style={styles.clientName}>
+  //             {item.clientName && item.clientName.trim()
+  //               ? item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)
+  //               : '-'}
+  //           </Text>
+  //           <Text style={styles.dateText}>
+  //             {(() => {
+  //               const dateStr = item.date || item.invoiceDate || item.createdAt;
+  //               console.log('📋 Rendering invoice date:', {
+  //                 invoiceId: item.id,
+  //                 itemDate: item.date,
+  //                 itemInvoiceDate: item.invoiceDate,
+  //                 itemCreatedAt: item.createdAt,
+  //                 finalDateStr: dateStr
+  //               });
+
+  //               if (!dateStr) return 'N/A';
+
+  //               // Handle DD/MM/YYYY format (invoice dates)
+  //               if (dateStr.includes('/') && dateStr.split('/')[0].length === 2) {
+  //                 return dateStr; // Already in DD/MM/YYYY format
+  //               }
+
+  //               // Handle YYYY/MM/DD format
+  //               if (dateStr.includes('/') && dateStr.split('/')[0].length === 4) {
+  //                 const [year, month, day] = dateStr.split('/');
+  //                 return `${day}/${month}/${year}`;
+  //               }
+
+  //               // Try moment parsing as fallback
+  //               const parsed = moment(dateStr);
+  //               return parsed.isValid() ? parsed.format('DD/MM/YYYY') : 'N/A';
+  //             })()}
+  //           </Text>
+  //         </View>
+  //       </View>
+  //       <View style={styles.amountContainer}>
+  //         <Text style={[
+  //           styles.amountText,
+  //           item.isNegative && styles.negativeAmount
+  //         ]}>
+  //           ₹ {formatIndianCurrency(Number(item.amount.replace(/[^0-9.-]+/g, '')))}
+  //         </Text>
+  //         <Image
+  //           source={require('../../assets/Icons/arrowleft.png')}
+  //           style={styles.chevronIcon}
+  //         />
+  //       </View>
+  //     </View>
+  //   </TouchableOpacity>
+  // );
+
   const renderInvoiceItem = ({ item }: { item: any }) => (
+    // <TouchableOpacity
+    //   style={styles.invoiceCard}
+    //   onPress={async () => {
+    //     try {
+    //       // const invoiceDate = item.date.includes('/') && item.date.split('/')[0].length === 2 
+    //       // ? item.date // Already in DD/MM/YYYY format
+    //       // : moment(item.date).format('DD/MM/YYYY'); // Convert from other formats
+    //       const invoiceDate = item.date; 
+
+    //       console.log('🔍 Fetching invoice details for:', {
+    //         customerId: item.clientId,
+    //         salonId: client.salonId,
+    //         invoiceId: item.id,
+    //         // invoiceDate: convertDateFormat(item.date)
+    //         invoiceDate: invoiceDate
+    //       });
+  
+    //       const response = await getSingleInvoice(
+    //         item.clientId || '',
+    //         client.salonId,
+    //         item.id,
+    //         // convertDateFormat(item.date)
+    //         invoiceDate
+    //       );
+  
+    //       console.log('📄 API Response:', response);
+  
+    //       if (response?.data && response.statuscode === 200) {
+    //         const formattedInvoice = {
+    //           id: response.data.invoiceId || item.id,
+    //           customer: {
+    //             name: response.data.clientName || item.clientName,
+    //             phone: response.data.clientPhoneNumber || item.clientPhoneNumber || '',
+    //             email: response.data.clientEmail || item.clientEmail || '',
+    //             gender: response.data.clientGender || item.clientGender || 'Other',
+    //           },
+    //           services: (response.data.services || []).map((service: any) => ({
+    //             id: service.serviceId,
+    //             name: service.serviceName,
+    //             amount: Number(service.serviceAmount),
+    //             count: Number(service.quantity || service.count || 1),
+    //             employeeId: service.employee?.[0]?.employeeId || '',
+    //             employeeName: service.employee?.[0]?.employeeName || '',
+    //             employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0,
+    //           })),
+    //           products: (response.data.products || []).map((product: any) => ({
+    //             id: product.productId,
+    //             name: product.productName,
+    //             amount: Number(product.productAmount),
+    //             count: Number(product.quantity || product.count || 1),
+    //             employeeId: product.employee?.[0]?.employeeId || '',
+    //             employeeName: product.employee?.[0]?.employeeName || '',
+    //             employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0,
+    //           })),
+    //           total: Number(response.data.totalInvoiceAmount || item.amount),
+    //           totalBeforeDiscount: Number(response.data.totalBeforeDiscount) || 0,
+    //           totalDiscount: Number(response.data.totalDiscount) || 0,
+    //           defaultServiceAmount: Number(response.data.defaultServiceAmount) || 0,
+    //           afterDiscountServiceAmount: Number(response.data.afterDiscountServiceAmount) || 0,
+    //           discount: response.data.discountType && response.data.discount
+    //             ? {
+    //               type: response.data.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+    //               value: Number(response.data.discount),
+    //             }
+    //             : undefined,
+    //           paymentMode: response.data.paymentMethod
+    //             ? (response.data.paymentMethod.charAt(0).toUpperCase() +
+    //               response.data.paymentMethod.slice(1).toLowerCase()) as 'Cash' | 'Online'
+    //             : 'Cash',
+    //           date: response.data.invoiceDate || item.date,
+    //           customerId: response.data.clientId || item.clientId || '',
+    //           salonId: client.salonId,
+    //         };
+  
+    //         navigation.navigate('SingleInvoiceDetail', {
+    //           invoice: formattedInvoice,
+    //           mode: 'view',
+    //           customerId: item.clientId || '',
+    //           salonId: client.salonId,
+    //           invoiceId: item.id,
+    //           // invoiceDate: convertDateFormat(item.date),
+    //           invoiceDate: invoiceDate
+    //         });
+    //       } else {
+    //         console.log('❌ No data from API, using list data');
+    //         // Fallback to list data if API fails
+    //         const formattedInvoice = {
+    //           id: item.id,
+    //           customer: {
+    //             name: item.clientName,
+    //             phone: item.clientPhoneNumber || '',
+    //             email: item.clientEmail || '',
+    //             gender: item.clientGender || 'Other',
+    //           },
+    //           services: item.services || [],
+    //           products: item.products || [],
+    //           total: Number(item.amount),
+    //           totalBeforeDiscount: 0,
+    //           totalDiscount: 0,
+    //           defaultServiceAmount: 0,
+    //           afterDiscountServiceAmount: 0,
+    //           paymentMode: 'Cash' as const,
+    //           date: item.date,
+    //           customerId: item.clientId || '',
+    //           salonId: client.salonId,
+    //         };
+  
+    //         navigation.navigate('SingleInvoiceDetail', {
+    //           invoice: formattedInvoice,
+    //           mode: 'view',
+    //           customerId: item.clientId || '',
+    //           salonId: client.salonId,
+    //           invoiceId: item.id,
+    //           // invoiceDate: convertDateFormat(item.date),
+    //           invoiceDate: item.date
+    //         });
+    //       }
+    //     } catch (error) {
+    //       console.error('❌ Error fetching invoice:', error);
+    //       showToast('Failed to fetch invoice details');
+  
+    //       // Fallback to list data
+    //       const formattedInvoice = {
+    //         id: item.id,
+    //         customer: {
+    //           name: item.clientName,
+    //           phone: item.clientPhoneNumber || '',
+    //           email: item.clientEmail || '',
+    //           gender: item.clientGender || 'Other',
+    //         },
+    //         services: item.services || [],
+    //         products: item.products || [],
+    //         total: Number(item.amount),
+    //         totalBeforeDiscount: 0,
+    //         totalDiscount: 0,
+    //         defaultServiceAmount: 0,
+    //         afterDiscountServiceAmount: 0,
+    //         paymentMode: 'Cash' as const,
+    //         date: item.date,
+    //         customerId: item.clientId || '',
+    //         salonId: client.salonId,
+    //       };
+  
+    //       navigation.navigate('SingleInvoiceDetail', {
+    //         invoice: formattedInvoice,
+    //         mode: 'view',
+    //         customerId: item.clientId || '',
+    //         salonId: client.salonId,
+    //         invoiceId: item.id,
+    //         // invoiceDate: convertDateFormat(item.date),
+    //         invoiceDate: item.date
+    //       });
+    //     }
+    //   }}
+    // >
+
     <TouchableOpacity
-      style={styles.invoiceCard}
-      onPress={async () => {
-        try {
-          console.log('🔍 Fetching invoice details for:', {
-            customerId: item.clientId,
-            salonId: client.salonId,
-            invoiceId: item.id,
-            invoiceDate: convertDateFormat(item.date)
-          });
+    style={styles.invoiceCard}
+    onPress={async () => {
+      try {
+        // Use client.customerId instead of item.clientId
+        const customerId = client.customerId;
+        const salonId = client.salonId;
+        
+        // Use the raw date format exactly as it comes from the item
+        let invoiceDate = item.date;
 
-          const response = await getSingleInvoice(
-            item.clientId || '',
-            client.salonId,
-            item.id,
-            convertDateFormat(item.date)
-          );
-
-          console.log('📄 API Response:', response);
-
-          if (response?.data && response.statuscode === 200) {
-            const navigationParams = {
-              customerId: item.clientId || '',
-              salonId: client.salonId,
-              invoiceId: item.id,
-              invoiceDate: convertDateFormat(item.date),
-              invoiceData: response.data,
-              serviceData: client?.services || [] // Pass service data
-            };
-
-            console.log('✅ Navigating with fetched data:', navigationParams);
-            navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
-          } else {
-            console.log('❌ No data from API, using list data');
-            // Fallback to list data if API fails
-            const navigationParams = {
-              customerId: item.clientId || '',
-              salonId: client.salonId,
-              invoiceId: item.id,
-              invoiceDate: convertDateFormat(item.date),
-              invoiceData: item,
-              serviceData: client?.services || [] // Pass service data
-            };
-            navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
-          }
-        } catch (error) {
-          console.error('❌ Error fetching invoice:', error);
-          showToast('Failed to fetch invoice details');
-
-          // Fallback to list data
-          const navigationParams = {
-            customerId: item.clientId || '',
-            salonId: client.salonId,
-            invoiceId: item.id,
-            invoiceDate: convertDateFormat(item.date),
-            invoiceData: item,
-            serviceData: client?.services || [] // Pass service data
-          };
-          navigation.navigate('SingleCustomerInvoiceDetail' as never, navigationParams as never);
+         // If date is in DD/MM/YYYY format, convert to YYYY/MM/DD
+         if (invoiceDate.includes('/') && invoiceDate.split('/')[0].length === 2) {
+          const [day, month, year] = invoiceDate.split('/');
+          invoiceDate = `${year}/${month}/${day}`;
         }
-      }}
-    >
+
+
+        console.log('🔍 Fetching invoice details with correct IDs:', {
+          customerId: customerId, // Using client.customerId
+          salonId: salonId,
+          invoiceId: item.id,
+          invoiceDate
+        });
+
+        const response = await getSingleInvoice(
+          customerId, // Using client.customerId
+          salonId,
+          item.id,
+          invoiceDate
+        );
+
+        if (response?.data && response.statuscode === 200) {
+          const formattedInvoice = {
+            id: response.data.invoiceId || item.id,
+            customer: {
+              name: response.data.clientName || item.clientName,
+              phone: response.data.clientPhoneNumber || item.clientPhoneNumber || '',
+              email: response.data.clientEmail || item.clientEmail || '',
+              gender: response.data.clientGender || item.clientGender || 'Other',
+            },
+            services: (response.data.services || []).map((service: any) => ({
+              id: service.serviceId,
+              name: service.serviceName,
+              amount: Number(service.serviceAmount),
+              count: Number(service.quantity || service.count || 1),
+              employeeId: service.employee?.[0]?.employeeId || '',
+              employeeName: service.employee?.[0]?.employeeName || '',
+              employeeCommission: Number(service.employee?.[0]?.employeeCommission) || 0,
+            })),
+            products: (response.data.products || []).map((product: any) => ({
+              id: product.productId,
+              name: product.productName,
+              amount: Number(product.productAmount),
+              count: Number(product.quantity || product.count || 1),
+              employeeId: product.employee?.[0]?.employeeId || '',
+              employeeName: product.employee?.[0]?.employeeName || '',
+              employeeCommission: Number(product.employee?.[0]?.employeeCommission) || 0,
+            })),
+            total: Number(response.data.totalInvoiceAmount || item.amount),
+            totalBeforeDiscount: Number(response.data.totalBeforeDiscount) || 0,
+            totalDiscount: Number(response.data.totalDiscount) || 0,
+            defaultServiceAmount: Number(response.data.defaultServiceAmount) || 0,
+            afterDiscountServiceAmount: Number(response.data.afterDiscountServiceAmount) || 0,
+            discount: response.data.discountType && response.data.discount
+              ? {
+                type: response.data.discountType.toLowerCase() as 'none' | 'flat' | 'percentage',
+                value: Number(response.data.discount),
+              }
+              : undefined,
+            paymentMode: response.data.paymentMethod
+              ? (response.data.paymentMethod.charAt(0).toUpperCase() +
+                response.data.paymentMethod.slice(1).toLowerCase()) as 'Cash' | 'Online'
+              : 'Cash',
+            date: response.data.invoiceDate || item.date,
+            customerId: customerId, // Using client.customerId
+            salonId: salonId,
+          };
+
+          navigation.navigate('SingleInvoiceDetail', {
+            invoice: formattedInvoice,
+            mode: 'view',
+            customerId: customerId, // Using client.customerId
+            salonId: salonId,
+            invoiceId: item.id,
+            invoiceDate: invoiceDate,
+          });
+        } else {
+          // Fallback to list data with correct customerId
+          const formattedInvoice = {
+            id: item.id,
+            customer: {
+              name: item.clientName,
+              phone: item.clientPhoneNumber || '',
+              email: item.clientEmail || '',
+              gender: item.clientGender || 'Other',
+            },
+            services: item.services || [],
+            products: item.products || [],
+            total: Number(item.amount),
+            totalBeforeDiscount: 0,
+            totalDiscount: 0,
+            defaultServiceAmount: 0,
+            afterDiscountServiceAmount: 0,
+            paymentMode: 'Cash' as const,
+            date: item.date,
+            customerId: customerId, // Using client.customerId
+            salonId: salonId,
+          };
+
+          navigation.navigate('SingleInvoiceDetail', {
+            invoice: formattedInvoice,
+            mode: 'view',
+            customerId: customerId, // Using client.customerId
+            salonId: salonId,
+            invoiceId: item.id,
+            invoiceDate: item.date,
+          });
+        }
+      } catch (error) {
+        console.error('❌ Error fetching invoice:', error);
+        showToast('Failed to fetch invoice details');
+
+        // Fallback with correct customerId
+        const formattedInvoice = {
+          id: item.id,
+          customer: {
+            name: item.clientName,
+            phone: item.clientPhoneNumber || '',
+            email: item.clientEmail || '',
+            gender: item.clientGender || 'Other',
+          },
+          services: item.services || [],
+          products: item.products || [],
+          total: Number(item.amount),
+          totalBeforeDiscount: 0,
+          totalDiscount: 0,
+          defaultServiceAmount: 0,
+          afterDiscountServiceAmount: 0,
+          paymentMode: 'Cash' as const,
+          date: item.date,
+          customerId: client.customerId, // Using client.customerId
+          salonId: client.salonId,
+        };
+
+        navigation.navigate('SingleInvoiceDetail', {
+          invoice: formattedInvoice,
+          mode: 'view',
+          customerId: client.customerId, // Using client.customerId
+          salonId: client.salonId,
+          invoiceId: item.id,
+          invoiceDate: item.date,
+        });
+      }
+    }}
+  >
+      {/* Rest of your invoice card UI remains the same */}
       <View style={styles.invoiceHeader}>
         <View style={styles.avatarSection}>
           <View style={styles.avatarContainer}>
@@ -1007,20 +1388,20 @@ const SingleCustomerScreen = () => {
                   itemCreatedAt: item.createdAt,
                   finalDateStr: dateStr
                 });
-
+  
                 if (!dateStr) return 'N/A';
-
+  
                 // Handle DD/MM/YYYY format (invoice dates)
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 2) {
                   return dateStr; // Already in DD/MM/YYYY format
                 }
-
+  
                 // Handle YYYY/MM/DD format
                 if (dateStr.includes('/') && dateStr.split('/')[0].length === 4) {
                   const [year, month, day] = dateStr.split('/');
                   return `${day}/${month}/${year}`;
                 }
-
+  
                 // Try moment parsing as fallback
                 const parsed = moment(dateStr);
                 return parsed.isValid() ? parsed.format('DD/MM/YYYY') : 'N/A';

@@ -788,7 +788,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                     valueField="value"
                                     placeholder="Select employee"
                                     searchPlaceholder="Search employee"
-                                    value={capitalizeFirstLetter(serviceData.employeeId)}
+                                    value={serviceData.employeeId}
                                     onChange={handleEmployeeSelect}
                                     iconStyle={{
                                         tintColor: '#6643b5',

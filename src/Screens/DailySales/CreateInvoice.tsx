@@ -272,57 +272,27 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   // const fetchCustomers = async () => {
   //   try {
-  //     console.log('Starting customer fetch');
   //     setIsCustomersLoading(true);
   //     const response = await getAllClientList(customerId, salonId, '');
 
-  //     console.log('Customer API response:', response);
-  //     if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
-  //       const formattedCustomers = response.data.map((customer: any) => {
-  //         const customerName = customer.clientName?.trim();
-  //         const phoneNumber = customer.clientPhoneNumber;
-
-  //         // Skip customers with no name and no phone number
-  //         if (!customerName && !phoneNumber) {
-  //           return null;
-  //         }
-
-  //         return {
-  //           label: customerName || phoneNumber,
+  //     if (response?.data) {
+  //       const formattedCustomers = response.data
+  //         .filter(customer => customer.clientName?.trim() || customer.clientPhoneNumber)
+  //         .map(customer => ({
+  //           label: customer.clientName?.trim() || customer.clientPhoneNumber,
   //           value: customer.clientId,
-  //           phone: phoneNumber,
+  //           phone: customer.clientPhoneNumber,
   //           email: customer.clientEmail || '',
   //           gender: customer.clientGender || '',
-  //           hasName: !!customerName
-  //         };
-  //       }).filter(Boolean); // Remove null entries
+  //           hasName: !!customer.clientName?.trim()
+  //         }));
 
   //       setCustomers(formattedCustomers);
-  //     } else {
-  //       // Explicitly set empty array when no customers found
-  //       // setCustomers([]);
-  //       console.warn('Invalid customer data format:', response);
-  //       setCustomers([]);
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Error',
-  //         text2: 'Invalid customer data format',
-  //         position: 'bottom',
-  //         visibilityTime: 3000,
-  //       });
   //     }
   //   } catch (error) {
   //     logError('fetchCustomers', error);
   //     setCustomers([]);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: 'Failed to fetch customers',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //     });
   //   } finally {
-  //     console.log('Finished customer fetch');
   //     setIsCustomersLoading(false);
   //   }
   // };
@@ -331,10 +301,16 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     try {
       setIsCustomersLoading(true);
       const response = await getAllClientList(customerId, salonId, '');
-
+      console.log('Raw API response:', response); // Add this line
+      
       if (response?.data) {
-        const formattedCustomers = response.data
-          .filter(customer => customer.clientName?.trim() || customer.clientPhoneNumber)
+        // Handle both array and single object responses
+        const customersData = Array.isArray(response.data) 
+          ? response.data 
+          : [response.data];
+          
+        const formattedCustomers = customersData
+          .filter(customer => customer && (customer.clientName?.trim() || customer.clientPhoneNumber))
           .map(customer => ({
             label: customer.clientName?.trim() || customer.clientPhoneNumber,
             value: customer.clientId,
@@ -343,8 +319,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
             gender: customer.clientGender || '',
             hasName: !!customer.clientName?.trim()
           }));
-
+  
         setCustomers(formattedCustomers);
+      } else {
+        setCustomers([]);
       }
     } catch (error) {
       logError('fetchCustomers', error);
@@ -353,7 +331,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
       setIsCustomersLoading(false);
     }
   };
-
+  
   useEffect(() => {
     if (customerId && salonId) {
       fetchCustomers();
@@ -1198,7 +1176,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
         type: 'success',
         text1: 'Product added successfully',
         position: 'bottom',
-      });
+      });1
     } catch (error) {
       console.error('Error handling new product:', error);
     }

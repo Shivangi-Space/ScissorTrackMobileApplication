@@ -29,6 +29,8 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 import AddButton from '../../@ui/AddButton/AddButton';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
+
 
 const Inventory = () => {
   const navigation = useNavigation();
@@ -55,6 +57,7 @@ const Inventory = () => {
   const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
 
   const validateInventoryName = (name) => {
     if (name.length > 100) {
@@ -62,21 +65,21 @@ const Inventory = () => {
     }
     return '';
   };
-  
+
   const validateCategoryName = (name) => {
     if (name.length > 50) {
       return 'Category name cannot exceed 50 characters';
     }
     return '';
   };
-  
+
   const validateBrandName = (name) => {
     if (name.length > 50) {
       return 'Brand name cannot exceed 50 characters';
     }
     return '';
   };
-  
+
   const validatePrice = (price) => {
     if (price.length > 10) {
       return 'Price cannot exceed more than 10 digits';
@@ -98,7 +101,7 @@ const Inventory = () => {
     return '';
   };
 
-  
+
   // const handleInputChange = (field: string, value: string) => {
   //   setProductFormData(prev => ({
   //     ...prev,
@@ -114,7 +117,7 @@ const Inventory = () => {
   const handleInputChange = (field: string, value: string) => {
     // Apply character limits and validation
     let validationError = '';
-    
+
     if (field === 'name') {
       validationError = validateInventoryName(value);
     } else if (field === 'price') {
@@ -124,12 +127,12 @@ const Inventory = () => {
     } else if (field === 'sku') {
       validationError = validateSKU(value);
     }
-    
+
     setProductFormData(prev => ({
       ...prev,
       [field]: value
     }));
-    
+
     // Set validation error for the specific field
     setFormErrors(prev => ({
       ...prev,
@@ -512,14 +515,14 @@ const Inventory = () => {
       setBrandNameError('This field is required');
       return;
     }
-  
+
     // Check character limit
     const brandValidationError = validateBrandName(brandName);
     if (brandValidationError) {
       setBrandNameError(brandValidationError);
       return;
     }
-  
+
     try {
       const brandPayload = {
         customerId: customerIds,
@@ -527,20 +530,26 @@ const Inventory = () => {
         brandName: brandName.trim(),
         brandStatus: "active"
       };
-  
+
       console.log('Sending brand payload:', brandPayload);
       const response = await createBrand(brandPayload);
       console.log('Brand creation response:', response);
-  
+
       if (response?.data) {
-        Toast.show({
-          text1: 'Brand added successfully',
-          text1Style: { fontSize: 16 },
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Brand added successfully',
+        //   text1Style: { fontSize: 16 },
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+
+        showToast(
+          'Success',
+          'Brand added successfully',
+          'success'
+        )
         resetBrandForm();
         setBrandName('');
         setIsAddBrandModalVisible(false);
@@ -589,7 +598,7 @@ const Inventory = () => {
   //     const priceError = validatePrice(productFormData.price);
   //     const stockError = validateStock(productFormData.stock); // Add stock validation
   //     const skuError = validateSKU(productFormData.sku); // Add SKU validation
-      
+
   //     const errors = {
   //       name: !productFormData.name ? 'This field is required' : nameError,
   //       brand: !selectedBrand ? 'This field is required' : '',
@@ -599,14 +608,14 @@ const Inventory = () => {
   //       inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
   //       sku: skuError
   //     };
-      
+
   //     setFormErrors(errors);
   //     if (Object.values(errors).some(error => error !== '')) {
   //       return;
   //     }
-  
+
   //     setIsAdding(true);
-  
+
   //     // Build the productPayload object according to API requirements
   //     const productPayload = {
   //       customerId: customerIds,
@@ -621,11 +630,11 @@ const Inventory = () => {
   //         stockQuantity: parseInt(productFormData.stock)
   //       }
   //     };
-  
+
   //     console.log('Creating product with payload:', productPayload);
   //     const response = await createProduct(productPayload);
   //     console.log('Product creation response:', response);
-  
+
   //     if (response?.data) {
   //       Toast.show({
   //         text1: 'Product added successfully',
@@ -670,7 +679,7 @@ const Inventory = () => {
       const priceError = validatePrice(productFormData.price);
       const stockError = validateStock(productFormData.stock);
       const skuError = productFormData.sku ? validateSKU(productFormData.sku) : ''; // Only validate SKU if it exists
-      
+
       const errors = {
         name: !productFormData.name ? 'This field is required' : nameError,
         brand: !selectedBrand ? 'This field is required' : '',
@@ -680,14 +689,14 @@ const Inventory = () => {
         inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
         sku: skuError
       };
-      
+
       setFormErrors(errors);
       if (Object.values(errors).some(error => error !== '')) {
         return;
       }
-  
+
       setIsAdding(true);
-  
+
       // Build the product payload
       const productPayload = {
         customerId: customerIds,
@@ -702,19 +711,24 @@ const Inventory = () => {
           stockQuantity: parseInt(productFormData.stock)
         }
       };
-  
+
       console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
       console.log('Product creation response:', response);
-  
+
       if (response?.data) {
-        Toast.show({
-          text1: 'Product added successfully',
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Product added successfully',
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Success',
+          'Inventory added successfully',
+          'success'
+        )
         resetProductForm();
         setFormErrors({
           name: '',
@@ -743,7 +757,7 @@ const Inventory = () => {
       setIsAdding(false);
     }
   };
-  
+
   const products = [
     {
       id: 'SH001',
@@ -967,7 +981,10 @@ const Inventory = () => {
               <Text style={styles.loadingText}>Loading inventory...</Text>
             </View>
           ) : (
-            <>
+            <View style={{
+              // backgroundColor: 'red',
+              marginTop: responsiveHeight(8)
+            }}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={[styles.emptyStateImage, {
@@ -990,7 +1007,7 @@ const Inventory = () => {
                   </Text>
                 </>
               )}
-            </>
+            </View>
           )}
         </View>
       </View>
@@ -1651,28 +1668,33 @@ const Inventory = () => {
                               setProductCategoryNameError('This field is required');
                               return;
                             }
-                      
+
                             // Check character limit
                             const categoryValidationError = validateCategoryName(productCategoryName);
                             if (categoryValidationError) {
                               setProductCategoryNameError(categoryValidationError);
                               return;
                             }
-                      
+
                             const response = await createProductCategory({
                               customerId: customerIds,
                               salonId: salonId,
                               productCategoryName: productCategoryName.trim()
                             });
-                      
+
                             if (response?.data) {
-                              Toast.show({
-                                text1: 'Category created successfully',
-                                type: 'success',
-                                position: 'bottom',
-                                visibilityTime: 3000,
-                                autoHide: true,
-                              });
+                              // Toast.show({
+                              //   text1: 'Category created successfully',
+                              //   type: 'success',
+                              //   position: 'bottom',
+                              //   visibilityTime: 3000,
+                              //   autoHide: true,
+                              // });
+                              showToast(
+                                'Success',
+                                'Category added successfully',
+                                'success'
+                              )
                               fetchProductCategories();
                               setProductCategoryName('');
                               toggleAddProductCategory();
@@ -1698,7 +1720,10 @@ const Inventory = () => {
                           locations={[0, 1]}
                           style={styles.updateBtnGradient}
                         >
-                          <Text style={styles.UpdateText}>Add</Text>
+                          <Text style={styles.UpdateText}>
+                            {/* Add */}
+                            {isAddingCategory ? 'Adding...' : 'Add'}
+                            </Text>
                         </LinearGradient>
                       </TouchableOpacity>
                     </View>
@@ -1737,6 +1762,8 @@ const Inventory = () => {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <CustomToastModal/>
     </View>
   );
 };

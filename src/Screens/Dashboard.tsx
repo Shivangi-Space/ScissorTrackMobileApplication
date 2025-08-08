@@ -897,7 +897,7 @@ const Dashboard = ({ navigation, route }: any) => {
               </TouchableOpacity>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.dashboardTitle}>
-                  {(route?.params?.salonName || salonData?.salonName || 'No Salon Selected')
+                  {(route?.params?.salonName || salonData?.salonName || '-')
                     .split(' ')
                     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
                     .join(' ')}
@@ -1042,7 +1042,13 @@ const Dashboard = ({ navigation, route }: any) => {
               <View style={styles.dashboardCard}>
                 <Image source={require('../assets/Icons/Earnings.png')} style={styles.cardIcon} />
                 <Text style={styles.cardValue}>{cardData.earnings || '0'}</Text>
-                <Text style={styles.cardLabel}>Today's Earnings</Text>
+                {/* <Text style={styles.cardLabel}>Today's Earnings</Text> */}
+                <Text style={styles.cardLabel}>
+                  {selectedRange === 'Today' ? "Today's Earnings" :
+                    selectedRange === 'Week' ? "Weekly Earnings" :
+                      selectedRange === 'Month' ? "Monthly Earnings" :
+                        "Earnings"}
+                </Text>
               </View>
             </Animated.View>
           </View>
@@ -1858,8 +1864,7 @@ const styles = StyleSheet.create({
   cardRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-
-
+    // gap: responsiveWidth(2)
   },
   centerCardContainer: {
     marginVertical: 8, // Adjust as needed
@@ -1867,7 +1872,7 @@ const styles = StyleSheet.create({
   },
 
   dashboardCard: {
-    width: responsiveWidth(40),
+    width: responsiveWidth(42),
     aspectRatio: 1.6,
     backgroundColor: '#fff',
     borderRadius: 18,

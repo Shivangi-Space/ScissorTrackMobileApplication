@@ -203,82 +203,6 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
     }).start();
   };
 
-  // const handleSwitchSalon = async () => {
-  //   try {
-  //     setShowLogoutModal(false); // Close modal if open
-  //   setIsLogoutModalVisible(true); // Show loading state
-
-  //     // Get customerId and salonId from context or AsyncStorage
-  //     const customerId = org?.customerId || await AsyncStorage.getItem('customerId');
-  //     const salonId = org?.salonId || await AsyncStorage.getItem('salonId');
-      
-  //     if (customerId && salonId) {
-  //       // Call logout API to end salon session (with salonId for switch salon)
-  //       try {
-  //         await logoutSession(customerId, salonId);
-  //         console.log('✅ Salon session logged out successfully');
-  //       } catch (apiError) {
-  //         console.error('❌ API salon logout failed, but continuing with local logout:', apiError);
-  //         // Continue with local logout even if API fails
-  //       }
-  //     }
-
-  //     // Get all keys from AsyncStorage
-  //     const allKeys = await AsyncStorage.getAllKeys();
-      
-  //     // Filter keys that start with 'salon_' to remove all salon-specific data
-  //     const salonKeys = allKeys.filter(key => key.startsWith('salon_'));
-      
-  //     // Combine all keys to remove
-  //     const keysToRemove = [
-  //       'salonId',
-  //       'salonData',
-  //       'orgData',
-  //       'workingHours',
-  //       'closedDays',
-  //       'servicesData',
-  //       'salonCategories',
-  //       'appointments',
-  //       'clients',
-  //       'staff',
-  //       'inventory',
-  //       'settings',
-  //       'notifications',
-  //       'reports',
-  //       'analytics',
-  //       'cache',
-  //       ...salonKeys
-  //     ];
-      
-  //     // Remove all the keys
-  //     await AsyncStorage.multiRemove(keysToRemove);
-      
-  //     // Also clear the specific salon data key that drawer uses
-  //     if (salonId) {
-  //       await AsyncStorage.removeItem(`salon_${salonId}`);
-  //     }
-
-  //     // Clear salon data from context properly
-  //     const setOrg = context[3];
-  //     if (setOrg) {
-  //       setOrg({}); // Reset salon data in context
-  //     }
-
-  //     // Add a small delay to ensure all cleanup completes
-  //   await new Promise(resolve => setTimeout(resolve, 500));
-
-  //     // Reset navigation stack and navigate to SelectOrganization
-  //     navigation.reset({
-  //       index: 0,
-  //       routes: [{ name: 'SelectOrganization' }],
-  //     });
-  //   } catch (error) {
-  //     console.error('Error switching salon:', error);
-  //   } finally {
-  //   setIsLogoutModalVisible(false); // Hide loading state
-  // }
-  // };
-
   const handleSwitchSalon = async () => {
     try {
       setShowLogoutModal(false);
@@ -376,70 +300,35 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
 
         {/* Divider */}
         <View style={styles.divider} >
-        {/* Business Settings */}
-        {/* <Text style={styles.sectionTitle}>Business Settings</Text>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="storefront-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Salon Details</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="time-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Business Hours</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="card-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Payment Methods</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity> */}
-
-        {/* Reports */}
-        {/* <Text style={styles.sectionTitle}>Reports</Text>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="bar-chart-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Sales Reports</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="cash-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Commission Reports</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="cube-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Inventory Reports</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity> */}
-
-        {/* System */}
-        {/* <Text style={styles.sectionTitle}>System</Text> */}
-        {/* <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="notifications-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Notifications</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} disabled>
-          <Icon name="cloud-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Backup & Restore</Text>
-          <Icon name="chevron-forward" size={18} color="#6643B5" />
-        </TouchableOpacity> */}
-     
-
+       
         {/* Old Menu Items - navigation enabled, dark purple icons, black text */}
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Support')}>
+          <View style={{
+            flexDirection: 'row'
+          }}>
           <Icon name="help-circle-outline" size={20} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Help & Support</Text>
+          </View>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
+
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('FAQ')}>
-          <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>FAQ</Text>
+        <View style={{
+            flexDirection: 'row'
+          }}>
+            <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
+            <Text style={styles.menuTextEnabled}>FAQ</Text>
+          </View>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
+
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('PrivacyPolicy')}>
-          <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
-          <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
+        <View style={{
+            flexDirection: 'row'
+          }}>
+            <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
+            <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
+          </View>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
         </TouchableOpacity>
         

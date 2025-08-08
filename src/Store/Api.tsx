@@ -787,6 +787,58 @@ export async function deleteService(serviceData: any) {
   }
 }
 
+// export async function updateService(updateServiceData: any) {
+//   try {
+//     const UPDATE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_SERVICE}`;
+
+//     // Construct the payload properly
+//     const payload = {
+//       customerId: updateServiceData.customerId,
+//       salonId: updateServiceData.salonId,
+//       serviceId: updateServiceData.serviceId,
+//       serviceName: updateServiceData.serviceName,
+//       serviceCategoryId: updateServiceData.serviceCategoryId,
+//       serviceProviderEmployees: updateServiceData.serviceProviderEmployees || [],
+//       serviceAmount: updateServiceData.serviceAmount,
+//       serviceProviderEmployeesToRemove: updateServiceData.serviceProviderEmployeesToRemove || [],
+//       serviceAmountId: updateServiceData.serviceAmountId,
+//       avgProcessingTime: updateServiceData.avgProcessingTime,
+//       repetitionInterval: updateServiceData.repetitionInterval,
+//       employeeCommission: updateServiceData.employeeCommission
+//     };
+
+//     console.log('🚀 Update Service Payload:', JSON.stringify(payload, null, 2));
+
+//     const response = await axios.post(UPDATE_SERVICE_URL, payload, {
+//       headers: apiHeaders
+//     });
+
+//     console.log('✅ Update Service Response:', {
+//       status: response.status,
+//       data: response.data
+//     });
+
+//     return {
+//       success: true,
+//       data: response.data,
+//       status: response.status
+//     };
+    
+//   } catch (error: any) {
+//     console.error('❌ Update Service Error:', {
+//       message: error.message,
+//       response: error.response?.data,
+//       status: error.response?.status
+//     });
+
+//     throw { // Throw the error instead of returning it
+//       success: false,
+//       error: error.response?.data || error.message,
+//       status: error.response?.status || 500
+//     };
+//   }
+// }
+
 export async function updateService(updateServiceData: any) {
   try {
     const UPDATE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_SERVICE}`;
@@ -804,7 +856,8 @@ export async function updateService(updateServiceData: any) {
       serviceAmountId: updateServiceData.serviceAmountId,
       avgProcessingTime: updateServiceData.avgProcessingTime,
       repetitionInterval: updateServiceData.repetitionInterval,
-      employeeCommission: updateServiceData.employeeCommission
+      employeeCommission: updateServiceData.employeeCommission,
+      defaultServiceCommission: updateServiceData.defaultServiceCommission // Add this line
     };
 
     console.log('🚀 Update Service Payload:', JSON.stringify(payload, null, 2));
@@ -831,7 +884,7 @@ export async function updateService(updateServiceData: any) {
       status: error.response?.status
     });
 
-    throw { // Throw the error instead of returning it
+    throw {
       success: false,
       error: error.response?.data || error.message,
       status: error.response?.status || 500
@@ -856,7 +909,7 @@ export async function getSingleServiceData(
       }
     );
 
-    console.log('Single Service API Response:', response.data);
+    console.log('Single Service API Response:', JSON.stringify(response.data, null, 2));
     return response.data;
   } catch (error: any) {
     console.error('❌ Full API Error:', error);
@@ -1231,9 +1284,42 @@ export async function getSingleClient(
 
 // EXPENSE API FUNCTIONS
 
+// export async function getAllExpensesList(
+//   customerId: any,
+//   salonId: any,
+//   filterDate: string
+// ) {
+//   try {
+//     const GET_ALL_EXPENSES_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_EXPENSES_LIST}`;
+//     const response = await axios.get(
+//       `${GET_ALL_EXPENSES_URL}?customerId=${customerId}&salonId=${salonId}&filterDate=${filterDate}`,
+//       {
+//         headers: apiHeaders
+//       }
+//     );
+    
+//     console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
+    
+//     // Handle 404 case where data is not found
+//     if (response.data.statusCode === 404) {
+//       return { expenses: [], summary: response.data.data?.summary || {} };
+//     }
+    
+//     // Return the expenses array and summary from the response
+//     return {
+//       expenses: response.data.data?.expenses || [],
+//       summary: response.data.data?.summary || {}
+//     };
+//   } catch (error: any) {
+//     console.error('Error fetching expenses:', error);
+//     // Return empty arrays in case of error
+//     return { expenses: [], summary: {} };
+//   }
+// }
+
 export async function getAllExpensesList(
-  customerId: any,
-  salonId: any,
+  customerId: string,
+  salonId: string,
   filterDate: string
 ) {
   try {
