@@ -765,7 +765,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
                                     fontSize: responsiveFontSize(1.6),
                                     fontWeight: '500',
                                     marginBottom: responsiveHeight(1),
-                                }}>Select employee</Text>
+                                }}>Select employee *</Text>
                                 {employees.length === 0 ? (
                                     <View
                                         style={{

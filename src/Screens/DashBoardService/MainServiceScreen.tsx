@@ -1889,6 +1889,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                           valueField="categoryId"
                           placeholder="Select category"
                           searchPlaceholder="Search category"
+                          dropdownPosition='auto'
                           widthPercent={70}
                           isMultiSelect={false}
                           value={selectedCategory?.categoryId}
@@ -2604,9 +2605,28 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               //       paddingRight: responsiveWidth(2),
                               //     }}>
                               //     {serviceFormData.serviceProviderEmployees?.length > 0 ? (
-                              //       employeeList
-                              //         .filter(emp => serviceFormData.serviceProviderEmployees.includes(emp.employeeId))
-                              //         .map(emp => (
+                              //       // ✅ Show selected employees as chips
+                              //       (() => {
+                              //         const selectedEmployees = employeeList.filter(emp =>
+                              //           serviceFormData.serviceProviderEmployees.includes(emp.employeeId)
+                              //         );
+
+                              //         // ✅ If no matching employees found, show placeholder
+                              //         if (selectedEmployees.length === 0) {
+                              //           return (
+                              //             <Text
+                              //               style={{
+                              //                 color: '#888',
+                              //                 fontSize: responsiveFontSize(1.7),
+                              //                 paddingVertical: responsiveHeight(0.5),
+                              //               }}>
+                              //               Select employees
+                              //             </Text>
+                              //           );
+                              //         }
+
+                              //         // ✅ Show selected employee chips
+                              //         return selectedEmployees.map(emp => (
                               //           <TouchableOpacity
                               //             key={emp.employeeId}
                               //             onPress={() => {
@@ -2646,8 +2666,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                               //               ×
                               //             </Text>
                               //           </TouchableOpacity>
-                              //         ))
+                              //         ));
+                              //       })()
                               //     ) : (
+                              //       // ✅ Show placeholder only when no employees are selected
                               //       <Text
                               //         style={{
                               //           color: '#888',
@@ -2674,28 +2696,12 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                     paddingRight: responsiveWidth(2),
                                   }}>
                                   {serviceFormData.serviceProviderEmployees?.length > 0 ? (
-                                    // ✅ Show selected employees as chips
-                                    (() => {
-                                      const selectedEmployees = employeeList.filter(emp =>
-                                        serviceFormData.serviceProviderEmployees.includes(emp.employeeId)
-                                      );
-
-                                      // ✅ If no matching employees found, show placeholder
-                                      if (selectedEmployees.length === 0) {
-                                        return (
-                                          <Text
-                                            style={{
-                                              color: '#888',
-                                              fontSize: responsiveFontSize(1.7),
-                                              paddingVertical: responsiveHeight(0.5),
-                                            }}>
-                                            Select employees
-                                          </Text>
-                                        );
-                                      }
-
-                                      // ✅ Show selected employee chips
-                                      return selectedEmployees.map(emp => (
+                                    employeeList
+                                      .filter(emp => 
+                                        serviceFormData.serviceProviderEmployees.includes(emp.employeeId) &&
+                                        emp.employeeStatus === 'active' // Only show active employees
+                                      )
+                                      .map(emp => (
                                         <TouchableOpacity
                                           key={emp.employeeId}
                                           onPress={() => {
@@ -2735,10 +2741,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                                             ×
                                           </Text>
                                         </TouchableOpacity>
-                                      ));
-                                    })()
+                                      ))
                                   ) : (
-                                    // ✅ Show placeholder only when no employees are selected
                                     <Text
                                       style={{
                                         color: '#888',
@@ -2880,30 +2884,53 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       fetchEmployees(); // Refresh employee list after closing
                       setDropdownKey(prev => prev + 1); // ✅ Force dropdown refresh
                     }}
+                    // onSubmit={async (newEmployee) => {
+                    //   try {
+                    //     // Close the modal first
+                    //     setShowEmployeeModal(false);
+
+                    //     // Add the new employee to the list
+                    //     setEmployeeList((prev) => [...prev, newEmployee]);
+
+                    //     // Update selected employees
+                    //     handleInputChange('serviceProviderEmployees', [
+                    //       ...(serviceFormData.serviceProviderEmployees || []),
+                    //       newEmployee.employeeId,
+                    //     ]);
+
+                    //     // ✅ Force dropdown refresh immediately
+                    //     setDropdownKey(prev => prev + 1);
+
+                    //     // Refresh the employee list after short delay
+                    //     setTimeout(async () => {
+                    //       await fetchEmployees();
+                    //       // Force another refresh
+                    //       setDropdownKey(prev => prev + 1);
+                    //     }, 100);
+
+                    //   } catch (error) {
+                    //     console.error('Error handling new employee:', error);
+                    //   }
+                    // }}
                     onSubmit={async (newEmployee) => {
                       try {
-                        // Close the modal first
                         setShowEmployeeModal(false);
-
-                        // Add the new employee to the list
-                        setEmployeeList((prev) => [...prev, newEmployee]);
-
-                        // Update selected employees
-                        handleInputChange('serviceProviderEmployees', [
-                          ...(serviceFormData.serviceProviderEmployees || []),
-                          newEmployee.employeeId,
-                        ]);
-
-                        // ✅ Force dropdown refresh immediately
-                        setDropdownKey(prev => prev + 1);
-
-                        // Refresh the employee list after short delay
-                        setTimeout(async () => {
-                          await fetchEmployees();
-                          // Force another refresh
-                          setDropdownKey(prev => prev + 1);
-                        }, 100);
-
+                        setEmployeeList(prev => [...prev, newEmployee]);
+                        setDropdownKey(prev => prev + 1); // Force dropdown refresh
+                        
+                        // Show success message
+                        showToast(
+                          'Success',
+                          'Employee created successfully',
+                          'success'
+                        );
+                        
+                        // DON'T automatically add to selected employees
+                        // handleInputChange('serviceProviderEmployees', [
+                        //   ...(serviceFormData.serviceProviderEmployees || []),
+                        //   newEmployee.employeeId,
+                        // ]);
+                        
                       } catch (error) {
                         console.error('Error handling new employee:', error);
                       }

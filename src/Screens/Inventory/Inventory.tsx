@@ -102,18 +102,6 @@ const Inventory = () => {
   };
 
 
-  // const handleInputChange = (field: string, value: string) => {
-  //   setProductFormData(prev => ({
-  //     ...prev,
-  //     [field]: value
-  //   }));
-  //   // Clear error for the field being typed in
-  //   setFormErrors(prev => ({
-  //     ...prev,
-  //     [field]: ''
-  //   }));
-  // };
-
   const handleInputChange = (field: string, value: string) => {
     // Apply character limits and validation
     let validationError = '';
@@ -170,7 +158,8 @@ const Inventory = () => {
       price: '',
       stock: '',
       category: '',
-      inventoryType: '' // Reset to default
+      inventoryType: '', // Reset to default
+       sku: ''
     });
     setSelectedBrand(null);
     setSelectedProductCategory(null);
@@ -1254,7 +1243,7 @@ const Inventory = () => {
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(0), marginHorizontal: responsiveWidth(3.5), }}>
+              <View style={{ marginBottom: responsiveHeight(1), marginHorizontal: responsiveWidth(3.5), }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1480,7 +1469,7 @@ const Inventory = () => {
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(0) }}>
+              <View style={{ marginBottom: responsiveHeight(1) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),

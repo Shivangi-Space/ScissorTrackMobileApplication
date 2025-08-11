@@ -494,6 +494,8 @@ const EmployeeProfileScreen = () => {
   const phoneInput = useRef(null);
   const [countryList, setCountryList] = useState<CountryItem[]>([]);
 
+  const [isFullScreenLoading, setIsFullScreenLoading] = useState(false);
+
   const [editableData, setEditableData] = useState<EmployeeData>({
     employeeId: '',
     employeeName: '',
@@ -756,6 +758,7 @@ const EmployeeProfileScreen = () => {
 
     return {
       ...employee,
+      employeeSkills: employee.employeeSkills || [], // Add this line to ensure employeeSkills is always an array
       employeeSalaryDetails: {
         ...employee.employeeSalaryDetails,
         salaryType: {
@@ -1109,51 +1112,56 @@ const EmployeeProfileScreen = () => {
         console.log('API Response:', response);
 
         if (response?.data) {
+          const employeeData = {
+            ...response.data,
+            employeeSkills: response.data.employeeSkills || [] // Add this line
+          };
           // Directly log DOB from response
           console.log('Employee DOB (raw):', response.data.employeeDOB);
 
           // Update employee
           setEmployee(response.data);
 
-          setEditableData({
-            employeeId: response.data.employeeId || '',
-            employeeName: response.data.employeeName || '',
-            employeeEmail: response.data.employeeEmail || '',
-            employeeMobileNumber: response.data.employeeMobileNumber || '',
-            countryCode: response.data || '',
-            employeeAddress: response.data.employeeAddress || '',
-            employeeGender: response.data.employeeGender || '',
-            employeeJobRole: response.data.employeeJobRole || '',
-            employeeDOB: response.data.employeeDOB || '',
-            employeeJoiningDate: response.data.employeeJoiningDate || '',
-            employeeType: response.data.employeeType || {} as EmployeeType,
-            employeeSkills: response.data.employeeSkills || [],
-            employeeCertificates: response.data.employeeCertificates || [],
-            employeeShiftTime: response.data.employeeShiftTime || [],
-            employeeSalaryDetails: {
-              type: response.data.employeeSalaryDetails?.type || '',
-              salaryType: {
-                fixedSalary: {
-                  fixedSalaryValue:
-                    response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
-                },
-                commissionSalary: {
-                  targetBased: (() => {
-                    const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
-                    return val === 'Yes' || val === 'No' ? val : '';
-                  })(),
-                  commissionValue:
-                    response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
-                  targetValue:
-                    response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
-                },
-                hourlySalary: {
-                  perHourSalary:
-                    response.data.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
-                },
-              },
-            },
-          });
+          // setEditableData({
+          //   employeeId: response.data.employeeId || '',
+          //   employeeName: response.data.employeeName || '',
+          //   employeeEmail: response.data.employeeEmail || '',
+          //   employeeMobileNumber: response.data.employeeMobileNumber || '',
+          //   countryCode: response.data || '',
+          //   employeeAddress: response.data.employeeAddress || '',
+          //   employeeGender: response.data.employeeGender || '',
+          //   employeeJobRole: response.data.employeeJobRole || '',
+          //   employeeDOB: response.data.employeeDOB || '',
+          //   employeeJoiningDate: response.data.employeeJoiningDate || '',
+          //   employeeType: response.data.employeeType || {} as EmployeeType,
+          //   employeeSkills: response.data.employeeSkills || [],
+          //   employeeCertificates: response.data.employeeCertificates || [],
+          //   employeeShiftTime: response.data.employeeShiftTime || [],
+          //   employeeSalaryDetails: {
+          //     type: response.data.employeeSalaryDetails?.type || '',
+          //     salaryType: {
+          //       fixedSalary: {
+          //         fixedSalaryValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue?.toString?.() || '',
+          //       },
+          //       commissionSalary: {
+          //         targetBased: (() => {
+          //           const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
+          //           return val === 'Yes' || val === 'No' ? val : '';
+          //         })(),
+          //         commissionValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue?.toString?.() || '',
+          //         targetValue:
+          //           response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue?.toString?.() || '',
+          //       },
+          //       hourlySalary: {
+          //         perHourSalary:
+          //           response.data.employeeSalaryDetails?.salaryType?.hourlySalary?.perHourSalary?.toString?.() || '',
+          //       },
+          //     },
+          //   },
+          // });
+          setEditableData(normalizeEmployeeData(employeeData));
           console.log('✅ Final editableData set with targetBased =', response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased);
           console.log('✅ Normalized targetBased =', (() => {
             const val = response.data.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased;
@@ -2148,6 +2156,8 @@ const EmployeeProfileScreen = () => {
         return; // Stop the update process
       }
       setIsUpdating(true);
+    setIsFullScreenLoading(true); // Show full screen loader immediately
+    setIsEditModalVisible(false); // Close modal right after showing loader
 
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
@@ -2335,6 +2345,8 @@ const EmployeeProfileScreen = () => {
       console.log('✅ API response:', response);
 
       if (response?.status === 200) {
+        // Close the edit modal
+      setIsEditModalVisible(false);
         setIsRefetching(true); // Loader starts now
 
         const refreshedData = await getSingleEmployee(storedCustomerId, storedSalonId, editableData.employeeId, 'today');
@@ -2407,6 +2419,7 @@ const EmployeeProfileScreen = () => {
       }
     } finally {
       setIsUpdating(false);
+      setIsFullScreenLoading(false); // Hide loader when done
     }
   };
 
@@ -3012,6 +3025,28 @@ const EmployeeProfileScreen = () => {
     );
   }
 
+  {isFullScreenLoading && (
+    <View style={{
+      position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+    }}>
+      <ActivityIndicator size="large" color="#8A2BE2" />
+      <Text style={{
+        color: '#8A2BE2',
+        fontSize: 15,
+        fontWeight: '500',
+        marginTop: 10,
+        textAlign: 'center'
+      }}>Updating employee...</Text>
+    </View>
+  )}
 
   return (
     <View style={styles.container}>

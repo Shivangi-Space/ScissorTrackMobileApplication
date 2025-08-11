@@ -113,7 +113,7 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ visible, onClose, onDiscountA
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                {discountType === 'flat' ? 'Discount amount' : 'Discount percentage'}
+                {discountType === 'flat' ? 'Discount amount *' : 'Discount percentage *'}
               </Text>
               <View style={styles.inputContainer}>
                 {discountType === 'flat' && (

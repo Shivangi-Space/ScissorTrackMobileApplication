@@ -47,6 +47,7 @@ interface InvoiceData {
     serviceId: string;
     serviceName: string;
     serviceAmount: number;
+    totalServiceAmount: number;
     discountedServiceAmount: number;
     serviceDiscount: number;
     employee: any[];
@@ -188,7 +189,7 @@ Date: ${invoiceData?.invoiceDate}
 ${invoiceData?.services.map(service => `
 Name: ${capitalizeFirstLetter(service.serviceName)}
 Amount: ₹${service.serviceAmount.toLocaleString('en-IN')}
-Total: ₹${service.discountedServiceAmount.toLocaleString('en-IN')}
+Total: ₹${service.totalServiceAmount.toLocaleString('en-IN')}
 ${service.employee?.[0]?.employeeName ? `Employee: ${capitalizeFirstLetter(service.employee[0].employeeName)} (${service.employee[0].employeeCommission}%)` : ''}
 `).join('\n')}
 
@@ -366,7 +367,7 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
           : ''}
                     </td>
                     <td class="service-amount">₹ ${service.serviceAmount.toLocaleString('en-IN')}</td>
-                    <td class="service-total">₹ ${service.discountedServiceAmount.toLocaleString('en-IN')}</td>
+                    <td class="service-total">₹ ${service.totalServiceAmount.toLocaleString('en-IN')}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -593,7 +594,7 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                   )}
                 </View>
                 <Text style={styles.amountCell}>₹ {service.serviceAmount}</Text>
-                <Text style={styles.totalCell}>₹ {service.discountedServiceAmount}</Text>
+                <Text style={styles.totalCell}>₹ {service.totalServiceAmount}</Text>
               </View>
             ))}
           </View>

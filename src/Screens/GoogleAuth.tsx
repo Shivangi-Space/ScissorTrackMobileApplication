@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, {useContext, useEffect, useState} from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import headers from '../Store/Headers';
 import {
   View,
@@ -13,8 +13,8 @@ import {
   ImageBackground,
   ActivityIndicator,
 } from 'react-native';
-import {SIGNUP_OR_SIGNIN} from '@env';
-import {BackHandler} from 'react-native';
+import { SIGNUP_OR_SIGNIN } from '@env';
+import { BackHandler } from 'react-native';
 import {
   GoogleSignin,
   statusCodes,
@@ -29,9 +29,9 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import axios from 'axios';
-import {useFocusEffect} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 
-const GoogleSignInComponent = ({navigation}: any) => {
+const GoogleSignInComponent = ({ navigation }: any) => {
   const [userInfo, setUserInfo] = useState<any>({});
   const [isLoading, setIsLoading] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
@@ -61,7 +61,7 @@ const GoogleSignInComponent = ({navigation}: any) => {
         AsyncStorage.getItem('userInfo'),
         AsyncStorage.getItem('customerId')
       ]);
-      
+
       if (storedUserInfo && customerId) {
         const parsedUserInfo = JSON.parse(storedUserInfo);
         setUserInfo(parsedUserInfo);
@@ -155,12 +155,12 @@ const GoogleSignInComponent = ({navigation}: any) => {
 
   const signIn = async () => {
     // if (isLoading) return; // Prevent double sign-in attempts
-    
+
     try {
       setIsLoading(true);
       await GoogleSignin.hasPlayServices();
-       // ✅ Force sign out first to show the account chooser
-    await GoogleSignin.signOut();
+      // ✅ Force sign out first to show the account chooser
+      await GoogleSignin.signOut();
       const userInfo = await GoogleSignin.signIn();
       console.log('✅ Google ID Token:', userInfo.idToken);
 
@@ -183,8 +183,8 @@ const GoogleSignInComponent = ({navigation}: any) => {
 
       }
     } catch (error: any) {
-     
-    
+
+
     } finally {
       setIsLoading(false);
     }
@@ -218,9 +218,9 @@ const GoogleSignInComponent = ({navigation}: any) => {
           <Image source={require('../assets/Icons/google.png')} style={styles.googleIcon} />
           <Text style={styles.googleButtonText}>Continue with Google</Text>
           {isLoading && (
-            <ActivityIndicator 
-              size="small" 
-              color="white" 
+            <ActivityIndicator
+              size="small"
+              color="white"
               style={styles.loader}
             />
           )}

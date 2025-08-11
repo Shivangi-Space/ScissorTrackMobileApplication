@@ -756,7 +756,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                     fontSize: responsiveFontSize(1.6),
                                     fontWeight: '500',
                                     marginBottom: responsiveHeight(1),
-                                }}>Select employee</Text>
+                                }}>Select employee *</Text>
                                 <Dropdown
                                     style={{
                                         backgroundColor: '#f5f5f5',

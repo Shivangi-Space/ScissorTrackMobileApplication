@@ -1,4 +1,5 @@
 import React, { useState, useContext, useEffect, useMemo } from 'react';
+import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -1244,6 +1245,24 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     return services.length > 0 && calculateTotal() >= 0;
   };
 
+  useFocusEffect(
+    React.useCallback(() => {
+      // This runs when the screen comes into focus
+      return () => {
+        // This runs when the screen goes out of focus (navigating away)
+        resetForm();
+      };
+    }, [])
+  );
+
+  // const resetForm = () => {
+  //   setSelectedDate(new Date());
+  //   setCustomer(null);
+  //   setServices([]);
+  //   setProducts([]);
+  //   setDiscount(null);
+  //   setPaymentMode('Cash');
+  // };
   const resetForm = () => {
     setSelectedDate(new Date());
     setCustomer(null);
@@ -1251,6 +1270,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setProducts([]);
     setDiscount(null);
     setPaymentMode('Cash');
+    setSelectedCustomer('');
+    setPhone('');
+    setSearchQuery('');
+    setServiceSearchQuery('');
+    setSearchProductQuery('');
+    setDropdownVisible(false);
+    setShowDropdown(false);
+    setShowProductDropdown(false);
   };
 
   useEffect(() => {
