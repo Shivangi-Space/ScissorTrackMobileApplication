@@ -59,6 +59,21 @@ const SingleProduct = () => {
   //   }));
   // };
 
+  const validateSKUFormat = (sku) => {
+    if (sku && !/^[A-Z0-9_-]+$/.test(sku)) {
+      return 'Only uppercase letters, numbers, hyphens, and underscores are allowed';
+    }
+    return '';
+  };
+
+  const validateSKU = (sku) => {
+    if (sku.length > 30) {
+      return 'SKU cannot exceed 30 characters';
+    } else {
+      return validateSKUFormat(sku);
+    }
+  };
+
   const handleUpdateInputChange = (field: string, value: string) => {
     // Add character limit validation for inventory name
     if (field === 'name' && value.length > 100) {
@@ -68,7 +83,7 @@ const SingleProduct = () => {
       }));
       return; // Don't update the state if limit exceeded
     }
-    
+
     // Add digit limit validation for price
     if (field === 'price' && value.length > 10) {
       setFormErrors(prev => ({
@@ -85,16 +100,21 @@ const SingleProduct = () => {
       }));
       return; // Don't update the state if limit exceeded
     }
-    
+
     // Add character limit validation for SKU
-    if (field === 'sku' && value.length > 30) {
-      setFormErrors(prev => ({
-        ...prev,
-        sku: 'SKU cannot exceed 30 characters'
-      }));
-      return; // Don't update the state if limit exceeded
+    if (field === 'sku') {
+      const skuError = validateSKU(value);
+      if (skuError) {
+        setFormErrors(prev => ({
+          ...prev,
+          sku: skuError
+        }));
+        return;
+      }
+      // Convert to uppercase if no error
+      value = value.toUpperCase();
     }
-    
+
     setUpdateFormData(prev => ({
       ...prev,
       [field]: value
@@ -183,7 +203,8 @@ const SingleProduct = () => {
     stock: '',
     currentStock: '',
     minimumStock: '',
-    category: ''
+    category: '',
+    sku: '',
   });
 
   useEffect(() => {
@@ -379,7 +400,7 @@ const SingleProduct = () => {
       setBrandNameError('This field is required');
       return;
     }
-    
+
     // Check character limit for brand name
     if (brandName.length > 50) {
       setBrandNameError('Brand name cannot exceed 50 characters');
@@ -393,11 +414,11 @@ const SingleProduct = () => {
         brandId: Date.now().toString(),
         brandName: brandName.trim(),
       };
-      
+
       console.log('Sending brand payload:', newBrand);
       const response = await createBrand(newBrand);
       console.log('Brand creation response:', response);
-      
+
       if (response?.data) {
         Toast.show({
           text1: 'Brand added successfully',
@@ -658,7 +679,7 @@ const SingleProduct = () => {
       setProductCategoryNameError('This field is required');
       return;
     }
-    
+
     // Check character limit for category name
     if (productCategoryName.length > 50) {
       setProductCategoryNameError('Category name cannot exceed 50 characters');
@@ -672,7 +693,7 @@ const SingleProduct = () => {
         productCategoryName: productCategoryName.trim(),
         productCategoryStatus: "active"
       });
-      
+
       if (response?.data) {
         Toast.show({
           text1: 'Category added successfully',
@@ -721,193 +742,192 @@ const SingleProduct = () => {
     setProductCategoryNameError('');
     setIsAddProductCategoryModalVisible(false);
   };
-//  const handleUpdateProduct = async () => {
-//     try {
-//       if (!customerId || !salonId) {
-//         console.log('❌ Missing customerId or salonId');
-//         Toast.show({
-//           type: 'error',
-//           text1: 'Customer ID and Salon ID are required',
-//           position: 'bottom',
-//           visibilityTime: 3000,
-//           autoHide: true,
-//         });
-//         return;
-//       }
+  //  const handleUpdateProduct = async () => {
+  //     try {
+  //       if (!customerId || !salonId) {
+  //         console.log('❌ Missing customerId or salonId');
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'Customer ID and Salon ID are required',
+  //           position: 'bottom',
+  //           visibilityTime: 3000,
+  //           autoHide: true,
+  //         });
+  //         return;
+  //       }
 
-//       // Determine the brandId to use
-//       const brandIdToUse =
-//         selectedBrand?.brandId || productDetails?.brand?.brandId || null;
+  //       // Determine the brandId to use
+  //       const brandIdToUse =
+  //         selectedBrand?.brandId || productDetails?.brand?.brandId || null;
 
-//       // Determine the categoryId to use
-//       const categoryIdToUse =
-//         selectedProductCategory?.categoryId ||
-//         productDetails?.category?.productCategoryId ||
-//         null;
+  //       // Determine the categoryId to use
+  //       const categoryIdToUse =
+  //         selectedProductCategory?.categoryId ||
+  //         productDetails?.category?.productCategoryId ||
+  //         null;
 
-//       // Build error object
-//       const errors = {
-//         name: !updateFormData.name ? 'This field is required' : '',
-//         brand: !brandIdToUse ? 'This field is required' : '',
-//         price: !updateFormData.price ? 'This field is required' : '',
-//         stock: !updateFormData.stock ? 'This field is required' : '',
-//         category: !categoryIdToUse ? 'This field is required' : '',
-//       };
+  //       // Build error object
+  //       const errors = {
+  //         name: !updateFormData.name ? 'This field is required' : '',
+  //         brand: !brandIdToUse ? 'This field is required' : '',
+  //         price: !updateFormData.price ? 'This field is required' : '',
+  //         stock: !updateFormData.stock ? 'This field is required' : '',
+  //         category: !categoryIdToUse ? 'This field is required' : '',
+  //       };
 
-//       // Log missing fields
-//       const missingFields = Object.entries(errors)
-//         .filter(([_, errorMsg]) => errorMsg !== '')
-//         .map(([field, _]) => field);
+  //       // Log missing fields
+  //       const missingFields = Object.entries(errors)
+  //         .filter(([_, errorMsg]) => errorMsg !== '')
+  //         .map(([field, _]) => field);
 
-//       if (missingFields.length > 0) {
-//         console.log('❌ Missing required fields:', missingFields);
-//         Toast.show({
-//           type: 'error',
+  //       if (missingFields.length > 0) {
+  //         console.log('❌ Missing required fields:', missingFields);
+  //         Toast.show({
+  //           type: 'error',
 
-//           text1: `Please fill all required fields: ${missingFields.join(', ')}`,
-//           position: 'top',
+  //           text1: `Please fill all required fields: ${missingFields.join(', ')}`,
+  //           position: 'top',
 
-//           text1: 'All fields are required',
-//           position: 'bottom',
-//           visibilityTime: 3000,
-//           autoHide: true,
-//         });
+  //           text1: 'All fields are required',
+  //           position: 'bottom',
+  //           visibilityTime: 3000,
+  //           autoHide: true,
+  //         });
 
-//         setFormErrors(errors);
-//         return;
-//       }
+  //         setFormErrors(errors);
+  //         return;
+  //       }
 
-//       // Determine the SKU to use: send null if empty or no value
-//       const skuToUse =
-//         updateFormData.sku && updateFormData.sku.trim() !== ''
-//           ? updateFormData.sku.trim()
-//           : null;
+  //       // Determine the SKU to use: send null if empty or no value
+  //       const skuToUse =
+  //         updateFormData.sku && updateFormData.sku.trim() !== ''
+  //           ? updateFormData.sku.trim()
+  //           : null;
 
-//       // Build the payload
-//       const payload = {
-//         customerId: customerId.trim(),
-//         salonId: salonId.trim(),
-//         inventoryId: productDetails?.inventoryId,
-//         productId: productDetails?.productId,
-//         productName: updateFormData.name,
-//         brandId: brandIdToUse,
-//         sku: skuToUse,
-//         price: parseFloat(updateFormData.price),
-//         stockDetails: {
-//           stockQuantity: parseInt(updateFormData.stock),
-//           currentStock: updateFormData.currentStock
-//             ? parseInt(updateFormData.currentStock)
-//             : null,
-//           minimumStock: updateFormData.minimumStock
-//             ? parseInt(updateFormData.minimumStock)
-//             : null,
-//         },
-//         productCategoryId: categoryIdToUse,
-//       };
+  //       // Build the payload
+  //       const payload = {
+  //         customerId: customerId.trim(),
+  //         salonId: salonId.trim(),
+  //         inventoryId: productDetails?.inventoryId,
+  //         productId: productDetails?.productId,
+  //         productName: updateFormData.name,
+  //         brandId: brandIdToUse,
+  //         sku: skuToUse,
+  //         price: parseFloat(updateFormData.price),
+  //         stockDetails: {
+  //           stockQuantity: parseInt(updateFormData.stock),
+  //           currentStock: updateFormData.currentStock
+  //             ? parseInt(updateFormData.currentStock)
+  //             : null,
+  //           minimumStock: updateFormData.minimumStock
+  //             ? parseInt(updateFormData.minimumStock)
+  //             : null,
+  //         },
+  //         productCategoryId: categoryIdToUse,
+  //       };
 
-//       // Final payload log
-//       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+  //       // Final payload log
+  //       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
 
-//       // API Call
-//       const response = await updateProduct(payload);
-//       console.log('✅ Product Update Response:', response);
+  //       // API Call
+  //       const response = await updateProduct(payload);
+  //       console.log('✅ Product Update Response:', response);
 
-//       // Check API response for missing fields
-//       if (
-//         response?.statuscode === 6001 &&
-//         response?.message?.includes('Missing required fields')
-//       ) {
-//         console.log('❌ API says missing required fields! Double-check your payload:');
-//         const payloadFields = [
-//           'customerId',
-//           'salonId',
-//           'inventoryId',
-//           'productId',
-//           'productName',
-//           'brandId',
-//           'sku',
-//           'price',
-//           'stockDetails.stockQuantity',
-//           'stockDetails.currentStock',
-//           'stockDetails.minimumStock',
-//           'productCategoryId',
-//         ];
-//         const missingInPayload = payloadFields.filter((fieldPath) => {
-//           const keys = fieldPath.split('.');
-//           let value = payload;
-//           for (const key of keys) {
-//             value = value?.[key];
-//             if (value === undefined || value === null || value === '') return true;
-//           }
-//           return false;
-//         });
-//         console.log('❌ Missing fields in payload:', missingInPayload);
-//         Toast.show({
-//           type: 'error',
+  //       // Check API response for missing fields
+  //       if (
+  //         response?.statuscode === 6001 &&
+  //         response?.message?.includes('Missing required fields')
+  //       ) {
+  //         console.log('❌ API says missing required fields! Double-check your payload:');
+  //         const payloadFields = [
+  //           'customerId',
+  //           'salonId',
+  //           'inventoryId',
+  //           'productId',
+  //           'productName',
+  //           'brandId',
+  //           'sku',
+  //           'price',
+  //           'stockDetails.stockQuantity',
+  //           'stockDetails.currentStock',
+  //           'stockDetails.minimumStock',
+  //           'productCategoryId',
+  //         ];
+  //         const missingInPayload = payloadFields.filter((fieldPath) => {
+  //           const keys = fieldPath.split('.');
+  //           let value = payload;
+  //           for (const key of keys) {
+  //             value = value?.[key];
+  //             if (value === undefined || value === null || value === '') return true;
+  //           }
+  //           return false;
+  //         });
+  //         console.log('❌ Missing fields in payload:', missingInPayload);
+  //         Toast.show({
+  //           type: 'error',
 
-//           text1: `API error: Missing required fields: ${missingInPayload.join(', ')}`,
-//           position: 'top',
+  //           text1: `API error: Missing required fields: ${missingInPayload.join(', ')}`,
+  //           position: 'top',
 
-//           text1: `Missing required fields: ${[
-//             !payload.customerId?.trim() ? 'customerId' : '',
-//             !payload.salonId?.trim() ? 'salonId' : '',
-//             !payload.productId ? 'productId' : '',
-//             !payload.inventoryId ? 'inventoryId' : ''
-//           ].filter(Boolean).join(', ')}`,
-//           position: 'bottom',
-//           visibilityTime: 3000,
-//           autoHide: true,
+  //           text1: `Missing required fields: ${[
+  //             !payload.customerId?.trim() ? 'customerId' : '',
+  //             !payload.salonId?.trim() ? 'salonId' : '',
+  //             !payload.productId ? 'productId' : '',
+  //             !payload.inventoryId ? 'inventoryId' : ''
+  //           ].filter(Boolean).join(', ')}`,
+  //           position: 'bottom',
+  //           visibilityTime: 3000,
+  //           autoHide: true,
 
-//         });
-//         return;
-//       }
+  //         });
+  //         return;
+  //       }
 
-//       if (response) {
-//         Toast.show({
-//           type: 'success',
-//           text1: 'Product updated successfully',
-//           position: 'bottom',
-//           visibilityTime: 3000,
-//           autoHide: true,
-//         });
-//         setUpdateModalVisible(false);
-//         if (params.onUpdate) params.onUpdate();
-//         navigation.goBack();
-//       }
-//     } catch (error: any) {
-//       console.error('❌ Error updating product:', error);
-//       Toast.show({
-//         type: 'error',
-//         text1: error?.response?.data?.message || 'Failed to update product',
-//         position: 'bottom',
-//         visibilityTime: 3000,
-//         autoHide: true,
-//       });
-//     }
-//   };
+  //       if (response) {
+  //         Toast.show({
+  //           type: 'success',
+  //           text1: 'Product updated successfully',
+  //           position: 'bottom',
+  //           visibilityTime: 3000,
+  //           autoHide: true,
+  //         });
+  //         setUpdateModalVisible(false);
+  //         if (params.onUpdate) params.onUpdate();
+  //         navigation.goBack();
+  //       }
+  //     } catch (error: any) {
+  //       console.error('❌ Error updating product:', error);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: error?.response?.data?.message || 'Failed to update product',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //     }
+  //   };
 
-const handleUpdateProduct = async () => {
-  try {
-    if (!customerId || !salonId) {
-      console.log('❌ Missing customerId or salonId');
-      Toast.show({
-        type: 'error',
-        text1: 'Customer ID and Salon ID are required',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-      return;
-    }
+  const handleUpdateProduct = async () => {
+    try {
+      if (!customerId || !salonId) {
+        console.log('❌ Missing customerId or salonId');
+        Toast.show({
+          type: 'error',
+          text1: 'Customer ID and Salon ID are required',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
 
-    // Check for character limit errors before proceeding
-    const hasCharacterLimitErrors = 
-      formErrors.name === 'Inventory name cannot exceed 100 characters' ||
-      formErrors.price === 'Price cannot exceed more than 10 digits'||
-      formErrors.stock === 'Stock Quantity cannot be more than 5 digits' ||
-        formErrors.sku === 'SKU cannot exceed 30 characters';
+      const hasValidationErrors = 
+      formErrors.name || 
+      formErrors.price ||
+      formErrors.stock ||
+      formErrors.sku;
     
-    if (hasCharacterLimitErrors) {
+    if (hasValidationErrors) {
       Toast.show({
         type: 'error',
         text1: 'Please fix the validation errors before updating',
@@ -917,112 +937,131 @@ const handleUpdateProduct = async () => {
       });
       return;
     }
-
-    const brandIdToUse =
-      selectedBrand?.brandId || productDetails?.brand?.brandId || null;
     
-    const categoryIdToUse =
-      selectedProductCategory?.categoryId ||
-      productDetails?.category?.productCategoryId ||
-      null;
 
-    const errors = {
-      name: !updateFormData.name ? 'This field is required' : '',
-      brand: !brandIdToUse ? 'This field is required' : '',
-      price: !updateFormData.price ? 'This field is required' : '',
-      stock: !updateFormData.stock ? 'This field is required' : '',
-      category: !categoryIdToUse ? 'This field is required' : '',
-    };
+      // Check for character limit errors before proceeding
+      const hasCharacterLimitErrors =
+        formErrors.name === 'Inventory name cannot exceed 100 characters' ||
+        formErrors.price === 'Price cannot exceed more than 10 digits' ||
+        formErrors.stock === 'Stock Quantity cannot be more than 5 digits' ||
+        formErrors.sku === 'SKU cannot exceed 30 characters';
 
-    const missingFields = Object.entries(errors)
-      .filter(([_, errorMsg]) => errorMsg !== '')
-      .map(([field, _]) => field);
+      if (hasCharacterLimitErrors) {
+        Toast.show({
+          type: 'error',
+          text1: 'Please fix the validation errors before updating',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
 
-    if (missingFields.length > 0) {
-      console.log('❌ Missing required fields:', missingFields);
+      const brandIdToUse =
+        selectedBrand?.brandId || productDetails?.brand?.brandId || null;
+
+      const categoryIdToUse =
+        selectedProductCategory?.categoryId ||
+        productDetails?.category?.productCategoryId ||
+        null;
+
+      const errors = {
+        name: !updateFormData.name ? 'This field is required' : '',
+        brand: !brandIdToUse ? 'This field is required' : '',
+        price: !updateFormData.price ? 'This field is required' : '',
+        stock: !updateFormData.stock ? 'This field is required' : '',
+        category: !categoryIdToUse ? 'This field is required' : '',
+      };
+
+      const missingFields = Object.entries(errors)
+        .filter(([_, errorMsg]) => errorMsg !== '')
+        .map(([field, _]) => field);
+
+      if (missingFields.length > 0) {
+        console.log('❌ Missing required fields:', missingFields);
+        Toast.show({
+          type: 'error',
+          text1: 'All fields are required',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        setFormErrors(errors);
+        return;
+      }
+
+      const skuToUse =
+        updateFormData.sku && updateFormData.sku.trim() !== ''
+          ? updateFormData.sku.trim()
+          : null;
+
+      const payload = {
+        customerId: customerId.trim(),
+        salonId: salonId.trim(),
+        inventoryId: productDetails?.inventoryId,
+        productId: productDetails?.productId,
+        productName: updateFormData.name,
+        brandId: brandIdToUse,
+        sku: skuToUse,
+        price: parseFloat(updateFormData.price),
+        stockDetails: {
+          stockQuantity: parseInt(updateFormData.stock),
+          currentStock: updateFormData.currentStock
+            ? parseInt(updateFormData.currentStock)
+            : null,
+          minimumStock: updateFormData.minimumStock
+            ? parseInt(updateFormData.minimumStock)
+            : null,
+        },
+        productCategoryId: categoryIdToUse,
+      };
+
+      console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+
+      const response = await updateProduct(payload);
+      console.log('✅ Product Update Response:', response);
+
+      if (response?.statuscode === 6001 &&
+        response?.message?.includes('Missing required fields')) {
+        console.log('❌ API says missing required fields!');
+        Toast.show({
+          type: 'error',
+          text1: `Missing required fields: ${[
+            !payload.customerId?.trim() ? 'customerId' : '',
+            !payload.salonId?.trim() ? 'salonId' : '',
+            !payload.productId ? 'productId' : '',
+            !payload.inventoryId ? 'inventoryId' : ''
+          ].filter(Boolean).join(', ')}`,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
+
+      if (response) {
+        Toast.show({
+          type: 'success',
+          text1: 'Product updated successfully',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        setUpdateModalVisible(false);
+        if (params.onUpdate) params.onUpdate();
+        navigation.goBack();
+      }
+    } catch (error: any) {
+      console.error('❌ Error updating product:', error);
       Toast.show({
         type: 'error',
-        text1: 'All fields are required',
+        text1: error?.response?.data?.message || 'Failed to update product',
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
-      setFormErrors(errors);
-      return;
     }
-
-    const skuToUse =
-      updateFormData.sku && updateFormData.sku.trim() !== ''
-        ? updateFormData.sku.trim()
-        : null;
-
-    const payload = {
-      customerId: customerId.trim(),
-      salonId: salonId.trim(),
-      inventoryId: productDetails?.inventoryId,
-      productId: productDetails?.productId,
-      productName: updateFormData.name,
-      brandId: brandIdToUse,
-      sku: skuToUse,
-      price: parseFloat(updateFormData.price),
-      stockDetails: {
-        stockQuantity: parseInt(updateFormData.stock),
-        currentStock: updateFormData.currentStock
-          ? parseInt(updateFormData.currentStock)
-          : null,
-        minimumStock: updateFormData.minimumStock
-          ? parseInt(updateFormData.minimumStock)
-          : null,
-      },
-      productCategoryId: categoryIdToUse,
-    };
-
-    console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
-    
-    const response = await updateProduct(payload);
-    console.log('✅ Product Update Response:', response);
-
-    if (response?.statuscode === 6001 &&
-      response?.message?.includes('Missing required fields')) {
-      console.log('❌ API says missing required fields!');
-      Toast.show({
-        type: 'error',
-        text1: `Missing required fields: ${[
-          !payload.customerId?.trim() ? 'customerId' : '',
-          !payload.salonId?.trim() ? 'salonId' : '',
-          !payload.productId ? 'productId' : '',
-          !payload.inventoryId ? 'inventoryId' : ''
-        ].filter(Boolean).join(', ')}`,
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-      return;
-    }
-
-    if (response) {
-      Toast.show({
-        type: 'success',
-        text1: 'Product updated successfully',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-      setUpdateModalVisible(false);
-      if (params.onUpdate) params.onUpdate();
-      navigation.goBack();
-    }
-  } catch (error: any) {
-    console.error('❌ Error updating product:', error);
-    Toast.show({
-      type: 'error',
-      text1: error?.response?.data?.message || 'Failed to update product',
-      position: 'bottom',
-      visibilityTime: 3000,
-      autoHide: true,
-    });
-  }
-};
+  };
 
   const resetUpdateForm = () => {
     setUpdateFormData({
@@ -1882,7 +1921,8 @@ const handleUpdateProduct = async () => {
                         fontSize: responsiveFontSize(1.7),
                         borderWidth: 0,
                         color: '#000',
-                        fontWeight: '400'
+                        fontWeight: '400',
+                        textTransform: 'uppercase'
                       },
                       {
                         color:
@@ -1898,8 +1938,21 @@ const handleUpdateProduct = async () => {
                         ? ''
                         : updateFormData.sku
                     }
-                    onChangeText={(value) => handleUpdateInputChange('sku', value)}
+                    // onChangeText={(value) => handleUpdateInputChange('sku', value)}
+                    onChangeText={(value) => {
+                      // Automatically convert to uppercase and update
+                      const upperValue = value.toUpperCase();
+                      handleUpdateInputChange('sku', upperValue);
+                    }}
+                    editable={true}
                   />
+                  {formErrors.sku && (
+                    <Text style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginBottom: responsiveHeight(1),
+                    }}>{formErrors.sku}</Text>
+                  )}
                 </View>
 
                 {/* Add category modal */}

@@ -1394,6 +1394,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   }, []);;
 
   const handleAddCategory = async () => {
+    Keyboard.dismiss();
     const trimmedName = categoryName.trim();
 
     if (!trimmedName) {
@@ -1464,6 +1465,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     }
   };
 
+  // Cancel button ke liye separate function
+const handleCancel = () => {
+  Keyboard.dismiss();
+  toggleAddCategory();
+};
 
   // const formatProcessingTime = (totalSeconds) => {
   //   const total = parseInt(totalSeconds, 10);
@@ -3293,10 +3299,11 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
             animationInTiming={300}
             animationOutTiming={300}
             backdropOpacity={0.3}
+            avoidKeyboard={true}
             style={{
               margin: 0,
               justifyContent: 'flex-end',
-              marginHorizontal: responsiveWidth(4),
+              marginHorizontal: responsiveWidth(3.5),
             }}
           >
             <View style={styles.container2}>
@@ -3347,6 +3354,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       setCategoryNameError('');
                     }
                   }}
+                  onSubmitEditing={() => {
+                    Keyboard.dismiss();
+                  }}
 
                 // maxLength={50}
                 />
@@ -3382,7 +3392,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       },
                       isAdding && { opacity: 0.5 }
                     ]}
-                    onPress={toggleAddCategory}>
+                    // onPress={toggleAddCategory}
+                    onPress={handleCancel}
+                    >
                     <Text style={styles.CancalText}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -3393,7 +3405,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
                       flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden',
                       //  marginHorizontal: responsiveWidth(2),
                     }}
-                    onPress={handleAddCategory}>
+                    // onPress={handleAddCategory}
+                    onPress={handleAddCategory}
+                    >
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
                       start={{ x: 0.65, y: 0.95 }}
