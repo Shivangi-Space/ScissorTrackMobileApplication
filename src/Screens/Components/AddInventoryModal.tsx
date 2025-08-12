@@ -27,6 +27,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ProductDetails from '../ParticularProductFolder/ProductDetails';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
+import { showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 interface AddInventoryModalProps {
   visible: boolean;
@@ -693,6 +694,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
           inventoryType: '',
           sku: ''
         });
+        onClose();
         setIsModalVisible(false);
         fetchProducts();
       } else {

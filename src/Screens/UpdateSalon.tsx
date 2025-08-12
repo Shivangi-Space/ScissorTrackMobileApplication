@@ -17,6 +17,7 @@ import {
   ToastAndroid,
   Platform,
   Keyboard,
+  ActivityIndicator,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
@@ -509,7 +510,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       return;
     }
     try {
-      setIsOtpRequestInProgress(true); 
+      setIsOtpRequestInProgress(true);
       const payload = {
         phoneNumber: formData.phoneNumber,
         flag: 'salon',
@@ -690,7 +691,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       }
     }
   }, [countries, formData.country, userManuallyChangedCountry]);
-  
+
 
   useEffect(() => {
     let isMounted = true;
@@ -823,10 +824,28 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       setUserManuallyChangedCountry(false);
     }
   }, [formData.country]);
-  
+
 
   return (
     <View style={styles.container}>
+
+      {isLoading && (
+        <View style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#fff',
+          zIndex: 1000,
+        }}>
+          <ActivityIndicator size="large" color="#8A2BE2" />
+          <Text style={{ marginTop: 10, color: '#8A2BE2' }}>Loading salon details...</Text>
+        </View>
+      )}
+
       <AppMainHeader
         title='Update Salon'
         leftButtonType='back'
@@ -998,7 +1017,7 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                     if (selectedCountry) {
                       setSelectedCountry(selectedCountry);
                       setSelectedCountryCode(country.cca2);
-                      setPhoneInputKey(Date.now().toString()); 
+                      setPhoneInputKey(Date.now().toString());
                       setUserManuallyChangedCountry(true);
                       handleInputChange('country', country.cca2); // Move *after* state update
 

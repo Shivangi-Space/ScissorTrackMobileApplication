@@ -726,6 +726,9 @@ const SingleExpenseScreen = () => {
           label: expense.paidBy.employeeName,
           value: expense.paidBy.employeeId
         });
+      } else {
+        // Reset if no employee is selected
+        setSelectedPaidByEmployee(null);
       }
 
       // Set receipt preview if exists
@@ -1179,10 +1182,11 @@ const SingleExpenseScreen = () => {
         paymentMode: isSettled ? editExpenseData.settlementMode : (editExpenseData.paymentMode || expense.paymentMode || 'cash'),
         expenseReceipt: editExpenseData.expenseReceipt,
         categoryId: selectedCategory?.categoryId,
-        paidBy: selectedPaidByEmployee ? {
-          employeeId: selectedPaidByEmployee.value,
-          employeeName: selectedPaidByEmployee.label
-        } : null,
+        // paidBy: selectedPaidByEmployee ? {
+        //   employeeId: selectedPaidByEmployee.value,
+        //   employeeName: selectedPaidByEmployee.label
+        // } : null,
+        paidBy: selectedPaidByEmployee ? selectedPaidByEmployee.value : null,
         SettlementStatus: settlementStatus,
         paymentStatus: settlementStatus,
         SettlementDate: isSettled ? editExpenseData.settlementDate : '',
@@ -1209,10 +1213,11 @@ const SingleExpenseScreen = () => {
             categoryId: selectedCategory?.categoryId || '',
             expenseCategoryName: selectedCategory?.categoryName || ''
           },
-          paidBy: selectedPaidByEmployee ? {
-            employeeId: selectedPaidByEmployee.value,
-            employeeName: selectedPaidByEmployee.label
-          } : null,
+          // paidBy: selectedPaidByEmployee ? {
+          //   employeeId: selectedPaidByEmployee.value,
+          //   employeeName: selectedPaidByEmployee.label
+          // } : null,
+          paidBy: selectedPaidByEmployee ? selectedPaidByEmployee.value : null,
           SettlementStatus: isSettled ? 'paid' : 'due',
           SettlementDate: isSettled ? editExpenseData.settlementDate : '',
           paymentStatus: isSettled ? 'Paid' : 'Due'
@@ -1870,7 +1875,7 @@ const SingleExpenseScreen = () => {
         isVisible={isEditModalVisible}
         animationIn="slideInUp"
         animationOut="slideOutDown"
-        onBackdropPress={() => setIsEditModalVisible(false)}
+        // onBackdropPress={() => setIsEditModalVisible(false)}
         useNativeDriver={true}
         hideModalContentWhileAnimating={true}
         animationInTiming={300}
