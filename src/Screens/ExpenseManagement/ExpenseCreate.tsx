@@ -245,6 +245,28 @@ const ExpenseCreate = () => {
 
   const { customerIds, salonId, isLoading: initialDataLoading } = useInitialData();
 
+    // Add employee list state
+    const [employeeList, setEmployeeList] = useState<any[]>([]);
+    const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
+    const [selectedPaidByEmployee, setSelectedPaidByEmployee] = useState<any>(null);
+  
+    // Add date range state variables
+    const [dateRange, setDateRange] = useState('all');
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+    const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
+    const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
+    const [customDatePickerType, setCustomDatePickerType] = useState<'start' | 'end' | null>(null);
+  
+    // Add card data state
+    const [cardData, setCardData] = useState({
+      totalExpenseAmount: 0,
+      totalDueAmount: 0,
+      inventoryExpense: 0,
+      totalPaidAmount: 0,
+    });
+    const [isCardDataLoading, setIsCardDataLoading] = useState(false);
+
   useEffect(() => {
     const fetchExpenseCategories = async () => {
       try {
@@ -783,177 +805,289 @@ const ExpenseCreate = () => {
       .required('This field is required'),
   });
 
-  useFocusEffect(
-    React.useCallback(() => {
-      // console.log('Not fetching data:');
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     // console.log('Not fetching data:');
 
-      if (customerId && idSalon) {
-        // console.log('fetching data:');
-        setLoading(true); // Start loading before fetching
+  //     if (customerId && idSalon) {
+  //       // console.log('fetching data:');
+  //       setLoading(true); // Start loading before fetching
 
-        getList(customerId, idSalon, expenseCreatedDate, expenseCategoryName)
-          .catch(error => console.log('Error fetching expense list:', error))
-          .finally(() => setLoading(false)); // Stop loading after fetching
+  //       getList(customerId, idSalon, expenseCreatedDate, expenseCategoryName)
+  //         .catch(error => console.log('Error fetching expense list:', error))
+  //         .finally(() => setLoading(false)); // Stop loading after fetching
+  //     }
+  //   }, [
+  //     customerId,
+  //     idSalon,
+  //     expenseData.expenseCategoryName,
+  //     expenseData.expenseCreatedDate,
+  //   ]),
+  // );
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (customerId && idSalon) {
+  //       setLoading(true); // Start loading before fetching
+
+  //       getList(customerId, idSalon, expenseCategoryName, expenseCreatedDate)
+  //         .catch(error => console.log('Error fetching expense list:', error))
+  //         .finally(() => setLoading(false)); // Stop loading after fetching
+  //     }
+  //   }, [customerId, idSalon, expenseCategoryName, expenseCreatedDate]),
+  // );
+
+  // const getList = async (customerId: string, salonId: string, expenseReceipt: string, expensePaidBy: string) => {
+  //   try {
+  //     setLoading(true);
+  //     let filterDate = 'all'; // Default to 'all'
+
+  //     // Determine the filterDate based on the current dateRange state
+  //     switch (dateRange) {
+  //       case 'today':
+  //         filterDate = 'today';
+  //         break;
+  //       case 'week':
+  //         filterDate = 'currentweek';
+  //         break;
+  //       case 'month':
+  //         filterDate = 'currentmonth';
+  //         break;
+  //       case 'custom':
+  //         if (customStartDate && customEndDate) {
+  //           // Format dates as DD/MM/YYYY and join with comma
+  //           const startDateStr = moment(customStartDate).format('DD/MM/YYYY');
+  //           const endDateStr = moment(customEndDate).format('DD/MM/YYYY');
+  //           filterDate = `${startDateStr},${endDateStr}`;
+  //         }
+  //         break;
+  //       default:
+  //         filterDate = 'all';
+  //     }
+
+  //     const { expenses, summary } = await getAllExpensesList(customerId, salonId, filterDate);
+
+  //     // Filter out deleted expenses (where expenseStatus is not 'active')
+  //     const activeExpenses = expenses.filter((expense: any) =>
+  //       expense.expenseStatus === 'active'
+  //     );
+
+  //     // Sort expenses by date
+  //     const sortedExpenses = activeExpenses.sort((a: any, b: any) => {
+  //       try {
+  //         const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
+  //         const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
+
+  //         const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
+  //         const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
+  //         return dateB.getTime() - dateA.getTime();
+  //       } catch (error) {
+  //         console.error('Error parsing dates for sorting:', error);
+  //         return 0;
+  //       }
+  //     });
+
+  //     setExpenseList(sortedExpenses);
+  //     setAllList(sortedExpenses);
+  //     setFilteredAllExpenseList(sortedExpenses);
+
+  //     // Update card data with the summary from API
+  //     setCardData({
+  //       totalExpenseAmount: summary.totalExpenseAmount || 0,
+  //       totalDueAmount: summary.totalDueAmount || 0,
+  //       inventoryExpense: summary.totalInventoryExpense || 0,
+  //       totalPaidAmount: summary.totalPaidAmount || 0,
+  //     });
+  //   } catch (error) {
+  //     console.error('Error in getList:', error);
+  //     // Set empty arrays on error
+  //     setExpenseList([]);
+  //     setAllList([]);
+  //     setFilteredAllExpenseList([]);
+  //     setCardData({
+  //       totalExpenseAmount: 0,
+  //       totalDueAmount: 0,
+  //       inventoryExpense: 0,
+  //       totalPaidAmount: 0,
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // // Optimize the expense list rendering
+  // {
+  //   expenseList.map((expense: any, index: any) => (
+  //     <View key={expense.expenseId || index} style={styles.expenseItemStyle}>
+  //       <TouchableOpacity
+  //         onPress={() => navigation.navigate('SingleExpense', { expense })}
+  //       >
+  //         <View style={styles.list}>
+  //           <View style={styles.underFlex}>
+  //             <View style={{
+  //               marginLeft: responsiveWidth(1),
+  //               flexDirection: 'column',
+  //             }}>
+  //               <Text numberOfLines={1} style={styles.expenseNameStyle}>
+  //                 {expense.expenseName}
+  //               </Text>
+  //               <Text style={styles.expenseDateStyle}>
+  //                 {expense.expenseCreatedDate}
+  //               </Text>
+  //             </View>
+  //           </View>
+
+  //           <View style={styles.outerFlex}>
+  //             <Text style={styles.expenseAmountStyle}>
+  //               ₹{expense.expenseAmount}
+  //             </Text>
+  //             <Image
+  //               source={require('../../assets/Icons/arrowright.png')}
+  //               style={{
+  //                 height: responsiveHeight(3),
+  //                 width: responsiveWidth(6),
+  //                 marginRight: 4,
+  //               }}
+  //             />
+  //           </View>
+  //         </View>
+  //       </TouchableOpacity>
+  //     </View>
+  //   ))
+  // }
+
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     let isActive = true;
+
+  //     const loadExpenses = async () => {
+  //       const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //       const storedSalonId = await AsyncStorage.getItem('salonId');
+
+  //       if (storedCustomerId && storedSalonId && isActive) {
+  //         getList(storedCustomerId, storedSalonId, '', '');
+  //       }
+  //     };
+
+  //     loadExpenses();
+
+  //     return () => {
+  //       isActive = false;
+  //     };
+  //   }, []), // Empty dependency array since we handle updates elsewhere
+  // );
+
+  
+useFocusEffect(
+  React.useCallback(() => {
+    let isActive = true;
+
+    const loadExpenses = async () => {
+      const storedCustomerId = await AsyncStorage.getItem('customerId');
+      const storedSalonId = await AsyncStorage.getItem('salonId');
+
+      if (storedCustomerId && storedSalonId && isActive) {
+        // Add dateRange as dependency and pass it to getList
+        await getList(storedCustomerId, storedSalonId, '', '');
       }
-    }, [
-      customerId,
-      idSalon,
-      expenseData.expenseCategoryName,
-      expenseData.expenseCreatedDate,
-    ]),
-  );
+    };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (customerId && idSalon) {
-        setLoading(true); // Start loading before fetching
+    loadExpenses();
 
-        getList(customerId, idSalon, expenseCategoryName, expenseCreatedDate)
-          .catch(error => console.log('Error fetching expense list:', error))
-          .finally(() => setLoading(false)); // Stop loading after fetching
-      }
-    }, [customerId, idSalon, expenseCategoryName, expenseCreatedDate]),
-  );
+    return () => {
+      isActive = false;
+    };
+  }, [dateRange, customStartDate, customEndDate]), // Add these dependencies
+);
 
-  const getList = async (customerId: string, salonId: string, expenseReceipt: string, expensePaidBy: string) => {
-    try {
-      setLoading(true);
-      let filterDate = 'all'; // Default to 'all'
+// Updated getList function (keep the same but ensure it uses current dateRange)
+const getList = async (customerId, salonId, expenseReceipt, expensePaidBy) => {
+  try {
+    setLoading(true);
+    let filterDate = 'all';
 
-      // Determine the filterDate based on the current dateRange state
-      switch (dateRange) {
-        case 'today':
-          filterDate = 'today';
-          break;
-        case 'week':
-          filterDate = 'currentweek';
-          break;
-        case 'month':
-          filterDate = 'currentmonth';
-          break;
-        case 'custom':
-          if (customStartDate && customEndDate) {
-            // Format dates as DD/MM/YYYY and join with comma
-            const startDateStr = moment(customStartDate).format('DD/MM/YYYY');
-            const endDateStr = moment(customEndDate).format('DD/MM/YYYY');
-            filterDate = `${startDateStr},${endDateStr}`;
-          }
-          break;
-        default:
-          filterDate = 'all';
-      }
-
-      const { expenses, summary } = await getAllExpensesList(customerId, salonId, filterDate);
-
-      // Filter out deleted expenses (where expenseStatus is not 'active')
-      const activeExpenses = expenses.filter((expense: any) =>
-        expense.expenseStatus === 'active'
-      );
-
-      // Sort expenses by date
-      const sortedExpenses = activeExpenses.sort((a: any, b: any) => {
-        try {
-          const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
-          const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
-
-          const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
-          const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
-          return dateB.getTime() - dateA.getTime();
-        } catch (error) {
-          console.error('Error parsing dates for sorting:', error);
-          return 0;
+    // Use current dateRange state
+    switch (dateRange) {
+      case 'today':
+        filterDate = 'today';
+        break;
+      case 'week':
+        filterDate = 'currentweek';
+        break;
+      case 'month':
+        filterDate = 'currentmonth';
+        break;
+      case 'custom':
+        if (customStartDate && customEndDate) {
+          const startDateStr = moment(customStartDate).format('DD/MM/YYYY');
+          const endDateStr = moment(customEndDate).format('DD/MM/YYYY');
+          filterDate = `${startDateStr},${endDateStr}`;
+        } else {
+          // Agar dono dates nahi hain to empty result return karo
+          setExpenseList([]);
+          setAllList([]);
+          setFilteredAllExpenseList([]);
+          setCardData({
+            totalExpenseAmount: 0,
+            totalDueAmount: 0,
+            inventoryExpense: 0,
+            totalPaidAmount: 0,
+          });
+          setLoading(false);
+          return; // Early return, API call nahi karo
         }
-      });
-
-      setExpenseList(sortedExpenses);
-      setAllList(sortedExpenses);
-      setFilteredAllExpenseList(sortedExpenses);
-
-      // Update card data with the summary from API
-      setCardData({
-        totalExpenseAmount: summary.totalExpenseAmount || 0,
-        totalDueAmount: summary.totalDueAmount || 0,
-        inventoryExpense: summary.totalInventoryExpense || 0,
-        totalPaidAmount: summary.totalPaidAmount || 0,
-      });
-    } catch (error) {
-      console.error('Error in getList:', error);
-      // Set empty arrays on error
-      setExpenseList([]);
-      setAllList([]);
-      setFilteredAllExpenseList([]);
-      setCardData({
-        totalExpenseAmount: 0,
-        totalDueAmount: 0,
-        inventoryExpense: 0,
-        totalPaidAmount: 0,
-      });
-    } finally {
-      setLoading(false);
+        break;
+      default:
+        filterDate = 'all';
     }
-  };
 
-  // Optimize the expense list rendering
-  {
-    expenseList.map((expense: any, index: any) => (
-      <View key={expense.expenseId || index} style={styles.expenseItemStyle}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('SingleExpense', { expense })}
-        >
-          <View style={styles.list}>
-            <View style={styles.underFlex}>
-              <View style={{
-                marginLeft: responsiveWidth(1),
-                flexDirection: 'column',
-              }}>
-                <Text numberOfLines={1} style={styles.expenseNameStyle}>
-                  {expense.expenseName}
-                </Text>
-                <Text style={styles.expenseDateStyle}>
-                  {expense.expenseCreatedDate}
-                </Text>
-              </View>
-            </View>
+    console.log('Fetching with filterDate:', filterDate); // Debug log
 
-            <View style={styles.outerFlex}>
-              <Text style={styles.expenseAmountStyle}>
-                ₹{expense.expenseAmount}
-              </Text>
-              <Image
-                source={require('../../assets/Icons/arrowright.png')}
-                style={{
-                  height: responsiveHeight(3),
-                  width: responsiveWidth(6),
-                  marginRight: 4,
-                }}
-              />
-            </View>
-          </View>
-        </TouchableOpacity>
-      </View>
-    ))
+    const { expenses, summary } = await getAllExpensesList(customerId, salonId, filterDate);
+
+    const activeExpenses = expenses.filter((expense) =>
+      expense.expenseStatus === 'active'
+    );
+
+    const sortedExpenses = activeExpenses.sort((a, b) => {
+      try {
+        const [dayA, monthA, yearA] = a.expenseCreatedDate.split('/');
+        const [dayB, monthB, yearB] = b.expenseCreatedDate.split('/');
+
+        const dateA = new Date(`${yearA}-${monthA}-${dayA}`);
+        const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
+        return dateB.getTime() - dateA.getTime();
+      } catch (error) {
+        console.error('Error parsing dates for sorting:', error);
+        return 0;
+      }
+    });
+
+    setExpenseList(sortedExpenses);
+    setAllList(sortedExpenses);
+    setFilteredAllExpenseList(sortedExpenses);
+
+    setCardData({
+      totalExpenseAmount: summary.totalExpenseAmount || 0,
+      totalDueAmount: summary.totalDueAmount || 0,
+      inventoryExpense: summary.totalInventoryExpense || 0,
+      totalPaidAmount: summary.totalPaidAmount || 0,
+    });
+  } catch (error) {
+    console.error('Error in getList:', error);
+    setExpenseList([]);
+    setAllList([]);
+    setFilteredAllExpenseList([]);
+    setCardData({
+      totalExpenseAmount: 0,
+      totalDueAmount: 0,
+      inventoryExpense: 0,
+      totalPaidAmount: 0,
+    });
+  } finally {
+    setLoading(false);
   }
-
-  useFocusEffect(
-    React.useCallback(() => {
-      let isActive = true;
-
-      const loadExpenses = async () => {
-        const storedCustomerId = await AsyncStorage.getItem('customerId');
-        const storedSalonId = await AsyncStorage.getItem('salonId');
-
-        if (storedCustomerId && storedSalonId && isActive) {
-          getList(storedCustomerId, storedSalonId, '', '');
-        }
-      };
-
-      loadExpenses();
-
-      return () => {
-        isActive = false;
-      };
-    }, []), // Empty dependency array since we handle updates elsewhere
-  );
+};
 
   const toogle = () => {
     setAddModalVisible(!addModalVisible);
@@ -1316,27 +1450,7 @@ const ExpenseCreate = () => {
   const today = new Date();
   today.setHours(23, 59, 59, 999); // Set to end of current day
 
-  // Add employee list state
-  const [employeeList, setEmployeeList] = useState<any[]>([]);
-  const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
-  const [selectedPaidByEmployee, setSelectedPaidByEmployee] = useState<any>(null);
 
-  // Add date range state variables
-  const [dateRange, setDateRange] = useState('all');
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
-  const [customEndDate, setCustomEndDate] = useState<Date | null>(null);
-  const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
-  const [customDatePickerType, setCustomDatePickerType] = useState<'start' | 'end' | null>(null);
-
-  // Add card data state
-  const [cardData, setCardData] = useState({
-    totalExpenseAmount: 0,
-    totalDueAmount: 0,
-    inventoryExpense: 0,
-    totalPaidAmount: 0,
-  });
-  const [isCardDataLoading, setIsCardDataLoading] = useState(false);
 
   // Add this function to fetch employees
   const fetchEmployees = async () => {
@@ -1727,48 +1841,6 @@ const ExpenseCreate = () => {
           {/* Date Range Container */}
           <View style={[styles.dateRangeContainer,]}>
             <View style={styles.dateRangeTabContainer}>
-              {/* {['today', 'week', 'month', 'custom'].map((range) => (
-                <TouchableOpacity
-                  key={range}
-                  style={[
-                    styles.dateRangeTab,
-                    dateRange === range && styles.activeDateRangeTab
-                  ]}
-                  onPress={() => {
-                    // console.log('Date range pressed:', range);
-                    setDateRange(range);
-                    // Immediately update card data
-                    // updateCardData(expenseList, range);
-                  }}
-                >
-                  <Text style={[
-                    styles.dateRangeTabText,
-                    dateRange === range && styles.activeDateRangeTabText
-                  ]}>
-                    {range.charAt(0).toUpperCase() + range.slice(1)}
-                  </Text>
-                </TouchableOpacity>
-              ))} */}
-
-              {/* {['all', 'today', 'week', 'month', 'custom'].map((range) => (
-                <TouchableOpacity
-                  key={range}
-                  style={[
-                    styles.dateRangeTab,
-                    dateRange === range && styles.activeDateRangeTab
-                  ]}
-                  onPress={() => {
-                    setDateRange(range);
-                  }}
-                >
-                  <Text style={[
-                    styles.dateRangeTabText,
-                    dateRange === range && styles.activeDateRangeTabText
-                  ]}>
-                    {range === 'all' ? 'All' : range.charAt(0).toUpperCase() + range.slice(1)}
-                  </Text>
-                </TouchableOpacity>
-              ))} */}
 
               {['all', 'today', 'week', 'month', 'custom'].map((range) => (
                 <TouchableOpacity
@@ -1777,14 +1849,19 @@ const ExpenseCreate = () => {
                     styles.dateRangeTab,
                     dateRange === range && styles.activeDateRangeTab
                   ]}
+                  // onPress={async () => {
+                  //   setDateRange(range);
+                  //   // Refresh the list when changing tabs
+                  //   const storedCustomerId = await AsyncStorage.getItem('customerId');
+                  //   const storedSalonId = await AsyncStorage.getItem('salonId');
+                  //   if (storedCustomerId && storedSalonId) {
+                  //     getList(storedCustomerId, storedSalonId, '', '');
+                  //   }
+                  // }}
                   onPress={async () => {
                     setDateRange(range);
-                    // Refresh the list when changing tabs
-                    const storedCustomerId = await AsyncStorage.getItem('customerId');
-                    const storedSalonId = await AsyncStorage.getItem('salonId');
-                    if (storedCustomerId && storedSalonId) {
-                      getList(storedCustomerId, storedSalonId, '', '');
-                    }
+                    // Don't call getList immediately, let useFocusEffect handle it
+                    // Or use useEffect to watch dateRange changes
                   }}
                 >
                   <Text style={[
@@ -1798,7 +1875,7 @@ const ExpenseCreate = () => {
             </View>
 
             {/* Custom Date Picker UI */}
-            {dateRange === 'custom' && (
+            {/* {dateRange === 'custom' && (
               <View style={styles.customDateContainer}>
                 <TouchableOpacity
                   style={styles.datePickerButton}
@@ -1846,7 +1923,70 @@ const ExpenseCreate = () => {
                   </View>
                 </TouchableOpacity>
               </View>
-            )}
+            )} */}
+
+{dateRange === 'custom' && (
+  <View style={styles.customDateContainer}>
+    <TouchableOpacity
+      style={styles.datePickerButton}
+      onPress={() => handleCustomDateSelect('start')}
+    >
+      <Text style={styles.datePickerText}>
+        {customStartDate ? moment(customStartDate).format('DD/MM/YYYY') : 'Start Date'}
+      </Text>
+      <View style={styles.dateButtonIcons}>
+        {customStartDate && (
+          <TouchableOpacity
+            onPress={() => {
+              setCustomStartDate(null);
+              // Start date clear karne ke baad list clear karo
+              setExpenseList([]);
+              setAllList([]);
+              setFilteredAllExpenseList([]);
+            }}
+            style={styles.clearDateButton}
+          >
+            <Text style={styles.clearDateText}>×</Text>
+          </TouchableOpacity>
+        )}
+        <Image
+          source={require('../../assets/Icons/inputfieldCalendar.png')}
+          style={styles.calendarIcon}
+        />
+      </View>
+    </TouchableOpacity>
+
+    <TouchableOpacity
+      style={styles.datePickerButton}
+      onPress={() => handleCustomDateSelect('end')}
+    >
+      <Text style={styles.datePickerText}>
+        {customEndDate ? moment(customEndDate).format('DD/MM/YYYY') : 'End Date'}
+      </Text>
+      <View style={styles.dateButtonIcons}>
+        {customEndDate && (
+          <TouchableOpacity
+            onPress={() => {
+              setCustomEndDate(null);
+              // End date clear karne ke baad list clear karo
+              setExpenseList([]);
+              setAllList([]);
+              setFilteredAllExpenseList([]);
+            }}
+            style={styles.clearDateButton}
+          >
+            <Text style={styles.clearDateText}>×</Text>
+          </TouchableOpacity>
+        )}
+        <Image
+          source={require('../../assets/Icons/inputfieldCalendar.png')}
+          style={styles.calendarIcon}
+        />
+      </View>
+    </TouchableOpacity>
+
+  </View>
+)}
           </View>
 
           {/* Expense list */}
@@ -1889,7 +2029,8 @@ const ExpenseCreate = () => {
                             ? `No expenses found this month (${moment().format('MMMM YYYY')})`
                             : "No expenses found for the selected date range"
                     }{'\n'}
-                    Tap '+' to add a new expense!
+                    {/* Tap '+' to add a new expense! */}
+                    {dateRange !== 'custom' || (customStartDate && customEndDate) ? "Tap '+' to add a new expense!" : ''}
                   </Text>
                 </>
               )}
