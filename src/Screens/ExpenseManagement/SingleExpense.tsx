@@ -2341,7 +2341,7 @@ const SingleExpenseScreen = () => {
                   fontWeight: '500',
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
-                }}>Amount Settled?</Text>
+                }}>Amount Settled? *</Text>
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1) }}>
                   <TouchableOpacity

@@ -760,7 +760,7 @@ const InvoicesList = () => {
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           onChange={(event, date) => handleDateChange(event, date, true)}
-          maximumDate={today}
+          // maximumDate={today}
         />
       )}
 
@@ -770,7 +770,7 @@ const InvoicesList = () => {
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           onChange={(event, date) => handleDateChange(event, date, false)}
-          maximumDate={today}
+          // maximumDate={today}
         />
       )}
 

@@ -1243,44 +1243,49 @@ export async function updateClient(formData: any) {
   }
 }
 
-export async function getSingleClient(
-  customerId: any,
-  salonId: any,
-  clientId: any,
-) {
-  try {
-    const GET_SINGLE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_CLIENT}`;
-    const url = `${GET_SINGLE_CLIENT_URL}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`;
+// export async function getSingleClient(
+//   customerId: any,
+//   salonId: any,
+//   clientId: any,
+//   filterDate?: any
+// ) {
+//   try {
+//     const GET_SINGLE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_CLIENT}`;
+//     let url = `${GET_SINGLE_CLIENT_URL}?customerId=${customerId}&salonId=${salonId}&clientId=${clientId}`;
 
-    console.log('Request URL:', url); // Log the request URL
-    
-    const response = await axios.get(url, {
-      headers: apiHeaders
-    });
+//     if (filterDate) {
+//       url += `&filterDate=${filterDate}`;
+//     }
 
-    console.log('Single Client Data:', response.data);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error in getSingleClient:', {
-      config: error.config,
-      response: error.response?.data,
-      status: error.response?.status,
-      headers: error.response?.headers,
-    });
+//     console.log('Request URL:', url); // Log the request URL
     
-    if (error.response) {
-      console.log('Server responded with:', error.response.data);
-      // Throw a more descriptive error
-      throw new Error(`Server error: ${error.response.status} - ${JSON.stringify(error.response.data)}`);
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-      throw new Error('No response received from server');
-    } else {
-      console.log('Error setting up request:', error.message);
-      throw error;
-    }
-  }
-}
+//     const response = await axios.get(url, {
+//       headers: apiHeaders
+//     });
+
+//     console.log('Single Client Data:', response.data);
+//     return response.data;
+//   } catch (error: any) {
+//     console.error('Error in getSingleClient:', {
+//       config: error.config,
+//       response: error.response?.data,
+//       status: error.response?.status,
+//       headers: error.response?.headers,
+//     });
+    
+//     if (error.response) {
+//       console.log('Server responded with:', error.response.data);
+//       // Throw a more descriptive error
+//       throw new Error(`Server error: ${error.response.status} - ${JSON.stringify(error.response.data)}`);
+//     } else if (error.request) {
+//       console.log('No response received:', error.request);
+//       throw new Error('No response received from server');
+//     } else {
+//       console.log('Error setting up request:', error.message);
+//       throw error;
+//     }
+//   }
+// }
 
 // EXPENSE API FUNCTIONS
 
@@ -1316,6 +1321,46 @@ export async function getSingleClient(
 //     return { expenses: [], summary: {} };
 //   }
 // }
+
+export async function getSingleClient(
+  customerId: any,
+  salonId: any,
+  clientId: any,
+  filterDate?: string
+) {
+  try {
+    const GET_SINGLE_CLIENT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_SINGLE_CLIENT}`;
+    
+    let url = `${GET_SINGLE_CLIENT_URL}?clientId=${clientId}&customerId=${customerId}&salonId=${salonId}`;
+
+    if (filterDate) {
+      url += `&filterDate=${encodeURIComponent(filterDate)}`;
+    }
+
+    console.log('Request URL:', url);
+    
+    const response = await axios.get(url, { headers: apiHeaders });
+
+    console.log('Single Client Data:', response.data);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error in getSingleClient:', {
+      config: error.config,
+      response: error.response?.data,
+      status: error.response?.status,
+      headers: error.response?.headers,
+    });
+    
+    if (error.response) {
+      throw new Error(`Server error: ${error.response.status} - ${JSON.stringify(error.response.data)}`);
+    } else if (error.request) {
+      throw new Error('No response received from server');
+    } else {
+      throw error;
+    }
+  }
+}
+
 
 export async function getAllExpensesList(
   customerId: string,

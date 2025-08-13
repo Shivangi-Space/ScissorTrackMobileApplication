@@ -2604,7 +2604,7 @@ const getList = async (customerId, salonId, expenseReceipt, expensePaidBy) => {
                         fontWeight: '500',
                         marginTop: responsiveHeight(1),
                         marginBottom: responsiveHeight(1),
-                      }}>Amount Settled?</Text>
+                      }}>Amount Settled? *</Text>
 
                       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), gap: responsiveWidth(5) }}>
                         <TouchableOpacity
@@ -3354,7 +3354,7 @@ const getList = async (customerId, salonId, expenseReceipt, expensePaidBy) => {
               mode="date"
               display={Platform.OS === 'ios' ? 'spinner' : 'default'}
               onChange={handleCustomDateChange}
-              maximumDate={new Date()}
+              // maximumDate={new Date()}
               minimumDate={customDatePickerType === 'end' && customStartDate ? customStartDate : undefined}
             />
           )}

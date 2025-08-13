@@ -915,6 +915,63 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
     return serviceSubtotal + productSubtotal;
   };
 
+  // Add these helper functions in your component
+
+  const calculateServiceDiscount = () => {
+    if (!invoice.discount || invoice.discount.type === 'none') {
+      return 0;
+    }
+
+    const subtotal = calculateSubtotal();
+    const serviceSubtotal = invoice.services.reduce((sum, service) => sum + (service.amount * service.count), 0);
+
+    if (subtotal === 0) return 0;
+
+    const discountAmount = calculateDiscountAmount();
+    return (serviceSubtotal / subtotal) * discountAmount;
+  };
+
+  const calculateProductDiscount = () => {
+    if (!invoice.discount || invoice.discount.type === 'none') {
+      return 0;
+    }
+
+    const subtotal = calculateSubtotal();
+    const productSubtotal = invoice.products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+
+    if (subtotal === 0) return 0;
+
+    const discountAmount = calculateDiscountAmount();
+    return (productSubtotal / subtotal) * discountAmount;
+  };
+
+  const calculateItemDiscount = (item: Service | Product, isService: boolean) => {
+    if (!invoice.discount || invoice.discount.type === 'none') {
+      return 0;
+    }
+
+    const subtotal = calculateSubtotal();
+    const itemSubtotal = item.amount * item.count;
+
+    if (subtotal === 0) return 0;
+
+    const discountAmount = calculateDiscountAmount();
+    const categorySubtotal = isService
+      ? invoice.services.reduce((sum, service) => sum + (service.amount * service.count), 0)
+      : invoice.products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+
+    if (categorySubtotal === 0) return 0;
+
+    // Calculate the proportion of this item in its category
+    const itemProportion = itemSubtotal / categorySubtotal;
+
+    // Calculate the category's share of total discount
+    const categoryDiscount = (categorySubtotal / subtotal) * discountAmount;
+
+    // This item's share of the category discount
+    return itemProportion * categoryDiscount;
+  };
+
   // Update the calculateDiscountAmount function
   const calculateDiscountAmount = () => {
     console.log('Calculating discount amount for invoice:', invoice);
@@ -1017,8 +1074,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           // employee: employees
           employee: [{
             employeeId: service.employeeId,
-            employeeCommission: service.employeeCommission !== undefined 
-              ? `${service.employeeCommission}%` 
+            employeeCommission: service.employeeCommission !== undefined
+              ? `${service.employeeCommission}%`
               : '0%' // Default to 0% if not specified
           }]
         };
@@ -1043,8 +1100,8 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
           // employee: employees
           employee: [{
             employeeId: product.employeeId,
-            employeeCommission: product.employeeCommission !== undefined 
-              ? `${product.employeeCommission}%` 
+            employeeCommission: product.employeeCommission !== undefined
+              ? `${product.employeeCommission}%`
               : '0%' // Default to 0% if not specified
           }]
         };
@@ -1210,99 +1267,100 @@ Grand Total: ₹${formatIndianCurrency(calculateFinalTotal())}
 
           <View style={styles.servicesTable}>
             <View style={styles.tableHeader}>
-              <Text style={[styles.headerCell]}>SERVICES</Text>
-              <Text style={[styles.headerCelll]}>AMOUNT</Text>
-
-              <Text style={[styles.headerCelllll]}>TOTAL</Text>
+              <Text style={[styles.headerCell, {
+                marginLeft: responsiveWidth(2)
+              }]}>SERVICES</Text>
+              <Text style={[styles.headerCell]}>AMOUNT</Text>
+              <Text style={[styles.headerCell]}>DISCOUNT</Text>
+              <Text style={[styles.headerCell]}>AFTER DISCOUNT</Text>
+              <Text style={[styles.headerCell, {marginRight: responsiveWidth(4)}]}>TOTAL</Text>
             </View>
 
-            {invoice.services.map((service: Service, index: number) => (
-              <View key={`service-${index}`} style={styles.tableRow}>
-                <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                  <Text style={styles.serviceName}>
-                    {capitalizeFirstLetter(service.name)}
-                    {service.count > 1 ? ` ×${service.count}` : ''}
-                  </Text>
-                  {/* Always show employee info even if commission is 0 */}
-                  {service.employeeName && (
-                    <Text style={styles.serviceCommission}>
-                      {capitalizeFirstLetter(service.employeeName)}: {service.employeeCommission || 0}%
+            {invoice.services.map((service: Service, index: number) => {
+              const discount = calculateItemDiscount(service, true);
+              const afterDiscount = (service.amount * service.count) - discount;
+
+              return (
+                <View key={`service-${index}`} style={styles.tableRow}>
+                  <View style={[{
+                    alignItems: 'center',
+                    marginLeft: responsiveWidth(2),
+                  }]}>
+                    <Text style={styles.serviceName}>
+                      {capitalizeFirstLetter(service.name)}
+                      {service.count > 1 ? ` ×${service.count}` : ''}
                     </Text>
-                  )}
-                </View>
-                <View style={[styles.cellContainer]}>
+                    {service.employeeName && (
+                      <Text style={styles.serviceCommission}>
+                        {capitalizeFirstLetter(service.employeeName)}: {service.employeeCommission || 0}%
+                      </Text>
+                    )}
+                  </View>
+                  {/* <View style={[styles.cellContainer]}> */}
                   <Text style={styles.cellText}>₹ {service.amount}</Text>
+                  {/* </View> */}
+                  {/* <View style={[styles.cellContainer]}> */}
+                  <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
+                  {/* </View> */}
+                  {/* <View style={[styles.cellContainer]}> */}
+                  <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                  {/* </View> */}
+                  {/* <View style={[styles.cellContainerrr]}> */}
+                  <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                  {/* </View> */}
                 </View>
-                <View style={[styles.cellContainerrr]}>
-                  <Text style={styles.cellText}>₹ {service.amount * service.count}</Text>
-                </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
 
           {/* Products Section */}
-          {/* {invoice.products && invoice.products.length > 0 && (
-            <View style={[styles.servicesTable, styles.productsTable]}>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.headerCell]}>PRODUCTS</Text>
-                <Text style={[styles.headerCelll]}>AMOUNT</Text>
-                <Text style={[styles.headerCelllll]}>TOTAL</Text>
-              </View>
-
-              {invoice.products.map((product: Product, index: number) => (
-                <View key={`product-${index}`} style={styles.tableRow}>
-                  <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                    <Text style={styles.serviceName}>
-                      {capitalizeFirstLetter(product.name)}
-                      {product.count > 1 ? ` ×${product.count}` : ''}
-                    </Text>
-                    {product.employeeCommission && product.employeeName && (
-                      <Text style={styles.serviceCommission}>
-                        {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission}%
-                      </Text>
-                    )}
-                  </View>
-                  <View style={[styles.cellContainer]}>
-                    <Text style={styles.cellText}>₹ {product.amount}</Text>
-                  </View>
-                  <View style={[styles.cellContainerrr]}>
-                    <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )} */}
 
           {invoice.products && invoice.products.length > 0 && (
-            <View style={[styles.servicesTable, styles.productsTable]}>
+            <View style={[styles.servicesTable]}>
               <View style={styles.tableHeader}>
                 <Text style={[styles.headerCell]}>PRODUCTS</Text>
-                <Text style={[styles.headerCelll]}>AMOUNT</Text>
-                <Text style={[styles.headerCelllll]}>TOTAL</Text>
+                <Text style={[styles.headerCell]}>AMOUNT</Text>
+                <Text style={[styles.headerCell]}>DISCOUNT</Text>
+                <Text style={[styles.headerCell]}>AFTER DISCOUNT</Text>
+                <Text style={[styles.headerCell]}>TOTAL</Text>
               </View>
 
-              {invoice.products.map((product: Product, index: number) => (
-                <View key={`product-${index}`} style={styles.tableRow}>
-                  <View style={[styles.serviceNameContainer, { flex: 2 }]}>
-                    <Text style={styles.serviceName}>
-                      {capitalizeFirstLetter(product.name)}
-                      {product.count > 1 ? ` ×${product.count}` : ''}
-                    </Text>
-                    {/* Always show employee info even if commission is 0 */}
-                    {product.employeeName && (
-                      <Text style={styles.serviceCommission}>
-                        {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission || 0}%
+              {invoice.products.map((product: Product, index: number) => {
+                const discount = calculateItemDiscount(product, false);
+                const afterDiscount = (product.amount * product.count) - discount;
+
+                return (
+                  <View key={`product-${index}`} style={styles.tableRow}>
+                    <View style={[{
+                      alignItems: 'center',
+                      marginLeft: responsiveWidth(2),
+                      marginRight: responsiveWidth(2)
+                    }]}>
+                      <Text style={styles.serviceName}>
+                        {capitalizeFirstLetter(product.name)}
+                        {product.count > 1 ? ` ×${product.count}` : ''}
                       </Text>
-                    )}
+                      {product.employeeName && (
+                        <Text style={styles.serviceCommission}>
+                          {capitalizeFirstLetter(product.employeeName)}: {product.employeeCommission || 0}%
+                        </Text>
+                      )}
+                    </View>
+                    {/* <View style={[styles.cellContainer]}> */}
+                      <Text style={styles.cellText}>₹ {product.amount}</Text>
+                    {/* </View> */}
+                    {/* <View style={[styles.cellContainer]}> */}
+                      <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
+                    {/* </View> */}
+                    {/* <View style={[styles.cellContainer]}> */}
+                      <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                    {/* </View> */}
+                    {/* <View style={[styles.cellContainerrr]}> */}
+                      <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                    {/* </View> */}
                   </View>
-                  <View style={[styles.cellContainer]}>
-                    <Text style={styles.cellText}>₹ {product.amount}</Text>
-                  </View>
-                  <View style={[styles.cellContainerrr]}>
-                    <Text style={styles.cellText}>₹ {product.amount * product.count}</Text>
-                  </View>
-                </View>
-              ))}
+                );
+              })}
             </View>
           )}
 
@@ -1446,22 +1504,22 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   servicesTable: {
-
+    paddingHorizontal: responsiveWidth(3)
   },
   tableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-
+    backgroundColor: '#f5f5f5',
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-
+    borderBottomColor: '#E0E0E0',
+    gap: responsiveWidth(3),
+    
   },
   headerCell: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#6C33A3',
-    fontWeight: 'bold',
+    fontWeight: '600',
     textAlign: 'center',
-    width: responsiveWidth(40),
     marginVertical: responsiveHeight(1),
 
 
@@ -1491,18 +1549,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-
-    alignItems: 'center',
-
-
+    borderBottomColor: '#F0F0F0'
   },
   serviceNameContainer: {
     // justifyContent: 'center',
     textAlign: 'left',
   },
   cellContainer: {
-    width: responsiveWidth(30),
+    width: responsiveWidth(20),
 
 
     textAlign: 'center',
@@ -1517,21 +1571,16 @@ const styles = StyleSheet.create({
 
   },
   cellText: {
-    fontSize: 14,
-    color: '#000',
-    fontWeight: '500',
-    textAlign: 'center',
-    width: responsiveWidth(25),
-    marginLeft: responsiveWidth(2),
-
+    flex: 1,
+    fontSize: 11,
+    color: '#333',
+    textAlign: 'center'
   },
   serviceName: {
+    flex: 1,
     fontSize: 14,
-    color: '#000',
-    marginBottom: 2,
-    fontWeight: '500',
-    textAlign: 'center',
-    width: responsiveWidth(40),
+    color: '#333',
+    textAlign: 'center'
 
   },
   serviceCommission: {

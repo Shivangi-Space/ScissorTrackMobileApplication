@@ -581,6 +581,8 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
               <Text style={styles.headerCell}>SERVICES</Text>
               <Text style={styles.headerCell}>AMOUNT</Text>
               <Text style={styles.headerCell}>TOTAL</Text>
+              <Text style={styles.headerCell}>Discount</Text>
+              <Text style={styles.headerCell}>After Discount</Text>
             </View>
 
             {invoiceData?.services && Array.isArray(invoiceData.services) && invoiceData.services.map((service, index) => (
@@ -595,6 +597,8 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                 </View>
                 <Text style={styles.amountCell}>₹ {service.serviceAmount}</Text>
                 <Text style={styles.totalCell}>₹ {service.totalServiceAmount}</Text>
+                <Text style={styles.totalCell}>₹ {service.serviceDiscount}</Text>
+                <Text style={styles.totalCell}>₹ {service.discountedServiceAmount}</Text>
               </View>
             ))}
           </View>
@@ -605,6 +609,8 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                 <Text style={styles.headerCell}>PRODUCTS</Text>
                 <Text style={styles.headerCell}>AMOUNT</Text>
                 <Text style={styles.headerCell}>TOTAL</Text>
+                <Text style={styles.headerCell}>Discount</Text>
+                <Text style={styles.headerCell}>After Discount</Text>
               </View>
 
               {invoiceData.products.map((product, index) => (
@@ -619,6 +625,8 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                   </View>
                   <Text style={styles.amountCell}>₹ {product.productAmount}</Text>
                   <Text style={styles.totalCell}>₹ {product.totalProductAmount}</Text>
+                  <Text style={styles.totalCell}>₹ {product.productDiscount}</Text>
+                <Text style={styles.totalCell}>₹ {product.purchasingAmount}</Text>
                 </View>
               ))}
             </View>
@@ -751,12 +759,13 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: 'row',
     paddingVertical: 12,
+    backgroundColor: '#f5f5f5',
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
   },
   headerCell: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 11,
     fontWeight: '600',
     color: '#6B3FA0',
     textAlign: 'center'
@@ -775,13 +784,13 @@ const styles = StyleSheet.create({
   },
   amountCell: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 11,
     color: '#333',
     textAlign: 'center'
   },
   totalCell: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 11,
     color: '#333',
     textAlign: 'center'
   },

@@ -885,7 +885,7 @@ const SingleEmployeeScreen = () => {
                     }
                   }
                 }}
-                minimumDate={startDate || new Date()}
+                // minimumDate={startDate || new Date()}
               />
             )}
           </View>
