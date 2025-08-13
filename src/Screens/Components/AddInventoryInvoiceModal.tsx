@@ -116,7 +116,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
     }, [org]);
 
     useEffect(() => {
-        console.log("showAddProductForm changed:", showAddProductForm);
+        // console.log("showAddProductForm changed:", showAddProductForm);
     }, [showAddProductForm]);
 
     useEffect(() => {
@@ -195,7 +195,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
                     salaryDetails: employee.employeeSalaryDetails
                 }));
                 setEmployees(formattedEmployees);
-                console.log("Formatted employees:", formattedEmployees);
+                // console.log("Formatted employees:", formattedEmployees);
             }
         } catch (error) {
             console.error('Error fetching employees:', error);
@@ -303,7 +303,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
     };
 
     const getCommissionOptions = () => {
-        console.log('Selected Employee in getCommissionOptions:', selectedEmployee);
+        // console.log('Selected Employee in getCommissionOptions:', selectedEmployee);
         if (!selectedEmployee || !selectedEmployee.employeeType) return [];
 
         const employeeType = selectedEmployee.employeeType.toLowerCase();
@@ -540,8 +540,8 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
     // };
 
     const handleSubmit = () => {
-        console.log('Form Data before submit:', formData);
-        console.log('Commission Option:', commissionOption);
+        // console.log('Form Data before submit:', formData);
+        // console.log('Commission Option:', commissionOption);
 
         // Ensure commission is 0 when "None" is selected
         const finalFormData = {
@@ -563,7 +563,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ visible, onClose, onP
         };
 
         onProductAdd(productData);
-        console.log('Data Sent: ', JSON.stringify(productData, null, 2));
+        // console.log('Data Sent: ', JSON.stringify(productData, null, 2));
         onClose();
     };
 

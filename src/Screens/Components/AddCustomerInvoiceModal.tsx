@@ -106,9 +106,9 @@ const AddCustomerInvoiceModal: React.FC<AddCustomerModalProps> = ({
     });
   }, [customers, searchQuery]);
   useEffect(() => {
-    console.log('Current customers data:', customers);
-    console.log('Current search query:', searchQuery);
-    console.log('Filtered results:', filteredCustomers);
+    // console.log('Current customers data:', customers);
+    // console.log('Current search query:', searchQuery);
+    // console.log('Filtered results:', filteredCustomers);
   }, [customers, searchQuery, filteredCustomers]);
 
   useEffect(() => {
@@ -186,7 +186,7 @@ const AddCustomerInvoiceModal: React.FC<AddCustomerModalProps> = ({
       setIsCustomersLoading(true);
 
       const response = await getAllClientList(customerId, idSalon, '');
-      console.log('API Response:', response); // Debug log
+      // console.log('API Response:', response); // Debug log
 
       if (response?.data) {
         // Ensure data is an array before mapping
@@ -293,7 +293,7 @@ const AddCustomerInvoiceModal: React.FC<AddCustomerModalProps> = ({
     }
   };
   useEffect(() => {
-    console.log('Customers list updated:', customers);
+    // console.log('Customers list updated:', customers);
   }, [customers]);
 
   const handleSubmit = () => {

@@ -248,13 +248,13 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   }, [navigation, customerIds, salonId]);
 
   const handleProductPress = (product) => {
-    console.log('Pressed Product:', product); // <- Add this log
+    // console.log('Pressed Product:', product); // <- Add this log
     const fullProduct = {
       ...product,
       inventoryId: product.inventoryId, // current "productId" is actually inventoryId
       productId: product.productId           // get actual productId from createProduct response
     };
-    console.log('full product: ', fullProduct);
+    // console.log('full product: ', fullProduct);
     navigation.navigate('SingleProduct', {
       product: fullProduct,
       productCategory: productCategories.find(
@@ -293,7 +293,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
       );
       if (response?.data) {
-        console.log('List: ', response?.data);
+        // console.log('List: ', response?.data);
         const activeProducts = response.data.filter(product => product.productStatus === 'active');
         // setProductsList(response.data);
         setProductsList(activeProducts);
@@ -326,9 +326,9 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     setIsLoadingProductCategories(true);
     try {
       const response = await getProductCategoryList(customerIds, salonId);
-      console.log('Product Categories Response:', response);
+      // console.log('Product Categories Response:', response);
       if (response?.data && response.data.length > 0) {
-        console.log('✅ API returned categories:', response.data);
+        // console.log('✅ API returned categories:', response.data);
         const activeCategories = response.data
           .filter(category => category.productCategoryStatus === 'active') // only active
           // .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // newest first
@@ -341,7 +341,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               category.productCategoryName.slice(1).toLowerCase(),
           }));
 
-        console.log('✅ Active product categories:', activeCategories);
+        // console.log('✅ Active product categories:', activeCategories);
 
         if (activeCategories.length === 0) {
           console.warn('⚠️ No active product categories found.');
@@ -369,7 +369,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     setIsLoadingBrands(true);
     try {
       const response = await getAllBrand(customerIds, salonId);
-      console.log('Brands Response:', response);
+      // console.log('Brands Response:', response);
 
       if (response?.data) {
         const formattedBrands = response.data
@@ -383,7 +383,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
           .sort((a, b) => b.createdAt - a.createdAt);
 
         setBrands(formattedBrands);
-        console.log('Formatted Brands:', formattedBrands);
+        // console.log('Formatted Brands:', formattedBrands);
       }
     } catch (error) {
       // console.error('Error fetching brands:', error);
@@ -492,9 +492,9 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         brandStatus: "active"
       };
 
-      console.log('Sending brand payload:', brandPayload);
+      // console.log('Sending brand payload:', brandPayload);
       const response = await createBrand(brandPayload);
-      console.log('Brand creation response:', response);
+      // console.log('Brand creation response:', response);
 
       if (response?.data) {
         // Toast.show({
@@ -537,7 +537,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   };
 
   const handleProductCategorySelect = (item) => {
-    console.log('Selected category:', item); // Add logging
+    // console.log('Selected category:', item); // Add logging
     setSelectedProductCategory(item);
     setProductFormData(prev => ({
       ...prev,
@@ -667,9 +667,9 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         }
       };
 
-      console.log('Creating product with payload:', productPayload);
+      // console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
-      console.log('Product creation response:', response);
+      // console.log('Product creation response:', response);
 
       if (response?.data) {
         // Toast.show({

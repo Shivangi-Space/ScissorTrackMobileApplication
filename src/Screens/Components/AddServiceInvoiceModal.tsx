@@ -228,7 +228,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                     salaryDetails: employee.employeeSalaryDetails
                 }));
                 setEmployees(formattedEmployees);
-                console.log("Formatted employees:", formattedEmployees); // Debug log
+                // console.log("Formatted employees:", formattedEmployees); // Debug log
             }
         } catch (error) {
             console.error('Error fetching employees:', error);
@@ -365,11 +365,11 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
     }, [serviceData.id, services, commissionOption]);
 
     const handleEmployeeSelect = (item: any) => {
-        console.log("Selected employee item:", item); // Debug log
+        // console.log("Selected employee item:", item); // Debug log
 
         // Find the full employee details from the employees array
         const selectedEmp = employees.find(emp => emp.value === item.value);
-        console.log("Full employee details:", selectedEmp); // Debug log
+        // console.log("Full employee details:", selectedEmp); // Debug log
 
         if (selectedEmp) {
             setSelectedEmployee(selectedEmp);
@@ -392,11 +392,11 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
         const employeeType = selectedEmployee.employeeType.toLowerCase();
         const salaryType = selectedEmployee.salaryDetails?.type?.toLowerCase() || '';
 
-        console.log("Getting options for:", {
-            employeeType,
-            salaryType,
-            employee: selectedEmployee
-        });
+        // console.log("Getting options for:", {
+        //     employeeType,
+        //     salaryType,
+        //     employee: selectedEmployee
+        // });
 
         // For full-time employees with fixed salary (no commission)
         if (employeeType.includes('full') && salaryType.includes('fixed') && !salaryType.includes('commission')) {
@@ -429,15 +429,15 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
     };
 
     useEffect(() => {
-        console.log("Selected Employee Updated:", selectedEmployee);
+        // console.log("Selected Employee Updated:", selectedEmployee);
     }, [selectedEmployee]);
 
     useEffect(() => {
-        console.log("Commission Options:", getCommissionOptions());
+        // console.log("Commission Options:", getCommissionOptions());
     }, [selectedEmployee]);
 
     useEffect(() => {
-        console.log("Current Commission Option:", commissionOption);
+        // console.log("Current Commission Option:", commissionOption);
     }, [commissionOption]);
 
     // const handleCommissionOptionSelect = (option: string) => {

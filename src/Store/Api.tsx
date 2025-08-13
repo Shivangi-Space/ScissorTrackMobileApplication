@@ -757,7 +757,7 @@ export async function getAllServiceCategory(
       headers: apiHeaders
     });
 
-    console.log('✅ Service Categories Response:', JSON.stringify(response.data, null, 2));
+    // console.log('✅ Service Categories Response:', JSON.stringify(response.data, null, 2));
 
     if (!response.data || response.data.length === 0) {
       console.warn('⚠️ No service categories found');
@@ -959,7 +959,7 @@ export async function getAllProducts(customerId: any, salonId: any, productCateg
       { headers: apiHeaders }
     );
 
-    console.log('✅ Products fetched successfully:', response.data);
+    // console.log('✅ Products fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching products:', error?.response?.data || error.message);
@@ -1098,7 +1098,7 @@ export async function getProductCategoryList(customerId: string, salonId: string
       { headers: apiHeaders }
     );
 
-    console.log('✅ Product categories fetched successfully:', response.data);
+    // console.log('✅ Product categories fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error(
@@ -1145,7 +1145,7 @@ export async function getAllBrand(customerId: string, salonId: string) {
       }
     );
     
-    console.log('Brands fetched successfully:', response.data);
+    // console.log('Brands fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching brands:', error?.response?.data || error.message);
@@ -1202,7 +1202,7 @@ export async function getAllClientList(
       headers: apiHeaders
     });
 
-    console.log('✅ Client list fetched successfully:', response.data);
+    // console.log('✅ Client list fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('❌ Client list fetch error:', {

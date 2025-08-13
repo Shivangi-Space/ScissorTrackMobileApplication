@@ -593,7 +593,7 @@ const AuthStack = () => {
             <Stack.Screen
               name="CreateInvoice" 
               component={CreateInvoice}
-              options={{headerShown: false}}
+              options={{headerShown: false, unmountOnBlur: false}}
             />
             <Stack.Screen
               name="ServicesTaken"

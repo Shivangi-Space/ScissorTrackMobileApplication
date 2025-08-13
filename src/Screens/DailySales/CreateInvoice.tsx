@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useMemo } from 'react';
+import React, { useState, useContext, useEffect, useMemo, forwardRef } from 'react';
 import { useIsFocused, useFocusEffect } from '@react-navigation/native';
 import {
   View,
@@ -40,6 +40,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
 interface CreateInvoiceProps {
   navigation: any;
+  route: any;
 }
 
 interface Customer {
@@ -70,7 +71,9 @@ interface Product {
   employeeCommission?: number;
 }
 
-const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
+const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
+  const [isReturningFromPreview, setIsReturningFromPreview] = useState(false);
+  
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -78,6 +81,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [discount, setDiscount] = useState<{ type: 'flat' | 'percentage'; value: number } | null>(null);
   const [paymentMode, setPaymentMode] = useState<'Cash' | 'Online'>('Cash');
+  
   const [customerId, setCustomerId] = useState<string>('');
   const [salonId, setSalonId] = useState<string>('');
   const [org, setOrg]: any = useContext(AuthContext);
@@ -208,9 +212,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const [isAdding, setIsAdding] = useState(false);
 
+  // useEffect(() => {
+  //   resetForm();
+  // }, []);
+
   useEffect(() => {
-    resetForm();
-  }, []);
+    // Check if we have a param indicating we need to reset the form
+    if (route.params?.resetForm) {
+      resetForm();
+      // Clear the param so it doesn't affect future navigations
+      navigation.setParams({ resetForm: undefined });
+    }
+  }, [route.params?.resetForm]);
 
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -232,10 +245,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const getSalonIdFromLocalStorage = async () => {
     try {
-      console.log('Attempting to get salonId from localStorage');
+      // console.log('Attempting to get salonId from localStorage');
       const customerIdFromStorage = await AsyncStorage.getItem('customerId');
       const salonIdFromStorage = await AsyncStorage.getItem('salonId');
-      console.log('Retrieved from storage:', { customerIdFromStorage, salonIdFromStorage });
+      // console.log('Retrieved from storage:', { customerIdFromStorage, salonIdFromStorage });
       setCustomerId(customerIdFromStorage || '');
       setSalonId(salonIdFromStorage || '');
     } catch (err) {
@@ -302,7 +315,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     try {
       setIsCustomersLoading(true);
       const response = await getAllClientList(customerId, salonId, '');
-      console.log('Raw API response:', response); // Add this line
+      // console.log('Raw API response:', response); // Add this line
       
       if (response?.data) {
         // Handle both array and single object responses
@@ -491,7 +504,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   };
 
   useEffect(() => {
-    console.log('Customers list updated:', customers);
+    // console.log('Customers list updated:', customers);
   }, [customers]);
 
   const handleCustomerSelection = (item) => {
@@ -789,7 +802,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
   const handleNewServiceAdded = async (newService: any) => {
     try {
-      console.log('Adding new service:', FormData);
+      // console.log('Adding new service:', FormData);
 
       // Refresh the services list
       await fetchServices();
@@ -1245,15 +1258,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     return services.length > 0 && calculateTotal() >= 0;
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      // This runs when the screen comes into focus
-      return () => {
-        // This runs when the screen goes out of focus (navigating away)
-        resetForm();
-      };
-    }, [])
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     // This runs when the screen comes into focus
+  //     return () => {
+  //       // This runs when the screen goes out of focus (navigating away)
+  //       resetForm();
+  //     };
+  //   }, [])
+  // );
 
   // const resetForm = () => {
   //   setSelectedDate(new Date());
@@ -1263,6 +1276,26 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
   //   setDiscount(null);
   //   setPaymentMode('Cash');
   // };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      // Check if we're returning from preview
+      if (route.params?.fromPreview) {
+        setIsReturningFromPreview(true);
+        // Clear the param so it doesn't affect future navigations
+        navigation.setParams({ fromPreview: undefined });
+      } else if (route.params?.resetCreateInvoice) {
+        // Reset form when navigating away from CreateInvoice
+        resetForm();
+        navigation.setParams({ resetCreateInvoice: undefined });
+      }
+  
+      return () => {
+        // Cleanup if needed
+      };
+    }, [route.params?.fromPreview, route.params?.resetCreateInvoice])
+  );
+
   const resetForm = () => {
     setSelectedDate(new Date());
     setCustomer(null);
@@ -1279,6 +1312,48 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
     setShowDropdown(false);
     setShowProductDropdown(false);
   };
+
+  useEffect(() => {
+    const initializeData = async () => {
+      await getSalonIdFromLocalStorage();
+      if (org) {
+        setSalonId(org.salonId);
+      }
+    };
+    initializeData();
+  }, []);
+
+  // Fetch data when customerId and salonId are available
+  useEffect(() => {
+    if (customerId && salonId) {
+      fetchCustomers();
+      fetchServices();
+      fetchProducts();
+    }
+  }, [customerId, salonId]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      // When screen comes into focus, we don't reset the state
+      // This preserves all the form data when navigating back
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
+  useEffect(() => {
+    // Check if we have a param indicating we're returning from preview
+    if (route.params?.fromPreview) {
+      setIsReturningFromPreview(true);
+      // Clear the param so it doesn't affect future navigations
+      navigation.setParams({ fromPreview: undefined });
+    } else if (!isReturningFromPreview) {
+      // Only reset if we're not returning from preview
+      resetForm();
+    }
+  }, [route.params]);
+
+
 
   useEffect(() => {
     const loadInitialData = async () => {
@@ -1831,7 +1906,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation }) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    console.log("Add Service button pressed");
+                    // console.log("Add Service button pressed");
                     setShowAddServiceFormModal(true);
                   }}
                   style={{
