@@ -938,7 +938,8 @@ const SingleEmployeeScreen = () => {
                 <View style={styles.cardContent}>
                   <Text style={styles.cardLabel}>Service given count</Text>
                   <Text style={styles.cardValue}>
-                    {employee?.servicesFromInvoice?.length || 0}
+                    {/* {employee?.servicesFromInvoice?.length || 0} */}
+                    {employee?.serviceFromInvoiceCount || 0}
                   </Text>
                 </View>
               </View>
@@ -962,7 +963,8 @@ const SingleEmployeeScreen = () => {
                 <View style={styles.cardContent}>
                   <Text style={styles.cardLabel}>Product sold count</Text>
                   <Text style={styles.cardValue}>
-                    {employee?.totalProductCount || 0}
+                    {/* {employee?.totalProductCount || 0} */}
+                    {employee?.productFromInvoiceCount || 0}
                   </Text>
                 </View>
               </View>

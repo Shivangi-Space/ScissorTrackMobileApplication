@@ -78,6 +78,8 @@ import {
   REACT_APP_CONTENT_TYPE,
 
   // SALON API VARIABLES
+  REACT_APP_SIGNUP_OR_SIGNIN,
+  REACT_APP_OTP_VERIFICATION,
   REACT_APP_CREATE_SALON,
   REACT_APP_GET_ALL_SALON_LIST,
   REACT_APP_GET_SINGLE_SALON,
@@ -186,108 +188,44 @@ const apiHeaders = {
   'Ocp-Apim-Subscription-Key': REACT_APP_SUBSCRIPTION_KEY
 };
 
+export async function createCustomerAPI(payload: { id_token: string | null }) {
+  try {
+    // const url = `${REACT_APP_API_BASE_URL}${REACT_APP_SIGNUP_OR_SIGNIN}`;
+    const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
+    console.log('📡 Calling CreateCustomer API:', url);
 
-// export async function createOrganization(formData: any) {
-//   try {
-//     const CREATE_SALON_URL = 'https://scissor-track-apim-dev.azure-api.net/salon-registration/createSalon';
+    const response = await axios.post(url, payload, { headers: apiHeaders });
 
-//     const payload = {
-//       customerId: formData.customerId,
-//       salonName: formData.salonName,
-//       salonType: formData.salonType || '',
-//       phoneNumber: formData.phoneNumber,
-//       email: formData.email,
-//       address: formData.address,
-//       shopNumber: formData.shopNumber,
-//       landmark: formData.landmark,
-//       pincode: formData.pincode,
-//       city: formData.city,
-//       state: formData.state,
-//       country: formData.country,
-//       currency: formData.currency,
-//       salonLogo: formData.salonLogo || null,
-//       closedDays: formData.closedDays || [],
-//       serviceCategories: Array.isArray(formData.serviceCategories) ? formData.serviceCategories : [],
-//       businessHours: {
-//         start: formData.businessHours?.start,
-//         end: formData.businessHours?.end,
-//       },
-//     };
+    let customerId =
+      response.data?.customerId ?? response.data?.data?.customerId;
 
-//     console.log('🚀 Ordered Payload:', JSON.stringify(payload, null, 2));
+    if (!customerId) {
+      console.warn('⚠️ Customer ID not found in API response:', response.data);
+    }
 
-//     const response = await axios.post(CREATE_SALON_URL, payload, {
-//       headers: {
-//         'Content-Type': 'application/json',
-//         'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
-//       },
-//     });
+    return {
+      success: true,
+      data: response.data,
+      customerId,
+    };
+  } catch (error: any) {
+    console.error('❌ CreateCustomer API Error:', error.response?.data || error.message);
 
-//      // ✅ Full raw response
-//      console.log('✅ Full API Response:', JSON.stringify(response.data, null, 2));
+    // Agar already customer exist karta hai (Conflict 409)
+    if (error.response?.status === 409) {
+      const customerId =
+        error.response?.data?.data?.customerId ?? error.response?.data?.customerId;
+      return {
+        success: true,
+        data: error.response?.data,
+        customerId,
+      };
+    }
 
-//      // ✅ Extract and log serviceCategories in clean format
-//      if (response.data?.serviceCategories && Array.isArray(response.data.serviceCategories)) {
-//        console.log('📦 Returned serviceCategories:', JSON.stringify(response.data.serviceCategories, null, 2));
-//      }
+    throw error;
+  }
+}
 
-//     console.log('✅ API Raw Response:', response.data);
-
-//     if (response.data && response.status === 200) {
-//       return {
-//         success: true,
-//         data: response.data,
-//         statusCode: 200,
-//       };
-//     }
-
-//     throw new Error(response.data?.message || 'Salon creation failed');
-//   } catch (error: any) {
-//     console.error('❌ API Error:', error.response?.data || error.message);
-//     throw error;
-//   }
-// }
-
-// export async function createOrganization(formData: any) {
-//   try {
-//     const CREATE_SALON_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_CREATE_SALON}`;
-
-//     // Construct the payload properly
-//     const payload = {
-//       customerId: formData.customerId,
-//       salonName: formData.salonName,
-//       salonType: formData.salonType || '',
-//       phoneNumber: formData.phoneNumber,
-//       countryCode: formData.countryCode,
-//       email: formData.email,
-//       address: formData.address,
-//       shopNumber: formData.shopNumber,
-//       landmark: formData.landmark,
-//       pincode: formData.pincode,
-//       city: formData.city,
-//       state: formData.state,
-//       country: formData.country,
-//       salonLogo: formData.salonLogo || '',
-//       closedDays: formData.closedDays || [],
-//       serviceCategories: Array.isArray(formData.serviceCategories)
-//         ? formData.serviceCategories
-//         : [],
-//       businessHours: formData.businessHours || [],
-//     };
-
-//     console.log('🚀 Final Payload:', JSON.stringify(payload, null, 2));
-
-//     // Send the constructed payload instead of formData
-//     const response = await axios.post(CREATE_SALON_URL, payload, { 
-//       headers: apiHeaders 
-//     });
-    
-//     return response.data;
-//   } catch (error: any) {
-//     console.error('❌ API Error:', error.response?.data || error.message);
-//     throw error;
-//   }
-// }
 
 export async function createOrganization(formData: any) {
   try {
@@ -350,17 +288,46 @@ export async function createOrganization(formData: any) {
   }
 }
 
+export async function sendOtpVerification(phoneNumber: string, flag: string = "salon") {
+  try {
+    const OTP_VERIFICATION_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_OTP_VERIFICATION}`; 
+    // Make sure to define REACT_APP_OTP_VERIFICATION in your .env
+
+    const payload = { phoneNumber, flag };
+
+    console.log("📤 Sending OTP Verification Request:", payload);
+
+    const response = await axios.post(OTP_VERIFICATION_URL, payload, { headers: apiHeaders });
+
+    console.log("✅ OTP API Response:", response.data);
+
+    if (response.status === 200 && response.data?.verificationCode) {
+      return {
+        success: true,
+        code: response.data.verificationCode,
+        data: response.data
+      };
+    }
+
+    return { success: false, message: response.data?.message || "OTP send failed" };
+
+  } catch (error: any) {
+    console.error("❌ OTP Verification API Error:", error.response?.data || error.message);
+    return { success: false, message: error.message || "Something went wrong" };
+  }
+}
+
 
 export async function getAllSalonList(customerId: any) {
   try {
-    // const getSalonListUrl =
-    //   'https://scissor-track-apim-dev.azure-api.net/salon-registration/getAllSalonList';
+    const getSalonListUrl =
+      `${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_SALON_LIST}`;
 
-    const getSalonUrl=`${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_SALON_LIST}`
+    // const getSalonUrl=`${REACT_APP_API_BASE_URL}${REACT_APP_GET_ALL_SALON_LIST}`
     console.log('Fetching salons for customerId:', customerId);
 
     const response = await axios.get(
-      getSalonUrl,{
+      getSalonListUrl,{
         params:{
           customerId
         }, 

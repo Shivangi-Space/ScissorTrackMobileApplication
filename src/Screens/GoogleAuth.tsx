@@ -14,6 +14,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SIGNUP_OR_SIGNIN } from '@env';
+import { createCustomerAPI } from '../Store/Api';
 import { BackHandler } from 'react-native';
 import {
   GoogleSignin,
@@ -117,75 +118,106 @@ const GoogleSignInComponent = ({ navigation }: any) => {
     }
   };
 
-  const createCustomer = async (id_token: any) => {
-    try {
-      const NEW_SIGNUP_URL = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin';
-      console.log('API URL:', NEW_SIGNUP_URL);
+  // const createCustomer = async (id_token: any) => {
+  //   try {
+  //     // const NEW_SIGNUP_URL = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin';
+  //     const NEW_SIGNUP_URL = 'https://scissor-track-apim-prod.azure-api.net/customer-registration/signupOrSignin';
+  //     console.log('API URL:', NEW_SIGNUP_URL);
 
-      // Set proper headers for the API request
-      const apiHeaders = {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      };
+  //     // Set proper headers for the API request
+  //     const apiHeaders = {
+  //       'Content-Type': 'application/json',
+  //       'Ocp-Apim-Subscription-Key': '47b3eafae3b14ccc88c615b0fc4a74db'
+  //     };
 
-      const response = await axios.post(NEW_SIGNUP_URL, id_token, { headers: apiHeaders });
-      console.log('API Response:', response.data);
+  //     const response = await axios.post(NEW_SIGNUP_URL, id_token, { headers: apiHeaders });
+  //     console.log('API Response:', response.data);
 
-      let customerId = response.data?.customerId ?? response.data?.data?.customerId;
-      if (customerId) {
-        await saveCustomerIdToLocalStorage(customerId);
-        console.log('✅ Customer ID stored:', customerId);
-      } else {
-        console.warn('⚠️ Customer ID not found in response:', response.data);
-      }
-      return response.data;
-    } catch (error: any) {
-      if (error.response?.status === 409) {
-        const customerId = error.response?.data?.data?.customerId ?? error.response?.data?.customerId;
-        if (customerId) {
-          await saveCustomerIdToLocalStorage(customerId);
-          console.log('✅ Existing customer, Customer ID stored:', customerId);
-        }
-        return error.response?.data;
-      }
-      console.error('❌ Error in createCustomer:', error);
-      return error;
-    }
-  };
+  //     let customerId = response.data?.customerId ?? response.data?.data?.customerId;
+  //     if (customerId) {
+  //       await saveCustomerIdToLocalStorage(customerId);
+  //       console.log('✅ Customer ID stored:', customerId);
+  //     } else {
+  //       console.warn('⚠️ Customer ID not found in response:', response.data);
+  //     }
+  //     return response.data;
+  //   } catch (error: any) {
+  //     if (error.response?.status === 409) {
+  //       const customerId = error.response?.data?.data?.customerId ?? error.response?.data?.customerId;
+  //       if (customerId) {
+  //         await saveCustomerIdToLocalStorage(customerId);
+  //         console.log('✅ Existing customer, Customer ID stored:', customerId);
+  //       }
+  //       return error.response?.data;
+  //     }
+  //     console.error('❌ Error in createCustomer:', error);
+  //     return error;
+  //   }
+  // };
+
+  // const signIn = async () => {
+  //   // if (isLoading) return; // Prevent double sign-in attempts
+
+  //   try {
+  //     setIsLoading(true);
+  //     await GoogleSignin.hasPlayServices();
+  //     // ✅ Force sign out first to show the account chooser
+  //     await GoogleSignin.signOut();
+  //     const userInfo = await GoogleSignin.signIn();
+  //     console.log('✅ Google ID Token:', userInfo.idToken);
+
+  //     const response = await createCustomer({ id_token: userInfo.idToken });
+
+  //     if (response?.data?.customerId || response?.customerId) {
+  //       const customerId = response.customerId ?? response.data.customerId;
+  //       await Promise.all([
+  //         saveCustomerIdToLocalStorage(customerId),
+  //         storeUserInfoInStorage(userInfo.user)
+  //       ]);
+  //       setUserInfo(userInfo.user);
+  //       // Use immediate navigation without animation
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [{ name: 'SelectOrganization' }],
+  //       });
+  //     } else {
+  //       console.warn('⚠️ No Customer ID found, check API response:', response);
+
+  //     }
+  //   } catch (error: any) {
+
+
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const signIn = async () => {
-    // if (isLoading) return; // Prevent double sign-in attempts
-
     try {
       setIsLoading(true);
       await GoogleSignin.hasPlayServices();
-      // ✅ Force sign out first to show the account chooser
-      await GoogleSignin.signOut();
+      await GoogleSignin.signOut(); // Signout to show account chooser
+  
       const userInfo = await GoogleSignin.signIn();
       console.log('✅ Google ID Token:', userInfo.idToken);
-
-      const response = await createCustomer({ id_token: userInfo.idToken });
-
-      if (response?.data?.customerId || response?.customerId) {
-        const customerId = response.customerId ?? response.data.customerId;
+  
+      const apiResponse = await createCustomerAPI({ id_token: userInfo.idToken });
+  
+      if (apiResponse.success && apiResponse.customerId) {
         await Promise.all([
-          saveCustomerIdToLocalStorage(customerId),
-          storeUserInfoInStorage(userInfo.user)
+          saveCustomerIdToLocalStorage(apiResponse.customerId),
+          storeUserInfoInStorage(userInfo.user),
         ]);
         setUserInfo(userInfo.user);
-        // Use immediate navigation without animation
         navigation.reset({
           index: 0,
           routes: [{ name: 'SelectOrganization' }],
         });
       } else {
-        console.warn('⚠️ No Customer ID found, check API response:', response);
-
+        console.warn('⚠️ No Customer ID found in response:', apiResponse.data);
       }
-    } catch (error: any) {
-      console.warn('⚠️ Google Play Services not available or outdated');
-      Alert.alert('Google Play Services is required to sign in.');
-
+    } catch (error) {
+      console.error('❌ Sign-in error:', error);
     } finally {
       setIsLoading(false);
     }

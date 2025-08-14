@@ -29,6 +29,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../Context/authContext';
 import LinearGradient from 'react-native-linear-gradient';  
 import { logoutSession } from '../../Store/Api';
+import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 
 
 const More = ({navigation}: {navigation: NavigationProp<any>}) => {
@@ -238,12 +239,16 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
   };
   return (
     <View style={styles.container}>
+      <AppMainHeader 
+        title='More'
+        leftButtonType='menu'
+      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
         {/* Profile Section - dynamic */}
-        <View style={styles.profileSection}>
+        {/* <View style={styles.profileSection}>
           <Animated.View 
             style={[
               styles.profileImageContainer,
@@ -290,7 +295,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           </View>
     
         
-        </View>
+        </View> */}
 
         {/* Menu Items with enhanced styling */}
     
@@ -493,6 +498,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
     marginHorizontal: responsiveWidth(6),
+    marginTop: responsiveHeight(2)
   },
   sectionTitle: {
     color: '#b0aebf',

@@ -1312,7 +1312,7 @@ const SingleCustomerScreen = () => {
         </View>
         <View style={styles.amountContainer}>
           <Text style={styles.amountText}>
-            ₹ {formatIndianCurrency(parseFloat(item.serviceAmount) || 0)}
+            ₹ {formatIndianCurrency(parseFloat(item.totalServiceAmount) || 0)}
           </Text>
           <Image
             source={require('../../assets/Icons/arrowleft.png')}

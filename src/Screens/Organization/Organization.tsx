@@ -30,7 +30,7 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import DocumentPickerComponent from '../DocumentPicker';
-import { createOrganization, getAllSalonList } from '../../Store/Api';
+import { createOrganization, getAllSalonList, sendOtpVerification } from '../../Store/Api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../Navigation/AuthStack';
 import headers from '../../Store/Headers';
@@ -374,106 +374,182 @@ const Organization = ({ navigation }: OrganizationProps) => {
     }
   };
   // console.log('Form Data:', formData);
-  const sendOTP = async () => {
-    // Prevent multiple OTP requests
-    if (isOtpRequestInProgress) {
-      return;
-    }
+  // const sendOTP = async () => {
+  //   // Prevent multiple OTP requests
+  //   if (isOtpRequestInProgress) {
+  //     return;
+  //   }
 
-    if (!formData.phoneNumber) {
-      Snackbar.show({
-        text: 'Please enter a valid phone number',
-        duration: Snackbar.LENGTH_SHORT,
-      });
-      return;
-    }
+  //   if (!formData.phoneNumber) {
+  //     Snackbar.show({
+  //       text: 'Please enter a valid phone number',
+  //       duration: Snackbar.LENGTH_SHORT,
+  //     });
+  //     return;
+  //   }
 
-    const phoneRegex = /^\+?[1-9]\d{9,14}$/;
-    if (!phoneRegex.test(formData.phoneNumber)) {
-      return;
-    }
+  //   const phoneRegex = /^\+?[1-9]\d{9,14}$/;
+  //   if (!phoneRegex.test(formData.phoneNumber)) {
+  //     return;
+  //   }
 
-    try {
-      setIsOtpRequestInProgress(true);
-      setIsSendingOtp(true);
+  //   try {
+  //     setIsOtpRequestInProgress(true);
+  //     setIsSendingOtp(true);
 
-      const payload = {
-        phoneNumber: formData.phoneNumber,
-        flag: 'salon',
-      };
-      const headers = {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
-      };
+  //     const payload = {
+  //       phoneNumber: formData.phoneNumber,
+  //       flag: 'salon',
+  //     };
+  //     const headers = {
+  //       'Content-Type': 'application/json',
+  //       'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
+  //     };
 
-      const response = await axios.post(
-        'https://scissor-track-apim-dev.azure-api.net/notificationHub/otpVerification',
-        payload,
-        { headers },
-      );
+  //     const response = await axios.post(
+  //       // 'https://scissor-track-apim-dev.azure-api.net/notificationHub/otpVerification',
+  //       'https://scissor-track-apim-prod.azure-api.net/notificationHub/otpVerification',
+  //       payload,
+  //       { headers },
+  //     );
 
-      console.log('OTP Response:', response.data);
-      const receivedOtp = response.data?.verificationCode;
-      if (response.status === 200 && receivedOtp) {
-        setOTP(receivedOtp);
-        console.log('Saved OTP:', receivedOtp);
-        setOtpButtonDisabled(true);
-        setIsOtpInputDisabled(false);
-        setIsOtpSent(true);
-        setVerifyOtp('');
-        setIsOtpVerified(false);
-        setName('OTP');
+  //     console.log('OTP Response:', response.data);
+  //     const receivedOtp = response.data?.verificationCode;
+  //     if (response.status === 200 && receivedOtp) {
+  //       setOTP(receivedOtp);
+  //       console.log('Saved OTP:', receivedOtp);
+  //       setOtpButtonDisabled(true);
+  //       setIsOtpInputDisabled(false);
+  //       setIsOtpSent(true);
+  //       setVerifyOtp('');
+  //       setIsOtpVerified(false);
+  //       setName('OTP');
 
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-          timerRef.current = null;
-        }
+  //       if (timerRef.current) {
+  //         clearInterval(timerRef.current);
+  //         timerRef.current = null;
+  //       }
 
-        setResendTimer(90);
-        timerRef.current = setInterval(() => {
-          setResendTimer(prev => {
-            if (prev === 1 || prev === null) {
-              clearInterval(timerRef.current!);
-              timerRef.current = null;
-              if (!isOtpVerified) {
-                setOtpButtonDisabled(false);
-                setIsOtpSent(false);
-                setName('Resend');
-              }
-              return null;
-            }
-            return prev! - 1;
-          });
-        }, 1000);
+  //       setResendTimer(90);
+  //       timerRef.current = setInterval(() => {
+  //         setResendTimer(prev => {
+  //           if (prev === 1 || prev === null) {
+  //             clearInterval(timerRef.current!);
+  //             timerRef.current = null;
+  //             if (!isOtpVerified) {
+  //               setOtpButtonDisabled(false);
+  //               setIsOtpSent(false);
+  //               setName('Resend');
+  //             }
+  //             return null;
+  //           }
+  //           return prev! - 1;
+  //         });
+  //       }, 1000);
 
-        // Toast.show({
-        //   text1: 'OTP sent successfully',
-        //   type: 'success',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
-      } else {
-        throw new Error('OTP send failed');
-      }
-    } catch (error: any) {
-      console.error('Error sending OTP:', error.message);
-      // Toast.show({
-      //   text1: 'OTP Error',
-      //   text2: 'Failed to send OTP. Please try again.',
-      //   type: 'error',
-      //   position: 'bottom',
-      // });
-      // Reset states on error
-      setOtpButtonDisabled(false);
-      setIsOtpSent(false);
+  //       // Toast.show({
+  //       //   text1: 'OTP sent successfully',
+  //       //   type: 'success',
+  //       //   position: 'bottom',
+  //       //   visibilityTime: 3000,
+  //       //   autoHide: true,
+  //       // });
+  //     } else {
+  //       throw new Error('OTP send failed');
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error sending OTP:', error.message);
+  //     // Toast.show({
+  //     //   text1: 'OTP Error',
+  //     //   text2: 'Failed to send OTP. Please try again.',
+  //     //   type: 'error',
+  //     //   position: 'bottom',
+  //     // });
+  //     // Reset states on error
+  //     setOtpButtonDisabled(false);
+  //     setIsOtpSent(false);
+  //     setName('OTP');
+  //     setResendTimer(null); // Reset timer on error
+  //   } finally {
+  //     setIsSendingOtp(false);
+  //     setIsOtpRequestInProgress(false);
+  //   }
+  // };
+
+const sendOTP = async () => {
+  if (isOtpRequestInProgress) return;
+
+  if (!formData.phoneNumber) {
+    Snackbar.show({
+      text: 'Please enter a valid phone number',
+      duration: Snackbar.LENGTH_SHORT,
+    });
+    return;
+  }
+
+  const phoneRegex = /^\+?[1-9]\d{9,14}$/;
+  if (!phoneRegex.test(formData.phoneNumber)) return;
+
+  try {
+    setIsOtpRequestInProgress(true);
+    setIsSendingOtp(true);
+
+    const result = await sendOtpVerification(formData.phoneNumber, "salon");
+
+    if (result.success && result.code) {
+      setOTP(result.code);
+      console.log('Saved OTP:', result.code);
+      setOtpButtonDisabled(true);
+      setIsOtpInputDisabled(false);
+      setIsOtpSent(true);
+      setVerifyOtp('');
+      setIsOtpVerified(false);
       setName('OTP');
-      setResendTimer(null); // Reset timer on error
-    } finally {
-      setIsSendingOtp(false);
-      setIsOtpRequestInProgress(false);
+
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+
+      setResendTimer(90);
+      timerRef.current = setInterval(() => {
+        setResendTimer(prev => {
+          if (prev === 1 || prev === null) {
+            clearInterval(timerRef.current!);
+            timerRef.current = null;
+            if (!isOtpVerified) {
+              setOtpButtonDisabled(false);
+              setIsOtpSent(false);
+              setName('Resend');
+            }
+            return null;
+          }
+          return prev! - 1;
+        });
+      }, 1000);
+
+      // Toast.show({
+      //   text1: 'OTP sent successfully',
+      //   type: 'success',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+    } else {
+      throw new Error(result.message || 'OTP send failed');
     }
-  };
+  } catch (error: any) {
+    console.error('Error sending OTP:', error.message);
+    setOtpButtonDisabled(false);
+    setIsOtpSent(false);
+    setName('OTP');
+    setResendTimer(null);
+  } finally {
+    setIsSendingOtp(false);
+    setIsOtpRequestInProgress(false);
+  }
+};
+
   useEffect(() => {
     return () => {
       if (timerRef.current) {

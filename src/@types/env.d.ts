@@ -82,7 +82,9 @@ declare module '@env' {
   export const REACT_APP_SUBSCRIPTION_KEY: string;
   export const REACT_APP_CONTENT_TYPE: string;
 
+  export const REACT_APP_SIGNUP_OR_SIGNIN: string;
   export const REACT_APP_CREATE_SALON: string;
+  export const REACT_APP_OTP_VERIFICATION: string;
   export const REACT_APP_GETSALONTYPE_AND_SERVICECATEGORY: string;
   export const REACT_APP_GET_SINGLE_SALON: string;
   export const REACT_APP_UPDATE_SALON: string;

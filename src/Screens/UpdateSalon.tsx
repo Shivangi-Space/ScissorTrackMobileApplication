@@ -29,7 +29,7 @@ import {
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
 import DocumentPickerComponent from './DocumentPicker';
-import { getSingleSalon, updateSalon } from '../Store/Api';
+import { getSingleSalon, sendOtpVerification, updateSalon } from '../Store/Api';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -503,6 +503,77 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     }
   };
 
+  // const sendOTP = async () => {
+  //   if (!formData.phoneNumber) {
+  //     Snackbar.show({
+  //       text: 'Please enter a valid phone number',
+  //       duration: Snackbar.LENGTH_SHORT,
+  //     });
+  //     return;
+  //   }
+  //   resetOtpStates();
+
+  //   const phoneRegex = /^\+?[1-9]\d{9,14}$/;
+  //   if (!phoneRegex.test(formData.phoneNumber)) {
+  //     return;
+  //   }
+  //   try {
+  //     setIsOtpRequestInProgress(true);
+  //     const payload = {
+  //       phoneNumber: formData.phoneNumber,
+  //       flag: 'salon',
+  //     };
+  //     const headers = {
+  //       'Content-Type': 'application/json',
+  //       'Ocp-Apim-Subscription-Key': '47b3eafae3b14ccc88c615b0fc4a74db',
+  //     };
+
+  //     const response = await axios.post(
+  //       // 'https://scissor-track-apim-dev.azure-api.net/notificationHub/otpVerification',
+  //       'https://scissor-track-apim-prod.azure-api.net/notificationHub/otpVerification',
+  //       payload,
+  //       { headers },
+  //     );
+  //     console.log('OTP Response:', response.data);
+  //     const receivedOtp = response.data?.verificationCode;
+  //     if (response.status === 200 && receivedOtp) {
+  //       setOTP(receivedOtp);
+  //       console.log('Saved OTP:', receivedOtp);
+  //       setOtpButtonDisabled(true);
+  //       setName('Sent');
+  //       setIsOtpSent(true); // Enable OTP input after successful OTP send
+  //       setVerifyOtp(undefined); // Reset OTP input
+
+  //       // Start the 90-second timer
+  //       setResendTimer(90);
+  //       const timer = setInterval(() => {
+  //         setResendTimer((prev) => {
+  //           if (prev === 1 || prev === null) {
+  //             clearInterval(timer);
+  //             setOtpButtonDisabled(false);
+  //             setIsOtpSent(false); // Disable verify button when timer expires
+  //             setName('Resend');
+  //             return null;
+  //           }
+  //           return prev - 1;
+  //         });
+  //       }, 1000);
+
+  //       Toast.show({
+  //         text1: 'OTP sent successfully', type: 'success',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       sendOtpSnackBar();
+  //     } else {
+  //       throw new Error('OTP send failed');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error sending OTP:', error.message);
+  //   }
+  // };
+
   const sendOTP = async () => {
     if (!formData.phoneNumber) {
       Snackbar.show({
@@ -511,65 +582,61 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
       });
       return;
     }
+  
     resetOtpStates();
-
+  
     const phoneRegex = /^\+?[1-9]\d{9,14}$/;
     if (!phoneRegex.test(formData.phoneNumber)) {
       return;
     }
+  
     try {
       setIsOtpRequestInProgress(true);
-      const payload = {
-        phoneNumber: formData.phoneNumber,
-        flag: 'salon',
-      };
-      const headers = {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890',
-      };
-
-      const response = await axios.post(
-        'https://scissor-track-apim-dev.azure-api.net/notificationHub/otpVerification',
-        payload,
-        { headers },
-      );
-      console.log('OTP Response:', response.data);
-      const receivedOtp = response.data?.verificationCode;
-      if (response.status === 200 && receivedOtp) {
-        setOTP(receivedOtp);
-        console.log('Saved OTP:', receivedOtp);
+  
+      const result = await sendOtpVerification(formData.phoneNumber, "salon");
+  
+      if (result.success && result.code) {
+        setOTP(result.code);
+        console.log("Saved OTP:", result.code);
         setOtpButtonDisabled(true);
-        setName('Sent');
-        setIsOtpSent(true); // Enable OTP input after successful OTP send
-        setVerifyOtp(undefined); // Reset OTP input
-
-        // Start the 90-second timer
+        setName("Sent");
+        setIsOtpSent(true);
+        setVerifyOtp(undefined);
+  
         setResendTimer(90);
         const timer = setInterval(() => {
           setResendTimer((prev) => {
             if (prev === 1 || prev === null) {
               clearInterval(timer);
               setOtpButtonDisabled(false);
-              setIsOtpSent(false); // Disable verify button when timer expires
-              setName('Resend');
+              setIsOtpSent(false);
+              setName("Resend");
               return null;
             }
             return prev - 1;
           });
         }, 1000);
-
+  
         Toast.show({
-          text1: 'OTP sent successfully', type: 'success',
-          position: 'bottom',
+          text1: "OTP sent successfully",
+          type: "success",
+          position: "bottom",
           visibilityTime: 3000,
           autoHide: true,
         });
         sendOtpSnackBar();
       } else {
-        throw new Error('OTP send failed');
+        throw new Error(result.message || "OTP send failed");
       }
-    } catch (error) {
-      console.error('Error sending OTP:', error.message);
+    } catch (error: any) {
+      console.error("Error sending OTP:", error.message);
+      Toast.show({
+        type: "error",
+        text1: "Error",
+        text2: error.message || "Failed to send OTP",
+        position: "bottom",
+        visibilityTime: 3000,
+      });
     }
   };
   const sendOtpSnackBar = () => {
