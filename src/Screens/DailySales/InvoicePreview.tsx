@@ -495,13 +495,13 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
   const generateInvoiceHtml = (invoice: Invoice) => {
     const formatCurrency = (amt?: number) =>
       amt !== undefined ? `₹${amt.toLocaleString('en-IN')}` : '₹0';
-  
+
     const formattedDate = invoice.date
       ? invoice.date.split('/').length === 3
         ? invoice.date
         : new Date(invoice.date).toLocaleDateString('en-GB')
       : '';
-  
+
     return `
     <!DOCTYPE html>
     <html>
@@ -556,8 +556,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>AFTER DISCOUNT</th>
           </tr>
           ${invoice.services.map(s => {
-            const disc = calculateItemDiscount(s, true);
-            return `
+      const disc = calculateItemDiscount(s, true);
+      return `
             <tr>
               <td class="service-name">${capitalizeFirstLetter(s.name)}</td>
               <td>${s.count}</td>
@@ -575,8 +575,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>AFTER DISCOUNT</th>
           </tr>
           ${invoice.products.map(p => {
-            const disc = calculateItemDiscount(p, false);
-            return `
+        const disc = calculateItemDiscount(p, false);
+        return `
             <tr>
               <td class="service-name">${capitalizeFirstLetter(p.name)}</td>
               <td>${p.count}</td>
@@ -598,7 +598,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
     </body>
     </html>`;
   };
-  
+
 
   console.log('Invoice services:', invoice.services);
 
@@ -608,7 +608,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
       fileName: `Invoice-${invoice.id}`,
       base64: false,
     });
-  
+
     await Share.open({
       url: `file://${file.filePath}`,
       type: 'application/pdf',
@@ -635,7 +635,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
           return;
         }
       }
-  
+
       // Note: Yahan 'invoice' variable ka use ho raha hai jo component state me hona chahiye.
       const file = await RNHTMLtoPDF.convert({
         html: generateInvoiceHtml(invoice), // invoice data se HTML generate karo
@@ -643,7 +643,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         base64: false,
         directory: 'Download',
       });
-  
+
       if (Platform.OS === 'android' && Platform.Version >= 29) {
         const fs = RNFetchBlob.fs;
         await RNFetchBlob.android.addCompleteDownload({
@@ -654,7 +654,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
           showNotification: true,
         });
       }
-  
+
       Toast.show({
         type: 'success',
         text1: 'Invoice Downloaded',
@@ -669,8 +669,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
       });
     }
   };
-  
-  
+
+
   const generateInvoiceHTML = () => {
     return `
       <html>
@@ -1096,9 +1096,9 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                 marginLeft: responsiveWidth(2)
               }]}>SERVICES</Text>
               <Text style={[styles.headerCell]}>AMOUNT</Text>
+              <Text style={[styles.headerCell]}>TOTAL</Text>
               <Text style={[styles.headerCell]}>DISCOUNT</Text>
-              <Text style={[styles.headerCell]}>AFTER DISCOUNT</Text>
-              <Text style={[styles.headerCell, {marginRight: responsiveWidth(4)}]}>TOTAL</Text>
+              <Text style={[styles.headerCell, { marginRight: responsiveWidth(4) }]}>AFTER DISCOUNT</Text>
             </View>
 
             {invoice.services.map((service: Service, index: number) => {
@@ -1124,15 +1124,16 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                   {/* <View style={[styles.cellContainer]}> */}
                   <Text style={styles.cellText}>₹ {service.amount}</Text>
                   {/* </View> */}
+                  {/* <View style={[styles.cellContainerrr]}> */}
+                  <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                  {/* </View> */}
                   {/* <View style={[styles.cellContainer]}> */}
                   <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
                   {/* </View> */}
                   {/* <View style={[styles.cellContainer]}> */}
                   <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
                   {/* </View> */}
-                  {/* <View style={[styles.cellContainerrr]}> */}
-                  <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
-                  {/* </View> */}
+
                 </View>
               );
             })}
@@ -1145,9 +1146,10 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               <View style={styles.tableHeader}>
                 <Text style={[styles.headerCell]}>PRODUCTS</Text>
                 <Text style={[styles.headerCell]}>AMOUNT</Text>
+                <Text style={[styles.headerCell]}>TOTAL</Text>
                 <Text style={[styles.headerCell]}>DISCOUNT</Text>
                 <Text style={[styles.headerCell]}>AFTER DISCOUNT</Text>
-                <Text style={[styles.headerCell]}>TOTAL</Text>
+
               </View>
 
               {invoice.products.map((product: Product, index: number) => {
@@ -1172,17 +1174,18 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                       )}
                     </View>
                     {/* <View style={[styles.cellContainer]}> */}
-                      <Text style={styles.cellText}>₹ {product.amount}</Text>
-                    {/* </View> */}
-                    {/* <View style={[styles.cellContainer]}> */}
-                      <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
-                    {/* </View> */}
-                    {/* <View style={[styles.cellContainer]}> */}
-                      <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                    <Text style={styles.cellText}>₹ {product.amount}</Text>
                     {/* </View> */}
                     {/* <View style={[styles.cellContainerrr]}> */}
-                      <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                    <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
                     {/* </View> */}
+                    {/* <View style={[styles.cellContainer]}> */}
+                    <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
+                    {/* </View> */}
+                    {/* <View style={[styles.cellContainer]}> */}
+                    <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                    {/* </View> */}
+
                   </View>
                 );
               })}
@@ -1338,7 +1341,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
     gap: responsiveWidth(3),
-    
+
   },
   headerCell: {
     fontSize: 11,
@@ -1397,10 +1400,10 @@ const styles = StyleSheet.create({
   },
   cellText: {
     fontSize: 11,
-  color: '#333',
-  textAlign: 'center',
-  flexWrap: 'wrap',       // wrapping allow kare
-  width: responsiveWidth(20), // har column ki apni fix width
+    color: '#333',
+    textAlign: 'center',
+    flexWrap: 'wrap',       // wrapping allow kare
+    width: responsiveWidth(18), // har column ki apni fix width
   },
   serviceName: {
     fontSize: 12,
