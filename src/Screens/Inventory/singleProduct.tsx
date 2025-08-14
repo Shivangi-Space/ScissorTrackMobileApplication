@@ -921,23 +921,23 @@ const SingleProduct = () => {
         return;
       }
 
-      const hasValidationErrors = 
-      formErrors.name || 
-      formErrors.price ||
-      formErrors.stock ||
-      formErrors.sku;
-    
-    if (hasValidationErrors) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please fix the validation errors before updating',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-      return;
-    }
-    
+      const hasValidationErrors =
+        formErrors.name ||
+        formErrors.price ||
+        formErrors.stock ||
+        formErrors.sku;
+
+      if (hasValidationErrors) {
+        Toast.show({
+          type: 'error',
+          text1: 'Please fix the validation errors before updating',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
+
 
       // Check for character limit errors before proceeding
       const hasCharacterLimitErrors =
@@ -1061,6 +1061,10 @@ const SingleProduct = () => {
         autoHide: true,
       });
     }
+  };
+
+  const formatIndianCurrency = (num: number) => {
+    return num.toLocaleString('en-IN');
   };
 
   const resetUpdateForm = () => {
@@ -1264,7 +1268,7 @@ const SingleProduct = () => {
           <View style={styles.card}>
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Price</Text>
-              <Text style={styles.cardValue}>₹ {productDetails?.price || product?.price || 0}
+              <Text style={styles.cardValue}>₹ {formatIndianCurrency(productDetails?.price || product?.price || 0)}
                 {/* {product?.price || 0} */}
               </Text>
             </View>
@@ -1356,11 +1360,28 @@ const SingleProduct = () => {
                     : (item?.employeeName || 'Unknown Employee').charAt(0).toUpperCase() +
                     (item?.employeeName || 'Unknown Employee').slice(1)}
                 </Text>
-                <Text style={styles.listItemSubtext}>
+                {/* <Text style={styles.listItemSubtext}>
                   {selectedTab === 'Customer'
                     ? `Products: ${item?.products?.reduce((sum, prod) => sum + (prod.quantity || 0), 0) || 0} | Total Amount: ${item?.products?.reduce((sum, prod) => sum + (prod.totalProductAmount || 0), 0) || 0}`
                     : `Products: ${item?.products?.reduce((sum, prod) => sum + (prod.quantity || 0), 0) || 0} | Commission: ${item?.products?.[0]?.commission || 'N/A'}`}
+                </Text> */}
+                <Text style={styles.listItemSubtext}>
+                  {selectedTab === 'Customer'
+                    ? `Products: ${item?.products?.reduce((sum, prod) => sum + (prod.quantity || 0), 0) || 0
+                    } | Total Amount: ₹${formatIndianCurrency(
+                      item?.products?.reduce(
+                        (sum, prod) => sum + (prod.totalProductAmount || 0),
+                        0
+                      ) || 0
+                    )
+                    }`
+                    : `Products: ${item?.products?.reduce((sum, prod) => sum + (prod.quantity || 0), 0) || 0
+                    } | Commission: ${item?.products?.[0]?.commission
+                      ? `₹${formatIndianCurrency(item?.products?.[0]?.commission)}`
+                      : 'N/A'
+                    }`}
                 </Text>
+
               </View>
             </TouchableOpacity>
           );

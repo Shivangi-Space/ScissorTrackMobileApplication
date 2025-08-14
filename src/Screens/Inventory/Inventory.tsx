@@ -238,6 +238,10 @@ const Inventory = () => {
     return unsubscribe;
   }, [navigation, customerIds, salonId]);
 
+  const formatIndianCurrency = (num: number) => {
+    return num.toLocaleString('en-IN');
+  };
+
   const handleProductPress = (product) => {
     console.log('Pressed Product:', product); // <- Add this log
     const fullProduct = {
@@ -883,7 +887,7 @@ const Inventory = () => {
                       <View style={styles.productFooter}>
 
                         <Text style={styles.productId}>{product.sku}</Text>
-                        <Text style={styles.price}>₹ {product.price}</Text>
+                        <Text style={styles.price}>₹ {formatIndianCurrency(product.price)}</Text>
                       </View>
                     </View>
                   </TouchableOpacity>

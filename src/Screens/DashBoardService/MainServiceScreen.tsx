@@ -3303,7 +3303,7 @@ const handleCancel = () => {
             style={{
               margin: 0,
               justifyContent: 'flex-end',
-              marginHorizontal: responsiveWidth(3.5),
+              marginHorizontal: responsiveWidth(1.7),
             }}
           >
             <View style={styles.container2}>
@@ -4188,7 +4188,7 @@ const styles = StyleSheet.create({
     marginLeft: responsiveWidth(1),
   },
   modalHeader: {
-    paddingVertical: responsiveHeight(2),
+    paddingVertical: responsiveHeight(3),
     borderTopLeftRadius: responsiveWidth(4),
     borderTopRightRadius: responsiveWidth(4),
     alignItems: 'center',
