@@ -952,6 +952,16 @@ const SingleCustomerScreen = () => {
     return num.toLocaleString('en-IN');
   };
 
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+
+    const reducedText = text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
+      : text;
+
+    return reducedText;
+  };
+
   const renderInvoiceItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       style={styles.invoiceCard}
@@ -1126,8 +1136,11 @@ const SingleCustomerScreen = () => {
           </View>
           <View>
             <Text style={styles.clientName}>
-              {item.clientName && item.clientName.trim()
+              {/* {item.clientName && item.clientName.trim()
                 ? item.clientName.charAt(0).toUpperCase() + item.clientName.slice(1)
+                : '-'} */}
+              {item.clientName && item.clientName.trim()
+                ? StringReduce({ text: capitalizeFirstLetter(item.clientName), maxLength: 20 })
                 : '-'}
             </Text>
             <Text style={styles.dateText}>
@@ -1184,14 +1197,14 @@ const SingleCustomerScreen = () => {
         try {
           // Check if service has valid ID
           if (!item?.serviceId) {
-            showToast('This service doesn\'t exist');
+            showToast('Error', 'This service does not exist', 'error');
             return;
           }
 
           // Check service status from current data first
           if (item?.serviceStatus?.toLowerCase() === 'inactive' ||
             item?.serviceStatus?.toLowerCase() === 'deleted') {
-            showToast('This service doesn\'t exist');
+            showToast('Error', 'This service does not exist', 'error');
             return;
           }
 
@@ -1207,7 +1220,7 @@ const SingleCustomerScreen = () => {
             Object.keys(serviceResponse.data).length === 0 ||
             serviceResponse.data.serviceStatus?.toLowerCase() === 'deleted' ||
             serviceResponse.data.serviceStatus?.toLowerCase() === 'inactive') {
-            showToast('This service doesn\'t exist');
+            showToast('Error', 'This service does not exist', 'error');
             return;
           }
 
@@ -1252,7 +1265,7 @@ const SingleCustomerScreen = () => {
 
         } catch (error) {
           console.error('Error checking service status:', error);
-          showToast('This service doesn\'t exist');
+          showToast('Error', 'This service does not exist', 'error');
         }
       }}
     >
@@ -1266,8 +1279,12 @@ const SingleCustomerScreen = () => {
           </View>
           <View>
             <Text style={styles.clientName}>
-              {item.serviceName ?
+              {/* {item.serviceName ?
                 item.serviceName.charAt(0).toUpperCase() + item.serviceName.slice(1).toLowerCase()
+                : 'Service'} */}
+
+              {item.serviceName
+                ? StringReduce({ text: capitalizeFirstLetter(item.serviceName), maxLength: 20 })
                 : 'Service'}
             </Text>
             <Text style={styles.dateText}>
@@ -1321,8 +1338,11 @@ const SingleCustomerScreen = () => {
           </View>
           <View>
             <Text style={styles.clientName}>
-              {item.productName ?
+              {/* {item.productName ?
                 item.productName.charAt(0).toUpperCase() + item.productName.slice(1).toLowerCase()
+                : 'Product'} */}
+              {item.productName
+                ? StringReduce({ text: capitalizeFirstLetter(item.productName), maxLength: 20 })
                 : 'Product'}
             </Text>
             <Text style={styles.dateText}>
@@ -2283,7 +2303,7 @@ const SingleCustomerScreen = () => {
                 }
               } catch (error) {
                 console.error('Update error:', error);
-                showToast('Error updating customer');
+                showToast('Error', 'Error updating customer', 'error');
               } finally {
                 setIsUpdating(false);
               }

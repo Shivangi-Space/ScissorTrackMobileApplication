@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
-  Share,
   Image,
   Platform,
   ActivityIndicator,
@@ -25,6 +24,9 @@ import { PermissionsAndroid } from 'react-native';
 import RNFS from 'react-native-fs';
 import moment from 'moment';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import Share from 'react-native-share'
+import RNFetchBlob from 'rn-fetch-blob';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleInvoiceDetail'> & {
   route: {
@@ -148,348 +150,249 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const handleShare = async () => {
-    try {
-      if (!viewShotRef.current) {
-        Toast.show({
-          type: 'error',
-          text1: 'Invoice preview not ready',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        return;
+  const formatDateToDDMMYYYY = (dateStr?: string) => {
+    if (!dateStr) return '';
+  
+    // Agar date me "-" ho to assume ISO format (YYYY-MM-DD)
+    if (dateStr.includes('-')) {
+      const parts = dateStr.split('-'); // ["YYYY", "MM", "DD"]
+      if (parts.length === 3) {
+        return `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`;
       }
-
-      // Direct capture and share
-      const uri = await viewShotRef.current.capture({
-        format: 'jpg',
-        quality: 0.9,
-        width: 1080,
-        height: 1920,
-        result: 'data-uri',
-      });
-
-      const fileName = `invoice_${invoiceData?.invoiceId}_${Date.now()}.jpg`;
-      const base64Data = uri.replace('data:image/jpeg;base64,', '');
-      const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
-
-      await RNFS.writeFile(filePath, base64Data, 'base64');
-
-      const formattedText = `
-*Invoice Details*
-
-*Customer Information*
-Name: ${capitalizeFirstLetter(invoiceData?.clientName)}
-Phone: ${invoiceData?.clientPhoneNumber || '-'}
-Email: ${invoiceData?.clientEmail || '-'}
-Date: ${invoiceData?.invoiceDate}
-
-*Services*
-${invoiceData?.services.map(service => `
-Name: ${capitalizeFirstLetter(service.serviceName)}
-Amount: ₹${service.serviceAmount.toLocaleString('en-IN')}
-Total: ₹${service.totalServiceAmount.toLocaleString('en-IN')}
-${service.employee?.[0]?.employeeName ? `Employee: ${capitalizeFirstLetter(service.employee[0].employeeName)} (${service.employee[0].employeeCommission}%)` : ''}
-`).join('\n')}
-
-${invoiceData?.products && invoiceData.products.length > 0 ? `
-*Products*
-${invoiceData.products.map(product => `
-Name: ${capitalizeFirstLetter(product.productName)}
-Amount: ₹${product.productAmount.toLocaleString('en-IN')}
-Total: ₹${product.totalProductAmount.toLocaleString('en-IN')}
-${product.employee?.[0]?.employeeName ? `Employee: ${capitalizeFirstLetter(product.employee[0].employeeName)} (${product.employee[0].employeeCommission}%)` : ''}
-`).join('\n')}
-` : ''}
-
-*Summary*
-Subtotal: ₹${invoiceData?.totalBeforeDiscount?.toLocaleString('en-IN')}
-${invoiceData?.discountType ? `Discount (${invoiceData.discountType === 'percentage' ? `${invoiceData.discount}%` : 'flat'}): ₹${invoiceData.totalDiscount?.toLocaleString('en-IN')}` : ''}
-Payment Mode: ${capitalizeFirstLetter(invoiceData?.paymentMethod)}
-Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
-
-*Thanks for visiting us!*
-`;
-
-      await Share.share({
-        title: `Invoice #${invoiceData?.invoiceId}`,
-        message: formattedText,
-        url: Platform.OS === 'ios' ? uri : `file://${filePath}`,
-      });
-
-      // Clean up after sharing
-      setTimeout(async () => {
-        try {
-          await RNFS.unlink(filePath);
-        } catch (err) {
-          console.log('Cleanup error:', err);
+    }
+  
+    // Agar date me "/" ho to check format
+    if (dateStr.includes('/')) {
+      const parts = dateStr.split('/'); // Could be DD/MM/YYYY or YYYY/MM/DD
+      if (parts.length === 3) {
+        // Agar year element 4 digit to usko last me move karo
+        if (parts[2].length === 4) {
+          // Assume DD/MM/YYYY
+          return `${parts[0].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[2]}`;
+        } else if (parts[0].length === 4) {
+          // Assume YYYY/MM/DD → convert to DD/MM/YYYY
+          return `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`;
         }
-      }, 3000);
+      }
+    }
+  
+    // Try to parse Date object fallback
+    try {
+      const d = new Date(dateStr);
+      if (!isNaN(d.getTime())) {
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      }
+    } catch {
+      // Fallback to original string
+    }
+  
+    // Default fallback
+    return dateStr;
+  };
+  
+  const formatIndianCurrency = (num: number) => {
+    return num.toLocaleString('en-IN');
+  };
+  
 
-    } catch (error) {
-      console.error('Error sharing invoice:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to share invoice',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
+  const generateInvoiceHtml = (data: InvoiceData) => {
+    const formatCurrency = (amt?: number) =>
+      amt !== undefined ? `₹${amt.toLocaleString('en-IN')}` : '₹0';
+
+    const formattedDate = formatDateToDDMMYYYY(data.invoiceDate);
+
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Invoice with Discount Calculation</title>
+      <style>
+        body { margin: 0; background-color: #F5F5F5; font-family: Arial, sans-serif; }
+        .header-gradient {
+          background: linear-gradient(135deg, #E194D3 0%, #273186 100%);
+          padding: 20px;
+          border-bottom-left-radius: 20px;
+          border-bottom-right-radius: 20px;
+          color: white;
+          text-align: center;
+        }
+        .header-title { font-size: 20px; font-weight: bold; margin: 0; }
+        .invoice-container {
+          background: white; margin: 20px; border-radius: 12px; padding: 20px;
+          box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+        }
+        .customer-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .customer-info { font-size: 14px; }
+        .customer-name { font-weight: 600; font-size: 16px; color: #333; }
+        .customer-phone { color: #666; margin-top: 4px; }
+        .invoice-date { color: #666; font-size: 14px; }
+        .invoice-number { color: #888; font-size: 12px; margin-top: 2px; } /* ✅ New style for Invoice Number */
+        .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .table th {
+          background-color: #F8F8F8; color: #6B3FA0; font-weight: 600; padding: 10px; font-size: 14px; text-align: center;
+        }
+        .table td {
+          padding: 10px; text-align: center; font-size: 14px; border-bottom: 1px solid #F0F0F0; vertical-align: top;
+        }
+        .service-name { text-align: left; }
+        .count-text { color: #666; font-size: 12px; margin-left: 5px; }
+        .discount-info { font-size: 13px; color: #E194D3; margin-top: 2px; }
+        .summary { margin-top: 10px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+        .grand-total { border-top: 1px solid #E0E0E0; margin-top: 10px; padding-top: 10px; font-size: 16px; font-weight: bold; color: #6B3FA0; }
+      </style>
+      </head>
+      <body>
+        <div class="header-gradient">
+          <div class="header-title">Invoice Details</div>
+        </div>
+        <div class="invoice-container">
+          <div class="customer-section">
+            <div class="customer-info">
+              <div class="customer-name">${capitalizeFirstLetter(data.clientName) || '-'}</div>
+              <div class="customer-phone">${data.clientPhoneNumber || '-'}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="invoice-date">${formattedDate}</div>
+              <!-- ✅ Added invoice number -->
+              <div class="invoice-number">Invoice No: ${data.invoiceNumber || '-'}</div>
+            </div>
+          </div>
+    
+          <!-- Services -->
+          ${data.services?.length ? `
+          <table class="table">
+            <tr>
+              <th>SERVICE</th><th>QTY</th><th>AMOUNT (Each)</th><th>TOTAL AMOUNT</th>
+              <th>DISCOUNT</th><th>AMOUNT AFTER DISCOUNT</th>
+            </tr>
+            ${data.services.map(s => `
+              <tr>
+                <td class="service-name">${capitalizeFirstLetter(s.serviceName)}</td>
+                <td>${(s as any).serviceCount || 1}</td>
+                <td>${formatCurrency(s.serviceAmount)}</td>
+                <td>${formatCurrency(s.totalServiceAmount)}</td>
+                <td>${formatCurrency(s.serviceDiscount)}<div class="discount-info">(Total discount on service)</div></td>
+                <td>${formatCurrency(s.discountedServiceAmount)}<div class="discount-info">(Discounted total amount)</div></td>
+              </tr>
+            `).join('')}
+          </table>
+          ` : ''}
+    
+          <!-- Products -->
+          ${data.products?.length ? `
+          <table class="table">
+            <tr>
+              <th>PRODUCT</th><th>QTY</th><th>AMOUNT (Each)</th><th>TOTAL AMOUNT</th>
+              <th>DISCOUNT</th><th>AMOUNT AFTER DISCOUNT</th>
+            </tr>
+            ${data.products.map(p => `
+              <tr>
+                <td class="service-name">${capitalizeFirstLetter(p.productName)}</td>
+                <td>${p.quantity}</td>
+                <td>${formatCurrency(p.productAmount)}</td>
+                <td>${formatCurrency(p.totalProductAmount)}</td>
+                <td>${formatCurrency(p.productDiscount)}<div class="discount-info">(Total discount on product)</div></td>
+                <td>${formatCurrency(p.totalProductAmount - p.productDiscount)}<div class="discount-info">(Discounted total amount)</div></td>
+              </tr>
+            `).join('')}
+          </table>
+          ` : ''}
+    
+          <!-- Summary -->
+          <div class="summary">
+            <div class="summary-row"><span>Subtotal</span><span>${formatCurrency(data.totalBeforeDiscount)}</span></div>
+            ${data.discountType && data.discountType !== 'none' ? `<div class="summary-row"><span>Discount (${data.discountType})</span><span>${formatCurrency(data.totalDiscount)}</span></div>` : ''}
+            <div class="summary-row"><span>Payment Mode</span><span>${data.paymentMethod}</span></div>
+            <div class="summary-row grand-total"><span>GRAND TOTAL</span><span>${formatCurrency(data.totalInvoiceAmount)}</span></div>
+          </div>
+        </div>
+      </body>
+      </html>
+      `;
+  };
+
+  const handleShare = async () => {
+    if (!invoiceData) return;
+    try {
+      const html = generateInvoiceHtml(invoiceData);
+      const file = await RNHTMLtoPDF.convert({
+        html,
+        fileName: `Invoice-${invoiceData.invoiceId}`,
+        base64: false,
       });
+      await Share.open({
+        url: `file://${file.filePath}`,
+        type: 'application/pdf',
+      });
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handlePrint = async () => {
-    try {
-      // Format the date using moment to show only date in DD/MM/YYYY format
-      const formattedDate = moment(invoiceData?.invoiceDate).format('DD/MM/YYYY');
-
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <style>
-              body { 
-                font-family: Arial, sans-serif; 
-                padding: 20px;
-                margin: 0;
-              }
-              .header { 
-                text-align: center; 
-                margin-bottom: 20px; 
-              }
-              .customer-info { 
-                margin: 20px 0;
-                padding: 10px;
-                border-bottom: 1px solid #eee;
-              }
-              .table {
-                width: 100%;
-                border-collapse: collapse;
-                margin: 20px 0;
-                table-layout: fixed;
-              }
-              .table th, .table td {
-                border: 1px solid #ddd;
-                padding: 8px;
-                text-align: center;
-                word-wrap: break-word;
-              }
-              .table th {
-                background-color: #f8f8f8;
-                color: #6C33A3;
-                font-weight: bold;
-              }
-              .table td {
-                vertical-align: middle;
-              }
-              .service-name {
-                width: 40%;
-              }
-              .service-amount {
-                width: 20%;
-              }
-              .service-quantity {
-                width: 15%;
-              }
-              .service-total {
-                width: 25%;
-              }
-              .employee-info {
-                font-size: 12px;
-                color: #666;
-                margin-top: 4px;
-                font-style: italic;
-              }
-              .summary {
-                margin-top: 20px;
-                border-top: 1px solid #eee;
-                padding-top: 10px;
-              }
-              .summary-row {
-                display: flex;
-                justify-content: space-between;
-                margin-bottom: 8px;
-              }
-              .summary-label {
-                font-weight: bold;
-                color: #666;
-              }
-              .summary-value {
-                text-align: right;
-              }
-              .grand-total {
-                font-size: 18px;
-                font-weight: bold;
-                color: #6C33A3;
-                margin-top: 10px;
-                border-top: 2px solid #eee;
-                padding-top: 10px;
-              }
-              .section-title {
-                color: #6C33A3;
-                font-weight: bold;
-                margin: 20px 0;
-                text-align: center;
-              }
-            </style>
-          </head>
-          <body>
-            <div class="header">
-              <h2>Invoice</h2>
-              <p>Date: ${formattedDate}</p>
-            </div>
-
-            <div class="customer-info">
-              <h3>Customer Details</h3>
-              <p>Name: ${invoiceData?.clientName || '-'}</p>
-              ${invoiceData?.clientPhoneNumber ? `<p>Phone: ${invoiceData.clientPhoneNumber}</p>` : ''}
-              ${invoiceData?.clientEmail ? `<p>Email: ${invoiceData.clientEmail}</p>` : ''}
-            </div>
-
-            <h3 class="section-title">Services</h3>
-            <table class="table">
-              <thead>
-                <tr>
-                  <th class="service-name">Service</th>
-                  <th class="service-amount">Amount</th>
-                  <th class="service-total">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${invoiceData?.services.map(service => `
-                  <tr>
-                    <td class="service-name">
-                      ${service.serviceName}
-                      ${service.employee?.[0]?.employeeName ?
-          `<div class="employee-info">${service.employee[0].employeeName} (${service.employee[0].employeeCommission}%)</div>`
-          : ''}
-                    </td>
-                    <td class="service-amount">₹ ${service.serviceAmount.toLocaleString('en-IN')}</td>
-                    <td class="service-total">₹ ${service.totalServiceAmount.toLocaleString('en-IN')}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-
-            ${invoiceData?.products && invoiceData.products.length > 0 ? `
-              <h3 class="section-title">Products</h3>
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th class="service-name">Product</th>
-                    <th class="service-amount">Amount</th>
-                    <th class="service-total">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${invoiceData.products.map(product => `
-                    <tr>
-                      <td class="service-name">
-                        ${product.productName}
-                        ${product.employee?.[0]?.employeeName ?
-              `<div class="employee-info">${product.employee[0].employeeName} (${product.employee[0].employeeCommission}%)</div>`
-              : ''}
-                      </td>
-                      <td class="service-amount">₹ ${product.productAmount.toLocaleString('en-IN')}</td>
-                      <td class="service-total">₹ ${product.totalProductAmount.toLocaleString('en-IN')}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            ` : ''}
-
-            <div class="summary">
-              <div class="summary-row">
-                <span class="summary-label">Subtotal:</span>
-                <span class="summary-value">₹ ${invoiceData?.totalBeforeDiscount?.toLocaleString('en-IN')}</span>
-              </div>
-              ${invoiceData?.discountType ? `
-                <div class="summary-row">
-                  <span class="summary-label">Discount ${invoiceData.discountType === 'percentage'
-            ? `(${invoiceData.discount}%)`
-            : '(flat)'}:</span>
-                  <span class="summary-value">₹ ${invoiceData.totalDiscount?.toLocaleString('en-IN')}</span>
-                </div>
-              ` : ''}
-              <div class="summary-row">
-                <span class="summary-label">Payment mode:</span>
-                <span class="summary-value">${invoiceData?.paymentMethod}</span>
-              </div>
-              <div class="summary-row grand-total">
-                <span class="summary-label">Grand Total:</span>
-                <span class="summary-value">₹ ${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-          </body>
-        </html>
-      `;
-
-      // Print the HTML content
-      await RNPrint.print({
-        html: htmlContent,
-        printerURL: undefined, // iOS only
-        jobName: `Invoice-${invoiceData?.invoiceId}`,
-      });
-
-    } catch (error) {
-      console.error('Error printing:', error);
-      Toast.show({
-        text1: 'Failed to print invoice',
-        type: 'error',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-    }
+    if (!invoiceData) return;
+    const html = generateInvoiceHtml(invoiceData);
+    await RNPrint.print({ html });
   };
 
   const handleDownload = async () => {
+    if (!invoiceData) return;
+
     try {
-      if (!viewShotRef.current) {
-        Toast.show({
-          type: 'error',
-          text1: 'Invoice preview not ready',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        return;
+      // Step 1: Android storage permission (Android 9 below ke liye zaruri hai)
+      if (Platform.OS === 'android' && Platform.Version < 30) {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+        );
+
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          console.log('Storage permission denied');
+          Toast.show({
+            type: 'error',
+            text1: 'Permission Denied',
+            text2: 'Cannot save invoice without storage permission',
+          });
+          return;
+        }
       }
 
-      // Direct capture and save
-      const uri = await viewShotRef.current.capture();
+      // Step 2: PDF generate karo cache ya default directory me, with 'Download' directory option
+      const file = await RNHTMLtoPDF.convert({
+        html: generateInvoiceHtml(invoiceData), // Aapka HTML generator function
+        fileName: `Invoice-${invoiceData.invoiceId}`,
+        base64: false,
+        directory: 'Download',
+      });
 
-      if (Platform.OS === 'android') {
-        const fileName = `Invoice-${invoiceData?.invoiceId}-${Date.now()}.jpg`;
-        const downloadPath = `${FileSystem.DownloadDirectoryPath}/${fileName}`;
-
-        await FileSystem.copyFile(uri, downloadPath);
-
-        Toast.show({
-          text1: 'Invoice downloaded successfully',
-          text2: `Saved to Downloads folder as ${fileName}`,
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-      } else {
-        // For iOS, use share sheet
-        await Share.share({
-          url: uri,
-          title: `Invoice #${invoiceData?.invoiceId}`,
+      // Step 3: Agar Android 10+ (API 29+) hai to file ko system downloads me properly register karvao
+      if (Platform.OS === 'android' && Platform.Version >= 29) {
+        const fs = RNFetchBlob.fs;
+        await RNFetchBlob.android.addCompleteDownload({
+          title: `Invoice-${invoiceData.invoiceId}`,
+          description: 'Invoice PDF downloaded successfully.',
+          mime: 'application/pdf',
+          path: file.filePath,
+          showNotification: true,
         });
       }
-    } catch (error) {
-      console.error('Error downloading invoice:', error);
+
+      // Step 4: Success Toast dikhao user ko
+      Toast.show({
+        type: 'success',
+        text1: 'Invoice Downloaded Successfully',
+        text2: `Saved at ${file.filePath}`,
+      });
+
+    } catch (err) {
+      console.error('Error downloading invoice:', err);
       Toast.show({
         type: 'error',
-        text1: 'Failed to download invoice',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
+        text1: 'Failed to Download Invoice',
+        text2: err.message || 'An error occurred',
       });
     }
   };
@@ -497,29 +400,6 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        {/* <LinearGradient
-          colors={['#E194D3', '#273186']}
-          start={{x: 0.65, y: 0.95}}
-          end={{x: 0.41, y: 0.01}}
-          locations={[0, 1]}
-          style={styles.headerGradient}
-        >
-          <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.menuButton}>
-              <Image
-                source={require('../../assets/Icons/arrowleft.png')}
-                style={{
-                  width: 28,
-                  height: 28,
-                  marginLeft: responsiveWidth(3.3),
-                }}
-              />
-            </TouchableOpacity>
-            <View style={styles.headerContent}>
-              <Text style={styles.headerTitle}>Invoice Details</Text>
-            </View>
-          </View>
-        </LinearGradient> */}
 
         <AppProfileScreenHeader
           title="Invoice Details"
@@ -569,11 +449,20 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
               <Text style={styles.customerName}>{invoiceData?.clientName}</Text>
               <Text style={styles.customerPhone}>{invoiceData?.clientPhoneNumber}</Text>
             </View>
+            <View style={{
+              alignItems: 'flex-end'
+            }}>
             <Text style={styles.invoiceDate}>
               {invoiceData?.invoiceDate
                 ? invoiceData.invoiceDate.split('/').reverse().join('/')
                 : ''}
             </Text>
+            <Text style={[styles.invoiceDate, {
+              marginTop: responsiveHeight(1)
+            }]}>
+              {invoiceData?.invoiceNumber}
+            </Text>
+            </View>
           </View>
 
           <View style={styles.servicesTable}>
@@ -595,10 +484,10 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                     </Text>
                   )}
                 </View>
-                <Text style={styles.amountCell}>₹ {service.serviceAmount}</Text>
-                <Text style={styles.totalCell}>₹ {service.totalServiceAmount}</Text>
-                <Text style={styles.totalCell}>₹ {service.serviceDiscount}</Text>
-                <Text style={styles.totalCell}>₹ {service.discountedServiceAmount}</Text>
+                <Text style={styles.amountCell}>₹ {formatIndianCurrency(service.serviceAmount)}</Text>
+                <Text style={styles.totalCell}>₹ {formatIndianCurrency(service.totalServiceAmount)}</Text>
+                <Text style={styles.totalCell}>₹ {formatIndianCurrency(service.serviceDiscount)}</Text>
+                <Text style={styles.totalCell}>₹ {formatIndianCurrency(service.discountedServiceAmount)}</Text>
               </View>
             ))}
           </View>
@@ -623,10 +512,10 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
                       </Text>
                     )}
                   </View>
-                  <Text style={styles.amountCell}>₹ {product.productAmount}</Text>
-                  <Text style={styles.totalCell}>₹ {product.totalProductAmount}</Text>
-                  <Text style={styles.totalCell}>₹ {product.productDiscount}</Text>
-                <Text style={styles.totalCell}>₹ {product.purchasingAmount}</Text>
+                  <Text style={styles.amountCell}>₹ {formatIndianCurrency(product.productAmount)}</Text>
+                  <Text style={styles.totalCell}>₹ {formatIndianCurrency(product.totalProductAmount)}</Text>
+                  <Text style={styles.totalCell}>₹ {formatIndianCurrency(product.productDiscount)}</Text>
+                  <Text style={styles.totalCell}>₹ {formatIndianCurrency(product.purchasingAmount)}</Text>
                 </View>
               ))}
             </View>
@@ -635,14 +524,14 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
           <View style={styles.summary}>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Subtotal</Text>
-              <Text style={styles.summaryValue}>₹ {invoiceData?.totalBeforeDiscount}</Text>
+              <Text style={styles.summaryValue}>₹ {formatIndianCurrency(Number(invoiceData?.totalBeforeDiscount) || 0)}</Text>
             </View>
 
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>
                 Discount ({invoiceData?.discountType === 'percentage' ? `${invoiceData?.discount}%` : 'flat'})
               </Text>
-              <Text style={styles.summaryValue}>₹ {invoiceData?.totalDiscount}</Text>
+              <Text style={styles.summaryValue}>₹ {formatIndianCurrency(Number(invoiceData?.totalDiscount) || 0)}</Text>
             </View>
 
             <View style={styles.summaryRow}>
@@ -652,7 +541,7 @@ Grand Total: ₹${invoiceData?.totalInvoiceAmount?.toLocaleString('en-IN')}
 
             <View style={[styles.summaryRow, styles.grandTotal]}>
               <Text style={styles.grandTotalLabel}>GRAND TOTAL</Text>
-              <Text style={styles.grandTotalValue}>₹ {invoiceData?.totalInvoiceAmount}</Text>
+              <Text style={styles.grandTotalValue}> ₹ {formatIndianCurrency(Number(invoiceData?.totalInvoiceAmount) || 0)}</Text>
             </View>
           </View>
         </ViewShot>
@@ -747,7 +636,7 @@ const styles = StyleSheet.create({
     marginTop: 4
   },
   invoiceDate: {
-    fontSize: 14,
+    fontSize: 12,
     color: '#666'
   },
   servicesTable: {

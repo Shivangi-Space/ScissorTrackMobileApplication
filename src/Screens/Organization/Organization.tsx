@@ -298,21 +298,21 @@ const Organization = ({ navigation }: OrganizationProps) => {
       }
 
       if (!isOtpVerified) {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Please verify your phone number'
-        });
+        // Toast.show({
+        //   type: 'error',
+        //   text1: 'Error',
+        //   text2: 'Please verify your phone number'
+        // });
         setIsAdding(false);
         return;
       }
 
       if (!formData.customerId) {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Customer ID is missing'
-        });
+        // Toast.show({
+        //   type: 'error',
+        //   text1: 'Error',
+        //   text2: 'Customer ID is missing'
+        // });
         setIsAdding(false);
         return;
       }
@@ -364,11 +364,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
     } catch (error: any) {
       console.error('❌ Validation Error:', error.message);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error.message || 'Failed to validate salon data'
-      });
+      // Toast.show({
+      //   type: 'error',
+      //   text1: 'Error',
+      //   text2: error.message || 'Failed to validate salon data'
+      // });
     } finally {
       setIsAdding(false);
     }
@@ -446,24 +446,24 @@ const Organization = ({ navigation }: OrganizationProps) => {
           });
         }, 1000);
 
-        Toast.show({
-          text1: 'OTP sent successfully',
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'OTP sent successfully',
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
       } else {
         throw new Error('OTP send failed');
       }
     } catch (error: any) {
       console.error('Error sending OTP:', error.message);
-      Toast.show({
-        text1: 'OTP Error',
-        text2: 'Failed to send OTP. Please try again.',
-        type: 'error',
-        position: 'bottom',
-      });
+      // Toast.show({
+      //   text1: 'OTP Error',
+      //   text2: 'Failed to send OTP. Please try again.',
+      //   type: 'error',
+      //   position: 'bottom',
+      // });
       // Reset states on error
       setOtpButtonDisabled(false);
       setIsOtpSent(false);
@@ -486,11 +486,11 @@ const Organization = ({ navigation }: OrganizationProps) => {
   const oTpVerification = () => {
     // If OTP already verified, prevent re-verification
     if (isOtpVerified) {
-      Toast.show({
-        text1: 'Already verified',
-        text2: 'Phone number already verified!',
-        type: 'info',
-      });
+      // Toast.show({
+      //   text1: 'Already verified',
+      //   text2: 'Phone number already verified!',
+      //   type: 'info',
+      // });
       return;
     }
     console.log('Stored OTP:', otp);
@@ -503,14 +503,14 @@ const Organization = ({ navigation }: OrganizationProps) => {
 
     // Convert both to string before comparison
     if (String(otp).padStart(6, '0') === verifyOtp.padStart(6, '0')) {
-      Toast.show({
-        text1: 'Verification successful',
-        text2: 'Your phone number is verified!',
-        type: 'success',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Verification successful',
+      //   text2: 'Your phone number is verified!',
+      //   type: 'success',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
       setIsOtpVerified(true);           // ✅ OTP verified
       setIsOtpInputDisabled(true);   // ✅ Disable OTP input
       setOtpButtonDisabled(true);       // ✅ Disable verify button

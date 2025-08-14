@@ -380,36 +380,92 @@ const InvoicesList = () => {
     fetchCustomerAndSalonId();
   }, []);
 
+  // const filteredInvoices = React.useMemo(() => {
+  //   return invoices.filter(invoice => {
+  //     const matchesSearch = invoice.clientName.toLowerCase().includes(searchQuery.toLowerCase());
+
+  //     // Only apply date filtering if both dates are selected
+  //     if (startDate && endDate) {
+  //       try {
+  //         // Parse the invoice date from DD/MM/YYYY format
+  //         const [day, month, year] = invoice.dateCreated.split('/').map(Number);
+  //         const invoiceDate = new Date(year, month - 1, day);
+
+  //         // Set time to start of day for start date and end of day for end date
+  //         const start = new Date(startDate);
+  //         start.setHours(0, 0, 0, 0);
+
+  //         const end = new Date(endDate);
+  //         end.setHours(23, 59, 59, 999);
+
+  //         return matchesSearch && invoiceDate >= start && invoiceDate <= end;
+  //       } catch (error) {
+  //         console.error('Error filtering by date:', error);
+  //         return matchesSearch;
+  //       }
+  //     }
+
+  //     // If either date is not selected, only filter by search
+  //     return matchesSearch;
+  //   });
+  // }, [invoices, searchQuery, startDate, endDate]); // Memoize the filtered results
+
   const filteredInvoices = React.useMemo(() => {
     return invoices.filter(invoice => {
-      const matchesSearch = invoice.clientName.toLowerCase().includes(searchQuery.toLowerCase());
-
+      const matchesSearch = invoice.clientName
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+  
       // Only apply date filtering if both dates are selected
       if (startDate && endDate) {
         try {
-          // Parse the invoice date from DD/MM/YYYY format
-          const [day, month, year] = invoice.dateCreated.split('/').map(Number);
-          const invoiceDate = new Date(year, month - 1, day);
-
-          // Set time to start of day for start date and end of day for end date
+          let day, month, year;
+          
+          if (invoice.invoiceDate) {
+            // Convert invoiceDate to DD/MM/YYYY first
+            let dateStr = String(invoice.invoiceDate);
+  
+            // If format is YYYY/MM/DD or YYYY-MM-DD
+            if (/^\d{4}[\/-]\d{2}[\/-]\d{2}$/.test(dateStr)) {
+              const parts = dateStr.includes('-') 
+                ? dateStr.split('-') 
+                : dateStr.split('/');
+              [year, month, day] = parts.map(Number);
+            }
+            // If format is DD/MM/YYYY
+            else if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
+              [day, month, year] = dateStr.split('/').map(Number);
+            }
+            else {
+              // Fallback: try native Date parse
+              const parsed = new Date(dateStr);
+              day = parsed.getDate();
+              month = parsed.getMonth() + 1;
+              year = parsed.getFullYear();
+            }
+          }
+  
+          const invoiceDateObj = new Date(year, month - 1, day);
+          invoiceDateObj.setHours(0, 0, 0, 0);
+  
           const start = new Date(startDate);
           start.setHours(0, 0, 0, 0);
-
+  
           const end = new Date(endDate);
           end.setHours(23, 59, 59, 999);
-
-          return matchesSearch && invoiceDate >= start && invoiceDate <= end;
+  
+          return matchesSearch && invoiceDateObj >= start && invoiceDateObj <= end;
         } catch (error) {
           console.error('Error filtering by date:', error);
           return matchesSearch;
         }
       }
-
-      // If either date is not selected, only filter by search
+  
       return matchesSearch;
     });
-  }, [invoices, searchQuery, startDate, endDate]); // Memoize the filtered results
+  }, [invoices, searchQuery, startDate, endDate]);
 
+  
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Image

@@ -443,6 +443,14 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
     };
   }, [formData]); // Add formData as dependency
 
+  useEffect(() => {
+    if (resendTimer === 0 || resendTimer === null) {
+      setOtpButtonDisabled(false);
+      setIsOtpRequestInProgress(false);
+    }
+  }, [resendTimer]);
+  
+
   // Add navigation listener to handle screen blur
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
@@ -920,56 +928,109 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                   defaultValue={formData.phoneNumber}
                   defaultCode={selectedCountryCode || 'IN'}
                   layout="first"
+                  // onChangeText={(text) => {
+                  //   const numericValue = text.replace(/[^0-9    ]/g, '');
+                  //   setPhoneNumber(numericValue);
+                  //   setValue(numericValue);
+                  //   handleInputChange('phoneNumber', numericValue);
+                  //   // ⛔ Hide OTP button if phone changes
+                  //   setIsOtpButtonVisible(false);
+
+                  //   // Reset OTP related states if phone number changes
+                  //   if (isOtpSent) {
+                  //     setOtpButtonDisabled(false);
+                  //     setIsOtpInputDisabled(true);
+                  //     setIsOtpSent(false);
+                  //     setVerifyOtp('');
+                  //     setIsOtpVerified(false);
+                  //     setName('OTP');
+                  //     setResendTimer(null);
+                  //     if (timerRef.current) {
+                  //       clearInterval(timerRef.current);
+                  //       timerRef.current = null;
+                  //     }
+                  //   }
+
+                  //   // Enable OTP button when phone number changes
+                  //   if (numericValue.length === 10) {
+                  //     setIsOtpButtonVisible(true);
+                  //     setOtpButtonDisabled(false);
+                  //     setValue(numericValue); // ✅ Ensure value is updated here
+                  //   } else {
+                  //     setIsOtpButtonVisible(false);
+                  //     setOtpButtonDisabled(true); // ⛔ Disable it explicitly when <10
+                  //   }
+
+                  //   // Remove phoneNumberRequired error if user starts typing
+                  //   if (validationErrors.phoneNumberRequired) {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       phoneNumberRequired: '',
+                  //     }));
+                  //   }
+
+                  //   // Remove phoneNumberInvalidLength error if user starts typing
+                  //   if (validationErrors.phoneNumberInvalidLength) {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       phoneNumberInvalidLength: '',
+                  //     }));
+                  //   }
+
+                  //   // Show error only if length is more than 10 digits
+                  //   if (numericValue.length > 10) {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       phoneNumberInvalidLength: 'Phone number must be of 10 digits',
+                  //       marginLeft: responsiveWidth(-22),
+                  //     }));
+                  //   } else {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       phoneNumberInvalidLength: '',
+                  //     }));
+                  //   }
+                  // }}
                   onChangeText={(text) => {
-                    const numericValue = text.replace(/[^0-9    ]/g, '');
+                    const numericValue = text.replace(/[^0-9]/g, '');
                     setPhoneNumber(numericValue);
                     setValue(numericValue);
                     handleInputChange('phoneNumber', numericValue);
-                    // ⛔ Hide OTP button if phone changes
-                    setIsOtpButtonVisible(false);
-
-                    // Reset OTP related states if phone number changes
-                    if (isOtpSent) {
+                  
+                    if (isOtpSent || isOtpVerified || resendTimer !== null || isOtpRequestInProgress) {
+                      // Reset OTP states completely
                       setOtpButtonDisabled(false);
                       setIsOtpInputDisabled(true);
                       setIsOtpSent(false);
                       setVerifyOtp('');
                       setIsOtpVerified(false);
                       setName('OTP');
-                      setResendTimer(null);
+                      setResendTimer(null); // ✅ Force reset timer
+                      setIsOtpRequestInProgress(false); // ✅ Reset request in progress
                       if (timerRef.current) {
                         clearInterval(timerRef.current);
                         timerRef.current = null;
                       }
                     }
-
-                    // Enable OTP button when phone number changes
+                  
+                    // Visible & Enabled when 10 digit
                     if (numericValue.length === 10) {
                       setIsOtpButtonVisible(true);
                       setOtpButtonDisabled(false);
-                      setValue(numericValue); // ✅ Ensure value is updated here
                     } else {
                       setIsOtpButtonVisible(false);
-                      setOtpButtonDisabled(true); // ⛔ Disable it explicitly when <10
+                      setOtpButtonDisabled(true);
                     }
-
-                    // Remove phoneNumberRequired error if user starts typing
+                  
+                    // Clear errors
                     if (validationErrors.phoneNumberRequired) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        phoneNumberRequired: '',
-                      }));
+                      setValidationErrors(prev => ({ ...prev, phoneNumberRequired: '' }));
                     }
-
-                    // Remove phoneNumberInvalidLength error if user starts typing
                     if (validationErrors.phoneNumberInvalidLength) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        phoneNumberInvalidLength: '',
-                      }));
+                      setValidationErrors(prev => ({ ...prev, phoneNumberInvalidLength: '' }));
                     }
-
-                    // Show error only if length is more than 10 digits
+                  
+                    // Error if > 10 digits
                     if (numericValue.length > 10) {
                       setValidationErrors(prev => ({
                         ...prev,
@@ -977,12 +1038,11 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
                         marginLeft: responsiveWidth(-22),
                       }));
                     } else {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        phoneNumberInvalidLength: '',
-                      }));
+                      setValidationErrors(prev => ({ ...prev, phoneNumberInvalidLength: '' }));
                     }
                   }}
+                  
+                  
                   onChangeFormattedText={(text) => {
                     // Extract only the number part without country code
                     const numberOnly = text.replace(/[^0-9]/g, '').slice(-10);

@@ -2144,6 +2144,21 @@ const EmployeeProfileScreen = () => {
   const handleUpdate = async () => {
     try {
       console.log('Attempting to update with data:', JSON.stringify(editableData, null, 2));
+      if (!editableData.employeeName || editableData.employeeName.trim() === '') {
+        setValidationErrors(prev => ({
+          ...prev,
+          employeeName: 'This field is required'
+        }));
+        return;
+      }
+      if (editableData.employeeName.length > 100) {
+        setValidationErrors(prev => ({
+          ...prev,
+          employeeName: 'Employee name cannot exceed 100 characters'
+        }));
+        return;
+      }
+
       if (editableData.employeeType && !editableData.employeeSalaryDetails.type) {
         console.log('Validation failed - salary type not selected');
         setValidationErrors(prev => ({
@@ -2345,6 +2360,17 @@ const EmployeeProfileScreen = () => {
       console.log('✅ API response:', response);
 
       if (response?.status === 200) {
+
+         // ✅ Instant header update without waiting for API
+  setEmployee(prev => ({
+    ...prev,
+    employeeName: editableData.employeeName,
+    employeeJobRole: editableData.employeeJobRole,
+    employeeSalaryDetails: editableData.employeeSalaryDetails,
+    employeeSkills: editableData.employeeSkills,
+    employeeCertificates: editableData.employeeCertificates,
+    employeeShiftTime: editableData.employeeShiftTime
+  }));
         // Close the edit modal
       setIsEditModalVisible(false);
         setIsRefetching(true); // Loader starts now
@@ -3433,7 +3459,23 @@ const EmployeeProfileScreen = () => {
                   // onChangeText={text =>
                   //   handleInputChange('employeeName', text)
                   // }
-                  onChangeText={text => handleInputChange('employeeName', text)}
+                  // onChangeText={text => handleInputChange('employeeName', text)}
+                  onChangeText={text => {
+                    handleInputChange('employeeName', text);
+                
+                    // 🔹 Instant length validation
+                    if (text.length > 100) {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        employeeName: 'Employee name cannot exceed 100 characters'
+                      }));
+                    } else {
+                      setValidationErrors(prev => ({
+                        ...prev,
+                        employeeName: ''
+                      }));
+                    }
+                  }}
                 />
                 {validationErrors.employeeName ? (
                   <Text

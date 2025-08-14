@@ -162,23 +162,41 @@ const TabNavigation = () => {
             if (!tabData) return null;
             if (index === 2) return null;
 
+            // const onPress = () => {
+            //   const event = navigation.emit({
+            //     type: 'tabPress',
+            //     target: route.key,
+            //     canPreventDefault: true,
+            //   });
+
+            //   if (!isFocused && !event.defaultPrevented) {
+            //     // Reset CreateInvoice form when navigating away from it
+            //     if (state.index === 2) {
+            //       navigation.navigate(route.name, { resetCreateInvoice: true });
+            //     } else {
+            //       navigation.navigate(route.name);
+            //     }
+            //   }
+            // };
             const onPress = () => {
               const event = navigation.emit({
                 type: 'tabPress',
                 target: route.key,
                 canPreventDefault: true,
               });
-
+            
+              // 👇 Jab Home tab pe click hoga
+              if (route.name === 'Home') {
+                navigation.navigate('Home', { reload: Date.now() }); 
+                return;
+              }
+            
               if (!isFocused && !event.defaultPrevented) {
-                // Reset CreateInvoice form when navigating away from it
-                if (state.index === 2) {
-                  navigation.navigate(route.name, { resetCreateInvoice: true });
-                } else {
-                  navigation.navigate(route.name);
-                }
+                navigation.navigate(route.name);
               }
             };
-
+            
+            
             return (
               <View key={index} style={styles.tabContainer}>
                 <TabButton

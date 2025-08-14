@@ -148,6 +148,10 @@ const Dashboard = ({ navigation, route }: any) => {
     setIsSalonDataInitialized(false);
   }, []);
 
+  const formatIndianCurrency = (num: number) => {
+    return num.toLocaleString('en-IN');
+  };
+
   const fetchSalonData = async () => {
     if (!customerId || !salonId) {
       console.log('❌ Missing customerId or salonId');
@@ -239,6 +243,15 @@ const Dashboard = ({ navigation, route }: any) => {
       setcustomerId(org.customerId);
     }
   }, [org, salonId, customerId]);
+
+  useEffect(() => {
+    if (route.params?.reload) {
+      console.log('🔄 Dashboard reload triggered');
+      fetchDashboardData(); // 👈 yeh tumhara existing API/data load function hoga
+    }
+  }, [route.params?.reload]);
+  
+  
 
   const getSalonIdFromLocalStorage = async () => {
     try {
@@ -1144,14 +1157,14 @@ const Dashboard = ({ navigation, route }: any) => {
             <Animated.View style={{ transform: [{ translateX: card1TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image source={require('../assets/Icons/Expence.png')} style={styles.cardIcon} />
-                <Text style={styles.cardValue}>{cardData.expense || '0'}</Text>
+                <Text style={styles.cardValue}>{formatIndianCurrency(Number(cardData.expense) || 0)}</Text>
                 <Text style={styles.cardLabel}>Expense</Text>
               </View>
             </Animated.View>
             <Animated.View style={{ transform: [{ translateX: card2TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image source={require('../assets/Icons/Earnings.png')} style={styles.cardIcon} />
-                <Text style={styles.cardValue}>{cardData.earnings || '0'}</Text>
+                <Text style={styles.cardValue}>{formatIndianCurrency(Number(cardData.earnings) || 0)}</Text>
                 {/* <Text style={styles.cardLabel}>Today's Earnings</Text> */}
                 <Text style={styles.cardLabel}>
                   {selectedRange === 'Today' ? "Today's Earnings" :
@@ -1167,14 +1180,14 @@ const Dashboard = ({ navigation, route }: any) => {
             <Animated.View style={{ transform: [{ translateX: card3TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image source={require('../assets/Images/Wallet.png')} style={styles.cardIcon} />
-                <Text style={styles.cardValue}>{cardData.serviceIncome || '0'}</Text>
+                <Text style={styles.cardValue}>{formatIndianCurrency(Number(cardData.serviceIncome) || 0)}</Text>
                 <Text style={styles.cardLabel}>Service Income</Text>
               </View>
             </Animated.View>
             <Animated.View style={{ transform: [{ translateX: card4TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image source={require('../assets/Icons/netprofit.png')} style={styles.cardIcon} />
-                <Text style={styles.cardValue}>{cardData.netProfit || '0'}</Text>
+                <Text style={styles.cardValue}>{formatIndianCurrency(Number(cardData.netProfit) || 0)}</Text>
                 <Text style={styles.cardLabel}>Net Profit</Text>
               </View>
             </Animated.View>
@@ -1185,7 +1198,7 @@ const Dashboard = ({ navigation, route }: any) => {
             <Animated.View style={{ transform: [{ translateX: card5TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Ionicons name="cube-outline" size={20} color="#6643b5" style={styles.cardIcon} />
-                <Text style={styles.cardValue}>{cardData.productIncome || '0'}</Text>
+                <Text style={styles.cardValue}>{formatIndianCurrency(Number(cardData.productIncome) || 0)}</Text>
                 <Text style={styles.cardLabel}>Product Income</Text>
               </View>
             </Animated.View>
@@ -1240,7 +1253,8 @@ const Dashboard = ({ navigation, route }: any) => {
                       </View>
                       <View style={styles.invoiceAmountSection}>
                         <Text style={styles.invoiceAmount}>
-                          ₹{invoice.totalInvoiceAmount || '0'}
+                          {/* ₹{invoice.totalInvoiceAmount || '0'} */}
+                          ₹{formatIndianCurrency(Number(invoice.totalInvoiceAmount) || 0)}
                         </Text>
                       </View>
                     </TouchableOpacity>

@@ -183,7 +183,8 @@ const GoogleSignInComponent = ({ navigation }: any) => {
 
       }
     } catch (error: any) {
-
+      console.warn('⚠️ Google Play Services not available or outdated');
+      Alert.alert('Google Play Services is required to sign in.');
 
     } finally {
       setIsLoading(false);
