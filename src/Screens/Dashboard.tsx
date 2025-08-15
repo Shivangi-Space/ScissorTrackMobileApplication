@@ -244,14 +244,35 @@ const Dashboard = ({ navigation, route }: any) => {
     }
   }, [org, salonId, customerId]);
 
-  useEffect(() => {
-    if (route.params?.reload) {
-      console.log('🔄 Dashboard reload triggered');
-      fetchDashboardData(); // 👈 yeh tumhara existing API/data load function hoga
+  
+useEffect(() => {
+  if (route.params?.reload) {
+    console.log('🔄 Dashboard reload parameter detected - Reloading entire screen');
+    
+    // Clear current data first for fresh start
+    setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0', productIncome: '0' });
+    setAllInvoice([]);
+    setFilteredInvoiceData([]);
+    
+    // Reset to Today's data
+    setSelectedRange('Today');
+    setCustomStartDate('');
+    setCustomEndDate('');
+    
+    // Fetch fresh data
+    if (customerId && salonId) {
+      Promise.all([
+        fetchDashboardData(),
+        invoiceAllLists(customerId, salonId),
+        closingBalance(customerId, salonId, invoicDate),
+        openingBalance(customerId, salonId),
+        fetchSalonData()
+      ]).catch(error => {
+        console.error('❌ Error during screen reload:', error);
+      });
     }
-  }, [route.params?.reload]);
-  
-  
+  }
+}, [route.params?.reload, customerId, salonId, invoicDate]);
 
   const getSalonIdFromLocalStorage = async () => {
     try {

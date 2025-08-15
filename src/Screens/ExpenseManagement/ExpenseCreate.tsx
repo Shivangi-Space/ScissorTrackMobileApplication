@@ -2606,7 +2606,7 @@ const getList = async (customerId, salonId, expenseReceipt, expensePaidBy) => {
                         marginBottom: responsiveHeight(1),
                       }}>Amount Settled? *</Text>
 
-                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), gap: responsiveWidth(5) }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0), gap: responsiveWidth(5) }}>
                         <TouchableOpacity
                           onPress={() => {
                             handleInputChange('amountSettled', 'yes');

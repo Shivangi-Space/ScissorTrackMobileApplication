@@ -152,7 +152,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
 
   const formatDateToDDMMYYYY = (dateStr?: string) => {
     if (!dateStr) return '';
-  
+
     // Agar date me "-" ho to assume ISO format (YYYY-MM-DD)
     if (dateStr.includes('-')) {
       const parts = dateStr.split('-'); // ["YYYY", "MM", "DD"]
@@ -160,7 +160,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         return `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`;
       }
     }
-  
+
     // Agar date me "/" ho to check format
     if (dateStr.includes('/')) {
       const parts = dateStr.split('/'); // Could be DD/MM/YYYY or YYYY/MM/DD
@@ -175,7 +175,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         }
       }
     }
-  
+
     // Try to parse Date object fallback
     try {
       const d = new Date(dateStr);
@@ -185,15 +185,15 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
     } catch {
       // Fallback to original string
     }
-  
+
     // Default fallback
     return dateStr;
   };
-  
+
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
   };
-  
+
 
   const generateInvoiceHtml = (data: InvoiceData) => {
     const formatCurrency = (amt?: number) =>
@@ -452,31 +452,36 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
             <View style={{
               alignItems: 'flex-end'
             }}>
-            <Text style={styles.invoiceDate}>
-              {invoiceData?.invoiceDate
-                ? invoiceData.invoiceDate.split('/').reverse().join('/')
-                : ''}
-            </Text>
-            <Text style={[styles.invoiceDate, {
-              marginTop: responsiveHeight(1)
-            }]}>
-              {invoiceData?.invoiceNumber}
-            </Text>
+              <Text style={styles.invoiceDate}>
+                {invoiceData?.invoiceDate
+                  ? invoiceData.invoiceDate.split('/').reverse().join('/')
+                  : ''}
+              </Text>
+              <Text style={[styles.invoiceDate, {
+                marginTop: responsiveHeight(1)
+              }]}>
+                {invoiceData?.invoiceNumber}
+              </Text>
             </View>
           </View>
 
           <View style={styles.servicesTable}>
             <View style={styles.tableHeader}>
-              <Text style={styles.headerCell}>SERVICES</Text>
+              <Text style={[styles.headerCell, {
+                marginLeft: responsiveWidth(2)
+              }]}>SERVICES</Text>
               <Text style={styles.headerCell}>AMOUNT</Text>
               <Text style={styles.headerCell}>TOTAL</Text>
-              <Text style={styles.headerCell}>Discount</Text>
-              <Text style={styles.headerCell}>After Discount</Text>
+              <Text style={styles.headerCell}>DISCOUNT</Text>
+              <Text style={styles.headerCell}>AFTER DISCOUNT</Text>
             </View>
 
             {invoiceData?.services && Array.isArray(invoiceData.services) && invoiceData.services.map((service, index) => (
               <View key={`service-${index}`} style={styles.tableRow}>
-                <View style={styles.serviceCellContainer}>
+                <View style={[{ 
+                    alignItems: 'center',
+                    marginLeft: responsiveWidth(2),
+                  }]}>
                   <Text style={styles.serviceCell}>{capitalizeFirstLetter(service.serviceName)}</Text>
                   {service.serviceCount > 1 && (
                     <Text style={styles.countText}>
@@ -485,26 +490,40 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
                   )}
                 </View>
                 <Text style={styles.amountCell}>₹ {formatIndianCurrency(service.serviceAmount)}</Text>
-                <Text style={styles.totalCell}>₹ {formatIndianCurrency(service.totalServiceAmount)}</Text>
-                <Text style={styles.totalCell}>₹ {formatIndianCurrency(service.serviceDiscount)}</Text>
-                <Text style={styles.totalCell}>₹ {formatIndianCurrency(service.discountedServiceAmount)}</Text>
+                <Text style={[styles.totalCell, {
+                      width: responsiveWidth(12), 
+                }]}>₹ {formatIndianCurrency(service.totalServiceAmount)}</Text>
+                <Text style={[styles.totalCell, {
+                      width: responsiveWidth(15), 
+                }]}>₹ {formatIndianCurrency(service.serviceDiscount)}</Text>
+                 <Text style={[styles.totalCell, {
+                      width: responsiveWidth(20), 
+                }]}>₹ {formatIndianCurrency(service.discountedServiceAmount)}</Text>
               </View>
             ))}
           </View>
 
           {invoiceData?.products && invoiceData.products.length > 0 && (
             <View style={styles.productsTable}>
-              <View style={styles.tableHeader}>
-                <Text style={styles.headerCell}>PRODUCTS</Text>
+              <View style={[styles.tableHeader, {
+                gap: responsiveWidth(3.5),
+              }]}>
+                <Text style={[styles.headerCell, {
+                  marginLeft: responsiveWidth(2)
+                }]}>PRODUCTS</Text>
                 <Text style={styles.headerCell}>AMOUNT</Text>
                 <Text style={styles.headerCell}>TOTAL</Text>
-                <Text style={styles.headerCell}>Discount</Text>
-                <Text style={styles.headerCell}>After Discount</Text>
+                <Text style={styles.headerCell}>DISCOUNT</Text>
+                <Text style={[styles.headerCell, {
+                }]}>AFTER DISCOUNT</Text>
               </View>
 
               {invoiceData.products.map((product, index) => (
                 <View key={`product-${index}`} style={styles.tableRow}>
-                  <View style={styles.serviceCellContainer}>
+                  <View style={[{ 
+                    alignItems: 'center',
+                    marginLeft: responsiveWidth(3),
+                  }]}>
                     <Text style={styles.serviceCell}>{product.productName}</Text>
                     {product.quantity > 1 && (
                       <Text style={styles.countText}>
@@ -513,9 +532,15 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
                     )}
                   </View>
                   <Text style={styles.amountCell}>₹ {formatIndianCurrency(product.productAmount)}</Text>
-                  <Text style={styles.totalCell}>₹ {formatIndianCurrency(product.totalProductAmount)}</Text>
-                  <Text style={styles.totalCell}>₹ {formatIndianCurrency(product.productDiscount)}</Text>
-                  <Text style={styles.totalCell}>₹ {formatIndianCurrency(product.purchasingAmount)}</Text>
+                  <Text style={[styles.totalCell, {
+                      width: responsiveWidth(12), 
+                }]}>₹ {formatIndianCurrency(product.totalProductAmount)}</Text>
+                  <Text style={[styles.totalCell, {
+                      width: responsiveWidth(15), 
+                }]}>₹ {formatIndianCurrency(product.productDiscount)}</Text>
+                  <Text style={[styles.totalCell, {
+                      width: responsiveWidth(20), 
+                }]}>₹ {formatIndianCurrency(product.purchasingAmount)}</Text>
                 </View>
               ))}
             </View>
@@ -536,7 +561,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
 
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Payment Mode</Text>
-              <Text style={styles.summaryValue}>{invoiceData?.paymentMethod}</Text>
+              <Text style={styles.summaryValue}>{capitalizeFirstLetter(invoiceData?.paymentMethod)}</Text>
             </View>
 
             <View style={[styles.summaryRow, styles.grandTotal]}>
@@ -609,7 +634,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     margin: responsiveWidth(4),
     borderRadius: 12,
-    padding: responsiveWidth(4),
+    paddingVertical: responsiveWidth(4),
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -620,7 +645,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: responsiveHeight(3)
+    marginBottom: responsiveHeight(3),
+    paddingHorizontal: responsiveWidth(3.5)
   },
   customerInfo: {
     flex: 1
@@ -641,50 +667,61 @@ const styles = StyleSheet.create({
   },
   servicesTable: {
     marginBottom: responsiveHeight(3),
+    // paddingHorizontal: responsiveWidth(3)
   },
   productsTable: {
     marginBottom: responsiveHeight(3)
   },
   tableHeader: {
     flexDirection: 'row',
-    paddingVertical: 12,
+    alignItems: 'center',
     backgroundColor: '#f5f5f5',
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
+    gap: responsiveWidth(4),
   },
   headerCell: {
-    flex: 1,
-    fontSize: 11,
+    fontSize: 10,
+    color: '#6C33A3',
     fontWeight: '600',
-    color: '#6B3FA0',
-    textAlign: 'center'
+    textAlign: 'center',
+    marginVertical: responsiveHeight(1),
+    marginHorizontal: responsiveWidth(0.2),
+    flexWrap: 'wrap',
   },
   tableRow: {
     flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0'
+    borderBottomColor: '#F0F0F0',
+    gap: responsiveWidth(1),
   },
   serviceCell: {
-    flex: 1,
-    fontSize: 14,
+    fontSize: 11,
     color: '#333',
-    textAlign: 'center'
+    textAlign: 'left',
+    flexWrap: 'wrap',
+    width: responsiveWidth(15), 
+    // backgroundColor: 'cyan'
   },
   amountCell: {
-    flex: 1,
     fontSize: 11,
     color: '#333',
-    textAlign: 'center'
+    textAlign: 'center',
+    flexWrap: 'wrap',       // wrapping allow kare
+    width: responsiveWidth(15), // har column ki apni fix width
+    // backgroundColor: 'red'
   },
   totalCell: {
-    flex: 1,
     fontSize: 11,
     color: '#333',
-    textAlign: 'center'
+    textAlign: 'center',
+    flexWrap: 'wrap', 
+    // backgroundColor: 'yellow'
   },
   summary: {
-    marginTop: responsiveHeight(2)
+    marginTop: responsiveHeight(2),
+    paddingHorizontal: responsiveWidth(3.5)
   },
   summaryRow: {
     flexDirection: 'row',

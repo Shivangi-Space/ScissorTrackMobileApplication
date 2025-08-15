@@ -191,7 +191,8 @@ const apiHeaders = {
 export async function createCustomerAPI(payload: { id_token: string | null }) {
   try {
     // const url = `${REACT_APP_API_BASE_URL}${REACT_APP_SIGNUP_OR_SIGNIN}`;
-    const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
+    // const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
+    const url = 'https://scissor-track-apim-prod.azure-api.net/customer-registration/signupOrSignin'
     console.log('📡 Calling CreateCustomer API:', url);
 
     const response = await axios.post(url, payload, { headers: apiHeaders });
@@ -555,10 +556,7 @@ export async function UpdateEmployee(EmployeeData: any) {
   try {
     const UPDATE_EMPLOYEE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_EMPLOYEE}`;
     const response = await axios.post(UPDATE_EMPLOYEE_URL, EmployeeData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': '617db5eebdb54e3fba3e664c90d94890'
-      }
+      headers: apiHeaders
     }
     );
     console.log('Employee updated successfully:', response.data);
@@ -811,6 +809,22 @@ export async function updateService(updateServiceData: any) {
     const UPDATE_SERVICE_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_UPDATE_SERVICE}`;
 
     // Construct the payload properly
+    // const payload = {
+    //   customerId: updateServiceData.customerId,
+    //   salonId: updateServiceData.salonId,
+    //   serviceId: updateServiceData.serviceId,
+    //   serviceName: updateServiceData.serviceName,
+    //   serviceCategoryId: updateServiceData.serviceCategoryId,
+    //   serviceProviderEmployees: updateServiceData.serviceProviderEmployees || [],
+    //   serviceAmount: updateServiceData.serviceAmount,
+    //   serviceProviderEmployeesToRemove: updateServiceData.serviceProviderEmployeesToRemove || [],
+    //   serviceAmountId: updateServiceData.serviceAmountId,
+    //   avgProcessingTime: updateServiceData.avgProcessingTime,
+    //   repetitionInterval: updateServiceData.repetitionInterval,
+    //   employeeCommission: updateServiceData.employeeCommission,
+    //   defaultServiceCommission: updateServiceData.defaultServiceCommission // Add this line
+    // };
+
     const payload = {
       customerId: updateServiceData.customerId,
       salonId: updateServiceData.salonId,
@@ -822,10 +836,15 @@ export async function updateService(updateServiceData: any) {
       serviceProviderEmployeesToRemove: updateServiceData.serviceProviderEmployeesToRemove || [],
       serviceAmountId: updateServiceData.serviceAmountId,
       avgProcessingTime: updateServiceData.avgProcessingTime,
-      repetitionInterval: updateServiceData.repetitionInterval,
+    
+      // ✅ FIX: use correct names from handleUpdateService
+      repetitionIntervalDays: updateServiceData.repetitionIntervalDays,
+      repetitionCount: updateServiceData.repetitionCount,
+    
       employeeCommission: updateServiceData.employeeCommission,
-      defaultServiceCommission: updateServiceData.defaultServiceCommission // Add this line
+      defaultServiceCommission: updateServiceData.defaultServiceCommission
     };
+    
 
     console.log('🚀 Update Service Payload:', JSON.stringify(payload, null, 2));
 

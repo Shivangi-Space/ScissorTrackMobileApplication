@@ -1876,6 +1876,20 @@ const SingleService = () => {
         return acc;
       }, {});
   
+      // const updateData = {
+      //   customerId: updateServiceFormData.customerId,
+      //   salonId: updateServiceFormData.salonId,
+      //   serviceId: updateServiceFormData.serviceId,
+      //   serviceName: updateServiceFormData.serviceName,
+      //   serviceCategoryId: updateServiceFormData.serviceCategoryId,
+      //   serviceProviderEmployees: employeesToAdd,
+      //   serviceProviderEmployeesToRemove: employeesToRemove,
+      //   serviceAmount: updateServiceFormData.serviceAmount,
+      //   avgProcessingTime: updateServiceFormData.avgProcessingTime,
+      //   employeeCommission,
+      //   serviceDescription: updateServiceFormData.serviceDescription,
+      //   defaultServiceCommission: updateServiceFormData.defaultServiceCommission, // Add this line
+      // };
       const updateData = {
         customerId: updateServiceFormData.customerId,
         salonId: updateServiceFormData.salonId,
@@ -1888,15 +1902,27 @@ const SingleService = () => {
         avgProcessingTime: updateServiceFormData.avgProcessingTime,
         employeeCommission,
         serviceDescription: updateServiceFormData.serviceDescription,
-        defaultServiceCommission: updateServiceFormData.defaultServiceCommission, // Add this line
+        defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
+      
+        // ✅ Always include — even if null/empty
+        repetitionIntervalDays: updateServiceFormData.repetitionIntervalDays 
+          ? Number(updateServiceFormData.repetitionIntervalDays) 
+          : null,
+        repetitionCount: updateServiceFormData.repetitionCount 
+          ? Number(updateServiceFormData.repetitionCount) 
+          : null,
       };
+      
+      
   
       if (repeatService === 'yes') {
         updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays);
         updateData.repetitionCount = Number(updateServiceFormData.repetitionCount);
       }
   
+      console.log('payload sent: ', JSON.stringify(updateData, null, 2));
       const response = await updateService(updateData);
+      console.log('API response: ', JSON.stringify(response, null, 2));
   
       if (response.success) {        
         setUpdateModalVisible(false);

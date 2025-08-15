@@ -689,8 +689,8 @@ const SingleExpenseScreen = () => {
       if (!expense) return;
 
       // Determine if amount is settled based on SettlementStatus
-      const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid' || 
-      expense.SettlementStatus?.toLowerCase() === 'pay';
+      const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid' ||
+        expense.SettlementStatus?.toLowerCase() === 'pay';
 
       setEditExpenseData(prev => ({
         ...prev,
@@ -1043,11 +1043,11 @@ const SingleExpenseScreen = () => {
   //         SettlementDate: isSettled ? editExpenseData.settlementDate : '',
   //         paymentStatus: isSettled ? 'Paid' : 'Due'
   //       };
-  
+
   //       // Update both navigation params and local state
   //       navigation.setParams({ expense: updatedExpense });
   //       setExpenseDetails(updatedExpense);
-  
+
   //       // Force refresh by fetching the latest data
   //       const refreshedData = await getSingleExpense(
   //         storedCustomerId,
@@ -1055,17 +1055,17 @@ const SingleExpenseScreen = () => {
   //         expense.expenseId,
   //         editExpenseData.expenseCreatedDate
   //       );
-  
+
   //       if (refreshedData?.data) {
   //         setExpenseDetails(refreshedData.data);
   //       }
-  
+
   //       showToast('Success', 'Expense updated successfully', 'success');
-  
+
   //       if (route.params?.refreshExpenseList) {
   //         await route.params.refreshExpenseList();
   //       }
-  
+
   //       setIsEditModalVisible(false);
   //     }
   //   } catch (error: any) {
@@ -1087,7 +1087,7 @@ const SingleExpenseScreen = () => {
       console.log('🔍 Starting update process...');
       console.log('🔍 Current editExpenseData:', editExpenseData);
       console.log('🔍 Selected category:', selectedCategory);
-  
+
       // Clear previous errors
       setErrors({
         expenseCategoryName: '',
@@ -1098,11 +1098,11 @@ const SingleExpenseScreen = () => {
         settlementMode: '',
         settlementDate: '',
       });
-  
+
       // Validation
       let valid = true;
       let newErrors: any = {};
-  
+
       if (!editExpenseData.expenseName || editExpenseData.expenseName.trim() === '') {
         newErrors.expenseName = 'Expense name is required';
         valid = false;
@@ -1110,17 +1110,17 @@ const SingleExpenseScreen = () => {
         newErrors.expenseName = 'Expense name cannot exceed 100 characters';
         valid = false;
       }
-  
+
       if (!selectedCategory || !selectedCategory.categoryName) {
         newErrors.expenseCategoryName = 'Expense category is required';
         valid = false;
       }
-  
+
       if (!editExpenseData.expenseAmount || editExpenseData.expenseAmount.trim() === '') {
         newErrors.expenseAmount = 'Expense amount is required';
         valid = false;
       }
-  
+
       if (!editExpenseData.expenseCreatedDate || editExpenseData.expenseCreatedDate.trim() === '') {
         newErrors.expenseCreatedDate = 'Expense created date is required';
         valid = false;
@@ -1128,49 +1128,49 @@ const SingleExpenseScreen = () => {
         newErrors.expenseCreatedDate = 'Invalid date format';
         valid = false;
       }
-  
+
       if (editExpenseData.expenseDescription && editExpenseData.expenseDescription.length > 100) {
         newErrors.expenseDescription = 'Description cannot exceed 100 characters';
         valid = false;
       }
-  
+
       if (!editExpenseData.amountSettled || editExpenseData.amountSettled.trim() === '') {
         newErrors.amountSettled = 'Amount settled is required';
         valid = false;
       }
-  
+
       // Only require settlement mode if amount settled is 'yes'
       if (editExpenseData.amountSettled === 'yes' && (!editExpenseData.settlementMode || editExpenseData.settlementMode.trim() === '')) {
         newErrors.settlementMode = 'Settlement mode is required when amount is settled';
         valid = false;
       }
-  
+
       // Only require settlement date if amount settled is 'yes'
       if (editExpenseData.amountSettled === 'yes' && (!editExpenseData.settlementDate || editExpenseData.settlementDate.trim() === '')) {
         newErrors.settlementDate = 'Settlement date is required when amount is settled';
         valid = false;
       }
-  
+
       if (!valid) {
         console.log('❌ Validation failed:', newErrors);
         setErrors(newErrors);
         return;
       }
-  
+
       console.log('✅ Validation passed, proceeding with update...');
-  
+
       setIsUpdating(true);
-  
+
       const storedCustomerId = await AsyncStorage.getItem('customerId');
       const storedSalonId = await getSalonId();
-  
+
       if (!storedCustomerId || !storedSalonId) {
         throw new Error('Missing required customer ID or salon ID');
       }
-  
+
       const isSettled = editExpenseData.amountSettled === 'yes';
       const settlementStatus = isSettled ? 'paid' : 'due'; // Always use 'paid'/'due'
-  
+
       const updateData = {
         customerId: storedCustomerId,
         salonId: storedSalonId,
@@ -1191,14 +1191,14 @@ const SingleExpenseScreen = () => {
         paymentStatus: settlementStatus,
         SettlementDate: isSettled ? editExpenseData.settlementDate : '',
       };
-  
+
       console.log('📤 Sending update data to API:', JSON.stringify(updateData, null, 2));
-  
+
       const response = await UpdateExpense(updateData);
       console.log("This is the response: ", JSON.stringify(response, null, 2));
-      
-  
-  
+
+
+
       if (response?.status === 200) {
         // Update local state immediately
         const updatedExpense = {
@@ -1222,13 +1222,14 @@ const SingleExpenseScreen = () => {
           SettlementDate: isSettled ? editExpenseData.settlementDate : '',
           paymentStatus: isSettled ? 'Paid' : 'Due'
         };
-    
+
         // Update both navigation params and local state
         navigation.setParams({ expense: updatedExpense });
         setExpenseDetails(updatedExpense);
         setIsEditModalVisible(false);
-        navigation.goBack();
-    
+        // navigation.goBack();
+        showToast('Success', 'Expense updated successfully', 'success');
+
         // Force refresh by fetching the latest data
         const refreshedData = await getSingleExpense(
           storedCustomerId,
@@ -1236,17 +1237,17 @@ const SingleExpenseScreen = () => {
           expense.expenseId,
           editExpenseData.expenseCreatedDate
         );
-    
+
         if (refreshedData?.data) {
-          setExpenseDetails(refreshedData.data);
+          setExpenseDetails(refreshedData.data.expense);
         }
-    
-        showToast('Success', 'Expense updated successfully', 'success');
-    
+
+        // showToast('Success', 'Expense updated successfully', 'success');
+
         if (route.params?.refreshExpenseList) {
           await route.params.refreshExpenseList();
         }
-        
+
       }
     } catch (error: any) {
       console.error('Error updating expense:', error);
@@ -1746,7 +1747,7 @@ const SingleExpenseScreen = () => {
               </View>
             </View> */}
 
-            <View style={styles.card}>
+            {/* <View style={styles.card}>
               <View style={styles.cardContent}>
                 <Text style={styles.cardLabel}>Payment Status</Text>
                 <Text
@@ -1760,6 +1761,31 @@ const SingleExpenseScreen = () => {
                   ]}
                 >
                   {capitalizeFirstLetter(expenseDetails?.paymentStatus) || 'Due'}
+                </Text>
+              </View>
+            </View> */}
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardLabel}>Payment Status</Text>
+                <Text
+                  style={[
+                    styles.cardValue,
+                    {
+                      color: expenseDetails?.SettlementStatus?.toLowerCase() === 'paid'
+                        ? '#4CAF50'
+                        : '#f44336'
+                    },
+                  ]}
+                >
+                  {(() => {
+                    console.log('🔍 Payment Status Debug:', {
+                      expenseDetails: expenseDetails,
+                      SettlementStatus: expenseDetails?.SettlementStatus,
+                      toLowerCase: expenseDetails?.SettlementStatus?.toLowerCase(),
+                      finalValue: expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' ? 'Paid' : 'Due'
+                    });
+                    return expenseDetails?.SettlementStatus?.toLowerCase() === 'paid' ? 'Paid' : 'Due';
+                  })()}
                 </Text>
               </View>
             </View>
@@ -2140,7 +2166,8 @@ const SingleExpenseScreen = () => {
                         expenseAmount: '',
                       }));
                     }
-                    const regex = /^\d*$/;
+                    // const regex = /^\d*$/;
+                    const regex = /^\d*\.?\d*$/; // Allows numbers and optional decimal point
                     if (regex.test(text) || text === '') {
                       if (text.length > 20) {
                         setErrors((prevErrors) => ({
@@ -2156,7 +2183,7 @@ const SingleExpenseScreen = () => {
                       handleInputChange('expenseAmount', text);
                     }
                   }}
-                  value={editExpenseData.expenseAmount}
+                  value={editExpenseData.expenseAmount.toString()}
                 />
                 {errors.expenseAmount && (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>

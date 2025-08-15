@@ -1332,6 +1332,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   servicesTable: {
+    marginBottom: responsiveHeight(3),
     paddingHorizontal: responsiveWidth(3)
   },
   tableHeader: {

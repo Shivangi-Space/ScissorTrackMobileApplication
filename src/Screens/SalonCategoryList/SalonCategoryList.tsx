@@ -213,7 +213,7 @@ const SalonCategoryList = ({ route, navigation }: { route: any; navigation: any 
     </View>
   );
 };
-
+  
 const styles = StyleSheet.create({
   container: {
     flex: 1,

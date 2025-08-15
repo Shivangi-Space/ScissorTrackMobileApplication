@@ -4851,19 +4851,38 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         value={String(
                                                             employeeData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || '',
                                                         )}
-                                                        onChangeText={value =>
+                                                        // onChangeText={value =>
+                                                        //     setEmployeeData((prevData: any) => ({
+                                                        //         ...prevData,
+                                                        //         employeeSalaryDetails: {
+                                                        //             ...prevData.employeeSalaryDetails,
+                                                        //             salaryType: {
+                                                        //                 ...prevData.employeeSalaryDetails
+                                                        //                     .salaryType,
+                                                        //                 fixedSalary: { fixedSalaryValue: value },
+                                                        //             },
+                                                        //         },
+                                                        //     }))
+                                                        // }
+                                                        onChangeText={value => {
                                                             setEmployeeData((prevData: any) => ({
-                                                                ...prevData,
-                                                                employeeSalaryDetails: {
-                                                                    ...prevData.employeeSalaryDetails,
-                                                                    salaryType: {
-                                                                        ...prevData.employeeSalaryDetails
-                                                                            .salaryType,
-                                                                        fixedSalary: { fixedSalaryValue: value },
-                                                                    },
+                                                              ...prevData,
+                                                              employeeSalaryDetails: {
+                                                                ...prevData.employeeSalaryDetails,
+                                                                salaryType: {
+                                                                  ...prevData.employeeSalaryDetails.salaryType,
+                                                                  fixedSalary: { fixedSalaryValue: value },
                                                                 },
-                                                            }))
-                                                        }
+                                                              },
+                                                            }));
+                                                          
+                                                            // ✅ Validation error clear kar do agar user type kare
+                                                            setValidationErrors(prev => ({
+                                                              ...prev,
+                                                              fixedSalaryValue: ''
+                                                            }));
+                                                          }}
+                                                          
                                                     />
                                                     {validationErrors?.fixedSalaryValue && (
                                                         <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
@@ -5028,7 +5047,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         value={
                                                             employeeData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || ''
                                                         }
-                                                        onChangeText={value =>
+                                                        onChangeText={value =>{
                                                             setEmployeeData(prevData => ({
                                                                 ...prevData,
                                                                 employeeSalaryDetails: {
@@ -5040,6 +5059,11 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     },
                                                                 },
                                                             }))
+                                                            setValidationErrors(prev => ({
+                                                                ...prev,
+                                                                fixedSalaryValue: ''
+                                                              }));
+                                                        }
                                                         }
                                                     />
                                                     {validationErrors?.fixedSalaryValue && (
