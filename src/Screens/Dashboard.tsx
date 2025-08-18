@@ -573,48 +573,6 @@ useEffect(() => {
     }
   };
 
-  // useEffect(() => {
-  //   // Only fetch data when we have all required params and valid range
-  //   if (customerId && salonId) {
-  //     if (selectedRange === 'Custom') {
-  //       // For custom range, only fetch if both dates are selected
-  //       if (customStartDate && customEndDate) {
-  //         console.log('🎯 Fetching data for Custom range with dates:', { customStartDate, customEndDate });
-  //         fetchDashboardData();
-  //       }
-  //     } else {
-  //       // For non-custom ranges, fetch immediately
-  //       console.log('🎯 Fetching data for range:', selectedRange);
-  //       fetchDashboardData();
-  //     }
-  //   }
-  // }, [customerId, salonId, selectedRange, customStartDate, customEndDate]);
-
-  // const handleRangeSelection = (range: string) => {
-  //   if (range === selectedRange) return;
-
-  //   console.log('🔄 Switching from', selectedRange, 'to', range);
-
-  //   // Immediately reset card data to 0 when switching ranges
-  //   setCardData({ expense: '0', earnings: '0', serviceIncome: '0', netProfit: '0' });
-  //   setAllInvoice([]);
-  //   setFilteredInvoiceData([]);
-
-  //   // Reset custom dates when switching away from custom range
-  //   if (selectedRange === 'Custom' && range !== 'Custom') {
-  //     setCustomStartDate('');
-  //     setCustomEndDate('');
-  //   }
-
-  //   // Set the new range - useEffect will handle the data fetching
-  //   setSelectedRange(range);
-
-  //   // ❌ REMOVE THESE LINES - useEffect will handle fetching
-  //   // setTimeout(() => {
-  //   //   fetchDashboardData();
-  //   // }, 100);
-  // };
-
   useEffect(() => {
     // Only fetch data when we have all required params and valid range
     if (customerId && salonId) {

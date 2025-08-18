@@ -926,7 +926,10 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         leftButtonType='back'
       />
 
-      <ScrollView>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+      >
         <View style={styles.container2}>
           <View style={{ alignItems: 'center' }}>
             {/* Salon name */}

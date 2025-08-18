@@ -775,52 +775,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         setSalaryTypeData(salaryOptions[selectedType] || []);
     };
 
-    // const handleSalaryTypeChange = (selectedSalaryType: any) => {
-    //     let salaryTypeStructure;
-
-    //     if (selectedSalaryType === 'fixed') {
-    //         salaryTypeStructure = {
-    //             fixedSalary: {
-    //                 fixedSalaryValue: 0,
-    //             },
-    //         };
-    //     } else if (selectedSalaryType === 'commission') {
-    //         salaryTypeStructure = {
-    //             commissionSalary: {
-    //                 targetBased: null,
-    //                 services: [
-    //                     {
-    //                         serviceId: '',
-    //                         commissionValue: 0,
-    //                         targetValue: 0,
-    //                     },
-    //                 ],
-    //             },
-    //         };
-    //     } else if (selectedSalaryType === 'hourly') {
-    //         salaryTypeStructure = {
-    //             hourlySalary: {
-    //                 perHourSalary: 0,
-    //             },
-    //         };
-    //     } else {
-    //         salaryTypeStructure = {}; // fallback
-    //     }
-
-    //     setEmployeeData((prevData: any) => ({
-    //         ...prevData,
-    //         employeeSalaryDetails: {
-    //             ...prevData.employeeSalaryDetails,
-    //             type: selectedSalaryType,
-    //             salaryType: salaryTypeStructure,
-    //         },
-    //     }));
-    //     setValidationErrors((prevErrors) => ({
-    //         ...prevErrors,
-    //         salaryType: '',
-    //     }));
-    // };
-
     const handleSalaryTypeChange = (selectedSalaryType: any) => {
         let salaryTypeStructure;
 
@@ -1018,19 +972,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     }, [customerId, idSalon]);
 
 
-    // Handle dropdown selection
-    // const handleSkillSelect = (skill: string) => {
-    //   if (!selectedSkills.includes(skill)) {
-    //     const updatedSkills = [...selectedSkills, skill];
-    //     setSelectedSkills(updatedSkills);
-    //     setEmployeeData(prevData => ({
-    //       ...prevData,
-    //       employeeSkills: updatedSkills
-    //     }));
-    //   }
-    //   setShowDropdown(false);
-    // };
-
     const handleSkillSelect = (item: Skill) => {
         const exists = selectedSkills.some(s => s.skillId === item.skillId);
         let updatedSkills;
@@ -1046,40 +987,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
         console.log('After selection:', updatedSkills);
     };
-
-    // const handleAddManualSkill = () => {
-    //     if (!newSkill.trim()) {
-    //         setSkillError('This field is required'); // show error
-    //         return;
-    //     }
-
-    //     const newSkillItem: Skill = {
-    //         skillId: Date.now().toString(),
-    //         skillName: newSkill.trim()
-    //     };
-
-    //     // Add to available skills list
-    //     setSkills(prevSkills => [...prevSkills, newSkillItem]);
-
-    //     // Automatically select the new skill
-    //     handleSkillSelect(newSkillItem);
-
-    //     setNewSkill('');
-    //     setShowAddSkillModal(false);
-
-    //     // Toast.show({
-    //     //     type: 'success',
-    //     //     text1: 'Skill added and selected successfully',
-    //     //     position: 'bottom',
-    //     //     visibilityTime: 3000,
-    //     //     autoHide: true,
-    //     // });
-    //     showToast(
-    //         'Success',
-    //         'Skill added successfully',
-    //         'success'
-    //     )
-    // };
 
     const handleAddManualSkill = async () => {
         try {
@@ -1356,18 +1263,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             };
         }, [customerId, idSalon]),
     );
-    // const getSalonIdFromLocalStorage = async () => {
-    //     try {
-    //         customerIdw = await AsyncStorage.getItem('customerId');
-    //         salonIds = await AsyncStorage.getItem('salonId');
 
-    //         setSalonId(idSalon);
-    //         setcustomerId(customerIdw);
-    //     } catch (err) { }
-    // };
-    // useEffect(() => {
-    //     getSalonIdFromLocalStorage();
-    // }, []);
     useEffect(() => {
         const getSalonIdFromLocalStorage = async () => {
             try {
@@ -1465,60 +1361,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         const colorIndex = index % color.length;
         return color[colorIndex];
     };
-
-    // const resetForm = () => {
-    //     // Reset main employee data
-    //     setEmployeeData({
-    //         userCustomerId: '',
-    //         customerId: customerId,
-    //         salonId: idSalon,
-    //         employeeName: '',
-    //         employeeEmail: '',
-    //         employeeGender: '',
-    //         employeeMobileNumber: '',
-    //         employeeAddress: '',
-    //         employeeDOB: '',
-    //         employeeJobRole: '',
-    //         employeeJoiningDate: '',
-    //         employeeShiftTime: [],
-    //         employeeType: '',
-    //         employeeSkills: [],
-    //         employeeCertificates: [],
-    //         employeeStatus: '',
-    //         employeeSalaryDetails: {
-    //             type: '',
-    //             salaryType: {
-    //                 fixedSalary: { fixedSalaryValue: 0 },
-    //                 commissionSalary: {
-    //                     targetBased: 'No',
-    //                     services: [{ serviceId: '', commissionValue: 0, targetValue: 0 }],
-    //                 },
-    //                 hourlySalary: { perHourSalary: 0 },
-    //             },
-    //         },
-    //     });
-
-    //     // Reset all other states
-    //     setSelectedSkills([]);
-    //     setSelectedJoiningDate(null);
-    //     setSelectedDOB(null);
-    //     setSelectedDate(null);
-    //     setCertificatePreview(null);
-    //     setCertificateBase64(null);
-    //     setValidationErrors({});
-    //     setSalaryTypeData([]);
-    //     setSelectedService(null);
-    //     setSelectedServiceDetails(null);
-    //     setWorkingHours({
-    //         Mon: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //         Tue: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //         Wed: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //         Thu: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //         Fri: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //         Sat: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //         Sun: { start: '00:00', end: '00:00', startPeriod: 'AM', endPeriod: 'PM' },
-    //     });
-    // };
 
     const resetForm = () => {
         setEmployeeData({
@@ -1798,25 +1640,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         { label: 'Freelance', value: 'Freelance' },
     ];
 
-    // const handleDateChange = (date: Date, type: 'dob' | 'joining') => {
-    //   const formattedDate = moment(date).format('DD/MM/YYYY');
-
-    //   if (type === 'joining') {
-    //     setSelectedJoiningDate(formattedDate);
-    //     setEmployeeData(prevData => ({
-    //       ...prevData,
-    //       employeeJoiningDate: formattedDate // Make sure this matches the API field name
-    //     }));
-    //     setJoiningCalendarVisible(false);
-    //   } else if (type === 'dob') {
-    //     setSelectedDOB(formattedDate);
-    //     setEmployeeData(prevData => ({
-    //       ...prevData,
-    //       employeeDOB: formattedDate
-    //     }));
-    //     setCalendarVisible(false);
-    //   }
-    // };
 
     const handleDateChange = (event: any, selectedDate?: Date) => {
         setShowDatePicker(false);
@@ -2268,12 +2091,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     };
     const debouncedHandleDelete = debounce(handleDeletService, 100);
 
-    // const singleEmployeeData = async (employeeId: any ) => {
-    //   const res = await getSingleEmployee (customerId, idSalon, employeeId);
-    //   setEmployeeData(res.data.employeeId);
-    //   setEmployeeData(res.data);
-    // }
-
     const singleEmployeeData = async (value: any) => {
         try {
             const response = await getSingleEmployee(
@@ -2383,15 +2200,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
             .transform((curr, orig) => (orig === '' ? null : curr))
             .required('This field is required'),
 
-        // employeeJoiningDate: yup
-        //     .string()
-        //     .matches(
-        //         /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[012])\/(19|20)\d\d$/,
-        //         'Date must be in DD/MM/YYYY format'
-        //     )
-        //     .transform((curr, orig) => (orig === '' ? null : curr)),
-        // .required('This field is required'),
-
         employeeJoiningDate: yup
             .string()
             .nullable()
@@ -2448,36 +2256,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 .transform((curr, orig) => (orig === '' ? null : curr)),
         }),
 
-        // employeeSalaryDetails: yup.object().shape({
-        //     salaryStructure: yup.object().shape({
-        //         employeeSalaryValue: yup
-        //             .string()
-        //             .matches(/^\d*\.?\d+$/, ' Salary Value must be a valid number')
-
-        //             .max(15, 'Salary Value must be up to 15 characters')
-        //             .nullable()
-        //             .transform((curr, orig) => (orig === '' ? null : curr)),
-        //         employeeSalaryTarget: yup
-        //             .string()
-        //             .matches(/^\d*\.?\d+$/, ' Salary Target must be a valid number')
-
-        //             .max(15, 'Salary Target must be up to 15 characters')
-        //             .nullable()
-        //             .transform((curr, orig) => (orig === '' ? null : curr)),
-        //         employeeIncentivePercentage: yup
-        //             .string()
-        //             .matches(/^\d+$/, 'Incentive percentage must contain only numbers')
-        //             .test('is-valid-percentage', 'Invalid percentage', value => {
-        //                 if (value) {
-        //                     const intValue = parseInt(value, 10);
-        //                     return intValue >= 0 && intValue <= 100;
-        //                 }
-        //                 return true;
-        //             })
-        //             .nullable()
-        //             .transform((curr, orig) => (orig === '' ? null : curr)),
-        //     }),
-        // }),
         employeeSalaryDetails: yup.object().shape({
             type: yup
                 .string()
@@ -2595,12 +2373,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         { label: '12 hour', value: '12 hour' },
     ];
 
-    // const WorkingHoursModal = ({ visible, onClose }) => {
-    // const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    // const [workingHours, setWorkingHours] = useState(
-    //   days.map(day => ({ day, start: '00:00 AM', end: '00:00 AM' }))
-    // );
-
     const [active, setActive] = useState([]);
 
     const activeData = (allList: any) => {
@@ -2688,18 +2460,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         }, [customerId, idSalon, refreshKey]),
     );
 
-    // Add this function to handle time changes
-    // const handleTimeChange = (time: Date) => {
-    //   const formattedTime = moment(time).format('HH:mm');
-    //   setWorkingHours(prev => ({
-    //     ...prev,
-    //     [activeTimeField.day]: {
-    //       ...prev[activeTimeField.day],
-    //       [activeTimeField.field]: formattedTime,
-    //     },
-    //   }));
-    //   setTimePickerVisible(false);
-    // };
     const resetShiftTimes = () => {
         if (isAutoFillEnabled) {
             // If Auto Fill is enabled, reset only error — keep times as-is
@@ -2914,14 +2674,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 shadowColor: '#000',
                                 shadowOpacity: 0.08,
                                 shadowRadius: 8,
-                                elevation: 5,
+                                // elevation: 5,
                                 marginBottom: responsiveHeight(5),
                             }}
 
                         >
                             <ScrollView
-                                showsVerticalScrollIndicator={false}
-                                // keyboardShouldPersistTaps="handled"
+                                // showsVerticalScrollIndicator={false}
+                                keyboardShouldPersistTaps="handled"
                                 contentContainerStyle={{ paddingBottom: responsiveHeight(10) }}>
                                 <Text style={{
                                     marginLeft: responsiveWidth(3.4),
@@ -2975,49 +2735,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 ) : null}
 
                                 {/* Mobile Number */}
-                                {/* <View style={{ marginBottom: responsiveHeight(0), }}>
-                            <Text style={{
-                                color: '#666',
-                                fontSize: responsiveFontSize(1.6),
-                                fontWeight: '500',
-                                marginLeft: responsiveWidth(3.5),
-                                marginTop: responsiveHeight(1),
-                                marginBottom: responsiveHeight(1)
-                            }}>Mobile number *</Text>
-                            <TextInput
-                                style={{
-                                    backgroundColor: '#f5f5f5',
-                                    borderRadius: responsiveWidth(3),
-                                    paddingHorizontal: responsiveWidth(4),
-                                    height: responsiveHeight(6),
-                                    marginBottom: responsiveHeight(1),
-                                    fontSize: responsiveFontSize(1.7),
-                                    marginHorizontal: responsiveWidth(3.5),
-                                    borderWidth: 0,
-                                    color: '#000',
-                                    fontWeight: '400'
-                                }}
-                                placeholder="Enter mobile number"
-                                placeholderTextColor={'grey'}
-                                onChangeText={text =>
-                                    handleInputChange('employeeMobileNumber', text)
-                                }
-                                value={employeeData.employeeMobileNumber}
-                                keyboardType="numeric"
-                            />
-                        </View>
-                        {validationErrors.employeeMobileNumber && (
-                            <Text
-                                style={{
-                                    color: 'red',
-                                    fontSize: 10,
-                                    marginLeft: responsiveWidth(3.5),
-
-                                    marginBottom: responsiveHeight(1),
-                                }}>
-                                {validationErrors.employeeMobileNumber}
-                            </Text>
-                        )} */}
                                 <View style={{ marginBottom: responsiveHeight(0) }}>
                                     <Text style={{
                                         color: '#666',
@@ -3142,6 +2859,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         </Text>
                                     )}
                                 </View>
+
                                 {/* Email */}
                                 <View style={{ marginBottom: responsiveHeight(0), }}>
                                     <Text style={{
@@ -3385,6 +3103,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 }}>
                                     Professional Information
                                 </Text>
+
                                 {/* Job Role */}
                                 <JobRoleDropdown
                                     customerId={customerId}
@@ -3470,7 +3189,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 </View>
 
                                 {/* Shift Time */}
-
                                 <View style={{ marginBottom: responsiveHeight(0), }}>
                                     <Text style={{
                                         color: '#666',
@@ -3676,91 +3394,9 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 </TouchableOpacity>
                                             </View>
 
-                                            <ScrollView style={styles.timePickerContainer}>
-                                                {/* {Object.entries(workingHours).map(
-                                            ([day, hours]) => (
-                                                <View key={day} style={styles.dayRow}>
-                                                    <Text style={styles.dayText}>{day}</Text>
-                                                    <View style={styles.timeInputContainer}>
-                                                        <TouchableOpacity
-                                                            style={styles.timeInput}
-                                                            onPress={() => {
-                                                                setActiveTimeField({
-                                                                    day,
-                                                                    field: 'start',
-                                                                });
-                                                                setTimePickerVisible(true);
-                                                            }}>
-                                                            <Text
-                                                                style={{
-                                                                    color: 'grey',
-                                                                }}>
-                                                                {hours.start || '00:00'}
-                                                            </Text>
-                                                        </TouchableOpacity>
-
-                                                        <TouchableOpacity
-                                                            style={styles.periodButton}
-                                                            onPress={() => {
-                                                                setWorkingHours(prev => ({
-                                                                    ...prev,
-                                                                    [day]: {
-                                                                        ...prev[day],
-                                                                        // period: prev[day].period === 'AM' ? 'PM' : 'AM'
-                                                                        startPeriod:
-                                                                            prev[day].startPeriod === 'AM'
-                                                                                ? 'PM'
-                                                                                : 'AM',
-                                                                    },
-                                                                }));
-                                                            }}>
-                                                            <Text style={styles.periodText}>
-                                                                {hours.startPeriod}
-                                                            </Text>
-                                                        </TouchableOpacity>
-
-                                                        <Text style={styles.toText}>to</Text>
-
-                                                        <TouchableOpacity
-                                                            style={styles.timeInput}
-                                                            onPress={() => {
-                                                                setActiveTimeField({
-                                                                    day,
-                                                                    field: 'end',
-                                                                });
-                                                                setTimePickerVisible(true);
-                                                            }}>
-                                                            <Text
-                                                                style={{
-                                                                    color: 'grey',
-                                                                }}>
-                                                                {hours.end || '00:00'}
-                                                            </Text>
-                                                        </TouchableOpacity>
-
-                                                        <TouchableOpacity
-                                                            style={styles.periodButton}
-                                                            onPress={() => {
-                                                                setWorkingHours(prev => ({
-                                                                    ...prev,
-                                                                    [day]: {
-                                                                        ...prev[day],
-                                                                        // period: prev[day].period === 'AM' ? 'PM' : 'AM'
-                                                                        endPeriod:
-                                                                            prev[day].endPeriod === 'AM'
-                                                                                ? 'PM'
-                                                                                : 'AM',
-                                                                    },
-                                                                }));
-                                                            }}>
-                                                            <Text style={styles.periodText}>
-                                                                {hours.endPeriod}
-                                                            </Text>
-                                                        </TouchableOpacity>
-                                                    </View>
-                                                </View>
-                                            ),
-                                        )} */}
+                                            <ScrollView style={styles.timePickerContainer}
+                                                keyboardShouldPersistTaps="handled"
+                                            >
                                                 {Object.entries(workingHours).map(([day, hours]) => {
                                                     const fullDayName = fullDayMap[day]; // Convert "Mon" → "Monday"
                                                     const isClosed = closedDays.includes(fullDayName.toLowerCase()); // Match against normalized closedDays
@@ -3959,186 +3595,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                         alignItems: 'center',
                                         gap: responsiveWidth(3),
                                     }}>
-                                        {/* Conditional rendering based on skills availability */}
-                                        {/* {skills.length === 0 ? (
-            // Show "No skills found" placeholder when no skills available
-            <View
-                style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    width: responsiveWidth(70),
-                    justifyContent: 'center',
-                    marginBottom: responsiveHeight(1)
-                }}>
-                <Text
-                    style={{
-                        color: '#888',
-                        fontSize: responsiveFontSize(1.7),
-                    }}>
-                    No skills found
-                </Text>
-            </View>
-        ) : (
-            <Dropdown
-                style={{
-                    backgroundColor: '#f5f5f5',
-                    borderColor: '#e5e5e5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    width: responsiveWidth(70),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400',
-                }}
-                itemTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5),
-                }}
-                placeholderStyle={{
-                    color: selectedSkills.length > 0 ? '#000' : '#888',
-                    fontSize: responsiveFontSize(1.7),
-                }}
-                containerStyle={{
-                    borderRadius: responsiveWidth(2),
-                    marginVertical: responsiveHeight(0.2),
-                    overflow: 'hidden',
-                    zIndex: 999999,
-                    elevation: 999999,
-                }}
-                selectedTextStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.7),
-                    paddingVertical: responsiveHeight(0.5),
-                }}
-                inputSearchStyle={{
-                    color: 'black',
-                    fontSize: responsiveFontSize(2),
-                    borderRadius: responsiveWidth(3),
-                    backgroundColor: '#fff',
-                    borderBottomWidth: 1,
-                    borderBottomColor: '#e5e5e5',
-                    paddingVertical: 10,
-                    paddingHorizontal: 15,
-                }}
-                data={
-                    Array.isArray(skills) && skills.length > 0
-                        ? skills.map(skill => ({
-                            skillId: skill.skillId,
-                            skillName: skill.skillName,
-                            disabled: false,
-                        }))
-                        : []
-                }
-                maxHeight={300}
-                labelField="skillName"
-                valueField="skillId"
-                placeholder={
-                    selectedSkills.length === 0
-                        ? "Select skills"
-                        : selectedSkills.length > 3
-                            ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
-                            : selectedSkills.map(skill => skill.skillName).join(', ')
-                }
-                value={selectedSkills
-                    .filter(skill => skill.skillId !== 'no-skill')
-                    .map(skill => skill.skillId)
-                }
-                onChange={(item) => {
-                    if (item.disabled) return;
-                    handleSkillSelect(item);
-                }}
-                containerStyle={{
-                    borderRadius: responsiveWidth(3),
-                    backgroundColor: '#FFFFFF',
-                    marginTop: 2,
-                    elevation: 10,
-                    zIndex: 10,
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.1,
-                    shadowRadius: 4,
-                }}
-                activeColor="#E194D3"
-                search
-                searchPlaceholder="Search skills..."
-                searchPlaceholderStyle={{
-                    color: '#666666',
-                    fontSize: responsiveFontSize(1.8),
-                    fontFamily: 'Roboto-Regular'
-                }}
-                searchInputStyle={{
-                    color: '#000',
-                    fontSize: responsiveFontSize(1.8),
-                    fontFamily: 'Roboto-Regular',
-                    borderBottomWidth: 1,
-                    borderBottomColor: '#e5e5e5',
-                    paddingVertical: 8,
-                    backgroundColor: '#fff',
-                
-                }}
-                searchPlaceholderStyle={{
-                    color: '#666666',
-                    fontSize: responsiveFontSize(1.8),
-                    fontFamily: 'Roboto-Regular',
-                    // Make sure placeholder is visible
-                    opacity: 1,
-                }}
-                showsVerticalScrollIndicator={true}
-                dropdownPosition="bottom"
-                multiple={true}
-                iconStyle={{
-                    tintColor: '#8A2BE2',
-                    marginRight: responsiveWidth(5),
-                    display: 'flex'
-                }}
-                renderItem={(item) => {
-                    const isSelected = selectedSkills.some(skill => skill.skillId === item.skillId);
-                    return (
-                        <View
-                            style={{
-                                paddingVertical: responsiveHeight(1),
-                                paddingHorizontal: responsiveWidth(3),
-                                borderRadius: responsiveWidth(2),
-                                backgroundColor: isSelected ? '#E194D3' : 'transparent',
-                                zIndex: 999999,
-                                elevation: 999999,
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: isSelected ? '#fff' : '#000',
-                                    fontSize: responsiveFontSize(1.7),
-                                    paddingVertical: responsiveHeight(0.5),
-                                    paddingLeft: responsiveWidth(2),
-                                    fontWeight: isSelected ? '600' : '400',
-                                }}
-                            >
-                                {capitalizeFirstLetter(item.skillName)}
-                            </Text>
-                        </View>
-                    );
-                }}
-                renderSelectedItem={({ item }) => {
-                    if (item.skillId === 'no-skill') return null;
-                    return (
-                        <View style={{ marginRight: 5 }}>
-                            <Text style={{
-                                color: '#000',
-                                fontSize: responsiveFontSize(1.8),
-                            }}>
-                                {item.skillName}
-                            </Text>
-                        </View>
-                    );
-                }}
-            />
-        )} */}
 
                                         {skills.length === 0 ? (
                                             // Show "No skills found" placeholder when no skills available
@@ -4372,158 +3828,158 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 accessible={false}
                                             >
                                                 <View style={{
-                                                backgroundColor: '#fff',
-                                                borderTopLeftRadius: responsiveWidth(5),
-                                                borderTopRightRadius: responsiveWidth(5),
-                                                overflow: 'hidden',
-                                                maxHeight: responsiveHeight(55),
-                                                width: '100%',
-                                                zIndex: 9999999,
-                                                elevation: 9999999,
-                                            }}>
-                                                {/* Gradient Header */}
-                                                <LinearGradient
-                                                    colors={['#273186', '#E194D3']}
-                                                    start={{ x: 0.1, y: 0.1 }}
-                                                    end={{ x: 1, y: 0.5 }}
-                                                    style={{
-                                                        borderTopLeftRadius: responsiveWidth(5),
-                                                        borderTopRightRadius: responsiveWidth(5),
-                                                        paddingVertical: responsiveHeight(3),
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                    }}
-                                                >
-                                                    <Text style={{
-                                                        color: '#fff',
-                                                        fontSize: responsiveFontSize(2.5),
-                                                        fontWeight: '700',
-                                                    }}>Add Skill</Text>
-                                                </LinearGradient>
-                                                <View style={{
                                                     backgroundColor: '#fff',
-                                                    borderBottomLeftRadius: 20,
-                                                    borderBottomRightRadius: 20,
-                                                    paddingTop: 20,
-                                                    paddingBottom: 10,
-                                                    paddingHorizontal: responsiveWidth(3.5),
+                                                    borderTopLeftRadius: responsiveWidth(5),
+                                                    borderTopRightRadius: responsiveWidth(5),
+                                                    overflow: 'hidden',
+                                                    maxHeight: responsiveHeight(55),
+                                                    width: '100%',
+                                                    zIndex: 9999999,
+                                                    elevation: 9999999,
                                                 }}>
-                                                    <Text style={{
-                                                        color: '#666',
-                                                        fontSize: responsiveFontSize(1.6),
-                                                        fontWeight: '500',
-                                                        marginBottom: responsiveHeight(1),
-                                                    }}>Skill name *</Text>
-                                                    {/* Input field for new skill */}
-                                                    <TextInput
+                                                    {/* Gradient Header */}
+                                                    <LinearGradient
+                                                        colors={['#273186', '#E194D3']}
+                                                        start={{ x: 0.1, y: 0.1 }}
+                                                        end={{ x: 1, y: 0.5 }}
                                                         style={{
-                                                            backgroundColor: '#f5f5f5',
-                                                            borderColor: '#e5e5e5',
-                                                            borderRadius: responsiveWidth(3),
-                                                            paddingHorizontal: responsiveWidth(4),
-                                                            height: responsiveHeight(6),
-                                                            marginBottom: responsiveHeight(1),
-                                                            fontSize: responsiveFontSize(1.7),
-                                                            borderWidth: 0,
-                                                            color: '#000',
-                                                            fontWeight: '400'
-                                                        }}
-                                                        placeholder="Enter skill name"
-                                                        placeholderTextColor={'grey'}
-                                                        value={newSkill}
-                                                        // onChangeText={(text) => {
-                                                        //     setNewSkill(text);
-                                                        //     if (text.trim()) setSkillError('');
-                                                        // }}
-                                                        onChangeText={(text) => {
-                                                            setNewSkill(text);
-                                                            if (!text.trim()) {
-                                                                setSkillError('This field is required');
-                                                            } else if (text.length > 50) {
-                                                                setSkillError('Skill name cannot exceed 50 characters');
-                                                            } else {
-                                                                setSkillError('');
-                                                            }
-                                                        }}
-                                                    />
-                                                    {skillError ? (
-                                                        <Text style={{
-                                                            color: 'red',
-                                                            fontSize: 10,
-                                                            marginLeft: responsiveWidth(0),
-                                                            marginBottom: responsiveHeight(1),
-                                                        }}>
-                                                            {skillError}
-                                                        </Text>
-                                                    ) : null}
-                                                    {/* Buttons */}
-                                                    <View
-                                                        style={{
-                                                            flexDirection: 'row',
-                                                            justifyContent: 'space-between',
+                                                            borderTopLeftRadius: responsiveWidth(5),
+                                                            borderTopRightRadius: responsiveWidth(5),
+                                                            paddingVertical: responsiveHeight(3),
                                                             alignItems: 'center',
-                                                            width: '100%',
-                                                            backgroundColor: '#fff',
-                                                            marginBottom: responsiveHeight(0),
-                                                            paddingTop: 14,
-                                                            marginHorizontal: responsiveWidth(0.5),
-                                                            gap: responsiveWidth(4),
+                                                            justifyContent: 'center',
                                                         }}
                                                     >
-                                                        <TouchableOpacity
-                                                            onPress={() => {
-                                                                setNewSkill('');
-                                                                setSkillError('');
-                                                                setShowAddSkillModal(false); // 👈 Cancel ka kaam
-                                                                Keyboard.dismiss(); // 👈 Keyboard close
-                                                                // setShowAddSkillModal(false);
-                                                            }}
+                                                        <Text style={{
+                                                            color: '#fff',
+                                                            fontSize: responsiveFontSize(2.5),
+                                                            fontWeight: '700',
+                                                        }}>Add Skill</Text>
+                                                    </LinearGradient>
+                                                    <View style={{
+                                                        backgroundColor: '#fff',
+                                                        borderBottomLeftRadius: 20,
+                                                        borderBottomRightRadius: 20,
+                                                        paddingTop: 20,
+                                                        paddingBottom: 10,
+                                                        paddingHorizontal: responsiveWidth(3.5),
+                                                    }}>
+                                                        <Text style={{
+                                                            color: '#666',
+                                                            fontSize: responsiveFontSize(1.6),
+                                                            fontWeight: '500',
+                                                            marginBottom: responsiveHeight(1),
+                                                        }}>Skill name *</Text>
+                                                        {/* Input field for new skill */}
+                                                        <TextInput
                                                             style={{
-                                                                backgroundColor: '#fff',
-                                                                borderRadius: 10,
-                                                                borderWidth: 1.5,
-                                                                borderColor: '#E8E7E7',
-                                                                flex: 1,
+                                                                backgroundColor: '#f5f5f5',
+                                                                borderColor: '#e5e5e5',
+                                                                borderRadius: responsiveWidth(3),
+                                                                paddingHorizontal: responsiveWidth(4),
                                                                 height: responsiveHeight(6),
-                                                                justifyContent: 'center',
+                                                                marginBottom: responsiveHeight(1),
+                                                                fontSize: responsiveFontSize(1.7),
+                                                                borderWidth: 0,
+                                                                color: '#000',
+                                                                fontWeight: '400'
+                                                            }}
+                                                            placeholder="Enter skill name"
+                                                            placeholderTextColor={'grey'}
+                                                            value={newSkill}
+                                                            // onChangeText={(text) => {
+                                                            //     setNewSkill(text);
+                                                            //     if (text.trim()) setSkillError('');
+                                                            // }}
+                                                            onChangeText={(text) => {
+                                                                setNewSkill(text);
+                                                                if (!text.trim()) {
+                                                                    setSkillError('This field is required');
+                                                                } else if (text.length > 50) {
+                                                                    setSkillError('Skill name cannot exceed 50 characters');
+                                                                } else {
+                                                                    setSkillError('');
+                                                                }
+                                                            }}
+                                                        />
+                                                        {skillError ? (
+                                                            <Text style={{
+                                                                color: 'red',
+                                                                fontSize: 10,
+                                                                marginLeft: responsiveWidth(0),
+                                                                marginBottom: responsiveHeight(1),
+                                                            }}>
+                                                                {skillError}
+                                                            </Text>
+                                                        ) : null}
+                                                        {/* Buttons */}
+                                                        <View
+                                                            style={{
+                                                                flexDirection: 'row',
+                                                                justifyContent: 'space-between',
                                                                 alignItems: 'center',
+                                                                width: '100%',
+                                                                backgroundColor: '#fff',
+                                                                marginBottom: responsiveHeight(0),
+                                                                paddingTop: 14,
+                                                                marginHorizontal: responsiveWidth(0.5),
+                                                                gap: responsiveWidth(4),
                                                             }}
                                                         >
-                                                            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
-                                                        </TouchableOpacity>
-                                                        <TouchableOpacity
-                                                            // onPress={handleAddManualSkill}
-                                                            onPress={() => {
-                                                                Keyboard.dismiss(); // 👈 keyboard close karo pahle
-                                                                handleAddManualSkill(); // 👈 same click me kaam karo
-                                                              }}
-                                                            style={{
-                                                                flex: 1,
-                                                                height: responsiveHeight(6),
-                                                                borderRadius: 10,
-                                                                overflow: 'hidden',
-                                                            }}
-                                                            disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
-                                                        >
-                                                            <LinearGradient
-                                                                colors={['#273186', '#E194D3']}
-                                                                start={{ x: 0.1, y: 0.1 }}
-                                                                end={{ x: 1, y: 0.5 }}
+                                                            <TouchableOpacity
+                                                                onPress={() => {
+                                                                    setNewSkill('');
+                                                                    setSkillError('');
+                                                                    setShowAddSkillModal(false); // 👈 Cancel ka kaam
+                                                                    Keyboard.dismiss(); // 👈 Keyboard close
+                                                                    // setShowAddSkillModal(false);
+                                                                }}
                                                                 style={{
-                                                                    borderRadius: responsiveWidth(2),
+                                                                    backgroundColor: '#fff',
+                                                                    borderRadius: 10,
+                                                                    borderWidth: 1.5,
+                                                                    borderColor: '#E8E7E7',
+                                                                    flex: 1,
                                                                     height: responsiveHeight(6),
                                                                     justifyContent: 'center',
                                                                     alignItems: 'center',
                                                                 }}
                                                             >
-                                                                <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
-                                                                    {isAdding ? 'Adding...' : 'Add'}
-                                                                </Text>
-                                                            </LinearGradient>
-                                                        </TouchableOpacity>
+                                                                <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                                                            </TouchableOpacity>
+                                                            <TouchableOpacity
+                                                                // onPress={handleAddManualSkill}
+                                                                onPress={() => {
+                                                                    Keyboard.dismiss(); // 👈 keyboard close karo pahle
+                                                                    handleAddManualSkill(); // 👈 same click me kaam karo
+                                                                }}
+                                                                style={{
+                                                                    flex: 1,
+                                                                    height: responsiveHeight(6),
+                                                                    borderRadius: 10,
+                                                                    overflow: 'hidden',
+                                                                }}
+                                                                disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
+                                                            >
+                                                                <LinearGradient
+                                                                    colors={['#273186', '#E194D3']}
+                                                                    start={{ x: 0.1, y: 0.1 }}
+                                                                    end={{ x: 1, y: 0.5 }}
+                                                                    style={{
+                                                                        borderRadius: responsiveWidth(2),
+                                                                        height: responsiveHeight(6),
+                                                                        justifyContent: 'center',
+                                                                        alignItems: 'center',
+                                                                    }}
+                                                                >
+                                                                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+                                                                        {isAdding ? 'Adding...' : 'Add'}
+                                                                    </Text>
+                                                                </LinearGradient>
+                                                            </TouchableOpacity>
+                                                        </View>
                                                     </View>
                                                 </View>
-                                            </View>
                                             </TouchableWithoutFeedback>
                                         </Modal>
                                     </View>
@@ -4773,7 +4229,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                 </View>
 
                                 {/* Salary Type */}
-
                                 {employeeData?.employeeType && (
                                     <View style={{
                                         marginBottom: responsiveHeight(0)
@@ -4818,6 +4273,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
                                     </View>
                                 )}
+
                                 {/* New view */}
                                 {employeeData?.employeeType === 'Full-time' && (
                                     <>
@@ -4866,23 +4322,23 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         // }
                                                         onChangeText={value => {
                                                             setEmployeeData((prevData: any) => ({
-                                                              ...prevData,
-                                                              employeeSalaryDetails: {
-                                                                ...prevData.employeeSalaryDetails,
-                                                                salaryType: {
-                                                                  ...prevData.employeeSalaryDetails.salaryType,
-                                                                  fixedSalary: { fixedSalaryValue: value },
+                                                                ...prevData,
+                                                                employeeSalaryDetails: {
+                                                                    ...prevData.employeeSalaryDetails,
+                                                                    salaryType: {
+                                                                        ...prevData.employeeSalaryDetails.salaryType,
+                                                                        fixedSalary: { fixedSalaryValue: value },
+                                                                    },
                                                                 },
-                                                              },
                                                             }));
-                                                          
+
                                                             // ✅ Validation error clear kar do agar user type kare
                                                             setValidationErrors(prev => ({
-                                                              ...prev,
-                                                              fixedSalaryValue: ''
+                                                                ...prev,
+                                                                fixedSalaryValue: ''
                                                             }));
-                                                          }}
-                                                          
+                                                        }}
+
                                                     />
                                                     {validationErrors?.fixedSalaryValue && (
                                                         <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
@@ -5047,7 +4503,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         value={
                                                             employeeData?.employeeSalaryDetails?.salaryType?.fixedSalary?.fixedSalaryValue || ''
                                                         }
-                                                        onChangeText={value =>{
+                                                        onChangeText={value => {
                                                             setEmployeeData(prevData => ({
                                                                 ...prevData,
                                                                 employeeSalaryDetails: {
@@ -5062,7 +4518,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             setValidationErrors(prev => ({
                                                                 ...prev,
                                                                 fixedSalaryValue: ''
-                                                              }));
+                                                            }));
                                                         }
                                                         }
                                                     />
