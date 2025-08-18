@@ -247,19 +247,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   };
 
   const fetchEmployees = async () => {
-  try {
-    const response = await getAllEmployeeList(customerId, salonId);
-    if (response?.data) {
-      const formatted = response.data.map((employee: any) => ({
-        label: employee.employeeName,
-        value: employee.employeeId,
-        employeeType: employee.employeeType,
-        salaryDetails: employee.employeeSalaryDetails,
-      }));
-      setEmployeeList(formatted);
-    }
-  } catch {}
-};
+    try {
+      const response = await getAllEmployeeList(customerId, salonId);
+      if (response?.data) {
+        const formatted = response.data.map((employee: any) => ({
+          label: employee.employeeName,
+          value: employee.employeeId,
+          employeeType: employee.employeeType,
+          salaryDetails: employee.employeeSalaryDetails,
+        }));
+        setEmployeeList(formatted);
+      }
+    } catch { }
+  };
 
   const getSalonIdFromLocalStorage = async () => {
     try {
@@ -343,7 +343,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     }
   }, [customerId, salonId]);
 
-   const handleAddNewCustomer = async (formData: any) => {
+  const handleAddNewCustomer = async (formData: any) => {
     if (isProcessingCustomer) return; // Prevent duplicate submissions
     setIsProcessingCustomer(true);
 
@@ -942,10 +942,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       if (item && item.isAddNew) {
         const searchedName = item.searchTerm || "";    // Yeh search box ka value hai
         // Set state, ab searchedProductName bhi pass karein:
-      setAddInventoryModalPrefillName(searchedName);
-      setShowAddInventoryModal(true);
+        setAddInventoryModalPrefillName(searchedName);
+        setShowAddInventoryModal(true);
 
-      setSearchProductQuery('');
+        setSearchProductQuery('');
         // Handle adding new product - directly open AddInventoryModal
         setShowAddProductModal(false); // Ensure AddProductModal is closed
         setShowAddInventoryModal(true); // Open AddInventoryModal directly
@@ -1805,6 +1805,16 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
                 <TouchableOpacity
                   onPress={() => {
+                    // setShowAddServiceFormModal(true);
+                    setServiceModalData({
+                      id: '',
+                      name: '',         // <=== always pass blank for "+" button!
+                      amount: 0,
+                      count: 1,
+                      employeeId: '',
+                      employeeName: '',
+                      employeeCommission: 0
+                    });
                     setShowAddServiceFormModal(true);
                   }}
                 >
@@ -2239,7 +2249,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             onClose={() => {
               setShowAddInventoryModal(false);
               fetchProducts(); // This will reload the products list
-               setAddInventoryModalPrefillName(""); 
+              setAddInventoryModalPrefillName("");
             }}
             onProductAdded={handleNewProductAdded}
             customerIds={customerId}
