@@ -22,6 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 import AddServiceFormModal from './AddServiceModal';
+import EmployeeFormModal from '../EmployeeFormModal';
 
 interface Service {
     id: string;
@@ -60,7 +61,7 @@ interface AddServiceModalProps {
     initialData?: Service;
 }
 
-const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onServiceAdd, initialData }) => {
+const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = ({ visible, onClose, onServiceAdd, initialData}) => {
     const [serviceData, setServiceData] = useState<Service>({
         id: Date.now().toString(),
         name: '',
@@ -90,6 +91,8 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
     const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
     const [commissionOption, setCommissionOption] = useState<string>('');
     const [customCommission, setCustomCommission] = useState<string>('');
+    const [showEmployeeFormModal, setShowEmployeeFormModal] = useState(false);
+    const [internalEmployees, setInternalEmployees] = useState<any[]>(employees);
 
     const capitalizeFirstLetter = (string: string) => {
         return string.charAt(0).toUpperCase() + string.slice(1);
@@ -122,25 +125,59 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
             setSalonId(org.salonId);
         }
     }, [org]);
+    // useEffect(() => {
+    //     if (visible && initialData) {
+    //         setServiceData(initialData);
+    //     }
+    // }, [visible, initialData]);
+    // Instantly patch service name on modal open, prioritizing initialData
     useEffect(() => {
-        if (visible && initialData) {
-            setServiceData(initialData);
+        if (visible) {
+            if (initialData && initialData.name) {
+                setServiceData(prev => ({
+                    ...prev,
+                    ...initialData,
+                    name: initialData.name   // Always set directly
+                }));
+            } else if (initialData) {
+                setServiceData(prev => ({
+                    ...prev,
+                    ...initialData,
+                    name: ''   // Fallback; show blank if missing
+                }));
+            }
         }
     }, [visible, initialData]);
 
-    useEffect(() => {
-        if (visible && initialData) {
-            setServiceData(initialData);
+    // useEffect(() => {
+    //     if (visible && initialData) {
+    //         setServiceData(initialData);                 // Pre-fill service info (including name)
+    //     }
+    // }, [visible, initialData]);
 
-            // If the service has an employeeId, try to find and select the employee
-            if (initialData.employeeId) {
-                const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
-                if (selectedEmp) {
-                    setSelectedEmployee(selectedEmp);
-                }
+    // useEffect(() => {
+    //     if (visible && initialData) {
+    //         setServiceData(initialData);
+
+    //         // If the service has an employeeId, try to find and select the employee
+    //         if (initialData.employeeId) {
+    //             const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
+    //             if (selectedEmp) {
+    //                 setSelectedEmployee(selectedEmp);
+    //             }
+    //         }
+    //     }
+    // }, [visible, initialData, employees]);
+    // Only sync selected employee when initialData changes
+    useEffect(() => {
+        if (visible && initialData && initialData.employeeId) {
+            const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
+            if (selectedEmp) {
+                setSelectedEmployee(selectedEmp);
             }
         }
     }, [visible, initialData, employees]);
+
 
     useEffect(() => {
         getCustomerIdFromLocalStorage();
@@ -161,6 +198,13 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
     }, [org]);
 
     useEffect(() => {
+  if (visible && initialData) {
+    setServiceData(initialData);
+  }
+}, [visible, customerId, salonId]);
+
+
+    useEffect(() => {
         if (visible) {
             // Always fetch services and employees when modal opens
             if (customerId && salonId) {
@@ -174,6 +218,16 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
             }
         }
     }, [visible, customerId, salonId]); // Add visible as dependency
+    useEffect(() => {
+        setInternalEmployees(employees);
+    }, [employees]);
+    // useEffect(() => {
+    //     if (visible) {
+    //         if (customerId && salonId) {
+    //             fetchEmployees();                        // Fetch employees each time modal opens
+    //         }
+    //     }
+    // }, [visible, customerId, salonId]);
 
     useEffect(() => {
         if (!visible) {
@@ -196,7 +250,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
             const response = await getAllServiceList(customerId, salonId);
             if (response?.data) {
                 const formattedServices = response.data.map((service: any) => ({
-                    label: service.serviceName,
+                    label: capitalizeFirstLetter(service.serviceName),
                     value: service.serviceId,
                     serviceAmount: service.currentServiceAmount,
                     defaultServiceCommission: service.defaultServiceCommission,
@@ -565,7 +619,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                 visible={visible}
                 style={{
                     margin: 0,
-                    marginHorizontal: responsiveWidth(0),
+                    marginHorizontal: responsiveWidth(3.5),
                     justifyContent: 'flex-end',
                     // height: responsiveHeight(80),
                     marginTop: responsiveHeight(10),
@@ -601,7 +655,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                     // marginLeft: responsiveWidth(2),
                                     marginTop: responsiveHeight(1),
                                     marginBottom: responsiveHeight(1),
-                                }}>Service name</Text>
+                                }}>Service name *</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                     {services.length === 0 ? (
                                         <View style={{
@@ -757,7 +811,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                     fontWeight: '500',
                                     marginBottom: responsiveHeight(1),
                                 }}>Select employee *</Text>
-                                <Dropdown
+                                {/* <Dropdown
                                     style={{
                                         backgroundColor: '#f5f5f5',
                                         borderRadius: responsiveWidth(3),
@@ -834,6 +888,139 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                         </View>
                                     )}
                                 />
+                                {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null} */}
+
+                                <View style={[styles.inputGroup, { flexDirection: 'row', alignItems: 'center' }]}>
+                                    <View style={{
+                                        flex: 1
+                                    }}>
+                                        {employees.length === 0 ? (
+                                            <View
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    justifyContent: 'center',
+                                                    marginBottom: responsiveHeight(1),
+                                                }}>
+                                                <Text style={{
+                                                    color: '#888',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                }}>
+                                                    No employees found
+                                                </Text>
+                                            </View>
+                                        ) : (
+                                            <Dropdown
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    borderWidth: 0,
+                                                }}
+                                                placeholderStyle={{
+                                                    color: '#888',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingVertical: responsiveHeight(0.5),
+                                                }}
+                                                selectedTextStyle={{
+                                                    color: '#000',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingVertical: responsiveHeight(0.5),
+                                                }}
+                                                itemTextStyle={{
+                                                    color: '#000',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingVertical: responsiveHeight(0.5),
+                                                }}
+                                                inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                                                containerStyle={{
+                                                    borderRadius: responsiveWidth(3),
+                                                    backgroundColor: '#FFFFFF',
+                                                    marginTop: 2,
+                                                    elevation: 5,
+                                                    shadowColor: '#000',
+                                                    shadowOffset: { width: 0, height: 2 },
+                                                    shadowOpacity: 0.1,
+                                                    shadowRadius: 4,
+                                                }}
+                                                data={employees}
+                                                maxHeight={180}
+                                                labelField="label"
+                                                valueField="value"
+                                                placeholder="Select employee"
+                                                searchPlaceholder="Search employee"
+                                                value={serviceData.employeeId}
+                                                onChange={handleEmployeeSelect}
+                                                onFocus={fetchEmployees}
+                                                iconStyle={{
+                                                    tintColor: '#6643b5',
+                                                    marginLeft: responsiveWidth(8),
+                                                    backgroundColor: '#f5f5f5',
+                                                    display: employees.length === 0 ? 'none' : undefined, // Hides icon if empty
+                                                }}
+                                                disable={employees.length === 0}
+                                                activeColor="#E194D3"
+                                                dropdownPosition="bottom"
+                                                renderItem={(item, selected) => (
+                                                    <View style={{
+                                                        paddingVertical: responsiveHeight(1),
+                                                        paddingHorizontal: responsiveWidth(3),
+                                                        borderRadius: responsiveWidth(2),
+                                                        backgroundColor: selected ? '#E194D3' : 'transparent',
+                                                    }}>
+                                                        <Text style={{
+                                                            color: selected ? '#fff' : '#000',
+                                                            fontSize: responsiveFontSize(1.7),
+                                                            paddingLeft: responsiveWidth(2),
+                                                        }}>
+                                                            {item.label}
+                                                        </Text>
+                                                        {item.employeeType && (
+                                                            <Text style={{
+                                                                color: selected ? '#eee' : '#666',
+                                                                fontSize: responsiveFontSize(1.4),
+                                                                paddingLeft: responsiveWidth(2),
+                                                            }}>
+                                                                {item.employeeType} • {item.salaryDetails?.type}
+                                                            </Text>
+                                                        )}
+                                                    </View>
+                                                )}
+                                            />
+                                        )}
+                                    </View>
+                                    <TouchableOpacity
+                                        onPress={() => setShowEmployeeFormModal(true)}
+                                        style={{
+                                            marginLeft: responsiveWidth(2),
+                                            borderRadius: responsiveWidth(2),
+                                            width: responsiveHeight(5.5),
+                                            height: responsiveHeight(5.5),
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                        }}
+                                    >
+                                        <LinearGradient
+                                            colors={['#E194D3', '#273186']}
+                                            start={{ x: 0.65, y: 0.95 }}
+                                            end={{ x: 0.41, y: 0.01 }}
+                                            locations={[0, 1]}
+                                            style={{
+                                                height: responsiveHeight(5),
+                                                width: responsiveHeight(5),
+                                                borderRadius: responsiveHeight(3),
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            }}
+                                        >
+                                            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                                        </LinearGradient>
+                                    </TouchableOpacity>
+                                </View>
                                 {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
                             </View>
 
@@ -974,7 +1161,31 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({ visible, onClose, onS
                                 </LinearGradient>
                             </TouchableOpacity>
                         </View>
+                        <EmployeeFormModal
+                            visible={showEmployeeFormModal}
+                            setVisible={setShowEmployeeFormModal}
+                            onClose={() => setShowEmployeeFormModal(false)}
+                            onSubmit={async (newEmployee) => {
+                                try {
+                                    setShowEmployeeFormModal(false); // Close EmployeeFormModal after create
+                                    setEmployees(prev => [...prev, newEmployee]); // Add new employee to list
+
+                                    // Optionally, show a success message:
+                                    Toast.show({
+                                        type: 'success',
+                                        text1: 'Employee created successfully',
+                                        position: 'bottom',
+                                    });
+                                    await fetchEmployees();
+
+                                } catch (error) {
+                                    // Handle errors as needed
+                                }
+                            }}
+                        />
+
                     </View>
+
                 </KeyboardAvoidingView>
             </Modal>
 
@@ -1003,7 +1214,7 @@ const styles = StyleSheet.create({
         borderTopLeftRadius: responsiveWidth(5),
         borderTopRightRadius: responsiveWidth(5),
         padding: 0,
-        width: '90%',
+        width: '91.5%',
         maxHeight: '90%',
         marginTop: Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(10),
         overflow: 'hidden',

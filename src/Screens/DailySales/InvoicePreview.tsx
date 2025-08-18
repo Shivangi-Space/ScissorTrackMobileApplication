@@ -1131,7 +1131,9 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                   <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
                   {/* </View> */}
                   {/* <View style={[styles.cellContainer]}> */}
-                  <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                  <Text style={[styles.cellText,{
+                      marginLeft: 5
+                    }]}>₹ {afterDiscount.toFixed(2)}</Text>
                   {/* </View> */}
 
                 </View>
@@ -1183,7 +1185,9 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                     <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
                     {/* </View> */}
                     {/* <View style={[styles.cellContainer]}> */}
-                    <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
+                    <Text style={[styles.cellText,{
+                      marginLeft: 5
+                    }]}>₹ {afterDiscount.toFixed(2)}</Text>
                     {/* </View> */}
 
                   </View>
@@ -1404,12 +1408,14 @@ const styles = StyleSheet.create({
     color: '#333',
     textAlign: 'center',
     flexWrap: 'wrap',       // wrapping allow kare
-    width: responsiveWidth(18), // har column ki apni fix width
+    width: responsiveWidth(16), // har column ki apni fix width
+    // backgroundColor: 'red',
+    marginRight: 2,
   },
   serviceName: {
     fontSize: 12,
     color: '#333',
-    textAlign: 'left',
+    textAlign: 'center',
     flexWrap: 'wrap',
     width: responsiveWidth(15), // SERVICE column thoda bada
   },

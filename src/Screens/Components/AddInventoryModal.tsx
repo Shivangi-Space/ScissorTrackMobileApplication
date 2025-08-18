@@ -42,6 +42,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   visible,
   onClose,
   onProductAdded,
+   searchedProductName,
 }) => {
   const navigation = useNavigation();
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -229,6 +230,15 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       fetchProductCategories();
     }
   }, [customerIds, salonId]);
+  
+useEffect(() => {
+  if (searchedProductName) {
+    setProductFormData((prev) => ({
+      ...prev,
+      name: searchedProductName      // Product name prefill karo
+    }));
+  }
+}, [searchedProductName, visible]);
 
 
   // Add focus effect to refresh inventory and reset search
@@ -552,81 +562,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     }
   };
 
-  // const handleAddProduct = async () => {
-  //   try {
-  //     const errors = {
-  //       name: !productFormData.name ? 'This field is required' : '',
-  //       brand: !selectedBrand ? 'This field is required' : '',
-  //       price: !productFormData.price ? 'This field is required' : '',
-  //       stock: !productFormData.stock ? 'This field is required' : '',
-  //       category: !selectedProductCategory ? 'This field is required' : '',
-  //       inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
-  //     };
-
-  //     setFormErrors(errors);
-  //     if (Object.values(errors).some(error => error !== '')) {
-  //       return;
-  //     }
-
-  //     setIsAdding(true);
-
-  //     // Build the productPayload object according to API requirements
-  //     const productPayload = {
-  //       customerId: customerIds,
-  //       salonId: salonId,
-  //       inventoryType: productFormData.inventoryType, // "inventory" or "expense"
-  //       productName: productFormData.name,
-  //       brandId: selectedBrand.brandId,
-  //       price: parseFloat(productFormData.price),
-  //       productCategoryId: selectedProductCategory.categoryId,
-  //       sku: productFormData.sku || null, // Send null if empty
-  //       stockDetails: {
-  //         stockQuantity: parseInt(productFormData.stock)
-  //       }
-  //     };
-
-  //     console.log('Creating product with payload:', productPayload);
-  //     const response = await createProduct(productPayload);
-  //     console.log('Product creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Product added successfully',
-  //         type: 'success',
-  //         position: 'bottom',
-  //         visibilityTime: 3000,
-  //         autoHide: true,
-  //       });
-  //       resetProductForm();
-  //       setFormErrors({
-  //         name: '',
-  //         brand: '',
-  //         price: '',
-  //         stock: '',
-  //         category: '',
-  //         inventoryType: ''
-  //       });
-
-  //       onClose();
-  //       setIsModalVisible(false);
-  //       fetchProducts();
-  //     } else {
-  //       throw new Error(response?.message || 'Failed to add product');
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding product:', error);
-  //     Toast.show({
-  //       text1: error?.response?.data?.message || error.message || 'Failed to add product',
-  //       type: 'error',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   } finally {
-  //     setIsAdding(false);
-  //   }
-  // };
-
   const handleAddProduct = async () => {
     try {
       // Validate fields
@@ -769,7 +704,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         justifyContent: 'flex-end',
         marginHorizontal: responsiveWidth(4.1),
       }}
-
     >
       <KeyboardAvoidingView
         behavior="padding"

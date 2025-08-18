@@ -400,7 +400,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-
+{/* 
         <AppProfileScreenHeader
           title="Invoice Details"
           renderRight={
@@ -410,7 +410,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
               </Text>
             </TouchableOpacity>
           }
-        />
+        /> */}
 
         <View style={styles.loadingContent}>
           <ActivityIndicator size="large" color="#6C33A3" />
