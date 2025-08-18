@@ -1043,36 +1043,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     }
   }, [serviceFormData]);
 
-  // const resetAddServiceForm = () => {
-  //   setServiceFormData({
-  //     customerId: '',
-  //     salonId: '',
-  //     serviceId: '',
-  //     serviceCategoryId: '',
-  //     serviceCategoryName: '',
-  //     serviceName: '',
-  //     serviceDescription: '',
-  //     serviceAmount: '',
-  //     avgProcessingTime: '',
-  //     repetitionCount: '',
-  //     repetitionIntervalDays: '',
-  //     serviceProviderEmployees: [],
-  //     defaultServiceCommission: '',
-  //   });
-  //   setVailidationErrors({
-  //     serviceCategoryId: '',
-  //     serviceName: '',
-  //     serviceAmount: '',
-  //     avgProcessingTime: '',
-  //     serviceProviderEmployees: '',
-  //     defaultServiceCommission: '',
-  //     repetitionCount: '',
-  //     repetitionIntervalDays: '',
-  //   });
-  // };
-
-
-  // ✅ Updated resetAddServiceForm function
   const resetAddServiceForm = () => {
     setServiceFormData({
       customerId: customerIds, // Keep these as they're needed
@@ -1655,35 +1625,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1),
                 }}>Service amount *</Text>
-                {/* <TextInput
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
-                      fontSize: responsiveFontSize(1.7),
-                      borderWidth: 0,
-                      color: '#000',
-                      fontWeight: '400'
-                    }}
-                    placeholder="Enter service amount"
-                    placeholderTextColor="#888"
-                    keyboardType="numeric"
-                    value={
-                      isServiceAmountFocused || serviceFormData.serviceAmount === ''
-                        ? serviceFormData.serviceAmount
-                        : formatIndianNumber(serviceFormData.serviceAmount)
-                    }
-                    onFocus={() => setIsServiceAmountFocused(true)}
-                    onBlur={() => setIsServiceAmountFocused(false)}
-                    onChangeText={text => {
-                      // Accept empty string or valid numbers (including 0)
-                      if (text === '' || (/^\d*\.?\d{0,2}$/.test(text) && !isNaN(Number(text)))) {
-                        handleInputChange('serviceAmount', text);
-                      }
-                    }}
-                  /> */}
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1708,23 +1649,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
                   onFocus={() => setIsServiceAmountFocused(true)}
                   onBlur={() => setIsServiceAmountFocused(false)}
-                  // onChangeText={(text) => {
-                  //   handleInputChange('serviceAmount', text);
 
-                  //   const amount = Number(text);
-
-                  //   if (!isNaN(amount) && amount > 999999999999999) {
-                  //     setVailidationErrors((prev) => ({
-                  //       ...prev,
-                  //       serviceAmount: 'Service amount is too large. Use a smaller number',
-                  //     }));
-                  //   } else {
-                  //     setVailidationErrors((prev) => ({
-                  //       ...prev,
-                  //       serviceAmount: '',
-                  //     }));
-                  //   }
-                  // }}
                   onChangeText={(text) => {
                     const sanitized = sanitizeAmountInput(text);
                     handleInputChange('serviceAmount', sanitized);
@@ -2208,97 +2133,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                               }));
                             }
                           }}
-                          // renderLeftIcon={() => (
-                          //   <ScrollView
-                          //     horizontal
-                          //     showsHorizontalScrollIndicator={false}
-                          //     style={{
-                          //       flex: 1,
-                          //       minWidth: responsiveWidth(50),
-                          //       maxWidth: responsiveWidth(80),
-                          //     }}
-                          //     contentContainerStyle={{
-                          //       alignItems: 'center',
-                          //       flexGrow: 1,
-                          //       paddingRight: responsiveWidth(2),
-                          //     }}>
-                          //     {serviceFormData.serviceProviderEmployees?.length > 0 ? (
-                          //       // ✅ Show selected employees as chips
-                          //       (() => {
-                          //         const selectedEmployees = employeeList.filter(emp =>
-                          //           serviceFormData.serviceProviderEmployees.includes(emp.employeeId)
-                          //         );
-
-                          //         // ✅ If no matching employees found, show placeholder
-                          //         if (selectedEmployees.length === 0) {
-                          //           return (
-                          //             <Text
-                          //               style={{
-                          //                 color: '#888',
-                          //                 fontSize: responsiveFontSize(1.7),
-                          //                 paddingVertical: responsiveHeight(0.5),
-                          //               }}>
-                          //               Select employees
-                          //             </Text>
-                          //           );
-                          //         }
-
-                          //         // ✅ Show selected employee chips
-                          //         return selectedEmployees.map(emp => (
-                          //           <TouchableOpacity
-                          //             key={emp.employeeId}
-                          //             onPress={() => {
-                          //               const newSelected = serviceFormData.serviceProviderEmployees.filter(
-                          //                 id => id !== emp.employeeId
-                          //               );
-                          //               handleInputChange('serviceProviderEmployees', newSelected);
-                          //             }}
-                          //             style={{
-                          //               backgroundColor: '#F4F6F8',
-                          //               paddingHorizontal: responsiveWidth(2),
-                          //               paddingVertical: responsiveHeight(0.5),
-                          //               borderRadius: responsiveWidth(2),
-                          //               marginRight: responsiveWidth(1),
-                          //               flexDirection: 'row',
-                          //               alignItems: 'center',
-                          //               minWidth: responsiveWidth(20),
-                          //               maxWidth: responsiveWidth(40),
-                          //             }}>
-                          //             <Text
-                          //               style={{
-                          //                 color: '#000',
-                          //                 fontSize: responsiveFontSize(1.6),
-                          //                 marginRight: responsiveWidth(1),
-                          //                 flexShrink: 1,
-                          //               }}
-                          //               numberOfLines={1}>
-                          //               {emp.employeeName}
-                          //             </Text>
-                          //             <Text
-                          //               style={{
-                          //                 color: '#6643b5',
-                          //                 fontSize: responsiveFontSize(1.8),
-                          //                 fontWeight: 'bold',
-                          //                 marginLeft: responsiveWidth(1),
-                          //               }}>
-                          //               ×
-                          //             </Text>
-                          //           </TouchableOpacity>
-                          //         ));
-                          //       })()
-                          //     ) : (
-                          //       // ✅ Show placeholder only when no employees are selected
-                          //       <Text
-                          //         style={{
-                          //           color: '#888',
-                          //           fontSize: responsiveFontSize(1.7),
-                          //           paddingVertical: responsiveHeight(0.5),
-                          //         }}>
-                          //         Select employees
-                          //       </Text>
-                          //     )}
-                          //   </ScrollView>
-                          // )}
                           renderLeftIcon={() => (
                             <ScrollView
                               horizontal
@@ -2446,12 +2280,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
                   {/* ➕ Add button */}
                   <TouchableOpacity
-                    // onPress={() => {
-                    //   navigation.navigate('Employee', {
-                    //     openAddEmployeeModal: true,
-                    //     fromAddService: true, // ✅ flag to track source
-                    //   });
-                    // }}
                     onPress={() => setShowEmployeeModal(true)}
                     style={{
                       marginLeft: responsiveWidth(2),
@@ -2502,34 +2330,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   fetchEmployees(); // Refresh employee list after closing
                   setDropdownKey(prev => prev + 1); // ✅ Force dropdown refresh
                 }}
-                // onSubmit={async (newEmployee) => {
-                //   try {
-                //     // Close the modal first
-                //     setShowEmployeeModal(false);
 
-                //     // Add the new employee to the list
-                //     setEmployeeList((prev) => [...prev, newEmployee]);
-
-                //     // Update selected employees
-                //     handleInputChange('serviceProviderEmployees', [
-                //       ...(serviceFormData.serviceProviderEmployees || []),
-                //       newEmployee.employeeId,
-                //     ]);
-
-                //     // ✅ Force dropdown refresh immediately
-                //     setDropdownKey(prev => prev + 1);
-
-                //     // Refresh the employee list after short delay
-                //     setTimeout(async () => {
-                //       await fetchEmployees();
-                //       // Force another refresh
-                //       setDropdownKey(prev => prev + 1);
-                //     }, 100);
-
-                //   } catch (error) {
-                //     console.error('Error handling new employee:', error);
-                //   }
-                // }}
                 onSubmit={async (newEmployee) => {
                   try {
                     setShowEmployeeModal(false);
@@ -2542,12 +2343,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       'Employee created successfully',
                       'success'
                     );
-
-                    // DON'T automatically add to selected employees
-                    // handleInputChange('serviceProviderEmployees', [
-                    //   ...(serviceFormData.serviceProviderEmployees || []),
-                    //   newEmployee.employeeId,
-                    // ]);
 
                   } catch (error) {
                     console.error('Error handling new employee:', error);
@@ -2586,10 +2381,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     placeholderTextColor="#888"
                     keyboardType="numeric"
                     value={serviceFormData.defaultServiceCommission}
-                    // onChangeText={text => {
-                    //   const numericValue = text.replace(/[^0-9]/g, '');
-                    //   handleInputChange('defaultServiceCommission', numericValue);
-                    // }}
                     onChangeText={text => {
                       // Only allow numbers and empty string
                       const numericValue = text.replace(/[^0-9]/g, '');
@@ -2613,12 +2404,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     <Text style={{ fontSize: responsiveFontSize(1.8), color: '#000' }}>%</Text>
                   )}
                 </View>
-                {/* 
-                                        {Number(serviceFormData.defaultServiceCommission) > 100 && (
-                                          <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
-                                            Commission can't exceed 100%
-                                          </Text>
-                                        )} */}
 
                 {vailidationErrors.defaultServiceCommission ? (
                   <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
@@ -2631,12 +2416,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
                 )}
 
-
-                {/* {vailidationErrors.defaultServiceCommission && (
-                        <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginLeft: responsiveWidth(2) }}>
-                          {vailidationErrors.defaultServiceCommission}
-                        </Text>
-                      )} */}
               </View>
 
 

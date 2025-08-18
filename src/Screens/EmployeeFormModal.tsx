@@ -174,6 +174,23 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     const phoneInput = useRef(null);
     const [countryList, setCountryList] = useState<CountryItem[]>([]);
 
+    // Keyboard visibility
+    const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+    useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+        setKeyboardVisible(true);
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+        setKeyboardVisible(false);
+    });
+
+    return () => {
+        showSubscription.remove();
+        hideSubscription.remove();
+    };
+}, []);
+
     // console.log(org);
 
     useEffect(() => {
@@ -2663,7 +2680,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                             }}>Add Employee</Text>
                         </LinearGradient>
                         <ScrollView
-                            keyboardShouldPersistTaps="handled"
+                            keyboardShouldPersistTaps="always"
                             showsVerticalScrollIndicator={false}
                             style={{
                                 backgroundColor: '#fff',
@@ -2681,7 +2698,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                         >
                             <ScrollView
                                 // showsVerticalScrollIndicator={false}
-                                keyboardShouldPersistTaps="handled"
+                                keyboardShouldPersistTaps="always"
                                 contentContainerStyle={{ paddingBottom: responsiveHeight(10) }}>
                                 <Text style={{
                                     marginLeft: responsiveWidth(3.4),
@@ -3395,7 +3412,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             </View>
 
                                             <ScrollView style={styles.timePickerContainer}
-                                                keyboardShouldPersistTaps="handled"
+                                                keyboardShouldPersistTaps="always"
                                             >
                                                 {Object.entries(workingHours).map(([day, hours]) => {
                                                     const fullDayName = fullDayMap[day]; // Convert "Mon" → "Monday"
@@ -3618,7 +3635,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                             </View>
                                         ) : (
                                             <ScrollView
-                                                keyboardShouldPersistTaps="handled"
+                                                keyboardShouldPersistTaps="always"
                                             >
                                                 <Dropdown
                                                     keyboardShouldPersistTaps="handled"
@@ -3711,10 +3728,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }}
                                                     activeColor="#E194D3"
                                                     flatListProps={{
-                                                        keyboardShouldPersistTaps: 'handled',
+                                                        keyboardShouldPersistTaps: 'always',
                                                     }}
                                                     scrollViewProps={{
-                                                        keyboardShouldPersistTaps: 'handled',
+                                                        keyboardShouldPersistTaps: 'always',
                                                     }}
                                                     search
                                                     searchPlaceholder="Search skills..."
