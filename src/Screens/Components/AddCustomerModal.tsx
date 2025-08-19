@@ -232,7 +232,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
       if (client.clientName && client.clientName.trim().length > 100) {
         setValidationErrors(prev => ({
           ...prev,
-          clientName: 'Customer name can\'t exceed 100 characters',
+          clientName: 'Customer name cnnot exceed 100 characters',
         }));
         return;
       }

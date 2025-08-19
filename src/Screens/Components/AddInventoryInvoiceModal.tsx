@@ -1078,7 +1078,7 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
                                                                 color: '#000',
                                                                 fontWeight: '400',
                                                             }}
-                                                            placeholder="Enter custom commission %"
+                                                            placeholder="Enter custom commission"
                                                             placeholderTextColor="grey"
                                                             keyboardType="numeric"
                                                             value={customCommission}

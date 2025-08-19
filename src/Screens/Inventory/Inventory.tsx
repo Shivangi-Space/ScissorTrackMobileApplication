@@ -22,7 +22,7 @@ import { AuthContext } from '../Context/authContext';
 import { useInitialData } from '../useInitialData';
 import axios from 'axios';
 import { createProduct, createBrand, getAllBrand, getProductCategoryList, createProductCategory, getAllProducts } from '../../Store/Api';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ProductDetails from '../ParticularProductFolder/ProductDetails';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -34,6 +34,7 @@ import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastMo
 
 const Inventory = () => {
   const navigation = useNavigation();
+  const route = useRoute();
   const [selectedCategory, setSelectedCategory] = useState('All');
   // Add state for search
   const [searchFocused, setSearchFocused] = useState(false);
@@ -58,6 +59,7 @@ const Inventory = () => {
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
   const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [isAddingBrand, setIsAddingBrand] = useState(false);
 
   const validateInventoryName = (name) => {
     if (name.length > 100) {
@@ -221,6 +223,19 @@ const Inventory = () => {
       fetchProductCategories();
     }
   }, [customerIds, salonId]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (route.params?.showDeletedToast) {
+        setTimeout(() => {
+          showToast('Success', 'Inventory deleted successfully', 'success');
+        }, 1000); // 2 second delay for better UX
+
+        // Clear the param so the toast is not shown again
+        navigation.setParams({ showDeletedToast: undefined });
+      }
+    }, [route.params])
+  );
 
   // Add focus effect to refresh inventory and reset search
   useEffect(() => {
@@ -524,6 +539,7 @@ const Inventory = () => {
     }
 
     try {
+       setIsAddingBrand(true);
       const brandPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -547,7 +563,7 @@ const Inventory = () => {
 
         showToast(
           'Success',
-          'Brand added successfully',
+          'Brand created successfully',
           'success'
         )
         resetBrandForm();
@@ -645,7 +661,7 @@ const Inventory = () => {
         // });
         showToast(
           'Success',
-          'Inventory added successfully',
+          'Inventory created successfully',
           'success'
         )
         resetProductForm();
@@ -1353,7 +1369,10 @@ const Inventory = () => {
                           locations={[0, 1]}
                           style={styles.updateBtnGradient}
                         >
-                          <Text style={styles.UpdateText}>Add</Text>
+                          <Text style={styles.UpdateText}>
+                            {/* Add */}
+                            {isAddingBrand ? 'Adding...' : 'Add'}
+                          </Text>
                         </LinearGradient>
                       </TouchableOpacity>
                     </View>
@@ -1620,7 +1639,7 @@ const Inventory = () => {
                               // });
                               showToast(
                                 'Success',
-                                'Category added successfully',
+                                'Category created successfully',
                                 'success'
                               )
                               fetchProductCategories();

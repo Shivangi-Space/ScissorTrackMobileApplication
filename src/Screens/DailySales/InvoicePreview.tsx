@@ -28,6 +28,7 @@ import moment from 'moment';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Share from 'react-native-share'
 import RNFetchBlob from 'rn-fetch-blob';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'> & {
   route: {
@@ -553,7 +554,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         ${invoice.services.length ? `
         <table>
           <tr>
-            <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>AFTER DISCOUNT</th>
+            <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>GRAND TOTAL</th>
           </tr>
           ${invoice.services.map(s => {
       const disc = calculateItemDiscount(s, true);
@@ -572,7 +573,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         ${invoice.products.length ? `
         <table>
           <tr>
-            <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>AFTER DISCOUNT</th>
+            <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>GRAND TOTAL</th>
           </tr>
           ${invoice.products.map(p => {
         const disc = calculateItemDiscount(p, false);
@@ -966,13 +967,11 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
       console.log('Invoice creation response: ', JSON.stringify(response, null, 2));
 
       if (response.data?.statuscode === 200) {
-        Toast.show({
-          type: 'success',
-          text1: 'Invoice created successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        showToast(
+          'Success',
+          'Invoice created successfully',
+          'success'
+        )
 
         // Navigate to invoices list with selected date
         navigation.reset({
@@ -1011,18 +1010,24 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         errorMessage = error.message;
       }
 
-      Toast.show({
-        type: 'error',
-        text1: 'Error creating invoice',
-        text2: errorMessage,
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      showToast(
+        'Error',
+        'Failed to create invoice',
+        'error'
+      )
     } finally {
       setIsLoading(false);
     }
   };
+  // width define
+  const columnsWidth = {
+    service: responsiveWidth(18),   // SERVICE name thoda bada
+    amount: responsiveWidth(15),    // amount
+    total: responsiveWidth(15),
+    discount: responsiveWidth(15),
+    grand: responsiveWidth(15)      // grand total thoda bada
+  };
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1079,7 +1084,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               />
             </View>
             <View style={styles.customerInfo}>
-              <Text style={styles.customerName}>{invoice.customer.name || '-'}</Text>
+              <Text style={styles.customerName}>{capitalizeFirstLetter(invoice.customer.name || '-')}</Text>
               <Text style={styles.customerPhone}>{invoice.customer.phone}</Text>
             </View>
             {/* <Text style={styles.invoiceDate}>{invoice.date}</Text> */}
@@ -1092,24 +1097,22 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
           <View style={styles.servicesTable}>
             <View style={styles.tableHeader}>
-              <Text style={[styles.headerCell, {
-                marginLeft: responsiveWidth(2)
-              }]}>SERVICES</Text>
-              <Text style={[styles.headerCell]}>AMOUNT</Text>
-              <Text style={[styles.headerCell]}>TOTAL</Text>
-              <Text style={[styles.headerCell]}>DISCOUNT</Text>
-              <Text style={[styles.headerCell, { marginRight: responsiveWidth(4) }]}>AFTER DISCOUNT</Text>
+              <Text style={[styles.headerCell, { width: columnsWidth.service }]}>SERVICES</Text>
+              <Text style={[styles.headerCell, { width: columnsWidth.amount }]}>AMOUNT</Text>
+              <Text style={[styles.headerCell, { width: columnsWidth.total }]}>TOTAL</Text>
+              <Text style={[styles.headerCell, { width: columnsWidth.discount }]}>DISCOUNT</Text>
+              <Text style={[styles.headerCell, { width: columnsWidth.grand }]}>GRAND TOTAL</Text>
             </View>
+
 
             {invoice.services.map((service: Service, index: number) => {
               const discount = calculateItemDiscount(service, true);
               const afterDiscount = (service.amount * service.count) - discount;
 
               return (
-                <View key={`service-${index}`} style={styles.tableRow}>
+                <View style={styles.tableRow}>
                   <View style={[{
-                    alignItems: 'center',
-                    // marginLeft: responsiveWidth(2),
+                    width: columnsWidth.service
                   }]}>
                     <Text style={styles.serviceName}>
                       {capitalizeFirstLetter(service.name)}
@@ -1121,22 +1124,16 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                       </Text>
                     )}
                   </View>
-                  {/* <View style={[styles.cellContainer]}> */}
-                  <Text style={styles.cellText}>₹ {service.amount}</Text>
-                  {/* </View> */}
-                  {/* <View style={[styles.cellContainerrr]}> */}
-                  <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
-                  {/* </View> */}
-                  {/* <View style={[styles.cellContainer]}> */}
-                  <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
-                  {/* </View> */}
-                  {/* <View style={[styles.cellContainer]}> */}
-                  <Text style={[styles.cellText,{
-                      marginLeft: 5
-                    }]}>₹ {afterDiscount.toFixed(2)}</Text>
-                  {/* </View> */}
 
+                  <Text style={[styles.cellText, { width: columnsWidth.amount }]}>₹ {formatIndianCurrency(service.amount)}</Text>
+
+                  <Text style={[styles.cellText, { width: columnsWidth.total }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
+
+                  <Text style={[styles.cellText, { width: columnsWidth.discount }]}>₹ {formatIndianCurrency(parseFloat(discount.toFixed(2)))}</Text>
+
+                  <Text style={[styles.cellText, { width: columnsWidth.grand }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
                 </View>
+
               );
             })}
           </View>
@@ -1145,12 +1142,14 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
           {invoice.products && invoice.products.length > 0 && (
             <View style={[styles.servicesTable]}>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.headerCell]}>PRODUCTS</Text>
-                <Text style={[styles.headerCell]}>AMOUNT</Text>
-                <Text style={[styles.headerCell]}>TOTAL</Text>
-                <Text style={[styles.headerCell]}>DISCOUNT</Text>
-                <Text style={[styles.headerCell]}>AFTER DISCOUNT</Text>
+              <View style={[styles.tableHeader, {
+                // gap: responsiveWidth(2.5),
+              }]}>
+                <Text style={[styles.headerCell, { width: columnsWidth.service }]}>PRODUCTS</Text>
+                <Text style={[styles.headerCell, { width: columnsWidth.amount }]}>AMOUNT</Text>
+                <Text style={[styles.headerCell, { width: columnsWidth.total }]}>TOTAL</Text>
+                <Text style={[styles.headerCell, { width: columnsWidth.discount }]}>DISCOUNT</Text>
+                <Text style={[styles.headerCell, { width: columnsWidth.grand }]}>GRAND TOTAL</Text>
 
               </View>
 
@@ -1161,9 +1160,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                 return (
                   <View key={`product-${index}`} style={styles.tableRow}>
                     <View style={[{
-                      alignItems: 'center',
-                      // marginLeft: responsiveWidth(2),
-                      // marginRight: responsiveWidth(2)
+                      width: columnsWidth.service
                     }]}>
                       <Text style={styles.serviceName}>
                         {capitalizeFirstLetter(product.name)}
@@ -1175,20 +1172,10 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                         </Text>
                       )}
                     </View>
-                    {/* <View style={[styles.cellContainer]}> */}
-                    <Text style={styles.cellText}>₹ {product.amount}</Text>
-                    {/* </View> */}
-                    {/* <View style={[styles.cellContainerrr]}> */}
-                    <Text style={styles.cellText}>₹ {afterDiscount.toFixed(2)}</Text>
-                    {/* </View> */}
-                    {/* <View style={[styles.cellContainer]}> */}
-                    <Text style={styles.cellText}>₹ {discount.toFixed(2)}</Text>
-                    {/* </View> */}
-                    {/* <View style={[styles.cellContainer]}> */}
-                    <Text style={[styles.cellText,{
-                      marginLeft: 5
-                    }]}>₹ {afterDiscount.toFixed(2)}</Text>
-                    {/* </View> */}
+                    <Text style={[styles.cellText, { width: columnsWidth.amount }]}>₹ {formatIndianCurrency(product.amount)}</Text>
+                    <Text style={[styles.cellText, { width: columnsWidth.total }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
+                    <Text style={[styles.cellText, { width: columnsWidth.discount }]}>₹ {formatIndianCurrency(parseFloat(discount.toFixed(2)))}</Text>
+                    <Text style={[styles.cellText, { width: columnsWidth.grand }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
 
                   </View>
                 );
@@ -1217,13 +1204,14 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.summaryLabel}>Payment Mode</Text>
               <Text style={styles.summaryValueee}>{invoice.paymentMode}</Text>
             </View>
-            <View style={[styles.summaryRow, styles.grandTotal]}>
-              <Text style={styles.grandTotalLabel}>GRAND TOTAL</Text>
-              <Text style={styles.grandTotalValue}>₹ {formatIndianCurrency(calculateFinalTotal())}</Text>
-            </View>
+
           </View>
         </ViewShot>
       </ScrollView>
+      <View style={[styles.summaryRow, styles.grandTotal]}>
+        <Text style={styles.grandTotalLabel}>GRAND TOTAL</Text>
+        <Text style={styles.grandTotalValue}>₹ {formatIndianCurrency(calculateFinalTotal())}</Text>
+      </View>
 
       <View style={styles.actionButtons}>
         <View style={styles.topActions}>
@@ -1263,6 +1251,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
           </TouchableOpacity>
         )}
       </View>
+      <CustomToastModal />
     </SafeAreaView>
   );
 };
@@ -1345,18 +1334,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
-    gap: responsiveWidth(3),
+    gap: responsiveWidth(4),
 
   },
-  headerCell: {
-    fontSize: 11,
-    color: '#6C33A3',
-    fontWeight: '600',
-    textAlign: 'center',
-    marginVertical: responsiveHeight(1),
-    marginHorizontal: responsiveWidth(0.2),
-    flexWrap: 'wrap',
-  },
+  // headerCell: {
+  //   fontSize: 11,
+  //   color: '#6C33A3',
+  //   fontWeight: '600',
+  //   textAlign: 'center',
+  //   marginVertical: responsiveHeight(1),
+  //   marginHorizontal: responsiveWidth(0.2),
+  //   flexWrap: 'wrap',
+  //   // backgroundColor: 'red',
+  // },
   headerCelll: {
     fontSize: 12,
     color: '#6C33A3',
@@ -1382,7 +1372,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0'
+    borderBottomColor: '#F0F0F0',
+    gap: responsiveWidth(4),
   },
   serviceNameContainer: {
     // justifyContent: 'center',
@@ -1403,27 +1394,43 @@ const styles = StyleSheet.create({
 
 
   },
+  // cellText: {
+  //   fontSize: 11,
+  //   color: '#333',
+  //   textAlign: 'left',
+  //   flexWrap: 'wrap',       // wrapping allow kare
+  //   // backgroundColor: 'red',
+  //   marginRight: 4,
+  //   marginLeft: 2,
+  // },
+  headerCell: {
+    fontSize: 11,
+    color: '#6C33A3',
+    fontWeight: '600',
+    textAlign: 'center',
+    marginVertical: responsiveHeight(1),
+  },
+
   cellText: {
     fontSize: 11,
     color: '#333',
-    textAlign: 'center',
-    flexWrap: 'wrap',       // wrapping allow kare
-    width: responsiveWidth(16), // har column ki apni fix width
-    // backgroundColor: 'red',
-    marginRight: 2,
+    textAlign: 'left',   // 👈 content left aligned
+    flexWrap: 'wrap',
   },
   serviceName: {
     fontSize: 12,
     color: '#333',
-    textAlign: 'center',
+    textAlign: 'left',
     flexWrap: 'wrap',
     width: responsiveWidth(15), // SERVICE column thoda bada
+    marginLeft: responsiveWidth(2),
   },
   serviceCommission: {
     fontSize: 11,
     color: '#666',
-    textAlign: 'center',
+    textAlign: 'left',
     marginLeft: responsiveWidth(2),
+    flexWrap: 'wrap'
   },
   summary: {
     marginTop: responsiveHeight(1.5),
@@ -1434,12 +1441,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
-    marginRight: responsiveWidth(2),
+    // marginRight: responsiveWidth(2),
   },
   summaryLabel: {
     fontSize: 14,
     color: '#666',
-    marginLeft: responsiveWidth(4),
+    marginLeft: responsiveWidth(2),
   },
   summaryValuee: {
     fontSize: 14,

@@ -236,40 +236,6 @@ const SingleExpenseScreen = () => {
   let customerIdw: any;
   let salonIds: any;
 
-  // console.log('Route Params:', route.params);
-
-  //use effect for edit form
-  // useEffect(() => {
-  //   if (route.params?.expense) {
-  //     const expense = route.params.expense;
-  //     // Parse the date string to Date object
-  //     const [day, month, year] = expense.expenseCreatedDate.split('/');
-  //     const parsedDate = new Date(
-  //       parseInt(year), // year
-  //       parseInt(month) - 1, // month (0-based)
-  //       parseInt(day) // day
-  //     );
-  //     setSelectedDate(parsedDate);
-
-  //     setEditExpenseData({
-  //       customerId: expense.customerId,
-  //       salonId: expense.salonId,
-  //       expenseName: expense.expenseName,
-  //       expenseCategoryName: expense.expenseCategoryName,
-  //       expenseAmount: expense.expenseAmount.toString(),
-  //       expenseReceipt: expense.expenseReceipt,
-  //       expenseDescription: expense.expenseDescription || '',
-  //       expenseCreatedDate: expense.expenseCreatedDate,
-  //       paymentStatus: expense.paymentStatus,
-  //       paymentMode: expense.paymentMode,
-  //       expensePaidBy: expense.expensePaidBy || 'Self',
-  //       amountSettled: expense.amountSettled || 'no', // Default to 'no' if not set
-  //       settlementMode: expense.settlementMode || '', // Default to empty if not set
-  //       settlementDate: expense.settlementDate || '', // Default to empty if not set
-  //     });
-  //   }
-  // }, [route.params?.expense]);
-
   useEffect(() => {
     if (route.params?.expense) {
       const expense = route.params.expense;
@@ -626,61 +592,6 @@ const SingleExpenseScreen = () => {
   };
 
 
-  // const handleEditPress = async () => {
-  //   try {
-  //     setIsEditModalVisible(true);
-  //     const expense = route.params?.expense;
-
-  //     if (!expense) return;
-
-  //     // Determine if amount is settled based on SettlementStatus
-  //     const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid';
-
-  //     // Initialize form data with current expense data
-  //     const initialFormData = {
-  //       customerId: expense.customerId,
-  //       salonId: expense.salonId,
-  //       expenseName: expense.expenseName,
-  //       expenseCategoryName: expense.category?.expenseCategoryName || '',
-  //       expenseAmount: expense.expenseAmount.toString(),
-  //       expenseReceipt: expense.expenseReceipt,
-  //       expenseDescription: expense.expenseDescription || '',
-  //       expenseCreatedDate: expense.expenseCreatedDate,
-  //       paymentStatus: isSettled ? 'Paid' : 'Due',
-  //       paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : 'cash',
-  //       expensePaidBy: expense.paidBy?.employeeName || 'Self',
-  //       amountSettled: isSettled ? 'yes' : 'no',
-  //       settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
-  //       settlementDate: isSettled ? expense.SettlementDate : '',
-  //     };
-
-  //     setEditExpenseData(initialFormData);
-
-  //     // Also update the expenseDetails state to maintain consistency
-  //     setExpenseDetails(prev => ({
-  //       ...prev,
-  //       SettlementStatus: isSettled ? 'paid' : 'due',
-  //       paymentStatus: isSettled ? 'Paid' : 'Due'
-  //     }));
-
-  //     // Set selected employee if paidBy exists
-  //     if (expense.paidBy) {
-  //       setSelectedPaidByEmployee({
-  //         label: expense.paidBy.employeeName,
-  //         value: expense.paidBy.employeeId
-  //       });
-  //     }
-
-  //     // Set receipt preview if exists
-  //     if (expense.expenseReceipt) {
-  //       setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
-  //       setReceiptBase64(expense.expenseReceipt);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error in handleEditPress:', error);
-  //   }
-  // };
-
   const handleEditPress = async () => {
     try {
       setIsEditModalVisible(true);
@@ -842,245 +753,6 @@ const SingleExpenseScreen = () => {
     if (!text) return '';
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
-
-  // const handleUpdateExpense = async () => {
-  //   try {
-  //     console.log('🔍 Starting update process...');
-  //     console.log('🔍 Current editExpenseData:', editExpenseData);
-  //     console.log('🔍 Selected category:', selectedCategory);
-
-  //     // Clear previous errors
-  //     setErrors({
-  //       expenseCategoryName: '',
-  //       expenseName: '',
-  //       expenseAmount: '',
-  //       expenseCreatedDate: '',
-  //       amountSettled: '',
-  //       settlementMode: '',
-  //       settlementDate: '',
-  //     });
-
-  //     // Validation
-  //     let valid = true;
-  //     let newErrors: any = {};
-
-  //     if (!editExpenseData.expenseName || editExpenseData.expenseName.trim() === '') {
-  //       newErrors.expenseName = 'Expense name is required';
-  //       valid = false;
-  //     } else if (editExpenseData.expenseName.length > 100) {
-  //       newErrors.expenseName = 'Expense name cannot exceed 100 characters';
-  //       valid = false;
-  //     }
-
-  //     if (!selectedCategory || !selectedCategory.categoryName) {
-  //       newErrors.expenseCategoryName = 'Expense category is required';
-  //       valid = false;
-  //     }
-
-  //     if (!editExpenseData.expenseAmount || editExpenseData.expenseAmount.trim() === '') {
-  //       newErrors.expenseAmount = 'Expense amount is required';
-  //       valid = false;
-  //     }
-
-  //     if (!editExpenseData.expenseCreatedDate || editExpenseData.expenseCreatedDate.trim() === '') {
-  //       newErrors.expenseCreatedDate = 'Expense created date is required';
-  //       valid = false;
-  //     } else if (!moment(editExpenseData.expenseCreatedDate, "DD/MM/YYYY", true).isValid()) {
-  //       newErrors.expenseCreatedDate = 'Invalid date format';
-  //       valid = false;
-  //     }
-
-  //     if (editExpenseData.expenseDescription && editExpenseData.expenseDescription.length > 100) {
-  //       newErrors.expenseDescription = 'Description cannot exceed 100 characters';
-  //       valid = false;
-  //     }
-
-  //     if (!editExpenseData.amountSettled || editExpenseData.amountSettled.trim() === '') {
-  //       newErrors.amountSettled = 'Amount settled is required';
-  //       valid = false;
-  //     }
-
-  //     // Only require settlement mode if amount settled is 'yes'
-  //     if (editExpenseData.amountSettled === 'yes' && (!editExpenseData.settlementMode || editExpenseData.settlementMode.trim() === '')) {
-  //       newErrors.settlementMode = 'Settlement mode is required when amount is settled';
-  //       valid = false;
-  //     }
-
-  //     // Only require settlement date if amount settled is 'yes'
-  //     if (editExpenseData.amountSettled === 'yes' && (!editExpenseData.settlementDate || editExpenseData.settlementDate.trim() === '')) {
-  //       newErrors.settlementDate = 'Settlement date is required when amount is settled';
-  //       valid = false;
-  //     }
-
-  //     if (!valid) {
-  //       console.log('❌ Validation failed:', newErrors);
-  //       setErrors(newErrors);
-  //       return;
-  //     }
-
-  //     console.log('✅ Validation passed, proceeding with update...');
-
-  //     setIsUpdating(true);
-
-  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
-  //     const storedSalonId = await getSalonId();
-
-  //     if (!storedCustomerId || !storedSalonId) {
-  //       throw new Error('Missing required customer ID or salon ID');
-  //     }
-
-  //     const isSettled = editExpenseData.amountSettled === 'yes';
-  //     const settlementStatus = isSettled ? 'paid' : 'due'; // Always use 'paid'/'due'
-
-  //     const updateData = {
-  //       customerId: storedCustomerId,
-  //       salonId: storedSalonId,
-  //       expenseId: expense.expenseId,
-  //       expenseName: editExpenseData.expenseName,
-  //       expenseAmount: parseFloat(editExpenseData.expenseAmount),
-  //       expenseDescription: editExpenseData.expenseDescription,
-  //       expenseCreatedDate: editExpenseData.expenseCreatedDate,
-  //       // paymentMode: editExpenseData.paymentMode,
-  //       paymentMode: isSettled ? editExpenseData.settlementMode : (editExpenseData.paymentMode || expense.paymentMode || 'cash'),
-  //       expenseReceipt: editExpenseData.expenseReceipt,
-  //       categoryId: selectedCategory?.categoryId,
-  //       paidBy: selectedPaidByEmployee ? {
-  //         employeeId: selectedPaidByEmployee.value,
-  //         employeeName: selectedPaidByEmployee.label
-  //       } : null,
-  //       SettlementStatus: settlementStatus,
-  //       paymentStatus: settlementStatus,
-  //       SettlementDate: isSettled ? editExpenseData.settlementDate : '',
-  //     };
-
-  //     console.log('📤 Sending update data to API:', JSON.stringify(updateData, null, 2));
-
-  //     const response = await UpdateExpense(updateData);
-  //     console.log("This is the response: ", JSON.stringify(response, null, 2));
-
-  //     // if (response?.status === 200) {
-  //     //   setExpenseDetails(prev => ({
-  //     //     ...prev,
-  //     //     SettlementStatus: isSettled ? 'paid' : 'due',
-  //     //     SettlementDate: isSettled ? editExpenseData.settlementDate : '',
-  //     //     paymentStatus: isSettled ? 'paid' : 'due'
-  //     //   }));
-
-  //     //   const updatedExpense = {
-  //     //     ...expense,
-  //     //     expenseName: editExpenseData.expenseName,
-  //     //     expenseAmount: editExpenseData.expenseAmount,
-  //     //     expenseDescription: editExpenseData.expenseDescription,
-  //     //     expenseCreatedDate: editExpenseData.expenseCreatedDate,
-  //     //     // paymentMode: editExpenseData.paymentMode,
-  //     //     paymentMode: isSettled ? editExpenseData.settlementMode : (editExpenseData.paymentMode || expense.paymentMode || 'cash'),
-
-  //     //     expenseReceipt: editExpenseData.expenseReceipt,
-  //     //     category: {
-  //     //       categoryId: selectedCategory?.categoryId || '',
-  //     //       expenseCategoryName: selectedCategory?.categoryName || ''
-  //     //     },
-  //     //     paidBy: selectedPaidByEmployee ? {
-  //     //       employeeId: selectedPaidByEmployee.value,
-  //     //       employeeName: selectedPaidByEmployee.label
-  //     //     } : null,
-  //     //     SettlementStatus: isSettled ? 'pay' : 'due',
-  //     //     SettlementDate: isSettled ? editExpenseData.settlementDate : ''
-  //     //   };
-
-  //     //   navigation.setParams({ expense: updatedExpense });
-
-  //     //   const refreshedData = await getSingleExpense(
-  //     //     updateData.customerId,
-  //     //     updateData.salonId,
-  //     //     updateData.expenseId,
-  //     //     updateData.expenseCreatedDate
-  //     //   );
-
-  //     //   if (refreshedData?.data) {
-  //     //     setExpenseDetails(refreshedData.data);
-  //     //   }
-
-  //     //   // Toast.show({
-  //     //   //   type: 'success',
-  //     //   //   text1: 'Expense updated successfully',
-  //     //   //   position: 'bottom',
-  //     //   //   visibilityTime: 3000,
-  //     //   //   autoHide: true,
-  //     //   // });
-  //     //   showToast(
-  //     //     'Succes',
-  //     //     'Expense updated successfully',
-  //     //     'success'
-  //     //   )
-
-  //     //   if (route.params?.refreshExpenseList) {
-  //     //     await route.params.refreshExpenseList();
-  //     //   }
-
-  //     //   setIsEditModalVisible(false);
-  //     //   // navigation.goBack();
-  //     // }
-  //     if (response?.status === 200) {
-  //       // Update local state immediately
-  //       const updatedExpense = {
-  //         ...expense,
-  //         expenseName: editExpenseData.expenseName,
-  //         expenseAmount: editExpenseData.expenseAmount,
-  //         expenseDescription: editExpenseData.expenseDescription,
-  //         expenseCreatedDate: editExpenseData.expenseCreatedDate,
-  //         paymentMode: isSettled ? editExpenseData.settlementMode : (editExpenseData.paymentMode || expense.paymentMode || 'cash'),
-  //         expenseReceipt: editExpenseData.expenseReceipt,
-  //         category: {
-  //           categoryId: selectedCategory?.categoryId || '',
-  //           expenseCategoryName: selectedCategory?.categoryName || ''
-  //         },
-  //         paidBy: selectedPaidByEmployee ? {
-  //           employeeId: selectedPaidByEmployee.value,
-  //           employeeName: selectedPaidByEmployee.label
-  //         } : null,
-  //         SettlementStatus: isSettled ? 'paid' : 'due',
-  //         SettlementDate: isSettled ? editExpenseData.settlementDate : '',
-  //         paymentStatus: isSettled ? 'Paid' : 'Due'
-  //       };
-
-  //       // Update both navigation params and local state
-  //       navigation.setParams({ expense: updatedExpense });
-  //       setExpenseDetails(updatedExpense);
-
-  //       // Force refresh by fetching the latest data
-  //       const refreshedData = await getSingleExpense(
-  //         storedCustomerId,
-  //         storedSalonId,
-  //         expense.expenseId,
-  //         editExpenseData.expenseCreatedDate
-  //       );
-
-  //       if (refreshedData?.data) {
-  //         setExpenseDetails(refreshedData.data);
-  //       }
-
-  //       showToast('Success', 'Expense updated successfully', 'success');
-
-  //       if (route.params?.refreshExpenseList) {
-  //         await route.params.refreshExpenseList();
-  //       }
-
-  //       setIsEditModalVisible(false);
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error updating expense:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: error?.response?.data?.message || 'Failed to update expense',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   } finally {
-  //     setIsUpdating(false);
-  //   }
-  // };
 
   const handleUpdateExpense = async () => {
     try {
@@ -1321,75 +993,138 @@ const SingleExpenseScreen = () => {
   };
 
 
+  // const handleDeleteExpense = async () => {
+  //   try {
+  //     setIsDeleting(true);
+
+  //     // Get the required IDs
+  //     const storedCustomerId = await AsyncStorage.getItem('customerId');
+  //     const storedSalonId = await getSalonId();
+
+  //     if (!expense?.expenseId || !storedCustomerId || !storedSalonId) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Required information is missing',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     const deleteData = {
+  //       customerId: storedCustomerId,
+  //       salonId: storedSalonId,
+  //       expenseId: expense.expenseId,
+  //       expenseCreatedDate: expense.expenseCreatedDate,
+  //       expenseName: expense.expenseName,
+  //       expenseAmount: expense.expenseAmount,
+  //       paymentMode: expense.paymentMode,
+  //       paymentStatus: expense.paymentStatus,
+  //       expenseDescription: expense.expenseDescription,
+  //     };
+
+  //     const response = await DeleteExpense(deleteData, salonId, expenseId, expenseCreatedDate);
+
+  //     // Check if the response indicates success
+  //     if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
+  //       setIsDeleteModalVisible(false);
+  //       // Toast.show({
+  //       //   type: 'success',
+  //       //   text1: 'Expense deleted successfully',
+  //       //   position: 'bottom',
+  //       //   visibilityTime: 3000,
+  //       //   autoHide: true,
+  //       // });
+  //       showToast(
+  //         'Succes',
+  //         'Expense deleted successfully',
+  //         'success'
+  //       )
+
+  //       if (route.params?.refreshExpenseList) {
+  //         await route.params.refreshExpenseList();
+  //       }
+  //       navigation.goBack();
+  //     } else {
+  //       throw new Error(response?.data?.message || 'Delete operation failed');
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Error in delete operation:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: error.message || 'Failed to delete expense',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsDeleting(false);
+  //   }
+  // };
+
   const handleDeleteExpense = async () => {
-    try {
-      setIsDeleting(true);
+  try {
+    setIsDeleting(true);
 
-      // Get the required IDs
-      const storedCustomerId = await AsyncStorage.getItem('customerId');
-      const storedSalonId = await getSalonId();
+    const storedCustomerId = await AsyncStorage.getItem('customerId');
+    const storedSalonId = await getSalonId();
 
-      if (!expense?.expenseId || !storedCustomerId || !storedSalonId) {
-        Toast.show({
-          type: 'error',
-          text1: 'Required information is missing',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        return;
-      }
-
-      const deleteData = {
-        customerId: storedCustomerId,
-        salonId: storedSalonId,
-        expenseId: expense.expenseId,
-        expenseCreatedDate: expense.expenseCreatedDate,
-        expenseName: expense.expenseName,
-        expenseAmount: expense.expenseAmount,
-        paymentMode: expense.paymentMode,
-        paymentStatus: expense.paymentStatus,
-        expenseDescription: expense.expenseDescription,
-      };
-
-      const response = await DeleteExpense(deleteData, salonId, expenseId, expenseCreatedDate);
-
-      // Check if the response indicates success
-      if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
-        setIsDeleteModalVisible(false);
-        // Toast.show({
-        //   type: 'success',
-        //   text1: 'Expense deleted successfully',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
-        showToast(
-          'Succes',
-          'Expense deleted successfully',
-          'success'
-        )
-
-        if (route.params?.refreshExpenseList) {
-          await route.params.refreshExpenseList();
-        }
-        navigation.goBack();
-      } else {
-        throw new Error(response?.data?.message || 'Delete operation failed');
-      }
-    } catch (error: any) {
-      console.error('Error in delete operation:', error);
+    if (!expense?.expenseId || !storedCustomerId || !storedSalonId) {
       Toast.show({
         type: 'error',
-        text1: error.message || 'Failed to delete expense',
+        text1: 'Required information is missing',
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
-    } finally {
-      setIsDeleting(false);
+      return;
     }
-  };
+
+    const deleteData = {
+      customerId: storedCustomerId,
+      salonId: storedSalonId,
+      expenseId: expense.expenseId,
+      expenseCreatedDate: expense.expenseCreatedDate,
+      expenseName: expense.expenseName,
+      expenseAmount: expense.expenseAmount,
+      paymentMode: expense.paymentMode,
+      paymentStatus: expense.paymentStatus,
+      expenseDescription: expense.expenseDescription,
+    };
+
+    const response = await DeleteExpense(deleteData, storedSalonId, expense.expenseId, expense.expenseCreatedDate);
+
+    if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
+      setIsDeleteModalVisible(false);
+
+      if (route.params?.refreshExpenseList) {
+        await route.params.refreshExpenseList();
+      }
+
+      // Navigate back to Expense screen with param to show toast
+      navigation.navigate('MainTabs', {
+        screen: 'Expense',
+        params:{
+        showDeletedToast: true,
+      }
+      });
+    } else {
+      throw new Error(response?.data?.message || 'Delete operation failed');
+    }
+  } catch (error: any) {
+    console.error('Error in delete operation:', error);
+    Toast.show({
+      type: 'error',
+      text1: error.message || 'Failed to delete expense',
+      position: 'bottom',
+      visibilityTime: 3000,
+      autoHide: true,
+    });
+  } finally {
+    setIsDeleting(false);
+  }
+};
 
 
   const downloadReceipt = async () => {

@@ -690,35 +690,71 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         },
     ];
 
+    // useEffect(() => {
+    //     const fetchSkills = async () => {
+    //         try {
+    //             const response = await getAllEmployeeSkillsList(customerId, salonId);
+
+    //             // Handle different response structures
+    //             let fetchedSkills: Skill[] = [];
+
+    //             if (Array.isArray(response?.data)) {
+    //                 // Case 1: response.data is already the skills array
+    //                 fetchedSkills = response.data;
+    //             } else if (Array.isArray(response?.data?.data)) {
+    //                 // Case 2: response.data.data contains the skills array
+    //                 fetchedSkills = response.data.data;
+    //             } else {
+    //                 // console.warn("Unexpected skills response structure:", response);
+    //             }
+
+    //             setSkills(fetchedSkills);
+    //         } catch (error) {
+    //             console.error('Error fetching skills:', error);
+    //             setSkills([]);
+    //         }
+    //     };
+
+    //     if (customerId && salonId) {
+    //         fetchSkills();
+    //     }
+    // }, [customerId, salonId]);
+
     useEffect(() => {
-        const fetchSkills = async () => {
-            try {
-                const response = await getAllEmployeeSkillsList(customerId, salonId);
+    const fetchSkills = async () => {
+        try {
+            setIsLoadingSkills(true); // Optional loading state
+            const response = await getAllEmployeeSkillsList(customerId, salonId);
 
-                // Handle different response structures
-                let fetchedSkills: Skill[] = [];
+            // Handle different response structures
+            let fetchedSkills = [];
 
-                if (Array.isArray(response?.data)) {
-                    // Case 1: response.data is already the skills array
-                    fetchedSkills = response.data;
-                } else if (Array.isArray(response?.data?.data)) {
-                    // Case 2: response.data.data contains the skills array
-                    fetchedSkills = response.data.data;
-                } else {
-                    // console.warn("Unexpected skills response structure:", response);
-                }
-
-                setSkills(fetchedSkills);
-            } catch (error) {
-                console.error('Error fetching skills:', error);
-                setSkills([]);
+            if (Array.isArray(response?.data)) {
+                // Case 1: response.data is already the skills array
+                fetchedSkills = response.data;
+            } else if (Array.isArray(response?.data?.data)) {
+                // Case 2: response.data.data contains the skills array
+                fetchedSkills = response.data.data;
+            } else {
+                console.warn("Unexpected skills response structure:", response);
+                fetchedSkills = [];
             }
-        };
 
-        if (customerId && salonId) {
-            fetchSkills();
+            setSkills(fetchedSkills);
+        } catch (error) {
+            console.error('Error fetching skills:', error);
+            setSkills([]);
+            // Optional: Show error toast
+            // showToast('Error', 'Failed to fetch skills', 'error');
+        } finally {
+            setIsLoadingSkills(false); // Optional loading state
         }
-    }, [customerId, salonId]);
+    };
+
+    if (customerId && salonId) {
+        fetchSkills();
+    }
+}, [customerId, salonId]);
 
     useEffect(() => {
         if (isServiceModalVisible) {
@@ -1011,6 +1047,15 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 setSkillError('This field is required');
                 return;
             }
+            if (newSkill.length > 50) {
+            setSkillError('Skill name cannot exceed 50 characters');
+            return;
+        }
+
+        // If already adding, don't proceed further
+        if (isAdding) {
+            return;
+        }
 
             setIsAdding(true);
 
@@ -1026,6 +1071,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 setSkills(prevSkills => [...prevSkills, newSkillItem]);
                 handleSkillSelect(newSkillItem);
                 setNewSkill('');
+                setSkillError(''); // Clear any existing errors
                 setShowAddSkillModal(false);
 
                 showToast('Success', 'Skill added successfully', 'success');
@@ -3824,7 +3870,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                 <Text style={styles.AddText}>+</Text>
                                             </LinearGradient>
                                         </TouchableOpacity>
-                                        {/* Add skill modal - rest of the modal code remains same */}
+                                        {/* Add skill modal */}
                                         <Modal
                                             isVisible={showAddSkillModal}
                                             hideModalContentWhileAnimating={true}
@@ -3976,7 +4022,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     borderRadius: 10,
                                                                     overflow: 'hidden',
                                                                 }}
-                                                                disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
+                                                                // disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
                                                             >
                                                                 <LinearGradient
                                                                     colors={['#273186', '#E194D3']}
@@ -4390,7 +4436,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         color: '#000',
                                                         fontWeight: '400'
                                                     }}
-                                                    placeholder="Enter commission percentage *"
+                                                    placeholder="Enter commission percentage"
                                                     keyboardType="numeric"
                                                     placeholderTextColor={'grey'}
                                                     value={String(
@@ -4814,7 +4860,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                         color: '#000',
                                                                                         fontWeight: '400'
                                                                                     }}
-                                                                                    placeholder="Enter commission percentage *"
+                                                                                    placeholder="Enter commission percentage"
                                                                                     keyboardType="numeric"
                                                                                     value={commissionValue}
                                                                                     // onChangeText={(value) => {
@@ -5212,7 +5258,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                         color: '#000',
                                                         fontWeight: '400'
                                                     }}
-                                                    placeholder="Enter commission percentage *"
+                                                    placeholder="Enter commission percentage"
                                                     keyboardType="numeric"
                                                     placeholderTextColor="grey"
                                                     value={employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue || ''}

@@ -213,6 +213,19 @@ const Customer = ({ navigation }: CustomerProps) => {
     }, [allList])
   );
 
+  useFocusEffect(
+  React.useCallback(() => {
+    if (navigation.getState().routes.find(r => r.name === 'Customer')?.params?.showDeletedToast) {
+      setTimeout(() => {
+        showToast('Success', 'Customer deleted successfully', 'success');
+      }, 1000); // Optional delay
+      // Clear the toast trigger so it doesn't show again on next focus
+      navigation.setParams({ showDeletedToast: undefined });
+    }
+  }, [navigation])
+);
+
+
   // Modify the existing useFocusEffect that fetches the list
   useFocusEffect(
     React.useCallback(() => {
@@ -396,7 +409,7 @@ const Customer = ({ navigation }: CustomerProps) => {
       if (client.clientName && client.clientName.trim().length > 100) {
         setValidationErrors(prev => ({
           ...prev,
-          clientName: 'Customer name can\'t exceed 100 characters',
+          clientName: 'Customer name cannot exceed 100 characters',
         }));
         return; // Don't close modal, just return
       }

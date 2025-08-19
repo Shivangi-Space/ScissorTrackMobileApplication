@@ -1210,14 +1210,19 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       setCategoryName('');
       setIsAddCategoryModalVisible(false);
 
-      Toast.show({
-        text1: 'Category added successfully',
-        text1Style: { fontSize: 16 },
-        type: 'success',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
+      // Toast.show({
+      //   text1: 'Category added successfully',
+      //   text1Style: { fontSize: 16 },
+      //   type: 'success',
+      //   position: 'bottom',
+      //   visibilityTime: 3000,
+      //   autoHide: true,
+      // });
+      showToast(
+        'Success',
+        'Category added successfully',
+        'success'
+      )
     } catch (error) {
       Toast.show({
         text1: 'Failed to add category',

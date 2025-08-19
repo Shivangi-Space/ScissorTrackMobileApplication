@@ -114,8 +114,9 @@ const serviceFormSchema = yup.object().shape({
   //   .nullable(),
 });
 
-const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
+const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
   const navigation = useNavigation();
+  const route = useRoute();
 
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   interface Employee {
@@ -197,6 +198,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   const [selectedHourss, setSelectedHourss] = useState(0);
   const [selectedMinutes, setSelectedMinutes] = useState(0);
   const [selectedSeconds, setSelectedSeconds] = useState(0);
+  const [toastShown, setToastShown] = React.useState(false);
 
   const HoursItems = Array.from({ length: 24 }, (_, i) => i.toString());
   const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
@@ -452,6 +454,19 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
         BackHandler.removeEventListener('hardwareBackPress', onBackPress);
     }, []),
   );
+
+  useFocusEffect(
+  React.useCallback(() => {
+    if (route.params?.showDeletedToast) {
+      // showToast('Success', 'Service deleted successfully', 'success');
+      setTimeout(() => {
+        showToast('Success', 'Service deleted successfully', 'success');
+      }, 1000); // 2 second delay
+      navigation.setParams({ showDeletedToast: undefined });
+    }
+  }, [route.params])
+);
+
 
   const handleExitApp = () => {
     setIsExitModalVisible(false);
@@ -3357,7 +3372,7 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   );
 };
 
-export default DashboardServices;
+export default MainServiceScreen;
 
 const styles = StyleSheet.create({
   container: {

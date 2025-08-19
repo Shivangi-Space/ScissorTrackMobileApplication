@@ -25,6 +25,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct, getAllBrand, createBrand } from '../../Store/Api';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 interface CustomerItem {
   clientId?: string;
@@ -188,6 +189,10 @@ const SingleProduct = () => {
   const [productDetails, setProductDetails] = useState(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(false);
 
+    const [isAddingCategory, setIsAddingCategory] = useState(false);
+    const [isAddingBrand, setIsAddingBrand] = useState(false);
+    const [isUpdatingProduct, setIsUpdatingProduct] = useState(false);
+
   // const [formErrors, setFormErrors] = useState({
   //   name: '',
   //   brand: '',
@@ -224,92 +229,59 @@ const SingleProduct = () => {
     }
   };
 
-  const handleDeleteProduct = async () => {
-    setIsLoading(true);
-    try {
-      // const payload = {
-      //   customerId,
-      //   salonId,
-      //   inventoryId: product?.inventoryId,
-      //   productId: product?.productId,
-      //   productStatus: 'inActive',
+const handleDeleteProduct = async () => {
+  setIsLoading(true);
+  try {
+    const payload = {
+      customerId: customerId?.trim(),
+      salonId: salonId?.trim(),
+      inventoryId: productDetails?.inventoryId,
+      productId: product?.productId,
+      productStatus: 'inActive',
+    };
 
-      // };
-
-      const payload = {
-        customerId: customerId?.trim(),
-        salonId: salonId?.trim(),
-        inventoryId: productDetails?.inventoryId,
-        productId: product?.productId,
-        productStatus: 'inActive',
-      };
-
-      // Validate required fields
-      if (!payload.customerId || !payload.salonId || !payload.inventoryId || !payload.productId) {
-        Toast.show({
-          type: 'error',
-          text1: `Missing required fields: ${[
-            !payload.customerId ? 'customerId' : '',
-            !payload.salonId ? 'salonId' : '',
-            !payload.inventoryId ? 'inventoryId' : '',
-            !payload.productId ? 'productId' : ''
-          ].filter(Boolean).join(', ')}`,
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      console.log('Deleting product with payload:', payload);
-
-      const response = await deleteProduct(payload);
-
+    if (!payload.customerId || !payload.salonId || !payload.inventoryId || !payload.productId) {
       Toast.show({
-        text1: 'Product deleted successfully',
-        type: 'success',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-
-      if (params.onDelete) {
-        params.onDelete();
-      }
-
-      setDeleteModalVisible(false);
-      navigation.goBack();
-    } catch (error) {
-      console.error('Error deleting product:', error);
-      Toast.show({
-        text1: 'Failed to delete product',
         type: 'error',
+        text1: `Missing required fields: ${[!payload.customerId ? 'customerId' : '',
+          !payload.salonId ? 'salonId' : '',
+          !payload.inventoryId ? 'inventoryId' : '',
+          !payload.productId ? 'productId' : ''].filter(Boolean).join(', ')}`,
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
-    } finally {
       setIsLoading(false);
+      return;
     }
-  };
 
-  // const fetchBrands = async () => {
-  //   try {
-  //     const response = await getAllBrand(customerId, salonId);
-  //     if (response?.data) {
-  //       const formattedBrands = response.data
-  //         .filter(brand => brand.brandStatus === 'active')
-  //         .map(brand => ({
-  //           brandId: brand.brandId,
-  //           brandName: brand.brandName
-  //         }));
-  //       setBrandList(formattedBrands);
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching brands:', error);
-  //   }
-  // };
+    const response = await deleteProduct(payload);
+
+    setDeleteModalVisible(false);
+
+    if (params.onDelete) {
+      params.onDelete();
+    }
+
+    // Navigate back to Inventory screen and pass param for success toast
+    navigation.navigate('MainTabs', {
+      screen: 'Inventory',
+      params: {showDeletedToast: true,}
+    });
+  } catch (error) {
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to delete product',
+      position: 'bottom',
+      visibilityTime: 3000,
+      autoHide: true,
+    });
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+
   const fetchBrands = async () => {
     try {
       const response = await getAllBrand(customerId, salonId);
@@ -343,58 +315,6 @@ const SingleProduct = () => {
     setIsAddBrandModalVisible(!isAddBrandModalVisible);
   };
 
-  // const handleAddBrand = async () => {
-  //   if (!brandName.trim()) {
-  //     setBrandNameError('This field is required');
-  //     return;
-  //   }
-
-  //   // Example: Add brand locally to brandList (replace with your API call if needed)
-  //   try {
-  //     const newBrand = {
-  //       customerId: customerId,
-  //       salonId: salonId,
-  //       brandId: Date.now().toString(), // or from API response
-  //       brandName: brandName.trim(),
-  //     };
-
-  //     console.log('Sending brand payload:', newBrand);
-  //     const response = await createBrand(newBrand);
-  //     console.log('Brand creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Brand added successfully',
-  //         text1Style: { fontSize: 16 },
-  //         type: 'success',
-  //         position: 'bottom',
-  //         visibilityTime: 3000,
-  //         autoHide: true,
-  //       });
-  //       toggleAddBrand();
-  //       setBrandName('');
-  //       setIsAddBrandModalVisible(false);
-  //       fetchBrands();
-
-  //       setBrandList((prev) => [...prev, newBrand]);
-  //       setSelectedBrand(newBrand);
-
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding brand details:', error);
-  //     const errorMessage = error.response?.data?.message ||
-  //       'Failed to add brand. Please try again later.';
-  //     Toast.show({
-  //       text1: errorMessage,
-  //       text1Style: { fontSize: 14, color: 'red' },
-  //       type: 'error',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   }
-  // };
-
   const handleAddBrand = async () => {
     if (!brandName.trim()) {
       setBrandNameError('This field is required');
@@ -408,6 +328,7 @@ const SingleProduct = () => {
     }
 
     try {
+      setIsAddingBrand(true);
       const newBrand = {
         customerId: customerId,
         salonId: salonId,
@@ -420,14 +341,19 @@ const SingleProduct = () => {
       console.log('Brand creation response:', response);
 
       if (response?.data) {
-        Toast.show({
-          text1: 'Brand added successfully',
-          text1Style: { fontSize: 16 },
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Brand added successfully',
+        //   text1Style: { fontSize: 16 },
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Success',
+          'Brand created successfully',
+          'success'
+        )
         toggleAddBrand();
         setBrandName('');
         setIsAddBrandModalVisible(false);
@@ -687,6 +613,7 @@ const SingleProduct = () => {
     }
 
     try {
+      setIsAddingCategory(true);
       const response = await createProductCategory({
         customerId: customerId,
         salonId: salonId,
@@ -695,13 +622,18 @@ const SingleProduct = () => {
       });
 
       if (response?.data) {
-        Toast.show({
-          text1: 'Category added successfully',
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        // Toast.show({
+        //   text1: 'Category added successfully',
+        //   type: 'success',
+        //   position: 'bottom',
+        //   visibilityTime: 3000,
+        //   autoHide: true,
+        // });
+        showToast(
+          'Succes',
+          'Category created successfully',
+          'success'
+        )
         setProductCategoryName('');
         setIsAddProductCategoryModalVisible(false);
         fetchProductCategories();
@@ -909,6 +841,7 @@ const SingleProduct = () => {
 
   const handleUpdateProduct = async () => {
     try {
+      setIsUpdatingProduct(true);
       if (!customerId || !salonId) {
         console.log('❌ Missing customerId or salonId');
         Toast.show({
@@ -1803,7 +1736,10 @@ const SingleProduct = () => {
                               alignItems: 'center',
                             }}
                           >
-                            <Text style={styles.UpdateText}>Add</Text>
+                            <Text style={styles.UpdateText}>
+                              {/* Add */}
+                              {isAddingBrand ? 'Adding...' : 'Add'}
+                            </Text>
                           </LinearGradient>
                         </TouchableOpacity>
                       </View>
@@ -2087,7 +2023,10 @@ const SingleProduct = () => {
                               color: '#fff',
                               fontWeight: '700',
                               fontSize: responsiveFontSize(2),
-                            }}>Add</Text>
+                            }}>
+                              {/* Add */}
+                              {isAddingCategory ? 'Adding...' : 'Add'}
+                            </Text>
                           </LinearGradient>
                         </TouchableOpacity>
                       </View>
@@ -2152,7 +2091,10 @@ const SingleProduct = () => {
                       color: '#fff',
                       fontWeight: '700',
                       fontSize: responsiveFontSize(2),
-                    }}>Update</Text>
+                    }}>
+                      {/* Update */}
+                      {isUpdatingProduct ? 'Updating' : 'Update'}
+                    </Text>
                   </LinearGradient>
                 </TouchableOpacity>
               </View>
@@ -2160,6 +2102,7 @@ const SingleProduct = () => {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+      <CustomToastModal/>
     </View>
   );
 };

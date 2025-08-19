@@ -1478,37 +1478,78 @@ const SingleService = () => {
     setDeleteModalVisible(true);
   };
 
+  // const handleDeletService = async () => {
+  //   try {
+  //     setIsLoading(true);
+  //     const response = await deleteService(deleteData);
+
+  //     //       showToast(
+  //     //         'Sucess',
+  //     //         'Service deleted successfully',
+  //     //         'success'
+  //     //       )
+  //     //       setDeleteModalVisible(false);
+
+  //     //       // Call onDelete callback before navigating back
+  //     //       if (params?.onDelete) {
+  //     //         params.onDelete();
+  //     //       }
+  //     //       // navigation.goBack();
+  //     //       // After successful delete
+  //     // navigation.navigate('MainServiceScreen', { showDeletedToast: true });
+  //     showToast('Success', 'Service deleted successfully', 'success');
+  //     setDeleteModalVisible(false);
+  //     if (params?.onDelete) {
+  //       params.onDelete();
+  //     }
+  //     setTimeout(() => {
+  //       navigation.goBack();
+  //     }, 2000);
+
+  //   } catch (err) {
+  //     console.error('Delete error:', err);
+  //     Toast.show({
+  //       text1: 'Error Deleting Service',
+  //       text1Style: { fontSize: 14, color: 'red' },
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
   const handleDeletService = async () => {
-    try {
-      setIsLoading(true);
-      const response = await deleteService(deleteData);
+  try {
+    setIsLoading(true);
+    const response = await deleteService(deleteData);
+    setDeleteData({});
+    setDeleteModalVisible(false);
 
-      showToast(
-        'Sucess',
-        'Service deleted successfully',
-        'success'
-      )
-      setDeleteModalVisible(false);
-
-      // Call onDelete callback before navigating back
-      if (params?.onDelete) {
-        params.onDelete();
-      }
-      navigation.goBack();
-    } catch (err) {
-      console.error('Delete error:', err);
-      Toast.show({
-        text1: 'Error Deleting Service',
-        text1Style: { fontSize: 14, color: 'red' },
-        type: 'error',
-        position: 'bottom',
-        visibilityTime: 3000,
-        autoHide: true,
-      });
-    } finally {
-      setIsLoading(false);
+    // Call refresh from parent
+    if (params?.onDelete) {
+      params.onDelete();
     }
-  };
+
+    // Navigate to MainServiceScreen and pass param to show toast
+    // navigation.navigate('MainServiceScreen', { showDeletedToast: true });
+    navigation.navigate('MainTabs', {
+      screen: 'MainServiceScreen',
+      params: {showDeletedToast: true}
+    })
+  } catch (err) {
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to delete service',
+      visibilityTime: 3000,
+    });
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   const debouncedHandleDelete = debounce(handleDeletService, 100);
 
@@ -1803,7 +1844,7 @@ const SingleService = () => {
       } else if (updateServiceFormData.serviceName.trim().length > 100) {
         errors.serviceName = "Service name can't exceed 100 characters";
       }
-  
+
       // ✅ Service Amount validation
       const serviceAmount = parseFloat(updateServiceFormData.serviceAmount || '0');
       if (!updateServiceFormData.serviceAmount) {
@@ -1811,7 +1852,7 @@ const SingleService = () => {
       } else if (serviceAmount > 999999999999999) {
         errors.serviceAmount = 'Service amount is too large. Use a smaller number';
       }
-  
+
       if (repeatService === 'yes') {
         // Validate repetitionCount
         const count = updateServiceFormData.repetitionCount || '';
@@ -1825,7 +1866,7 @@ const SingleService = () => {
             errors.repetitionCount = 'Service repeat count should not be more than 60'
           }
         }
-  
+
         // Validate repetitionIntervalDays
         const interval = updateServiceFormData.repetitionIntervalDays || '';
         if (!interval) {
@@ -1839,11 +1880,11 @@ const SingleService = () => {
           }
         }
       }
-  
+
       // Service commission validation
       const commissionRaw = updateServiceFormData.defaultServiceCommission || '';
       const commission = parseFloat(commissionRaw);
-  
+
       if (commissionRaw && !/^\d+(\.\d{1,2})?$/.test(commissionRaw)) {
         errors.defaultServiceCommission = 'Invalid percentage format';
       } else if (commission === 0) {
@@ -1853,29 +1894,29 @@ const SingleService = () => {
       } else if (commission < 0) {
         errors.defaultServiceCommission = "Commission cannot be negative";
       }
-  
+
       if (Object.keys(errors).length > 0) {
         setVailidationErrors(errors as ValidationErrors);
         setIsAdding(false); // ❗ Stop updating state if validation fails
         return;
       }
-  
+
       // Get current service data to compare
       const currentEmployees = currentServiceData?.serviceProviderEmployees || [];
       const currentEmployeeIds = currentEmployees.map((emp: any) => emp.employeeId);
       const selectedEmployeeIds = updateServiceFormData.serviceProviderEmployees;
-  
+
       // Calculate employees to add and remove
       const employeesToAdd = selectedEmployeeIds.filter(id => !currentEmployeeIds.includes(id));
       const employeesToRemove = currentEmployeeIds.filter((id: string) => !selectedEmployeeIds.includes(id));
-  
+
       // Format employee commission
       const employeeCommission = selectedEmployeeIds.reduce((acc: any, employeeId: string, index: number) => {
         const commission = employeeCommissionValues[employeeId] || '0%';
         acc[`employee${index + 1}`] = commission;
         return acc;
       }, {});
-  
+
       // const updateData = {
       //   customerId: updateServiceFormData.customerId,
       //   salonId: updateServiceFormData.salonId,
@@ -1903,28 +1944,28 @@ const SingleService = () => {
         employeeCommission,
         serviceDescription: updateServiceFormData.serviceDescription,
         defaultServiceCommission: updateServiceFormData.defaultServiceCommission,
-      
+
         // ✅ Always include — even if null/empty
-        repetitionIntervalDays: updateServiceFormData.repetitionIntervalDays 
-          ? Number(updateServiceFormData.repetitionIntervalDays) 
+        repetitionIntervalDays: updateServiceFormData.repetitionIntervalDays
+          ? Number(updateServiceFormData.repetitionIntervalDays)
           : null,
-        repetitionCount: updateServiceFormData.repetitionCount 
-          ? Number(updateServiceFormData.repetitionCount) 
+        repetitionCount: updateServiceFormData.repetitionCount
+          ? Number(updateServiceFormData.repetitionCount)
           : null,
       };
-      
-      
-  
+
+
+
       if (repeatService === 'yes') {
         updateData.repetitionIntervalDays = Number(updateServiceFormData.repetitionIntervalDays);
         updateData.repetitionCount = Number(updateServiceFormData.repetitionCount);
       }
-  
+
       console.log('payload sent: ', JSON.stringify(updateData, null, 2));
       const response = await updateService(updateData);
       console.log('API response: ', JSON.stringify(response, null, 2));
-  
-      if (response.success) {        
+
+      if (response.success) {
         setUpdateModalVisible(false);
         showToast(
           'Success',
@@ -1937,7 +1978,7 @@ const SingleService = () => {
           getEmployeeList(customerId, idSalon),  // Refresh employee list
           getCustomerList(customerId, idSalon, serviceId)  // Refresh customer list
         ]);
-  
+
         // Call parent callback if any
         if (route.params?.onUpdate) {
           route.params.onUpdate();

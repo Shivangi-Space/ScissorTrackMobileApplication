@@ -33,7 +33,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 import * as yup from 'yup';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { RootStackParamList } from '../../Navigation/AuthStack';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Dropdown } from 'react-native-element-dropdown';
@@ -178,6 +178,7 @@ const formatIndianCurrency = (amount: string | number | undefined | null) => {
 const ExpenseCreate = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    const route = useRoute();
 
   const [isExpenseVisible, setExpenseVisible] = useState(true);
   const [salonData, setSalonData] = useState<SalonData | null>(null);
@@ -1434,6 +1435,19 @@ const getList = async (customerId, salonId, expenseReceipt, expensePaidBy) => {
       }
     }, [allList])
   );
+
+  useFocusEffect(
+  React.useCallback(() => {
+    if (route.params?.showDeletedToast) {
+      setTimeout(() => {
+        showToast('Success', 'Expense deleted successfully', 'success');
+      }, 1000); // 2 seconds delay if you want
+
+      navigation.setParams({ showDeletedToast: undefined }); // reset param
+    }
+  }, [route.params])
+);
+
 
   useEffect(() => {
     // Set initial date when component mounts
@@ -3075,7 +3089,7 @@ const getList = async (customerId, salonId, expenseReceipt, expensePaidBy) => {
                     borderWidth: 0,
                     borderColor: categoryError ? 'red' : 'transparent',
                   }}
-                  placeholder="Enter category name *"
+                  placeholder="Enter category name"
                   placeholderTextColor={'grey'}
                   value={newCategory}
                   onChangeText={(text) => {

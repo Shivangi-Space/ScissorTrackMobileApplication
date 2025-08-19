@@ -266,8 +266,8 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
           ${data.services?.length ? `
           <table class="table">
             <tr>
-              <th>SERVICE</th><th>QTY</th><th>AMOUNT (Each)</th><th>TOTAL AMOUNT</th>
-              <th>DISCOUNT</th><th>AMOUNT AFTER DISCOUNT</th>
+              <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th>
+              <th>DISCOUNT</th><th>GRAND TOTAL</th>
             </tr>
             ${data.services.map(s => `
               <tr>
@@ -286,8 +286,8 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
           ${data.products?.length ? `
           <table class="table">
             <tr>
-              <th>PRODUCT</th><th>QTY</th><th>AMOUNT (Each)</th><th>TOTAL AMOUNT</th>
-              <th>DISCOUNT</th><th>AMOUNT AFTER DISCOUNT</th>
+              <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th>
+              <th>DISCOUNT</th><th>GRAND TOTAL</th>
             </tr>
             ${data.products.map(p => `
               <tr>
@@ -473,7 +473,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.headerCell}>AMOUNT</Text>
               <Text style={styles.headerCell}>TOTAL</Text>
               <Text style={styles.headerCell}>DISCOUNT</Text>
-              <Text style={styles.headerCell}>AFTER DISCOUNT</Text>
+              <Text style={styles.headerCell}>GRAND TOTAL</Text>
             </View>
 
             {invoiceData?.services && Array.isArray(invoiceData.services) && invoiceData.services.map((service, index) => (
@@ -506,7 +506,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
           {invoiceData?.products && invoiceData.products.length > 0 && (
             <View style={styles.productsTable}>
               <View style={[styles.tableHeader, {
-                gap: responsiveWidth(3.5),
+                gap: responsiveWidth(4),
               }]}>
                 <Text style={[styles.headerCell, {
                   marginLeft: responsiveWidth(2)
@@ -515,7 +515,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
                 <Text style={styles.headerCell}>TOTAL</Text>
                 <Text style={styles.headerCell}>DISCOUNT</Text>
                 <Text style={[styles.headerCell, {
-                }]}>AFTER DISCOUNT</Text>
+                }]}>GRAND TOTAL</Text>
               </View>
 
               {invoiceData.products.map((product, index) => (
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
-    gap: responsiveWidth(4),
+    gap: responsiveWidth(5),
   },
   headerCell: {
     fontSize: 10,

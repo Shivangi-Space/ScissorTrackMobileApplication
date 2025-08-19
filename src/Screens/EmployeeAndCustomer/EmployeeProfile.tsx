@@ -1393,61 +1393,115 @@ const EmployeeProfileScreen = () => {
   //   }
   // };
 
+  // const handleAddManualSkill = async () => {
+  //   const trimmedSkill = newSkill.trim();
+
+  //   // Check for empty input
+  //   if (!trimmedSkill) {
+  //     setSkillError('This field is required');
+  //     return;
+  //   }
+
+  //   // Check for length limit
+  //   if (trimmedSkill.length > 50) {
+  //     setSkillError('Skill name cannot exceed 50 characters');
+  //     return;
+  //   }
+
+  //   try {
+  //     setIsAdding(true);
+
+  //     // ✅ API Call only
+  //     const response = await createEmployeeSkill(org.customerId, org.salonId, trimmedSkill);
+
+  //     if (response?.statusCode === 200 && response?.data?.skillId) {
+  //       const newSkillItem = {
+  //         skillId: response.data.skillId,
+  //         skillName: response.data.skillName,
+  //       };
+
+  //       // Update selected and available skills
+  //       const updatedSkills = [...selectedSkills, newSkillItem];
+  //       setSelectedSkills(updatedSkills);
+  //       setSkills(prev => [...prev, newSkillItem]);
+
+  //       // Reflect change in editable employee data
+  //       setEditableData(prev => ({
+  //         ...prev,
+  //         employeeSkills: updatedSkills,
+  //       }));
+
+  //       // Reset input and modal
+  //       setNewSkill('');
+  //       setShowAddSkillModal(false);
+  //       setSkillError('');
+
+  //       showToast('Success', 'Skill added successfully', 'success');
+  //     } else {
+  //       throw new Error(response?.message || 'Failed to create skill');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error adding skill:', error);
+  //     showToast('Error', error.message || 'Failed to add skill', 'error');
+  //   } finally {
+  //     setIsAdding(false);
+  //   }
+  // };
+
   const handleAddManualSkill = async () => {
-    const trimmedSkill = newSkill.trim();
-
-    // Check for empty input
-    if (!trimmedSkill) {
-      setSkillError('This field is required');
-      return;
-    }
-
-    // Check for length limit
-    if (trimmedSkill.length > 50) {
-      setSkillError('Skill name cannot exceed 50 characters');
-      return;
-    }
-
     try {
-      setIsAdding(true);
+        if (!newSkill.trim()) {
+            setSkillError('This field is required');
+            return;
+        }
+        if (newSkill.length > 50) {
+            setSkillError('Skill name cannot exceed 50 characters');
+            return;
+        }
 
-      // ✅ API Call only
-      const response = await createEmployeeSkill(org.customerId, org.salonId, trimmedSkill);
+        // If already adding, don't proceed further
+        if (isAdding) {
+            return;
+        }
 
-      if (response?.statusCode === 200 && response?.data?.skillId) {
-        const newSkillItem = {
-          skillId: response.data.skillId,
-          skillName: response.data.skillName,
-        };
+        setIsAdding(true);
 
-        // Update selected and available skills
-        const updatedSkills = [...selectedSkills, newSkillItem];
-        setSelectedSkills(updatedSkills);
-        setSkills(prev => [...prev, newSkillItem]);
+        // Call the API to create the skill
+        const response = await createEmployeeSkill(org.customerId, org.salonId, newSkill.trim());
 
-        // Reflect change in editable employee data
-        setEditableData(prev => ({
-          ...prev,
-          employeeSkills: updatedSkills,
-        }));
+        if (response?.statusCode === 200 && response?.data?.skillId) {
+            const newSkillItem = {
+                skillId: response.data.skillId,
+                skillName: response.data.skillName,
+            };
 
-        // Reset input and modal
-        setNewSkill('');
-        setShowAddSkillModal(false);
-        setSkillError('');
+            setSkills(prevSkills => [...prevSkills, newSkillItem]);
+            
+            // Update selected skills
+            const updatedSkills = [...selectedSkills, newSkillItem];
+            setSelectedSkills(updatedSkills);
+            
+            // Reflect change in editable employee data
+            setEditableData(prev => ({
+                ...prev,
+                employeeSkills: updatedSkills,
+            }));
 
-        showToast('Success', 'Skill added successfully', 'success');
-      } else {
-        throw new Error(response?.message || 'Failed to create skill');
-      }
+            setNewSkill('');
+            setSkillError(''); // Clear any existing errors
+            setShowAddSkillModal(false);
+
+            showToast('Success', 'Skill added successfully', 'success');
+        } else {
+            throw new Error(response?.message || 'Failed to create skill');
+        }
     } catch (error) {
-      console.error('Error adding skill:', error);
-      showToast('Error', error.message || 'Failed to add skill', 'error');
+        console.error('Error creating skill:', error);
+        showToast('Error', error.message || 'Failed to add skill', 'error');
     } finally {
-      setIsAdding(false);
+        setIsAdding(false);
     }
-  };
-
+};
 
   const updateFormSchema = yup.object().shape({
     employeeName: yup.string()

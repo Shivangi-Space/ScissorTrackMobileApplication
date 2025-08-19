@@ -61,7 +61,7 @@ interface AddServiceModalProps {
     initialData?: Service;
 }
 
-const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = ({ visible, onClose, onServiceAdd, initialData}) => {
+const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = ({ visible, onClose, onServiceAdd, initialData }) => {
     const [serviceData, setServiceData] = useState<Service>({
         id: Date.now().toString(),
         name: '',
@@ -149,26 +149,6 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
         }
     }, [visible, initialData]);
 
-    // useEffect(() => {
-    //     if (visible && initialData) {
-    //         setServiceData(initialData);                 // Pre-fill service info (including name)
-    //     }
-    // }, [visible, initialData]);
-
-    // useEffect(() => {
-    //     if (visible && initialData) {
-    //         setServiceData(initialData);
-
-    //         // If the service has an employeeId, try to find and select the employee
-    //         if (initialData.employeeId) {
-    //             const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
-    //             if (selectedEmp) {
-    //                 setSelectedEmployee(selectedEmp);
-    //             }
-    //         }
-    //     }
-    // }, [visible, initialData, employees]);
-    // Only sync selected employee when initialData changes
     useEffect(() => {
         if (visible && initialData && initialData.employeeId) {
             const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
@@ -198,10 +178,10 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
     }, [org]);
 
     useEffect(() => {
-  if (visible && initialData) {
-    setServiceData(initialData);
-  }
-}, [visible, customerId, salonId]);
+        if (visible && initialData) {
+            setServiceData(initialData);
+        }
+    }, [visible, customerId, salonId]);
 
 
     useEffect(() => {
@@ -296,40 +276,7 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
         }
     };
 
-    // const handleNewServiceAdded = async (newService: any) => {
-    //     try {
-    //         // Close the add service form modal
-    //         setShowAddServiceFormModal(false);
-
-    //         // Refresh the services list
-    //         await fetchServices();
-
-    //         // Auto-select the newly added service
-    //         const defaultEmployee = newService.serviceProviderEmployees?.[0];
-
-    //         setServiceData({
-    //             id: newService.serviceId,
-    //             name: newService.serviceName,
-    //             amount: newService.currentServiceAmount || 0,
-    //             count: 1,
-    //             employeeId: defaultEmployee?.employeeId || '',
-    //             employeeName: defaultEmployee?.employeeName || '',
-    //             employeeCommission: newService.defaultServiceCommission
-    //                 ? parseFloat(newService.defaultServiceCommission)
-    //                 : 0,
-    //         });
-
-    //         // Show success message
-    //         Toast.show({
-    //             type: 'success',
-    //             text1: 'Service added successfully',
-    //             position: 'bottom',
-    //         });
-    //     } catch (error) {
-    //         console.error('Error handling new service:', error);
-    //     }
-    // };
-
+   
     const handleNewServiceAdded = async (newService: any) => {
         try {
             // Close the add service form modal
@@ -374,20 +321,6 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
         }
     };
 
-    // const handleServiceSelect = (item: any) => {
-    //     const defaultEmployee = item.serviceProviderEmployees?.[0];
-
-    //     setServiceData({
-    //         id: item.value,
-    //         name: item.label,
-    //         amount: item.serviceAmount || 0,
-    //         count: 1,
-    //         employeeId: defaultEmployee?.employeeId || '',
-    //         employeeName: defaultEmployee?.employeeName || '',
-    //         employeeCommission: item.defaultServiceCommission ? parseFloat(item.defaultServiceCommission) : 0,
-    //     });
-    //     setErrors(prev => ({ ...prev, service: '' }));
-    // };
     const handleServiceSelect = (item: any) => {
         const defaultEmployee = item.serviceProviderEmployees?.[0];
         const defaultCommission = item.defaultServiceCommission
@@ -583,9 +516,16 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
             isValid = false;
         }
 
-        if (serviceData.employeeCommission === undefined || serviceData.employeeCommission < 0 || serviceData.employeeCommission > 100) {
-            newErrors.commission = 'Please enter valid commission (0-100%)';
-            isValid = false;
+        if (commissionOption === 'custom') {
+            if (!customCommission || isNaN(parseFloat(customCommission)) || parseFloat(customCommission) < 0 || parseFloat(customCommission) > 100) {
+                newErrors.commission = 'Please enter valid commission';
+                isValid = false;
+            }
+        } else {
+            if (serviceData.employeeCommission === undefined || serviceData.employeeCommission < 0 || serviceData.employeeCommission > 100) {
+                newErrors.commission = 'Please enter valid commission';
+                isValid = false;
+            }
         }
 
         setErrors(newErrors);
@@ -811,85 +751,6 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
                                     fontWeight: '500',
                                     marginBottom: responsiveHeight(1),
                                 }}>Select employee *</Text>
-                                {/* <Dropdown
-                                    style={{
-                                        backgroundColor: '#f5f5f5',
-                                        borderRadius: responsiveWidth(3),
-                                        paddingHorizontal: responsiveWidth(4),
-                                        height: responsiveHeight(6),
-                                        marginBottom: responsiveHeight(1),
-                                        borderWidth: 0,
-                                    }}
-                                    placeholderStyle={{
-                                        color: '#888',
-                                        fontSize: responsiveFontSize(1.7),
-                                        paddingVertical: responsiveHeight(0.5),
-                                    }}
-                                    selectedTextStyle={{
-                                        color: '#000',
-                                        fontSize: responsiveFontSize(1.7),
-                                        paddingVertical: responsiveHeight(0.5),
-                                    }}
-                                    itemTextStyle={{
-                                        color: '#000',
-                                        fontSize: responsiveFontSize(1.7),
-                                        paddingVertical: responsiveHeight(0.5),
-                                    }}
-                                    inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
-                                    data={employees}
-                                    maxHeight={180}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder="Select employee"
-                                    searchPlaceholder="Search employee"
-                                    value={serviceData.employeeId}
-                                    onChange={handleEmployeeSelect}
-                                    iconStyle={{
-                                        tintColor: '#6643b5',
-                                        // marginRight: responsiveWidth(15),
-                                        marginLeft: responsiveWidth(8),
-                                        backgroundColor: '#f5f5f5',
-                                    }}
-                                    containerStyle={{
-                                        borderRadius: responsiveWidth(3),
-                                        backgroundColor: '#FFFFFF',
-                                        marginTop: 2,
-                                        elevation: 5,
-                                        shadowColor: '#000',
-                                        shadowOffset: { width: 0, height: 2 },
-                                        shadowOpacity: 0.1,
-                                        shadowRadius: 4,
-                                    }}
-                                    activeColor="#E194D3"
-                                    dropdownPosition="bottom"
-                                    renderItem={(item, selected) => (
-                                        <View style={{
-                                            paddingVertical: responsiveHeight(1),
-                                            paddingHorizontal: responsiveWidth(3),
-                                            borderRadius: responsiveWidth(2),
-                                            backgroundColor: selected ? '#E194D3' : 'transparent',
-                                        }}>
-                                            <Text style={{
-                                                color: selected ? '#fff' : '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingLeft: responsiveWidth(2),
-                                            }}>
-                                                {item.label}
-                                            </Text>
-                                            {item.employeeType && (
-                                                <Text style={{
-                                                    color: selected ? '#eee' : '#666',
-                                                    fontSize: responsiveFontSize(1.4),
-                                                    paddingLeft: responsiveWidth(2),
-                                                }}>
-                                                    {item.employeeType} • {item.salaryDetails?.type}
-                                                </Text>
-                                            )}
-                                        </View>
-                                    )}
-                                />
-                                {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null} */}
-
                                 <View style={[styles.inputGroup, { flexDirection: 'row', alignItems: 'center' }]}>
                                     <View style={{
                                         flex: 1
@@ -1083,14 +944,18 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
                                                                         color: '#000',
                                                                         fontWeight: '400',
                                                                     }}
-                                                                    placeholder="Enter custom commission %"
+                                                                    placeholder="Enter custom commission"
                                                                     placeholderTextColor="grey"
                                                                     keyboardType="numeric"
                                                                     value={customCommission}
                                                                     onChangeText={handleCustomCommissionChange}
                                                                 />
                                                                 <Text style={styles.percentageSign}>%</Text>
+
                                                             </View>
+                                                            {errors.commission ? (
+                                                                <Text style={styles.errorText}>{errors.commission}</Text>
+                                                            ) : null}
                                                         </View>
                                                     )}
 

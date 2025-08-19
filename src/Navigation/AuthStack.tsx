@@ -66,6 +66,7 @@ import SingleProduct from '../Screens/Inventory/singleProduct';
 import UpdateSalon from '../Screens/UpdateSalon';
 import SingleInvoiceDetail from '../Screens/DailySales/SingleInvoiceDetail';
 import DashboardServices from '../Screens/Sevices/Services';
+import MainServiceScreen from '../Screens/DashBoardService/MainServiceScreen';
 import SingleCustomerInvoiceDetail from '../Screens/EmployeeAndCustomer/SingleCustomerInvoiceDetail';
 // import {Ionicons} from 'react-native-vector-icons'; // Import Ionicons (or any other icon set)
 
@@ -411,7 +412,7 @@ const AuthStack = () => {
             /> */}
             <Stack.Screen 
               name="MainServiceScreen"
-              component={DashboardServices}
+              component={MainServiceScreen}
               options={{
                 headerShown: false,
                 animation: 'fade'

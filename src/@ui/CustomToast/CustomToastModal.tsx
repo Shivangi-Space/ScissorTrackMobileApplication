@@ -91,6 +91,7 @@ export const CustomToastModal = () => {
 
   const hideToast = (immediate = false) => {
     clearHideTimeout();
+    console.log('Starting toast hide animation');
 
     Animated.timing(translateY, {
       toValue: -120,
@@ -116,7 +117,8 @@ export const CustomToastModal = () => {
     }).start(() => {
       clearHideTimeout();
       hideTimeoutRef.current = setTimeout(() => {
-        hideToast();
+         console.log('Toast hiding after 2 seconds timeout - Message:', toastData.message);
+      hideToast();
       }, 2000);
     });
   };
@@ -233,7 +235,7 @@ const styles = StyleSheet.create({
   toastBox: {
     backgroundColor: '#fff',
     borderLeftWidth: 5,
-    marginTop: responsiveHeight(6),
+    marginTop: responsiveHeight(7),
     borderRadius: 8,
     padding: 16,
     marginHorizontal: responsiveWidth(3.5),

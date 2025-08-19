@@ -1,11 +1,11 @@
 
-import {StyleSheet, Platform, Keyboard, View, ScrollView, TouchableOpacity, Text, Image} from 'react-native';
+import { StyleSheet, Platform, Keyboard, View, ScrollView, TouchableOpacity, Text, Image } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Dashboard from '../Dashboard';
-import {responsiveHeight, responsiveWidth, responsiveFontSize} from 'react-native-responsive-dimensions';
+import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import TabButton from '../TabButton';
-import {Header, Customer} from '../index';
+import { Header, Customer } from '../index';
 import More from '../More/More';
 import CreateInvoice from '../DailySales/CreateInvoice';
 import DashboardServices from '../DashBoardService/MainServiceScreen';
@@ -117,12 +117,12 @@ const Tab = createBottomTabNavigator();
 //     const scrollToTab = (index: number) => {
 //       if (scrollViewRef.current) {
 //         let scrollToX = 0;
-        
+
 //         if (index < 2) {
 //           scrollToX = 0;
 //         } else if (index > 2) {
 //           const adjustedIndex = index - 1;
-          
+
 //           if (index === 3) {
 //             scrollToX = responsiveWidth(22) + responsiveWidth(3);
 //           } else if (index === 4) {
@@ -137,7 +137,7 @@ const Tab = createBottomTabNavigator();
 //             scrollToX = responsiveWidth(132) + responsiveWidth(18);
 //           }
 //         }
-        
+
 //         scrollViewRef.current.scrollTo({ x: scrollToX, animated: true });
 //       }
 //     };
@@ -222,13 +222,13 @@ const Tab = createBottomTabNavigator();
 //                 target: route.key,
 //                 canPreventDefault: true,
 //               });
-            
+
 //               if (route.name === 'Home') {
 //                 // Always send a reload param — even if we are already on Home tab
 //                 navigation.navigate('Home', { reload: Date.now() });
 //                 return;
 //               }
-            
+
 //               if (!isFocused && !event.defaultPrevented) {
 //                 if (state.index === 2) {
 //                   navigation.navigate(route.name, { resetCreateInvoice: true });
@@ -237,7 +237,7 @@ const Tab = createBottomTabNavigator();
 //                 }
 //               }
 //             };
-            
+
 //             return (
 //               <TabButton
 //                 item={tabData}
@@ -369,12 +369,12 @@ const TabNavigation = () => {
     const scrollToTab = (index: number) => {
       if (scrollViewRef.current) {
         let scrollToX = 0;
-        
+
         if (index < 2) {
           scrollToX = 0;
         } else if (index > 2) {
           const adjustedIndex = index - 1;
-          
+
           if (index === 3) {
             scrollToX = responsiveWidth(22) + responsiveWidth(3);
           } else if (index === 4) {
@@ -389,7 +389,7 @@ const TabNavigation = () => {
             scrollToX = responsiveWidth(132) + responsiveWidth(18);
           }
         }
-        
+
         scrollViewRef.current.scrollTo({ x: scrollToX, animated: true });
       }
     };
@@ -427,9 +427,9 @@ const TabNavigation = () => {
                   navigation.navigate('Home', { reload: Date.now() });
                   return;
                 }
-                
+
                 // Reset CreateInvoice form when navigating away from it
-                if (state.index === 2) {
+                if (state.index === 'Invoice') {
                   navigation.navigate(route.name, { resetCreateInvoice: true });
                 } else {
                   navigation.navigate(route.name);
@@ -467,20 +467,25 @@ const TabNavigation = () => {
                 target: centerTab.key,
                 canPreventDefault: true,
               });
-            
+
+              // if (!isFocused && !event.defaultPrevented) {
+              //   // Reset CreateInvoice form when navigating to it from other tabs
+              //   if (state.index === 2) {
+              //     navigation.navigate(centerTab.name, { resetCreateInvoice: true });
+              //   } else {
+              //     navigation.navigate(centerTab.name);
+              //   }
+              // } else if (isFocused) {
+              //   // If already on CreateInvoice tab, reset the form
+              //   navigation.navigate(centerTab.name, { resetForm: true });
+              // }
               if (!isFocused && !event.defaultPrevented) {
-                // Reset CreateInvoice form when navigating to it from other tabs
-                if (state.index === 2) {
-                  navigation.navigate(centerTab.name, { resetCreateInvoice: true });
-                } else {
-                  navigation.navigate(centerTab.name);
-                }
+                navigation.navigate(centerTab.name, { resetCreateInvoice: true });
               } else if (isFocused) {
-                // If already on CreateInvoice tab, reset the form
                 navigation.navigate(centerTab.name, { resetForm: true });
               }
             };
-            
+
             return (
               <TabButton
                 item={tabData}

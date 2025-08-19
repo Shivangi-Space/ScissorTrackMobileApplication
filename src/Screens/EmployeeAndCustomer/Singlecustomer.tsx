@@ -877,44 +877,77 @@ const SingleCustomerScreen = () => {
   };
 
   // Delete functionality
+  // const handleDelete = async () => {
+  //   try {
+  //     setIsDeleting(true);
+  //     const deleteData = {
+  //       customerId: client.customerId,
+  //       salonId: client.salonId,
+  //       clientId: client.clientId,
+  //       clientStatus: 'Inactive',
+  //     };
+  //     await deleteClient(deleteData);
+
+  //     // Navigate back to Customer list
+  //     navigation.goBack();
+  //     showToast(
+  //       'Success',
+  //       'Customer deleted successfully',
+  //       'success'
+  //     );
+
+  //   } catch (error) {
+  //     console.error('Error deleting customer:', error);
+  //     // Toast.show({
+  //     //   text1: 'Failed to delete customer',
+  //     //   type: 'error',
+  //     //   text1Style: { fontSize: 16 },
+  //     //   position: 'bottom',
+  //     //   visibilityTime: 3000,
+  //     // });
+  //     showToast(
+  //       'Error',
+  //       'Failed to delete customer',
+  //       'error'
+  //     );
+  //   } finally {
+  //     setIsDeleting(false);
+  //     setDeleteModalVisible(false);
+  //   }
+  // };
+
   const handleDelete = async () => {
-    try {
-      setIsDeleting(true);
-      const deleteData = {
-        customerId: client.customerId,
-        salonId: client.salonId,
-        clientId: client.clientId,
-        clientStatus: 'Inactive',
-      };
-      await deleteClient(deleteData);
+  try {
+    setIsDeleting(true);
+    const deleteData = {
+      customerId: client.customerId,
+      salonId: client.salonId,
+      clientId: client.clientId,
+      clientStatus: 'Inactive',
+    };
+    await deleteClient(deleteData);
 
-      // Navigate back to Customer list
-      navigation.goBack();
-      showToast(
-        'Success',
-        'Customer deleted successfully',
-        'success'
-      );
-
-    } catch (error) {
-      console.error('Error deleting customer:', error);
-      // Toast.show({
-      //   text1: 'Failed to delete customer',
-      //   type: 'error',
-      //   text1Style: { fontSize: 16 },
-      //   position: 'bottom',
-      //   visibilityTime: 3000,
-      // });
-      showToast(
-        'Error',
-        'Failed to delete customer',
-        'error'
-      );
-    } finally {
-      setIsDeleting(false);
-      setDeleteModalVisible(false);
+    // Call refresh callback if any
+    if (route.params?.onDelete) {
+      route.params.onDelete();
     }
-  };
+
+    // Navigate to Customer screen (main list) with param to show toast
+    // navigation.navigate('Customer', { showDeletedToast: true });
+    navigation.navigate('MainTabs', {
+      screen: 'Customer',
+      params: {showDeletedToast: true}
+    })
+
+  } catch (error) {
+    console.error('Error deleting customer:', error);
+    showToast('Error', 'Failed to delete customer', 'error');
+  } finally {
+    setIsDeleting(false);
+    setDeleteModalVisible(false);
+  }
+};
+
 
   const deleteServicePopUp = () => {
     setDeleteModalVisible(true);

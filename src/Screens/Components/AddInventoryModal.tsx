@@ -68,6 +68,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   const [isAddProductCategoryModalVisible, setIsAddProductCategoryModalVisible] = useState(false);
   const [productCategoryName, setProductCategoryName] = useState('');
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
+  const [isAddingBrand, setIsAddingBrand] = useState(false);
 
   const validateInventoryName = (name) => {
     if (name.length > 100) {
@@ -461,7 +462,7 @@ useEffect(() => {
       };
       setProductCategories([...productCategories, newCategory]);
       Toast.show({
-        text1: 'Category added successfully',
+        text1: 'Category created successfully',
         type: 'success',
         position: 'bottom',
         visibilityTime: 3000,
@@ -495,6 +496,7 @@ useEffect(() => {
     }
 
     try {
+      setIsAddingBrand(true);
       const brandPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -518,7 +520,7 @@ useEffect(() => {
 
         showToast(
           'Success',
-          'Brand added successfully',
+          'Brand created successfully',
           'success'
         )
         resetBrandForm();
@@ -616,7 +618,7 @@ useEffect(() => {
         // });
         showToast(
           'Success',
-          'Inventory added successfully',
+          'Inventory created successfully',
           'success'
         )
         resetProductForm();
@@ -1103,7 +1105,10 @@ useEffect(() => {
                         locations={[0, 1]}
                         style={styles.updateBtnGradient}
                       >
-                        <Text style={styles.UpdateText}>Add</Text>
+                        <Text style={styles.UpdateText}>
+                          {/* Add */}
+                          {isAddingBrand ? 'Adding...' : 'Add'}
+                        </Text>
                       </LinearGradient>
                     </TouchableOpacity>
                   </View>
