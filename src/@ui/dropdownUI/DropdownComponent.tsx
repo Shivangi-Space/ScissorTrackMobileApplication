@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import {
@@ -27,6 +27,9 @@ type Props = {
   isMultiSelect?: boolean;
   labelField?: string;
   valueField?: string;
+   // New props for search control
+  searchText?: string;
+  onSearchTextChange?: (text: string) => void;
 };
 
 const DropdownComponentUI: React.FC<Props> = ({
@@ -44,13 +47,89 @@ const DropdownComponentUI: React.FC<Props> = ({
   isMultiSelect = false,
   labelField = 'categoryName',   // fallback key names
   valueField = 'categoryId',
+  searchText,
+  onSearchTextChange,
 }) => {
+   const [internalSearchText, setInternalSearchText] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isSelecting, setIsSelecting] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Use external search text if provided, otherwise use internal
+  const currentSearchText = searchText !== undefined ? searchText : internalSearchText;
+
+  // Filter data based on search text
+  const filteredData = React.useMemo(() => {
+    if (!currentSearchText.trim()) {
+      return data;
+    }
+    
+    return data.filter(item => 
+      item[labelField]?.toLowerCase().includes(currentSearchText.toLowerCase())
+    );
+  }, [data, currentSearchText, labelField]);
   const isItemSelected = (item: GenericItem) => {
     if (isMultiSelect && Array.isArray(value)) {
       return value.includes(item[valueField]);
     }
     return value === item[valueField];
   };
+
+   const handleFocus = () => {
+    setIsDropdownOpen(true);
+    setIsSelecting(false);
+    onFocus?.();
+  };  
+
+  const handleBlur = () => {
+  // Just call blur logic, don't mess with dropdown open state.
+  onBlur?.();
+};
+
+
+  const handleSearchTextChange = (text: string) => {
+    if (onSearchTextChange) {
+      onSearchTextChange(text);
+    } else {
+      setInternalSearchText(text);
+    }
+  };
+
+  const handleChange = (item: GenericItem | GenericItem[]) => {
+  const validItems = Array.isArray(item)
+    ? item.filter(i => !i.disabled)
+    : item.disabled
+    ? null
+    : item;
+  if (validItems) {
+    onChange(validItems);
+
+    // Clear search after selection for single select
+    if (!isMultiSelect) {
+      if (onSearchTextChange) {
+        onSearchTextChange('');
+      } else {
+        setInternalSearchText('');
+      }
+    }
+
+    // Now close dropdown after selection (not on blur)
+    setIsDropdownOpen(false);
+  }
+};
+
+
+
+  // Reset search when dropdown closes and no value is selected
+  useEffect(() => {
+    if (!isDropdownOpen && !value && !isSelecting) {
+      if (onSearchTextChange) {
+        onSearchTextChange('');
+      } else {
+        setInternalSearchText('');
+      }
+    }
+  }, [isDropdownOpen, value, onSearchTextChange, isSelecting]);
 
   return (
     <Dropdown
@@ -69,7 +148,10 @@ const DropdownComponentUI: React.FC<Props> = ({
           : [
               {
                 [valueField]: 'no-options',
-                [labelField]: 'No options found',
+                // [labelField]: 'No options found',
+                [labelField]: currentSearchText 
+                  ? `No results for "${currentSearchText}"` 
+                  : 'No options found',
                 disabled: true,
               },
             ]
@@ -82,18 +164,24 @@ const DropdownComponentUI: React.FC<Props> = ({
       activeColor="#E194D3"
       searchPlaceholder={searchPlaceholder}
       value={value}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onChange={(item: GenericItem | GenericItem[]) => {
-        const validItems = Array.isArray(item)
-          ? item.filter(i => !i.disabled)
-          : item.disabled
-          ? null
-          : item;
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      // onChange={(item: GenericItem | GenericItem[]) => {
+      //   const validItems = Array.isArray(item)
+      //     ? item.filter(i => !i.disabled)
+      //     : item.disabled
+      //     ? null
+      //     : item;
 
-        if (validItems) onChange(validItems);
-      }}
+      //   if (validItems) onChange(validItems);
+      // }}
+      onChange={handleChange}
       disable={disable}
+       // Control search externally
+      searchText={currentSearchText}
+      onChangeText={handleSearchTextChange}
+      // Prevent keyboard from closing when touching items
+      keyboardAvoiding={false}
       renderItem={(item: GenericItem, _selected: boolean) => {
         const selected = isItemSelected(item);
         return (

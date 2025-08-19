@@ -205,6 +205,8 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
   // 1. Add state for selected category filter (by ID)
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<'All' | string>('All');
+  const [categorySearchText, setCategorySearchText] = useState('');
+  const [dropdownFocused, setDropdownFocused] = useState(false);
 
   // 2. Filter services based on selected category ID
   const filterList = (allList || []).filter(
@@ -243,73 +245,70 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     }
   }, [org]);
 
-  // Optimize data fetching
-  // useEffect(() => {
+  // const fetchInitialData = useCallback(async () => {
   //   if (!customerIds || !salonId) return;
 
-  //   const fetchInitialData = async () => {
-  //     setIsLoading(true);
-  //     try {
-  //       // Fetch data in parallel
-  //       await Promise.all([
-  //         getCategory(customerIds, salonId),
-  //         getAllList(customerIds, salonId),
-  //         getEmployeeList()
-  //       ]);
-  //     } catch (error) {
-  //       console.error('Error fetching initial data:', error);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
+  //   setIsLoading(true);
+  //   try {
+  //     // Fetch critical data first
+  //     const [categories, services] = await Promise.all([
+  //       getCategory(customerIds, salonId),
+  //       getAllList(customerIds, salonId)
+  //     ]);
 
-  //   fetchInitialData();
+  //     // Then fetch less critical data (employees)
+  //     setTimeout(() => {
+  //       getEmployeeList();
+  //     }, 500);
+
+  //   } catch (error) {
+  //     console.error('Error fetching initial data:', error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
   // }, [customerIds, salonId]);
 
   const fetchInitialData = useCallback(async () => {
-    if (!customerIds || !salonId) return;
+  if (!customerIds || !salonId) return;
 
-    setIsLoading(true);
-    try {
-      // Fetch critical data first
-      const [categories, services] = await Promise.all([
-        getCategory(customerIds, salonId),
-        getAllList(customerIds, salonId)
-      ]);
+  setIsLoading(true);
+  try {
+    // sabhi APIs parallel chalao!
+    const [categories, services, employees] = await Promise.all([
+      getCategory(customerIds, salonId),      // categories
+      getAllList(customerIds, salonId),       // all services
+      getEmployeeList()                       // employees
+    ]);
+    // Ab data loaded hai, koi setTimeout nahi, koi staged call nahi
+  } catch (error) {
+    console.error('Error fetching initial data:', error);
+  } finally {
+    setIsLoading(false);
+  }
+}, [customerIds, salonId, getAllEmployeeList]);
 
-      // Then fetch less critical data (employees)
-      setTimeout(() => {
-        getEmployeeList();
-      }, 500);
 
-    } catch (error) {
-      console.error('Error fetching initial data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [customerIds, salonId]);
+  // useEffect(() => {
+  //   const loadData = async () => {
+  //     // First paint optimization - load minimal data
+  //     if (customerIds && salonId) {
+  //       await getAllList(customerIds, salonId);
+  //     }
 
-  useEffect(() => {
-    const loadData = async () => {
-      // First paint optimization - load minimal data
-      if (customerIds && salonId) {
-        await getAllList(customerIds, salonId);
-      }
+  //     // Then load the rest
+  //     fetchInitialData();
+  //   };
 
-      // Then load the rest
-      fetchInitialData();
-    };
+  //   loadData();
 
-    loadData();
+  //   const unsubscribe = navigation.addListener('focus', () => {
+  //     if (customerIds && salonId) {
+  //       getAllList(customerIds, salonId);
+  //     }
+  //   });
 
-    const unsubscribe = navigation.addListener('focus', () => {
-      if (customerIds && salonId) {
-        getAllList(customerIds, salonId);
-      }
-    });
-
-    return unsubscribe;
-  }, [navigation, customerIds, salonId]);
+  //   return unsubscribe;
+  // }, [navigation, customerIds, salonId]);
 
 
   useEffect(() => {
@@ -394,20 +393,40 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
     return str.slice(0, maxDigits) + '...';
   };
 
-  const handleCategorySelect = (item: any) => {
+  // const handleCategorySelect = (item: any) => {
+  //   setSelectedCategory(item);
+  //   setServiceFormData((prev: any) => ({
+  //     ...prev,
+  //     serviceCategoryId: item.categoryId,
+  //     serviceCategoryName: item.categoryName
+  //   }));
+  //   // Clear category validation error
+  //   setVailidationErrors(prev => ({
+  //     ...prev,
+  //     serviceCategoryName: '',
+  //     serviceCategoryId: ''
+  //   }));
+  // };
+  const handleCategorySelect = (item) => {
     setSelectedCategory(item);
-    setServiceFormData((prev: any) => ({
+    setServiceFormData(prev => ({
       ...prev,
       serviceCategoryId: item.categoryId,
-      serviceCategoryName: item.categoryName
+      serviceCategoryName: item.categoryName,
     }));
-    // Clear category validation error
     setVailidationErrors(prev => ({
       ...prev,
       serviceCategoryName: '',
       serviceCategoryId: ''
     }));
+
+    // THESE ARE IMPORTANT
+    setCategorySearchText('');
+    setDropdownFocused(false);
+    setShowDropdown(false);
+    Keyboard.dismiss(); // <--- Keyboard closes ONLY when item is selected
   };
+
 
   // Add focus effect to refresh list when screen comes into focus
   useEffect(() => {
@@ -885,9 +904,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
           ? Number(serviceFormData.repetitionIntervalDays)
           : "",
         // defaultServiceCommission: serviceFormData.defaultServiceCommission
-        defaultServiceCommission: serviceFormData.defaultServiceCommission === "" 
-        ? 0 
-        : Number(serviceFormData.defaultServiceCommission)
+        defaultServiceCommission: serviceFormData.defaultServiceCommission === ""
+          ? 0
+          : Number(serviceFormData.defaultServiceCommission)
       };
 
       console.log('🚀 Final API Payload:', JSON.stringify(serviceData, null, 2));
@@ -1136,6 +1155,9 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
 
     // ✅ Reset any additional states
     setSelectedCategory(null);
+    setCategorySearchText('');
+    setDropdownFocused(false);
+    setShowDropdown(false);
     setRepeatService(''); // This might be controlling repeat fields
   };
 
@@ -1303,10 +1325,10 @@ const DashboardServices = ({ navigation: propNavigation }: AddServiceProps) => {
   };
 
   // Cancel button ke liye separate function
-const handleCancel = () => {
-  Keyboard.dismiss();
-  toggleAddCategory();
-};
+  const handleCancel = () => {
+    Keyboard.dismiss();
+    toggleAddCategory();
+  };
 
   // const formatProcessingTime = (totalSeconds) => {
   //   const total = parseInt(totalSeconds, 10);
@@ -1432,6 +1454,12 @@ const handleCancel = () => {
       unsubscribeFocus();
     };
   }, [navigation]);
+
+  useEffect(() => {
+    // Debug log
+    console.log('Selected category changed:', selectedCategory);
+    console.log('Search text:', categorySearchText);
+  }, [selectedCategory, categorySearchText]);
 
   return (
     <>
@@ -1727,7 +1755,7 @@ const handleCancel = () => {
                               disabled: false
                             }))}
                           onFocus={() => setShowDropdown(true)}
-                          onBlur={() => setShowDropdown(false)}
+                          // onBlur={() => setShowDropdown(false)}
                           labelField="categoryName"
                           valueField="categoryId"
                           placeholder="Select category"
@@ -1735,12 +1763,56 @@ const handleCancel = () => {
                           dropdownPosition='auto'
                           widthPercent={70}
                           isMultiSelect={false}
-                          value={selectedCategory?.categoryId}
-                          onChange={item => {
-                            if (!item.disabled) {
-                              handleCategorySelect(item);
-                            }
+                          value={selectedCategory?.categoryId || null}
+                          showSearch={true}
+                          // External search control
+                          searchText={categorySearchText}
+                          onSearchTextChange={(text) => {
+                            console.log('Search text changed:', text);
+                            setCategorySearchText(text);
                           }}
+                          // onChange={item => {
+                          //   if (!item.disabled) {
+                          //     handleCategorySelect(item);
+                          //   }
+                          // }}
+                          // onChange={handleCategorySelect}
+                          onChange={(item) => {
+                            // Only close dropdown and keyboard on selection
+                            handleCategorySelect(item); // Update state/form only on select
+                            setShowDropdown(false);
+                            setDropdownFocused(false);
+                            setCategorySearchText('');
+                            Keyboard.dismiss();
+                          }}
+                        // onChange={(item) => {
+                        //   console.log('Category selected:', item);
+                        //   if (!item.disabled && item && item.categoryId !== 'no-options') {
+                        //     // Clear validation errors
+                        //     setVailidationErrors(prev => ({
+                        //       ...prev,
+                        //       serviceCategoryName: '',
+                        //       serviceCategoryId: ''
+                        //     }));
+
+                        //     // Update selected category
+                        //     setSelectedCategory(item);
+
+                        //     // Update form data
+                        //     setServiceFormData((prev) => ({
+                        //       ...prev,
+                        //       serviceCategoryId: item.categoryId,
+                        //       serviceCategoryName: item.categoryName
+                        //     }));
+
+                        //     // Clear search and close dropdown
+                        //     setCategorySearchText('');
+                        //     setDropdownFocused(false);
+                        //     setShowDropdown(false);
+
+                        //     console.log('Category selection complete');
+                        //   }
+                        // }}
                         />
                       ) : (
                         <View style={{
@@ -2540,7 +2612,7 @@ const handleCancel = () => {
                                   }}>
                                   {serviceFormData.serviceProviderEmployees?.length > 0 ? (
                                     employeeList
-                                      .filter(emp => 
+                                      .filter(emp =>
                                         serviceFormData.serviceProviderEmployees.includes(emp.employeeId) &&
                                         emp.employeeStatus === 'active' // Only show active employees
                                       )
@@ -2760,15 +2832,15 @@ const handleCancel = () => {
                         setShowEmployeeModal(false);
                         setEmployeeList(prev => [...prev, newEmployee]);
                         setDropdownKey(prev => prev + 1); // Force dropdown refresh
-                        
+
                         // Show success message
                         showToast(
                           'Success',
                           'Employee created successfully',
                           'success'
                         );
-                        
-                        
+
+
                       } catch (error) {
                         console.error('Error handling new employee:', error);
                       }
@@ -2833,7 +2905,7 @@ const handleCancel = () => {
                         <Text style={{ fontSize: responsiveFontSize(1.8), color: '#000' }}>%</Text>
                       )}
                     </View>
-{/* 
+                    {/* 
                     {Number(serviceFormData.defaultServiceCommission) > 100 && (
                       <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
                         Commission can't exceed 100%
@@ -2897,9 +2969,12 @@ const handleCancel = () => {
                 ]}
                 // onPress={toggleModal}
                 onPress={async () => {
-                  setAddModalVisiblee(false);  // 👈 Show the modal first
-                  await toggleModal();        // 👈 Then load data and reset form
+                  // setAddModalVisiblee(false);  // 👈 Show the modal first
+                  // await toggleModal();        // 👈 Then load data and reset form
 
+                   setAddModalVisiblee(false);      // 👈 Modal instantly closes
+  setIsAddCategoryModalVisible(false);
+  resetAddServiceForm();    
                 }}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
@@ -3226,7 +3301,7 @@ const handleCancel = () => {
                     ]}
                     // onPress={toggleAddCategory}
                     onPress={handleCancel}
-                    >
+                  >
                     <Text style={styles.CancalText}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -3239,7 +3314,7 @@ const handleCancel = () => {
                     }}
                     // onPress={handleAddCategory}
                     onPress={handleAddCategory}
-                    >
+                  >
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
                       start={{ x: 0.65, y: 0.95 }}

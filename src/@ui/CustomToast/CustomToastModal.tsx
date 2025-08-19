@@ -142,21 +142,41 @@ export const CustomToastModal = () => {
     hideToast();
   };
 
-  useEffect(() => {
-    // This will ensure the functions are set even if the component remounts
-    if (!triggerToast) {
-      triggerToast = (toast) => {
-        setToastData(toast);
-        setVisible(true);
-        translateY.setValue(-120);
-        showAnimatedToast();
-      };
-    }
+  // useEffect(() => {
+  //   // This will ensure the functions are set even if the component remounts
+  //   if (!triggerToast) {
+  //     triggerToast = (toast) => {
+  //       setToastData(toast);
+  //       setVisible(true);
+  //       translateY.setValue(-120);
+  //       showAnimatedToast();
+  //     };
+  //   }
 
-    if (!hideToastExternal) {
-      hideToastExternal = () => hideToast(true);
-    }
-  }, []);
+  //   if (!hideToastExternal) {
+  //     hideToastExternal = () => hideToast(true);
+  //   }
+  // }, []);
+
+  useEffect(() => {
+  // Always point to latest setToastData/setVisible etc.
+  triggerToast = (toast) => {
+    setToastData(toast);
+    setVisible(true);
+    translateY.setValue(-120);
+    showAnimatedToast();
+  };
+  hideToastExternal = () => hideToast(true);
+
+  // Clean up on unmount
+  return () => {
+    triggerToast = null;
+    hideToastExternal = null;
+    clearHideTimeout();
+  };
+});
+// ⬆️ Note: Remove the [] dependency array!
+
 
 
   if (!visible) return null;
