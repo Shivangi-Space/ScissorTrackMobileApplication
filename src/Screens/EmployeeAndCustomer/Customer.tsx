@@ -202,6 +202,21 @@ const Customer = ({ navigation }: CustomerProps) => {
     setDate(new Date());
   };
 
+  useEffect(() => {
+  const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+    setKeyboardVisible(true);
+  });
+  const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+    setKeyboardVisible(false);
+  });
+
+  return () => {
+    keyboardDidShowListener.remove();
+    keyboardDidHideListener.remove();
+  };
+}, []);
+
+
   // Add this useFocusEffect to reset search when screen comes into focus
   useFocusEffect(
     React.useCallback(() => {
@@ -856,7 +871,9 @@ const Customer = ({ navigation }: CustomerProps) => {
               flex: 1,
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: responsiveHeight(17),
+              // marginBottom: responsiveHeight(17),
+              marginBottom: isKeyboardVisible ? responsiveHeight(0) : responsiveHeight(16),
+              // backgroundColor: 'red'
             }}>
             <Image
               source={require('../../assets/Images/MaskGroup.png')}

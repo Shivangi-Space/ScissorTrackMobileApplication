@@ -27,6 +27,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import RNModal from 'react-native-modal';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 
 type SalonData = {
@@ -114,6 +115,17 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
       fetchSalonData();
     }, [refreshKey])
   );
+
+  useFocusEffect (
+    React.useCallback(() => {
+      if(route.params?.showUpdatedToast) {
+        setTimeout(() => {
+          showToast('Success', 'Salon details updated successfully', 'success');
+        }, 1000);
+        navigation.setParams({showUpdatedToast: undefined})
+      }
+    }, [route.params])
+  )
 
   const formatSalonData = (data: SalonData): SalonData => ({
     salonName: data.salonName || '',
@@ -285,6 +297,7 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
           </View>
         </View>
       </ScrollView>
+      <CustomToastModal/>
     </View>
   );
 };

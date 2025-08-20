@@ -59,9 +59,23 @@ interface AddServiceModalProps {
     onClose: () => void;
     onServiceAdd: (service: Service) => void;
     initialData?: Service;
+    employees?: any[];
+  allServices?: any[]; // Add this
+  customerId?: string;
+  salonId?: string;
 }
 
-const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = ({ visible, onClose, onServiceAdd, initialData }) => {
+// const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = ({ visible, onClose, onServiceAdd, initialData }) => {
+const AddServiceModal: React.FC<AddServiceModalProps> = ({ 
+  visible, 
+  onClose, 
+  onServiceAdd, 
+  initialData, 
+  employees: propEmployees = [], // Rename to avoid conflict
+  allServices: propAllServices = [], // Rename to avoid conflict
+  customerId: propCustomerId,
+  salonId: propSalonId
+}) => {
     const [serviceData, setServiceData] = useState<Service>({
         id: Date.now().toString(),
         name: '',
@@ -72,11 +86,11 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
         employeeCommission: 0,
     });
 
-    const [services, setServices] = useState<any[]>([]);
-    const [employees, setEmployees] = useState<any[]>([]);
+     const [services, setServices] = useState<any[]>(propAllServices); // Initialize with passed data
+  const [employees, setEmployees] = useState<any[]>(propEmployees); // Initialize with passed data
     const [org, setOrg]: any = useContext(AuthContext);
-    const [customerId, setCustomerId] = useState<string | null>('');
-    const [salonId, setSalonId] = useState<string | null>('');
+    const [customerId, setCustomerId] = useState<string | null>(propCustomerId || '');
+    const [salonId, setSalonId] = useState<string | null>(propSalonId || '');
     const [showAddServiceFormModal, setShowAddServiceFormModal] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [errors, setErrors] = useState({
@@ -95,8 +109,8 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
     const [internalEmployees, setInternalEmployees] = useState<any[]>(employees);
 
     const capitalizeFirstLetter = (string: string) => {
-        return string.charAt(0).toUpperCase() + string.slice(1);
-    };
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
 
     const resetForm = () => {
         setServiceData({
@@ -131,32 +145,32 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
     //     }
     // }, [visible, initialData]);
     // Instantly patch service name on modal open, prioritizing initialData
-    useEffect(() => {
-        if (visible) {
-            if (initialData && initialData.name) {
-                setServiceData(prev => ({
-                    ...prev,
-                    ...initialData,
-                    name: initialData.name   // Always set directly
-                }));
-            } else if (initialData) {
-                setServiceData(prev => ({
-                    ...prev,
-                    ...initialData,
-                    name: ''   // Fallback; show blank if missing
-                }));
-            }
-        }
-    }, [visible, initialData]);
+    // useEffect(() => {
+    //     if (visible) {
+    //         if (initialData && initialData.name) {
+    //             setServiceData(prev => ({
+    //                 ...prev,
+    //                 ...initialData,
+    //                 name: initialData.name   // Always set directly
+    //             }));
+    //         } else if (initialData) {
+    //             setServiceData(prev => ({
+    //                 ...prev,
+    //                 ...initialData,
+    //                 name: ''   // Fallback; show blank if missing
+    //             }));
+    //         }
+    //     }
+    // }, [visible, initialData]);
 
-    useEffect(() => {
-        if (visible && initialData && initialData.employeeId) {
-            const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
-            if (selectedEmp) {
-                setSelectedEmployee(selectedEmp);
-            }
-        }
-    }, [visible, initialData, employees]);
+    // useEffect(() => {
+    //     if (visible && initialData && initialData.employeeId) {
+    //         const selectedEmp = employees.find(emp => emp.value === initialData.employeeId);
+    //         if (selectedEmp) {
+    //             setSelectedEmployee(selectedEmp);
+    //         }
+    //     }
+    // }, [visible, initialData, employees]);
 
 
     useEffect(() => {
@@ -177,30 +191,30 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
         }
     }, [org]);
 
-    useEffect(() => {
-        if (visible && initialData) {
-            setServiceData(initialData);
-        }
-    }, [visible, customerId, salonId]);
+    // useEffect(() => {
+    //     if (visible && initialData) {
+    //         setServiceData(initialData);
+    //     }
+    // }, [visible, customerId, salonId]);
 
 
-    useEffect(() => {
-        if (visible) {
-            // Always fetch services and employees when modal opens
-            if (customerId && salonId) {
-                fetchServices();
-                fetchEmployees();
-            }
+    // useEffect(() => {
+    //     if (visible) {
+    //         // Always fetch services and employees when modal opens
+    //         if (customerId && salonId) {
+    //             fetchServices();
+    //             fetchEmployees();
+    //         }
 
-            // Set initial data if provided
-            if (initialData) {
-                setServiceData(initialData);
-            }
-        }
-    }, [visible, customerId, salonId]); // Add visible as dependency
-    useEffect(() => {
-        setInternalEmployees(employees);
-    }, [employees]);
+    //         // Set initial data if provided
+    //         if (initialData) {
+    //             setServiceData(initialData);
+    //         }
+    //     }
+    // }, [visible, customerId, salonId]); // Add visible as dependency
+    // useEffect(() => {
+    //     setInternalEmployees(employees);
+    // }, [employees]);
     // useEffect(() => {
     //     if (visible) {
     //         if (customerId && salonId) {
@@ -208,6 +222,47 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
     //         }
     //     }
     // }, [visible, customerId, salonId]);
+
+    useEffect(() => {
+    if (visible) {
+      // Set services and employees from props immediately
+      if (propAllServices.length > 0) {
+        setServices(propAllServices);
+      }
+      if (propEmployees.length > 0) {
+        setEmployees(propEmployees);
+      }
+      
+      // Set initial data if provided
+      if (initialData) {
+        setServiceData({
+          ...initialData,
+          id: initialData.id || Date.now().toString(),
+          name: capitalizeFirstLetter(initialData.name || ''),
+        });
+        
+        // Auto-select employee if provided
+        if (initialData.employeeId && propEmployees.length > 0) {
+          const selectedEmp = propEmployees.find(emp => emp.value === initialData.employeeId);
+          if (selectedEmp) {
+            setSelectedEmployee(selectedEmp);
+          }
+        }
+      }
+    }
+  }, [visible, initialData, propAllServices, propEmployees]);
+
+  useEffect(() => {
+    if (visible && customerId && salonId) {
+      // Only fetch if we don't have data or have very little data
+      if (services.length === 0) {
+        fetchServices();
+      }
+      if (employees.length === 0) {
+        fetchEmployees();
+      }
+    }
+  }, [visible, customerId, salonId]);
 
     useEffect(() => {
         if (!visible) {
@@ -329,7 +384,7 @@ const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = 
 
         setServiceData({
             id: item.value,
-            name: item.label,
+            name: capitalizeFirstLetter(item.label),
             amount: item.serviceAmount || 0,
             count: 1,
             employeeId: defaultEmployee?.employeeId || '',

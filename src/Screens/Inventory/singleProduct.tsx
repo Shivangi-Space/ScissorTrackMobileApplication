@@ -189,13 +189,13 @@ const SingleProduct = () => {
   const [productDetails, setProductDetails] = useState(null);
   const [isLoadingProduct, setIsLoadingProduct] = useState(false);
 
-    const [isAddingCategory, setIsAddingCategory] = useState(false);
-    const [isAddingBrand, setIsAddingBrand] = useState(false);
-    const [isUpdatingProduct, setIsUpdatingProduct] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [isAddingBrand, setIsAddingBrand] = useState(false);
+  const [isUpdatingProduct, setIsUpdatingProduct] = useState(false);
 
-    const [customerGenderMap, setCustomerGenderMap] = useState({});
-const [employeeGenderMap, setEmployeeGenderMap] = useState({});
-const [isLoadingGenderData, setIsLoadingGenderData] = useState(false);
+  const [customerGenderMap, setCustomerGenderMap] = useState({});
+  const [employeeGenderMap, setEmployeeGenderMap] = useState({});
+  const [isLoadingGenderData, setIsLoadingGenderData] = useState(false);
 
   // const [formErrors, setFormErrors] = useState({
   //   name: '',
@@ -233,57 +233,57 @@ const [isLoadingGenderData, setIsLoadingGenderData] = useState(false);
     }
   };
 
-const handleDeleteProduct = async () => {
-  setIsLoading(true);
-  try {
-    const payload = {
-      customerId: customerId?.trim(),
-      salonId: salonId?.trim(),
-      inventoryId: productDetails?.inventoryId,
-      productId: product?.productId,
-      productStatus: 'inActive',
-    };
+  const handleDeleteProduct = async () => {
+    setIsLoading(true);
+    try {
+      const payload = {
+        customerId: customerId?.trim(),
+        salonId: salonId?.trim(),
+        inventoryId: productDetails?.inventoryId,
+        productId: product?.productId,
+        productStatus: 'inActive',
+      };
 
-    if (!payload.customerId || !payload.salonId || !payload.inventoryId || !payload.productId) {
-      Toast.show({
-        type: 'error',
-        text1: `Missing required fields: ${[!payload.customerId ? 'customerId' : '',
+      if (!payload.customerId || !payload.salonId || !payload.inventoryId || !payload.productId) {
+        Toast.show({
+          type: 'error',
+          text1: `Missing required fields: ${[!payload.customerId ? 'customerId' : '',
           !payload.salonId ? 'salonId' : '',
           !payload.inventoryId ? 'inventoryId' : '',
           !payload.productId ? 'productId' : ''].filter(Boolean).join(', ')}`,
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      const response = await deleteProduct(payload);
+
+      setDeleteModalVisible(false);
+
+      if (params.onDelete) {
+        params.onDelete();
+      }
+
+      // Navigate back to Inventory screen and pass param for success toast
+      navigation.navigate('MainTabs', {
+        screen: 'Inventory',
+        params: { showDeletedToast: true, }
+      });
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to delete product',
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    const response = await deleteProduct(payload);
-
-    setDeleteModalVisible(false);
-
-    if (params.onDelete) {
-      params.onDelete();
-    }
-
-    // Navigate back to Inventory screen and pass param for success toast
-    navigation.navigate('MainTabs', {
-      screen: 'Inventory',
-      params: {showDeletedToast: true,}
-    });
-  } catch (error) {
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to delete product',
-      position: 'bottom',
-      visibilityTime: 3000,
-      autoHide: true,
-    });
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
 
   const fetchBrands = async () => {
@@ -606,6 +606,7 @@ const handleDeleteProduct = async () => {
   const handleUpdateProduct = async () => {
     try {
       setIsUpdatingProduct(true);
+      setIsLoading(true);
       if (!customerId || !salonId) {
         console.log('❌ Missing customerId or salonId');
         Toast.show({
@@ -737,16 +738,15 @@ const handleDeleteProduct = async () => {
       }
 
       if (response) {
-        Toast.show({
-          type: 'success',
-          text1: 'Product updated successfully',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
+        showToast(
+          'Success',
+          'Inventory updated successfully',
+          'success'
+        )
+        fetchProductDetails(); 
         setUpdateModalVisible(false);
         if (params.onUpdate) params.onUpdate();
-        navigation.goBack();
+        // navigation.goBack();
       }
     } catch (error: any) {
       console.error('❌ Error updating product:', error);
@@ -757,7 +757,10 @@ const handleDeleteProduct = async () => {
         visibilityTime: 3000,
         autoHide: true,
       });
-    }
+    } finally {
+    setIsUpdatingProduct(false);
+    setIsLoading(false); // loader band karna jab update complete ho jaye
+  }
   };
 
   const formatIndianCurrency = (num: number) => {
@@ -873,7 +876,27 @@ const handleDeleteProduct = async () => {
     return str.charAt(0).toUpperCase() + str.slice(1);
   };
 
-
+  if (isLoading) {
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF',
+      }}>
+        <ActivityIndicator size="large" color='#8A2BE2' />
+        <Text style={{
+          color: '#8A2BE2',
+          fontSize: 15,
+          fontWeight: '500',
+          marginTop: 10,
+          textAlign: 'center'
+        }}>
+          Loading inventory details...
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -1044,43 +1067,43 @@ const handleDeleteProduct = async () => {
           return (
             <TouchableOpacity style={styles.listItem}
               onPress={async () => {
-        if (selectedTab === 'Customer') {
-          // Customer profile par jao, SingleCustomer screen me, client object ke sath
-          if (!item?.clientId) {
-            Toast.show({
-              text1: 'Invalid customer',
-              type: 'error',
-              position: 'bottom',
-            });
-            return;
-          }
-          // (Aap optional: status bhi check kar sakte, jaise SingleService me)
-          navigation.navigate('SingleCustomer', {
-            client: {
-              ...item,
-              customerId,
-              salonId,
-            },
-          });
-        } else {
-          // Employee profile par jao, EmployeeProfile screen me
-          if (!item?.employeeId) {
-            Toast.show({
-              text1: 'Invalid employee',
-              type: 'error',
-              position: 'bottom',
-            });
-            return;
-          }
+                if (selectedTab === 'Customer') {
+                  // Customer profile par jao, SingleCustomer screen me, client object ke sath
+                  if (!item?.clientId) {
+                    Toast.show({
+                      text1: 'Invalid customer',
+                      type: 'error',
+                      position: 'bottom',
+                    });
+                    return;
+                  }
+                  // (Aap optional: status bhi check kar sakte, jaise SingleService me)
+                  navigation.navigate('SingleCustomer', {
+                    client: {
+                      ...item,
+                      customerId,
+                      salonId,
+                    },
+                  });
+                } else {
+                  // Employee profile par jao, EmployeeProfile screen me
+                  if (!item?.employeeId) {
+                    Toast.show({
+                      text1: 'Invalid employee',
+                      type: 'error',
+                      position: 'bottom',
+                    });
+                    return;
+                  }
 
-          // Optional: aap fetchEmployeeProfile API call laga ke status check kar sakte hain.
-          navigation.navigate('EmployeeProfile', {
-            employeeId: item.employeeId,
-            customerId,
-            salonId,
-          });
-        }
-      }}
+                  // Optional: aap fetchEmployeeProfile API call laga ke status check kar sakte hain.
+                  navigation.navigate('EmployeeProfile', {
+                    employeeId: item.employeeId,
+                    customerId,
+                    salonId,
+                  });
+                }
+              }}
             >
               <View style={styles.avatarContainer}>
                 <Image
@@ -1905,7 +1928,7 @@ const handleDeleteProduct = async () => {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-      <CustomToastModal/>
+      <CustomToastModal />
     </View>
   );
 };

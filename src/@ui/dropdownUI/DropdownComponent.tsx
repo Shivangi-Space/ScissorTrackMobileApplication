@@ -6,6 +6,7 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+import { Keyboard } from 'react-native';
 
 type GenericItem = {
   [key: string]: any;
@@ -113,6 +114,7 @@ const DropdownComponentUI: React.FC<Props> = ({
       }
     }
 
+    Keyboard.dismiss();
     // Now close dropdown after selection (not on blur)
     setIsDropdownOpen(false);
   }

@@ -178,18 +178,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
     useEffect(() => {
-    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
-        setKeyboardVisible(true);
-    });
-    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
-        setKeyboardVisible(false);
-    });
+        const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+            setKeyboardVisible(true);
+        });
+        const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+            setKeyboardVisible(false);
+        });
 
-    return () => {
-        showSubscription.remove();
-        hideSubscription.remove();
-    };
-}, []);
+        return () => {
+            showSubscription.remove();
+            hideSubscription.remove();
+        };
+    }, []);
 
     // console.log(org);
 
@@ -690,13 +690,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         },
     ];
 
-    // useEffect(() => {
+    //     useEffect(() => {
     //     const fetchSkills = async () => {
     //         try {
+    //             setIsLoadingSkills(true); // Optional loading state
     //             const response = await getAllEmployeeSkillsList(customerId, salonId);
 
     //             // Handle different response structures
-    //             let fetchedSkills: Skill[] = [];
+    //             let fetchedSkills = [];
 
     //             if (Array.isArray(response?.data)) {
     //                 // Case 1: response.data is already the skills array
@@ -705,13 +706,18 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     //                 // Case 2: response.data.data contains the skills array
     //                 fetchedSkills = response.data.data;
     //             } else {
-    //                 // console.warn("Unexpected skills response structure:", response);
+    //                 console.warn("Unexpected skills response structure:", response);
+    //                 fetchedSkills = [];
     //             }
 
     //             setSkills(fetchedSkills);
     //         } catch (error) {
     //             console.error('Error fetching skills:', error);
     //             setSkills([]);
+    //             // Optional: Show error toast
+    //             // showToast('Error', 'Failed to fetch skills', 'error');
+    //         } finally {
+    //             setIsLoadingSkills(false); // Optional loading state
     //         }
     //     };
 
@@ -720,7 +726,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     //     }
     // }, [customerId, salonId]);
 
-    useEffect(() => {
     const fetchSkills = async () => {
         try {
             setIsLoadingSkills(true); // Optional loading state
@@ -751,10 +756,12 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
         }
     };
 
-    if (customerId && salonId) {
-        fetchSkills();
-    }
-}, [customerId, salonId]);
+    useEffect(() => {
+        if (customerId && salonId) {
+            fetchSkills();
+        }
+    }, [customerId, salonId]);
+
 
     useEffect(() => {
         if (isServiceModalVisible) {
@@ -1048,14 +1055,14 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 return;
             }
             if (newSkill.length > 50) {
-            setSkillError('Skill name cannot exceed 50 characters');
-            return;
-        }
+                setSkillError('Skill name cannot exceed 50 characters');
+                return;
+            }
 
-        // If already adding, don't proceed further
-        if (isAdding) {
-            return;
-        }
+            // If already adding, don't proceed further
+            if (isAdding) {
+                return;
+            }
 
             setIsAdding(true);
 
@@ -2255,10 +2262,10 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
 
         employeeJobRole: yup
             .string()
-            .matches(
-                /^[A-Za-z\s]+$/,
-                'Only alphabet characters are allowed',
-            )
+            // .matches(
+            //     /^[A-Za-z\s]+$/,
+            //     'Only alphabet characters are allowed',
+            // )
             .nullable()
             .transform((curr, orig) => (orig === '' ? null : curr))
             .required('This field is required'),
@@ -3743,6 +3750,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                 ? selectedSkills.slice(0, 3).map(skill => skill.skillName).join(', ') + '...'
                                                                 : selectedSkills.map(skill => skill.skillName).join(', ')
                                                     }
+                                                    onFocus={() => fetchSkills()}
                                                     value={selectedSkills
                                                         .filter(skill => skill.skillId !== 'no-skill')
                                                         .map(skill => skill.skillId)
@@ -4022,7 +4030,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     borderRadius: 10,
                                                                     overflow: 'hidden',
                                                                 }}
-                                                                // disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
+                                                            // disabled={!newSkill.trim() || newSkill.length > 50 || isAdding}
                                                             >
                                                                 <LinearGradient
                                                                     colors={['#273186', '#E194D3']}

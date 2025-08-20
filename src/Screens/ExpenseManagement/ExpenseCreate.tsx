@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Keyboard,
 } from 'react-native';
 import { ScrollView, TextInput } from 'react-native-gesture-handler';
 import {
@@ -211,6 +212,8 @@ const ExpenseCreate = () => {
   // Add this with other state declarations
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
 
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
   const clearStartDate = () => {
     setStartDate(null);  // Set to null instead of new Date()
     setDatesSelected(false);
@@ -267,6 +270,21 @@ const ExpenseCreate = () => {
     totalPaidAmount: 0,
   });
   const [isCardDataLoading, setIsCardDataLoading] = useState(false);
+
+  useEffect(() => {
+  const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+    setKeyboardVisible(true);
+  });
+  const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+    setKeyboardVisible(false);
+  });
+
+  return () => {
+    keyboardDidShowListener.remove();
+    keyboardDidHideListener.remove();
+  };
+}, []);
+
 
   useEffect(() => {
     const fetchExpenseCategories = async () => {
@@ -3980,6 +3998,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: responsiveHeight(40),
     paddingTop: responsiveHeight(3),
+    paddingBottom: responsiveHeight(2),
+    // backgroundColor: 'red'
   },
   loadingText: {
     color: '#8A2BE2',

@@ -362,7 +362,8 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
         });
         navigation.navigate('SalonProfile', {
           salonData: result.data,
-          refreshTime: new Date().getTime() // Force refresh
+          refreshTime: new Date().getTime(), // Force refresh
+          params: {showUpdatedToast: true}
         });
 
       } else {

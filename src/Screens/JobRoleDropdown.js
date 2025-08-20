@@ -212,11 +212,11 @@ const JobRoleDropdown = ({
         }
     
         // Regex to allow only alphabets and spaces
-        const isValid = /^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(trimmed);
-        if (!isValid) {
-            setJobRoleValidationError('Only alphabet characters are allowed with space between names');
-            return;
-        }
+        // const isValid = /^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(trimmed);
+        // if (!isValid) {
+        //     setJobRoleValidationError('Only alphabet characters are allowed with space between names');
+        //     return;
+        // }
     
         // Allow only if not a duplicate
         const alreadyExists = jobRoles.some(

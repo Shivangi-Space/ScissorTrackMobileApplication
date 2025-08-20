@@ -83,30 +83,25 @@ const InvoicesList = () => {
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [datesSelected, setDatesSelected] = useState(false);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const isFocused = useIsFocused();
 
   const [userCustomerId, setUserCustomerId] = useState('');
 
   useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
-      () => {
-        setKeyboardVisible(true);
-      }
-    );
-    const keyboardDidHideListener = Keyboard.addListener(
-      'keyboardDidHide',
-      () => {
-        setKeyboardVisible(false);
-      }
-    );
+  const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+    setIsKeyboardVisible(true);
+  });
+  const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+    setIsKeyboardVisible(false);
+  });
 
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
-  }, []);
+  return () => {
+    keyboardDidShowListener.remove();
+    keyboardDidHideListener.remove();
+  };
+}, []);
+
 
   useEffect(() => {
     if (isFocused && customerId && salonId) {
@@ -564,7 +559,11 @@ const debugEndDatePress = () => {
 
   
   const renderEmptyState = () => (
-    <View style={styles.emptyState}>
+    <View style={[styles.emptyState, {
+          paddingBottom: isKeyboardVisible ? responsiveHeight(5) : responsiveHeight(28),
+          paddingTop: isKeyboardVisible? responsiveHeight(5) : responsiveHeight(0),
+          // backgroundColor: 'red'
+    }]}>
       <Image
         source={require('../../assets/Images/MaskGroup.png')}
         style={styles.emptyStateImage}
@@ -812,26 +811,12 @@ const debugEndDatePress = () => {
   }
 
   return (
-    <View style={styles.container}>
-      {/* <LinearGradient
-        colors={['#E194D3', '#273186']}
-        start={{ x: 0.65, y: 0.95 }}
-        end={{ x: 0.41, y: 0.01 }}
-        locations={[0, 1]}
-        style={styles.headerGradient}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
-            style={styles.menuButton}
-          >
-            <MaterialIcons name="menu" size={28} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Invoices</Text>
-          </View>
-        </View>
-      </LinearGradient> */}
+    <KeyboardAvoidingView
+    style={{ flex: 1, backgroundColor: '#fff' }}
+    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+     keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0} // adjust offset as per header height (if any)
+    >
+      <View style={styles.container}>
 
       <AppMainHeader 
         title='Invoices'
@@ -944,6 +929,7 @@ const debugEndDatePress = () => {
         />
       )}
     </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -1059,8 +1045,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
-    marginBottom: responsiveHeight(29),
+    // paddingHorizontal: 32,
   },
   emptyStateImage: {
     height: responsiveHeight(20),

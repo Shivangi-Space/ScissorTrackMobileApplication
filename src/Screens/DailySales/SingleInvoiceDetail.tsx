@@ -268,7 +268,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
           <table class="table">
             <tr>
               <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th>
-              <th>DISCOUNT</th><th>GRAND TOTAL</th>
+              <th>DISCOUNT</th><th>FINAL AMOUNT</th>
             </tr>
             ${data.services.map(s => `
               <tr>
@@ -288,7 +288,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
           <table class="table">
             <tr>
               <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th>
-              <th>DISCOUNT</th><th>GRAND TOTAL</th>
+              <th>DISCOUNT</th><th>FINAL AMOUNT</th>
             </tr>
             ${data.products.map(p => `
               <tr>
@@ -447,7 +447,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         <ViewShot ref={viewShotRef} style={styles.invoiceContainer}>
           <View style={styles.customerSection}>
             <View style={styles.customerInfo}>
-              <Text style={styles.customerName}>{invoiceData?.clientName}</Text>
+              <Text style={styles.customerName}>{capitalizeFirstLetter(invoiceData?.clientName)}</Text>
               <Text style={styles.customerPhone}>{invoiceData?.clientPhoneNumber}</Text>
             </View>
             <View style={{
@@ -474,7 +474,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.headerCell}>AMOUNT</Text>
               <Text style={styles.headerCell}>TOTAL</Text>
               <Text style={styles.headerCell}>DISCOUNT</Text>
-              <Text style={styles.headerCell}>GRAND TOTAL</Text>
+              <Text style={styles.headerCell}>FINAL AMOUNT</Text>
             </View>
 
             {invoiceData?.services && Array.isArray(invoiceData.services) && invoiceData.services.map((service, index) => (
@@ -516,7 +516,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
                 <Text style={styles.headerCell}>TOTAL</Text>
                 <Text style={styles.headerCell}>DISCOUNT</Text>
                 <Text style={[styles.headerCell, {
-                }]}>GRAND TOTAL</Text>
+                }]}>FINAL AMOUNT</Text>
               </View>
 
               {invoiceData.products.map((product, index) => (

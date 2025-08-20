@@ -68,28 +68,19 @@ const Inventory = () => {
   
   // Add keyboard listeners
 useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
-      () => {
-        console.log('Keyboard opened');
-        setIsKeyboardVisible(true);
-      }
-    );
-    
-    const keyboardDidHideListener = Keyboard.addListener(
-      'keyboardDidHide',
-      () => {
-        console.log('Keyboard closed');
-        setIsKeyboardVisible(false);
-      }
-    );
+  const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+    setIsKeyboardVisible(true);
+  });
+  const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+    setIsKeyboardVisible(false);
+  });
 
-    // Cleanup listeners
-    return () => {
-      keyboardDidShowListener?.remove();
-      keyboardDidHideListener?.remove();
-    };
-  }, []);
+  return () => {
+    keyboardDidShowListener.remove();
+    keyboardDidHideListener.remove();
+  };
+}, []);
+
 
   const validateInventoryName = (name) => {
     if (name.length > 100) {
@@ -953,8 +944,9 @@ useEffect(() => {
                 marginBottom: responsiveHeight(0)
               },
               isKeyboardVisible && {
+                marginTop: responsiveHeight(-1),
                 marginBottom: responsiveHeight(50),
-                paddingBottom: responsiveHeight(100)
+                paddingBottom: responsiveHeight(100),
               }
             ]}>
               <Image

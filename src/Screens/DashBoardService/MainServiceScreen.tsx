@@ -247,45 +247,45 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
     }
   }, [org]);
 
-//   const fetchInitialData = useCallback(async () => {
-//   if (!customerIds || !salonId) return;
+  //   const fetchInitialData = useCallback(async () => {
+  //   if (!customerIds || !salonId) return;
 
-//   setIsLoading(true);
-//   try {
-//     // sabhi APIs parallel chalao!
-//     const [categories, services, employees] = await Promise.all([
-//       getCategory(customerIds, salonId),      // categories
-//       getAllList(customerIds, salonId),       // all services
-//       getEmployeeList()                       // employees
-//     ]);
-//     // Ab data loaded hai, koi setTimeout nahi, koi staged call nahi
-//   } catch (error) {
-//     console.error('Error fetching initial data:', error);
-//   } finally {
-//     setIsLoading(false);
-//   }
-// }, [customerIds, salonId, getAllEmployeeList]);
+  //   setIsLoading(true);
+  //   try {
+  //     // sabhi APIs parallel chalao!
+  //     const [categories, services, employees] = await Promise.all([
+  //       getCategory(customerIds, salonId),      // categories
+  //       getAllList(customerIds, salonId),       // all services
+  //       getEmployeeList()                       // employees
+  //     ]);
+  //     // Ab data loaded hai, koi setTimeout nahi, koi staged call nahi
+  //   } catch (error) {
+  //     console.error('Error fetching initial data:', error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // }, [customerIds, salonId, getAllEmployeeList]);
 
-const fetchInitialData = useCallback(async () => {
-  if (!customerIds || !salonId) return;
+  const fetchInitialData = useCallback(async () => {
+    if (!customerIds || !salonId) return;
 
-  setIsLoading(true); // Start Loader
+    setIsLoading(true); // Start Loader
 
-  try {
-    // Parallel API call करना ठीक है
-    const [categories, services, employees] = await Promise.all([
-      getCategory(customerIds, salonId),
-      getAllList(customerIds, salonId),
-      getEmployeeList()
-    ]);
-    // Data fetch हो गया है
+    try {
+      // Parallel API call करना ठीक है
+      const [categories, services, employees] = await Promise.all([
+        getCategory(customerIds, salonId),
+        getAllList(customerIds, salonId),
+        getEmployeeList()
+      ]);
+      // Data fetch हो गया है
 
-  } catch (error) {
-    console.error('Error fetching initial data:', error);
-  } finally {
-    setIsLoading(false); // सिर्फ़ तभी बंद करें जब सब कुछ लोड हो गया
-  }
-}, [customerIds, salonId]);
+    } catch (error) {
+      console.error('Error fetching initial data:', error);
+    } finally {
+      setIsLoading(false); // सिर्फ़ तभी बंद करें जब सब कुछ लोड हो गया
+    }
+  }, [customerIds, salonId]);
 
 
   useEffect(() => {
@@ -431,16 +431,16 @@ const fetchInitialData = useCallback(async () => {
   );
 
   useFocusEffect(
-  React.useCallback(() => {
-    if (route.params?.showDeletedToast) {
-      // showToast('Success', 'Service deleted successfully', 'success');
-      setTimeout(() => {
-        showToast('Success', 'Service deleted successfully', 'success');
-      }, 1000); // 2 second delay
-      navigation.setParams({ showDeletedToast: undefined });
-    }
-  }, [route.params])
-);
+    React.useCallback(() => {
+      if (route.params?.showDeletedToast) {
+        // showToast('Success', 'Service deleted successfully', 'success');
+        setTimeout(() => {
+          showToast('Success', 'Service deleted successfully', 'success');
+        }, 1000); // 2 second delay
+        navigation.setParams({ showDeletedToast: undefined });
+      }
+    }, [route.params])
+  );
 
 
   const handleExitApp = () => {
@@ -606,10 +606,10 @@ const fetchInitialData = useCallback(async () => {
 
   // Call useEffect to fetch service list when dependencies change
   useEffect(() => {
-  if (customerIds && salonId) {
-    fetchInitialData();
-  }
-}, [customerIds, salonId, fetchInitialData]);
+    if (customerIds && salonId) {
+      fetchInitialData();
+    }
+  }, [customerIds, salonId, fetchInitialData]);
 
   useEffect(() => {
     if (customerId && idSalon) {
@@ -1515,9 +1515,10 @@ const fetchInitialData = useCallback(async () => {
               </Text>
             </View>
           ) : filteredServices.length === 0 ? (
-            <View style={[styles.emptyContainer, {
-              // backgroundColor: 'red'
-            }]}>
+            <View style={[
+              styles.emptyContainer,
+              { marginBottom: isKeyboardVisible ? responsiveHeight(-5) : responsiveHeight(17) }
+            ]}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={styles.emptyImage}
@@ -2969,9 +2970,9 @@ const fetchInitialData = useCallback(async () => {
                   // setAddModalVisiblee(false);  // 👈 Show the modal first
                   // await toggleModal();        // 👈 Then load data and reset form
 
-                   setAddModalVisiblee(false);      // 👈 Modal instantly closes
-  setIsAddCategoryModalVisible(false);
-  resetAddServiceForm();    
+                  setAddModalVisiblee(false);      // 👈 Modal instantly closes
+                  setIsAddCategoryModalVisible(false);
+                  resetAddServiceForm();
                 }}
               >
                 <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
@@ -4203,7 +4204,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: responsiveHeight(17),
+    // marginBottom: responsiveHeight(17),
     paddingHorizontal: responsiveWidth(4),
   },
   emptyImage: {

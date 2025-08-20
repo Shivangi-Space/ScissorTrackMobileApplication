@@ -2641,7 +2641,7 @@ const SingleExpenseScreen = () => {
                 borderWidth: 0,
                 borderColor: categoryError ? 'red' : 'transparent',
               }}
-              placeholder="Enter category name *"
+              placeholder="Enter category name"
               placeholderTextColor={'grey'}
               value={newCategory}
               // onChangeText={setNewCategory}

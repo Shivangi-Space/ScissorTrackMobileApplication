@@ -157,6 +157,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const [showAddProductModal, setShowAddProductModal] = useState(false);
   const [addInventoryModalPrefillName, setAddInventoryModalPrefillName] = useState('');
 
+  const [preloadedEmployees, setPreloadedEmployees] = useState<any[]>([]);
+
 
   const [productModalData, setProductModalData] = useState<Product>({
     id: '',
@@ -258,6 +260,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           salaryDetails: employee.employeeSalaryDetails,
         }));
         setEmployeeList(formatted);
+         setPreloadedEmployees(formatted); 
       }
     } catch { }
   };
@@ -607,50 +610,87 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     }
   }, [customerId, salonId]);
 
+  // const handleServiceSelection = (item) => {
+  //   try {
+  //     if (item && item.isAddNew) {
+  //       // Handle adding new service
+  //       const searchTerm = item.searchTerm || '';
+
+  //       // Prefill the service name in the modal
+  //       setServiceModalData({
+  //         id: '',
+  //         name: searchTerm, // Prefill with search term
+  //         amount: 0,
+  //         count: 1,
+  //         employeeId: '',
+  //         employeeName: '',
+  //         employeeCommission: 0
+  //       });
+
+  //       setShowAddServiceFormModal(true); // Open the AddServiceFormModal
+  //       setServiceSearchQuery(''); // Clear search query
+  //     } else if (item && item.value) {
+  //       // Existing service selection logic...
+  //       const selectedServiceData = allServices.find(service => service.value === item.value);
+
+  //       if (selectedServiceData) {
+  //         setServiceModalData({
+  //           id: selectedServiceData.value,
+  //           name: selectedServiceData.label,
+  //           amount: selectedServiceData.amount || 0,
+  //           count: 1,
+  //           employeeId: selectedServiceData.employeeId || '',
+  //           employeeName: selectedServiceData.employeeName || '',
+  //           employeeCommission: selectedServiceData.employeeCommission || 0
+  //         });
+
+  //         setShowAddServiceModal(true);
+  //       }
+
+  //       setSelectedServiceId('');
+  //       setServiceSearchQuery('');
+  //     }
+  //   } catch {
+  //     logError('handleServiceSelection', Error);
+  //   }
+  // };
+
   const handleServiceSelection = (item) => {
-    try {
-      if (item && item.isAddNew) {
-        // Handle adding new service
-        const searchTerm = item.searchTerm || '';
-
-        // Prefill the service name in the modal
+  try {
+    if (item && item.isAddNew) {
+      const searchTerm = item.searchTerm || '';
+      setServiceModalData({
+        id: '',
+        name: searchTerm,
+        amount: 0,
+        count: 1,
+        employeeId: '',
+        employeeName: '',
+        employeeCommission: 0
+      });
+      setShowAddServiceFormModal(true);
+      setServiceSearchQuery('');
+    } else if (item && item.value) {
+      const selectedServiceData = allServices.find(service => service.value === item.value);
+      if (selectedServiceData) {
         setServiceModalData({
-          id: '',
-          name: searchTerm, // Prefill with search term
-          amount: 0,
+          id: selectedServiceData.value,
+          name: selectedServiceData.label,
+          amount: selectedServiceData.amount || 0,
           count: 1,
-          employeeId: '',
-          employeeName: '',
-          employeeCommission: 0
+          employeeId: selectedServiceData.employeeId || '',
+          employeeName: selectedServiceData.employeeName || '',
+          employeeCommission: selectedServiceData.employeeCommission || 0
         });
-
-        setShowAddServiceFormModal(true); // Open the AddServiceFormModal
-        setServiceSearchQuery(''); // Clear search query
-      } else if (item && item.value) {
-        // Existing service selection logic...
-        const selectedServiceData = allServices.find(service => service.value === item.value);
-
-        if (selectedServiceData) {
-          setServiceModalData({
-            id: selectedServiceData.value,
-            name: selectedServiceData.label,
-            amount: selectedServiceData.amount || 0,
-            count: 1,
-            employeeId: selectedServiceData.employeeId || '',
-            employeeName: selectedServiceData.employeeName || '',
-            employeeCommission: selectedServiceData.employeeCommission || 0
-          });
-
-          setShowAddServiceModal(true);
-        }
-
-        setSelectedServiceId('');
-        setServiceSearchQuery('');
+        setShowAddServiceModal(true);
       }
-    } catch {
-      logError('handleServiceSelection', Error);
+      setSelectedServiceId('');
+      setServiceSearchQuery('');
     }
-  };
+  } catch {
+    logError('handleServiceSelection', Error);
+  }
+};
 
   const handleNewServiceAdded = async (newService: any) => {
     try {
@@ -820,34 +860,67 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     setShowAddCustomerModal(false);
   };
 
+  // const fetchProducts = async () => {
+  //   try {
+  //     setIsProductsLoading(true);
+  //     const response = await getAllProducts(customerId, salonId, "all");
+
+  //     if (response?.data) {
+  //       const productsData = Array.isArray(response.data) ? response.data : [response.data];
+
+  //       const formattedProducts = productsData.map(product => ({
+  //         label: product.productName?.trim() || 'Unknown Product',
+  //         value: product.productId || '',
+  //         amount: product.price || 0,
+  //         brand: product.brand || '',
+  //         employeeId: product.employeeId || '',
+  //         employeeName: product.employeeName || '',
+  //         employeeCommission: product.employeeCommission || 0,
+  //         hasName: !!product.productName?.trim()
+  //       }));
+
+  //       setAllProducts(formattedProducts);
+  //     }
+  //   } catch (error) {
+  //     logError('fetchProducts', error);
+  //     setAllProducts([]);
+  //   } finally {
+  //     setIsProductsLoading(false);
+  //   }
+  // };
+
   const fetchProducts = async () => {
-    try {
-      setIsProductsLoading(true);
-      const response = await getAllProducts(customerId, salonId, "all");
+  try {
+    setIsProductsLoading(true);
+    const response = await getAllProducts(customerId, salonId, "all");
 
-      if (response?.data) {
-        const productsData = Array.isArray(response.data) ? response.data : [response.data];
+    if (response?.data) {
+      const productsData = Array.isArray(response.data) ? response.data : [response.data];
 
-        const formattedProducts = productsData.map(product => ({
-          label: product.productName?.trim() || 'Unknown Product',
-          value: product.productId || '',
-          amount: product.price || 0,
-          brand: product.brand || '',
-          employeeId: product.employeeId || '',
-          employeeName: product.employeeName || '',
-          employeeCommission: product.employeeCommission || 0,
-          hasName: !!product.productName?.trim()
-        }));
+      // Filter products jinka productStatus active hai
+      const activeProducts = productsData.filter(product => product.productStatus === 'active');
 
-        setAllProducts(formattedProducts);
-      }
-    } catch (error) {
-      logError('fetchProducts', error);
-      setAllProducts([]);
-    } finally {
-      setIsProductsLoading(false);
+      const formattedProducts = activeProducts.map(product => ({
+        label: product.productName?.trim() || 'Unknown Product',
+        value: product.productId || '',
+        amount: product.price || 0,
+        brand: product.brand || '',
+        employeeId: product.employeeId || '',
+        employeeName: product.employeeName || '',
+        employeeCommission: product.employeeCommission || 0,
+        hasName: !!product.productName?.trim()
+      }));
+
+      setAllProducts(formattedProducts);
     }
-  };
+  } catch (error) {
+    logError('fetchProducts', error);
+    setAllProducts([]);
+  } finally {
+    setIsProductsLoading(false);
+  }
+};
+
 
   const filteredProducts = React.useMemo(() => {
     if (!searchProductQuery) {
@@ -2092,7 +2165,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
       <ErrorBoundary>
         <ModalWithErrorBoundary name="AddServiceDetails">
-          <AddServiceModal
+          {/* <AddServiceModal
             visible={showAddServiceModal}
             onClose={() => setShowAddServiceModal(false)}
             onServiceAdd={(newService) => {
@@ -2101,7 +2174,21 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             }}
             initialData={serviceModalData}
             employees={employeeList}
-          />
+          /> */}
+
+          <AddServiceModal
+  visible={showAddServiceModal}
+  onClose={() => setShowAddServiceModal(false)}
+  onServiceAdd={(newService) => {
+    setServices(prev => [...prev, newService]);
+    setShowAddServiceModal(false);
+  }}
+  initialData={serviceModalData}
+  employees={preloadedEmployees} // Pass preloaded employees
+  allServices={allServices} // Pass preloaded services
+  customerId={customerId}
+  salonId={salonId}
+/>
         </ModalWithErrorBoundary>
       </ErrorBoundary>
 
@@ -2134,7 +2221,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
               setShowAddProductModal(false);
             }}
             initialData={productModalData}
-            employees={employeeList}
+            // employees={employeeList}
+            employees={preloadedEmployees} // Pass preloaded employees
+  allProducts={allProducts} // Pass preloaded services
+  customerId={customerId}
+  salonId={salonId}
           />
         </ModalWithErrorBoundary>
       </ErrorBoundary>

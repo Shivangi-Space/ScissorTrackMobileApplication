@@ -555,7 +555,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         ${invoice.services.length ? `
         <table>
           <tr>
-            <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>GRAND TOTAL</th>
+            <th>SERVICE</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>FINAL AMOUNT</th>
           </tr>
           ${invoice.services.map(s => {
       const disc = calculateItemDiscount(s, true);
@@ -574,7 +574,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
         ${invoice.products.length ? `
         <table>
           <tr>
-            <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>GRAND TOTAL</th>
+            <th>PRODUCT</th><th>QTY</th><th>AMOUNT</th><th>TOTAL</th><th>DISCOUNT</th><th>FINAL AMOUNT</th>
           </tr>
           ${invoice.products.map(p => {
         const disc = calculateItemDiscount(p, false);
@@ -1102,7 +1102,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               <Text style={[styles.headerCell, { width: columnsWidth.amount }]}>AMOUNT</Text>
               <Text style={[styles.headerCell, { width: columnsWidth.total }]}>TOTAL</Text>
               <Text style={[styles.headerCell, { width: columnsWidth.discount }]}>DISCOUNT</Text>
-              <Text style={[styles.headerCell, { width: columnsWidth.grand }]}>GRAND TOTAL</Text>
+              <Text style={[styles.headerCell, { width: columnsWidth.grand }]}>FINAL AMOUNT</Text>
             </View>
 
 
@@ -1151,7 +1151,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                 <Text style={[styles.headerCell, { width: columnsWidth.amount }]}>AMOUNT</Text>
                 <Text style={[styles.headerCell, { width: columnsWidth.total }]}>TOTAL</Text>
                 <Text style={[styles.headerCell, { width: columnsWidth.discount }]}>DISCOUNT</Text>
-                <Text style={[styles.headerCell, { width: columnsWidth.grand }]}>GRAND TOTAL</Text>
+                <Text style={[styles.headerCell, { width: columnsWidth.grand }]}>FINAL AMOUNT</Text>
 
               </View>
 
@@ -1193,11 +1193,17 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
             </View>
             {invoice.discount && (
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>
+                {/* <Text style={styles.summaryLabel}>
                   Discount {invoice.discount.type === 'percentage'
                     ? `(${invoice.discount.value}%)`
                     : `(${invoice.discount.type})`}
+                </Text> */}
+                <Text style={styles.summaryLabel}>
+                  Discount {invoice.discount.type === 'percentage'
+                    ? `(${invoice.discount.value}%)`
+                    : `(${capitalizeFirstLetter(invoice.discount.type)})`}
                 </Text>
+
                 <Text style={styles.summaryValuee}>
                   ₹ {formatIndianCurrency(calculateDiscountAmount())}
                 </Text>
