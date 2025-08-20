@@ -838,7 +838,7 @@ const Customer = ({ navigation }: CustomerProps) => {
             ))}
           </ScrollView>
         ) : isLoading ? (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: responsiveHeight(15) }}>
             <ActivityIndicator size="large" color="#8A2BE2" />
             <Text
               style={{
@@ -856,14 +856,14 @@ const Customer = ({ navigation }: CustomerProps) => {
               flex: 1,
               justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: responsiveHeight(20),
+              marginBottom: responsiveHeight(17),
             }}>
             <Image
               source={require('../../assets/Images/MaskGroup.png')}
               style={{
                 height: responsiveHeight(20),
                 width: responsiveWidth(43),
-                marginBottom: responsiveHeight(2),
+                marginBottom: responsiveHeight(1),
               }}
             />
             {searchText || isFilterActive ? (

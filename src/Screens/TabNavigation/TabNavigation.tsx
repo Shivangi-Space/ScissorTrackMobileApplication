@@ -1,5 +1,5 @@
 
-import { StyleSheet, Platform, Keyboard, View, ScrollView, TouchableOpacity, Text, Image } from 'react-native';
+import { StyleSheet, Platform, Keyboard, View, ScrollView, TouchableOpacity, Text, Image, Modal } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Dashboard from '../Dashboard';

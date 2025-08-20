@@ -26,7 +26,8 @@ import moment from 'moment';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Share from 'react-native-share'
-import RNFetchBlob from 'rn-fetch-blob';
+// import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleInvoiceDetail'> & {
   route: {

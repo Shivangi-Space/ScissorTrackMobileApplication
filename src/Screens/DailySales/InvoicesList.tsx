@@ -275,32 +275,106 @@ const InvoicesList = () => {
     }
   };
 
-  const handleDateChange = (event: any, selectedDate?: Date, isStart = true) => {
-    if (event.type === 'dismissed') {
-      isStart ? setShowStartPicker(false) : setShowEndPicker(false);
-      return;
+  // const handleDateChange = (event: any, selectedDate?: Date, isStart = true) => {
+  //   if (event.type === 'dismissed') {
+  //     isStart ? setShowStartPicker(false) : setShowEndPicker(false);
+  //     return;
+  //   }
+
+  //   if (event.type === 'set' && selectedDate) {
+  //     if (selectedDate > today) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Cannot select future dates',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     if (isStart) {
+  //       setStartDate(selectedDate);
+  //       setShowStartPicker(false);
+  //       if (endDate) {
+  //         setDatesSelected(true);
+  //       }
+  //     } else {
+  //       if (startDate && selectedDate < startDate) {
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'End date cannot be before start date',
+  //           position: 'bottom',
+  //           visibilityTime: 3000,
+  //           autoHide: true,
+  //         });
+  //         return;
+  //       }
+  //       setEndDate(selectedDate);
+  //       setShowEndPicker(false);
+  //       if (startDate) {
+  //         setDatesSelected(true);
+  //       }
+  //     }
+  //   }
+  // };
+
+const handleDateChange = (event: any, selectedDate?: Date, isStart = true) => {
+  console.log('🔍 handleDateChange called:', {
+    eventType: event.type,
+    selectedDate: selectedDate,
+    isStart: isStart,
+    currentStartDate: startDate,
+    currentEndDate: endDate
+  });
+
+  if (event.type === 'dismissed') {
+    console.log('🚫 User dismissed the picker');
+    if (isStart) {
+      setShowStartPicker(false);
+    } else {
+      setShowEndPicker(false);
     }
+    return;
+  }
 
-    if (event.type === 'set' && selectedDate) {
-      if (selectedDate > today) {
-        Toast.show({
-          type: 'error',
-          text1: 'Cannot select future dates',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        return;
+  if (event.type === 'set' && selectedDate) {
+    console.log('✅ User selected date:', selectedDate);
+    
+    // Create a clean date without time for comparison
+    const selectedDateOnly = new Date(selectedDate);
+    selectedDateOnly.setHours(0, 0, 0, 0);
+    
+    const todayOnly = new Date();
+    todayOnly.setHours(0, 0, 0, 0);
+    
+    console.log('📅 Comparing dates:', {
+      selectedDateOnly: selectedDateOnly,
+      todayOnly: todayOnly,
+      isSelectedAfterToday: selectedDateOnly > todayOnly
+    });
+    
+    // Future date validation removed - allow future dates
+    console.log('✅ Date validation passed (future dates allowed)');
+
+    if (isStart) {
+      console.log('📅 Setting start date:', selectedDate);
+      setStartDate(selectedDate);
+      setShowStartPicker(false);
+      if (endDate) {
+        setDatesSelected(true);
       }
-
-      if (isStart) {
-        setStartDate(selectedDate);
-        setShowStartPicker(false);
-        if (endDate) {
-          setDatesSelected(true);
-        }
-      } else {
-        if (startDate && selectedDate < startDate) {
+    } else {
+      console.log('📅 Processing end date:', selectedDate);
+      
+      // End date validation - compare dates only
+      if (startDate) {
+        const startDateOnly = new Date(startDate);
+        startDateOnly.setHours(0, 0, 0, 0);
+        
+        if (selectedDateOnly < startDateOnly) {
+          console.log('❌ End date is before start date');
+          setShowEndPicker(false);
           Toast.show({
             type: 'error',
             text1: 'End date cannot be before start date',
@@ -310,14 +384,37 @@ const InvoicesList = () => {
           });
           return;
         }
-        setEndDate(selectedDate);
-        setShowEndPicker(false);
-        if (startDate) {
-          setDatesSelected(true);
-        }
+      }
+      
+      console.log('✅ End date validation passed, setting end date:', selectedDate);
+      setEndDate(selectedDate);
+      setShowEndPicker(false);
+      
+      if (startDate) {
+        setDatesSelected(true);
       }
     }
-  };
+  } else {
+    console.log('⚠️ Unexpected event or no selected date');
+    if (isStart) {
+      setShowStartPicker(false);
+    } else {
+      setShowEndPicker(false);
+    }
+  }
+};
+
+// Also add this debugging to the TouchableOpacity for end date:
+const debugEndDatePress = () => {
+  console.log('🎯 End date TouchableOpacity pressed');
+  console.log('Current state:', {
+    showEndPicker: showEndPicker,
+    startDate: startDate,
+    endDate: endDate
+  });
+  setShowEndPicker(true);
+  console.log('✅ Called setShowEndPicker(true)');
+};
 
   const isDateInRange = (dateStr: string) => {
     // Return false if either date is missing
@@ -784,7 +881,8 @@ const InvoicesList = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.dateInput}
-          onPress={() => setShowEndPicker(true)}
+          // onPress={() => setShowEndPicker(true)}
+           onPress={debugEndDatePress}
         >
           <Text style={[styles.dateInputLabel, !endDate && styles.placeholderText]}>
             {endDate ? moment(endDate).format('DD/MM/YYYY') : 'End date'}
@@ -962,7 +1060,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
-    marginBottom: responsiveHeight(12),
+    marginBottom: responsiveHeight(29),
   },
   emptyStateImage: {
     height: responsiveHeight(20),

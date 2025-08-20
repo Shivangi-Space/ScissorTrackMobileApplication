@@ -247,70 +247,45 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
     }
   }, [org]);
 
-  // const fetchInitialData = useCallback(async () => {
-  //   if (!customerIds || !salonId) return;
+//   const fetchInitialData = useCallback(async () => {
+//   if (!customerIds || !salonId) return;
 
-  //   setIsLoading(true);
-  //   try {
-  //     // Fetch critical data first
-  //     const [categories, services] = await Promise.all([
-  //       getCategory(customerIds, salonId),
-  //       getAllList(customerIds, salonId)
-  //     ]);
+//   setIsLoading(true);
+//   try {
+//     // sabhi APIs parallel chalao!
+//     const [categories, services, employees] = await Promise.all([
+//       getCategory(customerIds, salonId),      // categories
+//       getAllList(customerIds, salonId),       // all services
+//       getEmployeeList()                       // employees
+//     ]);
+//     // Ab data loaded hai, koi setTimeout nahi, koi staged call nahi
+//   } catch (error) {
+//     console.error('Error fetching initial data:', error);
+//   } finally {
+//     setIsLoading(false);
+//   }
+// }, [customerIds, salonId, getAllEmployeeList]);
 
-  //     // Then fetch less critical data (employees)
-  //     setTimeout(() => {
-  //       getEmployeeList();
-  //     }, 500);
-
-  //   } catch (error) {
-  //     console.error('Error fetching initial data:', error);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // }, [customerIds, salonId]);
-
-  const fetchInitialData = useCallback(async () => {
+const fetchInitialData = useCallback(async () => {
   if (!customerIds || !salonId) return;
 
-  setIsLoading(true);
+  setIsLoading(true); // Start Loader
+
   try {
-    // sabhi APIs parallel chalao!
+    // Parallel API call करना ठीक है
     const [categories, services, employees] = await Promise.all([
-      getCategory(customerIds, salonId),      // categories
-      getAllList(customerIds, salonId),       // all services
-      getEmployeeList()                       // employees
+      getCategory(customerIds, salonId),
+      getAllList(customerIds, salonId),
+      getEmployeeList()
     ]);
-    // Ab data loaded hai, koi setTimeout nahi, koi staged call nahi
+    // Data fetch हो गया है
+
   } catch (error) {
     console.error('Error fetching initial data:', error);
   } finally {
-    setIsLoading(false);
+    setIsLoading(false); // सिर्फ़ तभी बंद करें जब सब कुछ लोड हो गया
   }
-}, [customerIds, salonId, getAllEmployeeList]);
-
-
-  // useEffect(() => {
-  //   const loadData = async () => {
-  //     // First paint optimization - load minimal data
-  //     if (customerIds && salonId) {
-  //       await getAllList(customerIds, salonId);
-  //     }
-
-  //     // Then load the rest
-  //     fetchInitialData();
-  //   };
-
-  //   loadData();
-
-  //   const unsubscribe = navigation.addListener('focus', () => {
-  //     if (customerIds && salonId) {
-  //       getAllList(customerIds, salonId);
-  //     }
-  //   });
-
-  //   return unsubscribe;
-  // }, [navigation, customerIds, salonId]);
+}, [customerIds, salonId]);
 
 
   useEffect(() => {
@@ -630,6 +605,12 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
   };
 
   // Call useEffect to fetch service list when dependencies change
+  useEffect(() => {
+  if (customerIds && salonId) {
+    fetchInitialData();
+  }
+}, [customerIds, salonId, fetchInitialData]);
+
   useEffect(() => {
     if (customerId && idSalon) {
       getAllList(customerId, idSalon);
@@ -1528,6 +1509,7 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
                   fontSize: responsiveFontSize(1.8),
                   fontWeight: '500',
                   marginTop: 5,
+
                 }}>
                 {isAdding ? 'Adding service...' : 'Loading services...'}
               </Text>
@@ -4215,18 +4197,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     height: responsiveHeight(80),
+    paddingBottom: responsiveHeight(15)
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: responsiveHeight(7),
+    marginBottom: responsiveHeight(17),
     paddingHorizontal: responsiveWidth(4),
   },
   emptyImage: {
     height: responsiveHeight(20),
     width: responsiveWidth(43),
-    marginBottom: responsiveHeight(2),
+    marginBottom: responsiveHeight(1),
   },
   emptyTitle: {
     color: '#000',

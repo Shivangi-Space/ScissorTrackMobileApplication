@@ -21,22 +21,7 @@ import {
     const navigation = useNavigation(); 
     return (
         <SafeAreaView style={styles.container}>
-          <StatusBar backgroundColor="#fff" barStyle="dark-content" />
-          {/* <View style={styles.header}>
-           <TouchableOpacity
-             onPress={() => navigation.goBack()}
-             style={styles.backButton}>
-             <Image
-               source={require('../../assets/Icons/arrowleft.png')}
-               style={{
-                 height: responsiveHeight(4),
-                 width: responsiveWidth(8),
-               }}
-             />
-           </TouchableOpacity>
-           <Text style={styles.title}>Privacy Policy</Text>
-         </View> */}
-
+          {/* <StatusBar backgroundColor="#fff" barStyle="dark-content" /> */}
          <AppMainHeader 
           title='Privacy Policy'
           leftButtonType='back'
@@ -110,7 +95,7 @@ import {
               <Text style={styles.paragraph}>
                 If you have any questions or concerns about this Privacy Policy, please contact us at:
               </Text>
-              <Text style={styles.contactInfo}> Email: Scissortrack@l.com</Text>
+              <Text style={styles.contactInfo}> Email: Scissortrack@gmail.com</Text>
               {/* <Text style={styles.contactInfo}>📞 Phone: +1 (555) 123-4567</Text> */}
             </View>
           </ScrollView>

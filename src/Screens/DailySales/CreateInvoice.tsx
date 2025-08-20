@@ -218,6 +218,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   // useEffect(() => {
   //   resetForm();
   // }, []);
+  
 
   useEffect(() => {
     // Check if we have a param indicating we need to reset the form
@@ -1125,14 +1126,41 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   }, [org]);
 
   // Fetch data when customerId and salonId are available
+  // useEffect(() => {
+  //   if (customerId && salonId) {
+  //     fetchCustomers();
+  //     fetchServices();
+  //     fetchProducts();
+  //     fetchEmployees();
+  //   }
+  // }, [customerId, salonId]);
   useEffect(() => {
-    if (customerId && salonId) {
-      fetchCustomers();
-      fetchServices();
-      fetchProducts();
-      fetchEmployees();
-    }
+    const loadAllData = async () => {
+      if (customerId && salonId) {
+        try {
+          setIsCustomersLoading(true);
+          setIsServicesLoading(true);
+          setIsProductsLoading(true);
+
+          await Promise.all([
+            fetchCustomers(),
+            fetchServices(),
+            fetchProducts(),
+            fetchEmployees()
+          ]);
+        } catch (error) {
+          logError('loadAllData', error);
+        } finally {
+          setIsCustomersLoading(false);
+          setIsServicesLoading(false);
+          setIsProductsLoading(false);
+        }
+      }
+    };
+
+    loadAllData();
   }, [customerId, salonId]);
+
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -1471,103 +1499,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                 }}>
                   <View style={{ flexDirection: 'row' }}>
                     <View style={{ flex: 1, zIndex: 10 }}>
-                      {/* {customers.length === 0 ? (
-                        <View style={{
-                          backgroundColor: '#f5f5f5',
-                          borderRadius: responsiveWidth(3),
-                          paddingHorizontal: responsiveWidth(4),
-                          height: responsiveHeight(6),
-                          justifyContent: 'center',
-                          marginBottom: responsiveHeight(1)
-                        }}>
-                          <Text style={{
-                            color: '#888',
-                            fontSize: responsiveFontSize(1.7),
-                          }}>
-                            No customer found
-                          </Text>
-                        </View>
-                      ) : (
-                        <>
-                          <View style={{
-                            backgroundColor: '#f5f5f5',
-                            borderRadius: responsiveWidth(3),
-                            paddingHorizontal: responsiveWidth(4),
-                            height: responsiveHeight(6),
-                            marginBottom: responsiveHeight(1),
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            position: 'relative',
-                            zIndex: 10
-                          }}>
-                            <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
-                            <TextInput
-                              style={{
-                                flex: 1,
-                                height: '100%',
-                                fontSize: responsiveFontSize(1.7),
-                                color: '#000',
-                              }}
-                              placeholder="Search or select customer"
-                              placeholderTextColor="#888"
-                              value={searchQuery}
-                              onChangeText={setSearchQuery}
-                              // onFocus={() => setDropdownVisible(true)}
-                              onFocus={() => {
-                                fetchCustomers(); // Reload customers when focused
-                                setDropdownVisible(true);
-                              }}
-                            />
-                            <TouchableOpacity
-                              onPress={() => setDropdownVisible(!dropdownVisible)}
-                            >
-                              <MaterialIcons
-                                name={dropdownVisible ? 'arrow-drop-up' : 'arrow-drop-down'}
-                                size={24}
-                                color="#888"
-                              />
-                            </TouchableOpacity>
-                          </View>
-
-                          {dropdownVisible && (
-                            <View style={{
-                              left: 0,
-                              right: 0,
-                              backgroundColor: '#fff',
-                              borderRadius: responsiveWidth(2),
-                              borderWidth: 1,
-                              borderColor: '#eee',
-                              elevation: 10,
-                            }}>
-                              <ScrollView
-                                // nestedScrollEnabled={true}
-                                keyboardShouldPersistTaps="always"
-                                style={{
-                                  maxHeight: responsiveHeight(20),
-                                }}
-                              >
-                                {filteredCustomers.map((item, index) => (
-                                  <TouchableOpacity
-                                    key={`customer-${item.value || index}`}
-                                    onPress={() => {
-                                      handleCustomerSelection(item);
-                                      setDropdownVisible(false);
-                                    }}
-                                    style={{
-                                      paddingVertical: responsiveHeight(1.5),
-                                      paddingHorizontal: responsiveWidth(3),
-                                      borderBottomWidth: index !== filteredCustomers.length - 1 ? 1 : 0,
-                                      borderBottomColor: '#f5f5f5',
-                                    }}
-                                  >
-                                    {renderCustomerItem(item, selectedCustomer === item.value)}
-                                  </TouchableOpacity>
-                                ))}
-                              </ScrollView>
-                            </View>
-                          )}
-                        </>
-                      )} */}
                       <View style={{
                         backgroundColor: '#f5f5f5',
                         borderRadius: responsiveWidth(3),
@@ -1594,10 +1525,21 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                           onFocus={() => {
                             fetchCustomers();
                             setDropdownVisible(true);
+                            setShowDropdown(false);        // close services dropdown
+                            setShowProductDropdown(false); // close products dropdown
                           }}
                         />
                         <TouchableOpacity
-                          onPress={() => setDropdownVisible(!dropdownVisible)}
+                          // onPress={() => setDropdownVisible(!dropdownVisible)}
+                          onPress={() => {
+                            if (!dropdownVisible) {
+                              fetchCustomers();
+                            }
+                            setDropdownVisible(!dropdownVisible);
+                            setShowDropdown(false);        // close services dropdown
+                            setShowProductDropdown(false); // close products dropdown
+                          }}
+
                         >
                           <MaterialIcons
                             name={dropdownVisible ? 'arrow-drop-up' : 'arrow-drop-down'}
@@ -1743,13 +1685,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       onFocus={() => {
                         fetchServices();
                         setShowDropdown(true);
+                        setDropdownVisible(false);     // close customers dropdown
+                        setShowProductDropdown(false); // close products dropdown
                       }}
                     />
                     <TouchableOpacity
+                      // onPress={() => {
+                      //   fetchServices();
+                      //   setShowDropdown(!showDropdown);
+                      // }}
                       onPress={() => {
                         fetchServices();
                         setShowDropdown(!showDropdown);
+                        setDropdownVisible(false);     // close customers dropdown
+                        setShowProductDropdown(false); // close products dropdown
                       }}
+
                     >
                       <MaterialIcons
                         name={showDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}
@@ -1873,103 +1824,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
               <View style={{ flexDirection: 'row', gap: responsiveWidth(3) }}>
                 <View style={{ flex: 1, zIndex: 10 }}>
-                  {/* {allProducts.length === 0 ? (
-                    <View style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      justifyContent: 'center',
-                      marginBottom: responsiveHeight(1)
-                    }}>
-                      <Text style={{
-                        color: '#888',
-                        fontSize: responsiveFontSize(1.7),
-                      }}>
-                        No products found
-                      </Text>
-                    </View>
-                  ) : (
-                    <>
-                      <View style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(1),
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        position: 'relative',
-                      }}>
-                        <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
-                        <TextInput
-                          style={{
-                            flex: 1,
-                            height: '100%',
-                            fontSize: responsiveFontSize(1.7),
-                            color: '#000',
-                          }}
-                          placeholder="Search or select product"
-                          placeholderTextColor="#888"
-                          value={searchProductQuery}
-                          onChangeText={setSearchProductQuery}
-                          onFocus={() => {
-                            if (allProducts.length > 0) {
-                              fetchProducts(); // Reload products when focused
-                              setShowProductDropdown(true);
-                            }
-                          }}
-                        />
-                        {allProducts.length > 0 && (
-                          <TouchableOpacity
-                            onPress={() => {
-                              if (!showProductDropdown) {
-                                fetchProducts(); // Reload products when opening dropdown
-                              }
-                              setShowProductDropdown(!showProductDropdown);
-                            }}
-                          >
-                            <MaterialIcons
-                              name={showProductDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}
-                              size={24}
-                              color="#888"
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </View>
-
-
-                      {showProductDropdown && allProducts.length > 0 && (
-                        <View style={{
-                          left: 0,
-                          right: 0,
-                          backgroundColor: '#fff',
-                          borderRadius: responsiveWidth(2),
-                          borderWidth: 1,
-                          borderColor: '#eee',
-                          elevation: 10,
-                        }}>
-                          <ScrollView
-                            nestedScrollEnabled={true}
-                            keyboardShouldPersistTaps="always"
-                            style={{ maxHeight: responsiveHeight(20) }}
-                          >
-                            {filteredProducts.map((item, index) => (
-                              <TouchableOpacity
-                                key={`product-${item.value || index}`}
-                                onPress={() => {
-                                  handleProductSelection(item);
-                                  setShowProductDropdown(false);
-                                }}
-                              >
-                                {renderProductItem(item, selectedProductId === item.value)}
-                              </TouchableOpacity>
-                            ))}
-                          </ScrollView>
-                        </View>
-                      )}
-                    </>
-                  )} */}
                   <View style={{
                     backgroundColor: '#f5f5f5',
                     borderRadius: responsiveWidth(3),
@@ -1995,13 +1849,24 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       onFocus={() => {
                         fetchProducts();
                         setShowProductDropdown(true);
+                        setDropdownVisible(false);     // close customers dropdown
+                        setShowDropdown(false);        // close services dropdown
                       }}
                     />
                     <TouchableOpacity
+                      // onPress={() => {
+                      //   fetchProducts();
+                      //   setShowProductDropdown(!showProductDropdown);
+                      // }}
                       onPress={() => {
-                        fetchProducts();
+                        if (!showProductDropdown) {
+                          fetchProducts();
+                        }
                         setShowProductDropdown(!showProductDropdown);
+                        setDropdownVisible(false);     // close customers dropdown
+                        setShowDropdown(false);        // close services dropdown
                       }}
+
                     >
                       <MaterialIcons
                         name={showProductDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}

@@ -27,7 +27,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Share from 'react-native-share'
-import RNFetchBlob from 'rn-fetch-blob';
+// import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'> & {
@@ -1107,6 +1108,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
             {invoice.services.map((service: Service, index: number) => {
               const discount = calculateItemDiscount(service, true);
+              const totalAmt = (service.amount * service.count);
               const afterDiscount = (service.amount * service.count) - discount;
 
               return (
@@ -1127,7 +1129,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
                   <Text style={[styles.cellText, { width: columnsWidth.amount }]}>₹ {formatIndianCurrency(service.amount)}</Text>
 
-                  <Text style={[styles.cellText, { width: columnsWidth.total }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
+                  <Text style={[styles.cellText, { width: columnsWidth.total }]}>₹ {formatIndianCurrency(parseFloat(totalAmt.toFixed(2)))}</Text>
 
                   <Text style={[styles.cellText, { width: columnsWidth.discount }]}>₹ {formatIndianCurrency(parseFloat(discount.toFixed(2)))}</Text>
 
@@ -1155,6 +1157,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
               {invoice.products.map((product: Product, index: number) => {
                 const discount = calculateItemDiscount(product, false);
+                const totalAmt = (product.amount * product.count);
                 const afterDiscount = (product.amount * product.count) - discount;
 
                 return (
@@ -1173,7 +1176,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
                       )}
                     </View>
                     <Text style={[styles.cellText, { width: columnsWidth.amount }]}>₹ {formatIndianCurrency(product.amount)}</Text>
-                    <Text style={[styles.cellText, { width: columnsWidth.total }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
+                    <Text style={[styles.cellText, { width: columnsWidth.total }]}>₹ {formatIndianCurrency(parseFloat(totalAmt.toFixed(2)))}</Text>
                     <Text style={[styles.cellText, { width: columnsWidth.discount }]}>₹ {formatIndianCurrency(parseFloat(discount.toFixed(2)))}</Text>
                     <Text style={[styles.cellText, { width: columnsWidth.grand }]}>₹ {formatIndianCurrency(parseFloat(afterDiscount.toFixed(2)))}</Text>
 

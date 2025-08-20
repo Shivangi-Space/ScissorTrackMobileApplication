@@ -2361,7 +2361,7 @@ const Employee = ({ }: EmployeeProps) => {
                   justifyContent: 'center',
                   alignItems: 'center',
                   // marginBottom: responsiveHeight(7),
-                  marginBottom: isKeyboardVisible ? responsiveHeight(20) : responsiveHeight(7),
+                  marginBottom: isKeyboardVisible ? responsiveHeight(20) : responsiveHeight(8),
                   paddingHorizontal: responsiveWidth(4),
                 }}>
                   <Image
@@ -2369,7 +2369,7 @@ const Employee = ({ }: EmployeeProps) => {
                     style={{
                       height: responsiveHeight(20),
                       width: responsiveWidth(43),
-                      marginBottom: responsiveHeight(2),
+                      marginBottom: responsiveHeight(1),
                     }}
                   />
                   {searchText ? (

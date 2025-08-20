@@ -9,7 +9,9 @@ import {
   Image,
   KeyboardAvoidingView,
   ActivityIndicator,
-  RefreshControl
+  RefreshControl,
+  Keyboard,
+  Platform
 } from 'react-native';
 import { responsiveHeight, responsiveWidth, responsiveFontSize } from 'react-native-responsive-dimensions';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -60,6 +62,34 @@ const Inventory = () => {
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isAddingBrand, setIsAddingBrand] = useState(false);
+
+  // Add keyboard visibility state
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  
+  // Add keyboard listeners
+useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        console.log('Keyboard opened');
+        setIsKeyboardVisible(true);
+      }
+    );
+    
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        console.log('Keyboard closed');
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    // Cleanup listeners
+    return () => {
+      keyboardDidShowListener?.remove();
+      keyboardDidHideListener?.remove();
+    };
+  }, []);
 
   const validateInventoryName = (name) => {
     if (name.length > 100) {
@@ -812,7 +842,6 @@ const Inventory = () => {
         </View>
 
         <View style={{ marginTop: responsiveHeight(1.5), }}>
-          {/* Products List */}
           {filteredProducts.length > 0 ? (
             <ScrollView style={[styles.productsList, { maxHeight: responsiveHeight(65) }]}
               showsVerticalScrollIndicator={false}
@@ -825,7 +854,10 @@ const Inventory = () => {
                 />
               }>
               {isLoadingProducts ? (
-                <ActivityIndicator size="large" color="#273186" style={{ marginTop: 20 }} />
+                 <View style={styles.centerContainer}>
+              <ActivityIndicator size="large" color="#8A2BE2" />
+              <Text style={styles.loadingText}>Loading inventory...</Text>
+            </View>
               ) : productsError ? (
                 <Text style={styles.errorText}>{productsError}</Text>
               ) : productsList.length === 0 ? (
@@ -876,7 +908,6 @@ const Inventory = () => {
                               maxLength={20}
                             />
                           </Text>
-                          {/* <Text style={styles.brandName}>{product.brand}</Text> */}
                         </View>
 
                         <View style={{
@@ -916,10 +947,16 @@ const Inventory = () => {
               <Text style={styles.loadingText}>Loading inventory...</Text>
             </View>
           ) : (
-            <View style={{
-              // backgroundColor: 'red',
-              marginTop: responsiveHeight(8)
-            }}>
+             <View style={[
+              {
+                marginTop: responsiveHeight(6),
+                marginBottom: responsiveHeight(0)
+              },
+              isKeyboardVisible && {
+                marginBottom: responsiveHeight(50),
+                paddingBottom: responsiveHeight(100)
+              }
+            ]}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={[styles.emptyStateImage, {
@@ -2101,6 +2138,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
+     paddingTop: responsiveHeight(30),
+     paddingBottom: responsiveHeight(35),
+    //  backgroundColor: 'red'
   },
   emptyStateImage: {
     width: responsiveWidth(40),
@@ -2131,6 +2171,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: responsiveHeight(2),
     fontSize: responsiveFontSize(2),
+     fontWeight: '500',
     color: '#8A2BE2',
   },
   errorMessage: {
