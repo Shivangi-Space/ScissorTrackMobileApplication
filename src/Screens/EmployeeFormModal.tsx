@@ -5170,7 +5170,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                                 justifyContent: 'center',
                                                                                 borderRadius: 10,
                                                                             }}>
-                                                                                <Text style={styles.removeButtonText}>
+                                                                                <Text style={{color: '#333'}}>
                                                                                     {'\u00D7'}
                                                                                 </Text>
                                                                             </View>

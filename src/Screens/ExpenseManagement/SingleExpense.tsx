@@ -593,27 +593,181 @@ const SingleExpenseScreen = () => {
   };
 
 
-  const handleEditPress = async () => {
-    try {
-      setIsEditModalVisible(true);
-      const expense = route.params?.expense;
+  // const handleEditPress = async () => {
+  //   try {
+  //     setIsEditModalVisible(true);
+  //     const expense = route.params?.expense;
 
-      if (!expense) return;
+  //     if (!expense) return;
+
+  //     // Determine if amount is settled based on SettlementStatus
+  //     const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid' ||
+  //       expense.SettlementStatus?.toLowerCase() === 'pay';
+
+  //     setEditExpenseData(prev => ({
+  //       ...prev,
+  //       amountSettled: isSettled ? 'yes' : 'no',
+  //       paymentStatus: isSettled ? 'Paid' : 'Due',
+  //       settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
+  //       settlementDate: isSettled ? expense.SettlementDate : '',
+  //     }));
+
+  //     // Initialize form data with current expense data
+  //     const initialFormData = {
+  //       customerId: expense.customerId,
+  //       salonId: expense.salonId,
+  //       expenseName: expense.expenseName,
+  //       expenseCategoryName: expense.category?.expenseCategoryName || '',
+  //       expenseAmount: expense.expenseAmount.toString(),
+  //       expenseReceipt: expense.expenseReceipt,
+  //       expenseDescription: expense.expenseDescription || '',
+  //       expenseCreatedDate: expense.expenseCreatedDate,
+  //       paymentStatus: isSettled ? 'Paid' : 'Due',
+  //       paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : 'cash',
+  //       expensePaidBy: expense.paidBy?.employeeName || 'Self',
+  //       amountSettled: isSettled ? 'yes' : 'no',
+  //       settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
+  //       settlementDate: isSettled ? expense.SettlementDate : '',
+  //     };
+
+  //     setEditExpenseData(initialFormData);
+
+  //     // Set selected employee if paidBy exists
+  //     if (expense.paidBy) {
+  //       setSelectedPaidByEmployee({
+  //         label: expense.paidBy.employeeName,
+  //         value: expense.paidBy.employeeId
+  //       });
+  //     } else {
+  //       // Reset if no employee is selected
+  //       setSelectedPaidByEmployee(null);
+  //     }
+
+  //     // Set receipt preview if exists
+  //     if (expense.expenseReceipt) {
+  //       setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
+  //       setReceiptBase64(expense.expenseReceipt);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error in handleEditPress:', error);
+  //   }
+  // };
+
+  const handleEditPress = async () => {
+  try {
+    setIsEditModalVisible(true);
+    
+    // Show loading state while fetching updated data
+    setIsUpdating(true);
+    
+    const storedCustomerId = await AsyncStorage.getItem('customerId');
+    const storedSalonId = await getSalonId();
+    
+    if (!storedCustomerId || !storedSalonId || !expenseId || !expenseCreatedDate) {
+      console.error('Missing required data for API call');
+      setIsUpdating(false);
+      return;
+    }
+
+    // Call getSingleExpense API to get the latest data
+    const response = await getSingleExpense(
+      storedCustomerId,
+      storedSalonId,
+      expenseId,
+      expenseCreatedDate
+    );
+
+    if (response?.data?.expense) {
+      const latestExpense = response.data.expense;
+      console.log("Latest expense data: ", JSON.stringify(latestExpense, null, 2));
+
+      // Update expenseDetails with latest data
+      setExpenseDetails(latestExpense);
+
+      // Parse the date string to Date object
+      let parsedDate = null;
+      if (latestExpense.expenseCreatedDate) {
+        const [day, month, year] = latestExpense.expenseCreatedDate.split('/');
+        parsedDate = new Date(
+          parseInt(year),
+          parseInt(month) - 1,
+          parseInt(day)
+        );
+        setSelectedDate(parsedDate);
+      }
 
       // Determine if amount is settled based on SettlementStatus
+      const isSettled = latestExpense.SettlementStatus?.toLowerCase() === 'paid' ||
+        latestExpense.SettlementStatus?.toLowerCase() === 'pay';
+
+      // Set editExpenseData with latest data
+      setEditExpenseData({
+        customerId: latestExpense.customerId,
+        salonId: latestExpense.salonId,
+        expenseName: latestExpense.expenseName,
+        expenseCategoryName: latestExpense.category?.expenseCategoryName || '',
+        expenseAmount: latestExpense.expenseAmount.toString(),
+        expenseReceipt: latestExpense.expenseReceipt,
+        expenseDescription: latestExpense.expenseDescription || '',
+        expenseCreatedDate: latestExpense.expenseCreatedDate,
+        paymentStatus: isSettled ? 'Paid' : 'Due',
+        paymentMode: latestExpense.paymentMode || 'cash',
+        expensePaidBy: latestExpense.paidBy?.employeeName || 'Self',
+        amountSettled: isSettled ? 'yes' : 'no',
+        settlementMode: isSettled ? (latestExpense.paymentMode || 'cash') : '',
+        settlementDate: isSettled ? latestExpense.SettlementDate : '',
+      });
+
+      // Set selected category if exists
+      if (latestExpense.category && typeof latestExpense.category === 'object') {
+        const { categoryId, expenseCategoryName } = latestExpense.category;
+        const categoryObj = {
+          categoryId,
+          categoryName: expenseCategoryName,
+        };
+        setSelectedCategory(categoryObj);
+        setCategoryDetails(categoryObj);
+      }
+
+      // Set selected employee if paidBy exists
+      if (latestExpense.paidBy) {
+        setSelectedPaidByEmployee({
+          label: latestExpense.paidBy.employeeName,
+          value: latestExpense.paidBy.employeeId
+        });
+      } else {
+        setSelectedPaidByEmployee(null);
+      }
+
+      // Set receipt preview if exists
+      if (latestExpense.expenseReceipt) {
+        const imageBase64 = `data:image/jpeg;base64,${latestExpense.expenseReceipt}`;
+        setReceiptPreview(imageBase64);
+        setReceiptBase64(latestExpense.expenseReceipt);
+        setReceiptImage(imageBase64);
+      } else {
+        setReceiptPreview(null);
+        setReceiptBase64(null);
+        setReceiptImage(null);
+      }
+
+      // Update settlement data state
+      setSettlementData({
+        amountSettled: isSettled ? 'yes' : 'no',
+        settlementDate: latestExpense.SettlementDate || '',
+        paymentStatus: isSettled ? 'Paid' : 'Due'
+      });
+
+    } else {
+      console.warn('No expense data received from API');
+      // Fallback to existing route params data
+      const expense = route.params?.expense;
+      if (!expense) return;
+
       const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid' ||
         expense.SettlementStatus?.toLowerCase() === 'pay';
 
-      setEditExpenseData(prev => ({
-        ...prev,
-        amountSettled: isSettled ? 'yes' : 'no',
-        paymentStatus: isSettled ? 'Paid' : 'Due',
-        settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
-        settlementDate: isSettled ? expense.SettlementDate : '',
-      }));
-
-      // Initialize form data with current expense data
-      const initialFormData = {
+      setEditExpenseData({
         customerId: expense.customerId,
         salonId: expense.salonId,
         expenseName: expense.expenseName,
@@ -628,30 +782,68 @@ const SingleExpenseScreen = () => {
         amountSettled: isSettled ? 'yes' : 'no',
         settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
         settlementDate: isSettled ? expense.SettlementDate : '',
-      };
+      });
 
-      setEditExpenseData(initialFormData);
-
-      // Set selected employee if paidBy exists
+      // Set other states as before
       if (expense.paidBy) {
         setSelectedPaidByEmployee({
           label: expense.paidBy.employeeName,
           value: expense.paidBy.employeeId
         });
       } else {
-        // Reset if no employee is selected
         setSelectedPaidByEmployee(null);
       }
 
-      // Set receipt preview if exists
       if (expense.expenseReceipt) {
         setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
         setReceiptBase64(expense.expenseReceipt);
       }
-    } catch (error) {
-      console.error('Error in handleEditPress:', error);
     }
-  };
+
+  } catch (error) {
+    console.error('Error in handleEditPress:', error);
+    
+    // Fallback to existing route params data in case of error
+    const expense = route.params?.expense;
+    if (expense) {
+      const isSettled = expense.SettlementStatus?.toLowerCase() === 'paid' ||
+        expense.SettlementStatus?.toLowerCase() === 'pay';
+
+      setEditExpenseData({
+        customerId: expense.customerId,
+        salonId: expense.salonId,
+        expenseName: expense.expenseName,
+        expenseCategoryName: expense.category?.expenseCategoryName || '',
+        expenseAmount: expense.expenseAmount.toString(),
+        expenseReceipt: expense.expenseReceipt,
+        expenseDescription: expense.expenseDescription || '',
+        expenseCreatedDate: expense.expenseCreatedDate,
+        paymentStatus: isSettled ? 'Paid' : 'Due',
+        paymentMode: expense.paymentMode ? expense.paymentMode.toLowerCase() : 'cash',
+        expensePaidBy: expense.paidBy?.employeeName || 'Self',
+        amountSettled: isSettled ? 'yes' : 'no',
+        settlementMode: isSettled ? (expense.paymentMode || 'cash') : '',
+        settlementDate: isSettled ? expense.SettlementDate : '',
+      });
+
+      if (expense.paidBy) {
+        setSelectedPaidByEmployee({
+          label: expense.paidBy.employeeName,
+          value: expense.paidBy.employeeId
+        });
+      } else {
+        setSelectedPaidByEmployee(null);
+      }
+
+      if (expense.expenseReceipt) {
+        setReceiptPreview(`data:image/jpeg;base64,${expense.expenseReceipt}`);
+        setReceiptBase64(expense.expenseReceipt);
+      }
+    }
+  } finally {
+    setIsUpdating(false);
+  }
+};
 
   const handleUpdateExpenseAndRefresh = async () => {
     try {
@@ -2068,36 +2260,58 @@ const SingleExpenseScreen = () => {
                 /> */}
 
                 <View style={{ marginBottom: responsiveHeight(1) }}>
-                  <DropdownComponentUI
-                    data={employeeList.length > 0
-                      ? employeeList.map(employee => ({
-                        label: employee.employeeName,
-                        value: employee.employeeId,
-                      }))
-                      : [{
-                        label: 'No employees found',
-                        value: 'no-employees',
-                        disabled: true
-                      }]
-                    }
-                    value={selectedPaidByEmployee?.value}
-                    placeholder="Select employee"
-                    onChange={item => {
-                      if (!item.disabled) {
-                        setSelectedPaidByEmployee(item);
-                        handleInputChange('expensePaidBy', item.label);
-                        setErrors(prev => ({
-                          ...prev,
-                          expensePaidBy: '',
-                        }));
+                  {employeeList.length === 0 ? (
+                    <View style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      justifyContent: 'center',
+                      width: '100%'
+                    }}>
+                      <Text style={{
+                        color: '#888',
+                        fontSize: responsiveFontSize(1.7),
+                      }}>
+                        No employees found
+                      </Text>
+                    </View>
+                  ) : (
+                    <DropdownComponentUI
+                      data={employeeList.length > 0
+                        ? employeeList.map(employee => ({
+                          label: employee.employeeName,
+                          value: employee.employeeId,
+                        }))
+                        : [{
+                          label: 'No employees found',
+                          value: 'no-employees',
+                          disabled: true
+                        }]
                       }
-                    }}
-                    showSearch={true}
-                    labelField="label"
-                    valueField="value"
-                    maxHeight={300}
-                    widthPercent={84.5}
-                  />
+                      // data={employeeList.map(employee => ({
+                      //   label: employee.employeeName,
+                      //   value: employee.employeeId,
+                      // }))}
+                      value={selectedPaidByEmployee?.value}
+                      placeholder="Select employee"
+                      onChange={item => {
+                        if (!item.disabled) {
+                          setSelectedPaidByEmployee(item);
+                          handleInputChange('expensePaidBy', item.label);
+                          setErrors(prev => ({
+                            ...prev,
+                            expensePaidBy: '',
+                          }));
+                        }
+                      }}
+                      showSearch={true}
+                      labelField="label"
+                      valueField="value"
+                      maxHeight={300}
+                      widthPercent={84.5}
+                    />
+                  )}
                 </View>
               </View>
 

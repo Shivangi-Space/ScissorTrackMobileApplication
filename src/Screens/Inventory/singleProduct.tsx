@@ -94,6 +94,15 @@ const SingleProduct = () => {
       return; // Don't update the state if limit exceeded
     }
 
+    // Add validation for stock operation quantity
+    if (field === 'stockOperationQuantity' && value.length > 5) {
+      setFormErrors(prev => ({
+        ...prev,
+        [field]: 'Stock quantity cannot be more than 5 digits'
+      }));
+      return;
+    }
+
     if (field === 'stock' && value.length > 5) {
       setFormErrors(prev => ({
         ...prev,
@@ -116,10 +125,15 @@ const SingleProduct = () => {
       value = value.toUpperCase();
     }
 
-    setUpdateFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    // Handle stock operation quantity
+    if (field === 'stockOperationQuantity') {
+      setStockOperationQuantity(value);
+    } else {
+      setUpdateFormData(prev => ({
+        ...prev,
+        [field]: value
+      }));
+    }
     // Clear error for the field being typed in
     setFormErrors(prev => ({
       ...prev,
@@ -197,6 +211,10 @@ const SingleProduct = () => {
   const [employeeGenderMap, setEmployeeGenderMap] = useState({});
   const [isLoadingGenderData, setIsLoadingGenderData] = useState(false);
 
+  // Newly implemented
+  const [stockOperation, setStockOperation] = useState(''); // 'restock' or 'remove'
+  const [stockOperationQuantity, setStockOperationQuantity] = useState('');
+
   // const [formErrors, setFormErrors] = useState({
   //   name: '',
   //   brand: '',
@@ -214,6 +232,7 @@ const SingleProduct = () => {
     minimumStock: '',
     category: '',
     sku: '',
+    stockOperationQuantity: '',
   });
 
   useEffect(() => {
@@ -678,6 +697,162 @@ const SingleProduct = () => {
     setIsAddProductCategoryModalVisible(false);
   };
 
+  // WIth new check handleUpdateProduct function:
+
+  // const handleUpdateProduct = async () => {
+  //   try {
+  //     setIsUpdatingProduct(true);
+  //     setIsLoading(true);
+
+  //     if (!customerId || !salonId) {
+  //       console.log('❌ Missing customerId or salonId');
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Customer ID and Salon ID are required',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     const hasValidationErrors =
+  //       formErrors.name ||
+  //       formErrors.price ||
+  //       formErrors.stock ||
+  //       formErrors.sku;
+
+  //     if (hasValidationErrors) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Please fix the validation errors before updating',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     const brandIdToUse = selectedBrand?.brandId || productDetails?.brand?.brandId || null;
+  //     const categoryIdToUse = selectedProductCategory?.categoryId || productDetails?.category?.productCategoryId || null;
+
+  //     const errors = {
+  //       name: !updateFormData.name ? 'This field is required' : '',
+  //       brand: !brandIdToUse ? 'This field is required' : '',
+  //       price: !updateFormData.price ? 'This field is required' : '',
+  //       stock: !updateFormData.stock ? 'This field is required' : '',
+  //       category: !categoryIdToUse ? 'This field is required' : '',
+  //     };
+
+  //     const missingFields = Object.entries(errors)
+  //       .filter(([_, errorMsg]) => errorMsg !== '')
+  //       .map(([field, _]) => field);
+
+  //     if (missingFields.length > 0) {
+  //       console.log('❌ Missing required fields:', missingFields);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'All fields are required',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       setFormErrors(errors);
+  //       return;
+  //     }
+
+  //     const skuToUse = updateFormData.sku && updateFormData.sku.trim() !== ''
+  //       ? updateFormData.sku.trim()
+  //       : null;
+
+  //        const stockDetailsPayload: any = {};
+
+  //   // Compare old and new stockQuantity; only include if changed
+  //   const originalStockQuantity = productDetails?.stockDetails?.stockQuantity != null
+  //     ? productDetails.stockDetails.stockQuantity.toString()
+  //     : '';
+  //   if (updateFormData.stock !== originalStockQuantity) {
+  //     stockDetailsPayload.stockQuantity = parseInt(updateFormData.stock);
+  //   }
+  //    // Always include minimumStock if present (you can adjust logic if needed)
+  //   if (updateFormData.minimumStock) {
+  //     stockDetailsPayload.minimumStock = parseInt(updateFormData.minimumStock);
+  //   }
+
+  //     const payload = {
+  //       customerId: customerId.trim(),
+  //       salonId: salonId.trim(),
+  //       inventoryId: productDetails?.inventoryId,
+  //       productId: productDetails?.productId,
+  //       productName: updateFormData.name,
+  //       brandId: brandIdToUse,
+  //       sku: skuToUse,
+  //       price: parseFloat(updateFormData.price),
+  //       // stockDetails: {
+  //       //   stockQuantity: parseInt(updateFormData.stock),
+  //       //   currentStock: updateFormData.currentStock
+  //       //     ? parseInt(updateFormData.currentStock)
+  //       //     : null,
+  //       //   minimumStock: updateFormData.minimumStock
+  //       //     ? parseInt(updateFormData.minimumStock)
+  //       //     : null,
+  //       // },
+  //       stockDetails: stockDetailsPayload,
+  //       productCategoryId: categoryIdToUse,
+  //     };
+
+  //     console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+  //     const response = await updateProduct(payload);
+  //     console.log('✅ Product Update Response:', response);
+
+  //     if (response?.statuscode === 6001 &&
+  //       response?.message?.includes('Missing required fields')) {
+  //       console.log('❌ API says missing required fields!');
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: `Missing required fields: ${[
+  //           !payload.customerId?.trim() ? 'customerId' : '',
+  //           !payload.salonId?.trim() ? 'salonId' : '',
+  //           !payload.productId ? 'productId' : '',
+  //           !payload.inventoryId ? 'inventoryId' : ''
+  //         ].filter(Boolean).join(', ')}`,
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     if (response) {
+
+  //       // YE IMPORTANT HAI - Fresh data fetch kariye
+  //       await fetchProductDetails();
+
+  //       setUpdateModalVisible(false);
+  //       showToast(
+  //         'Success',
+  //         'Inventory updated successfully',
+  //         'success'
+  //       );
+  //       if (params.onUpdate) params.onUpdate();
+  //     }
+
+  //   } catch (error) {
+  //     console.error('❌ Error updating product:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: error?.response?.data?.message || 'Failed to update product',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsUpdatingProduct(false);
+  //     setIsLoading(false);
+  //   }
+  // };
+
+
   // const handleUpdateProduct = async () => {
   //   try {
   //     setIsUpdatingProduct(true);
@@ -858,8 +1033,8 @@ const SingleProduct = () => {
       const hasValidationErrors =
         formErrors.name ||
         formErrors.price ||
-        formErrors.stock ||
-        formErrors.sku;
+        formErrors.sku ||
+        formErrors.stockOperationQuantity;
 
       if (hasValidationErrors) {
         Toast.show({
@@ -872,16 +1047,45 @@ const SingleProduct = () => {
         return;
       }
 
-      const brandIdToUse = selectedBrand?.brandId || productDetails?.brand?.brandId || null;
-      const categoryIdToUse = selectedProductCategory?.categoryId || productDetails?.category?.productCategoryId || null;
+      // Check for character limit errors before proceeding
+      const hasCharacterLimitErrors =
+        formErrors.name === 'Inventory name cannot exceed 100 characters' ||
+        formErrors.price === 'Price cannot exceed more than 10 digits' ||
+        formErrors.stockOperationQuantity === 'Stock quantity cannot be more than 5 digits' ||
+        formErrors.sku === 'SKU cannot exceed 30 characters';
 
+      if (hasCharacterLimitErrors) {
+        Toast.show({
+          type: 'error',
+          text1: 'Please fix the validation errors before updating',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
+
+      const brandIdToUse =
+        selectedBrand?.brandId || productDetails?.brand?.brandId || null;
+
+      const categoryIdToUse =
+        selectedProductCategory?.categoryId ||
+        productDetails?.category?.productCategoryId ||
+        null;
+
+      // Updated validation for required fields
       const errors = {
         name: !updateFormData.name ? 'This field is required' : '',
         brand: !brandIdToUse ? 'This field is required' : '',
         price: !updateFormData.price ? 'This field is required' : '',
-        stock: !updateFormData.stock ? 'This field is required' : '',
         category: !categoryIdToUse ? 'This field is required' : '',
+        stockOperationQuantity: stockOperation && !stockOperationQuantity ? 'Stock quantity is required when operation is selected' : '',
       };
+
+      // Check if stock operation is selected but quantity is missing
+      if (stockOperation && !stockOperationQuantity) {
+        errors.stockOperationQuantity = 'Stock quantity is required when operation is selected';
+      }
 
       const missingFields = Object.entries(errors)
         .filter(([_, errorMsg]) => errorMsg !== '')
@@ -891,7 +1095,7 @@ const SingleProduct = () => {
         console.log('❌ Missing required fields:', missingFields);
         Toast.show({
           type: 'error',
-          text1: 'All fields are required',
+          text1: 'All required fields must be filled',
           position: 'bottom',
           visibilityTime: 3000,
           autoHide: true,
@@ -900,24 +1104,12 @@ const SingleProduct = () => {
         return;
       }
 
-      const skuToUse = updateFormData.sku && updateFormData.sku.trim() !== ''
-        ? updateFormData.sku.trim()
-        : null;
+      const skuToUse =
+        updateFormData.sku && updateFormData.sku.trim() !== ''
+          ? updateFormData.sku.trim()
+          : null;
 
-         const stockDetailsPayload: any = {};
-
-    // Compare old and new stockQuantity; only include if changed
-    const originalStockQuantity = productDetails?.stockDetails?.stockQuantity != null
-      ? productDetails.stockDetails.stockQuantity.toString()
-      : '';
-    if (updateFormData.stock !== originalStockQuantity) {
-      stockDetailsPayload.stockQuantity = parseInt(updateFormData.stock);
-    }
-     // Always include minimumStock if present (you can adjust logic if needed)
-    if (updateFormData.minimumStock) {
-      stockDetailsPayload.minimumStock = parseInt(updateFormData.minimumStock);
-    }
-
+      // Create payload with conditional stockDetails
       const payload = {
         customerId: customerId.trim(),
         salonId: salonId.trim(),
@@ -927,20 +1119,27 @@ const SingleProduct = () => {
         brandId: brandIdToUse,
         sku: skuToUse,
         price: parseFloat(updateFormData.price),
-        // stockDetails: {
-        //   stockQuantity: parseInt(updateFormData.stock),
-        //   currentStock: updateFormData.currentStock
-        //     ? parseInt(updateFormData.currentStock)
-        //     : null,
-        //   minimumStock: updateFormData.minimumStock
-        //     ? parseInt(updateFormData.minimumStock)
-        //     : null,
-        // },
-        stockDetails: stockDetailsPayload,
         productCategoryId: categoryIdToUse,
       };
 
+      // Add stockDetails only if stock operation is selected
+      if (stockOperation && stockOperationQuantity) {
+        payload.stockDetails = {
+          operation: stockOperation === 'restock' ? 'add' : 'remove',
+          stockQuantity: parseInt(stockOperationQuantity)
+        };
+      }
+
+      // Add minimum stock if provided
+      if (updateFormData.minimumStock) {
+        if (!payload.stockDetails) {
+          payload.stockDetails = {};
+        }
+        payload.stockDetails.minimumStock = parseInt(updateFormData.minimumStock);
+      }
+
       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+
       const response = await updateProduct(payload);
       console.log('✅ Product Update Response:', response);
 
@@ -963,20 +1162,16 @@ const SingleProduct = () => {
       }
 
       if (response) {
-
-        // YE IMPORTANT HAI - Fresh data fetch kariye
-        await fetchProductDetails();
-
-        setUpdateModalVisible(false);
         showToast(
           'Success',
           'Inventory updated successfully',
           'success'
-        );
+        )
+        setUpdateModalVisible(false);
+        await fetchProductDetails();
         if (params.onUpdate) params.onUpdate();
       }
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error updating product:', error);
       Toast.show({
         type: 'error',
@@ -1044,15 +1239,67 @@ const SingleProduct = () => {
   //   }
   // };
 
+  // const resetUpdateForm = () => {
+  //   // API response ke according data set kariye
+  //   const currentProduct = productDetails || product;
+
+  //   setUpdateFormData({
+  //     name: currentProduct?.productName || '',
+  //     brand: currentProduct?.brand?.brandId || '',
+  //     price: currentProduct?.price?.toString() || '',
+  //     stock: currentProduct?.stockDetails?.stockQuantity?.toString() || '',
+  //     currentStock: currentProduct?.stockDetails?.currentStock?.toString() || '',
+  //     minimumStock: currentProduct?.stockDetails?.minimumStock != null &&
+  //       currentProduct.stockDetails.minimumStock !== 0
+  //       ? currentProduct.stockDetails.minimumStock.toString()
+  //       : '',
+  //     sku: currentProduct?.sku || '',
+  //     category: currentProduct?.category?.productCategoryId || ''
+  //   });
+
+  //   setFormErrors({
+  //     name: '',
+  //     brand: '',
+  //     price: '',
+  //     stock: '',
+  //     category: '',
+  //     currentStock: '',
+  //     minimumStock: '',
+  //     sku: '',
+  //   });
+
+  //   // Brand set kariye
+  //   if (currentProduct?.brand) {
+  //     const brandData = {
+  //       brandId: currentProduct.brand.brandId,
+  //       brandName: currentProduct.brand.brandName
+  //         ? currentProduct.brand.brandName.charAt(0).toUpperCase() +
+  //         currentProduct.brand.brandName.slice(1).toLowerCase()
+  //         : 'Unknown'
+  //     };
+  //     setSelectedBrand(brandData);
+  //   }
+
+  //   // Category set kariye - API response ke according
+  //   if (currentProduct?.category) {
+  //     const categoryData = {
+  //       categoryId: currentProduct.category.productCategoryId,
+  //       categoryName: currentProduct.category.categoryName // Ye categoryName hai
+  //         ? currentProduct.category.categoryName.charAt(0).toUpperCase() +
+  //         currentProduct.category.categoryName.slice(1).toLowerCase()
+  //         : 'Unknown'
+  //     };
+  //     setSelectedProductCategory(categoryData);
+  //   }
+  // };
+
   const resetUpdateForm = () => {
-    // API response ke according data set kariye
     const currentProduct = productDetails || product;
 
     setUpdateFormData({
       name: currentProduct?.productName || '',
       brand: currentProduct?.brand?.brandId || '',
       price: currentProduct?.price?.toString() || '',
-      stock: currentProduct?.stockDetails?.stockQuantity?.toString() || '',
       currentStock: currentProduct?.stockDetails?.currentStock?.toString() || '',
       minimumStock: currentProduct?.stockDetails?.minimumStock != null &&
         currentProduct.stockDetails.minimumStock !== 0
@@ -1061,6 +1308,10 @@ const SingleProduct = () => {
       sku: currentProduct?.sku || '',
       category: currentProduct?.category?.productCategoryId || ''
     });
+
+    // Reset stock operation states
+    setStockOperation('');
+    setStockOperationQuantity('');
 
     setFormErrors({
       name: '',
@@ -1071,6 +1322,7 @@ const SingleProduct = () => {
       currentStock: '',
       minimumStock: '',
       sku: '',
+      stockOperationQuantity: '',
     });
 
     // Brand set kariye
@@ -1085,11 +1337,11 @@ const SingleProduct = () => {
       setSelectedBrand(brandData);
     }
 
-    // Category set kariye - API response ke according
+    // Category set kariye
     if (currentProduct?.category) {
       const categoryData = {
         categoryId: currentProduct.category.productCategoryId,
-        categoryName: currentProduct.category.categoryName // Ye categoryName hai
+        categoryName: currentProduct.category.categoryName
           ? currentProduct.category.categoryName.charAt(0).toUpperCase() +
           currentProduct.category.categoryName.slice(1).toLowerCase()
           : 'Unknown'
@@ -1115,6 +1367,137 @@ const SingleProduct = () => {
 
     fetchUserData();
   }, []);
+
+  const StockOperationSection = () => (
+    <View style={{ marginBottom: responsiveHeight(1) }}>
+      <Text style={{
+        color: '#666',
+        fontSize: responsiveFontSize(1.6),
+        fontWeight: '500',
+        marginTop: responsiveHeight(1),
+        marginBottom: responsiveHeight(1)
+      }}>Do you want to restock or remove stock?</Text>
+
+      {/* Radio buttons */}
+      <View style={{
+        flexDirection: 'row',
+        marginBottom: responsiveHeight(1.5),
+        paddingHorizontal: responsiveWidth(2)
+      }}>
+        <TouchableOpacity
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginRight: responsiveWidth(8),
+          }}
+          onPress={() => {
+            setStockOperation('restock');
+            setStockOperationQuantity('');
+            setFormErrors(prev => ({ ...prev, stockOperationQuantity: '' }));
+          }}
+        >
+          <View style={{
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            borderWidth: 2,
+            borderColor: stockOperation === 'restock' ? '#7E57C2' : '#ccc',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: responsiveWidth(2),
+          }}>
+            {stockOperation === 'restock' && (
+              <View style={{
+                width: 10,
+                height: 10,
+                borderRadius: 5,
+                backgroundColor: '#7E57C2',
+              }} />
+            )}
+          </View>
+          <Text style={{
+            fontSize: responsiveFontSize(1.7),
+            color: '#000',
+          }}>Restock</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+          onPress={() => {
+            setStockOperation('remove');
+            setStockOperationQuantity('');
+            setFormErrors(prev => ({ ...prev, stockOperationQuantity: '' }));
+          }}
+        >
+          <View style={{
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            borderWidth: 2,
+            borderColor: stockOperation === 'remove' ? '#7E57C2' : '#ccc',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: responsiveWidth(2),
+          }}>
+            {stockOperation === 'remove' && (
+              <View style={{
+                width: 10,
+                height: 10,
+                borderRadius: 5,
+                backgroundColor: '#7E57C2',
+              }} />
+            )}
+          </View>
+          <Text style={{
+            fontSize: responsiveFontSize(1.7),
+            color: '#000',
+          }}>Remove stock</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Conditional quantity input */}
+      {stockOperation && (
+        <View>
+          <Text style={{
+            color: '#666',
+            fontSize: responsiveFontSize(1.6),
+            fontWeight: '500',
+            marginBottom: responsiveHeight(1)
+          }}>
+            {stockOperation === 'restock' ? 'Restock quantity *' : 'Remove stock quantity *'}
+          </Text>
+          <TextInput
+            style={[{
+              backgroundColor: '#f5f5f5',
+              borderRadius: responsiveWidth(3),
+              paddingHorizontal: responsiveWidth(4),
+              height: responsiveHeight(6),
+              marginBottom: responsiveHeight(1),
+              fontSize: responsiveFontSize(1.7),
+              borderWidth: 0,
+              color: '#000',
+              fontWeight: '400'
+            }, formErrors.stockOperationQuantity && styles.inputError]}
+            placeholder={stockOperation === 'restock' ? 'Enter restock quantity' : 'Enter remove quantity'}
+            placeholderTextColor="grey"
+            keyboardType="numeric"
+            value={stockOperationQuantity}
+            onChangeText={(value) => handleUpdateInputChange('stockOperationQuantity', value)}
+          />
+          {formErrors.stockOperationQuantity && (
+            <Text style={{
+              color: 'red',
+              fontSize: 10,
+              marginBottom: responsiveHeight(1),
+            }}>{formErrors.stockOperationQuantity}</Text>
+          )}
+        </View>
+      )}
+    </View>
+  );
 
 
   const getCustomerList = async (customerId: string, salonId: string) => {
@@ -1820,6 +2203,7 @@ const SingleProduct = () => {
                         //   setBrandNameError('');
                         // }}
                         onChangeText={handleBrandNameChange}
+                        placeholderTextColor='#333'
                       />
                       {brandNameError ? (
                         <Text style={{
@@ -1914,7 +2298,7 @@ const SingleProduct = () => {
                   )}
                 </View>
 
-                <View style={{ marginBottom: responsiveHeight(0) }}>
+                {/* <View style={{ marginBottom: responsiveHeight(0) }}>
                   <Text style={{
                     color: '#666',
                     fontSize: responsiveFontSize(1.6),
@@ -1947,7 +2331,9 @@ const SingleProduct = () => {
                       marginBottom: responsiveHeight(1),
                     }}>{formErrors.stock}</Text>
                   )}
-                </View>
+                </View> */}
+
+                <StockOperationSection />
 
                 {/* Minimum stock */}
                 <View style={{ marginBottom: responsiveHeight(0) }}>
@@ -2103,6 +2489,7 @@ const SingleProduct = () => {
                         //   setProductCategoryNameError('');
                         // }}
                         onChangeText={handleCategoryNameChange}
+                        placeholderTextColor='#333'
                       />
                       {productCategoryNameError ? (
                         <Text style={{
