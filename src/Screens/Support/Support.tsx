@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   ImageSourcePropType,
   KeyboardAvoidingView,
   Platform,
+  Keyboard,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -35,6 +36,21 @@ const Support = (props: IHelpsupport) => {
   const [message, setMessage] = useState('');
   const [chat, setChat] = useState<string[]>([]);
   const scrollViewRef = useRef<ScrollView>(null);
+   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  
+      useEffect(() => {
+          const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+              setKeyboardVisible(true);
+          });
+          const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+              setKeyboardVisible(false);
+          });
+  
+          return () => {
+              showSubscription.remove();
+              hideSubscription.remove();
+          };
+      }, []);
 
   const handleSendMessage = () => {
     if (message.trim() === '') return;
@@ -113,7 +129,9 @@ const Support = (props: IHelpsupport) => {
         )}
       </ScrollView>
 
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, {
+        marginBottom: isKeyboardVisible ? responsiveHeight(4) : responsiveHeight(0)
+      }]}>
         <TextInput
           style={styles.input}
           placeholder="Type a message..."
