@@ -116,16 +116,27 @@ const SalonProfile = ({ route }: SalonProfileProps) => {
     }, [refreshKey])
   );
 
-  useFocusEffect (
-    React.useCallback(() => {
-      if(route.params?.showUpdatedToast) {
-        setTimeout(() => {
-          showToast('Success', 'Salon details updated successfully', 'success');
-        }, 1000);
-        navigation.setParams({showUpdatedToast: undefined})
-      }
-    }, [route.params])
-  )
+  // useFocusEffect (
+  //   React.useCallback(() => {
+  //     if(route.params?.showUpdatedToast) {
+  //       setTimeout(() => {
+  //         showToast('Success', 'Salon details updated successfully', 'success');
+  //       }, 1000);
+  //       navigation.setParams({showUpdatedToast: undefined})
+  //     }
+  //   }, [route.params])
+  // )
+  useFocusEffect(
+  React.useCallback(() => {
+    if(route.params?.showUpdatedToast) {
+      setTimeout(() => {
+        showToast('Success', 'Salon details updated successfully', 'success');
+      }, 1000);
+      navigation.setParams({showUpdatedToast: undefined});
+    }
+  }, [route.params])
+);
+
 
   const formatSalonData = (data: SalonData): SalonData => ({
     salonName: data.salonName || '',

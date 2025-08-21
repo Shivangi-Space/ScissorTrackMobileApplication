@@ -904,6 +904,20 @@ const SingleProduct = () => {
         ? updateFormData.sku.trim()
         : null;
 
+         const stockDetailsPayload: any = {};
+
+    // Compare old and new stockQuantity; only include if changed
+    const originalStockQuantity = productDetails?.stockDetails?.stockQuantity != null
+      ? productDetails.stockDetails.stockQuantity.toString()
+      : '';
+    if (updateFormData.stock !== originalStockQuantity) {
+      stockDetailsPayload.stockQuantity = parseInt(updateFormData.stock);
+    }
+     // Always include minimumStock if present (you can adjust logic if needed)
+    if (updateFormData.minimumStock) {
+      stockDetailsPayload.minimumStock = parseInt(updateFormData.minimumStock);
+    }
+
       const payload = {
         customerId: customerId.trim(),
         salonId: salonId.trim(),
@@ -913,15 +927,16 @@ const SingleProduct = () => {
         brandId: brandIdToUse,
         sku: skuToUse,
         price: parseFloat(updateFormData.price),
-        stockDetails: {
-          stockQuantity: parseInt(updateFormData.stock),
-          currentStock: updateFormData.currentStock
-            ? parseInt(updateFormData.currentStock)
-            : null,
-          minimumStock: updateFormData.minimumStock
-            ? parseInt(updateFormData.minimumStock)
-            : null,
-        },
+        // stockDetails: {
+        //   stockQuantity: parseInt(updateFormData.stock),
+        //   currentStock: updateFormData.currentStock
+        //     ? parseInt(updateFormData.currentStock)
+        //     : null,
+        //   minimumStock: updateFormData.minimumStock
+        //     ? parseInt(updateFormData.minimumStock)
+        //     : null,
+        // },
+        stockDetails: stockDetailsPayload,
         productCategoryId: categoryIdToUse,
       };
 

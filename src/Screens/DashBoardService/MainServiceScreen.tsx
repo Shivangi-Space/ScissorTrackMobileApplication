@@ -1475,8 +1475,8 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
           </View>
 
           <View style={[styles.searchContainer, searchFocused && {
-            borderColor: '#273186',
-            borderWidth: 1,
+            // borderColor: '#273186',
+            // borderWidth: 1,
             shadowOpacity: 0.2,
           }]}>
             <Image

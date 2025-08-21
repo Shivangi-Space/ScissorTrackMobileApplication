@@ -360,11 +360,17 @@ const UpdateSalon = ({ route, navigation }: UpdateSalonProps) => {
           visibilityTime: 3000,
           position: 'bottom',
         });
+        // navigation.navigate('SalonProfile', {
+        //   salonData: result.data,
+        //   refreshTime: new Date().getTime(), // Force refresh
+        //   params: {showUpdatedToast: true}
+        // });
         navigation.navigate('SalonProfile', {
-          salonData: result.data,
-          refreshTime: new Date().getTime(), // Force refresh
-          params: {showUpdatedToast: true}
-        });
+  salonData: result.data,
+  refreshTime: new Date().getTime(),
+  showUpdatedToast: true,  // pass flag directly here, not nested
+});
+
 
       } else {
         throw new Error(result.error || 'Failed to update salon');

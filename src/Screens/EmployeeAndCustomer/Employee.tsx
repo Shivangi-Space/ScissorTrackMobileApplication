@@ -2361,7 +2361,7 @@ const Employee = ({ }: EmployeeProps) => {
                   justifyContent: 'center',
                   alignItems: 'center',
                   // marginBottom: responsiveHeight(7),
-                  marginBottom: isKeyboardVisible ? responsiveHeight(19) : responsiveHeight(8),
+                  marginBottom: isKeyboardVisible ? responsiveHeight(19.5) : responsiveHeight(8),
                   paddingHorizontal: responsiveWidth(4),
                 }}>
                   <Image

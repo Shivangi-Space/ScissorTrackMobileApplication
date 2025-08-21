@@ -940,7 +940,7 @@ useEffect(() => {
           ) : (
              <View style={[
               {
-                marginTop: responsiveHeight(6),
+                marginTop: responsiveHeight(4.2),
                 marginBottom: responsiveHeight(0)
               },
               isKeyboardVisible && {
@@ -953,7 +953,7 @@ useEffect(() => {
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={[styles.emptyStateImage, {
-                  marginTop: responsiveHeight(12),
+                  marginTop: isKeyboardVisible ? responsiveHeight(9) : responsiveHeight(12),
                 }]}
               />
               {searchText ? (

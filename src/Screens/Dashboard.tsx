@@ -707,23 +707,27 @@ useEffect(() => {
     BackHandler.exitApp();
   }
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (customerId && idSalon) {
-        invoiceAllLists(customerId, idSalon);
-      }
-    }, [customerId, idSalon]),
-  );
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     if (customerId && idSalon) {
+  //       invoiceAllLists(customerId, idSalon);
+  //     }
+  //   }, [customerId, idSalon]),
+  // );
+
   // const invoiceAllLists = async (customerId: any, idSalon: any) => {
   //   setIsLoading(true);
   //   try {
-  //     const response = await getAllInvoice(customerId, idSalon, formattedDate);
-  //     // console.log('📥 Invoice Response:', response?.data);
-
+  //     // Always use today's date format for initial load
+  //     const todayFormattedDate = `${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`;
+      
+  //     const response = await getAllInvoice(customerId, idSalon, todayFormattedDate);
+      
   //     if (response?.data) {
   //       setAllInvoice(response.data);
-  //       setFilteredInvoiceData(response.data);
-  //       // console.log('📝 Set Invoices:', response.data.length);
+  //       // Filter to show only today's invoices   initially
+  //       const todayInvoices = filterInvoicesByRange(response.data, 'Today');
+  //       setFilteredInvoiceData(todayInvoices);
   //     } else {
   //       setAllInvoice([]);
   //       setFilteredInvoiceData([]);
@@ -737,32 +741,45 @@ useEffect(() => {
   //   }
   // };
 
+  useFocusEffect(
+  React.useCallback(() => {
+    if (customerId && idSalon) {
+      invoiceAllLists(customerId, idSalon);
+    }
+  }, [customerId, idSalon, selectedRange, customStartDate, customEndDate]),
+);
 
   const invoiceAllLists = async (customerId: any, idSalon: any) => {
-    setIsLoading(true);
-    try {
-      // Always use today's date format for initial load
-      const todayFormattedDate = `${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`;
+  setIsLoading(true);
+  try {
+    // Always use today's date format for initial load to get all invoices
+    const todayFormattedDate = `${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`;
+    
+    const response = await getAllInvoice(customerId, idSalon, todayFormattedDate);
+    
+    if (response?.data) {
+      setAllInvoice(response.data);
       
-      const response = await getAllInvoice(customerId, idSalon, todayFormattedDate);
-      
-      if (response?.data) {
-        setAllInvoice(response.data);
-        // Filter to show only today's invoices   initially
-        const todayInvoices = filterInvoicesByRange(response.data, 'Today');
-        setFilteredInvoiceData(todayInvoices);
-      } else {
-        setAllInvoice([]);
-        setFilteredInvoiceData([]);
-      }
-    } catch (error) {
-      console.error('❌ Error fetching invoices:', error);
+      // Filter based on currently selected range instead of always showing today's invoices
+      const filteredInvoices = filterInvoicesByRange(
+        response.data, 
+        selectedRange, 
+        customStartDate, 
+        customEndDate
+      );
+      setFilteredInvoiceData(filteredInvoices);
+    } else {
       setAllInvoice([]);
       setFilteredInvoiceData([]);
-    } finally {
-      setIsLoading(false);
     }
-  };
+  } catch (error) {
+    console.error('❌ Error fetching invoices:', error);
+    setAllInvoice([]);
+    setFilteredInvoiceData([]);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const timestamp = allInvoice[0]?.dateCreated;
   // const formattedDatessss = convertTimestampToDate(timestamp);
