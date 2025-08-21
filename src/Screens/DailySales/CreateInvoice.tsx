@@ -49,6 +49,7 @@ interface Customer {
   phone: string;
   email?: string;
   gender?: string;
+  dob?: string;
 }
 
 interface Service {
@@ -591,6 +592,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           employeeId: service.employeeId || '',
           employeeName: service.employeeName || '',
           employeeCommission: service.employeeCommission || 0,
+          defaultServiceCommission: service.defaultServiceCommission ? parseFloat(service.defaultServiceCommission) : 0, // <-- Add this
           hasName: !!service.serviceName?.trim()
         }));
 
@@ -680,7 +682,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           count: 1,
           employeeId: selectedServiceData.employeeId || '',
           employeeName: selectedServiceData.employeeName || '',
-          employeeCommission: selectedServiceData.employeeCommission || 0
+          employeeCommission: selectedServiceData.defaultServiceCommission || 0
         });
         setShowAddServiceModal(true);
       }
@@ -1415,7 +1417,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         dateCreated: new Date().toISOString(),
         clientName: customer?.name || '',
         clientPhoneNumber: customer?.phone || '',
-        clientDOB: '',
+        clientGender: customer?.gender,
+        clientDOB: customer?.dob ||'',
         clientEmail: customer?.email || '',
         services: servicesPayload,
         products: productsPayload,
@@ -2507,13 +2510,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: '#333',
-    marginLeft: responsiveWidth(4),
+    // marginLeft: responsiveWidth(4),
   },
   totalAmount: {
     fontSize: responsiveFontSize(2),
     fontWeight: '600',
     color: '#333',
-    marginRight: responsiveWidth(4),
+    // marginRight: responsiveWidth(4),
   },
   generateButton: {
     marginBottom: responsiveHeight(4),

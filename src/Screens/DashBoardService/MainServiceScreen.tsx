@@ -1517,7 +1517,7 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
           ) : filteredServices.length === 0 ? (
             <View style={[
               styles.emptyContainer,
-              { marginBottom: isKeyboardVisible ? responsiveHeight(-5) : responsiveHeight(17) }
+              { marginBottom: isKeyboardVisible ? responsiveHeight(-5) : responsiveHeight(16) }
             ]}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}

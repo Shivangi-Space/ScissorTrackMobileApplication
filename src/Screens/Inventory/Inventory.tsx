@@ -944,27 +944,30 @@ useEffect(() => {
                 marginBottom: responsiveHeight(0)
               },
               isKeyboardVisible && {
-                marginTop: responsiveHeight(-1),
+                marginTop: responsiveHeight(0.5),
                 marginBottom: responsiveHeight(50),
                 paddingBottom: responsiveHeight(100),
+                marginHorizontal: responsiveWidth(3.5)
               }
             ]}>
               <Image
                 source={require('../../assets/Images/MaskGroup.png')}
                 style={[styles.emptyStateImage, {
-                  marginTop: responsiveHeight(10),
+                  marginTop: responsiveHeight(12),
                 }]}
               />
               {searchText ? (
                 <>
                   <Text style={styles.emptyStateTitle}>No inventory found</Text>
                   <Text style={styles.emptyStateSubtitle}>
-                    No results found for your search
+                    {/* No results found for your search */}
+                    We couldn't find any employees matching "{searchText}"
+                        {'\n'}Try adjusting your search or add a new employee.
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text style={styles.emptyStateTitle}>No inventory added yet</Text>
+                  <Text style={styles.emptyStateTitle}>No Inventory added yet</Text>
                   <Text style={styles.emptyStateSubtitle}>
                     Looks like you haven't added any inventory yet.{'\n'}
                     Tap '+' to add a new inventory!

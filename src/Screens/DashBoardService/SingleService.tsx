@@ -1967,11 +1967,6 @@ const SingleService = () => {
 
       if (response.success) {
         setUpdateModalVisible(false);
-        showToast(
-          'Success',
-          'Service updated successfully',
-          'success'
-        )
         // Refresh all data
         await Promise.all([
           fetchServiceData(),  // Refresh service data
@@ -1979,6 +1974,11 @@ const SingleService = () => {
           getCustomerList(customerId, idSalon, serviceId)  // Refresh customer list
         ]);
 
+                showToast(
+          'Success',
+          'Service updated successfully',
+          'success'
+        )
         // Call parent callback if any
         if (route.params?.onUpdate) {
           route.params.onUpdate();
@@ -2454,7 +2454,8 @@ const SingleService = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <>
+      <View style={styles.container}>
 
       <AppProfileScreenHeader
         title={currentServiceData?.serviceName || ''}
@@ -4658,8 +4659,10 @@ const SingleService = () => {
           </View>
         </View>
       </Modal>
-      <CustomToastModal />
+      
     </View>
+    <CustomToastModal />
+    </>
   );
 };
 

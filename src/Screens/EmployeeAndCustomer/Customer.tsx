@@ -872,7 +872,7 @@ const Customer = ({ navigation }: CustomerProps) => {
               justifyContent: 'center',
               alignItems: 'center',
               // marginBottom: responsiveHeight(17),
-              marginBottom: isKeyboardVisible ? responsiveHeight(0) : responsiveHeight(16),
+              marginBottom: isKeyboardVisible ? responsiveHeight(-6) : responsiveHeight(16),
               // backgroundColor: 'red'
             }}>
             <Image

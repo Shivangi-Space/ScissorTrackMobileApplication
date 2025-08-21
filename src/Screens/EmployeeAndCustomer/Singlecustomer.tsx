@@ -21,6 +21,7 @@ import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader'
 import DropdownComponent from 'react-native-element-dropdown/lib/typescript/components/Dropdown';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 // Define types for route params
 type SingleCustomerRouteParams = {
@@ -917,36 +918,36 @@ const SingleCustomerScreen = () => {
   // };
 
   const handleDelete = async () => {
-  try {
-    setIsDeleting(true);
-    const deleteData = {
-      customerId: client.customerId,
-      salonId: client.salonId,
-      clientId: client.clientId,
-      clientStatus: 'Inactive',
-    };
-    await deleteClient(deleteData);
+    try {
+      setIsDeleting(true);
+      const deleteData = {
+        customerId: client.customerId,
+        salonId: client.salonId,
+        clientId: client.clientId,
+        clientStatus: 'Inactive',
+      };
+      await deleteClient(deleteData);
 
-    // Call refresh callback if any
-    if (route.params?.onDelete) {
-      route.params.onDelete();
+      // Call refresh callback if any
+      if (route.params?.onDelete) {
+        route.params.onDelete();
+      }
+
+      // Navigate to Customer screen (main list) with param to show toast
+      // navigation.navigate('Customer', { showDeletedToast: true });
+      navigation.navigate('MainTabs', {
+        screen: 'Customer',
+        params: { showDeletedToast: true }
+      })
+
+    } catch (error) {
+      console.error('Error deleting customer:', error);
+      showToast('Error', 'Failed to delete customer', 'error');
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalVisible(false);
     }
-
-    // Navigate to Customer screen (main list) with param to show toast
-    // navigation.navigate('Customer', { showDeletedToast: true });
-    navigation.navigate('MainTabs', {
-      screen: 'Customer',
-      params: {showDeletedToast: true}
-    })
-
-  } catch (error) {
-    console.error('Error deleting customer:', error);
-    showToast('Error', 'Failed to delete customer', 'error');
-  } finally {
-    setIsDeleting(false);
-    setDeleteModalVisible(false);
-  }
-};
+  };
 
 
   const deleteServicePopUp = () => {
@@ -1364,9 +1365,14 @@ const SingleCustomerScreen = () => {
       <View style={styles.invoiceHeader}>
         <View style={styles.avatarSection}>
           <View style={styles.avatarContainer}>
-            <Image
+            {/* <Image
               source={require('../../assets/Images/Vector.png')}
               style={styles.avatarImage}
+            /> */}
+            <MaterialCommunityIcons
+              name="cube-outline"
+              size={responsiveFontSize(2.5)} // Slightly larger size for visibility
+              color="#6643B5"
             />
           </View>
           <View>
@@ -2041,23 +2047,36 @@ const SingleCustomerScreen = () => {
                   placeholder="Enter phone number"
                   placeholderTextColor="#888"
                   value={updateFormData.clientPhoneNumber}
+                  // onChangeText={(text) => {
+                  //   // Only allow numbers and limit to 10 digits
+                  //   const numericValue = text.replace(/\D/g, '').slice(0, 10);
+                  //   setUpdateFormData(prev => ({ ...prev, clientPhoneNumber: numericValue }));
+
+                  //   // Add phone validation
+                  //   if (!numericValue.trim()) {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       clientPhoneNumber: 'Phone number is required',
+                  //     }));
+                  //   } else if (!/^[6-9]\d{9}$/.test(numericValue)) {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       clientPhoneNumber: 'Please enter a valid 10-digit mobile number',
+                  //     }));
+                  //   } else {
+                  //     setValidationErrors(prev => ({
+                  //       ...prev,
+                  //       clientPhoneNumber: '',
+                  //     }));
+                  //   }
+                  // }}
                   onChangeText={(text) => {
                     // Only allow numbers and limit to 10 digits
                     const numericValue = text.replace(/\D/g, '').slice(0, 10);
                     setUpdateFormData(prev => ({ ...prev, clientPhoneNumber: numericValue }));
 
-                    // Add phone validation
-                    if (!numericValue.trim()) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        clientPhoneNumber: 'Phone number is required',
-                      }));
-                    } else if (!/^[6-9]\d{9}$/.test(numericValue)) {
-                      setValidationErrors(prev => ({
-                        ...prev,
-                        clientPhoneNumber: 'Please enter a valid 10-digit mobile number',
-                      }));
-                    } else {
+                    // Clear validation error immediately when user starts typing
+                    if (validationErrors.clientPhoneNumber) {
                       setValidationErrors(prev => ({
                         ...prev,
                         clientPhoneNumber: '',
@@ -2257,90 +2276,190 @@ const SingleCustomerScreen = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+            // onPress={async () => {
+            //   // Check for validation errors before proceeding
+            //   const hasValidationErrors = Object.values(validationErrors).some(error => error !== '');
+
+            //   if (hasValidationErrors) {
+            //     // showToast('Error', 'Please fix validation errors before updating', 'error');
+            //     return;
+            //   }
+
+            //   // Additional validation checks
+            //   if (!updateFormData.clientPhoneNumber.trim()) {
+            //     setValidationErrors(prev => ({
+            //       ...prev,
+            //       clientPhoneNumber: 'This field is required',
+            //     }));
+            //     // showToast('Error', 'Phone number is required');
+            //     return;
+            //   }
+
+            //   // Only validate email if it's not empty
+            //   if (updateFormData.clientEmail && updateFormData.clientEmail.trim()) {
+            //     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            //     if (!emailRegex.test(updateFormData.clientEmail)) {
+            //       setValidationErrors(prev => ({
+            //         ...prev,
+            //         clientEmail: 'Please enter a valid email address',
+            //       }));
+            //       // showToast('Error', 'Please enter a valid email address');
+            //       return;
+            //     }
+            //   }
+
+            //   try {
+            //     setIsUpdating(true);
+
+            //     const formattedDOB = updateFormData.clientDOB instanceof Date
+            //       ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
+            //       : '';
+
+            //     const updateData = {
+            //       customerId: client.customerId,
+            //       salonId: client.salonId,
+            //       clientId: client.clientId,
+            //       clientName: updateFormData.clientName.trim() || '-',
+            //       clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+            //       clientEmail: updateFormData.clientEmail.trim() || '-',
+            //       clientGender: updateFormData.clientGender || '-',
+            //       clientDOB: formattedDOB || '-',
+            //       serviceIdToRemove: '',
+            //       services: [],
+            //       clientStatus: client.clientStatus,
+            //       status: client.status,
+            //     };
+
+            //     const response = await updateClient(updateData);
+
+            //     if (response?.data?.statuscode === 200) {
+            //       // Update local state immediately with the new values
+            //       setClient((prev: any) => ({
+            //         ...prev,
+            //         clientName: updateFormData.clientName.trim() || '-',
+            //         clientEmail: updateFormData.clientEmail.trim() || '-',
+            //         clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+            //         clientGender: updateFormData.clientGender || '-',
+            //         clientDOB: formattedDOB || '-',
+            //       }));
+
+            //       setUpdateModalVisible(false);
+            //       // showToast('Customer updated successfully');
+            //       showToast(
+            //         'Success',
+            //         'Customer updated successfully',
+            //         'success'
+            //       );
+            //     } else {
+            //       throw new Error(response?.data?.message || 'Update failed');
+            //     }
+            //   } catch (error) {
+            //     console.error('Update error:', error);
+            //     showToast('Error', 'Error updating customer', 'error');
+            //   } finally {
+            //     setIsUpdating(false);
+            //   }
+            // }}
             onPress={async () => {
-              // Check for validation errors before proceeding
-              const hasValidationErrors = Object.values(validationErrors).some(error => error !== '');
+  // Clear any previous validation errors
+  setValidationErrors({
+    clientName: '',
+    clientPhoneNumber: '',
+    clientEmail: '',
+  });
 
-              if (hasValidationErrors) {
-                showToast('Please fix validation errors before updating');
-                return;
-              }
+  let hasErrors = false;
+  const newErrors = {
+    clientName: '',
+    clientPhoneNumber: '',
+    clientEmail: '',
+  };
 
-              // Additional validation checks
-              if (!updateFormData.clientPhoneNumber.trim()) {
-                setValidationErrors(prev => ({
-                  ...prev,
-                  clientPhoneNumber: 'Phone number is required',
-                }));
-                showToast('Phone number is required');
-                return;
-              }
+  // Validate phone number (required field)
+  const phoneNumber = updateFormData.clientPhoneNumber.trim();
+  if (!phoneNumber) {
+    newErrors.clientPhoneNumber = 'Phone number is required';
+    hasErrors = true;
+  } else if (phoneNumber.length !== 10 || !/^[6-9]\d{9}$/.test(phoneNumber)) {
+    newErrors.clientPhoneNumber = 'Please enter a valid 10-digit mobile number';
+    hasErrors = true;
+  }
 
-              // Only validate email if it's not empty
-              if (updateFormData.clientEmail && updateFormData.clientEmail.trim()) {
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!emailRegex.test(updateFormData.clientEmail)) {
-                  setValidationErrors(prev => ({
-                    ...prev,
-                    clientEmail: 'Please enter a valid email address',
-                  }));
-                  showToast('Please enter a valid email address');
-                  return;
-                }
-              }
+  // Validate customer name (optional but if provided should be valid)
+  const customerName = updateFormData.clientName.trim();
+  if (customerName && customerName.length > 100) {
+    newErrors.clientName = 'Customer name cannott exceed 100 characters';
+    hasErrors = true;
+  } else if (customerName && !/^[A-Za-z]+(\s*[A-Za-z]*)*$/.test(customerName)) {
+    newErrors.clientName = 'Only alphabet characters are allowed with space between names';
+    hasErrors = true;
+  }
 
-              try {
-                setIsUpdating(true);
+  // Validate email (optional but if provided should be valid)
+  const email = updateFormData.clientEmail.trim();
+  if (email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      newErrors.clientEmail = 'Please enter a valid email address';
+      hasErrors = true;
+    }
+  }
 
-                const formattedDOB = updateFormData.clientDOB instanceof Date
-                  ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
-                  : '';
+  // Set errors if any
+  if (hasErrors) {
+    setValidationErrors(newErrors);
+    return;
+  }
 
-                const updateData = {
-                  customerId: client.customerId,
-                  salonId: client.salonId,
-                  clientId: client.clientId,
-                  clientName: updateFormData.clientName.trim() || '-',
-                  clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
-                  clientEmail: updateFormData.clientEmail.trim() || '-',
-                  clientGender: updateFormData.clientGender || '-',
-                  clientDOB: formattedDOB || '-',
-                  serviceIdToRemove: '',
-                  services: [],
-                  clientStatus: client.clientStatus,
-                  status: client.status,
-                };
+  try {
+    setIsUpdating(true);
+    const formattedDOB = updateFormData.clientDOB instanceof Date
+      ? moment(updateFormData.clientDOB).format('YYYY-MM-DD')
+      : '';
 
-                const response = await updateClient(updateData);
+    const updateData = {
+      customerId: client.customerId,
+      salonId: client.salonId,
+      clientId: client.clientId,
+      clientName: updateFormData.clientName.trim() || '-',
+      clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+      clientEmail: updateFormData.clientEmail.trim() || '-',
+      clientGender: updateFormData.clientGender || '-',
+      clientDOB: formattedDOB || '-',
+      serviceIdToRemove: '',
+      services: [],
+      clientStatus: client.clientStatus,
+      status: client.status,
+    };
 
-                if (response?.data?.statuscode === 200) {
-                  // Update local state immediately with the new values
-                  setClient((prev: any) => ({
-                    ...prev,
-                    clientName: updateFormData.clientName.trim() || '-',
-                    clientEmail: updateFormData.clientEmail.trim() || '-',
-                    clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
-                    clientGender: updateFormData.clientGender || '-',
-                    clientDOB: formattedDOB || '-',
-                  }));
+    const response = await updateClient(updateData);
+    if (response?.data?.statuscode === 200) {
+      // Update local state immediately with the new values
+      setClient((prev: any) => ({
+        ...prev,
+        clientName: updateFormData.clientName.trim() || '-',
+        clientEmail: updateFormData.clientEmail.trim() || '-',
+        clientPhoneNumber: updateFormData.clientPhoneNumber.replace(/\D/g, ''),
+        clientGender: updateFormData.clientGender || '-',
+        clientDOB: formattedDOB || '-',
+      }));
 
-                  setUpdateModalVisible(false);
-                  // showToast('Customer updated successfully');
-                  showToast(
-                    'Success',
-                    'Customer updated successfully',
-                    'success'
-                  );
-                } else {
-                  throw new Error(response?.data?.message || 'Update failed');
-                }
-              } catch (error) {
-                console.error('Update error:', error);
-                showToast('Error', 'Error updating customer', 'error');
-              } finally {
-                setIsUpdating(false);
-              }
-            }}
+      setUpdateModalVisible(false);
+      showToast(
+        'Success',
+        'Customer updated successfully',
+        'success'
+      );
+    } else {
+      throw new Error(response?.data?.message || 'Update failed');
+    }
+  } catch (error) {
+    console.error('Update error:', error);
+    showToast('Error', 'Error updating customer', 'error');
+  } finally {
+    setIsUpdating(false);
+  }
+}}
             disabled={isUpdating}
           >
             <LinearGradient

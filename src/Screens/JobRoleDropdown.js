@@ -526,6 +526,7 @@ const JobRoleDropdown = ({
                                         marginTop: responsiveHeight(2),
                                         marginBottom: responsiveHeight(1),
                                         fontSize: responsiveFontSize(1.7),
+                                        color: '#000'
 
                                     }}
                                     placeholder="Search or add custom job role"

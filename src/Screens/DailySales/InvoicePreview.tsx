@@ -1064,7 +1064,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               // marginLeft: responsiveWidth(1),
               justifyContent: 'center',
               alignItems: 'center',
-              backgroundColor: '#ffffff',
+              backgroundColor: '#F4F6F8',
               borderRadius: 60,
               width: 40,
               height: 40,
@@ -1112,7 +1112,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               const afterDiscount = (service.amount * service.count) - discount;
 
               return (
-                <View style={styles.tableRow}>
+                <View key={`service-${index}`} 
+                 style={styles.tableRow}>
                   <View style={[{
                     width: columnsWidth.service
                   }]}>

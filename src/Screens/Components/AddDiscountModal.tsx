@@ -123,6 +123,7 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ visible, onClose, onDiscountA
                   style={styles.input}
                   placeholder={discountType === 'flat' ? 'Enter amount' : 'Enter percentage'}
                   keyboardType="numeric"
+                  placeholderTextColor="#888"
                   value={amount}
                   onChangeText={(text) => {
                     setAmount(text);

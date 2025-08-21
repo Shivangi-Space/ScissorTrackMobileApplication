@@ -431,90 +431,165 @@ const SingleProduct = () => {
     }
   }, [customerId, salonId, product?.categoryId]);
 
-  useEffect(() => {
-    const fetchProductDetails = async () => {
-      if (!customerId || !salonId || !product?.productId) return;
+  // useEffect(() => {
+  //   const fetchProductDetails = async () => {
+  //     if (!customerId || !salonId || !product?.productId) return;
 
-      setIsLoadingProduct(true);
-      try {
-        console.log('SingleProduct API Request:', {
-          customerId,
-          salonId,
-          productId: product?.productId
-        });
-        const response = await getSingleProduct(customerId, salonId, product?.productId);
+  //     setIsLoadingProduct(true);
+  //     try {
+  //       console.log('SingleProduct API Request:', {
+  //         customerId,
+  //         salonId,
+  //         productId: product?.productId
+  //       });
+  //       const response = await getSingleProduct(customerId, salonId, product?.productId);
 
-        // Log the complete API response
-        console.log(' Full SingleProduct API Response:', JSON.stringify(response, null, 2));
-        console.log('Response Structure:', {
-          statusCode: response?.statuscode,
-          message: response?.message,
-          data: {
-            product: response?.data?.product,
-            customerList: response?.data?.customerList,
-            employeeList: response?.data?.employeeList
-          }
-        });
+  //       // Log the complete API response
+  //       console.log(' Full SingleProduct API Response:', JSON.stringify(response, null, 2));
+  //       console.log('Response Structure:', {
+  //         statusCode: response?.statuscode,
+  //         message: response?.message,
+  //         data: {
+  //           product: response?.data?.product,
+  //           customerList: response?.data?.customerList,
+  //           employeeList: response?.data?.employeeList
+  //         }
+  //       });
 
-        console.log('Product Inventory ID:', response?.data?.product?.inventoryId);
-        console.log('Final Data: ', response?.data)
+  //       console.log('Product Inventory ID:', response?.data?.product?.inventoryId);
+  //       console.log('Final Data: ', response?.data)
 
-        if (response?.data?.product) {
-          const productData = response.data.product;
-          setProductDetails(productData);
+  //       if (response?.data?.product) {
+  //         const productData = response.data.product;
+  //         setProductDetails(productData);
 
-          // Set the selected brand with correct structure
-          if (productData.brand) {
-            const brandData = {
-              brandId: productData.brand.brandId,
-              brandName: productData.brand.brandName.charAt(0).toUpperCase() +
-                productData.brand.brandName.slice(1).toLowerCase()
-            };
-            setSelectedBrand(brandData);
-            setUpdateFormData(prev => ({
-              ...prev,
-              brand: productData.brand.brandId
-            }));
-          }
+  //         // Set the selected brand with correct structure
+  //         if (productData.brand) {
+  //           const brandData = {
+  //             brandId: productData.brand.brandId,
+  //             brandName: productData.brand.brandName.charAt(0).toUpperCase() +
+  //               productData.brand.brandName.slice(1).toLowerCase()
+  //           };
+  //           setSelectedBrand(brandData);
+  //           setUpdateFormData(prev => ({
+  //             ...prev,
+  //             brand: productData.brand.brandId
+  //           }));
+  //         }
 
-          // Set the selected category with correct structure
-          if (productData.category) {
-            const categoryData = {
-              categoryId: productData.category.productCategoryId,
-              categoryName: productData.category.productCategoryName // Changed from categoryName to productCategoryName
-            };
-            setSelectedProductCategory(categoryData);
-            setUpdateFormData(prev => ({
-              ...prev,
-              category: productData.category.productCategoryId
-            }));
-          }
+  //         // Set the selected category with correct structure
+  //         if (productData.category) {
+  //           const categoryData = {
+  //             categoryId: productData.category.productCategoryId,
+  //             categoryName: productData.category.productCategoryName // Changed from categoryName to productCategoryName
+  //           };
+  //           setSelectedProductCategory(categoryData);
+  //           setUpdateFormData(prev => ({
+  //             ...prev,
+  //             category: productData.category.productCategoryId
+  //           }));
+  //         }
 
-          // Update other form data
-          setUpdateFormData(prev => ({
-            ...prev,
-            name: productData.productName || '-',
-            price: productData.price?.toString() || '-',
-            stock: productData.stockDetails?.stockQuantity?.toString() || '',
-          }));
+  //         // Update other form data
+  //         setUpdateFormData(prev => ({
+  //           ...prev,
+  //           name: productData.productName || '-',
+  //           price: productData.price?.toString() || '-',
+  //           stock: productData.stockDetails?.stockQuantity?.toString() || '',
+  //         }));
+  //       }
+  //       // Set customer and employee lists
+  //       setCustomerList(response.data.customerList || []);
+  //       setEmployeeList(response.data.employeeList || []);
+  //     } catch (error: any) {
+  //       console.error('Error fetching product details:', error?.response?.data || error.message);
+  //       Toast.show({
+  //         text1: 'Failed to fetch product details',
+  //         type: 'error',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //     } finally {
+  //       setIsLoadingProduct(false);
+  //     }
+  //   };
+
+  //   if (customerId && salonId && product?.productId) {
+  //     fetchProductDetails();
+  //   }
+  // }, [customerId, salonId, product?.productId]);
+
+
+  // fetchProductDetails function ko useEffect ke bahar move kariye
+  const fetchProductDetails = async () => {
+    if (!customerId || !salonId || !product?.productId) return;
+    setIsLoadingProduct(true);
+    try {
+      console.log('SingleProduct API Request:', {
+        customerId,
+        salonId,
+        productId: product?.productId
+      });
+
+      const response = await getSingleProduct(customerId, salonId, product?.productId);
+      console.log('Full SingleProduct API Response:', JSON.stringify(response, null, 2));
+
+      if (response?.data?.product) {
+        const productData = response.data.product;
+        setProductDetails(productData);
+
+        // Brand ko properly set kariye
+        if (productData.brand) {
+          const brandData = {
+            brandId: productData.brand.brandId,
+            brandName: productData.brand.brandName.charAt(0).toUpperCase() +
+              productData.brand.brandName.slice(1).toLowerCase()
+          };
+          setSelectedBrand(brandData);
         }
-        // Set customer and employee lists
-        setCustomerList(response.data.customerList || []);
-        setEmployeeList(response.data.employeeList || []);
-      } catch (error: any) {
-        console.error('Error fetching product details:', error?.response?.data || error.message);
-        Toast.show({
-          text1: 'Failed to fetch product details',
-          type: 'error',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-      } finally {
-        setIsLoadingProduct(false);
-      }
-    };
 
+        // Category ko properly set kariye - API response ke according
+        if (productData.category) {
+          const categoryData = {
+            categoryId: productData.category.productCategoryId,
+            categoryName: productData.category.categoryName // Ye categoryName hai, productCategoryName nahi
+          };
+          setSelectedProductCategory(categoryData);
+        }
+
+        // Form data ko properly update kariye
+        setUpdateFormData({
+          name: productData.productName || '',
+          brand: productData.brand?.brandId || '',
+          price: productData.price?.toString() || '',
+          stock: productData.stockDetails?.stockQuantity?.toString() || '',
+          currentStock: productData.stockDetails?.currentStock?.toString() || '',
+          minimumStock: productData.stockDetails?.minimumStock?.toString() || '',
+          sku: productData.sku || '',
+          category: productData.category?.productCategoryId || ''
+        });
+      }
+
+      // Lists ko update kariye
+      setCustomerList(response.data.customerList || []);
+      setEmployeeList(response.data.employeeList || []);
+
+    } catch (error) {
+      console.error('Error fetching product details:', error?.response?.data || error.message);
+      Toast.show({
+        text1: 'Failed to fetch product details',
+        type: 'error',
+        position: 'bottom',
+        visibilityTime: 3000,
+        autoHide: true,
+      });
+    } finally {
+      setIsLoadingProduct(false);
+    }
+  };
+
+  useEffect(() => {
     if (customerId && salonId && product?.productId) {
       fetchProductDetails();
     }
@@ -603,10 +678,171 @@ const SingleProduct = () => {
     setIsAddProductCategoryModalVisible(false);
   };
 
+  // const handleUpdateProduct = async () => {
+  //   try {
+  //     setIsUpdatingProduct(true);
+  //     setIsLoading(true);
+  //     if (!customerId || !salonId) {
+  //       console.log('❌ Missing customerId or salonId');
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Customer ID and Salon ID are required',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     const hasValidationErrors =
+  //       formErrors.name ||
+  //       formErrors.price ||
+  //       formErrors.stock ||
+  //       formErrors.sku;
+
+  //     if (hasValidationErrors) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Please fix the validation errors before updating',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+
+  //     // Check for character limit errors before proceeding
+  //     const hasCharacterLimitErrors =
+  //       formErrors.name === 'Inventory name cannot exceed 100 characters' ||
+  //       formErrors.price === 'Price cannot exceed more than 10 digits' ||
+  //       formErrors.stock === 'Stock Quantity cannot be more than 5 digits' ||
+  //       formErrors.sku === 'SKU cannot exceed 30 characters';
+
+  //     if (hasCharacterLimitErrors) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Please fix the validation errors before updating',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     const brandIdToUse =
+  //       selectedBrand?.brandId || productDetails?.brand?.brandId || null;
+
+  //     const categoryIdToUse =
+  //       selectedProductCategory?.categoryId ||
+  //       productDetails?.category?.productCategoryId ||
+  //       null;
+
+  //     const errors = {
+  //       name: !updateFormData.name ? 'This field is required' : '',
+  //       brand: !brandIdToUse ? 'This field is required' : '',
+  //       price: !updateFormData.price ? 'This field is required' : '',
+  //       stock: !updateFormData.stock ? 'This field is required' : '',
+  //       category: !categoryIdToUse ? 'This field is required' : '',
+  //     };
+
+  //     const missingFields = Object.entries(errors)
+  //       .filter(([_, errorMsg]) => errorMsg !== '')
+  //       .map(([field, _]) => field);
+
+  //     if (missingFields.length > 0) {
+  //       console.log('❌ Missing required fields:', missingFields);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'All fields are required',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       setFormErrors(errors);
+  //       return;
+  //     }
+
+  //     const skuToUse =
+  //       updateFormData.sku && updateFormData.sku.trim() !== ''
+  //         ? updateFormData.sku.trim()
+  //         : null;
+
+  //     const payload = {
+  //       customerId: customerId.trim(),
+  //       salonId: salonId.trim(),
+  //       inventoryId: productDetails?.inventoryId,
+  //       productId: productDetails?.productId,
+  //       productName: updateFormData.name,
+  //       brandId: brandIdToUse,
+  //       sku: skuToUse,
+  //       price: parseFloat(updateFormData.price),
+  //       stockDetails: {
+  //         stockQuantity: parseInt(updateFormData.stock),
+  //         currentStock: updateFormData.currentStock
+  //           ? parseInt(updateFormData.currentStock)
+  //           : null,
+  //         minimumStock: updateFormData.minimumStock
+  //           ? parseInt(updateFormData.minimumStock)
+  //           : null,
+  //       },
+  //       productCategoryId: categoryIdToUse,
+  //     };
+
+  //     console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
+
+  //     const response = await updateProduct(payload);
+  //     console.log('✅ Product Update Response:', response);
+
+  //     if (response?.statuscode === 6001 &&
+  //       response?.message?.includes('Missing required fields')) {
+  //       console.log('❌ API says missing required fields!');
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: `Missing required fields: ${[
+  //           !payload.customerId?.trim() ? 'customerId' : '',
+  //           !payload.salonId?.trim() ? 'salonId' : '',
+  //           !payload.productId ? 'productId' : '',
+  //           !payload.inventoryId ? 'inventoryId' : ''
+  //         ].filter(Boolean).join(', ')}`,
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //         autoHide: true,
+  //       });
+  //       return;
+  //     }
+
+  //     if (response) {
+  //       showToast(
+  //         'Success',
+  //         'Inventory updated successfully',
+  //         'success'
+  //       )
+  //       // fetchProductDetails();
+  //       setUpdateModalVisible(false);
+  //       if (params.onUpdate) params.onUpdate();
+  //       // navigation.goBack();
+  //     }
+  //   } catch (error: any) {
+  //     console.error('❌ Error updating product:', error);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: error?.response?.data?.message || 'Failed to update product',
+  //       position: 'bottom',
+  //       visibilityTime: 3000,
+  //       autoHide: true,
+  //     });
+  //   } finally {
+  //     setIsUpdatingProduct(false);
+  //     setIsLoading(false); // loader band karna jab update complete ho jaye
+  //   }
+  // };
+
   const handleUpdateProduct = async () => {
     try {
       setIsUpdatingProduct(true);
       setIsLoading(true);
+
       if (!customerId || !salonId) {
         console.log('❌ Missing customerId or salonId');
         Toast.show({
@@ -636,32 +872,8 @@ const SingleProduct = () => {
         return;
       }
 
-
-      // Check for character limit errors before proceeding
-      const hasCharacterLimitErrors =
-        formErrors.name === 'Inventory name cannot exceed 100 characters' ||
-        formErrors.price === 'Price cannot exceed more than 10 digits' ||
-        formErrors.stock === 'Stock Quantity cannot be more than 5 digits' ||
-        formErrors.sku === 'SKU cannot exceed 30 characters';
-
-      if (hasCharacterLimitErrors) {
-        Toast.show({
-          type: 'error',
-          text1: 'Please fix the validation errors before updating',
-          position: 'bottom',
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        return;
-      }
-
-      const brandIdToUse =
-        selectedBrand?.brandId || productDetails?.brand?.brandId || null;
-
-      const categoryIdToUse =
-        selectedProductCategory?.categoryId ||
-        productDetails?.category?.productCategoryId ||
-        null;
+      const brandIdToUse = selectedBrand?.brandId || productDetails?.brand?.brandId || null;
+      const categoryIdToUse = selectedProductCategory?.categoryId || productDetails?.category?.productCategoryId || null;
 
       const errors = {
         name: !updateFormData.name ? 'This field is required' : '',
@@ -688,10 +900,9 @@ const SingleProduct = () => {
         return;
       }
 
-      const skuToUse =
-        updateFormData.sku && updateFormData.sku.trim() !== ''
-          ? updateFormData.sku.trim()
-          : null;
+      const skuToUse = updateFormData.sku && updateFormData.sku.trim() !== ''
+        ? updateFormData.sku.trim()
+        : null;
 
       const payload = {
         customerId: customerId.trim(),
@@ -715,7 +926,6 @@ const SingleProduct = () => {
       };
 
       console.log('🔄 Updating Product - Payload:', JSON.stringify(payload, null, 2));
-
       const response = await updateProduct(payload);
       console.log('✅ Product Update Response:', response);
 
@@ -738,17 +948,20 @@ const SingleProduct = () => {
       }
 
       if (response) {
+
+        // YE IMPORTANT HAI - Fresh data fetch kariye
+        await fetchProductDetails();
+
+        setUpdateModalVisible(false);
         showToast(
           'Success',
           'Inventory updated successfully',
           'success'
-        )
-        fetchProductDetails(); 
-        setUpdateModalVisible(false);
+        );
         if (params.onUpdate) params.onUpdate();
-        // navigation.goBack();
       }
-    } catch (error: any) {
+
+    } catch (error) {
       console.error('❌ Error updating product:', error);
       Toast.show({
         type: 'error',
@@ -758,30 +971,82 @@ const SingleProduct = () => {
         autoHide: true,
       });
     } finally {
-    setIsUpdatingProduct(false);
-    setIsLoading(false); // loader band karna jab update complete ho jaye
-  }
+      setIsUpdatingProduct(false);
+      setIsLoading(false);
+    }
   };
 
   const formatIndianCurrency = (num: number) => {
     return num.toLocaleString('en-IN');
   };
 
+  // const resetUpdateForm = () => {
+  //   setUpdateFormData({
+  //     name: product?.productName || '-',
+  //     brand: product?.brand || '-',
+  //     price: product?.price?.toString() || '-',
+  //     stock: product?.stockDetails?.stockQuantity?.toString() || '',
+  //     currentStock: product?.stockDetails?.currentStock?.toString() || '',
+  //     minimumStock:
+  //       product?.stockDetails?.minimumStock != null &&
+  //         product.stockDetails.minimumStock !== 0
+  //         ? product.stockDetails.minimumStock.toString()
+  //         : '',
+  //     sku: product?.sku || '',
+  //     category: product?.categoryId || product?.category?.productCategoryId || ''
+  //   });
+  //   setFormErrors({
+  //     name: '',
+  //     brand: '',
+  //     price: '',
+  //     stock: '',
+  //     category: '',
+  //     currentStock: '',
+  //     minimumStock: ''
+  //   });
+
+  //   // Set the selected brand from product data
+  //   if (product?.brand) {
+  //     const brandData = {
+  //       brandId: product.brand.brandId,
+  //       brandName: product.brand.brandName
+  //         ? product.brand.brandName.charAt(0).toUpperCase() + product.brand.brandName.slice(1).toLowerCase()
+  //         : 'Unknown'
+  //     };
+  //     setSelectedBrand(brandData);
+  //   }
+
+  //   // Set the selected category from product data
+  //   if (product?.category) {
+  //     const categoryData = {
+  //       categoryId: product.category.productCategoryId,
+  //       categoryName: product.category.productCategoryName
+  //         ? product.category.productCategoryName.charAt(0).toUpperCase() +
+  //         product.category.productCategoryName.slice(1).toLowerCase()
+  //         : 'Unknown'
+  //     };
+  //     setSelectedProductCategory(categoryData);
+  //   }
+  // };
+
   const resetUpdateForm = () => {
+    // API response ke according data set kariye
+    const currentProduct = productDetails || product;
+
     setUpdateFormData({
-      name: product?.productName || '-',
-      brand: product?.brand || '-',
-      price: product?.price?.toString() || '-',
-      stock: product?.stockDetails?.stockQuantity?.toString() || '',
-      currentStock: product?.stockDetails?.currentStock?.toString() || '',
-      minimumStock:
-        product?.stockDetails?.minimumStock != null &&
-          product.stockDetails.minimumStock !== 0
-          ? product.stockDetails.minimumStock.toString()
-          : '',
-      sku: product?.sku || '',
-      category: product?.categoryId || product?.category?.productCategoryId || ''
+      name: currentProduct?.productName || '',
+      brand: currentProduct?.brand?.brandId || '',
+      price: currentProduct?.price?.toString() || '',
+      stock: currentProduct?.stockDetails?.stockQuantity?.toString() || '',
+      currentStock: currentProduct?.stockDetails?.currentStock?.toString() || '',
+      minimumStock: currentProduct?.stockDetails?.minimumStock != null &&
+        currentProduct.stockDetails.minimumStock !== 0
+        ? currentProduct.stockDetails.minimumStock.toString()
+        : '',
+      sku: currentProduct?.sku || '',
+      category: currentProduct?.category?.productCategoryId || ''
     });
+
     setFormErrors({
       name: '',
       brand: '',
@@ -789,27 +1054,29 @@ const SingleProduct = () => {
       stock: '',
       category: '',
       currentStock: '',
-      minimumStock: ''
+      minimumStock: '',
+      sku: '',
     });
 
-    // Set the selected brand from product data
-    if (product?.brand) {
+    // Brand set kariye
+    if (currentProduct?.brand) {
       const brandData = {
-        brandId: product.brand.brandId,
-        brandName: product.brand.brandName
-          ? product.brand.brandName.charAt(0).toUpperCase() + product.brand.brandName.slice(1).toLowerCase()
+        brandId: currentProduct.brand.brandId,
+        brandName: currentProduct.brand.brandName
+          ? currentProduct.brand.brandName.charAt(0).toUpperCase() +
+          currentProduct.brand.brandName.slice(1).toLowerCase()
           : 'Unknown'
       };
       setSelectedBrand(brandData);
     }
 
-    // Set the selected category from product data
-    if (product?.category) {
+    // Category set kariye - API response ke according
+    if (currentProduct?.category) {
       const categoryData = {
-        categoryId: product.category.productCategoryId,
-        categoryName: product.category.productCategoryName
-          ? product.category.productCategoryName.charAt(0).toUpperCase() +
-          product.category.productCategoryName.slice(1).toLowerCase()
+        categoryId: currentProduct.category.productCategoryId,
+        categoryName: currentProduct.category.categoryName // Ye categoryName hai
+          ? currentProduct.category.categoryName.charAt(0).toUpperCase() +
+          currentProduct.category.categoryName.slice(1).toLowerCase()
           : 'Unknown'
       };
       setSelectedProductCategory(categoryData);
@@ -867,9 +1134,16 @@ const SingleProduct = () => {
   //     getCustomerList(customerId, salonId);
   //   }
   // }, [selectedTab, customerId, salonId]);
-  const formattedCategoryName = product?.category?.categoryName
-    ? product.category.categoryName.charAt(0).toUpperCase() + product.category.categoryName.slice(1)
-    : 'N/A';
+  // const formattedCategoryName = product?.category?.categoryName
+  //   ? product.category.categoryName.charAt(0).toUpperCase() + product.category.categoryName.slice(1)
+  //   : 'N/A';
+  const formattedCategoryName = productDetails?.category?.categoryName
+    ? productDetails.category.categoryName.charAt(0).toUpperCase() +
+    productDetails.category.categoryName.slice(1)
+    : product?.category?.categoryName
+      ? product.category.categoryName.charAt(0).toUpperCase() +
+      product.category.categoryName.slice(1)
+      : 'N/A';
 
   const capitalizeFirstLetter = (str) => {
     if (!str) return '';
@@ -902,7 +1176,8 @@ const SingleProduct = () => {
     <View style={styles.container}>
 
       <AppProfileScreenHeader
-        title={product?.productName || 'N/A'}
+        // title={product?.productName || 'N/A'}
+        title={productDetails?.productName || product?.productName || 'N/A'}
         subtitle={formattedCategoryName}
         renderRight={
           <>
@@ -1010,10 +1285,17 @@ const SingleProduct = () => {
             <View style={styles.cardContent}>
               <Text style={styles.cardLabel}>Brand</Text>
               <Text style={styles.cardValue}>
-                {productDetails?.brandName
+                {/* {productDetails?.brandName
                   ? productDetails.brandName.charAt(0).toUpperCase() + productDetails.brandName.slice(1)
                   : product?.brand
                     ? product.brand.charAt(0).toUpperCase() + product.brand.slice(1)
+                    : '-'} */}
+                {productDetails?.brand?.brandName
+                  ? productDetails.brand.brandName.charAt(0).toUpperCase() +
+                  productDetails.brand.brandName.slice(1).toLowerCase()
+                  : product?.brand?.brandName
+                    ? product.brand.brandName.charAt(0).toUpperCase() +
+                    product.brand.brandName.slice(1).toLowerCase()
                     : '-'}
               </Text>
             </View>
@@ -1142,6 +1424,15 @@ const SingleProduct = () => {
                 </Text>
 
               </View>
+              <Image
+                source={require('../../assets/Icons/arrowleft.png')}
+                style={{
+                  width: responsiveWidth(5),
+                  height: responsiveWidth(5),
+                  marginRight: responsiveWidth(2),
+                  transform: [{ rotate: '180deg' }],
+                }}
+              />
             </TouchableOpacity>
           );
         }}

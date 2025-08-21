@@ -901,7 +901,7 @@ const SingleExpenseScreen = () => {
         setExpenseDetails(updatedExpense);
         setIsEditModalVisible(false);
         // navigation.goBack();
-        showToast('Success', 'Expense updated successfully', 'success');
+
 
         // Force refresh by fetching the latest data
         const refreshedData = await getSingleExpense(
@@ -917,6 +917,7 @@ const SingleExpenseScreen = () => {
 
         // showToast('Success', 'Expense updated successfully', 'success');
 
+        showToast('Success', 'Expense updated successfully', 'success');
         if (route.params?.refreshExpenseList) {
           await route.params.refreshExpenseList();
         }
@@ -1065,67 +1066,67 @@ const SingleExpenseScreen = () => {
   // };
 
   const handleDeleteExpense = async () => {
-  try {
-    setIsDeleting(true);
+    try {
+      setIsDeleting(true);
 
-    const storedCustomerId = await AsyncStorage.getItem('customerId');
-    const storedSalonId = await getSalonId();
+      const storedCustomerId = await AsyncStorage.getItem('customerId');
+      const storedSalonId = await getSalonId();
 
-    if (!expense?.expenseId || !storedCustomerId || !storedSalonId) {
+      if (!expense?.expenseId || !storedCustomerId || !storedSalonId) {
+        Toast.show({
+          type: 'error',
+          text1: 'Required information is missing',
+          position: 'bottom',
+          visibilityTime: 3000,
+          autoHide: true,
+        });
+        return;
+      }
+
+      const deleteData = {
+        customerId: storedCustomerId,
+        salonId: storedSalonId,
+        expenseId: expense.expenseId,
+        expenseCreatedDate: expense.expenseCreatedDate,
+        expenseName: expense.expenseName,
+        expenseAmount: expense.expenseAmount,
+        paymentMode: expense.paymentMode,
+        paymentStatus: expense.paymentStatus,
+        expenseDescription: expense.expenseDescription,
+      };
+
+      const response = await DeleteExpense(deleteData, storedSalonId, expense.expenseId, expense.expenseCreatedDate);
+
+      if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
+        setIsDeleteModalVisible(false);
+
+        if (route.params?.refreshExpenseList) {
+          await route.params.refreshExpenseList();
+        }
+
+        // Navigate back to Expense screen with param to show toast
+        navigation.navigate('MainTabs', {
+          screen: 'Expense',
+          params: {
+            showDeletedToast: true,
+          }
+        });
+      } else {
+        throw new Error(response?.data?.message || 'Delete operation failed');
+      }
+    } catch (error: any) {
+      console.error('Error in delete operation:', error);
       Toast.show({
         type: 'error',
-        text1: 'Required information is missing',
+        text1: error.message || 'Failed to delete expense',
         position: 'bottom',
         visibilityTime: 3000,
         autoHide: true,
       });
-      return;
+    } finally {
+      setIsDeleting(false);
     }
-
-    const deleteData = {
-      customerId: storedCustomerId,
-      salonId: storedSalonId,
-      expenseId: expense.expenseId,
-      expenseCreatedDate: expense.expenseCreatedDate,
-      expenseName: expense.expenseName,
-      expenseAmount: expense.expenseAmount,
-      paymentMode: expense.paymentMode,
-      paymentStatus: expense.paymentStatus,
-      expenseDescription: expense.expenseDescription,
-    };
-
-    const response = await DeleteExpense(deleteData, storedSalonId, expense.expenseId, expense.expenseCreatedDate);
-
-    if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
-      setIsDeleteModalVisible(false);
-
-      if (route.params?.refreshExpenseList) {
-        await route.params.refreshExpenseList();
-      }
-
-      // Navigate back to Expense screen with param to show toast
-      navigation.navigate('MainTabs', {
-        screen: 'Expense',
-        params:{
-        showDeletedToast: true,
-      }
-      });
-    } else {
-      throw new Error(response?.data?.message || 'Delete operation failed');
-    }
-  } catch (error: any) {
-    console.error('Error in delete operation:', error);
-    Toast.show({
-      type: 'error',
-      text1: error.message || 'Failed to delete expense',
-      position: 'bottom',
-      visibilityTime: 3000,
-      autoHide: true,
-    });
-  } finally {
-    setIsDeleting(false);
-  }
-};
+  };
 
 
   const downloadReceipt = async () => {
@@ -1532,7 +1533,7 @@ const SingleExpenseScreen = () => {
                 <Text style={styles.cardLabel}>Payment Mode</Text>
                 <Text style={styles.cardValue}>
                   {/* {expense?.paymentMode || '-'} */}
-                  {(() => {
+                  {/* {(() => {
                     console.log('🔍 Payment Mode Debug:', {
                       paymentMode: expense?.paymentMode,
                       paymentStatus: expense?.paymentStatus,
@@ -1541,7 +1542,11 @@ const SingleExpenseScreen = () => {
                     return expense?.paymentMode
                       ? expense.paymentMode.charAt(0).toUpperCase() + expense.paymentMode.slice(1).toLowerCase()
                       : expense?.paymentStatus === 'Paid' ? 'Cash' : '-';
-                  })()}
+                  })()} */}
+                  {expenseDetails?.paymentMode
+                    ? expenseDetails.paymentMode.charAt(0).toUpperCase() + expenseDetails.paymentMode.slice(1).toLowerCase()
+                    : expenseDetails?.paymentStatus === 'Paid' ? 'Cash' : '-'}
+
                 </Text>
               </View>
             </View>

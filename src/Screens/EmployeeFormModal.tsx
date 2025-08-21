@@ -741,7 +741,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 // Case 2: response.data.data contains the skills array
                 fetchedSkills = response.data.data;
             } else {
-                console.warn("Unexpected skills response structure:", response);
+                // console.warn("Unexpected skills response structure:", response);
                 fetchedSkills = [];
             }
 
@@ -5218,22 +5218,37 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             employeeData?.employeeSalaryDetails?.salaryType
                                                                 ?.hourlySalary?.perHourSalary || '',
                                                         )}
-                                                        onChangeText={value =>
-                                                            setEmployeeData(prevData => ({
-                                                                ...prevData,
+                                                        // onChangeText={value =>
+                                                        //     setEmployeeData(prevData => ({
+                                                        //         ...prevData,
+                                                        //         employeeSalaryDetails: {
+                                                        //             ...prevData.employeeSalaryDetails,
+                                                        //             salaryType: {
+                                                        //                 ...prevData.employeeSalaryDetails
+                                                        //                     .salaryType,
+                                                        //                 hourlySalary: { perHourSalary: value },
+                                                        //             },
+                                                        //         },
+                                                        //     }))
+                                                        // }
+                                                        onChangeText={value => {
+                                                            setEmployeeData(prev => ({
+                                                                ...prev,
                                                                 employeeSalaryDetails: {
-                                                                    ...prevData.employeeSalaryDetails,
+                                                                    ...prev.employeeSalaryDetails,
                                                                     salaryType: {
-                                                                        ...prevData.employeeSalaryDetails
-                                                                            .salaryType,
+                                                                        ...prev.employeeSalaryDetails.salaryType,
                                                                         hourlySalary: { perHourSalary: value },
                                                                     },
                                                                 },
-                                                            }))
-                                                        }
+                                                            }));
+                                                            setValidationErrors(prev => ({ ...prev, perHourSalary: '' }));
+                                                        }}
+
+
                                                     />
                                                     {validationErrors?.perHourSalary && (
-                                                        <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                        <Text style={{ color: 'red', fontSize: 10, marginLeft: responsiveWidth(3.5) }}>
                                                             {validationErrors.perHourSalary}
                                                         </Text>
                                                     )}
@@ -5286,6 +5301,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                                     },
                                                                 },
                                                             }));
+                                                            setValidationErrors(prev => ({...prev, commissionValue: ''}));
                                                             setValidationErrors(prev => ({ ...prev, commission: '' }));
                                                         } else if (value === '') {
                                                             setEmployeeData(prevData => ({
@@ -5311,7 +5327,7 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                     }}
                                                 />
                                                 {validationErrors?.commissionValue && (
-                                                    <Text style={{ color: 'red', fontSize: 10, marginLeft: 20 }}>
+                                                    <Text style={{ color: 'red', fontSize: 10, marginLeft: responsiveWidth(3.5) }}>
                                                         {validationErrors.commissionValue}
                                                     </Text>
                                                 )}

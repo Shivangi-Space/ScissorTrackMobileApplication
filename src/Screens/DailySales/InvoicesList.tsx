@@ -561,7 +561,7 @@ const debugEndDatePress = () => {
   const renderEmptyState = () => (
     <View style={[styles.emptyState, {
           paddingBottom: isKeyboardVisible ? responsiveHeight(5) : responsiveHeight(28),
-          paddingTop: isKeyboardVisible? responsiveHeight(5) : responsiveHeight(0),
+          paddingTop: isKeyboardVisible? responsiveHeight(3) : responsiveHeight(0),
           // backgroundColor: 'red'
     }]}>
       <Image

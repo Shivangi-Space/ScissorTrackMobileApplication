@@ -60,21 +60,21 @@ interface AddServiceModalProps {
     onServiceAdd: (service: Service) => void;
     initialData?: Service;
     employees?: any[];
-  allServices?: any[]; // Add this
-  customerId?: string;
-  salonId?: string;
+    allServices?: any[]; // Add this
+    customerId?: string;
+    salonId?: string;
 }
 
 // const AddServiceModal: React.FC<AddServiceModalProps & { employees?: any[] }> = ({ visible, onClose, onServiceAdd, initialData }) => {
-const AddServiceModal: React.FC<AddServiceModalProps> = ({ 
-  visible, 
-  onClose, 
-  onServiceAdd, 
-  initialData, 
-  employees: propEmployees = [], // Rename to avoid conflict
-  allServices: propAllServices = [], // Rename to avoid conflict
-  customerId: propCustomerId,
-  salonId: propSalonId
+const AddServiceModal: React.FC<AddServiceModalProps> = ({
+    visible,
+    onClose,
+    onServiceAdd,
+    initialData,
+    employees: propEmployees = [], // Rename to avoid conflict
+    allServices: propAllServices = [], // Rename to avoid conflict
+    customerId: propCustomerId,
+    salonId: propSalonId
 }) => {
     const [serviceData, setServiceData] = useState<Service>({
         id: Date.now().toString(),
@@ -86,8 +86,8 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
         employeeCommission: 0,
     });
 
-     const [services, setServices] = useState<any[]>(propAllServices); // Initialize with passed data
-  const [employees, setEmployees] = useState<any[]>(propEmployees); // Initialize with passed data
+    const [services, setServices] = useState<any[]>(propAllServices); // Initialize with passed data
+    const [employees, setEmployees] = useState<any[]>(propEmployees); // Initialize with passed data
     const [org, setOrg]: any = useContext(AuthContext);
     const [customerId, setCustomerId] = useState<string | null>(propCustomerId || '');
     const [salonId, setSalonId] = useState<string | null>(propSalonId || '');
@@ -109,8 +109,8 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
     const [internalEmployees, setInternalEmployees] = useState<any[]>(employees);
 
     const capitalizeFirstLetter = (string: string) => {
-    return string.charAt(0).toUpperCase() + string.slice(1);
-  };
+        return string.charAt(0).toUpperCase() + string.slice(1);
+    };
 
     const resetForm = () => {
         setServiceData({
@@ -223,46 +223,89 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
     //     }
     // }, [visible, customerId, salonId]);
 
-    useEffect(() => {
-    if (visible) {
-      // Set services and employees from props immediately
-      if (propAllServices.length > 0) {
-        setServices(propAllServices);
-      }
-      if (propEmployees.length > 0) {
-        setEmployees(propEmployees);
-      }
-      
-      // Set initial data if provided
-      if (initialData) {
-        setServiceData({
-          ...initialData,
-          id: initialData.id || Date.now().toString(),
-          name: capitalizeFirstLetter(initialData.name || ''),
-        });
-        
-        // Auto-select employee if provided
-        if (initialData.employeeId && propEmployees.length > 0) {
-          const selectedEmp = propEmployees.find(emp => emp.value === initialData.employeeId);
-          if (selectedEmp) {
-            setSelectedEmployee(selectedEmp);
-          }
-        }
-      }
-    }
-  }, [visible, initialData, propAllServices, propEmployees]);
+    //     useEffect(() => {
+    //     if (visible) {
+    //       // Set services and employees from props immediately
+    //       if (propAllServices.length > 0) {
+    //         setServices(propAllServices);
+    //       }
+    //       if (propEmployees.length > 0) {
+    //         setEmployees(propEmployees);
+    //       }
 
-  useEffect(() => {
-    if (visible && customerId && salonId) {
-      // Only fetch if we don't have data or have very little data
-      if (services.length === 0) {
-        fetchServices();
-      }
-      if (employees.length === 0) {
-        fetchEmployees();
-      }
-    }
-  }, [visible, customerId, salonId]);
+    //       // Set initial data if provided
+    //       if (initialData) {
+    //         const matchingService = propAllServices.find(s => s.value === initialData.id);
+    //         setServiceData({
+    //           ...initialData,
+    //           id: initialData.id || Date.now().toString(),
+    //           name: capitalizeFirstLetter(initialData.name || ''),
+    //         });
+
+    //         // Auto-select employee if provided
+    //         if (initialData.employeeId && propEmployees.length > 0) {
+    //           const selectedEmp = propEmployees.find(emp => emp.value === initialData.employeeId);
+    //           if (selectedEmp) {
+    //             setSelectedEmployee(selectedEmp);
+    //           }
+    //         }
+    //       }
+    //     }
+    //   }, [visible, initialData, propAllServices, propEmployees]);
+
+    useEffect(() => {
+        if (visible) {
+            // Set services and employees from props immediately
+            if (propAllServices.length > 0) {
+                setServices(propAllServices);
+            }
+            if (propEmployees.length > 0) {
+                setEmployees(propEmployees);
+            }
+
+            if (initialData) {
+                // Find full service info in propAllServices to get default commission
+                const matchingService = propAllServices.find(s => s.value === initialData.id);
+
+                setServiceData({
+                    ...initialData,
+                    id: initialData.id || Date.now().toString(),
+                    name: capitalizeFirstLetter(initialData.name || ''),
+                    employeeCommission: matchingService && matchingService.defaultServiceCommission !== undefined
+                        ? parseFloat(matchingService.defaultServiceCommission)
+                        : initialData.employeeCommission || 0,
+                });
+
+                if (matchingService && matchingService.defaultServiceCommission !== undefined) {
+                    setCommissionOption('service');
+                } else {
+                    setCommissionOption('');
+                }
+
+                // Auto-select employee if provided
+                if (initialData.employeeId && propEmployees.length > 0) {
+                    const selectedEmp = propEmployees.find(emp => emp.value === initialData.employeeId);
+                    if (selectedEmp) {
+                        setSelectedEmployee(selectedEmp);
+                    }
+                }
+            } else {
+                setCommissionOption('');
+            }
+        }
+    }, [visible, initialData, propAllServices, propEmployees]);
+
+    useEffect(() => {
+        if (visible && customerId && salonId) {
+            // Only fetch if we don't have data or have very little data
+            if (services.length === 0) {
+                fetchServices();
+            }
+            if (employees.length === 0) {
+                fetchEmployees();
+            }
+        }
+    }, [visible, customerId, salonId]);
 
     useEffect(() => {
         if (!visible) {
@@ -331,7 +374,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
         }
     };
 
-   
+
     const handleNewServiceAdded = async (newService: any) => {
         try {
             // Close the add service form modal
@@ -503,6 +546,34 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
     // };
 
 
+    // const handleCommissionOptionSelect = (option: string) => {
+    //     setCommissionOption(option);
+
+    //     let commissionValue = 0;
+
+    //     if (option === 'employee' && selectedEmployee?.salaryDetails?.salaryType?.commissionSalary?.commissionValue) {
+    //         commissionValue = typeof selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue === 'string'
+    //             ? parseFloat(selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue) || 0
+    //             : selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue;
+    //     }
+    //     else if (option === 'custom') {
+    //         commissionValue = parseFloat(customCommission) || 0;
+    //     }
+    //     else if (option === 'service') {
+    //         // Get the currently selected service to find its default commission
+    //         const selectedService = services.find(s => s.value === serviceData.id);
+    //         console.log('Selected service for commission:', selectedService); // Debug line
+    //         commissionValue = selectedService?.defaultServiceCommission
+    //             ? parseFloat(selectedService.defaultServiceCommission)
+    //             : 0;
+    //     }
+
+    //     setServiceData(prev => ({
+    //         ...prev,
+    //         employeeCommission: commissionValue
+    //     }));
+    // };
+
     const handleCommissionOptionSelect = (option: string) => {
         setCommissionOption(option);
 
@@ -512,16 +583,11 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
             commissionValue = typeof selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue === 'string'
                 ? parseFloat(selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue) || 0
                 : selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue;
-        }
-        else if (option === 'custom') {
+        } else if (option === 'custom') {
             commissionValue = parseFloat(customCommission) || 0;
-        }
-        else if (option === 'service') {
-            // Get the currently selected service to find its default commission
-            const selectedService = services.find(s => s.value === serviceData.id);
-            commissionValue = selectedService?.defaultServiceCommission
-                ? parseFloat(selectedService.defaultServiceCommission)
-                : 0;
+        } else if (option === 'service') {
+            // Use the already assigned employeeCommission in serviceData instead of searching again
+            commissionValue = serviceData.employeeCommission || 0;
         }
 
         setServiceData(prev => ({
@@ -529,6 +595,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
             employeeCommission: commissionValue
         }));
     };
+
 
     const handleCustomCommissionChange = (text: string) => {
         setCustomCommission(text);

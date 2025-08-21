@@ -555,7 +555,7 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
 
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>
-                Discount ({invoiceData?.discountType === 'percentage' ? `${invoiceData?.discount}%` : 'flat'})
+                Discount ({invoiceData?.discountType === 'Percentage' ? `${invoiceData?.discount}%` : 'Flat'})
               </Text>
               <Text style={styles.summaryValue}>₹ {formatIndianCurrency(Number(invoiceData?.totalDiscount) || 0)}</Text>
             </View>
