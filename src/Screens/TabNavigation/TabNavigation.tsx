@@ -22,6 +22,7 @@ import ExpenseIcon from '../../assets/Icons/expenses.png';
 import InventoryIcon from '../../assets/Icons/ready-stock.png';
 import InvoicesListIcon from '../../assets/Icons/invoice.png';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 
 const Tab = createBottomTabNavigator();
 
@@ -278,7 +279,11 @@ const Tab = createBottomTabNavigator();
 // };
 
 const TabNavigation = () => {
+  const navigation = useNavigation();
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [pendingRoute, setPendingRoute] = useState<any>(null);
+
 
   useEffect(() => {
     const keyboardShowListener = Keyboard.addListener(
@@ -414,6 +419,32 @@ const TabNavigation = () => {
             if (!tabData) return null;
             if (index === 2) return null;
 
+            // const onPress = () => {
+            //   const event = navigation.emit({
+            //     type: 'tabPress',
+            //     target: route.key,
+            //     canPreventDefault: true,
+            //   });
+
+            //   if (!isFocused && !event.defaultPrevented) {
+            //     // Check if it's Home tab - always reload
+            //     if (route.name === 'Home') {
+            //       navigation.navigate('Home', { reload: Date.now() });
+            //       return;
+            //     }
+
+            //     // Reset CreateInvoice form when navigating away from it
+            //     if (state.index === 'Invoice') {
+            //       navigation.navigate(route.name, { resetCreateInvoice: true });
+            //     } else {
+            //       navigation.navigate(route.name);
+            //     }
+            //   } else if (isFocused && route.name === 'Home') {
+            //     // If already on Home tab and clicked again, reload
+            //     navigation.navigate('Home', { reload: Date.now() });
+            //   }
+            // };
+
             const onPress = () => {
               const event = navigation.emit({
                 type: 'tabPress',
@@ -422,20 +453,20 @@ const TabNavigation = () => {
               });
 
               if (!isFocused && !event.defaultPrevented) {
-                // Check if it's Home tab - always reload
+                // Agar abhi CreateInvoice me ho aur dusre tab pe jaana chahe
+                if (state.routes[state.index].name === 'Invoice') {
+                  setPendingRoute(route.name);   // pehle route save karo
+                  setShowConfirmModal(true);     // confirm modal dikhao
+                  return;
+                }
+
                 if (route.name === 'Home') {
                   navigation.navigate('Home', { reload: Date.now() });
                   return;
                 }
 
-                // Reset CreateInvoice form when navigating away from it
-                if (state.index === 'Invoice') {
-                  navigation.navigate(route.name, { resetCreateInvoice: true });
-                } else {
-                  navigation.navigate(route.name);
-                }
+                navigation.navigate(route.name);
               } else if (isFocused && route.name === 'Home') {
-                // If already on Home tab and clicked again, reload
                 navigation.navigate('Home', { reload: Date.now() });
               }
             };
@@ -479,11 +510,25 @@ const TabNavigation = () => {
               //   // If already on CreateInvoice tab, reset the form
               //   navigation.navigate(centerTab.name, { resetForm: true });
               // }
+
+
+              // if (!isFocused && !event.defaultPrevented) {
+              //   navigation.navigate(centerTab.name, { resetCreateInvoice: true });
+              // } else if (isFocused) {
+              //   navigation.navigate(centerTab.name, { resetForm: true });
+              // }
+
               if (!isFocused && !event.defaultPrevented) {
-                navigation.navigate(centerTab.name, { resetCreateInvoice: true });
+                // Agar abhi CreateInvoice me ho aur fir AddInvoice button dabaye → direct navigate
+                if (state.routes[state.index].name === 'Invoice') {
+                  navigation.navigate(centerTab.name, { resetCreateInvoice: true });
+                } else {
+                  navigation.navigate(centerTab.name, { resetCreateInvoice: true });
+                }
               } else if (isFocused) {
                 navigation.navigate(centerTab.name, { resetForm: true });
               }
+
             };
 
             return (
@@ -521,6 +566,56 @@ const TabNavigation = () => {
           />
         ))}
       </Tab.Navigator>
+      {showConfirmModal && (
+        <View style={{
+          position: 'absolute',
+          top: 0, bottom: 0, left: 0, right: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <View style={{
+            backgroundColor: '#fff',
+            padding: 20,
+            borderRadius: 10,
+            width: '80%'
+          }}>
+            <Text style={{ fontSize: 16, marginBottom: 20, textAlign: 'center' }}>
+              Are you sure you want to switch to another tab?
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <TouchableOpacity
+                onPress={() => {
+                  setShowConfirmModal(false);
+                  setPendingRoute(null);
+                }}
+                style={{ padding: 10 }}
+              >
+                <Text style={{ color: 'red', fontWeight: 'bold' }}>No</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  if (pendingRoute) {
+                    navigation.navigate('MainTabs', {
+                      screen: pendingRoute,
+                      params: { showDeletedToast: true }
+                    });
+                  }
+                  setShowConfirmModal(false);
+                  setPendingRoute(null);
+                }}
+
+                style={{ padding: 10 }}
+              >
+                <Text style={{ color: 'green', fontWeight: 'bold' }}>Yes</Text>
+              </TouchableOpacity>
+
+            </View>
+          </View>
+        </View>
+      )}
+
     </View>
   );
 };
