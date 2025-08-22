@@ -577,22 +577,45 @@ const TabNavigation = () => {
         }}>
           <View style={{
             backgroundColor: '#fff',
-            padding: 20,
-            borderRadius: 10,
+            padding: responsiveWidth(6),
+            borderRadius: responsiveWidth(4),
+            marginHorizontal: responsiveWidth(5),
             width: '80%'
           }}>
-            <Text style={{ fontSize: 16, marginBottom: 20, textAlign: 'center' }}>
+            <Text style={{
+              fontSize: responsiveFontSize(2),
+              color: '#2D2D2D',
+              textAlign: 'center',
+              marginBottom: responsiveHeight(3),
+              fontWeight: '600',
+            }}>
               Are you sure you want to switch to another tab?
             </Text>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              width: '100%',
+              gap: responsiveWidth(3),
+            }}>
               <TouchableOpacity
                 onPress={() => {
                   setShowConfirmModal(false);
                   setPendingRoute(null);
                 }}
-                style={{ padding: 10 }}
+                style={{
+                  flex: 1,
+                  height: responsiveHeight(5.5),
+                  borderRadius: responsiveWidth(2),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor: '#f2f2f2',
+                }}
               >
-                <Text style={{ color: 'red', fontWeight: 'bold' }}>No</Text>
+                <Text style={{
+                  color: '#888282',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '700',
+                }}>No</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => {
@@ -606,9 +629,20 @@ const TabNavigation = () => {
                   setPendingRoute(null);
                 }}
 
-                style={{ padding: 10 }}
+                style={{
+                  flex: 1,
+                  height: responsiveHeight(5.5),
+                  borderRadius: responsiveWidth(2),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor: '#E194D3',
+                }}
               >
-                <Text style={{ color: 'green', fontWeight: 'bold' }}>Yes</Text>
+                <Text style={{
+                  color: '#fff',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '700',
+                }}>Yes</Text>
               </TouchableOpacity>
 
             </View>

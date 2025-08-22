@@ -34,6 +34,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { createClient, createService, getAllClientList, getAllEmployeeList, getAllProducts, getAllServiceList } from '../../Store/Api';
 import AddInventoryModal from '../Components/AddInventoryModal';
 import AddDiscount from '../Components/AddDiscountModal';
+import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
 
@@ -159,6 +160,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const [addInventoryModalPrefillName, setAddInventoryModalPrefillName] = useState('');
 
   const [preloadedEmployees, setPreloadedEmployees] = useState<any[]>([]);
+  const hasUnsavedChanges = Boolean(customer || services.length > 0 || products.length > 0);
+
 
 
   const [productModalData, setProductModalData] = useState<Product>({
@@ -221,16 +224,24 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   // useEffect(() => {
   //   resetForm();
   // }, []);
-  
 
   useEffect(() => {
-    // Check if we have a param indicating we need to reset the form
-    if (route.params?.resetForm) {
-      resetForm();
-      // Clear the param so it doesn't affect future navigations
-      navigation.setParams({ resetForm: undefined });
+    const hasUnsaved = Boolean(customer || services.length > 0 || products.length > 0);
+
+    // Only update navigation params if value changed
+    if (route.params?.hasUnsavedChanges !== hasUnsaved) {
+      navigation.setParams({ hasUnsavedChanges: hasUnsaved });
     }
-  }, [route.params?.resetForm]);
+  }, [customer, services, products]);
+
+
+  useEffect(() => {
+  if (route.params?.resetForm) {
+    resetForm();
+    navigation.setParams({ resetForm: undefined });
+  }
+}, [route.params?.resetForm]);
+
 
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -261,7 +272,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           salaryDetails: employee.employeeSalaryDetails,
         }));
         setEmployeeList(formatted);
-         setPreloadedEmployees(formatted); 
+        setPreloadedEmployees(formatted);
       }
     } catch { }
   };
@@ -658,41 +669,41 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   // };
 
   const handleServiceSelection = (item) => {
-  try {
-    if (item && item.isAddNew) {
-      const searchTerm = item.searchTerm || '';
-      setServiceModalData({
-        id: '',
-        name: searchTerm,
-        amount: 0,
-        count: 1,
-        employeeId: '',
-        employeeName: '',
-        employeeCommission: 0
-      });
-      setShowAddServiceFormModal(true);
-      setServiceSearchQuery('');
-    } else if (item && item.value) {
-      const selectedServiceData = allServices.find(service => service.value === item.value);
-      if (selectedServiceData) {
+    try {
+      if (item && item.isAddNew) {
+        const searchTerm = item.searchTerm || '';
         setServiceModalData({
-          id: selectedServiceData.value,
-          name: selectedServiceData.label,
-          amount: selectedServiceData.amount || 0,
+          id: '',
+          name: searchTerm,
+          amount: 0,
           count: 1,
-          employeeId: selectedServiceData.employeeId || '',
-          employeeName: selectedServiceData.employeeName || '',
-          employeeCommission: selectedServiceData.defaultServiceCommission || 0
+          employeeId: '',
+          employeeName: '',
+          employeeCommission: 0
         });
-        setShowAddServiceModal(true);
+        setShowAddServiceFormModal(true);
+        setServiceSearchQuery('');
+      } else if (item && item.value) {
+        const selectedServiceData = allServices.find(service => service.value === item.value);
+        if (selectedServiceData) {
+          setServiceModalData({
+            id: selectedServiceData.value,
+            name: selectedServiceData.label,
+            amount: selectedServiceData.amount || 0,
+            count: 1,
+            employeeId: selectedServiceData.employeeId || '',
+            employeeName: selectedServiceData.employeeName || '',
+            employeeCommission: selectedServiceData.defaultServiceCommission || 0
+          });
+          setShowAddServiceModal(true);
+        }
+        setSelectedServiceId('');
+        setServiceSearchQuery('');
       }
-      setSelectedServiceId('');
-      setServiceSearchQuery('');
+    } catch {
+      logError('handleServiceSelection', Error);
     }
-  } catch {
-    logError('handleServiceSelection', Error);
-  }
-};
+  };
 
   const handleNewServiceAdded = async (newService: any) => {
     try {
@@ -862,66 +873,39 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     setShowAddCustomerModal(false);
   };
 
-  // const fetchProducts = async () => {
-  //   try {
-  //     setIsProductsLoading(true);
-  //     const response = await getAllProducts(customerId, salonId, "all");
-
-  //     if (response?.data) {
-  //       const productsData = Array.isArray(response.data) ? response.data : [response.data];
-
-  //       const formattedProducts = productsData.map(product => ({
-  //         label: product.productName?.trim() || 'Unknown Product',
-  //         value: product.productId || '',
-  //         amount: product.price || 0,
-  //         brand: product.brand || '',
-  //         employeeId: product.employeeId || '',
-  //         employeeName: product.employeeName || '',
-  //         employeeCommission: product.employeeCommission || 0,
-  //         hasName: !!product.productName?.trim()
-  //       }));
-
-  //       setAllProducts(formattedProducts);
-  //     }
-  //   } catch (error) {
-  //     logError('fetchProducts', error);
-  //     setAllProducts([]);
-  //   } finally {
-  //     setIsProductsLoading(false);
-  //   }
-  // };
-
   const fetchProducts = async () => {
-  try {
-    setIsProductsLoading(true);
-    const response = await getAllProducts(customerId, salonId, "all");
+    try {
+      setIsProductsLoading(true);
+      const response = await getAllProducts(customerId, salonId, "all");
+      // console.log('Raw API response:', JSON.stringify(response, null, 2)); 
 
-    if (response?.data) {
-      const productsData = Array.isArray(response.data) ? response.data : [response.data];
+      if (response?.data) {
+        const productsData = Array.isArray(response.data) ? response.data : [response.data];
 
-      // Filter products jinka productStatus active hai
-      const activeProducts = productsData.filter(product => product.productStatus === 'active');
+        // Filter products jinka productStatus active hai
+        const activeProducts = productsData.filter(product => product.productStatus === 'active');
 
-      const formattedProducts = activeProducts.map(product => ({
-        label: product.productName?.trim() || 'Unknown Product',
-        value: product.productId || '',
-        amount: product.price || 0,
-        brand: product.brand || '',
-        employeeId: product.employeeId || '',
-        employeeName: product.employeeName || '',
-        employeeCommission: product.employeeCommission || 0,
-        hasName: !!product.productName?.trim()
-      }));
+        const formattedProducts = activeProducts.map(product => ({
+          label: product.productName?.trim() || 'Unknown Product',
+          value: product.productId || '',
+          amount: product.price || 0,
+          brand: product.brand || '',
+          employeeId: product.employeeId || '',
+          employeeName: product.employeeName || '',
+          employeeCommission: product.employeeCommission || 0,
+          currentStock: product.stockDetails?.currentStock || 0,
+          hasName: !!product.productName?.trim()
+        }));
 
-      setAllProducts(formattedProducts);
+        setAllProducts(formattedProducts);
+      }
+    } catch (error) {
+      logError('fetchProducts', error);
+      setAllProducts([]);
+    } finally {
+      setIsProductsLoading(false);
     }
-  } catch (error) {
-    logError('fetchProducts', error);
-    setAllProducts([]);
-  } finally {
-    setIsProductsLoading(false);
-  }
-};
+  };
 
 
   const filteredProducts = React.useMemo(() => {
@@ -954,105 +938,247 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     }
   }, [customerId, salonId]);
 
-  const renderProductItem = (item, selected) => {
-    if (item.isAddNew) {
-      return (
-        <View style={{
-          paddingVertical: responsiveHeight(1.2),
-          paddingHorizontal: responsiveWidth(3),
-          borderRadius: responsiveWidth(2),
-          backgroundColor: '#E194D3',
-          marginVertical: responsiveHeight(0.2),
-        }}>
-          <Text style={{
-            color: '#fff',
-            fontSize: responsiveFontSize(1.7),
-            fontWeight: '600',
-            paddingLeft: responsiveWidth(2),
-          }}>
-            {item.label || ''}
-          </Text>
-          <Text style={{
-            color: '#fff',
-            fontSize: responsiveFontSize(1.4),
-            paddingLeft: responsiveWidth(2),
-            marginTop: responsiveHeight(0.2),
-          }}>
-            Tap to add new product
-          </Text>
-        </View>
-      );
-    }
+  // const renderProductItem = (item, selected) => {
+  //   if (item.isAddNew) {
+  //     return (
+  //       <View style={{
+  //         paddingVertical: responsiveHeight(1.2),
+  //         paddingHorizontal: responsiveWidth(3),
+  //         borderRadius: responsiveWidth(2),
+  //         backgroundColor: '#E194D3',
+  //         marginVertical: responsiveHeight(0.2),
+  //       }}>
+  //         <Text style={{
+  //           color: '#fff',
+  //           fontSize: responsiveFontSize(1.7),
+  //           fontWeight: '600',
+  //           paddingLeft: responsiveWidth(2),
+  //         }}>
+  //           {item.label || ''}
+  //         </Text>
+  //         <Text style={{
+  //           color: '#fff',
+  //           fontSize: responsiveFontSize(1.4),
+  //           paddingLeft: responsiveWidth(2),
+  //           marginTop: responsiveHeight(0.2),
+  //         }}>
+  //           Tap to add new product
+  //         </Text>
+  //       </View>
+  //     );
+  //   }
 
-    // Normal product item
+  //   // Normal product item
+  //   return (
+  //     <View style={{
+  //       paddingVertical: responsiveHeight(1),
+  //       paddingHorizontal: responsiveWidth(3),
+  //       borderRadius: responsiveWidth(2),
+  //       backgroundColor: selected ? '#E194D3' : 'transparent',
+  //     }}>
+  //       <Text style={{
+  //         color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
+  //         fontSize: responsiveFontSize(1.6),
+  //         paddingVertical: responsiveHeight(0.5),
+  //         paddingLeft: responsiveWidth(2),
+  //       }}>
+  //         {capitalizeFirstLetter(item.label || 'Unknown Product')}
+  //       </Text>
+  //       {item.amount !== undefined && (
+  //         <Text style={{
+  //           color: selected ? '#eee' : '#666',
+  //           fontSize: responsiveFontSize(1.4),
+  //           paddingLeft: responsiveWidth(2),
+  //         }}>
+  //           ₹{item.amount || 0}
+  //         </Text>
+  //       )}
+  //     </View>
+  //   );
+  // };
+
+  const renderProductItem = (item, selected) => {
+  const isOutOfStock = item.currentStock === 0;
+
+  if (item.isAddNew) {
     return (
       <View style={{
-        paddingVertical: responsiveHeight(1),
+        paddingVertical: responsiveHeight(1.2),
         paddingHorizontal: responsiveWidth(3),
         borderRadius: responsiveWidth(2),
-        backgroundColor: selected ? '#E194D3' : 'transparent',
+        backgroundColor: '#E194D3',
+        marginVertical: responsiveHeight(0.2),
       }}>
         <Text style={{
-          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-          fontSize: responsiveFontSize(1.6),
-          paddingVertical: responsiveHeight(0.5),
+          color: '#fff',
+          fontSize: responsiveFontSize(1.7),
+          fontWeight: '600',
           paddingLeft: responsiveWidth(2),
         }}>
-          {capitalizeFirstLetter(item.label || 'Unknown Product')}
+          {item.label || ''}
         </Text>
-        {item.amount !== undefined && (
-          <Text style={{
-            color: selected ? '#eee' : '#666',
-            fontSize: responsiveFontSize(1.4),
-            paddingLeft: responsiveWidth(2),
-          }}>
-            ₹{item.amount || 0}
-          </Text>
-        )}
+        <Text style={{
+          color: '#fff',
+          fontSize: responsiveFontSize(1.4),
+          paddingLeft: responsiveWidth(2),
+          marginTop: responsiveHeight(0.2),
+        }}>
+          Tap to add new product
+        </Text>
       </View>
     );
-  };
+  }
+
+  return (
+    <View style={{
+      paddingVertical: responsiveHeight(1),
+      paddingHorizontal: responsiveWidth(3),
+      borderRadius: responsiveWidth(2),
+      backgroundColor: selected ? '#E194D3' : 'transparent',
+      opacity: isOutOfStock ? 0.5 : 1,  // Reduced opacity for disabled items
+    }}>
+      <View style={{
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}>
+        <Text style={{
+        color: isOutOfStock ? '#888' : (selected ? '#fff' : '#000'),
+        fontSize: responsiveFontSize(1.6),
+        paddingVertical: responsiveHeight(0.5),
+        paddingLeft: responsiveWidth(2),
+      }}>
+        {capitalizeFirstLetter(item.label || 'Unknown Product')}
+      </Text>
+      {isOutOfStock && (
+        <Text style={{
+          color: 'red',
+          fontSize: responsiveFontSize(1.2),
+          paddingLeft: responsiveWidth(2),
+          marginTop: responsiveHeight(0.2),
+          fontStyle: 'italic'
+        }}>
+          Stock unavailable
+        </Text>
+      )}
+      </View>
+      {item.amount !== undefined && (
+        <Text style={{
+          color: selected ? '#eee' : '#666',
+          fontSize: responsiveFontSize(1.4),
+          paddingLeft: responsiveWidth(2),
+        }}>
+          ₹{item.amount || 0}
+        </Text>
+      )}
+    </View>
+  );
+};
+
+  // const handleProductSelection = (item) => {
+  //   try {
+  //     if (item && item.isAddNew) {
+  //       const searchedName = item.searchTerm || "";    // Yeh search box ka value hai
+  //       // Set state, ab searchedProductName bhi pass karein:
+  //       setAddInventoryModalPrefillName(searchedName);
+  //       setShowAddInventoryModal(true);
+
+  //       setSearchProductQuery('');
+  //       // Handle adding new product - directly open AddInventoryModal
+  //       setShowAddProductModal(false); // Ensure AddProductModal is closed
+  //       setShowAddInventoryModal(true); // Open AddInventoryModal directly
+  //       setSearchProductQuery(''); // Clear search query
+  //     } else if (item && item.value) {
+  //       // Existing product selection logic
+  //       const selectedProductData = allProducts.find(product => product.value === item.value);
+
+  //       if (selectedProductData) {
+  //         if (selectedProductData.currentStock === 0) {
+  //         // Optionally show a toast or alert informing stock unavailable
+  //         showToast(
+  //           'Error',
+  //           'Cannot add product. Stock unavailable.',
+  //           'error'
+  //         )
+  //         return; // Do not allow selection
+  //       }
+  //         // Set the product modal data with all necessary fields
+  //         setProductModalData({
+  //           id: selectedProductData.value,
+  //           name: selectedProductData.label,
+  //           brand: selectedProductData.brand || '', // Add brand if available
+  //           amount: selectedProductData.amount || 0,
+  //           count: 1,
+  //           employeeId: selectedProductData.employeeId || '',
+  //           employeeName: selectedProductData.employeeName || '',
+  //           employeeCommission: selectedProductData.employeeCommission || 0
+  //         });
+
+  //         setShowAddProductModal(true); // Open AddProductModal with prefilled data
+  //       }
+
+  //       setSelectedProductId('');
+  //       setSearchProductQuery('');
+  //     }
+  //   } catch {
+  //     logError('handleNewProductAdded', Error);
+  //   }
+  // };
 
   const handleProductSelection = (item) => {
-    try {
-      if (item && item.isAddNew) {
-        const searchedName = item.searchTerm || "";    // Yeh search box ka value hai
-        // Set state, ab searchedProductName bhi pass karein:
-        setAddInventoryModalPrefillName(searchedName);
-        setShowAddInventoryModal(true);
+  try {
+    if (item && item.isAddNew) {
+      const searchedName = item.searchTerm || "";
+      setAddInventoryModalPrefillName(searchedName);
+      setShowAddInventoryModal(true);
 
-        setSearchProductQuery('');
-        // Handle adding new product - directly open AddInventoryModal
-        setShowAddProductModal(false); // Ensure AddProductModal is closed
-        setShowAddInventoryModal(true); // Open AddInventoryModal directly
-        setSearchProductQuery(''); // Clear search query
-      } else if (item && item.value) {
-        // Existing product selection logic
-        const selectedProductData = allProducts.find(product => product.value === item.value);
+      setSearchProductQuery('');
+      setShowAddProductModal(false);
+      setShowAddInventoryModal(true);
+      setSearchProductQuery('');
+    } else if (item && item.value) {
+      const selectedProductData = allProducts.find(product => product.value === item.value);
+       console.log('Selected product:', selectedProductData);
 
-        if (selectedProductData) {
-          // Set the product modal data with all necessary fields
-          setProductModalData({
-            id: selectedProductData.value,
-            name: selectedProductData.label,
-            brand: selectedProductData.brand || '', // Add brand if available
-            amount: selectedProductData.amount || 0,
-            count: 1,
-            employeeId: selectedProductData.employeeId || '',
-            employeeName: selectedProductData.employeeName || '',
-            employeeCommission: selectedProductData.employeeCommission || 0
+      if (selectedProductData) {
+        if (selectedProductData.currentStock === 0) {
+          console.log('Out of stock product selected - keeping dropdown open');
+          Toast.show({
+            type: 'error',
+            text1: 'Out of Stock',
+            text2: 'This product is currently unavailable.',
+            position: 'bottom',
           });
-
-          setShowAddProductModal(true); // Open AddProductModal with prefilled data
+          // Do NOT close dropdown or update any selection here
+          return;
         }
 
-        setSelectedProductId('');
-        setSearchProductQuery('');
+        // Only close dropdown if product is in stock
+        console.log('In stock product selected - closing dropdown');
+        setShowProductDropdown(false);
+
+        setProductModalData({
+          id: selectedProductData.value,
+          name: selectedProductData.label,
+          brand: selectedProductData.brand || '',
+          amount: selectedProductData.amount || 0,
+          count: 1,
+          employeeId: selectedProductData.employeeId || '',
+          employeeName: selectedProductData.employeeName || '',
+          employeeCommission: selectedProductData.employeeCommission || 0
+        });
+
+        setShowAddProductModal(true);
       }
-    } catch {
-      logError('handleNewProductAdded', Error);
+
+      setSelectedProductId('');
+      setSearchProductQuery('');
     }
-  };
+  } catch (error) {
+    logError('handleNewProductAdded', error);
+  }
+};
 
   const handleNewProductAdded = async (newProduct: any) => {
     try {
@@ -1246,17 +1372,17 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     return unsubscribe;
   }, [navigation]);
 
-  useEffect(() => {
-    // Check if we have a param indicating we're returning from preview
-    if (route.params?.fromPreview) {
-      setIsReturningFromPreview(true);
-      // Clear the param so it doesn't affect future navigations
-      navigation.setParams({ fromPreview: undefined });
-    } else if (!isReturningFromPreview) {
-      // Only reset if we're not returning from preview
-      resetForm();
-    }
-  }, [route.params]);
+  // useEffect(() => {
+  //   // Check if we have a param indicating we're returning from preview
+  //   if (route.params?.fromPreview) {
+  //     setIsReturningFromPreview(true);
+  //     // Clear the param so it doesn't affect future navigations
+  //     navigation.setParams({ fromPreview: undefined });
+  //   } else if (!isReturningFromPreview) {
+  //     // Only reset if we're not returning from preview
+  //     resetForm();
+  //   }
+  // }, [route.params]);
 
 
 
@@ -1418,7 +1544,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         clientName: customer?.name || '',
         clientPhoneNumber: customer?.phone || '',
         clientGender: customer?.gender,
-        clientDOB: customer?.dob ||'',
+        clientDOB: customer?.dob || '',
         clientEmail: customer?.email || '',
         services: servicesPayload,
         products: productsPayload,
@@ -1973,7 +2099,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                               key={`product-${item.value || index}`}
                               onPress={() => {
                                 handleProductSelection(item);
-                                setShowProductDropdown(false);
+                                // setShowProductDropdown(false);
                               }}
                               style={{
                                 paddingVertical: responsiveHeight(1),
@@ -2180,18 +2306,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           /> */}
 
           <AddServiceModal
-  visible={showAddServiceModal}
-  onClose={() => setShowAddServiceModal(false)}
-  onServiceAdd={(newService) => {
-    setServices(prev => [...prev, newService]);
-    setShowAddServiceModal(false);
-  }}
-  initialData={serviceModalData}
-  employees={preloadedEmployees} // Pass preloaded employees
-  allServices={allServices} // Pass preloaded services
-  customerId={customerId}
-  salonId={salonId}
-/>
+            visible={showAddServiceModal}
+            onClose={() => setShowAddServiceModal(false)}
+            onServiceAdd={(newService) => {
+              setServices(prev => [...prev, newService]);
+              setShowAddServiceModal(false);
+            }}
+            initialData={serviceModalData}
+            employees={preloadedEmployees} // Pass preloaded employees
+            allServices={allServices} // Pass preloaded services
+            customerId={customerId}
+            salonId={salonId}
+          />
         </ModalWithErrorBoundary>
       </ErrorBoundary>
 
@@ -2226,9 +2352,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             initialData={productModalData}
             // employees={employeeList}
             employees={preloadedEmployees} // Pass preloaded employees
-  allProducts={allProducts} // Pass preloaded services
-  customerId={customerId}
-  salonId={salonId}
+            allProducts={allProducts} // Pass preloaded services
+            customerId={customerId}
+            salonId={salonId}
           />
         </ModalWithErrorBoundary>
       </ErrorBoundary>
@@ -2274,6 +2400,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           />
         </ModalWithErrorBoundary>
       </ErrorBoundary>
+      <CustomToastModal/>
     </SafeAreaView>
   );
 };
