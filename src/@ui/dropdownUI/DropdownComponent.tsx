@@ -96,6 +96,34 @@ const DropdownComponentUI: React.FC<Props> = ({
     }
   };
 
+//   const handleChange = (item: GenericItem | GenericItem[]) => {
+//   const validItems = Array.isArray(item)
+//     ? item.filter(i => !i.disabled)
+//     : item.disabled
+//     ? null
+//     : item;
+//   if (validItems) {
+//     onChange(validItems);
+
+//     // Clear search after selection for single select
+//     if (!isMultiSelect) {
+//       if (onSearchTextChange) {
+//         onSearchTextChange('');
+//       } else {
+//         setInternalSearchText('');
+//       }
+//     }
+
+//     Keyboard.dismiss();
+//     // Now close dropdown after selection (not on blur)
+//     setIsDropdownOpen(false);
+//   }
+// };
+
+
+
+  // Reset search when dropdown closes and no value is selected
+  
   const handleChange = (item: GenericItem | GenericItem[]) => {
   const validItems = Array.isArray(item)
     ? item.filter(i => !i.disabled)
@@ -115,14 +143,11 @@ const DropdownComponentUI: React.FC<Props> = ({
     }
 
     Keyboard.dismiss();
-    // Now close dropdown after selection (not on blur)
     setIsDropdownOpen(false);
   }
 };
 
-
-
-  // Reset search when dropdown closes and no value is selected
+  
   useEffect(() => {
     if (!isDropdownOpen && !value && !isSelecting) {
       if (onSearchTextChange) {

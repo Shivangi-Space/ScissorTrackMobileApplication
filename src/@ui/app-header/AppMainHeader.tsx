@@ -9,9 +9,11 @@ import { responsiveFontSize, responsiveWidth, responsiveHeight } from 'react-nat
 interface AppMainHeaderProps {
   title: string;
   leftButtonType?: 'menu' | 'back' | 'none'; //default menu
+  showSalonInfo?: boolean;
+  salonLogoUri?: string | null;
 }
 
-const AppMainHeader: React.FC<AppMainHeaderProps> = ({ title, leftButtonType = 'menu' }) => {
+const AppMainHeader: React.FC<AppMainHeaderProps> = ({ title, leftButtonType = 'menu', showSalonInfo, salonLogoUri }) => {
   const navigation = useNavigation<any>();
 
   const renderLeftButton = () => {
@@ -37,6 +39,23 @@ const AppMainHeader: React.FC<AppMainHeaderProps> = ({ title, leftButtonType = '
     return null;
   };
 
+  // return (
+  //   <LinearGradient
+  //     colors={['#E194D3', '#273186']}
+  //     start={{ x: 0.65, y: 0.95 }}
+  //     end={{ x: 0.41, y: 0.01 }}
+  //     locations={[0, 1]}
+  //     style={styles.headerGradient}
+  //   >
+  //     <View style={styles.header}>
+  //       {renderLeftButton()}
+  //       <View style={styles.headerContent}>
+  //         <Text style={styles.headerTitle}>{title}</Text>
+  //       </View>
+  //     </View>
+  //   </LinearGradient>
+  // );
+
   return (
     <LinearGradient
       colors={['#E194D3', '#273186']}
@@ -47,9 +66,29 @@ const AppMainHeader: React.FC<AppMainHeaderProps> = ({ title, leftButtonType = '
     >
       <View style={styles.header}>
         {renderLeftButton()}
+        
+        {/* Center content */}
         <View style={styles.headerContent}>
           <Text style={styles.headerTitle}>{title}</Text>
         </View>
+
+        {/* Show profile icon only if showSalonInfo is true */}
+        {showSalonInfo && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('SalonProfile')}
+            style={styles.profileButton}
+          >
+            {salonLogoUri ? (
+              <Image
+                source={{ uri: salonLogoUri }}
+                style={{ width: 20, height: 20, borderRadius: 12 }}
+                resizeMode="cover"
+              />
+            ) : (
+              <MaterialIcons name="person" size={18} color="#fff" />
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     </LinearGradient>
   );
@@ -89,6 +128,16 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#fff',
     textAlign: 'center',
+  },
+
+  // Newly added
+  profileButton: {
+    position: 'absolute',
+    right: responsiveWidth(3.5),
+    padding: 8,
+    marginLeft: 10,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
 

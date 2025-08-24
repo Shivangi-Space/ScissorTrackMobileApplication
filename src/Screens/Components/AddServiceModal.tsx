@@ -1,5 +1,5 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { PanGestureHandler, State } from 'react-native-gesture-handler';
+import React, {useCallback, useContext, useEffect, useState} from 'react';
+import {PanGestureHandler, State} from 'react-native-gesture-handler';
 import * as yup from 'yup';
 // import Icon from 'react-native-vector-icons/Ionicons';
 import axios from 'axios';
@@ -7,7 +7,11 @@ import Delete from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 import Modal from 'react-native-modal';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useFocusEffect, useRoute, useNavigation } from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useRoute,
+  useNavigation,
+} from '@react-navigation/native';
 import {
   View,
   Text,
@@ -41,18 +45,19 @@ import {
   getSingleServiceData,
   createCategoryService,
 } from '../../Store/Api';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../Navigation/AuthStack';
-import { AuthContext } from '../Context/authContext';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../Navigation/AuthStack';
+import {AuthContext} from '../Context/authContext';
 import Snackbar from 'react-native-snackbar';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { Dropdown } from 'react-native-element-dropdown';
-import { WheelPicker } from 'react-native-wheel-picker-android';
+import {Dropdown} from 'react-native-element-dropdown';
+import {WheelPicker} from 'react-native-wheel-picker-android';
 
-import { useInitialData } from '../useInitialData';
+import {useInitialData} from '../useInitialData';
 import EmployeeFormModal from '../EmployeeFormModal';
-import { showToast } from '../../@ui/CustomToast/CustomToastModal';
+import {showToast} from '../../@ui/CustomToast/CustomToastModal';
+import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 interface Employee {
   employeeId: string;
@@ -69,13 +74,10 @@ interface AddServiceFormModalProps {
   salonId: string;
 }
 
-
 const serviceFormSchema = yup.object().shape({
   customerId: yup.string().required('Customer ID is required'),
   salonId: yup.string().required('Salon ID is required'),
-  serviceName: yup.string()
-    .trim()
-    .required('This field is required'),
+  serviceName: yup.string().trim().required('This field is required'),
   // .min(2, 'Service name must be at least 2 characters'),
   serviceCategoryId: yup.string().required('Service Category is required'),
   // serviceProviderEmployees: yup
@@ -93,7 +95,9 @@ const serviceFormSchema = yup.object().shape({
     .min(1, 'Commission percentage cannot be zero')
     .max(100, 'Commission cannot exceed 100%')
     .nullable()
-    .transform((value) => (isNaN(value) || value === null || value === '') ? undefined : value),
+    .transform(value =>
+      isNaN(value) || value === null || value === '' ? undefined : value,
+    ),
 
   // avgProcessingTime: yup
   //   .string()
@@ -126,7 +130,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     return;
   };
 
-  // Add this state at the top of your component 
+  // Add this state at the top of your component
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [isServiceFormVisible, setIsServiceFormVisible] = useState(true);
   const [dropdownKey, setDropdownKey] = useState(0);
@@ -154,7 +158,11 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const [customerId, setCustomerId] = useState('');
   const [org, setOrg]: any = useContext(AuthContext);
   const [idSalon, setIdSalon] = useState<any>();
-  const { customerIds, salonId, isLoading: initialDataLoading } = useInitialData();
+  const {
+    customerIds,
+    salonId,
+    isLoading: initialDataLoading,
+  } = useInitialData();
   const [employeeCount, setEmployeeCount] = useState(0);
   const [isAdding, setIsAdding] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
@@ -182,10 +190,11 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
   const [serviceData, setServiceData] = useState({
     serviceCategoryId: '',
-    serviceCategoryName: ''
+    serviceCategoryName: '',
   });
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
-  const [isAddCategoryModalVisible, setIsAddCategoryModalVisible] = useState(false);
+  const [isAddCategoryModalVisible, setIsAddCategoryModalVisible] =
+    useState(false);
   const [categoryNameError, setCategoryNameError] = useState('');
 
   const [repeatService, setRepeatService] = useState<'yes' | 'no' | null>(null);
@@ -197,19 +206,20 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const [selectedSeconds, setSelectedSeconds] = useState(0);
   const [isFullScreenLoading, setIsFullScreenLoading] = useState(false);
 
-  const HoursItems = Array.from({ length: 24 }, (_, i) => i.toString());
-  const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
-  const secondItems = Array.from({ length: 60 }, (_, i) => i.toString());
-
+  const HoursItems = Array.from({length: 24}, (_, i) => i.toString());
+  const minuteItems = Array.from({length: 60}, (_, i) => i.toString());
+  const secondItems = Array.from({length: 60}, (_, i) => i.toString());
 
   // 1. Add state for selected category filter (by ID)
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<'All' | string>('All');
+    const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<'All' | string>('All');
+    const [categorySearchText, setCategorySearchText] = useState('');
+    const [dropdownFocused, setDropdownFocused] = useState(false);
 
   // 2. Filter services based on selected category ID
   const filterList = (allList || []).filter(
     (value: any) =>
       value.serviceName?.toLowerCase().includes(search.toLowerCase()) ||
-      value.currentServiceAmount?.toString().includes(search.toLowerCase())
+      value.currentServiceAmount?.toString().includes(search.toLowerCase()),
   );
   // Add this useEffect
   useEffect(() => {
@@ -219,12 +229,18 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   }, [employeeList.length]);
 
   useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      setKeyboardVisible(true);
-    });
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardVisible(false);
-    });
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setKeyboardVisible(true);
+      },
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardVisible(false);
+      },
+    );
 
     return () => {
       keyboardDidShowListener.remove();
@@ -232,9 +248,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     };
   }, []);
 
-  const filteredServices = selectedCategoryFilter === 'All'
-    ? filterList
-    : filterList.filter((item: any) => item.serviceCategoryId === selectedCategoryFilter);
+  const filteredServices =
+    selectedCategoryFilter === 'All'
+      ? filterList
+      : filterList.filter(
+          (item: any) => item.serviceCategoryId === selectedCategoryFilter,
+        );
 
   useEffect(() => {
     if (org) {
@@ -253,7 +272,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         await Promise.all([
           getCategory(customerIds, salonId),
           getAllList(customerIds, salonId),
-          getEmployeeList()
+          getEmployeeList(),
         ]);
       } catch (error) {
         console.error('Error fetching initial data:', error);
@@ -331,17 +350,25 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     });
   }, [serviceAmountId]);
 
-  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+  const StringReduce = ({
+    text,
+    maxLength = 20,
+  }: {
+    text: string;
+    maxLength?: number;
+  }) => {
     if (!text) return null;
 
-    const reducedText = text.length > maxLength
-      ? `${text.substring(0, maxLength)}...`
-      : text;
+    const reducedText =
+      text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
 
     return reducedText;
   };
 
-  const stringReduceNumber = (num: string | number, maxDigits: number = 9): string => {
+  const stringReduceNumber = (
+    num: string | number,
+    maxDigits: number = 9,
+  ): string => {
     const str = String(num);
     if (str.length <= maxDigits) return str;
     return str.slice(0, maxDigits) + '...';
@@ -352,13 +379,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     setServiceFormData((prev: any) => ({
       ...prev,
       serviceCategoryId: item.categoryId,
-      serviceCategoryName: item.categoryName
+      serviceCategoryName: item.categoryName,
     }));
     // Clear category validation error
     setVailidationErrors(prev => ({
       ...prev,
       serviceCategoryName: '',
-      serviceCategoryId: ''
+      serviceCategoryId: '',
     }));
   };
 
@@ -390,7 +417,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const handleExitApp = () => {
     setIsExitModalVisible(false);
     BackHandler.exitApp();
-  }
+  };
 
   const singleService = async (value: any) => {
     navigation.navigate('SingleService', {
@@ -400,7 +427,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       },
       onUpdate: () => {
         getAllList(customerIds, idSalon);
-      }
+      },
     });
   };
 
@@ -416,7 +443,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       setCustomerId(customerId || '');
       setIdSalon(salonIds || '');
       getEmployeeList();
-    } catch (err) { }
+    } catch (err) {}
   };
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -437,18 +464,25 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
       if (response?.data && response?.data.length > 0) {
         const serviceCategoryList = response.data
-          .filter((d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active')
+          .filter(
+            (d: {serviceCategoryStatus: string}) =>
+              d.serviceCategoryStatus === 'active',
+          )
           // Sort categories by newest first (assuming there's a createdAt field)
           .sort((a: any, b: any) => {
             // If you have a createdAt field, use it for sorting
-            return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+            return (
+              new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+            );
           })
           // Capitalize first letter of category names
           .map((category: any) => ({
             ...category,
             // serviceCategoryName: category.serviceCategoryName.charAt(0).toUpperCase() +
             //   category.serviceCategoryName.slice(1).toLowerCase()
-            serviceCategoryName: capitalizeFirstLetter(category.serviceCategoryName),
+            serviceCategoryName: capitalizeFirstLetter(
+              category.serviceCategoryName,
+            ),
           }));
 
         if (serviceCategoryList.length === 0) {
@@ -463,7 +497,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       console.error('Error fetching categories:', error);
       Toast.show({
         text1: 'Error fetching categories',
-        text1Style: { fontSize: 14, color: 'red' },
+        text1Style: {fontSize: 14, color: 'red'},
         type: 'error',
         position: 'top',
         visibilityTime: 5000,
@@ -481,7 +515,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
     try {
       const response = await getAllEmployeeList(customerIds, idSalon);
-
 
       if (response?.statuscode === 200) {
         const employeeLists = response.data.filter(
@@ -505,9 +538,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   }, [customerIds, idSalon]);
 
   // ✅ Debugging Log
-  useEffect(() => {
-
-  }, [employeeList]);
+  useEffect(() => {}, [employeeList]);
 
   // Improved error handling in API calls
   const getAllList = async (customerIds: any, idSalon: any) => {
@@ -516,7 +547,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       const response = await getAllServiceList(customerIds, idSalon);
 
       if (response?.data?.length > 0) {
-        const formattedList = response.data.map((item: { serviceName: any }) => {
+        const formattedList = response.data.map((item: {serviceName: any}) => {
           if (item.serviceName) {
             return {
               ...item,
@@ -546,14 +577,31 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     }
   };
 
+  // useEffect(() => {
+  //   if (prefilledServiceName) {
+  //     setServiceFormData(prev => ({
+  //       ...prev,
+  //       serviceName: prefilledServiceName
+  //     }));
+  //   }
+  // }, [prefilledServiceName]);
+
+  // Reset form ONLY when modal is closed (to prevent re-mount flicker)
   useEffect(() => {
-    if (prefilledServiceName) {
+    if (!isVisible) {
+      resetAddServiceForm(); // make sure to clear state only after closing
+    }
+  }, [isVisible]); // Only runs when modal closes
+
+  // Your normal useEffect for prefill
+  useEffect(() => {
+    if (prefilledServiceName && isVisible) {
       setServiceFormData(prev => ({
         ...prev,
-        serviceName: prefilledServiceName
+        serviceName: prefilledServiceName,
       }));
     }
-  }, [prefilledServiceName]);
+  }, [prefilledServiceName, isVisible]);
 
   // Call useEffect to fetch service list when dependencies change
   useEffect(() => {
@@ -580,12 +628,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         // Fetch data
         const [employeeResponse, categoryResponse] = await Promise.all([
           getAllEmployeeList(customerIds, idSalon),
-          getAllServiceCategory(customerIds, idSalon)
+          getAllServiceCategory(customerIds, idSalon),
         ]);
 
         if (employeeResponse?.data) {
           const activeEmployees = employeeResponse.data.filter(
-            (d: any) => d.employeeStatus === 'active'
+            (d: any) => d.employeeStatus === 'active',
           );
           setEmployeeList(activeEmployees);
           // console.log('Latest Employees List:', JSON.stringify(activeEmployees, null, 2));
@@ -593,7 +641,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
         if (categoryResponse?.data) {
           const activeCategories = categoryResponse.data.filter(
-            (d: { serviceCategoryStatus: string }) => d.serviceCategoryStatus === 'active'
+            (d: {serviceCategoryStatus: string}) =>
+              d.serviceCategoryStatus === 'active',
           );
           setAllCategory(activeCategories);
         }
@@ -675,11 +724,11 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   };
 
   const handleInputChange = (key: any, value: any) => {
-    setServiceFormData({ ...serviceFormData, [key]: value });
+    setServiceFormData({...serviceFormData, [key]: value});
     if (vailidationErrors[key]) {
       setVailidationErrors(prev => ({
         ...prev,
-        [key]: ''
+        [key]: '',
       }));
     }
 
@@ -689,7 +738,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       if (!isNaN(intervalVal) && intervalVal > 90) {
         setVailidationErrors(prev => ({
           ...prev,
-          repetitionIntervalDays: 'Service should be repeated within 90 days'
+          repetitionIntervalDays: 'Service should be repeated within 90 days',
         }));
       }
     }
@@ -700,12 +749,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       if (commission === 0) {
         setVailidationErrors(prev => ({
           ...prev,
-          defaultServiceCommission: 'Commission percentage cannot be zero'
+          defaultServiceCommission: 'Commission percentage cannot be zero',
         }));
       } else if (commission > 100) {
         setVailidationErrors(prev => ({
           ...prev,
-          defaultServiceCommission: 'Commission cannot exceed 100%'
+          defaultServiceCommission: 'Commission cannot exceed 100%',
         }));
       }
     }
@@ -715,7 +764,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       if (!isNaN(countVal) && countVal > 60) {
         setVailidationErrors(prev => ({
           ...prev,
-          repetitionCount: 'Service repeat count should not be more than 60'
+          repetitionCount: 'Service repeat count should not be more than 60',
         }));
       }
     }
@@ -738,7 +787,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
   const handleSubmit = async () => {
     // console.log('handleSubmit called');
-    // setIsFullScreenLoading(true); 
+    // setIsFullScreenLoading(true);
 
     try {
       // Clear previous validation errors
@@ -765,12 +814,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       if (serviceFormData.defaultServiceCommission) {
         const commission = Number(serviceFormData.defaultServiceCommission);
         if (commission === 0) {
-          error.defaultServiceCommission = 'Commission percentage cannot be zero';
+          error.defaultServiceCommission =
+            'Commission percentage cannot be zero';
         } else if (commission > 100) {
           error.defaultServiceCommission = 'Commission cannot exceed 100%';
         }
       }
-
 
       if (!serviceFormData.serviceAmount) {
         error.serviceAmount = 'This field is required';
@@ -791,18 +840,23 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
           if (isNaN(countVal) || countVal <= 0) {
             error.repetitionCount = 'Please enter a valid number';
           } else if (countVal > 60) {
-            error.repetitionCount = 'Service repeat count should not be more than 60';
+            error.repetitionCount =
+              'Service repeat count should not be more than 60';
           }
         }
 
         if (!serviceFormData.repetitionIntervalDays) {
           error.repetitionIntervalDays = 'This field is required';
         } else {
-          const intervalVal = parseInt(serviceFormData.repetitionIntervalDays, 10);
+          const intervalVal = parseInt(
+            serviceFormData.repetitionIntervalDays,
+            10,
+          );
           if (isNaN(intervalVal) || intervalVal <= 0) {
             error.repetitionIntervalDays = 'Please enter a valid number';
           } else if (intervalVal > 90) {
-            error.repetitionIntervalDays = 'Service should be repeated within 90 days';
+            error.repetitionIntervalDays =
+              'Service should be repeated within 90 days';
           }
         }
       }
@@ -819,9 +873,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         salonId: idSalon,
       };
 
-
       // 🔥 YUP VALIDATION
-      await serviceFormSchema.validate(dataToValidate, { abortEarly: false });
+      await serviceFormSchema.validate(dataToValidate, {abortEarly: false});
 
       // console.log('✅ All validation passed, proceeding with API call...');
 
@@ -848,8 +901,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         repetitionCount: serviceFormData.repetitionCount,
         repetitionIntervalDays: serviceFormData.repetitionIntervalDays
           ? Number(serviceFormData.repetitionIntervalDays)
-          : "",
-        defaultServiceCommission: serviceFormData.defaultServiceCommission
+          : '',
+        defaultServiceCommission: serviceFormData.defaultServiceCommission,
       };
 
       // console.log('🚀 Final API Payload:', JSON.stringify(serviceData, null, 2));
@@ -859,13 +912,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       // console.log('📡 API Response:', response);
 
       // 🔥 SUCCESS HANDLING
-      if (response && (response?.status === 200 || response?.status === 201 || response?.data)) {
+      if (
+        response &&
+        (response?.status === 200 || response?.status === 201 || response?.data)
+      ) {
         // console.log('✅ Service created successfully');
-        showToast(
-          'Success',
-          'Service created successfully',
-          'success'
-        )
+        showToast('Success', 'Service created successfully', 'success');
 
         if (onServiceAdded) {
           onServiceAdded({
@@ -873,10 +925,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
             serviceName: serviceFormData.serviceName,
             currentServiceAmount: serviceFormData.serviceAmount,
             defaultServiceCommission: serviceFormData.defaultServiceCommission,
-            serviceProviderEmployees: serviceFormData.serviceProviderEmployees.map(id => ({
-              employeeId: id,
-              employeeName: employeeList.find(e => e.employeeId === id)?.employeeName || ''
-            }))
+            serviceProviderEmployees:
+              serviceFormData.serviceProviderEmployees.map(id => ({
+                employeeId: id,
+                employeeName:
+                  employeeList.find(e => e.employeeId === id)?.employeeName ||
+                  '',
+              })),
           });
         }
 
@@ -888,18 +943,16 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         // Show success toast
         Toast.show({
           text1: 'Service created successfully',
-          text1Style: { fontSize: 16 },
+          text1Style: {fontSize: 16},
           type: 'success',
           position: 'bottom',
           visibilityTime: 3000,
           autoHide: true,
         });
-
       } else {
         // If response doesn't indicate success, throw error
         throw new Error('Service creation failed - Invalid response');
       }
-
     } catch (error: any) {
       console.error('❌ Error in handleSubmit:', error);
 
@@ -930,7 +983,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         visibilityTime: 4000,
         autoHide: true,
       });
-
     } finally {
       // 🔥 ALWAYS STOP LOADER
       // console.log('🔄 Stopping loader...');
@@ -983,12 +1035,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
           serviceName: '',
           serviceDescription: '',
           serviceTime: '',
-          selectStaff: [{ employeeId: '' }],
+          selectStaff: [{employeeId: ''}],
           serviceAmount: '',
         });
         Toast.show({
           text1: 'Service updated successfully',
-          text1Style: { fontSize: 16 },
+          text1Style: {fontSize: 16},
           type: 'info',
           position: 'bottom',
           visibilityTime: 3000,
@@ -1032,7 +1084,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       await getAllList(customerId, idSalon);
 
       setDeleteModalVisible(false);
-    } catch (err) { }
+    } catch (err) {}
   };
   const debouncedHandleDelete = debounce(handleDeletService, 100);
 
@@ -1046,7 +1098,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const resetAddServiceForm = () => {
     setServiceFormData({
       customerId: customerIds, // Keep these as they're needed
-      salonId: idSalon,       // Keep these as they're needed
+      salonId: idSalon, // Keep these as they're needed
       serviceId: '',
       serviceCategoryId: '',
       serviceCategoryName: '',
@@ -1054,7 +1106,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       serviceDescription: '',
       serviceAmount: '',
       avgProcessingTime: '',
-      repetitionCount: '',        // ✅ Make sure this matches your state
+      repetitionCount: '', // ✅ Make sure this matches your state
       repetitionIntervalDays: '', // ✅ Make sure this matches your state
       serviceProviderEmployees: [],
       defaultServiceCommission: '',
@@ -1066,10 +1118,10 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       serviceName: '',
       serviceDescription: '',
       serviceTime: '',
-      serviceProviderEmployees: [{ employeeId: '' }],
+      serviceProviderEmployees: [{employeeId: ''}],
       serviceAmount: '',
       avgProcessingTime: '',
-      repetitionCount: '',        // ✅ Add these validation fields
+      repetitionCount: '', // ✅ Add these validation fields
       repetitionIntervalDays: '', // ✅ Add these validation fields
       selectemployees: '',
       defaultServiceCommission: '',
@@ -1081,11 +1133,14 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   };
 
   const handleUpdateInputChange = (name: string, value: any) => {
-    setUpdateServiceFormData({ ...updateServiceFormData, [name]: value });
+    setUpdateServiceFormData({...updateServiceFormData, [name]: value});
 
-    setVailidationErrors({ ...vailidationErrors, [name]: '' });
+    setVailidationErrors({...vailidationErrors, [name]: ''});
     if (value !== '') {
-      setVailidationErrors({ ...vailidationErrors, [name]: 'This field is required' });
+      setVailidationErrors({
+        ...vailidationErrors,
+        [name]: 'This field is required',
+      });
     } else {
       setVailidationErrors({
         ...vailidationErrors,
@@ -1097,7 +1152,9 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   //   employee.employeeName.toLowerCase().includes(searchQuery.toLowerCase()),
   // );
   const filteredEmployees = employeeList.filter(employee =>
-    (employee?.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase())
+    (employee?.employeeName ?? '')
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase()),
   );
 
   const handleServiceAmountChange = (amount: any) => {
@@ -1106,7 +1163,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       serviceAmount: amount,
     }));
     if (amount !== '') {
-      setVailidationErrors({ ...vailidationErrors, serviceAmount: '' });
+      setVailidationErrors({...vailidationErrors, serviceAmount: ''});
     } else {
       setVailidationErrors({
         ...vailidationErrors,
@@ -1115,13 +1172,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     }
   };
 
-  const servicesData: { [key: string]: { [key: string]: any[] } } = {}; // Define servicesData
+  const servicesData: {[key: string]: {[key: string]: any[]}} = {}; // Define servicesData
   const filteredCategories = allCategory.filter((category: any) =>
     category.serviceCategoryName
       ?.toLowerCase()
       .includes(searchQuery.toLowerCase()),
   );
-  useEffect(() => { }, [allCategory]);
+  useEffect(() => {}, [allCategory]);
 
   const handleServiceToggle = (service: string) => {
     if (expandedService === service && isModalVisible) {
@@ -1151,7 +1208,10 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const fetchEmployees = async () => {
     try {
       setIsLoadingEmployees(true);
-      const response = await getAllEmployeeList(serviceFormData.customerId, serviceFormData.salonId);
+      const response = await getAllEmployeeList(
+        serviceFormData.customerId,
+        serviceFormData.salonId,
+      );
       if (response?.data) {
         setEmployeeList(response.data);
       }
@@ -1169,7 +1229,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   };
   useEffect(() => {
     fetchEmployees();
-  }, []);;
+  }, []);
 
   const handleAddCategory = async () => {
     Keyboard.dismiss();
@@ -1188,7 +1248,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     // Check if category already exists (case-insensitive)
     const categoryExists = allCategory.some(
       category =>
-        category.serviceCategoryName.toLowerCase() === trimmedName.toLowerCase()
+        category.serviceCategoryName.toLowerCase() ===
+        trimmedName.toLowerCase(),
     );
 
     if (categoryExists) {
@@ -1218,15 +1279,11 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       //   visibilityTime: 3000,
       //   autoHide: true,
       // });
-      showToast(
-        'Success',
-        'Category added successfully',
-        'success'
-      )
+      showToast('Success', 'Category added successfully', 'success');
     } catch (error) {
       Toast.show({
         text1: 'Failed to add category',
-        text1Style: { fontSize: 14, color: 'red' },
+        text1Style: {fontSize: 14, color: 'red'},
         type: 'error',
         position: 'bottom',
         visibilityTime: 3000,
@@ -1237,7 +1294,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     }
   };
 
-  const formatProcessingTime = (totalMinutes) => {
+  const formatProcessingTime = totalMinutes => {
     const total = parseInt(totalMinutes, 10);
     if (isNaN(total) || total === 0) return '-';
 
@@ -1260,7 +1317,9 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     const formattedInteger = Number(integerPart).toLocaleString('en-IN');
 
     // Attach decimal part (limit to 2 digits if present)
-    return decimalPart ? `${formattedInteger}.${decimalPart.slice(0, 2)}` : formattedInteger;
+    return decimalPart
+      ? `${formattedInteger}.${decimalPart.slice(0, 2)}`
+      : formattedInteger;
   };
 
   const sanitizeAmountInput = (input: string): string => {
@@ -1275,7 +1334,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     // Reconstruct the final sanitized value
     return parts.length > 1 ? `${integerPart}.${decimalPart}` : integerPart;
   };
-
 
   // Somewhere in your component state:
   const [isServiceAmountFocused, setIsServiceAmountFocused] = useState(false);
@@ -1348,7 +1406,6 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
   return (
     <>
-
       {/* {isModalVisible && ( */}
       <Modal
         isVisible={isVisible}
@@ -1366,31 +1423,33 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
           justifyContent: 'flex-end',
           // height: responsiveHeight(80),
           marginTop: responsiveHeight(10),
-        }}
-      >
-        <View style={{
-          height: '99%',
-          backgroundColor: '#fff',
-          borderRadius: responsiveWidth(5),
-          overflow: 'hidden',
         }}>
+        <View
+          style={{
+            height: '99%',
+            backgroundColor: '#fff',
+            borderRadius: responsiveWidth(5),
+            overflow: 'hidden',
+          }}>
           {/* Gradient Header */}
           <LinearGradient
             colors={['#273186', '#E194D3']}
-            start={{ x: 0.1, y: 0.1 }}
-            end={{ x: 1, y: 0.5 }}
+            start={{x: 0.1, y: 0.1}}
+            end={{x: 1, y: 0.5}}
             style={{
               borderTopLeftRadius: responsiveWidth(5),
               borderTopRightRadius: responsiveWidth(5),
               paddingVertical: responsiveHeight(3),
               alignItems: 'center',
-            }}
-          >
-            <Text style={{
-              color: '#fff',
-              fontSize: responsiveFontSize(2.5),
-              fontWeight: '700',
-            }}>Add Service</Text>
+            }}>
+            <Text
+              style={{
+                color: '#fff',
+                fontSize: responsiveFontSize(2.5),
+                fontWeight: '700',
+              }}>
+              Add Service
+            </Text>
           </LinearGradient>
 
           {/* White Box */}
@@ -1416,101 +1475,123 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 paddingBottom: responsiveHeight(12),
                 flexGrow: 1,
               }}
-            // showsVerticalScrollIndicator={false}
+              // showsVerticalScrollIndicator={false}
             >
               {/* Category Dropdown + Add Button */}
-              <View style={{ marginBottom: responsiveHeight(1) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  // marginLeft: responsiveWidth(2),
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Service category *</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(0) }}>
-                  <Dropdown
-                    style={{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      flex: 1,
-                      borderWidth: 0,
-                    }}
-                    itemTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    placeholderStyle={{
-                      color: '#888',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    selectedTextStyle={{
-                      color: '#000',
-                      fontSize: responsiveFontSize(1.7),
-                      paddingVertical: responsiveHeight(0.5)
-                    }}
-                    inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
-                    containerStyle={{
-                      borderRadius: responsiveWidth(2),
-                      marginHorizontal: responsiveWidth(0.5),
-                      marginVertical: responsiveHeight(0.2),
-                      overflow: 'hidden',
-                      width: '71%',
-                    }}
-                    data={allCategory.length > 0
-                      ? allCategory
-                        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+              <View style={{marginBottom: responsiveHeight(1)}}>
+                <Text
+                  style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    // marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Service category *
+                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginBottom: responsiveHeight(0),
+                  }}>
+                  {allCategory.length > 0 ? (
+                    <DropdownComponentUI
+                      data={allCategory
+                        .sort(
+                          (a, b) =>
+                            new Date(b.createdAt).getTime() -
+                            new Date(a.createdAt).getTime(),
+                        )
                         .map(category => ({
                           categoryId: category.serviceCategoryId,
-                          // categoryName: category.serviceCategoryName.charAt(0).toUpperCase() + category.serviceCategoryName.slice(1),
-                          categoryName: capitalizeFirstLetter(category.serviceCategoryName),
-                          disabled: false
-                        }))
-                      : [{
-                        categoryId: 'no-categories',
-                        categoryName: 'No categories found',
-                        disabled: true
-                      }]
-                    }
-                    maxHeight={responsiveHeight(40)}
-                    labelField="categoryName"
-                    valueField="categoryId"
-                    placeholder="Select service category"
-                    search
-                    searchPlaceholder='Search category'
-                    value={selectedCategory?.categoryId}
-                    onFocus={() => setShowDropdown(true)}
-                    onBlur={() => setShowDropdown(false)}
-                    onChange={item => {
-                      if (!item.disabled) {
-                        handleCategorySelect(item);
-                      }
-                    }}
-                    dropdownPosition='auto'
-                    disable={isLoadingCategories}
-                    iconStyle={{ tintColor: '#6643b5' }}
-                    renderItem={(item, selected) => (
-                      <View style={{
-                        paddingVertical: responsiveHeight(1),
-                        paddingHorizontal: responsiveWidth(3),
-                        borderRadius: responsiveWidth(2),
-                        backgroundColor: selected ? '#E194D3' : 'transparent'
+                          categoryName: capitalizeFirstLetter(
+                            category.serviceCategoryName,
+                          ),
+                          disabled: false,
+                        }))}
+                      onFocus={() => setShowDropdown(true)}
+                      // onBlur={() => setShowDropdown(false)}
+                      labelField="categoryName"
+                      valueField="categoryId"
+                      placeholder="Select category"
+                      searchPlaceholder="Search category"
+                      dropdownPosition="auto"
+                      widthPercent={70}
+                      isMultiSelect={false}
+                      value={selectedCategory?.categoryId || null}
+                      showSearch={true}
+                      // External search control
+                      searchText={categorySearchText}
+                      onSearchTextChange={text => {
+                        console.log('Search text changed:', text);
+                        setCategorySearchText(text);
+                      }}
+                      // onChange={item => {
+                      //   if (!item.disabled) {
+                      //     handleCategorySelect(item);
+                      //   }
+                      // }}
+                      // onChange={handleCategorySelect}
+                      onChange={item => {
+                        // Only close dropdown and keyboard on selection
+                        handleCategorySelect(item); // Update state/form only on select
+                        setShowDropdown(false);
+                        setDropdownFocused(false);
+                        setCategorySearchText('');
+                        Keyboard.dismiss();
+                      }}
+                      // onChange={(item) => {
+                      //   console.log('Category selected:', item);
+                      //   if (!item.disabled && item && item.categoryId !== 'no-options') {
+                      //     // Clear validation errors
+                      //     setVailidationErrors(prev => ({
+                      //       ...prev,
+                      //       serviceCategoryName: '',
+                      //       serviceCategoryId: ''
+                      //     }));
+
+                      //     // Update selected category
+                      //     setSelectedCategory(item);
+
+                      //     // Update form data
+                      //     setServiceFormData((prev) => ({
+                      //       ...prev,
+                      //       serviceCategoryId: item.categoryId,
+                      //       serviceCategoryName: item.categoryName
+                      //     }));
+
+                      //     // Clear search and close dropdown
+                      //     setCategorySearchText('');
+                      //     setDropdownFocused(false);
+                      //     setShowDropdown(false);
+
+                      //     console.log('Category selection complete');
+                      //   }
+                      // }}
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: responsiveWidth(3),
+                        paddingHorizontal: responsiveWidth(4),
+                        height: responsiveHeight(6),
+                        flex: 1,
+                        borderWidth: 0,
+                        justifyContent: 'center',
                       }}>
-                        <Text style={{
-                          color: item.disabled ? '#888' : (selected ? '#000' : '#000'),
-                          fontSize: responsiveFontSize(1.7),
-                          paddingVertical: responsiveHeight(0.5),
-                          paddingLeft: responsiveWidth(2),
+                      <Text
+                        style={{
+                          color: '#888',
+                          fontSize: responsiveFontSize(1.8),
                         }}>
-                          {item.categoryName}
-                        </Text>
-                      </View>
-                    )}
-                  />
+                        No categories found
+                      </Text>
+                    </View>
+                  )}
+
                   <TouchableOpacity
                     onPress={toggleAddCategory}
                     style={{
@@ -1525,42 +1606,55 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     }}>
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
+                      start={{x: 0.65, y: 0.95}}
+                      end={{x: 0.41, y: 0.01}}
                       locations={[0, 1]}
                       style={{
                         flex: 1,
                         width: '100%',
                         alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <Text style={{
-                        color: '#fff',
-                        fontSize: responsiveFontSize(2.5),
-                        fontWeight: '400',
-                        textAlign: 'center',
-                        lineHeight: responsiveHeight(4),
-                        height: responsiveHeight(4)
-                      }}>+</Text>
+                        justifyContent: 'center',
+                      }}>
+                      <Text
+                        style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: '400',
+                          textAlign: 'center',
+                          lineHeight: responsiveHeight(4),
+                          height: responsiveHeight(4),
+                        }}>
+                        +
+                      </Text>
                     </LinearGradient>
                   </TouchableOpacity>
                 </View>
                 {vailidationErrors.serviceCategoryName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(1) }}>{vailidationErrors.serviceCategoryName}</Text>
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(1),
+                      marginTop: responsiveHeight(1),
+                    }}>
+                    {vailidationErrors.serviceCategoryName}
+                  </Text>
                 )}
               </View>
 
               {/* Service Name */}
-              <View style={{ marginBottom: responsiveHeight(0), }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  // marginLeft: responsiveWidth(2),
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Service name *</Text>
+              <View style={{marginBottom: responsiveHeight(0)}}>
+                <Text
+                  style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    // marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Service name *
+                </Text>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1571,7 +1665,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     fontSize: responsiveFontSize(1.7),
                     borderWidth: 0,
                     color: '#000',
-                    fontWeight: '400'
+                    fontWeight: '400',
                   }}
                   placeholder="Enter service name"
                   placeholderTextColor="#888"
@@ -1597,7 +1691,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       }));
                     } else {
                       setVailidationErrors(prev => {
-                        const updated = { ...prev };
+                        const updated = {...prev};
                         delete updated.serviceName;
                         return updated;
                       });
@@ -1607,29 +1701,41 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   onBlur={async () => {
                     try {
                       if (serviceFormData.serviceName?.trim()) {
-                        await AsyncStorage.setItem('serviceName', serviceFormData.serviceName.trim());
+                        await AsyncStorage.setItem(
+                          'serviceName',
+                          serviceFormData.serviceName.trim(),
+                        );
                       }
                     } catch (error) {
                       // console.log('Failed to save service name in AsyncStorage:', error);
                     }
                   }}
-
                 />
                 {vailidationErrors.serviceName && (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>{vailidationErrors.serviceName}</Text>
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(1),
+                    }}>
+                    {vailidationErrors.serviceName}
+                  </Text>
                 )}
               </View>
 
               {/* Service amount */}
-              <View style={{ marginBottom: responsiveHeight(0) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  // marginLeft: responsiveWidth(2),
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Service amount *</Text>
+              <View style={{marginBottom: responsiveHeight(0)}}>
+                <Text
+                  style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    // marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Service amount *
+                </Text>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1651,22 +1757,21 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   //     : formatIndianNumber(serviceFormData.serviceAmount)
                   // }
                   value={serviceFormData.serviceAmount?.toString() ?? ''}
-
                   onFocus={() => setIsServiceAmountFocused(true)}
                   onBlur={() => setIsServiceAmountFocused(false)}
-
-                  onChangeText={(text) => {
+                  onChangeText={text => {
                     const sanitized = sanitizeAmountInput(text);
                     handleInputChange('serviceAmount', sanitized);
 
                     const amount = Number(sanitized);
                     if (!isNaN(amount) && amount > 999999999999999) {
-                      setVailidationErrors((prev) => ({
+                      setVailidationErrors(prev => ({
                         ...prev,
-                        serviceAmount: 'Service amount is too large. Use a smaller number',
+                        serviceAmount:
+                          'Service amount is too large. Use a smaller number',
                       }));
                     } else {
-                      setVailidationErrors((prev) => ({
+                      setVailidationErrors(prev => ({
                         ...prev,
                         serviceAmount: '',
                       }));
@@ -1674,31 +1779,31 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   }}
                 />
 
-
                 {vailidationErrors.serviceAmount && (
                   <Text
                     style={{
                       color: 'red',
                       fontSize: responsiveFontSize(1.4),
                       marginBottom: responsiveHeight(1),
-                    }}
-                  >
+                    }}>
                     {vailidationErrors.serviceAmount}
                   </Text>
                 )}
               </View>
 
-
               {/* Service processing time */}
-              <View style={{ marginBottom: responsiveHeight(0.5) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  // marginLeft: responsiveWidth(2),
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Service duration</Text>
+              <View style={{marginBottom: responsiveHeight(0.5)}}>
+                <Text
+                  style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    // marginLeft: responsiveWidth(2),
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Service duration
+                </Text>
 
                 <TouchableOpacity
                   onPress={() => setShowTimeModal(true)}
@@ -1708,25 +1813,38 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
                     justifyContent: 'center',
-                    marginBottom: vailidationErrors.avgProcessingTime ? responsiveHeight(0.5) : responsiveHeight(1),
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    marginBottom: vailidationErrors.avgProcessingTime
+                      ? responsiveHeight(0.5)
+                      : responsiveHeight(1),
+                  }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}>
                     <Text
                       style={{
                         fontSize: responsiveFontSize(1.7),
-                        color: serviceFormData.avgProcessingTime ? '#000' : '#888',
-                      }}
-                    >
+                        color: serviceFormData.avgProcessingTime
+                          ? '#000'
+                          : '#888',
+                      }}>
                       {/* {serviceFormData.avgProcessingTime
                           ? `${Math.floor(Number(serviceFormData.avgProcessingTime) / 60)} hr ${Number(serviceFormData.avgProcessingTime) % 60} minutes`
                           : 'Select service duration'} */}
                       {serviceFormData.avgProcessingTime
-                        ? formatProcessingTime(serviceFormData.avgProcessingTime)
+                        ? formatProcessingTime(
+                            serviceFormData.avgProcessingTime,
+                          )
                         : 'Select service duration'}
-
                     </Text>
-                    <Ionicons name="time-outline" size={18} color="#888" style={{ marginLeft: 10 }} />
+                    <Ionicons
+                      name="time-outline"
+                      size={18}
+                      color="#888"
+                      style={{marginLeft: 10}}
+                    />
                     {/* <Image
                                 source={require('../../assets/Icons/clock.png')}
                                 style={styles.timeIcon}
@@ -1734,59 +1852,92 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   </View>
                 </TouchableOpacity>
 
-
-                <Modal visible={showTimeModal} transparent animationType="slide" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', margin: 0, alignItems: 'center', paddingBottom: 0 }}>
-                  <View style={{
-                    backgroundColor: '#fff',
-                    marginTop: responsiveHeight(81),
-                    width: responsiveWidth(92),
-                    borderTopLeftRadius: responsiveWidth(5),
-                    borderTopRightRadius: responsiveWidth(5),
-                    paddingBottom: responsiveHeight(-12),
-                    height: responsiveHeight(37),
-
+                <Modal
+                  visible={showTimeModal}
+                  transparent
+                  animationType="slide"
+                  style={{
+                    flex: 1,
+                    justifyContent: 'flex-end',
+                    backgroundColor: 'rgba(0,0,0,0.5)',
+                    margin: 0,
+                    alignItems: 'center',
+                    paddingBottom: 0,
                   }}>
+                  <View
+                    style={{
+                      backgroundColor: '#fff',
+                      marginTop: responsiveHeight(81),
+                      width: responsiveWidth(92),
+                      borderTopLeftRadius: responsiveWidth(5),
+                      borderTopRightRadius: responsiveWidth(5),
+                      paddingBottom: responsiveHeight(-12),
+                      height: responsiveHeight(37),
+                    }}>
                     <LinearGradient
                       colors={['#273186', '#E194D3']}
-                      start={{ x: 0.1, y: 0.1 }}
-                      end={{ x: 1, y: 0.5 }}
+                      start={{x: 0.1, y: 0.1}}
+                      end={{x: 1, y: 0.5}}
                       style={{
                         borderTopLeftRadius: responsiveWidth(5),
                         borderTopRightRadius: responsiveWidth(5),
                         paddingVertical: responsiveHeight(3),
                         alignItems: 'center',
-                      }}
-                    >
-                      <Text style={{
-                        color: '#fff',
-                        fontSize: responsiveFontSize(2.5),
-                        fontWeight: '700',
-                      }}>Service Duration</Text>
+                      }}>
+                      <Text
+                        style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: '700',
+                        }}>
+                        Service Duration
+                      </Text>
                     </LinearGradient>
 
-                    <View style={{ paddingHorizontal: responsiveWidth(5), paddingTop: responsiveHeight(2) }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', marginBottom: responsiveHeight(2) }}>
-                        <Text style={{
-                          color: '#666',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '500',
-                          width: 100,
-                          textAlign: 'center'
-                        }}>Hourss</Text>
-                        <Text style={{
-                          color: '#666',
-                          fontSize: responsiveFontSize(1.8),
-                          fontWeight: '500',
-                          width: 100,
-                          textAlign: 'center'
-                        }}>Minutes</Text>
+                    <View
+                      style={{
+                        paddingHorizontal: responsiveWidth(5),
+                        paddingTop: responsiveHeight(2),
+                      }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-evenly',
+                          alignItems: 'center',
+                          marginBottom: responsiveHeight(2),
+                        }}>
+                        <Text
+                          style={{
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.8),
+                            fontWeight: '500',
+                            width: 100,
+                            textAlign: 'center',
+                          }}>
+                          Hourss
+                        </Text>
+                        <Text
+                          style={{
+                            color: '#666',
+                            fontSize: responsiveFontSize(1.8),
+                            fontWeight: '500',
+                            width: 100,
+                            textAlign: 'center',
+                          }}>
+                          Minutes
+                        </Text>
                       </View>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center' }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-evenly',
+                          alignItems: 'center',
+                        }}>
                         <WheelPicker
                           selectedItem={selectedHourss}
                           data={HoursItems}
                           onItemSelected={index => setSelectedHourss(index)}
-                          style={{ width: 100, height: 150 }}
+                          style={{width: 100, height: 150}}
                           selectedItemTextFontFamily="System"
                           itemTextFontFamily="System"
                         />
@@ -1794,7 +1945,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           selectedItem={selectedMinutes}
                           data={minuteItems}
                           onItemSelected={index => setSelectedMinutes(index)}
-                          style={{ width: 100, height: 150 }}
+                          style={{width: 100, height: 150}}
                           selectedItemTextFontFamily="System"
                           itemTextFontFamily="System"
                         />
@@ -1809,23 +1960,22 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       </View>
 
                       {/* Buttons Row */}
-
                     </View>
-
                   </View>
-                  <View style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    paddingHorizontal: responsiveWidth(0), // Reduced padding
-                    paddingBottom: responsiveHeight(1),
-                    marginHorizontal: responsiveWidth(4),
-                    gap: 4,
-                    // borderTopWidth: 1,
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      paddingHorizontal: responsiveWidth(0), // Reduced padding
+                      paddingBottom: responsiveHeight(1),
+                      marginHorizontal: responsiveWidth(4),
+                      gap: 4,
+                      // borderTopWidth: 1,
 
-                    backgroundColor: '#fff',
-                    // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
-                  }}>
+                      backgroundColor: '#fff',
+                      // marginTop: responsiveHeight(0.6), paddingVertical: responsiveWidth(-2)
+                    }}>
                     <TouchableOpacity
                       style={{
                         backgroundColor: '#fff',
@@ -1839,12 +1989,24 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         marginHorizontal: responsiveWidth(4),
                         marginRight: 0,
                       }}
-                      onPress={() => setShowTimeModal(false)}
-                    >
-                      <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+                      onPress={() => setShowTimeModal(false)}>
+                      <Text
+                        style={{
+                          color: '#888282',
+                          fontWeight: '700',
+                          fontSize: responsiveFontSize(2),
+                        }}>
+                        Cancel
+                      </Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(4), }}
+                      style={{
+                        flex: 1,
+                        height: responsiveHeight(6),
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        marginHorizontal: responsiveWidth(4),
+                      }}
                       // onPress={() => {
                       //   // const totalMinutes = selectedHourss * 60 + selectedMinutes + (selectedSeconds >= 30 ? 1 : 0);
                       //   // handleInputChange('avgProcessingTime', totalMinutes.toString());
@@ -1855,30 +2017,41 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       //   setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
                       // }}
                       onPress={() => {
-                        const totalMinutes = selectedHourss * 60 + selectedMinutes;
-                        handleInputChange('avgProcessingTime', totalMinutes.toString());
+                        const totalMinutes =
+                          selectedHourss * 60 + selectedMinutes;
+                        handleInputChange(
+                          'avgProcessingTime',
+                          totalMinutes.toString(),
+                        );
 
                         setShowTimeModal(false);
-                        setVailidationErrors(prev => ({ ...prev, avgProcessingTime: '' }));
-                      }}
-                    >
+                        setVailidationErrors(prev => ({
+                          ...prev,
+                          avgProcessingTime: '',
+                        }));
+                      }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
-                        start={{ x: 0.1, y: 0.1 }}
-                        end={{ x: 1, y: 0.5 }}
+                        start={{x: 0.1, y: 0.1}}
+                        end={{x: 1, y: 0.5}}
                         style={{
                           borderRadius: responsiveWidth(2),
                           height: responsiveHeight(6),
                           justifyContent: 'center',
                           alignItems: 'center',
-                        }}
-                      >
-                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Add</Text>
+                        }}>
+                        <Text
+                          style={{
+                            color: '#fff',
+                            fontWeight: '700',
+                            fontSize: responsiveFontSize(2),
+                          }}>
+                          Add
+                        </Text>
                       </LinearGradient>
                     </TouchableOpacity>
                   </View>
                 </Modal>
-
 
                 {/* <Text style={{
                     color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1),
@@ -1889,65 +2062,112 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   </Text> */}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(0), display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-                <Text style={{ fontSize: responsiveFontSize(1.7), color: 'grey', marginBottom: responsiveHeight(1) }}>
+              <View
+                style={{
+                  marginBottom: responsiveHeight(0),
+                  display: 'flex',
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}>
+                <Text
+                  style={{
+                    fontSize: responsiveFontSize(1.7),
+                    color: 'grey',
+                    marginBottom: responsiveHeight(1),
+                  }}>
                   Would you like to repeat this service?
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: responsiveHeight(1), }}>
-                  <TouchableOpacity onPress={() => setRepeatService('yes')} style={{ flexDirection: 'row', alignItems: 'center', marginRight: responsiveWidth(5) }}>
-                    <View style={{
-                      height: 12,
-                      width: 12,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      borderColor: '#7E57C2',
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  <TouchableOpacity
+                    onPress={() => setRepeatService('yes')}
+                    style={{
+                      flexDirection: 'row',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      marginRight: 5,
+                      marginRight: responsiveWidth(5),
                     }}>
-                      {repeatService === 'yes' && <View style={{
-                        height: 8,
-                        width: 8,
-                        borderRadius: 6,
-                        backgroundColor: '#7E57C2',
-                      }} />}
+                    <View
+                      style={{
+                        height: 12,
+                        width: 12,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: '#7E57C2',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: 5,
+                      }}>
+                      {repeatService === 'yes' && (
+                        <View
+                          style={{
+                            height: 8,
+                            width: 8,
+                            borderRadius: 6,
+                            backgroundColor: '#7E57C2',
+                          }}
+                        />
+                      )}
                     </View>
-                    <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>Yes</Text>
+                    <Text
+                      style={{
+                        fontSize: responsiveFontSize(1.6),
+                        color: '#000',
+                      }}>
+                      Yes
+                    </Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => setRepeatService('no')} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <View style={{
-                      height: 12,
-                      width: 12,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      borderColor: '#7E57C2',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginRight: 5,
-                    }}>
-                      {repeatService === 'no' && <View style={{
-                        height: 8,
-                        width: 8,
-                        borderRadius: 6,
-                        backgroundColor: '#7E57C2',
-                      }} />}
+                  <TouchableOpacity
+                    onPress={() => setRepeatService('no')}
+                    style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <View
+                      style={{
+                        height: 12,
+                        width: 12,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: '#7E57C2',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: 5,
+                      }}>
+                      {repeatService === 'no' && (
+                        <View
+                          style={{
+                            height: 8,
+                            width: 8,
+                            borderRadius: 6,
+                            backgroundColor: '#7E57C2',
+                          }}
+                        />
+                      )}
                     </View>
-                    <Text style={{ fontSize: responsiveFontSize(1.6), color: '#000' }}>No</Text>
+                    <Text
+                      style={{
+                        fontSize: responsiveFontSize(1.6),
+                        color: '#000',
+                      }}>
+                      No
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
               {repeatService === 'yes' && (
-
-                <View style={{ marginBottom: responsiveHeight(1) }}>
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1),
-                  }}>
+                <View style={{marginBottom: responsiveHeight(1)}}>
+                  <Text
+                    style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>
                     {/* Repetition Interval */}
                     Service repeat count *
                   </Text>
@@ -1957,7 +2177,9 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: vailidationErrors.repetitionIntervalDays ? responsiveHeight(0.5) : responsiveHeight(1),
+                      marginBottom: vailidationErrors.repetitionIntervalDays
+                        ? responsiveHeight(0.5)
+                        : responsiveHeight(1),
                       fontSize: responsiveFontSize(1.7),
                       borderWidth: 0,
                       color: '#000',
@@ -1978,16 +2200,25 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     }}
                   />
                   {vailidationErrors.repetitionCount && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), marginTop: responsiveHeight(0.5) }}>{vailidationErrors.repetitionCount}</Text>
+                    <Text
+                      style={{
+                        color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginBottom: responsiveHeight(1),
+                        marginTop: responsiveHeight(0.5),
+                      }}>
+                      {vailidationErrors.repetitionCount}
+                    </Text>
                   )}
 
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1),
-                  }}>
+                  <Text
+                    style={{
+                      color: '#666',
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: '500',
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}>
                     {/* Repetition Interval */}
                     Repeat interval (in days) *
                   </Text>
@@ -1997,7 +2228,9 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       borderRadius: responsiveWidth(3),
                       paddingHorizontal: responsiveWidth(4),
                       height: responsiveHeight(6),
-                      marginBottom: vailidationErrors.repetitionIntervalDays ? responsiveHeight(0.5) : responsiveHeight(1),
+                      marginBottom: vailidationErrors.repetitionIntervalDays
+                        ? responsiveHeight(0.5)
+                        : responsiveHeight(1),
                       fontSize: responsiveFontSize(1.7),
                       borderWidth: 0,
                       color: '#000',
@@ -2017,9 +2250,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       handleInputChange('repetitionIntervalDays', numericValue);
                     }}
                   />
-                  <Text style={{
-                    color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0.5), marginTop: responsiveHeight(0.5)
-                  }}>
+                  <Text
+                    style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(0.5),
+                      marginTop: responsiveHeight(0.5),
+                    }}>
                     Repetition interval should be between 1 to 90 days.
                   </Text>
                   {/* {parseInt(serviceFormData.repetitionIntervalDays) > 90 && (
@@ -2028,24 +2265,35 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         </Text>
                       )} */}
                   {vailidationErrors.repetitionIntervalDays && (
-                    <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(0), marginTop: responsiveHeight(0.5) }}>{vailidationErrors.repetitionIntervalDays}</Text>
+                    <Text
+                      style={{
+                        color: 'red',
+                        fontSize: responsiveFontSize(1.4),
+                        marginBottom: responsiveHeight(0),
+                        marginTop: responsiveHeight(0.5),
+                      }}>
+                      {vailidationErrors.repetitionIntervalDays}
+                    </Text>
                   )}
                 </View>
               )}
 
-
-              <View style={{ marginBottom: responsiveHeight(0) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Select employees</Text>
-                <View style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}>
+              <View style={{marginBottom: responsiveHeight(0)}}>
+                <Text
+                  style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Select employees
+                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}>
                   {employeeList.length === 0 ? (
                     <View
                       style={{
@@ -2055,7 +2303,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         height: responsiveHeight(6),
                         width: '83%',
                         justifyContent: 'center',
-                        marginBottom: responsiveHeight(1)
+                        marginBottom: responsiveHeight(1),
                       }}>
                       <Text
                         style={{
@@ -2066,8 +2314,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       </Text>
                     </View>
                   ) : (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', width: '83%', }}>
-                      <View style={{ flex: 1, }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        width: '83%',
+                      }}>
+                      <View style={{flex: 1}}>
                         <Dropdown
                           key={dropdownKey} // ✅ Force re-render when key changes
                           onFocus={fetchEmployees}
@@ -2100,11 +2353,15 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                             marginTop: 2,
                             elevation: 5,
                             shadowColor: '#000',
-                            shadowOffset: { width: 0, height: 2 },
+                            shadowOffset: {width: 0, height: 2},
                             shadowOpacity: 0.1,
                             shadowRadius: 4,
                           }}
-                          inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                          inputSearchStyle={{
+                            color: 'black',
+                            fontSize: responsiveFontSize(2),
+                            borderRadius: responsiveWidth(3),
+                          }}
                           data={employeeList
                             // .filter(employee => !serviceFormData.serviceProviderEmployees?.includes(employee.employeeId))
                             .map(employee => ({
@@ -2121,23 +2378,121 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           placeholder="Select employees" // ✅ Add explicit placeholder
                           onChange={item => {
                             if (item) {
-                              const currentSelected = serviceFormData.serviceProviderEmployees || [];
-                              const isAlreadySelected = currentSelected.includes(item.value);
+                              const currentSelected =
+                                serviceFormData.serviceProviderEmployees || [];
+                              const isAlreadySelected =
+                                currentSelected.includes(item.value);
 
                               let newSelected;
                               if (isAlreadySelected) {
-                                newSelected = currentSelected.filter(id => id !== item.value);
+                                newSelected = currentSelected.filter(
+                                  id => id !== item.value,
+                                );
                               } else {
                                 newSelected = [...currentSelected, item.value];
                               }
 
-                              handleInputChange('serviceProviderEmployees', newSelected);
+                              handleInputChange(
+                                'serviceProviderEmployees',
+                                newSelected,
+                              );
                               setVailidationErrors(prev => ({
                                 ...prev,
                                 selectemployees: '',
                               }));
                             }
                           }}
+                          // renderLeftIcon={() => (
+                          //   <ScrollView
+                          //     horizontal
+                          //     showsHorizontalScrollIndicator={false}
+                          //     style={{
+                          //       flex: 1,
+                          //       minWidth: responsiveWidth(50),
+                          //       maxWidth: responsiveWidth(80),
+                          //     }}
+                          //     contentContainerStyle={{
+                          //       alignItems: 'center',
+                          //       flexGrow: 1,
+                          //       paddingRight: responsiveWidth(2),
+                          //     }}>
+                          //     {serviceFormData.serviceProviderEmployees?.length > 0 ? (
+                          //       // ✅ Show selected employees as chips
+                          //       (() => {
+                          //         const selectedEmployees = employeeList.filter(emp =>
+                          //           serviceFormData.serviceProviderEmployees.includes(emp.employeeId)
+                          //         );
+
+                          //         // ✅ If no matching employees found, show placeholder
+                          //         if (selectedEmployees.length === 0) {
+                          //           return (
+                          //             <Text
+                          //               style={{
+                          //                 color: '#888',
+                          //                 fontSize: responsiveFontSize(1.7),
+                          //                 paddingVertical: responsiveHeight(0.5),
+                          //               }}>
+                          //               Select employees
+                          //             </Text>
+                          //           );
+                          //         }
+
+                          //         // ✅ Show selected employee chips
+                          //         return selectedEmployees.map(emp => (
+                          //           <TouchableOpacity
+                          //             key={emp.employeeId}
+                          //             onPress={() => {
+                          //               const newSelected = serviceFormData.serviceProviderEmployees.filter(
+                          //                 id => id !== emp.employeeId
+                          //               );
+                          //               handleInputChange('serviceProviderEmployees', newSelected);
+                          //             }}
+                          //             style={{
+                          //               backgroundColor: '#F4F6F8',
+                          //               paddingHorizontal: responsiveWidth(2),
+                          //               paddingVertical: responsiveHeight(0.5),
+                          //               borderRadius: responsiveWidth(2),
+                          //               marginRight: responsiveWidth(1),
+                          //               flexDirection: 'row',
+                          //               alignItems: 'center',
+                          //               minWidth: responsiveWidth(20),
+                          //               maxWidth: responsiveWidth(40),
+                          //             }}>
+                          //             <Text
+                          //               style={{
+                          //                 color: '#000',
+                          //                 fontSize: responsiveFontSize(1.6),
+                          //                 marginRight: responsiveWidth(1),
+                          //                 flexShrink: 1,
+                          //               }}
+                          //               numberOfLines={1}>
+                          //               {emp.employeeName}
+                          //             </Text>
+                          //             <Text
+                          //               style={{
+                          //                 color: '#6643b5',
+                          //                 fontSize: responsiveFontSize(1.8),
+                          //                 fontWeight: 'bold',
+                          //                 marginLeft: responsiveWidth(1),
+                          //               }}>
+                          //               ×
+                          //             </Text>
+                          //           </TouchableOpacity>
+                          //         ));
+                          //       })()
+                          //     ) : (
+                          //       // ✅ Show placeholder only when no employees are selected
+                          //       <Text
+                          //         style={{
+                          //           color: '#888',
+                          //           fontSize: responsiveFontSize(1.7),
+                          //           paddingVertical: responsiveHeight(0.5),
+                          //         }}>
+                          //         Select employees
+                          //       </Text>
+                          //     )}
+                          //   </ScrollView>
+                          // )}
                           renderLeftIcon={() => (
                             <ScrollView
                               horizontal
@@ -2152,20 +2507,27 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                                 flexGrow: 1,
                                 paddingRight: responsiveWidth(2),
                               }}>
-                              {serviceFormData.serviceProviderEmployees?.length > 0 ? (
+                              {serviceFormData.serviceProviderEmployees
+                                ?.length > 0 ? (
                                 employeeList
-                                  .filter(emp =>
-                                    serviceFormData.serviceProviderEmployees.includes(emp.employeeId) &&
-                                    emp.employeeStatus === 'active' // Only show active employees
+                                  .filter(
+                                    emp =>
+                                      serviceFormData.serviceProviderEmployees.includes(
+                                        emp.employeeId,
+                                      ) && emp.employeeStatus === 'active', // Only show active employees
                                   )
                                   .map(emp => (
                                     <TouchableOpacity
                                       key={emp.employeeId}
                                       onPress={() => {
-                                        const newSelected = serviceFormData.serviceProviderEmployees.filter(
-                                          id => id !== emp.employeeId
+                                        const newSelected =
+                                          serviceFormData.serviceProviderEmployees.filter(
+                                            id => id !== emp.employeeId,
+                                          );
+                                        handleInputChange(
+                                          'serviceProviderEmployees',
+                                          newSelected,
                                         );
-                                        handleInputChange('serviceProviderEmployees', newSelected);
                                       }}
                                       style={{
                                         backgroundColor: '#F4F6F8',
@@ -2250,7 +2612,10 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           // }}
                           //  placeholder="Select employees"
                           renderItem={(item, selected) => {
-                            const isSelected = serviceFormData.serviceProviderEmployees?.includes(item.value);
+                            const isSelected =
+                              serviceFormData.serviceProviderEmployees?.includes(
+                                item.value,
+                              );
                             return (
                               <View
                                 key={item.value} // Add this line
@@ -2258,17 +2623,17 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                                   paddingVertical: responsiveHeight(1),
                                   paddingHorizontal: responsiveWidth(3),
                                   borderRadius: responsiveWidth(2),
-                                  backgroundColor: isSelected ? '#E194D3' : 'transparent',
-                                }}
-                              >
+                                  backgroundColor: isSelected
+                                    ? '#E194D3'
+                                    : 'transparent',
+                                }}>
                                 <Text
                                   style={{
                                     color: '#000',
                                     fontSize: responsiveFontSize(1.7),
                                     paddingVertical: responsiveHeight(0.5),
                                     paddingLeft: responsiveWidth(2),
-                                  }}
-                                >
+                                  }}>
                                   {item.label}
                                 </Text>
                               </View>
@@ -2285,6 +2650,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
                   {/* ➕ Add button */}
                   <TouchableOpacity
+                    // onPress={() => {
+                    //   navigation.navigate('Employee', {
+                    //     openAddEmployeeModal: true,
+                    //     fromAddService: true, // ✅ flag to track source
+                    //   });
+                    // }}
                     onPress={() => setShowEmployeeModal(true)}
                     style={{
                       marginLeft: responsiveWidth(2),
@@ -2298,8 +2669,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     }}>
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
-                      start={{ x: 0.65, y: 0.95 }}
-                      end={{ x: 0.41, y: 0.01 }}
+                      start={{x: 0.65, y: 0.95}}
+                      end={{x: 0.41, y: 0.01}}
                       locations={[0, 1]}
                       style={{
                         height: responsiveHeight(5),
@@ -2308,12 +2679,17 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         justifyContent: 'center',
                         alignItems: 'center',
                         overflow: 'hidden',
-                      }}
-                    >
-                      <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                      }}>
+                      <Text
+                        style={{
+                          color: '#fff',
+                          fontSize: responsiveFontSize(2.5),
+                          fontWeight: 'bold',
+                        }}>
+                        +
+                      </Text>
                     </LinearGradient>
                   </TouchableOpacity>
-
                 </View>
 
                 <Text
@@ -2335,8 +2711,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                   fetchEmployees(); // Refresh employee list after closing
                   setDropdownKey(prev => prev + 1); // ✅ Force dropdown refresh
                 }}
-
-                onSubmit={async (newEmployee) => {
+                onSubmit={async newEmployee => {
                   try {
                     setShowEmployeeModal(false);
                     setEmployeeList(prev => [...prev, newEmployee]);
@@ -2346,23 +2721,25 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     showToast(
                       'Success',
                       'Employee created successfully',
-                      'success'
+                      'success',
                     );
-
                   } catch (error) {
                     console.error('Error handling new employee:', error);
                   }
                 }}
               />
 
-              <View style={{ marginBottom: responsiveHeight(0) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1),
-                }}>Service commission</Text>
+              <View style={{marginBottom: responsiveHeight(0)}}>
+                <Text
+                  style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Service commission
+                </Text>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -2372,8 +2749,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     paddingHorizontal: responsiveWidth(4),
                     height: responsiveHeight(6),
                     marginBottom: responsiveHeight(1),
-                  }}
-                >
+                  }}>
                   <TextInput
                     style={{
                       flex: 1,
@@ -2392,13 +2768,16 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
                       // Don't allow more than 3 digits (since max is 100)
                       if (numericValue.length <= 3) {
-                        handleInputChange('defaultServiceCommission', numericValue);
+                        handleInputChange(
+                          'defaultServiceCommission',
+                          numericValue,
+                        );
 
                         // Clear error when typing
                         if (vailidationErrors.defaultServiceCommission) {
                           setVailidationErrors(prev => ({
                             ...prev,
-                            defaultServiceCommission: ''
+                            defaultServiceCommission: '',
                           }));
                         }
                       }
@@ -2406,42 +2785,55 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     maxLength={3}
                   />
                   {serviceFormData.defaultServiceCommission?.length > 0 && (
-                    <Text style={{ fontSize: responsiveFontSize(1.8), color: '#000' }}>%</Text>
+                    <Text
+                      style={{
+                        fontSize: responsiveFontSize(1.8),
+                        color: '#000',
+                      }}>
+                      %
+                    </Text>
                   )}
                 </View>
 
                 {vailidationErrors.defaultServiceCommission ? (
-                  <Text style={{ color: 'red', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1) }}>
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(1),
+                    }}>
                     {vailidationErrors.defaultServiceCommission}
                   </Text>
                 ) : (
-                  <Text style={{ color: '#888', fontSize: responsiveFontSize(1.4), marginBottom: responsiveHeight(1), }}>
+                  <Text
+                    style={{
+                      color: '#888',
+                      fontSize: responsiveFontSize(1.4),
+                      marginBottom: responsiveHeight(1),
+                    }}>
                     Service commission should be given in percentage.
                   </Text>
-
                 )}
-
               </View>
-
-
             </ScrollView>
           </ScrollView>
         </View>
         {/* Buttons Row */}
-        <View style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: '#fff',
-          marginTop: responsiveHeight(-8),
-          marginBottom: responsiveHeight(0),
-          padding: 8,
-          gap: 2,
-        }}>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            marginTop: responsiveHeight(-8),
+            marginBottom: responsiveHeight(0),
+            padding: 8,
+            gap: 2,
+          }}>
           <TouchableOpacity
             style={{
               backgroundColor: '#fff',
@@ -2458,26 +2850,44 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
             // onPress={toggleModal}
             onPress={onCloseProp} // Use the prop passed from parent
           >
-            <Text style={{ color: '#888282', fontWeight: '700', fontSize: responsiveFontSize(2) }}>Cancel</Text>
+            <Text
+              style={{
+                color: '#888282',
+                fontWeight: '700',
+                fontSize: responsiveFontSize(2),
+              }}>
+              Cancel
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+            style={{
+              flex: 1,
+              height: responsiveHeight(6),
+              borderRadius: 10,
+              overflow: 'hidden',
+              marginHorizontal: responsiveWidth(2),
+            }}
             onPress={handleSubmit}
-            disabled={isAdding || (serviceFormData.repetitionIntervalDays?.length > 3)}
-          >
+            disabled={
+              isAdding || serviceFormData.repetitionIntervalDays?.length > 3
+            }>
             <LinearGradient
               colors={['#273186', '#E194D3']}
-              start={{ x: 0.1, y: 0.1 }}
-              end={{ x: 1, y: 0.5 }}
+              start={{x: 0.1, y: 0.1}}
+              end={{x: 1, y: 0.5}}
               style={{
                 borderRadius: responsiveWidth(2),
                 height: responsiveHeight(6),
                 justifyContent: 'center',
                 alignItems: 'center',
                 // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
-              }}
-            >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: responsiveFontSize(2) }}>
+              }}>
+              <Text
+                style={{
+                  color: '#fff',
+                  fontWeight: '700',
+                  fontSize: responsiveFontSize(2),
+                }}>
                 {isAdding ? 'Adding...' : 'Add'}
               </Text>
             </LinearGradient>
@@ -2488,18 +2898,15 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
             transparent={true}
             visible={isFullScreenLoading}
             animationType="fade"
-            onRequestClose={() => setIsFullScreenLoading(false)}
-          >
-            <View style={{
-              flex: 1,
-              backgroundColor: 'rgba(255, 255, 255, 0.7)',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-              <ActivityIndicator
-                size="large"
-                color="#273186"
-              />
+            onRequestClose={() => setIsFullScreenLoading(false)}>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <ActivityIndicator size="large" color="#273186" />
             </View>
           </Modal>
         )}
@@ -2520,26 +2927,27 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
           margin: 0,
           justifyContent: 'flex-end',
           marginHorizontal: responsiveWidth(4),
-        }}
-      >
+        }}>
         <View style={styles.container2}>
           <LinearGradient
             colors={['#E194D3', '#273186']}
-            start={{ x: 0.65, y: 0.95 }}
-            end={{ x: 0.41, y: 0.01 }}
+            start={{x: 0.65, y: 0.95}}
+            end={{x: 0.41, y: 0.01}}
             locations={[0, 1]}
-            style={styles.modalHeader}
-          >
+            style={styles.modalHeader}>
             <Text style={styles.modalHeaderText}>Add Category</Text>
           </LinearGradient>
 
           <View style={styles.AddServiceBox}>
-            <Text style={{
-              color: '#666',
-              fontSize: responsiveFontSize(1.6),
-              fontWeight: '500',
-              marginTop: responsiveHeight(2),
-            }}>Service category *</Text>
+            <Text
+              style={{
+                color: '#666',
+                fontSize: responsiveFontSize(1.6),
+                fontWeight: '500',
+                marginTop: responsiveHeight(2),
+              }}>
+              Service category *
+            </Text>
             <TextInput
               style={{
                 backgroundColor: '#f5f5f5',
@@ -2565,13 +2973,15 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
               onChangeText={text => {
                 setCategoryName(text);
                 if (text.trim().length > 50) {
-                  setCategoryNameError("Category name can't exceed 50 characters");
+                  setCategoryNameError(
+                    "Category name can't exceed 50 characters",
+                  );
                 } else {
                   setCategoryNameError('');
                 }
               }}
 
-            // maxLength={50}
+              // maxLength={50}
             />
             {categoryNameError ? (
               <Text style={styles.errorText}>{categoryNameError}</Text>
@@ -2581,9 +2991,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         {categoryName?.length || 0}/25 characters
                       </Text> */}
 
-            <View style={[styles.btnFlex, {
-              paddingBottom: 0,
-            }]}>
+            <View
+              style={[
+                styles.btnFlex,
+                {
+                  paddingBottom: 0,
+                },
+              ]}>
               <TouchableOpacity
                 // style={[styles.CancalBtn, {
                 //   flex: 1, height: responsiveHeight(6),
@@ -2608,12 +3022,18 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 // style={[styles.UpdateBtn, {
                 //   flex: 1, height: responsiveHeight(6),
                 // }]}
-                style={{ flex: 1, height: responsiveHeight(6), borderRadius: 10, overflow: 'hidden', marginHorizontal: responsiveWidth(2), }}
+                style={{
+                  flex: 1,
+                  height: responsiveHeight(6),
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  marginHorizontal: responsiveWidth(2),
+                }}
                 onPress={handleAddCategory}>
                 <LinearGradient
                   colors={['#E194D3', '#273186']}
-                  start={{ x: 0.65, y: 0.95 }}
-                  end={{ x: 0.41, y: 0.01 }}
+                  start={{x: 0.65, y: 0.95}}
+                  end={{x: 0.41, y: 0.01}}
                   locations={[0, 1]}
                   // style={styles.updateBtnGradient}
                   style={{
@@ -2622,8 +3042,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     justifyContent: 'center',
                     alignItems: 'center',
                     // opacity: serviceFormData.repetitionIntervalDays?.length > 3 ? 0.5 : 1
-                  }}
-                >
+                  }}>
                   <Text style={styles.UpdateText}>
                     {/* Add */}
                     {isAdding ? 'Adding...' : 'Add'}
@@ -2635,8 +3054,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         </View>
       </Modal>
     </>
-  )
-
+  );
 };
 
 const styles = StyleSheet.create({
@@ -2655,7 +3073,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-
   },
   title: {
     fontSize: responsiveFontSize(2.5),
@@ -2675,7 +3092,7 @@ const styles = StyleSheet.create({
     marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
@@ -2722,7 +3139,7 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(1),
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginHorizontal: responsiveWidth(8), // Matches search bar
@@ -2993,7 +3410,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // gap: 20,
     shadowColor: '#171717',
-    shadowOffset: { width: -2, height: 4 },
+    shadowOffset: {width: -2, height: 4},
     // shadowOpacity: 0.2,
     shadowRadius: 3,
   },
@@ -3235,7 +3652,6 @@ const styles = StyleSheet.create({
     gap: 18,
   },
 
-
   CancalText: {
     color: '#888282',
     fontSize: responsiveFontSize(1.9),
@@ -3459,7 +3875,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     elevation: 5,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
@@ -3504,7 +3920,7 @@ const styles = StyleSheet.create({
     color: 'grey',
     textAlign: 'center',
     lineHeight: 20,
-    fontSize: responsiveFontSize(1.9)
+    fontSize: responsiveFontSize(1.9),
   },
 });
 

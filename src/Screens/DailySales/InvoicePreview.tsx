@@ -1096,7 +1096,8 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
 
           </View>
 
-          <View style={styles.servicesTable}>
+          {invoice.services && invoice.services.length > 0 && (
+            <View style={styles.servicesTable}>
             <View style={styles.tableHeader}>
               <Text style={[styles.headerCell, { width: columnsWidth.service }]}>SERVICES</Text>
               <Text style={[styles.headerCell, { width: columnsWidth.amount }]}>AMOUNT</Text>
@@ -1140,6 +1141,7 @@ const InvoicePreview: React.FC<Props> = ({ navigation, route }) => {
               );
             })}
           </View>
+          )}
 
           {/* Products Section */}
 

@@ -622,7 +622,8 @@ const TabNavigation = () => {
                   if (pendingRoute) {
                     navigation.navigate('MainTabs', {
                       screen: pendingRoute,
-                      params: { showDeletedToast: true }
+                      // params: { showDeletedToast: true }
+                      params: {}
                     });
                   }
                   setShowConfirmModal(false);

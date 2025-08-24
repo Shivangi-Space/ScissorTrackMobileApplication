@@ -1,5 +1,11 @@
-import React, { useState, useContext, useEffect, useMemo, forwardRef } from 'react';
-import { useIsFocused, useFocusEffect } from '@react-navigation/native';
+import React, {
+  useState,
+  useContext,
+  useEffect,
+  useMemo,
+  forwardRef,
+} from 'react';
+import {useIsFocused, useFocusEffect} from '@react-navigation/native';
 import {
   View,
   Text,
@@ -16,11 +22,14 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../Navigation/AuthStack';
-import { responsiveHeight, responsiveFontSize } from 'react-native-responsive-dimensions';
-import { responsiveWidth } from 'react-native-responsive-dimensions';
-import { AuthContext } from '../Context/authContext';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../Navigation/AuthStack';
+import {
+  responsiveHeight,
+  responsiveFontSize,
+} from 'react-native-responsive-dimensions';
+import {responsiveWidth} from 'react-native-responsive-dimensions';
+import {AuthContext} from '../Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -30,14 +39,23 @@ import AddProductModal from '../Components/AddInventoryInvoiceModal';
 import AddServiceModal from '../Components/AddServiceInvoiceModal';
 import AddServiceFormModal from '../Components/AddServiceModal';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
-import { Dropdown } from 'react-native-element-dropdown';
-import { createClient, createService, getAllClientList, getAllEmployeeList, getAllProducts, getAllServiceList } from '../../Store/Api';
+import {Dropdown} from 'react-native-element-dropdown';
+import {
+  createClient,
+  createService,
+  getAllClientList,
+  getAllEmployeeList,
+  getAllProducts,
+  getAllServiceList,
+} from '../../Store/Api';
 import AddInventoryModal from '../Components/AddInventoryModal';
 import AddDiscount from '../Components/AddDiscountModal';
-import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
+import {
+  CustomToastModal,
+  showToast,
+} from '../../@ui/CustomToast/CustomToastModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InvoicePreview'>;
-
 
 interface CreateInvoiceProps {
   navigation: any;
@@ -73,7 +91,7 @@ interface Product {
   employeeCommission?: number;
 }
 
-const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
+const CreateInvoice: React.FC<CreateInvoiceProps> = ({navigation, route}) => {
   const [isReturningFromPreview, setIsReturningFromPreview] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
@@ -81,7 +99,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [services, setServices] = useState<Service[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [discount, setDiscount] = useState<{ type: 'flat' | 'percentage'; value: number } | null>(null);
+  const [discount, setDiscount] = useState<{
+    type: 'flat' | 'percentage';
+    value: number;
+  } | null>(null);
   const [paymentMode, setPaymentMode] = useState<'Cash' | 'Online'>('Cash');
 
   const [customerId, setCustomerId] = useState<string>('');
@@ -106,7 +127,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     clientDateofBirth: '',
     clientEmail: '',
     clientGender: '',
-    services: []
+    services: [],
   });
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({
     clientName: '',
@@ -114,11 +135,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     clientEmail: '',
     selectedCustomer: '',
     clientGender: '',
-    services: ''
+    services: '',
   });
   const [prefilledModalData, setPrefilledModalData] = useState({
     clientName: '',
-    clientPhoneNumber: ''
+    clientPhoneNumber: '',
   });
 
   const [refreshKey, setRefreshKey] = useState(0);
@@ -135,7 +156,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const [scrollOffset, setScrollOffset] = useState(0);
   const [prefilledServiceData, setPrefilledServiceData] = useState({
     serviceName: '',
-    serviceAmount: ''
+    serviceAmount: '',
   });
   const [showAddServiceFormModal, setShowAddServiceFormModal] = useState(false);
   const [serviceModalData, setServiceModalData] = useState<Service>({
@@ -145,7 +166,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     count: 1,
     employeeId: '',
     employeeName: '',
-    employeeCommission: 0
+    employeeCommission: 0,
   });
 
   // Product states
@@ -157,12 +178,13 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const [selectedProductId, setSelectedProductId] = useState<string>('');
   const [showProductDropdown, setShowProductDropdown] = useState(false);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
-  const [addInventoryModalPrefillName, setAddInventoryModalPrefillName] = useState('');
+  const [addInventoryModalPrefillName, setAddInventoryModalPrefillName] =
+    useState('');
 
   const [preloadedEmployees, setPreloadedEmployees] = useState<any[]>([]);
-  const hasUnsavedChanges = Boolean(customer || services.length > 0 || products.length > 0);
-
-
+  const hasUnsavedChanges = Boolean(
+    customer || services.length > 0 || products.length > 0,
+  );
 
   const [productModalData, setProductModalData] = useState<Product>({
     id: '',
@@ -171,7 +193,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     count: 1,
     employeeId: '',
     employeeName: '',
-    employeeCommission: 0
+    employeeCommission: 0,
   });
 
   const [showAddDiscountModal, setShowAddDiscountModal] = useState(false);
@@ -187,7 +209,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     }
   };
 
-  const ErrorBoundary = ({ children }) => {
+  const ErrorBoundary = ({children}) => {
     try {
       return children;
     } catch (error) {
@@ -201,19 +223,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       return customers;
     }
 
-    const filtered = customers.filter(customer =>
-      customer.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (customer.phone && customer.phone.includes(searchQuery))
+    const filtered = customers.filter(
+      customer =>
+        customer.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (customer.phone && customer.phone.includes(searchQuery)),
     );
 
     // If no matches found and search query exists, add "Add this" option
     if (filtered.length === 0 && searchQuery.trim()) {
-      return [{
-        label: `Add "${searchQuery}"`,
-        value: 'add_new_customer',
-        isAddNew: true,
-        searchTerm: searchQuery.trim()
-      }];
+      return [
+        {
+          label: `Add "${searchQuery}"`,
+          value: 'add_new_customer',
+          isAddNew: true,
+          searchTerm: searchQuery.trim(),
+        },
+      ];
     }
 
     return filtered;
@@ -226,22 +251,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   // }, []);
 
   useEffect(() => {
-    const hasUnsaved = Boolean(customer || services.length > 0 || products.length > 0);
+    const hasUnsaved = Boolean(
+      customer || services.length > 0 || products.length > 0,
+    );
 
     // Only update navigation params if value changed
     if (route.params?.hasUnsavedChanges !== hasUnsaved) {
-      navigation.setParams({ hasUnsavedChanges: hasUnsaved });
+      navigation.setParams({hasUnsavedChanges: hasUnsaved});
     }
   }, [customer, services, products]);
 
-
   useEffect(() => {
-  if (route.params?.resetForm) {
-    resetForm();
-    navigation.setParams({ resetForm: undefined });
-  }
-}, [route.params?.resetForm]);
-
+    if (route.params?.resetForm) {
+      resetForm();
+      navigation.setParams({resetForm: undefined});
+    }
+  }, [route.params?.resetForm]);
 
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -274,7 +299,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         setEmployeeList(formatted);
         setPreloadedEmployees(formatted);
       }
-    } catch { }
+    } catch {}
   };
 
   const getSalonIdFromLocalStorage = async () => {
@@ -331,14 +356,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           : [response.data];
 
         const formattedCustomers = customersData
-          .filter(customer => customer && (customer.clientName?.trim() || customer.clientPhoneNumber))
+          .filter(
+            customer =>
+              customer &&
+              (customer.clientName?.trim() || customer.clientPhoneNumber),
+          )
           .map(customer => ({
             label: customer.clientName?.trim() || customer.clientPhoneNumber,
             value: customer.clientId,
             phone: customer.clientPhoneNumber,
             email: customer.clientEmail || '',
             gender: customer.clientGender || '',
-            hasName: !!customer.clientName?.trim()
+            hasName: !!customer.clientName?.trim(),
           }));
 
         setCustomers(formattedCustomers);
@@ -404,12 +433,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           phone: formData.clientPhoneNumber,
           email: formData.clientEmail || '',
           gender: formData.clientGender || '',
-          hasName: !!formData.clientName?.trim()
+          hasName: !!formData.clientName?.trim(),
         });
 
         setPrefilledModalData({
           clientName: '',
-          clientPhoneNumber: ''
+          clientPhoneNumber: '',
         });
         setSearchQuery('');
         setRefreshKey(prev => prev + 1);
@@ -441,7 +470,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     // console.log('Customers list updated:', customers);
   }, [customers]);
 
-  const handleCustomerSelection = (item) => {
+  const handleCustomerSelection = item => {
     // console.log('Customer selected:', item);
     try {
       if (item.isAddNew) {
@@ -451,12 +480,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         if (isPhoneNumber) {
           setPrefilledModalData({
             clientName: '',
-            clientPhoneNumber: searchTerm
+            clientPhoneNumber: searchTerm,
           });
         } else {
           setPrefilledModalData({
             clientName: searchTerm,
-            clientPhoneNumber: ''
+            clientPhoneNumber: '',
           });
         }
 
@@ -465,7 +494,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       } else {
         setSelectedCustomer(item.value);
 
-        const selectedCustomerData = customers.find(customer => customer.value === item.value);
+        const selectedCustomerData = customers.find(
+          customer => customer.value === item.value,
+        );
 
         if (selectedCustomerData) {
           // For display in customer card, use phone as name if no name exists
@@ -479,11 +510,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             phone: selectedCustomerData.phone || '',
             email: selectedCustomerData.email || '',
             gender: selectedCustomerData.gender || '',
-            hasName: selectedCustomerData.hasName
+            hasName: selectedCustomerData.hasName,
           });
         }
 
-        setValidationErrors({ ...validationErrors, selectedCustomer: '' });
+        setValidationErrors({...validationErrors, selectedCustomer: ''});
       }
     } catch {
       logError('handleCustomerSelection', Error);
@@ -492,7 +523,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
   const handleRemoveCustomer = () => {
     // setCustomer(null);
-    // setSelectedCustomer(''); 
+    // setSelectedCustomer('');
     try {
       // console.log('Removing customer');
       setCustomer(null);
@@ -505,29 +536,32 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const renderCustomerItem = (item, selected) => {
     if (item.isAddNew) {
       return (
-        <View style={{
-          paddingVertical: responsiveHeight(1.2),
-          paddingHorizontal: responsiveWidth(3),
-          borderRadius: responsiveWidth(2),
-          backgroundColor: '#E194D3',
-          // borderWidth: 1,
-          // borderColor: '#4CAF50',
-          marginVertical: responsiveHeight(0.2),
-        }}>
-          <Text style={{
-            color: '#fff',
-            fontSize: responsiveFontSize(1.7),
-            fontWeight: '600',
-            paddingLeft: responsiveWidth(2),
+        <View
+          style={{
+            paddingVertical: responsiveHeight(1.2),
+            paddingHorizontal: responsiveWidth(3),
+            borderRadius: responsiveWidth(2),
+            backgroundColor: '#E194D3',
+            // borderWidth: 1,
+            // borderColor: '#4CAF50',
+            marginVertical: responsiveHeight(0.2),
           }}>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(1.7),
+              fontWeight: '600',
+              paddingLeft: responsiveWidth(2),
+            }}>
             {item.label}
           </Text>
-          <Text style={{
-            color: '#fff',
-            fontSize: responsiveFontSize(1.4),
-            paddingLeft: responsiveWidth(2),
-            marginTop: responsiveHeight(0.2),
-          }}>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+              marginTop: responsiveHeight(0.2),
+            }}>
             Tap to add new customer
           </Text>
         </View>
@@ -536,27 +570,30 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
     // Normal customer item
     return (
-      <View style={{
-        paddingVertical: responsiveHeight(1),
-        paddingHorizontal: responsiveWidth(3),
-        borderRadius: responsiveWidth(2),
-        backgroundColor: selected ? '#E194D3' : 'transparent',
-      }}>
-        <Text style={{
-          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-          fontSize: responsiveFontSize(1.6),
-          paddingVertical: responsiveHeight(0.5),
-          paddingLeft: responsiveWidth(2),
+      <View
+        style={{
+          paddingVertical: responsiveHeight(1),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: selected ? '#E194D3' : 'transparent',
         }}>
+        <Text
+          style={{
+            color: item.disabled ? '#888' : selected ? '#fff' : '#000',
+            fontSize: responsiveFontSize(1.6),
+            paddingVertical: responsiveHeight(0.5),
+            paddingLeft: responsiveWidth(2),
+          }}>
           {item.label}
         </Text>
         {/* Only show phone as subtitle if customer has a name */}
         {item.hasName && item.phone && (
-          <Text style={{
-            color: selected ? '#eee' : '#666',
-            fontSize: responsiveFontSize(1.4),
-            paddingLeft: responsiveWidth(2),
-          }}>
+          <Text
+            style={{
+              color: selected ? '#eee' : '#666',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+            }}>
             {item.phone}
           </Text>
         )}
@@ -569,20 +606,27 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       return allServices;
     }
 
-    const filtered = allServices.filter(service =>
-      (service.label && service.label.toLowerCase().includes(serviceSearchQuery.toLowerCase())) ||
-      (service.amount && service.amount.toString().includes(serviceSearchQuery))
+    const filtered = allServices.filter(
+      service =>
+        (service.label &&
+          service.label
+            .toLowerCase()
+            .includes(serviceSearchQuery.toLowerCase())) ||
+        (service.amount &&
+          service.amount.toString().includes(serviceSearchQuery)),
     );
 
     // If no matches found and search query exists, add "Add this" option
     if (filtered.length === 0 && serviceSearchQuery.trim()) {
-      return [{
-        label: `Add "${serviceSearchQuery}"`,
-        value: 'add_new_service',
-        isAddNew: true,
-        searchTerm: serviceSearchQuery.trim(),
-        amount: null
-      }];
+      return [
+        {
+          label: `Add "${serviceSearchQuery}"`,
+          value: 'add_new_service',
+          isAddNew: true,
+          searchTerm: serviceSearchQuery.trim(),
+          amount: null,
+        },
+      ];
     }
 
     return filtered;
@@ -594,7 +638,9 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       const response = await getAllServiceList(customerId, salonId);
 
       if (response?.data) {
-        const servicesData = Array.isArray(response.data) ? response.data : [response.data];
+        const servicesData = Array.isArray(response.data)
+          ? response.data
+          : [response.data];
 
         const formattedServices = servicesData.map(service => ({
           label: service.serviceName?.trim() || 'Unknown Service',
@@ -603,8 +649,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           employeeId: service.employeeId || '',
           employeeName: service.employeeName || '',
           employeeCommission: service.employeeCommission || 0,
-          defaultServiceCommission: service.defaultServiceCommission ? parseFloat(service.defaultServiceCommission) : 0, // <-- Add this
-          hasName: !!service.serviceName?.trim()
+          defaultServiceCommission: service.defaultServiceCommission
+            ? parseFloat(service.defaultServiceCommission)
+            : 0, // <-- Add this
+          hasName: !!service.serviceName?.trim(),
         }));
 
         setAllServices(formattedServices);
@@ -668,10 +716,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   //   }
   // };
 
-  const handleServiceSelection = (item) => {
+  const handleServiceSelection = item => {
     try {
       if (item && item.isAddNew) {
         const searchTerm = item.searchTerm || '';
+        setServiceSearchQuery('');
         setServiceModalData({
           id: '',
           name: searchTerm,
@@ -679,12 +728,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           count: 1,
           employeeId: '',
           employeeName: '',
-          employeeCommission: 0
+          employeeCommission: 0,
         });
         setShowAddServiceFormModal(true);
         setServiceSearchQuery('');
       } else if (item && item.value) {
-        const selectedServiceData = allServices.find(service => service.value === item.value);
+        const selectedServiceData = allServices.find(
+          service => service.value === item.value,
+        );
         if (selectedServiceData) {
           setServiceModalData({
             id: selectedServiceData.value,
@@ -693,7 +744,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             count: 1,
             employeeId: selectedServiceData.employeeId || '',
             employeeName: selectedServiceData.employeeName || '',
-            employeeCommission: selectedServiceData.defaultServiceCommission || 0
+            employeeCommission:
+              selectedServiceData.defaultServiceCommission || 0,
           });
           setShowAddServiceModal(true);
         }
@@ -729,7 +781,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
       // Open the AddServiceModal
       // setShowAddServiceModal(true);
-
     } catch (error) {
       logError('handleAddNewService', error);
       console.error('Error handling new service:', error);
@@ -768,7 +819,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           count: 1,
           employeeId: formData.employeeId || '',
           employeeName: formData.employeeName || '',
-          employeeCommission: formData.employeeCommission || 0
+          employeeCommission: formData.employeeCommission || 0,
         };
 
         setServices(prevServices => [...prevServices, newService]);
@@ -776,7 +827,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         setShowAddServiceForm(false);
         setPrefilledServiceData({
           serviceName: '',
-          serviceAmount: ''
+          serviceAmount: '',
         });
         setServiceSearchQuery('');
         setRefreshKey(prev => prev + 1);
@@ -806,27 +857,30 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const renderServiceItem = (item, selected) => {
     if (item.isAddNew) {
       return (
-        <View style={{
-          paddingVertical: responsiveHeight(1.2),
-          paddingHorizontal: responsiveWidth(3),
-          borderRadius: responsiveWidth(2),
-          backgroundColor: '#E194D3',
-          marginVertical: responsiveHeight(0.2),
-        }}>
-          <Text style={{
-            color: '#fff',
-            fontSize: responsiveFontSize(1.7),
-            fontWeight: '600',
-            paddingLeft: responsiveWidth(2),
+        <View
+          style={{
+            paddingVertical: responsiveHeight(1.2),
+            paddingHorizontal: responsiveWidth(3),
+            borderRadius: responsiveWidth(2),
+            backgroundColor: '#E194D3',
+            marginVertical: responsiveHeight(0.2),
           }}>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(1.7),
+              fontWeight: '600',
+              paddingLeft: responsiveWidth(2),
+            }}>
             {item.label || ''}
           </Text>
-          <Text style={{
-            color: '#fff',
-            fontSize: responsiveFontSize(1.4),
-            paddingLeft: responsiveWidth(2),
-            marginTop: responsiveHeight(0.2),
-          }}>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+              marginTop: responsiveHeight(0.2),
+            }}>
             Tap to add new service
           </Text>
         </View>
@@ -835,26 +889,29 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
     // Normal service item
     return (
-      <View style={{
-        paddingVertical: responsiveHeight(1),
-        paddingHorizontal: responsiveWidth(3),
-        borderRadius: responsiveWidth(2),
-        backgroundColor: selected ? '#E194D3' : 'transparent',
-      }}>
-        <Text style={{
-          color: item.disabled ? '#888' : (selected ? '#fff' : '#000'),
-          fontSize: responsiveFontSize(1.6),
-          paddingVertical: responsiveHeight(0.5),
-          paddingLeft: responsiveWidth(2),
+      <View
+        style={{
+          paddingVertical: responsiveHeight(1),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: selected ? '#E194D3' : 'transparent',
         }}>
+        <Text
+          style={{
+            color: item.disabled ? '#888' : selected ? '#fff' : '#000',
+            fontSize: responsiveFontSize(1.6),
+            paddingVertical: responsiveHeight(0.5),
+            paddingLeft: responsiveWidth(2),
+          }}>
           {capitalizeFirstLetter(item.label || 'Unknown Service')}
         </Text>
         {item.amount !== undefined && (
-          <Text style={{
-            color: selected ? '#eee' : '#666',
-            fontSize: responsiveFontSize(1.4),
-            paddingLeft: responsiveWidth(2),
-          }}>
+          <Text
+            style={{
+              color: selected ? '#eee' : '#666',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+            }}>
             ₹{item.amount || 0}
           </Text>
         )}
@@ -868,7 +925,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       name: newCustomer.name,
       phone: newCustomer.phone || '', // This will now include any edits
       email: newCustomer.email || '',
-      gender: newCustomer.gender || ''
+      gender: newCustomer.gender || '',
     });
     setShowAddCustomerModal(false);
   };
@@ -876,14 +933,18 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   const fetchProducts = async () => {
     try {
       setIsProductsLoading(true);
-      const response = await getAllProducts(customerId, salonId, "all");
-      // console.log('Raw API response:', JSON.stringify(response, null, 2)); 
+      const response = await getAllProducts(customerId, salonId, 'all');
+      // console.log('Raw API response:', JSON.stringify(response, null, 2));
 
       if (response?.data) {
-        const productsData = Array.isArray(response.data) ? response.data : [response.data];
+        const productsData = Array.isArray(response.data)
+          ? response.data
+          : [response.data];
 
         // Filter products jinka productStatus active hai
-        const activeProducts = productsData.filter(product => product.productStatus === 'active');
+        const activeProducts = productsData.filter(
+          product => product.productStatus === 'active',
+        );
 
         const formattedProducts = activeProducts.map(product => ({
           label: product.productName?.trim() || 'Unknown Product',
@@ -894,7 +955,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           employeeName: product.employeeName || '',
           employeeCommission: product.employeeCommission || 0,
           currentStock: product.stockDetails?.currentStock || 0,
-          hasName: !!product.productName?.trim()
+          hasName: !!product.productName?.trim(),
         }));
 
         setAllProducts(formattedProducts);
@@ -907,26 +968,31 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     }
   };
 
-
   const filteredProducts = React.useMemo(() => {
     if (!searchProductQuery) {
       return allProducts;
     }
 
-    const filtered = allProducts.filter(product =>
-      product.label.toLowerCase().includes(searchProductQuery.toLowerCase()) ||
-      (product.amount && product.amount.toString().includes(searchProductQuery))
+    const filtered = allProducts.filter(
+      product =>
+        product.label
+          .toLowerCase()
+          .includes(searchProductQuery.toLowerCase()) ||
+        (product.amount &&
+          product.amount.toString().includes(searchProductQuery)),
     );
 
     // If no matches found and search query exists, add "Add this" option
     if (filtered.length === 0 && searchProductQuery.trim()) {
-      return [{
-        label: `Add "${searchProductQuery}"`,
-        value: 'add_new_product',
-        isAddNew: true,
-        searchTerm: searchProductQuery.trim(),
-        amount: null
-      }];
+      return [
+        {
+          label: `Add "${searchProductQuery}"`,
+          value: 'add_new_product',
+          isAddNew: true,
+          searchTerm: searchProductQuery.trim(),
+          amount: null,
+        },
+      ];
     }
 
     return filtered;
@@ -998,116 +1064,128 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   // };
 
   const renderProductItem = (item, selected) => {
-  const isOutOfStock = item.currentStock === 0;
+    const isOutOfStock = item.currentStock === 0;
 
-  if (item.isAddNew) {
+    if (item.isAddNew) {
+      return (
+        <View
+          style={{
+            paddingVertical: responsiveHeight(1.2),
+            paddingHorizontal: responsiveWidth(3),
+            borderRadius: responsiveWidth(2),
+            backgroundColor: '#E194D3',
+            marginVertical: responsiveHeight(0.2),
+          }}>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(1.7),
+              fontWeight: '600',
+              paddingLeft: responsiveWidth(2),
+            }}>
+            {item.label || ''}
+          </Text>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+              marginTop: responsiveHeight(0.2),
+            }}>
+            Tap to add new product
+          </Text>
+        </View>
+      );
+    }
+
     return (
-      <View style={{
-        paddingVertical: responsiveHeight(1.2),
-        paddingHorizontal: responsiveWidth(3),
-        borderRadius: responsiveWidth(2),
-        backgroundColor: '#E194D3',
-        marginVertical: responsiveHeight(0.2),
-      }}>
-        <Text style={{
-          color: '#fff',
-          fontSize: responsiveFontSize(1.7),
-          fontWeight: '600',
-          paddingLeft: responsiveWidth(2),
+      <View
+        style={{
+          paddingVertical: responsiveHeight(1),
+          paddingHorizontal: responsiveWidth(3),
+          borderRadius: responsiveWidth(2),
+          backgroundColor: selected ? '#E194D3' : 'transparent',
+          opacity: isOutOfStock ? 0.5 : 1, // Reduced opacity for disabled items
         }}>
-          {item.label || ''}
-        </Text>
-        <Text style={{
-          color: '#fff',
-          fontSize: responsiveFontSize(1.4),
-          paddingLeft: responsiveWidth(2),
-          marginTop: responsiveHeight(0.2),
-        }}>
-          Tap to add new product
-        </Text>
+        <View
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+          <Text
+            style={{
+              color: isOutOfStock ? '#888' : selected ? '#fff' : '#000',
+              fontSize: responsiveFontSize(1.6),
+              paddingVertical: responsiveHeight(0.5),
+              paddingLeft: responsiveWidth(2),
+            }}>
+            {capitalizeFirstLetter(item.label || 'Unknown Product')}
+          </Text>
+          {isOutOfStock && (
+            <Text
+              style={{
+                color: 'red',
+                fontSize: responsiveFontSize(1.2),
+                paddingLeft: responsiveWidth(2),
+                marginTop: responsiveHeight(0.2),
+                fontStyle: 'italic',
+              }}>
+              Stock unavailable
+            </Text>
+          )}
+        </View>
+        {item.amount !== undefined && (
+          <Text
+            style={{
+              color: selected ? '#eee' : '#666',
+              fontSize: responsiveFontSize(1.4),
+              paddingLeft: responsiveWidth(2),
+            }}>
+            ₹{item.amount || 0}
+          </Text>
+        )}
       </View>
     );
-  }
+  };
 
-  return (
-    <View style={{
-      paddingVertical: responsiveHeight(1),
-      paddingHorizontal: responsiveWidth(3),
-      borderRadius: responsiveWidth(2),
-      backgroundColor: selected ? '#E194D3' : 'transparent',
-      opacity: isOutOfStock ? 0.5 : 1,  // Reduced opacity for disabled items
-    }}>
-      <View style={{
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}>
-        <Text style={{
-        color: isOutOfStock ? '#888' : (selected ? '#fff' : '#000'),
-        fontSize: responsiveFontSize(1.6),
-        paddingVertical: responsiveHeight(0.5),
-        paddingLeft: responsiveWidth(2),
-      }}>
-        {capitalizeFirstLetter(item.label || 'Unknown Product')}
-      </Text>
-      {isOutOfStock && (
-        <Text style={{
-          color: 'red',
-          fontSize: responsiveFontSize(1.2),
-          paddingLeft: responsiveWidth(2),
-          marginTop: responsiveHeight(0.2),
-          fontStyle: 'italic'
-        }}>
-          Stock unavailable
-        </Text>
-      )}
-      </View>
-      {item.amount !== undefined && (
-        <Text style={{
-          color: selected ? '#eee' : '#666',
-          fontSize: responsiveFontSize(1.4),
-          paddingLeft: responsiveWidth(2),
-        }}>
-          ₹{item.amount || 0}
-        </Text>
-      )}
-    </View>
-  );
-};
-
-  // const handleProductSelection = (item) => {
+  //   const handleProductSelection = (item) => {
   //   try {
   //     if (item && item.isAddNew) {
-  //       const searchedName = item.searchTerm || "";    // Yeh search box ka value hai
-  //       // Set state, ab searchedProductName bhi pass karein:
+  //       const searchedName = item.searchTerm || "";
   //       setAddInventoryModalPrefillName(searchedName);
   //       setShowAddInventoryModal(true);
 
   //       setSearchProductQuery('');
-  //       // Handle adding new product - directly open AddInventoryModal
-  //       setShowAddProductModal(false); // Ensure AddProductModal is closed
-  //       setShowAddInventoryModal(true); // Open AddInventoryModal directly
-  //       setSearchProductQuery(''); // Clear search query
+  //       setShowAddProductModal(false);
+  //       setShowAddInventoryModal(true);
+  //       setSearchProductQuery('');
   //     } else if (item && item.value) {
-  //       // Existing product selection logic
   //       const selectedProductData = allProducts.find(product => product.value === item.value);
+  //        console.log('Selected product:', selectedProductData);
 
   //       if (selectedProductData) {
   //         if (selectedProductData.currentStock === 0) {
-  //         // Optionally show a toast or alert informing stock unavailable
-  //         showToast(
-  //           'Error',
-  //           'Cannot add product. Stock unavailable.',
-  //           'error'
-  //         )
-  //         return; // Do not allow selection
-  //       }
-  //         // Set the product modal data with all necessary fields
+  //           console.log('Out of stock product selected - keeping dropdown open');
+  //           Toast.show({
+  //             type: 'error',
+  //             text1: 'Out of Stock',
+  //             text2: 'This product is currently unavailable.',
+  //             position: 'bottom',
+  //           });
+  //           // Do NOT close dropdown or update any selection here
+  //           return;
+  //         }
+
+  //         // Only close dropdown if product is in stock
+  //         console.log('In stock product selected - closing dropdown');
+  //         setShowProductDropdown(false);
+
   //         setProductModalData({
   //           id: selectedProductData.value,
   //           name: selectedProductData.label,
-  //           brand: selectedProductData.brand || '', // Add brand if available
+  //           brand: selectedProductData.brand || '',
   //           amount: selectedProductData.amount || 0,
   //           count: 1,
   //           employeeId: selectedProductData.employeeId || '',
@@ -1115,70 +1193,77 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   //           employeeCommission: selectedProductData.employeeCommission || 0
   //         });
 
-  //         setShowAddProductModal(true); // Open AddProductModal with prefilled data
+  //         setShowAddProductModal(true);
   //       }
 
   //       setSelectedProductId('');
   //       setSearchProductQuery('');
   //     }
-  //   } catch {
-  //     logError('handleNewProductAdded', Error);
+  //   } catch (error) {
+  //     logError('handleNewProductAdded', error);
   //   }
   // };
 
-  const handleProductSelection = (item) => {
-  try {
-    if (item && item.isAddNew) {
-      const searchedName = item.searchTerm || "";
-      setAddInventoryModalPrefillName(searchedName);
-      setShowAddInventoryModal(true);
+  const handleProductSelection = item => {
+    try {
+      if (item && item.isAddNew) {
+        const searchedName = item.searchTerm || '';
+        setAddInventoryModalPrefillName(searchedName);
 
-      setSearchProductQuery('');
-      setShowAddProductModal(false);
-      setShowAddInventoryModal(true);
-      setSearchProductQuery('');
-    } else if (item && item.value) {
-      const selectedProductData = allProducts.find(product => product.value === item.value);
-       console.log('Selected product:', selectedProductData);
+        // Make sure AddProductModal is closed
+        setShowAddProductModal(false);
+        // Open AddInventoryModal only once
+        setShowAddInventoryModal(true);
 
-      if (selectedProductData) {
-        if (selectedProductData.currentStock === 0) {
-          console.log('Out of stock product selected - keeping dropdown open');
-          Toast.show({
-            type: 'error',
-            text1: 'Out of Stock',
-            text2: 'This product is currently unavailable.',
-            position: 'bottom',
+        // Clear search query once
+        setSearchProductQuery('');
+      } else if (item && item.value) {
+        const selectedProductData = allProducts.find(
+          product => product.value === item.value,
+        );
+        console.log('Selected product:', selectedProductData);
+
+        if (selectedProductData) {
+          if (selectedProductData.currentStock === 0) {
+            console.log(
+              'Out of stock product selected - keeping dropdown open',
+            );
+            Toast.show({
+              type: 'error',
+              text1: 'Out of Stock',
+              text2: 'This product is currently unavailable.',
+              position: 'bottom',
+            });
+            // Do NOT close dropdown or update any selection here
+            return;
+          }
+
+          // Only close dropdown if product is in stock
+          console.log('In stock product selected - closing dropdown');
+          setShowProductDropdown(false);
+
+          setProductModalData({
+            id: selectedProductData.value,
+            name: selectedProductData.label,
+            brand: selectedProductData.brand || '',
+            amount: selectedProductData.amount || 0,
+            count: 1,
+            employeeId: selectedProductData.employeeId || '',
+            employeeName: selectedProductData.employeeName || '',
+            employeeCommission: selectedProductData.employeeCommission || 0,
           });
-          // Do NOT close dropdown or update any selection here
-          return;
+
+          setShowAddProductModal(true);
+          setShowProductDropdown(false);
         }
 
-        // Only close dropdown if product is in stock
-        console.log('In stock product selected - closing dropdown');
-        setShowProductDropdown(false);
-
-        setProductModalData({
-          id: selectedProductData.value,
-          name: selectedProductData.label,
-          brand: selectedProductData.brand || '',
-          amount: selectedProductData.amount || 0,
-          count: 1,
-          employeeId: selectedProductData.employeeId || '',
-          employeeName: selectedProductData.employeeName || '',
-          employeeCommission: selectedProductData.employeeCommission || 0
-        });
-
-        setShowAddProductModal(true);
+        setSelectedProductId('');
+        setSearchProductQuery('');
       }
-
-      setSelectedProductId('');
-      setSearchProductQuery('');
+    } catch (error) {
+      logError('handleNewProductAdded', error);
     }
-  } catch (error) {
-    logError('handleNewProductAdded', error);
-  }
-};
+  };
 
   const handleNewProductAdded = async (newProduct: any) => {
     try {
@@ -1193,7 +1278,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         type: 'success',
         text1: 'Product added successfully',
         position: 'bottom',
-      }); 1
+      });
+      1;
     } catch (error) {
       console.error('Error handling new product:', error);
     }
@@ -1241,12 +1327,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   };
 
   const calculateTotal = () => {
-    const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
-    const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+    const serviceSubtotal = services.reduce(
+      (sum, service) => sum + service.amount * service.count,
+      0,
+    );
+    const productSubtotal = products.reduce(
+      (sum, product) => sum + product.amount * product.count,
+      0,
+    );
     const subtotal = serviceSubtotal + productSubtotal;
-    const discountAmount = discount?.type === 'flat'
-      ? discount.value
-      : discount?.type === 'percentage'
+    const discountAmount =
+      discount?.type === 'flat'
+        ? discount.value
+        : discount?.type === 'percentage'
         ? (subtotal * discount.value) / 100
         : 0;
     return subtotal - discountAmount;
@@ -1286,17 +1379,17 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       if (route.params?.fromPreview) {
         setIsReturningFromPreview(true);
         // Clear the param so it doesn't affect future navigations
-        navigation.setParams({ fromPreview: undefined });
+        navigation.setParams({fromPreview: undefined});
       } else if (route.params?.resetCreateInvoice) {
         // Reset form when navigating away from CreateInvoice
         resetForm();
-        navigation.setParams({ resetCreateInvoice: undefined });
+        navigation.setParams({resetCreateInvoice: undefined});
       }
 
       return () => {
         // Cleanup if needed
       };
-    }, [route.params?.fromPreview, route.params?.resetCreateInvoice])
+    }, [route.params?.fromPreview, route.params?.resetCreateInvoice]),
   );
 
   const resetForm = () => {
@@ -1347,7 +1440,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             fetchCustomers(),
             fetchServices(),
             fetchProducts(),
-            fetchEmployees()
+            fetchEmployees(),
           ]);
         } catch (error) {
           logError('loadAllData', error);
@@ -1361,7 +1454,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
     loadAllData();
   }, [customerId, salonId]);
-
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -1383,8 +1475,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
   //     resetForm();
   //   }
   // }, [route.params]);
-
-
 
   // useEffect(() => {
   //   const loadInitialData = async () => {
@@ -1410,7 +1500,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           await Promise.all([
             fetchCustomers(),
             fetchServices(),
-            fetchProducts()
+            fetchProducts(),
           ]);
         } catch (error) {
           logError('loadInitialData', error);
@@ -1421,8 +1511,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
     loadInitialData();
   }, [customerId, salonId]);
 
-
-
   const handleCreateInvoice = () => {
     try {
       // console.log('Creating invoice...');
@@ -1431,21 +1519,27 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           type: 'error',
           text1: 'Invoice date is required',
           text2: 'Please select a date before generating the invoice.',
-          position: 'bottom'
+          position: 'bottom',
         });
         return;
       }
 
       const invoiceDate = selectedDate; // date selected by user
-      const dateCreated = new Date();   // current timestamp for invoice creation
+      const dateCreated = new Date(); // current timestamp for invoice creation
 
       // Log raw input arrays to debug employee data structure
       // console.log('Raw services array:', services);
       // console.log('Raw products array:', products);
 
       // Calculate totals
-      const serviceSubtotal = services.reduce((sum, service) => sum + (service.amount * service.count), 0);
-      const productSubtotal = products.reduce((sum, product) => sum + (product.amount * product.count), 0);
+      const serviceSubtotal = services.reduce(
+        (sum, service) => sum + service.amount * service.count,
+        0,
+      );
+      const productSubtotal = products.reduce(
+        (sum, product) => sum + product.amount * product.count,
+        0,
+      );
       const subtotal = serviceSubtotal + productSubtotal;
 
       // Calculate discounts
@@ -1474,11 +1568,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       function extractEmployeesFromItem(item: any) {
         // If employeeName exists, create an array with one employee object
         if (item.employeeId && item.employeeName) {
-          return [{
-            employeeId: item.employeeId,  // using name as ID since no ID provided
-            employeeName: item.employeeName,
-            employeeCommission: item.employeeCommission ? `${item.employeeCommission}%` : '0%'
-          }];
+          return [
+            {
+              employeeId: item.employeeId, // using name as ID since no ID provided
+              employeeName: item.employeeName,
+              employeeCommission: item.employeeCommission
+                ? `${item.employeeCommission}%`
+                : '0%',
+            },
+          ];
         }
         return [];
       }
@@ -1486,9 +1584,10 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       // Prepare services payload
       const servicesPayload = services.map(service => {
         const serviceTotal = service.amount * service.count;
-        const serviceDiscount = discount?.type === 'flat'
-          ? (serviceTotal / subtotal) * discount.value
-          : discount?.type === 'percentage'
+        const serviceDiscount =
+          discount?.type === 'flat'
+            ? (serviceTotal / subtotal) * discount.value
+            : discount?.type === 'percentage'
             ? (serviceTotal * discount.value) / 100
             : 0;
 
@@ -1500,16 +1599,17 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           employee: extractEmployeesFromItem(service),
           amount: service.amount,
           discountedAmount: serviceTotal - serviceDiscount,
-          serviceDiscount
+          serviceDiscount,
         };
       });
 
       // Prepare products payload
       const productsPayload = products.map(product => {
         const productTotal = product.amount * product.count;
-        const productDiscount = discount?.type === 'flat'
-          ? (productTotal / subtotal) * discount.value
-          : discount?.type === 'percentage'
+        const productDiscount =
+          discount?.type === 'flat'
+            ? (productTotal / subtotal) * discount.value
+            : discount?.type === 'percentage'
             ? (productTotal * discount.value) / 100
             : 0;
 
@@ -1522,14 +1622,20 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           amount: product.amount,
           totalAmount: productTotal,
           purchasingAmount: product.amount,
-          productDiscount
+          productDiscount,
         };
       });
 
       // Log extracted employee IDs and names
-      const serviceEmployees = servicesPayload.flatMap(s => s.employee.map(emp => emp.employeeId));
-      const productEmployees = productsPayload.flatMap(p => p.employee.map(emp => emp.employeeId));
-      const allEmployees = [...new Set([...serviceEmployees, ...productEmployees])];
+      const serviceEmployees = servicesPayload.flatMap(s =>
+        s.employee.map(emp => emp.employeeId),
+      );
+      const productEmployees = productsPayload.flatMap(p =>
+        p.employee.map(emp => emp.employeeId),
+      );
+      const allEmployees = [
+        ...new Set([...serviceEmployees, ...productEmployees]),
+      ];
 
       // console.log('Employees in services:', serviceEmployees);
       // console.log('Employees in products:', productEmployees);
@@ -1555,7 +1661,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         totalBeforeDiscount: subtotal,
         totalDiscount: discountAmount,
         afterDiscountServiceAmount: serviceSubtotal - serviceDiscountAmount,
-        afterDiscountProductAmount: productSubtotal - productDiscountAmount
+        afterDiscountProductAmount: productSubtotal - productDiscountAmount,
       };
 
       // console.log('Invoice Date (user selected):', invoiceDate);
@@ -1573,36 +1679,41 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
       //   )
       // );
 
-
       navigation.navigate('InvoicePreview', {
         invoice: invoiceData,
         mode: 'create',
         // onInvoiceCreated: resetForm,
         invoiceDate: selectedDate.toISOString(),
-        dateCreated: new Date().toISOString()
+        dateCreated: new Date().toISOString(),
       });
-
     } catch (error) {
       // console.error('Error creating invoice:', error);
       logError('Error navigating: ', Error);
       Toast.show({
         type: 'error',
         text1: 'Error creating invoice',
-        text2: error instanceof Error ? error.message : 'Unknown error occurred',
-        position: 'bottom'
+        text2:
+          error instanceof Error ? error.message : 'Unknown error occurred',
+        position: 'bottom',
       });
     }
   };
 
   // Add error boundaries to modals and other components
-  const ModalWithErrorBoundary = ({ children, name }: { children: React.ReactNode, name: string }) => {
+  const ModalWithErrorBoundary = ({
+    children,
+    name,
+  }: {
+    children: React.ReactNode;
+    name: string;
+  }) => {
     try {
       return children;
     } catch (error) {
       logError(`Modal ${name} render`, error);
       return (
-        <View style={{ padding: 20, backgroundColor: 'white' }}>
-          <Text style={{ color: 'red' }}>Error rendering {name} modal</Text>
+        <View style={{padding: 20, backgroundColor: 'white'}}>
+          <Text style={{color: 'red'}}>Error rendering {name} modal</Text>
         </View>
       );
     }
@@ -1610,36 +1721,34 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-
       {showAddInventoryModal && (
-        <View style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          zIndex: 10, // Ensure it appears above everything except the modal
-        }} />
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 10, // Ensure it appears above everything except the modal
+          }}
+        />
       )}
 
-
-      <AppMainHeader
-        title='Create Invoice'
-        leftButtonType='back'
-      />
+      <AppMainHeader title="Create Invoice" leftButtonType="back" />
 
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
-      >
-        <ScrollView style={styles.content}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}>
+        <ScrollView
+          style={styles.content}
           // keyboardShouldPersistTaps="handled"
           keyboardShouldPersistTaps="always"
           contentContainerStyle={{
             flexGrow: 1,
-            marginBottom: responsiveHeight(15), paddingBottom: responsiveHeight(15)
+            marginBottom: responsiveHeight(15),
+            paddingBottom: responsiveHeight(15),
           }}
           scrollEnabled={!dropdownVisible}
           showsVerticalScrollIndicator={false} // Add this line
@@ -1648,8 +1757,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           <View style={styles.dateSection}>
             <TouchableOpacity
               style={styles.dateButton}
-              onPress={() => setShowDatePicker(true)}
-            >
+              onPress={() => setShowDatePicker(true)}>
               {selectedDate ? (
                 <View style={styles.selectedDateContainer}>
                   <Text style={styles.dateText}>
@@ -1683,36 +1791,45 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             </TouchableOpacity>
           </View>
 
-
           {/* Customer Section - Fixed Scroll */}
-          <View style={{ position: 'relative', zIndex: 1000 }}>
+          <View style={{position: 'relative', zIndex: 1000}}>
             <View style={styles.section}>
               <View>
-                <Text style={{
-                  color: '#000',
-                  fontSize: responsiveFontSize(1.8),
-                  fontWeight: '500',
-                  marginBottom: responsiveHeight(1),
-                }}>Customer</Text>
+                <Text
+                  style={{
+                    color: '#000',
+                    fontSize: responsiveFontSize(1.8),
+                    fontWeight: '500',
+                    marginBottom: responsiveHeight(1),
+                  }}>
+                  Customer
+                </Text>
 
-                <View style={{
-                  position: 'relative',
-                  zIndex: 1000
-                }}>
-                  <View style={{ flexDirection: 'row' }}>
-                    <View style={{ flex: 1, zIndex: 10 }}>
-                      <View style={{
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: responsiveWidth(3),
-                        paddingHorizontal: responsiveWidth(4),
-                        height: responsiveHeight(6),
-                        marginBottom: responsiveHeight(1),
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        position: 'relative',
-                        zIndex: 10
-                      }}>
-                        <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
+                <View
+                  style={{
+                    position: 'relative',
+                    zIndex: 1000,
+                  }}>
+                  <View style={{flexDirection: 'row'}}>
+                    <View style={{flex: 1, zIndex: 10}}>
+                      <View
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          borderRadius: responsiveWidth(3),
+                          paddingHorizontal: responsiveWidth(4),
+                          height: responsiveHeight(6),
+                          marginBottom: responsiveHeight(1),
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          position: 'relative',
+                          zIndex: 10,
+                        }}>
+                        <MaterialIcons
+                          name="search"
+                          size={20}
+                          color="#888"
+                          style={{marginRight: 5}}
+                        />
                         <TextInput
                           style={{
                             flex: 1,
@@ -1727,7 +1844,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                           onFocus={() => {
                             fetchCustomers();
                             setDropdownVisible(true);
-                            setShowDropdown(false);        // close services dropdown
+                            setShowDropdown(false); // close services dropdown
                             setShowProductDropdown(false); // close products dropdown
                           }}
                         />
@@ -1738,13 +1855,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                               fetchCustomers();
                             }
                             setDropdownVisible(!dropdownVisible);
-                            setShowDropdown(false);        // close services dropdown
+                            setShowDropdown(false); // close services dropdown
                             setShowProductDropdown(false); // close products dropdown
-                          }}
-
-                        >
+                          }}>
                           <MaterialIcons
-                            name={dropdownVisible ? 'arrow-drop-up' : 'arrow-drop-down'}
+                            name={
+                              dropdownVisible
+                                ? 'arrow-drop-up'
+                                : 'arrow-drop-down'
+                            }
                             size={24}
                             color="#888"
                           />
@@ -1752,23 +1871,23 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       </View>
 
                       {dropdownVisible && (
-                        <View style={{
-                          left: 0,
-                          right: 0,
-                          backgroundColor: '#fff',
-                          borderRadius: responsiveWidth(2),
-                          borderWidth: 1,
-                          borderColor: '#eee',
-                          elevation: 10,
-                        }}>
+                        <View
+                          style={{
+                            left: 0,
+                            right: 0,
+                            backgroundColor: '#fff',
+                            borderRadius: responsiveWidth(2),
+                            borderWidth: 1,
+                            borderColor: '#eee',
+                            elevation: 10,
+                          }}>
                           <ScrollView
                             keyboardShouldPersistTaps="always"
                             style={{
                               maxHeight: responsiveHeight(20),
-                            }}
-                          >
-                            {filteredCustomers.length > 0
-                              ? filteredCustomers.map((item, index) => (
+                            }}>
+                            {filteredCustomers.length > 0 ? (
+                              filteredCustomers.map((item, index) => (
                                 <TouchableOpacity
                                   key={`customer-${item.value || index}`}
                                   onPress={() => {
@@ -1778,23 +1897,32 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                                   style={{
                                     paddingVertical: responsiveHeight(1),
                                     paddingHorizontal: responsiveWidth(2),
-                                    borderBottomWidth: index !== filteredCustomers.length - 1 ? 1 : 0,
+                                    borderBottomWidth:
+                                      index !== filteredCustomers.length - 1
+                                        ? 1
+                                        : 0,
                                     borderBottomColor: '#f5f5f5',
-                                  }}
-                                >
-                                  {renderCustomerItem(item, selectedCustomer === item.value)}
+                                  }}>
+                                  {renderCustomerItem(
+                                    item,
+                                    selectedCustomer === item.value,
+                                  )}
                                 </TouchableOpacity>
                               ))
-                              : (
-                                <View style={{ padding: responsiveHeight(1.5), alignItems: 'center' }}>
-                                  <Text style={{ color: '#888' }}>No customer found</Text>
-                                </View>
-                              )
-                            }
+                            ) : (
+                              <View
+                                style={{
+                                  padding: responsiveHeight(1.5),
+                                  alignItems: 'center',
+                                }}>
+                                <Text style={{color: '#888'}}>
+                                  No customer found
+                                </Text>
+                              </View>
+                            )}
                           </ScrollView>
                         </View>
                       )}
-
                     </View>
 
                     <TouchableOpacity
@@ -1809,12 +1937,11 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                         height: responsiveHeight(5.5),
                         justifyContent: 'center',
                         alignItems: 'center',
-                      }}
-                    >
+                      }}>
                       <LinearGradient
                         colors={['#E194D3', '#273186']}
-                        start={{ x: 0.65, y: 0.95 }}
-                        end={{ x: 0.41, y: 0.01 }}
+                        start={{x: 0.65, y: 0.95}}
+                        end={{x: 0.41, y: 0.01}}
                         locations={[0, 1]}
                         style={{
                           height: responsiveHeight(5),
@@ -1822,9 +1949,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                           borderRadius: responsiveHeight(3),
                           justifyContent: 'center',
                           alignItems: 'center',
-                        }}
-                      >
-                        <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                        }}>
+                        <Text
+                          style={{
+                            color: '#fff',
+                            fontSize: responsiveFontSize(2.5),
+                            fontWeight: 'bold',
+                          }}>
+                          +
+                        </Text>
                       </LinearGradient>
                     </TouchableOpacity>
                   </View>
@@ -1835,14 +1968,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                 <View style={styles.customerCard}>
                   <View style={styles.customerInfo}>
                     <Text style={styles.customerName}>{customer.name}</Text>
-                    {customer.hasName && customer.phone && customer.name !== customer.phone && (
-                      <Text style={styles.customerPhone}>{customer.phone}</Text>
-                    )}
+                    {customer.hasName &&
+                      customer.phone &&
+                      customer.name !== customer.phone && (
+                        <Text style={styles.customerPhone}>
+                          {customer.phone}
+                        </Text>
+                      )}
                   </View>
-                  <TouchableOpacity onPress={() => {
-                    handleRemoveCustomer();
-                    setSearchQuery('');
-                  }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleRemoveCustomer();
+                      setSearchQuery('');
+                    }}>
                     <MaterialIcons name="close" size={20} color="#000" />
                   </TouchableOpacity>
                 </View>
@@ -1851,28 +1989,37 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           </View>
 
           {/* Services Section */}
-          <View style={[styles.section, { zIndex: 100 }]}>
+          <View style={[styles.section, {zIndex: 100}]}>
             <View>
-              <Text style={{
-                color: '#000',
-                fontSize: responsiveFontSize(1.8),
-                fontWeight: '500',
-                marginBottom: responsiveHeight(1),
-              }}>Services*</Text>
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(1),
+                }}>
+                Services*
+              </Text>
 
-              <View style={{ flexDirection: 'row', gap: responsiveWidth(3) }}>
-                <View style={{ flex: 1, zIndex: 100 }}>
-                  <View style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    position: 'relative',
-                  }}>
-                    <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
+              <View style={{flexDirection: 'row', gap: responsiveWidth(3)}}>
+                <View style={{flex: 1, zIndex: 100}}>
+                  <View
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      position: 'relative',
+                    }}>
+                    <MaterialIcons
+                      name="search"
+                      size={20}
+                      color="#888"
+                      style={{marginRight: 5}}
+                    />
                     <TextInput
                       style={{
                         flex: 1,
@@ -1887,7 +2034,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       onFocus={() => {
                         fetchServices();
                         setShowDropdown(true);
-                        setDropdownVisible(false);     // close customers dropdown
+                        setDropdownVisible(false); // close customers dropdown
                         setShowProductDropdown(false); // close products dropdown
                       }}
                     />
@@ -1899,13 +2046,13 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       onPress={() => {
                         fetchServices();
                         setShowDropdown(!showDropdown);
-                        setDropdownVisible(false);     // close customers dropdown
+                        setDropdownVisible(false); // close customers dropdown
                         setShowProductDropdown(false); // close products dropdown
-                      }}
-
-                    >
+                      }}>
                       <MaterialIcons
-                        name={showDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}
+                        name={
+                          showDropdown ? 'arrow-drop-up' : 'arrow-drop-down'
+                        }
                         size={24}
                         color="#888"
                       />
@@ -1913,22 +2060,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                   </View>
 
                   {showDropdown && (
-                    <View style={{
-                      left: 0,
-                      right: 0,
-                      backgroundColor: '#fff',
-                      borderRadius: responsiveWidth(2),
-                      borderWidth: 1,
-                      borderColor: '#eee',
-                      elevation: 10,
-                    }}>
+                    <View
+                      style={{
+                        left: 0,
+                        right: 0,
+                        backgroundColor: '#fff',
+                        borderRadius: responsiveWidth(2),
+                        borderWidth: 1,
+                        borderColor: '#eee',
+                        elevation: 10,
+                      }}>
                       <ScrollView
                         nestedScrollEnabled={true}
                         keyboardShouldPersistTaps="always"
-                        style={{ maxHeight: responsiveHeight(20) }}
-                      >
-                        {filteredServices.length > 0
-                          ? filteredServices.map((item, index) => (
+                        style={{maxHeight: responsiveHeight(20)}}>
+                        {filteredServices.length > 0 ? (
+                          filteredServices.map((item, index) => (
                             <TouchableOpacity
                               key={`service-${item.value || index}`}
                               onPress={() => {
@@ -1938,19 +2085,27 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                               style={{
                                 paddingVertical: responsiveHeight(1),
                                 paddingHorizontal: responsiveWidth(2),
-                                borderBottomWidth: index !== filteredServices.length - 1 ? 1 : 0,
+                                borderBottomWidth:
+                                  index !== filteredServices.length - 1 ? 1 : 0,
                                 borderBottomColor: '#f5f5f5',
-                              }}
-                            >
-                              {renderServiceItem(item, selectedServiceId === item.value)}
+                              }}>
+                              {renderServiceItem(
+                                item,
+                                selectedServiceId === item.value,
+                              )}
                             </TouchableOpacity>
                           ))
-                          : (
-                            <View style={{ padding: responsiveHeight(1.5), alignItems: 'center' }}>
-                              <Text style={{ color: '#888' }}>No services found</Text>
-                            </View>
-                          )
-                        }
+                        ) : (
+                          <View
+                            style={{
+                              padding: responsiveHeight(1.5),
+                              alignItems: 'center',
+                            }}>
+                            <Text style={{color: '#888'}}>
+                              No services found
+                            </Text>
+                          </View>
+                        )}
                       </ScrollView>
                     </View>
                   )}
@@ -1961,20 +2116,19 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                     // setShowAddServiceFormModal(true);
                     setServiceModalData({
                       id: '',
-                      name: '',         // <=== always pass blank for "+" button!
+                      name: '', // <=== always pass blank for "+" button!
                       amount: 0,
                       count: 1,
                       employeeId: '',
                       employeeName: '',
-                      employeeCommission: 0
+                      employeeCommission: 0,
                     });
                     setShowAddServiceFormModal(true);
-                  }}
-                >
+                  }}>
                   <LinearGradient
                     colors={['#E194D3', '#273186']}
-                    start={{ x: 0.65, y: 0.95 }}
-                    end={{ x: 0.41, y: 0.01 }}
+                    start={{x: 0.65, y: 0.95}}
+                    end={{x: 0.41, y: 0.01}}
                     locations={[0, 1]}
                     style={{
                       height: responsiveHeight(5),
@@ -1982,31 +2136,42 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       borderRadius: responsiveHeight(3),
                       justifyContent: 'center',
                       alignItems: 'center',
-                    }}
-                  >
-                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                    }}>
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: 'bold',
+                      }}>
+                      +
+                    </Text>
                   </LinearGradient>
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Display selected services */}
-            {services.map((service) => (
+            {services.map(service => (
               <View key={service.id} style={styles.serviceCard}>
                 <View style={styles.serviceInfo}>
                   <View style={styles.serviceHeader}>
                     <Text style={styles.serviceName}>
                       {capitalizeFirstLetter(service.name)} ×{service.count}
                     </Text>
-                    <Text style={styles.serviceEmployee}>{capitalizeFirstLetter(service.employeeName)}</Text>
+                    <Text style={styles.serviceEmployee}>
+                      {capitalizeFirstLetter(service.employeeName)}
+                    </Text>
                   </View>
                 </View>
                 <View style={styles.servicePriceContainer}>
                   <Text style={styles.servicePrice}>₹ {service.amount}</Text>
-                  <Text style={styles.serviceCommission}>{service.employeeCommission}%</Text>
+                  <Text style={styles.serviceCommission}>
+                    {service.employeeCommission}%
+                  </Text>
                 </View>
                 <View style={styles.serviceCommissionContainer}>
-                  <TouchableOpacity onPress={() => handleRemoveService(service.id)}>
+                  <TouchableOpacity
+                    onPress={() => handleRemoveService(service.id)}>
                     <MaterialIcons name="close" size={20} color="#000" />
                   </TouchableOpacity>
                 </View>
@@ -2015,28 +2180,37 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           </View>
 
           {/* Products Section */}
-          <View style={[styles.section, { zIndex: 10 }]}>
+          <View style={[styles.section, {zIndex: 10}]}>
             <View>
-              <Text style={{
-                color: '#000',
-                fontSize: responsiveFontSize(1.8),
-                fontWeight: '500',
-                marginBottom: responsiveHeight(1),
-              }}>Products</Text>
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: responsiveFontSize(1.8),
+                  fontWeight: '500',
+                  marginBottom: responsiveHeight(1),
+                }}>
+                Products
+              </Text>
 
-              <View style={{ flexDirection: 'row', gap: responsiveWidth(3) }}>
-                <View style={{ flex: 1, zIndex: 10 }}>
-                  <View style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    position: 'relative',
-                  }}>
-                    <MaterialIcons name="search" size={20} color="#888" style={{ marginRight: 5 }} />
+              <View style={{flexDirection: 'row', gap: responsiveWidth(3)}}>
+                <View style={{flex: 1, zIndex: 10}}>
+                  <View
+                    style={{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      position: 'relative',
+                    }}>
+                    <MaterialIcons
+                      name="search"
+                      size={20}
+                      color="#888"
+                      style={{marginRight: 5}}
+                    />
                     <TextInput
                       style={{
                         flex: 1,
@@ -2051,8 +2225,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       onFocus={() => {
                         fetchProducts();
                         setShowProductDropdown(true);
-                        setDropdownVisible(false);     // close customers dropdown
-                        setShowDropdown(false);        // close services dropdown
+                        setDropdownVisible(false); // close customers dropdown
+                        setShowDropdown(false); // close services dropdown
                       }}
                     />
                     <TouchableOpacity
@@ -2065,13 +2239,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                           fetchProducts();
                         }
                         setShowProductDropdown(!showProductDropdown);
-                        setDropdownVisible(false);     // close customers dropdown
-                        setShowDropdown(false);        // close services dropdown
-                      }}
-
-                    >
+                        setDropdownVisible(false); // close customers dropdown
+                        setShowDropdown(false); // close services dropdown
+                      }}>
                       <MaterialIcons
-                        name={showProductDropdown ? 'arrow-drop-up' : 'arrow-drop-down'}
+                        name={
+                          showProductDropdown
+                            ? 'arrow-drop-up'
+                            : 'arrow-drop-down'
+                        }
                         size={24}
                         color="#888"
                       />
@@ -2079,22 +2255,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                   </View>
 
                   {showProductDropdown && (
-                    <View style={{
-                      left: 0,
-                      right: 0,
-                      backgroundColor: '#fff',
-                      borderRadius: responsiveWidth(2),
-                      borderWidth: 1,
-                      borderColor: '#eee',
-                      elevation: 10,
-                    }}>
+                    <View
+                      style={{
+                        left: 0,
+                        right: 0,
+                        backgroundColor: '#fff',
+                        borderRadius: responsiveWidth(2),
+                        borderWidth: 1,
+                        borderColor: '#eee',
+                        elevation: 10,
+                      }}>
                       <ScrollView
                         nestedScrollEnabled={true}
                         keyboardShouldPersistTaps="always"
-                        style={{ maxHeight: responsiveHeight(20) }}
-                      >
-                        {filteredProducts.length > 0
-                          ? filteredProducts.map((item, index) => (
+                        style={{maxHeight: responsiveHeight(20)}}>
+                        {filteredProducts.length > 0 ? (
+                          filteredProducts.map((item, index) => (
                             <TouchableOpacity
                               key={`product-${item.value || index}`}
                               onPress={() => {
@@ -2104,35 +2280,41 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                               style={{
                                 paddingVertical: responsiveHeight(1),
                                 paddingHorizontal: responsiveWidth(2),
-                                borderBottomWidth: index !== filteredProducts.length - 1 ? 1 : 0,
+                                borderBottomWidth:
+                                  index !== filteredProducts.length - 1 ? 1 : 0,
                                 borderBottomColor: '#f5f5f5',
-                              }}
-                            >
-                              {renderProductItem(item, selectedProductId === item.value)}
+                              }}>
+                              {renderProductItem(
+                                item,
+                                selectedProductId === item.value,
+                              )}
                             </TouchableOpacity>
                           ))
-                          : (
-                            <View style={{ padding: responsiveHeight(1.5), alignItems: 'center' }}>
-                              <Text style={{ color: '#888' }}>No product found</Text>
-                            </View>
-                          )
-                        }
+                        ) : (
+                          <View
+                            style={{
+                              padding: responsiveHeight(1.5),
+                              alignItems: 'center',
+                            }}>
+                            <Text style={{color: '#888'}}>
+                              No product found
+                            </Text>
+                          </View>
+                        )}
                       </ScrollView>
                     </View>
                   )}
-
                 </View>
 
                 <TouchableOpacity
                   onPress={() => {
                     // Always open AddInventoryModal when "+" is clicked
                     setShowAddInventoryModal(true);
-                  }}
-                >
+                  }}>
                   <LinearGradient
                     colors={['#E194D3', '#273186']}
-                    start={{ x: 0.65, y: 0.95 }}
-                    end={{ x: 0.41, y: 0.01 }}
+                    start={{x: 0.65, y: 0.95}}
+                    end={{x: 0.41, y: 0.01}}
                     locations={[0, 1]}
                     style={{
                       height: responsiveHeight(5),
@@ -2140,16 +2322,22 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                       borderRadius: responsiveHeight(3),
                       justifyContent: 'center',
                       alignItems: 'center',
-                    }}
-                  >
-                    <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                    }}>
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: responsiveFontSize(2.5),
+                        fontWeight: 'bold',
+                      }}>
+                      +
+                    </Text>
                   </LinearGradient>
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Display selected products */}
-            {products.map((product) => (
+            {products.map(product => (
               <View key={product.id} style={styles.serviceCard}>
                 <View style={styles.serviceInfo}>
                   <View style={styles.serviceHeader}>
@@ -2172,7 +2360,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                   )}
                 </View>
                 <View style={styles.serviceCommissionContainer}>
-                  <TouchableOpacity onPress={() => handleRemoveProduct(product.id)}>
+                  <TouchableOpacity
+                    onPress={() => handleRemoveProduct(product.id)}>
                     <MaterialIcons name="close" size={20} color="#000" />
                   </TouchableOpacity>
                 </View>
@@ -2191,11 +2380,15 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             {discount && (
               <View style={styles.discountCard}>
                 <Text style={styles.discountType}>
-                  {discount.type === 'flat' ? 'Flat Discount' : 'Percentage Discount'}
+                  {discount.type === 'flat'
+                    ? 'Flat Discount'
+                    : 'Percentage Discount'}
                 </Text>
                 <View style={styles.discountInfo}>
                   <Text style={styles.discountAmount}>
-                    {discount.type === 'flat' ? `₹${discount.value}` : `${discount.value}%`}
+                    {discount.type === 'flat'
+                      ? `₹${discount.value}`
+                      : `${discount.value}%`}
                   </Text>
                   <TouchableOpacity onPress={handleRemoveDiscount}>
                     <MaterialIcons name="close" size={20} color="#000" />
@@ -2213,40 +2406,46 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
                 <TouchableOpacity
                   style={[
                     styles.paymentOption,
-                    paymentMode === 'Cash' && styles.paymentOptionSelected
+                    paymentMode === 'Cash' && styles.paymentOptionSelected,
                   ]}
-                  onPress={() => handlePaymentModeChange('Cash')}
-                >
-                  <Text style={[
-                    styles.paymentOptionText,
-                    paymentMode === 'Cash' && styles.paymentOptionTextSelected
-                  ]}>Cash</Text>
+                  onPress={() => handlePaymentModeChange('Cash')}>
+                  <Text
+                    style={[
+                      styles.paymentOptionText,
+                      paymentMode === 'Cash' &&
+                        styles.paymentOptionTextSelected,
+                    ]}>
+                    Cash
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
                     styles.paymentOption,
-                    paymentMode === 'Online' && styles.paymentOptionSelected
+                    paymentMode === 'Online' && styles.paymentOptionSelected,
                   ]}
-                  onPress={() => handlePaymentModeChange('Online')}
-                >
-                  <Text style={[
-                    styles.paymentOptionText,
-                    paymentMode === 'Online' && styles.paymentOptionTextSelected
-                  ]}>Online</Text>
+                  onPress={() => handlePaymentModeChange('Online')}>
+                  <Text
+                    style={[
+                      styles.paymentOptionText,
+                      paymentMode === 'Online' &&
+                        styles.paymentOptionTextSelected,
+                    ]}>
+                    Online
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
           </View>
 
-          <View style={{
-          }}>
+          <View style={{}}>
             {/* Total Amount */}
             <View style={styles.totalSection}>
               <Text style={styles.totalLabel}>Total Amount</Text>
-              <Text style={[
-                styles.totalAmount,
-                calculateTotal() < 0 && { color: 'red' }
-              ]}>
+              <Text
+                style={[
+                  styles.totalAmount,
+                  calculateTotal() < 0 && {color: 'red'},
+                ]}>
                 {calculateTotal() < 0 ? '- ₹ ' : '₹ '}
                 {formatIndianCurrency(Math.abs(calculateTotal()))}
               </Text>
@@ -2255,29 +2454,30 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             <TouchableOpacity
               style={[
                 styles.generateButton,
-                (!services.length && !products.length || calculateTotal() < 0) && styles.disabledButton
+                ((!services.length && !products.length) ||
+                  calculateTotal() < 0) &&
+                  styles.disabledButton,
               ]}
               onPress={handleCreateInvoice}
-              disabled={(!services.length && !products.length) || calculateTotal() < 0}
-            >
+              disabled={
+                (!services.length && !products.length) || calculateTotal() < 0
+              }>
               <LinearGradient
                 colors={['#E194D3', '#273186']}
-                start={{ x: 0.65, y: 0.95 }}
-                end={{ x: 0.41, y: 0.01 }}
+                start={{x: 0.65, y: 0.95}}
+                end={{x: 0.41, y: 0.01}}
                 locations={[0, 1]}
-                style={styles.generateButtonGradient}
-              >
+                style={styles.generateButtonGradient}>
                 <Text style={styles.generateButtonText}>
-                  {calculateTotal() < 0 ? 'Total Amount Cannot Be Negative' : 'Generate Bill'}
+                  {calculateTotal() < 0
+                    ? 'Total Amount Cannot Be Negative'
+                    : 'Generate Bill'}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>
         </ScrollView>
-
       </KeyboardAvoidingView>
-
-
 
       <ErrorBoundary>
         <ModalWithErrorBoundary name="AddServiceForm">
@@ -2308,7 +2508,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           <AddServiceModal
             visible={showAddServiceModal}
             onClose={() => setShowAddServiceModal(false)}
-            onServiceAdd={(newService) => {
+            onServiceAdd={newService => {
               setServices(prev => [...prev, newService]);
               setShowAddServiceModal(false);
             }}
@@ -2321,7 +2521,6 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
         </ModalWithErrorBoundary>
       </ErrorBoundary>
 
-
       <ErrorBoundary>
         <ModalWithErrorBoundary name="AddInventoryModal">
           <AddInventoryModal
@@ -2330,7 +2529,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             onClose={() => {
               setShowAddInventoryModal(false);
               fetchProducts(); // This will reload the products list
-              setAddInventoryModalPrefillName("");
+              setAddInventoryModalPrefillName('');
             }}
             onProductAdded={handleNewProductAdded}
             customerIds={customerId}
@@ -2345,7 +2544,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           <AddProductModal
             visible={showAddProductModal}
             onClose={() => setShowAddProductModal(false)}
-            onProductAdd={(newProduct) => {
+            onProductAdd={newProduct => {
               setProducts(prev => [...prev, newProduct]);
               setShowAddProductModal(false);
             }}
@@ -2367,7 +2566,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           onChange={handleDateChange}
         />
       )}
-      <ErrorBoundary>
+      {/* <ErrorBoundary>
         <ModalWithErrorBoundary name="AddCustomer">
           <AddCustomerModal
             visible={showAddCustomerForm && !isProcessingCustomer} // Ensure modal stays closed during processing
@@ -2386,6 +2585,25 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
             onSubmit={handleAddNewCustomer}
           />
         </ModalWithErrorBoundary>
+      </ErrorBoundary> */}
+
+      <ErrorBoundary>
+        <ModalWithErrorBoundary name="AddCustomer">
+          <AddCustomerModal
+            visible={showAddCustomerForm} // 👈 ab yaha !isProcessingCustomer hata diya
+            onClose={() => {
+              setShowAddCustomerForm(false);
+              setPrefilledModalData({
+                clientName: '',
+                clientPhoneNumber: '',
+              });
+            }}
+            salonId={salonId}
+            customerId={customerId}
+            prefilledData={prefilledModalData}
+            onSubmit={handleAddNewCustomer}
+          />
+        </ModalWithErrorBoundary>
       </ErrorBoundary>
 
       <ErrorBoundary>
@@ -2393,14 +2611,14 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({ navigation, route }) => {
           <AddDiscount
             visible={showAddDiscountModal}
             onClose={() => setShowAddDiscountModal(false)}
-            onDiscountAdd={(newDiscount) => {
+            onDiscountAdd={newDiscount => {
               setDiscount(newDiscount);
               setShowAddDiscountModal(false);
             }}
           />
         </ModalWithErrorBoundary>
       </ErrorBoundary>
-      <CustomToastModal/>
+      <CustomToastModal />
     </SafeAreaView>
   );
 };
