@@ -286,12 +286,34 @@ const ExpenseCreate = () => {
 }, []);
 
 
-  useEffect(() => {
-    const fetchExpenseCategories = async () => {
+  // useEffect(() => {
+  //   const fetchExpenseCategories = async () => {
+  //     try {
+  //       if (customerIds && salonId) {
+  //         const response = await getExpenseCategories(customerIds, salonId);
+  //         if (response?.data) {
+  //           const activeCategories = response.data.filter(
+  //             category => category.expenseCategoryStatus === 'active'
+  //           );
+  //           setExpenseCategories(activeCategories);
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching expense categories:', error);
+  //     }
+  //   };
+
+  //   fetchExpenseCategories();
+  // }, [customerIds, salonId]);
+
+  // Optimize expense data loading
+  
+  const fetchExpenseCategories = async () => {
       try {
         if (customerIds && salonId) {
           const response = await getExpenseCategories(customerIds, salonId);
           if (response?.data) {
+            console.log('Respo', JSON.stringify(response, null, 2));
             const activeCategories = response.data.filter(
               category => category.expenseCategoryStatus === 'active'
             );
@@ -303,10 +325,10 @@ const ExpenseCreate = () => {
       }
     };
 
-    fetchExpenseCategories();
-  }, [customerIds, salonId]);
-
-  // Optimize expense data loading
+    useEffect(() => {
+      fetchExpenseCategories();
+    }, [customerIds, salonId]);
+  
   useEffect(() => {
     if (!customerIds || !salonId) return;
 
@@ -2283,6 +2305,7 @@ const ExpenseCreate = () => {
                               }
                             }}
                             onFocus={() => {
+                              fetchExpenseCategories();
                               fetchEmployees(),
                                 setShowDropdown(true)
                             }}

@@ -4929,6 +4929,7 @@ const EmployeeProfileScreen = () => {
                         color: '#000000',
                         fontSize: responsiveFontSize(1.7),
                       }}
+                      activeColor="#E194D3"
                       containerStyle={{
                         borderRadius: responsiveWidth(2),
                         // marginHorizontal: responsiveWidth(0.5),

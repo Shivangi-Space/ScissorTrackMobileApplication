@@ -32,6 +32,9 @@ import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 import AddButton from '../../@ui/AddButton/AddButton';
 import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
+import QRCodeScanner from 'react-native-qrcode-scanner';
+import { PermissionsAndroid } from 'react-native';
+import { ToastAndroid, Linking, Alert } from 'react-native';
 
 
 const Inventory = () => {
@@ -65,66 +68,136 @@ const Inventory = () => {
 
   // Add keyboard visibility state
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-  
+
+  // Scanner Things 1
+
+
+  // const [isScannerVisible, setIsScannerVisible] = useState(false);
+  // // New state for camera permission
+  // const [hasCameraPermission, setHasCameraPermission] = useState(false);
+
+  // const requestCameraPermission = async () => {
+  //   if (Platform.OS === 'android') {
+  //     try {
+  //       const hasPermission = await PermissionsAndroid.check(
+  //         PermissionsAndroid.PERMISSIONS.CAMERA
+  //       );
+
+  //       if (hasPermission) {
+  //         setHasCameraPermission(true);
+  //         setIsScannerVisible(true);
+  //         return;
+  //       }
+
+  //       const granted = await PermissionsAndroid.request(
+  //         PermissionsAndroid.PERMISSIONS.CAMERA,
+  //         {
+  //           title: 'Camera Permission',
+  //           message: 'App needs access to your camera to scan QR codes',
+  //           buttonNeutral: 'Ask Me Later',
+  //           buttonNegative: 'Cancel',
+  //           buttonPositive: 'OK',
+  //         }
+  //       );
+
+  //       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+  //         setHasCameraPermission(true);
+  //         setIsScannerVisible(true);
+  //       } else if (granted === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+  //         ToastAndroid.show('Camera permission denied permanently. Please allow it from settings.', ToastAndroid.LONG);
+  //         // Optionally alert with button to open app settings
+  //         Alert.alert(
+  //           'Camera Permission',
+  //           'Camera permission denied permanently. You can enable it from app settings.',
+  //           [
+  //             { text: 'Cancel', style: 'cancel' },
+  //             { text: 'Open Settings', onPress: () => Linking.openSettings() },
+  //           ]
+  //         );
+  //       } else {
+  //         ToastAndroid.show('Camera permission denied', ToastAndroid.SHORT);
+  //       }
+  //     } catch (err) {
+  //       console.warn(err);
+  //       ToastAndroid.show('Failed to request camera permission', ToastAndroid.SHORT);
+  //     }
+  //   } else {
+  //     // iOS flow - directly open scanner
+  //     setHasCameraPermission(true);
+  //     setIsScannerVisible(true);
+  //   }
+  // };
+
+  // const onPressScannerIcon = () => {
+  //   requestCameraPermission();
+  // };
+
   // Add keyboard listeners
-useEffect(() => {
-  const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-    setIsKeyboardVisible(true);
-  });
-  const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-    setIsKeyboardVisible(false);
-  });
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setIsKeyboardVisible(true);
+    });
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setIsKeyboardVisible(false);
+    });
 
-  return () => {
-    keyboardDidShowListener.remove();
-    keyboardDidHideListener.remove();
-  };
-}, []);
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
 
-  const validateInventoryName = (name) => {
+  const validateInventoryName = (name: string | any[]) => {
     if (name.length > 100) {
       return 'Inventory name cannot exceed 100 characters';
     }
     return '';
   };
 
-  const validateCategoryName = (name) => {
+  const validateCategoryName = (name: string | any[]) => {
     if (name.length > 50) {
       return 'Category name cannot exceed 50 characters';
     }
     return '';
   };
 
-  const validateBrandName = (name) => {
+  const validateBrandName = (name: string | any[]) => {
     if (name.length > 50) {
       return 'Brand name cannot exceed 50 characters';
     }
     return '';
   };
 
-  const validatePrice = (price) => {
+  const validatePrice = (price: string | any[]) => {
     if (price.length > 10) {
       return 'Price cannot exceed more than 10 digits';
     }
     return '';
   };
 
-  const validateStock = (stock) => {
+  const validateCostPrice = (costPrice: string | any[]) => {
+    if (costPrice.length > 10) {
+      return 'Cost price cannot exceed more than 10 digits';
+    }
+    return '';
+  }
+
+  const validateStock = (stock: string | any[]) => {
     if (stock.length > 5) {
       return 'Stock Quantity cannot be more than 5 digits';
     }
     return '';
   };
 
-  const validateSKUFormat = (sku) => {
+  const validateSKUFormat = (sku: string) => {
     if (sku && !/^[A-Z0-9_-]+$/.test(sku)) {
       return 'Only uppercase letters, numbers, hyphens, and underscores are allowed.';
     }
     return '';
   };
 
-  const validateSKU = (sku) => {
+  const validateSKU = (sku: string | any[]) => {
     if (sku.length > 30) {
       return 'SKU cannot exceed 30 characters';
     } else
@@ -140,6 +213,8 @@ useEffect(() => {
       validationError = validateInventoryName(value);
     } else if (field === 'price') {
       validationError = validatePrice(value);
+    } else if (field === 'costPrice') {
+      validationError = validateCostPrice(value); // Ya custom validation banalo
     } else if (field === 'stock') {
       validationError = validateStock(value);
     } else if (field === 'sku') {
@@ -162,6 +237,7 @@ useEffect(() => {
     name: '',
     brand: '',
     price: '',
+    costPrice: '',
     stock: '',
     category: '',
     inventoryType: '',
@@ -186,14 +262,60 @@ useEffect(() => {
       name: '',
       brand: '',
       price: '',
+      costPrice: '',
       stock: '',
       category: '',
-      inventoryType: '', // Reset to default
+      inventoryType: '',
       sku: ''
     });
+
     setSelectedBrand(null);
     setSelectedProductCategory(null);
   };
+
+  // Scanner Things 2
+
+  // const toggleScannerModal = () => {
+  //   setIsScannerVisible(!isScannerVisible);
+  // };
+
+  // const onSuccess = (e) => {
+  //   try {
+  //     const scannedData = JSON.parse(e.data); // Assume JSON encoded object with keys matching form fields; adjust parsing as per QR data format
+  //     setProductFormData(prev => ({
+  //       ...prev,
+  //       name: scannedData.name || '',
+  //       price: scannedData.price?.toString() || '',
+  //       costPrice: scannedData.costPrice?.toString() || '',
+  //       stock: scannedData.stock?.toString() || '',
+  //       sku: scannedData.sku || '',
+  //       category: scannedData.category || '',
+  //       inventoryType: scannedData.inventoryType || ''
+  //     }));
+
+  //     // Optionally set brand from scanned data, else keep it empty
+  //     // find matching brand object from brands list
+  //     if (scannedData.brand) {
+  //       const matchedBrand = brands.find(b => b.brandName.toLowerCase() === scannedData.brand.toLowerCase());
+  //       if (matchedBrand) {
+  //         setSelectedBrand(matchedBrand);
+  //       }
+  //     }
+
+  //     setIsScannerVisible(false);
+  //     setIsModalVisible(true);  // show the Add Inventory modal with filled details
+  //   } catch (error) {
+  //     console.error('Invalid QR code format', error);
+  //     Toast.show({
+  //       text1: 'Invalid QR code data',
+  //       type: 'error',
+  //       position: 'bottom',
+  //       visibilityTime: 2000
+  //     });
+  //     setIsScannerVisible(false);
+  //   }
+  // };
+
 
   // Update the search handler
   const handleSearch = (text: string) => {
@@ -232,6 +354,7 @@ useEffect(() => {
     name: '',
     brand: '',
     price: '',
+    costPrice: '',
     stock: '',
     sku: '',
     category: '',
@@ -560,7 +683,7 @@ useEffect(() => {
     }
 
     try {
-       setIsAddingBrand(true);
+      setIsAddingBrand(true);
       const brandPayload = {
         customerId: customerIds,
         salonId: salonId,
@@ -633,6 +756,7 @@ useEffect(() => {
       // Validate fields
       const nameError = validateInventoryName(productFormData.name);
       const priceError = validatePrice(productFormData.price);
+      const costPriceError = validateCostPrice(productFormData.costPrice);
       const stockError = validateStock(productFormData.stock);
       const skuError = productFormData.sku ? validateSKU(productFormData.sku) : ''; // Only validate SKU if it exists
 
@@ -640,6 +764,7 @@ useEffect(() => {
         name: !productFormData.name ? 'This field is required' : nameError,
         brand: !selectedBrand ? 'This field is required' : '',
         price: !productFormData.price ? 'This field is required' : priceError,
+        costPrice: !productFormData.costPrice ? 'This field is required' : costPriceError,
         stock: !productFormData.stock ? 'This field is required' : stockError,
         category: !selectedProductCategory ? 'This field is required' : '',
         inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
@@ -661,6 +786,7 @@ useEffect(() => {
         productName: productFormData.name,
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
+        costPrice: parseFloat(productFormData.costPrice),
         productCategoryId: selectedProductCategory.categoryId,
         sku: productFormData.sku || null, // Ensure SKU is null if empty
         stockDetails: {
@@ -690,6 +816,7 @@ useEffect(() => {
           name: '',
           brand: '',
           price: '',
+          costPrice: '',
           stock: '',
           category: '',
           inventoryType: '',
@@ -845,10 +972,10 @@ useEffect(() => {
                 />
               }>
               {isLoadingProducts ? (
-                 <View style={styles.centerContainer}>
-              <ActivityIndicator size="large" color="#8A2BE2" />
-              <Text style={styles.loadingText}>Loading inventory...</Text>
-            </View>
+                <View style={styles.centerContainer}>
+                  <ActivityIndicator size="large" color="#8A2BE2" />
+                  <Text style={styles.loadingText}>Loading inventory...</Text>
+                </View>
               ) : productsError ? (
                 <Text style={styles.errorText}>{productsError}</Text>
               ) : productsList.length === 0 ? (
@@ -938,7 +1065,7 @@ useEffect(() => {
               <Text style={styles.loadingText}>Loading inventory...</Text>
             </View>
           ) : (
-             <View style={[
+            <View style={[
               {
                 marginTop: responsiveHeight(4.2),
                 marginBottom: responsiveHeight(0)
@@ -962,7 +1089,7 @@ useEffect(() => {
                   <Text style={styles.emptyStateSubtitle}>
                     {/* No results found for your search */}
                     We couldn't find any employees matching "{searchText}"
-                        {'\n'}Try adjusting your search or add a new employee.
+                    {'\n'}Try adjusting your search or add a new employee.
                   </Text>
                 </>
               ) : (
@@ -979,11 +1106,47 @@ useEffect(() => {
         </View>
       </View>
 
+      {/* Scanner things 3 */}
+
+      {/* Scanner Add */}
+      {/* <TouchableOpacity onPress={onPressScannerIcon} style={{ marginLeft: 10 }}>
+        <Icon name="qr-code-scanner" size={28} color="#273186" />
+      </TouchableOpacity> */}
+
+
       <AddButton
         onPress={() => setIsModalVisible(true)}
         containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} // override default position
       />
 
+      {/* Scanner Things 4 */}
+
+      {/* Scanner Modal */}
+      {/* <Modal
+        isVisible={isScannerVisible}
+        onBackdropPress={toggleScannerModal}
+        style={{ margin: 0, flex: 1, justifyContent: 'center', alignItems: 'center' }}
+      >
+        <View style={{ flex: 1, width: '100%' }}>
+          <QRCodeScanner
+            onRead={onSuccess}
+            reactivate={true}
+            showMarker={true}
+            androidCameraPermissionOptions={{
+              title: 'Permission to use camera',
+              message: 'We need your permission to use your camera',
+              buttonPositive: 'OK',
+              buttonNegative: 'Cancel',
+            }}
+            topContent={<Text style={{ fontSize: 18, padding: 16, color: '#fff' }}>Scan QR code to fill inventory details</Text>}
+            bottomContent={
+              <TouchableOpacity onPress={toggleScannerModal} style={{ padding: 16 }}>
+                <Text style={{ color: 'red' }}>Cancel</Text>
+              </TouchableOpacity>
+            }
+          />
+        </View>
+      </Modal> */}
 
       {/* Add Product Modal */}
       <Modal
@@ -1449,6 +1612,46 @@ useEffect(() => {
                   }}>{formErrors.price}</Text>
                 )}
               </View>
+
+              <View style={{ marginBottom: responsiveHeight(1) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1)
+                }}>Cost price *</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    fontSize: responsiveFontSize(1.7),
+                    marginHorizontal: responsiveWidth(3.5),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter cost price"
+                  placeholderTextColor="grey"
+                  keyboardType="numeric"
+                  value={productFormData.costPrice}
+                  onChangeText={(value) => handleInputChange('costPrice', value)}
+                />
+                {/* Optionally error bhi dikha sakte ho */}
+                {formErrors.costPrice && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(3.5),
+                    marginBottom: responsiveHeight(1),
+                  }}>{formErrors.costPrice}</Text>
+                )}
+              </View>
+
 
               <View style={{ marginBottom: responsiveHeight(1) }}>
                 <Text style={{
@@ -2133,8 +2336,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: responsiveWidth(4),
-     paddingTop: responsiveHeight(30),
-     paddingBottom: responsiveHeight(35),
+    paddingTop: responsiveHeight(30),
+    paddingBottom: responsiveHeight(35),
     //  backgroundColor: 'red'
   },
   emptyStateImage: {
@@ -2166,7 +2369,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: responsiveHeight(2),
     fontSize: responsiveFontSize(2),
-     fontWeight: '500',
+    fontWeight: '500',
     color: '#8A2BE2',
   },
   errorMessage: {

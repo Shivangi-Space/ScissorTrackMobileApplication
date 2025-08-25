@@ -94,6 +94,15 @@ const SingleProduct = () => {
       return; // Don't update the state if limit exceeded
     }
 
+    if (field === 'costPrice' && value.length > 10) {
+      setFormErrors(prev => ({
+        ...prev,
+        [field]: 'Cost price cannot exceed more than 10 digits'
+      }));
+      return;
+    }
+
+
     // Add validation for stock operation quantity
     if (field === 'stockOperationQuantity' && value.length > 5) {
       setFormErrors(prev => ({
@@ -176,6 +185,7 @@ const SingleProduct = () => {
     name: product?.productName || '-',
     brand: product?.brand || '-',
     price: product?.price?.toString() || '-',
+    costPrice: product?.costPrice?.toString() || '',
     stock: product?.stockDetails?.stockQuantity?.toString() || '',
     currentStock: product?.stockDetails?.currentStock?.toString() || '',
     minimumStock: product?.stockDetails?.minimumStock?.toString() || '5',
@@ -227,6 +237,7 @@ const SingleProduct = () => {
     name: '',
     brand: '',
     price: '',
+    costPrice: '',
     stock: '',
     currentStock: '',
     minimumStock: '',
@@ -582,6 +593,7 @@ const SingleProduct = () => {
           name: productData.productName || '',
           brand: productData.brand?.brandId || '',
           price: productData.price?.toString() || '',
+          costPrice: productData.costPrice?.toString() || '',
           stock: productData.stockDetails?.stockQuantity?.toString() || '',
           currentStock: productData.stockDetails?.currentStock?.toString() || '',
           minimumStock: productData.stockDetails?.minimumStock?.toString() || '',
@@ -1033,6 +1045,7 @@ const SingleProduct = () => {
       const hasValidationErrors =
         formErrors.name ||
         formErrors.price ||
+        formErrors.costPrice ||
         formErrors.sku ||
         formErrors.stockOperationQuantity;
 
@@ -1051,6 +1064,7 @@ const SingleProduct = () => {
       const hasCharacterLimitErrors =
         formErrors.name === 'Inventory name cannot exceed 100 characters' ||
         formErrors.price === 'Price cannot exceed more than 10 digits' ||
+        formErrors.costPrice === 'Cost price cannot exceed more than 10 digits' ||
         formErrors.stockOperationQuantity === 'Stock quantity cannot be more than 5 digits' ||
         formErrors.sku === 'SKU cannot exceed 30 characters';
 
@@ -1078,6 +1092,7 @@ const SingleProduct = () => {
         name: !updateFormData.name ? 'This field is required' : '',
         brand: !brandIdToUse ? 'This field is required' : '',
         price: !updateFormData.price ? 'This field is required' : '',
+        costPrice: !updateFormData.costPrice ? 'This field is required' : '',
         category: !categoryIdToUse ? 'This field is required' : '',
         stockOperationQuantity: stockOperation && !stockOperationQuantity ? 'Stock quantity is required when operation is selected' : '',
       };
@@ -1119,6 +1134,7 @@ const SingleProduct = () => {
         brandId: brandIdToUse,
         sku: skuToUse,
         price: parseFloat(updateFormData.price),
+        costPrice: parseFloat(updateFormData.costPrice),
         productCategoryId: categoryIdToUse,
       };
 
@@ -1300,6 +1316,7 @@ const SingleProduct = () => {
       name: currentProduct?.productName || '',
       brand: currentProduct?.brand?.brandId || '',
       price: currentProduct?.price?.toString() || '',
+      costPrice: currentProduct?.costPrice?.toString() || '',
       currentStock: currentProduct?.stockDetails?.currentStock?.toString() || '',
       minimumStock: currentProduct?.stockDetails?.minimumStock != null &&
         currentProduct.stockDetails.minimumStock !== 0
@@ -1317,6 +1334,7 @@ const SingleProduct = () => {
       name: '',
       brand: '',
       price: '',
+      costPrice: '',
       stock: '',
       category: '',
       currentStock: '',
@@ -1951,7 +1969,7 @@ const SingleProduct = () => {
                         borderRadius: responsiveWidth(2)
                       }}
                       showsVerticalScrollIndicator={true}
-                      activeColor="#F4F6F8"
+                      activeColor="#E194D3"
                       data={productCategories}
                       maxHeight={responsiveHeight(40)}
                       labelField="categoryName"
@@ -2297,6 +2315,42 @@ const SingleProduct = () => {
                     }}>{formErrors.price}</Text>
                   )}
                 </View>
+
+                <View style={{ marginBottom: responsiveHeight(0) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1)
+                  }}>Cost Price *</Text>
+                  <TextInput
+                    style={[{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }, formErrors.costPrice && styles.inputError]}
+                    placeholder="Enter cost price"
+                    placeholderTextColor="grey"
+                    keyboardType="numeric"
+                    value={updateFormData?.costPrice}
+                    onChangeText={(value) => handleUpdateInputChange('costPrice', value)}
+                  />
+                  {formErrors.costPrice && (
+                    <Text style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginBottom: responsiveHeight(1),
+                    }}>{formErrors.costPrice}</Text>
+                  )}
+                </View>
+
 
                 {/* <View style={{ marginBottom: responsiveHeight(0) }}>
                   <Text style={{

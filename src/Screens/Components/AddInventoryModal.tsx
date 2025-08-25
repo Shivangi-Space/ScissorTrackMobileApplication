@@ -42,7 +42,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   visible,
   onClose,
   onProductAdded,
-   searchedProductName,
+  searchedProductName,
 }) => {
   const navigation = useNavigation();
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -98,6 +98,13 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     return '';
   };
 
+  const validateCostPrice = (costPrice) => {
+    if (costPrice.length > 10) {
+      return 'Cost price cannot exceed more than 10 digits';
+    }
+    return '';
+  }
+
   const validateStock = (stock) => {
     if (stock.length > 5) {
       return 'Stock Quantity cannot be more than 5 digits';
@@ -127,11 +134,14 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       validationError = validateInventoryName(value);
     } else if (field === 'price') {
       validationError = validatePrice(value);
+    } else if (field === 'costPrice') {
+      validationError = validateCostPrice(value); // Ya custom validation banalo
     } else if (field === 'stock') {
       validationError = validateStock(value);
     } else if (field === 'sku') {
       validationError = validateSKU(value);
     }
+
 
     setProductFormData(prev => ({
       ...prev,
@@ -149,6 +159,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     name: '',
     brand: '',
     price: '',
+    costPrice: '',
     stock: '',
     category: '',
     inventoryType: '',
@@ -173,6 +184,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       name: '',
       brand: '',
       price: '',
+      costPrice: '',
       stock: '',
       category: '',
       inventoryType: '', // Reset to default
@@ -219,6 +231,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     name: '',
     brand: '',
     price: '',
+    costPrice: '',
     stock: '',
     sku: '',
     category: '',
@@ -231,15 +244,15 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       fetchProductCategories();
     }
   }, [customerIds, salonId]);
-  
-useEffect(() => {
-  if (searchedProductName) {
-    setProductFormData((prev) => ({
-      ...prev,
-      name: searchedProductName      // Product name prefill karo
-    }));
-  }
-}, [searchedProductName, visible]);
+
+  useEffect(() => {
+    if (searchedProductName) {
+      setProductFormData((prev) => ({
+        ...prev,
+        name: searchedProductName      // Product name prefill karo
+      }));
+    }
+  }, [searchedProductName, visible]);
 
 
   // Add focus effect to refresh inventory and reset search
@@ -569,6 +582,7 @@ useEffect(() => {
       // Validate fields
       const nameError = validateInventoryName(productFormData.name);
       const priceError = validatePrice(productFormData.price);
+      const costPriceError = validateCostPrice(productFormData.costPrice);
       const stockError = validateStock(productFormData.stock);
       const skuError = productFormData.sku ? validateSKU(productFormData.sku) : ''; // Only validate SKU if it exists
 
@@ -576,6 +590,7 @@ useEffect(() => {
         name: !productFormData.name ? 'This field is required' : nameError,
         brand: !selectedBrand ? 'This field is required' : '',
         price: !productFormData.price ? 'This field is required' : priceError,
+        costPrice: !productFormData.costPrice ? 'This field is required' : costPriceError,
         stock: !productFormData.stock ? 'This field is required' : stockError,
         category: !selectedProductCategory ? 'This field is required' : '',
         inventoryType: !productFormData.inventoryType ? 'This field is required' : '',
@@ -597,6 +612,7 @@ useEffect(() => {
         productName: productFormData.name,
         brandId: selectedBrand.brandId,
         price: parseFloat(productFormData.price),
+        costPrice: parseFloat(productFormData.costPrice),
         productCategoryId: selectedProductCategory.categoryId,
         sku: productFormData.sku || null, // Ensure SKU is null if empty
         stockDetails: {
@@ -626,6 +642,7 @@ useEffect(() => {
           name: '',
           brand: '',
           price: '',
+          costPrice: '',
           stock: '',
           category: '',
           inventoryType: '',
@@ -1151,6 +1168,45 @@ useEffect(() => {
                   marginLeft: responsiveWidth(3.5),
                   marginBottom: responsiveHeight(1),
                 }}>{formErrors.price}</Text>
+              )}
+            </View>
+
+            <View style={{ marginBottom: responsiveHeight(1) }}>
+              <Text style={{
+                color: '#666',
+                fontSize: responsiveFontSize(1.6),
+                fontWeight: '500',
+                marginLeft: responsiveWidth(3.5),
+                marginTop: responsiveHeight(1),
+                marginBottom: responsiveHeight(1)
+              }}>Cost price *</Text>
+              <TextInput
+                style={{
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  marginBottom: responsiveHeight(1),
+                  fontSize: responsiveFontSize(1.7),
+                  marginHorizontal: responsiveWidth(3.5),
+                  borderWidth: 0,
+                  color: '#000',
+                  fontWeight: '400'
+                }}
+                placeholder="Enter cost price"
+                placeholderTextColor="grey"
+                keyboardType="numeric"
+                value={productFormData.costPrice}
+                onChangeText={(value) => handleInputChange('costPrice', value)}
+              />
+              {/* Optionally error bhi dikha sakte ho */}
+              {formErrors.costPrice && (
+                <Text style={{
+                  color: 'red',
+                  fontSize: 10,
+                  marginLeft: responsiveWidth(3.5),
+                  marginBottom: responsiveHeight(1),
+                }}>{formErrors.costPrice}</Text>
               )}
             </View>
 

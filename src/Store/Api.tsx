@@ -962,7 +962,7 @@ export async function getSingleProduct(customerId: string, salonId: string, prod
       { headers: apiHeaders }
     );
 
-    console.log('Single product fetched successfully:', response.data);
+    // console.log('Single product fetched successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching single product:', error?.response?.data || error.message);

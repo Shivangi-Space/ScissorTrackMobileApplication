@@ -2566,28 +2566,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({navigation, route}) => {
           onChange={handleDateChange}
         />
       )}
-      {/* <ErrorBoundary>
-        <ModalWithErrorBoundary name="AddCustomer">
-          <AddCustomerModal
-            visible={showAddCustomerForm && !isProcessingCustomer} // Ensure modal stays closed during processing
-            onClose={() => {
-              if (!isProcessingCustomer) { // Only allow closing when not processing
-                setShowAddCustomerForm(false);
-                setPrefilledModalData({
-                  clientName: '',
-                  clientPhoneNumber: ''
-                });
-              }
-            }}
-            salonId={salonId}
-            customerId={customerId}
-            prefilledData={prefilledModalData}
-            onSubmit={handleAddNewCustomer}
-          />
-        </ModalWithErrorBoundary>
-      </ErrorBoundary> */}
 
-      <ErrorBoundary>
+      {/* <ErrorBoundary>
         <ModalWithErrorBoundary name="AddCustomer">
           <AddCustomerModal
             visible={showAddCustomerForm} // 👈 ab yaha !isProcessingCustomer hata diya
@@ -2604,7 +2584,32 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({navigation, route}) => {
             onSubmit={handleAddNewCustomer}
           />
         </ModalWithErrorBoundary>
-      </ErrorBoundary>
+      </ErrorBoundary> */}
+
+      <ErrorBoundary>
+  <ModalWithErrorBoundary name="AddCustomer">
+    <AddCustomerModal
+      visible={showAddCustomerForm} 
+      onClose={() => {
+        setShowAddCustomerForm(false);
+        // Reset prefilled data after closing
+        setPrefilledModalData({
+          clientName: '',
+          clientPhoneNumber: '',
+        });
+      }}
+      salonId={salonId}
+      customerId={customerId}
+      prefilledData={prefilledModalData}
+      onSubmit={async (formData) => {
+        await handleAddNewCustomer(formData);
+        // Close modal after successful add
+        setShowAddCustomerForm(false);
+      }}
+    />
+  </ModalWithErrorBoundary>
+</ErrorBoundary>
+
 
       <ErrorBoundary>
         <ModalWithErrorBoundary name="AddDiscount">
