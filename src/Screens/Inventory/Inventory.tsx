@@ -32,9 +32,8 @@ import AppMainHeader from '../../@ui/app-header/AppMainHeader';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 import AddButton from '../../@ui/AddButton/AddButton';
 import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
-import QRCodeScanner from 'react-native-qrcode-scanner';
-import { PermissionsAndroid } from 'react-native';
-import { ToastAndroid, Linking, Alert } from 'react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 
 const Inventory = () => {
@@ -66,71 +65,13 @@ const Inventory = () => {
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isAddingBrand, setIsAddingBrand] = useState(false);
 
+  // Barcode states
+  const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
+  const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
+
+
   // Add keyboard visibility state
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-
-  // Scanner Things 1
-
-
-  // const [isScannerVisible, setIsScannerVisible] = useState(false);
-  // // New state for camera permission
-  // const [hasCameraPermission, setHasCameraPermission] = useState(false);
-
-  // const requestCameraPermission = async () => {
-  //   if (Platform.OS === 'android') {
-  //     try {
-  //       const hasPermission = await PermissionsAndroid.check(
-  //         PermissionsAndroid.PERMISSIONS.CAMERA
-  //       );
-
-  //       if (hasPermission) {
-  //         setHasCameraPermission(true);
-  //         setIsScannerVisible(true);
-  //         return;
-  //       }
-
-  //       const granted = await PermissionsAndroid.request(
-  //         PermissionsAndroid.PERMISSIONS.CAMERA,
-  //         {
-  //           title: 'Camera Permission',
-  //           message: 'App needs access to your camera to scan QR codes',
-  //           buttonNeutral: 'Ask Me Later',
-  //           buttonNegative: 'Cancel',
-  //           buttonPositive: 'OK',
-  //         }
-  //       );
-
-  //       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-  //         setHasCameraPermission(true);
-  //         setIsScannerVisible(true);
-  //       } else if (granted === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
-  //         ToastAndroid.show('Camera permission denied permanently. Please allow it from settings.', ToastAndroid.LONG);
-  //         // Optionally alert with button to open app settings
-  //         Alert.alert(
-  //           'Camera Permission',
-  //           'Camera permission denied permanently. You can enable it from app settings.',
-  //           [
-  //             { text: 'Cancel', style: 'cancel' },
-  //             { text: 'Open Settings', onPress: () => Linking.openSettings() },
-  //           ]
-  //         );
-  //       } else {
-  //         ToastAndroid.show('Camera permission denied', ToastAndroid.SHORT);
-  //       }
-  //     } catch (err) {
-  //       console.warn(err);
-  //       ToastAndroid.show('Failed to request camera permission', ToastAndroid.SHORT);
-  //     }
-  //   } else {
-  //     // iOS flow - directly open scanner
-  //     setHasCameraPermission(true);
-  //     setIsScannerVisible(true);
-  //   }
-  // };
-
-  // const onPressScannerIcon = () => {
-  //   requestCameraPermission();
-  // };
 
   // Add keyboard listeners
   useEffect(() => {
@@ -273,50 +214,6 @@ const Inventory = () => {
     setSelectedProductCategory(null);
   };
 
-  // Scanner Things 2
-
-  // const toggleScannerModal = () => {
-  //   setIsScannerVisible(!isScannerVisible);
-  // };
-
-  // const onSuccess = (e) => {
-  //   try {
-  //     const scannedData = JSON.parse(e.data); // Assume JSON encoded object with keys matching form fields; adjust parsing as per QR data format
-  //     setProductFormData(prev => ({
-  //       ...prev,
-  //       name: scannedData.name || '',
-  //       price: scannedData.price?.toString() || '',
-  //       costPrice: scannedData.costPrice?.toString() || '',
-  //       stock: scannedData.stock?.toString() || '',
-  //       sku: scannedData.sku || '',
-  //       category: scannedData.category || '',
-  //       inventoryType: scannedData.inventoryType || ''
-  //     }));
-
-  //     // Optionally set brand from scanned data, else keep it empty
-  //     // find matching brand object from brands list
-  //     if (scannedData.brand) {
-  //       const matchedBrand = brands.find(b => b.brandName.toLowerCase() === scannedData.brand.toLowerCase());
-  //       if (matchedBrand) {
-  //         setSelectedBrand(matchedBrand);
-  //       }
-  //     }
-
-  //     setIsScannerVisible(false);
-  //     setIsModalVisible(true);  // show the Add Inventory modal with filled details
-  //   } catch (error) {
-  //     console.error('Invalid QR code format', error);
-  //     Toast.show({
-  //       text1: 'Invalid QR code data',
-  //       type: 'error',
-  //       position: 'bottom',
-  //       visibilityTime: 2000
-  //     });
-  //     setIsScannerVisible(false);
-  //   }
-  // };
-
-
   // Update the search handler
   const handleSearch = (text: string) => {
     setSearchText(text);
@@ -447,7 +344,7 @@ const Inventory = () => {
         selectedCategory === 'All' ? 'all' : selectedCategoryObj?.categoryId
       );
       if (response?.data) {
-        console.log('List: ', response?.data);
+        // console.log('List: ', response?.data);
         const activeProducts = response.data.filter(product => product.productStatus === 'active');
         // setProductsList(response.data);
         setProductsList(activeProducts);
@@ -479,9 +376,9 @@ const Inventory = () => {
     setIsLoadingProductCategories(true);
     try {
       const response = await getProductCategoryList(customerIds, salonId);
-      console.log('Product Categories Response:', response);
+      // console.log('Product Categories Response:', response);
       if (response?.data && response.data.length > 0) {
-        console.log('✅ API returned categories:', response.data);
+        // console.log('✅ API returned categories:', response.data);
         const activeCategories = response.data
           .filter(category => category.productCategoryStatus === 'active') // only active
           // .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // newest first
@@ -494,7 +391,7 @@ const Inventory = () => {
               category.productCategoryName.slice(1).toLowerCase(),
           }));
 
-        console.log('✅ Active product categories:', activeCategories);
+        // console.log('✅ Active product categories:', activeCategories);
 
         if (activeCategories.length === 0) {
           console.warn('⚠️ No active product categories found.');
@@ -522,7 +419,7 @@ const Inventory = () => {
     setIsLoadingBrands(true);
     try {
       const response = await getAllBrand(customerIds, salonId);
-      console.log('Brands Response:', response);
+      // console.log('Brands Response:', response);
 
       if (response?.data) {
         const formattedBrands = response.data
@@ -536,7 +433,7 @@ const Inventory = () => {
           .sort((a, b) => b.createdAt - a.createdAt);
 
         setBrands(formattedBrands);
-        console.log('Formatted Brands:', formattedBrands);
+        // console.log('Formatted Brands:', formattedBrands);
       }
     } catch (error) {
       // console.error('Error fetching brands:', error);
@@ -579,6 +476,9 @@ const Inventory = () => {
         // sku: '',
         category: ''
       });
+      // Barcode image reset karna yahan add karein
+      setBarcodeBase64(null);
+      setBarcodePreview(null);
     }
   };
 
@@ -623,52 +523,6 @@ const Inventory = () => {
     }
   };
 
-  // const handleAddBrand = async () => {
-  //   if (!brandName.trim()) {
-  //     setBrandNameError('This field is required');
-  //     return;
-  //   }
-
-  //   try {
-  //     const brandPayload = {
-  //       customerId: customerIds,
-  //       salonId: salonId,
-  //       brandName: brandName.trim(),
-  //       brandStatus: "active"
-  //     };
-
-  //     console.log('Sending brand payload:', brandPayload);
-  //     const response = await createBrand(brandPayload);
-  //     console.log('Brand creation response:', response);
-
-  //     if (response?.data) {
-  //       Toast.show({
-  //         text1: 'Brand added successfully',
-  //         text1Style: { fontSize: 16 },
-  //         type: 'success',
-  //         position: 'bottom',
-  //         visibilityTime: 3000,
-  //         autoHide: true,
-  //       });
-  //       resetBrandForm();
-  //       setBrandName('');
-  //       setIsAddBrandModalVisible(false);
-  //       fetchBrands();
-  //     }
-  //   } catch (error: any) {
-  //     console.error('Error adding brand details:', error);
-  //     const errorMessage = error.response?.data?.message ||
-  //       'Failed to add brand. Please try again later.';
-  //     Toast.show({
-  //       text1: errorMessage,
-  //       text1Style: { fontSize: 14, color: 'red' },
-  //       type: 'error',
-  //       position: 'bottom',
-  //       visibilityTime: 3000,
-  //       autoHide: true,
-  //     });
-  //   }
-  // };
   const handleAddBrand = async () => {
     if (!brandName.trim()) {
       setBrandNameError('This field is required');
@@ -751,6 +605,38 @@ const Inventory = () => {
     }
   };
 
+  const handleBarcodeUpload = async () => {
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        includeBase64: true,
+        maxHeight: 1024,
+        maxWidth: 1024,
+        quality: 0.7,
+      });
+
+      if (result.didCancel) return;
+
+      if (result.errorMessage) {
+        return;
+      }
+
+      if (result.assets && result.assets.length > 0) {
+        const selectedImage = result.assets[0];
+        setBarcodePreview(selectedImage.uri || '');
+
+        // ✅ prepend "data:image/png;base64," before base64
+        if (selectedImage.base64) {
+          setBarcodeBase64(`data:image/png;base64,${selectedImage.base64}`);
+        }
+      }
+
+    } catch (error) {
+      console.error("Error while uploading barcode:", error);
+    }
+  };
+
+
   const handleAddProduct = async () => {
     try {
       // Validate fields
@@ -791,12 +677,13 @@ const Inventory = () => {
         sku: productFormData.sku || null, // Ensure SKU is null if empty
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
-        }
+        },
+        barcodeImage: barcodeBase64 || "",
       };
 
       console.log('Creating product with payload:', productPayload);
       const response = await createProduct(productPayload);
-      console.log('Product creation response:', response);
+      console.log('Product creation response:', JSON.stringify(response, null, 2));
 
       if (response?.data) {
         // Toast.show({
@@ -1106,47 +993,10 @@ const Inventory = () => {
         </View>
       </View>
 
-      {/* Scanner things 3 */}
-
-      {/* Scanner Add */}
-      {/* <TouchableOpacity onPress={onPressScannerIcon} style={{ marginLeft: 10 }}>
-        <Icon name="qr-code-scanner" size={28} color="#273186" />
-      </TouchableOpacity> */}
-
-
       <AddButton
         onPress={() => setIsModalVisible(true)}
         containerStyle={{ bottom: responsiveHeight(25), right: responsiveWidth(10), }} // override default position
       />
-
-      {/* Scanner Things 4 */}
-
-      {/* Scanner Modal */}
-      {/* <Modal
-        isVisible={isScannerVisible}
-        onBackdropPress={toggleScannerModal}
-        style={{ margin: 0, flex: 1, justifyContent: 'center', alignItems: 'center' }}
-      >
-        <View style={{ flex: 1, width: '100%' }}>
-          <QRCodeScanner
-            onRead={onSuccess}
-            reactivate={true}
-            showMarker={true}
-            androidCameraPermissionOptions={{
-              title: 'Permission to use camera',
-              message: 'We need your permission to use your camera',
-              buttonPositive: 'OK',
-              buttonNegative: 'Cancel',
-            }}
-            topContent={<Text style={{ fontSize: 18, padding: 16, color: '#fff' }}>Scan QR code to fill inventory details</Text>}
-            bottomContent={
-              <TouchableOpacity onPress={toggleScannerModal} style={{ padding: 16 }}>
-                <Text style={{ color: 'red' }}>Cancel</Text>
-              </TouchableOpacity>
-            }
-          />
-        </View>
-      </Modal> */}
 
       {/* Add Product Modal */}
       <Modal
@@ -1575,6 +1425,45 @@ const Inventory = () => {
                 </View>
               </Modal>
 
+              <View style={{ marginBottom: responsiveHeight(1) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(1),
+                  marginBottom: responsiveHeight(1)
+                }}>Purchase price *</Text>
+                <TextInput
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(0),
+                    fontSize: responsiveFontSize(1.7),
+                    marginHorizontal: responsiveWidth(3.5),
+                    borderWidth: 0,
+                    color: '#000',
+                    fontWeight: '400'
+                  }}
+                  placeholder="Enter cost price"
+                  placeholderTextColor="grey"
+                  keyboardType="numeric"
+                  value={productFormData.costPrice}
+                  onChangeText={(value) => handleInputChange('costPrice', value)}
+                />
+                {/* Optionally error bhi dikha sakte ho */}
+                {formErrors.costPrice && (
+                  <Text style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginLeft: responsiveWidth(3.5),
+                    marginTop: responsiveHeight(1),
+                  }}>{formErrors.costPrice}</Text>
+                )}
+              </View>
+
               <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text style={{
                   color: '#666',
@@ -1583,7 +1472,7 @@ const Inventory = () => {
                   marginLeft: responsiveWidth(3.5),
                   marginTop: responsiveHeight(1),
                   marginBottom: responsiveHeight(1)
-                }}>Price *</Text>
+                }}>Selling price *</Text>
                 <TextInput
                   style={{
                     backgroundColor: '#f5f5f5',
@@ -1612,46 +1501,6 @@ const Inventory = () => {
                   }}>{formErrors.price}</Text>
                 )}
               </View>
-
-              <View style={{ marginBottom: responsiveHeight(1) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1)
-                }}>Cost price *</Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    marginHorizontal: responsiveWidth(3.5),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400'
-                  }}
-                  placeholder="Enter cost price"
-                  placeholderTextColor="grey"
-                  keyboardType="numeric"
-                  value={productFormData.costPrice}
-                  onChangeText={(value) => handleInputChange('costPrice', value)}
-                />
-                {/* Optionally error bhi dikha sakte ho */}
-                {formErrors.costPrice && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(3.5),
-                    marginBottom: responsiveHeight(1),
-                  }}>{formErrors.costPrice}</Text>
-                )}
-              </View>
-
 
               <View style={{ marginBottom: responsiveHeight(1) }}>
                 <Text style={{
@@ -1691,13 +1540,13 @@ const Inventory = () => {
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(10) }}>
+              <View style={{ marginBottom: responsiveHeight(1) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
                   fontWeight: '500',
                   marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(1),
+                  marginTop: responsiveHeight(0),
                   marginBottom: responsiveHeight(1)
                 }}>Stock keeping unit (SKU)</Text>
                 <TextInput
@@ -1728,6 +1577,75 @@ const Inventory = () => {
                   }}>{formErrors.sku}</Text>
                 )}
               </View>
+
+              <View style={{ marginBottom: responsiveHeight(10) }}>
+                <Text style={{
+                  color: '#666',
+                  fontSize: responsiveFontSize(1.6),
+                  fontWeight: '500',
+                  marginLeft: responsiveWidth(3.5),
+                  marginTop: responsiveHeight(0),
+                  marginBottom: responsiveHeight(1)
+                }}>
+                  Barcode Image
+                </Text>
+                <TouchableOpacity
+                  onPress={handleBarcodeUpload}
+                  style={{
+                    flexDirection: 'row',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: responsiveWidth(3),
+                    paddingHorizontal: responsiveWidth(4),
+                    marginHorizontal: responsiveWidth(3.5),
+                    height: responsiveHeight(6),
+                    marginBottom: responsiveHeight(1),
+                    alignItems: 'center'
+                  }}
+                >
+                  <Ionicons
+                    name="cloud-upload-outline"
+                    size={20}
+                    color="grey"
+                    style={{ marginRight: 10 }}
+                  />
+                  <Text style={{ color: barcodePreview ? '#000' : '#888', fontSize: responsiveFontSize(1.7) }}>
+                    {barcodePreview ? "Barcode uploaded" : "Upload barcode image"}
+                  </Text>
+                </TouchableOpacity>
+                {barcodePreview && (
+                  <View style={{
+                    marginBottom: responsiveHeight(2),
+                    borderRadius: responsiveWidth(3),
+                    overflow: 'hidden',
+                  }}>
+                    <Image
+                      source={{ uri: barcodePreview }}
+                      style={{
+                        width: '100%',
+                        height: responsiveHeight(15),
+                        borderRadius: responsiveWidth(3),
+                      }}
+                      resizeMode="contain"
+                    />
+                    <TouchableOpacity
+                      onPress={() => {
+                        setBarcodePreview(null);
+                        setBarcodeBase64(null);
+                      }}
+                      style={{
+                        position: 'absolute',
+                        top: responsiveHeight(1),
+                        right: responsiveWidth(2),
+                        backgroundColor: 'rgba(0,0,0,0.5)',
+                        borderRadius: responsiveWidth(2),
+                        padding: responsiveWidth(1),
+                      }}>
+                      <MaterialIcons name="close" size={20} color="#fff" />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+
 
               {/* Add Category Modal */}
               <Modal

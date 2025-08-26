@@ -26,6 +26,9 @@ import { getAllClientList, getAllEmployeeList, getProductCategoryList, createPro
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
+import { launchImageLibrary } from 'react-native-image-picker';
+import Ionicons from "react-native-vector-icons/Ionicons";
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 interface CustomerItem {
   clientId?: string;
@@ -225,6 +228,10 @@ const SingleProduct = () => {
   const [stockOperation, setStockOperation] = useState(''); // 'restock' or 'remove'
   const [stockOperationQuantity, setStockOperationQuantity] = useState('');
 
+  // Barcode states
+  const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
+  const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
+
   // const [formErrors, setFormErrors] = useState({
   //   name: '',
   //   brand: '',
@@ -293,9 +300,9 @@ const SingleProduct = () => {
 
       setDeleteModalVisible(false);
 
-      if (params.onDelete) {
-        params.onDelete();
-      }
+      // if (params.onDelete) {
+      //   params.onDelete();
+      // }
 
       // Navigate back to Inventory screen and pass param for success toast
       navigation.navigate('MainTabs', {
@@ -568,6 +575,12 @@ const SingleProduct = () => {
       if (response?.data?.product) {
         const productData = response.data.product;
         setProductDetails(productData);
+
+        // If API returned barcode image (base64 or URI)
+        if (productData.barcode) {
+          setBarcodePreview(productData.barcode); // directly use base64 string from API
+          setBarcodeBase64(productData.barcode);
+        }
 
         // Brand ko properly set kariye
         if (productData.brand) {
@@ -1025,6 +1038,35 @@ const SingleProduct = () => {
   //   }
   // };
 
+  const handleBarcodeUpload = async () => {
+    try {
+      const result = await launchImageLibrary({
+        mediaType: "photo",
+        includeBase64: true,
+        maxHeight: 1024,
+        maxWidth: 1024,
+        quality: 0.7,
+      });
+      if (result.didCancel) return;
+      if (result.errorMessage) {
+        console.error("Image picker error:", result.errorMessage);
+        return;
+      }
+
+      if (result.assets && result.assets.length > 0) {
+        const selectedImage = result.assets[0];
+        setBarcodePreview(selectedImage.uri || "");
+        setBarcodeBase64(
+          selectedImage.base64
+            ? `data:${selectedImage.type};base64,${selectedImage.base64}`
+            : ""
+        );
+      }
+    } catch (error) {
+      console.error("Barcode upload failed:", error);
+    }
+  };
+
   const handleUpdateProduct = async () => {
     try {
       setIsUpdatingProduct(true);
@@ -1136,6 +1178,7 @@ const SingleProduct = () => {
         price: parseFloat(updateFormData.price),
         costPrice: parseFloat(updateFormData.costPrice),
         productCategoryId: categoryIdToUse,
+        barcodeImage: barcodeBase64 || "",
       };
 
       // Add stockDetails only if stock operation is selected
@@ -1323,7 +1366,7 @@ const SingleProduct = () => {
         ? currentProduct.stockDetails.minimumStock.toString()
         : '',
       sku: currentProduct?.sku || '',
-      category: currentProduct?.category?.productCategoryId || ''
+      category: currentProduct?.category?.productCategoryId || '',
     });
 
     // Reset stock operation states
@@ -2288,7 +2331,42 @@ const SingleProduct = () => {
                     fontWeight: '500',
                     marginTop: responsiveHeight(1),
                     marginBottom: responsiveHeight(1)
-                  }}>Price *</Text>
+                  }}>Purchase Price *</Text>
+                  <TextInput
+                    style={[{
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      fontSize: responsiveFontSize(1.7),
+                      borderWidth: 0,
+                      color: '#000',
+                      fontWeight: '400'
+                    }, formErrors.costPrice && styles.inputError]}
+                    placeholder="Enter cost price"
+                    placeholderTextColor="grey"
+                    keyboardType="numeric"
+                    value={updateFormData?.costPrice}
+                    onChangeText={(value) => handleUpdateInputChange('costPrice', value)}
+                  />
+                  {formErrors.costPrice && (
+                    <Text style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginBottom: responsiveHeight(1),
+                    }}>{formErrors.costPrice}</Text>
+                  )}
+                </View>
+
+                <View style={{ marginBottom: responsiveHeight(0) }}>
+                  <Text style={{
+                    color: '#666',
+                    fontSize: responsiveFontSize(1.6),
+                    fontWeight: '500',
+                    marginTop: responsiveHeight(1),
+                    marginBottom: responsiveHeight(1)
+                  }}>Selling price *</Text>
                   <TextInput
                     style={[{
                       backgroundColor: '#f5f5f5',
@@ -2316,40 +2394,7 @@ const SingleProduct = () => {
                   )}
                 </View>
 
-                <View style={{ marginBottom: responsiveHeight(0) }}>
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1)
-                  }}>Cost Price *</Text>
-                  <TextInput
-                    style={[{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
-                      fontSize: responsiveFontSize(1.7),
-                      borderWidth: 0,
-                      color: '#000',
-                      fontWeight: '400'
-                    }, formErrors.costPrice && styles.inputError]}
-                    placeholder="Enter cost price"
-                    placeholderTextColor="grey"
-                    keyboardType="numeric"
-                    value={updateFormData?.costPrice}
-                    onChangeText={(value) => handleUpdateInputChange('costPrice', value)}
-                  />
-                  {formErrors.costPrice && (
-                    <Text style={{
-                      color: 'red',
-                      fontSize: 10,
-                      marginBottom: responsiveHeight(1),
-                    }}>{formErrors.costPrice}</Text>
-                  )}
-                </View>
+
 
 
                 {/* <View style={{ marginBottom: responsiveHeight(0) }}>
@@ -2483,6 +2528,87 @@ const SingleProduct = () => {
                     }}>{formErrors.sku}</Text>
                   )}
                 </View>
+
+                {/* Barcode Image */}
+                <View style={{ marginBottom: responsiveHeight(2) }}>
+                  <Text
+                    style={{
+                      color: "#666",
+                      fontSize: responsiveFontSize(1.6),
+                      fontWeight: "500",
+                      marginTop: responsiveHeight(1),
+                      marginBottom: responsiveHeight(1),
+                    }}
+                  >
+                    Barcode Image
+                  </Text>
+
+                  <TouchableOpacity
+                    onPress={handleBarcodeUpload}
+                    style={{
+                      flexDirection: "row",
+                      backgroundColor: "#f5f5f5",
+                      borderRadius: responsiveWidth(3),
+                      paddingHorizontal: responsiveWidth(4),
+                      marginHorizontal: responsiveWidth(0),
+                      height: responsiveHeight(6),
+                      marginBottom: responsiveHeight(1),
+                      alignItems: "center",
+                    }}
+                  >
+                    <Ionicons
+                      name="cloud-upload-outline"
+                      size={20}
+                      color="grey"
+                      style={{ marginRight: 10 }}
+                    />
+                    <Text
+                      style={{
+                        color: barcodePreview ? "#000" : "#888",
+                        fontSize: responsiveFontSize(1.7),
+                      }}
+                    >
+                      {barcodePreview ? "Barcode uploaded" : "Upload barcode image"}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {barcodePreview && (
+                    <View
+                      style={{
+                        marginBottom: responsiveHeight(2),
+                        borderRadius: responsiveWidth(3),
+                        overflow: "hidden",
+                      }}
+                    >
+                      <Image
+                        source={{ uri: barcodePreview }}
+                        style={{
+                          width: "100%",
+                          height: responsiveHeight(15),
+                          borderRadius: responsiveWidth(3),
+                        }}
+                        resizeMode="contain"
+                      />
+                      <TouchableOpacity
+                        onPress={() => {
+                          setBarcodePreview(null);
+                          setBarcodeBase64(null);
+                        }}
+                        style={{
+                          position: "absolute",
+                          top: responsiveHeight(1),
+                          right: responsiveWidth(2),
+                          backgroundColor: "rgba(0,0,0,0.5)",
+                          borderRadius: responsiveWidth(2),
+                          padding: responsiveWidth(1),
+                        }}
+                      >
+                        <MaterialIcons name="close" size={20} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+
 
                 {/* Add category modal */}
                 <Modal

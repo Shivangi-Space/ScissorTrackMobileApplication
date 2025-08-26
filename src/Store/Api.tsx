@@ -920,7 +920,7 @@ export async function createProduct(productData: any) {
       headers: apiHeaders
     });
     
-    console.log('Product created successfully:', response.data);
+    // console.log('Product created successfully:', response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error creating product:', error?.response?.data || error.message);
