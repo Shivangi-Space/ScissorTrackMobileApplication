@@ -110,6 +110,7 @@ declare module '@env' {
   export const REACT_APP_GET_PRODUCT_CATEGORY_LIST: string;
   export const REACT_APP_GET_SINGLE_PRODUCT_CATEGORY: string;
   export const REACT_APP_GET_ALL_BRAND: string;
+  export const REACT_APP_GET_BARCODE: String;
   export const REACT_APP_UPDATE_EMPLOYEE: string;
   export const REACT_APP_GET_SINGLE_INVOICE: string;
   export const REACT_APP_CREATE_EXPENSE: string;

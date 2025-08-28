@@ -5048,68 +5048,6 @@ const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                                                             </Text>
                                                         )}
 
-
-                                                        {/* {Number(employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue) > 0 && ( */}
-                                                        {/* {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
-                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' &&
-                                                            employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (
-                                                                <View style={styles.servicesContainer}>
-                                                                    <View style={styles.serviceListItem}>
-                                                                        <View style={styles.serviceContent}>
-                                                                   
-                                                                            <View style={styles.serviceCommRow}>
-                                                                                <Text style={styles.serviceListText}>
-                                                                                    Commission:{' '}
-                                                                                </Text>
-                                                                                <Text style={styles.serviceListText}>
-                                                                                    {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue}%
-                                                                                </Text>
-                                                                            </View>
-
-                                                                            {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetBased === 'Yes' &&
-                                                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue &&
-                                                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '' &&
-                                                                                employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue !== '0' && (
-                                                                                    <View style={styles.serviceTargetRow}>
-                                                                                        <Text style={styles.serviceListText}>
-                                                                                            Target:
-                                                                                        </Text>
-                                                                                        <Text style={styles.serviceListText}>
-                                                                                            {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.targetValue}
-                                                                                        </Text>
-                                                                                    </View>
-                                                                                )}
-                                                                        </View>
-                                                                        <TouchableOpacity
-                                                                            style={styles.removeServiceButton}
-                                                                            onPress={() => {
-                                                                                setEmployeeData((prevData: { employeeSalaryDetails: { salaryType: { commissionSalary: any; }; }; }) => ({
-                                                                                    ...prevData,
-                                                                                    employeeSalaryDetails: {
-                                                                                        ...prevData.employeeSalaryDetails,
-                                                                                        salaryType: {
-                                                                                            ...prevData.employeeSalaryDetails.salaryType,
-                                                                                            commissionSalary: {
-                                                                                                ...prevData.employeeSalaryDetails.salaryType.commissionSalary,
-                                                                                                commissionValue: 0,
-                                                                                                targetValue: 0,
-                                                                                                targetBased: '', // <-- Reset this field too
-                                                                                            },
-                                                                                        },
-                                                                                    },
-                                                                                }));
-                                                                            }}>
-                                                                             <Ionicons
-                                                                                    name="close-circle-outline"
-                                                                                    size={responsiveFontSize(2.3)}
-                                                                                    color="#999"
-                                                                                    style={{ marginLeft: responsiveWidth(2) }}
-                                                                                />
-                                                                        </TouchableOpacity>
-                                                                    </View>
-                                                                </View>
-                                                            )} */}
-
                                                         {employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue &&
                                                             employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '' &&
                                                             employeeData?.employeeSalaryDetails?.salaryType?.commissionSalary?.commissionValue !== '0' && (

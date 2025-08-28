@@ -64,7 +64,7 @@ interface AddProductModalProps {
     };
 }
 
-const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({ visible, onClose, onProductAdd, initialData}) => {
+const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = ({ visible, onClose, onProductAdd, initialData }) => {
     const [formData, setFormData] = useState({
         productId: initialData?.id || '',
         productName: initialData?.name || '',
@@ -98,7 +98,7 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
     const [commissionOption, setCommissionOption] = useState<string>('');
     const [customCommission, setCustomCommission] = useState<string>('');
     const [showEmployeeFormModal, setShowEmployeeFormModal] = useState(false);
-     const [internalEmployees, setInternalEmployees] = useState<any[]>(employees);
+    const [internalEmployees, setInternalEmployees] = useState<any[]>(employees);
 
 
     const capitalizeFirstLetter = (string: string) => {
@@ -133,9 +133,9 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
             fetchEmployees();
         }
     }, [customerId, salonId]);
-      useEffect(() => {
-    setInternalEmployees(employees);
-  }, [employees]);
+    useEffect(() => {
+        setInternalEmployees(employees);
+    }, [employees]);
 
     useEffect(() => {
         if (initialData) {
@@ -343,28 +343,6 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
         return [];
     };
 
-    // const handleCommissionOptionSelect = (option: string) => {
-    //     setCommissionOption(option);
-    // setErrors(prev => ({ ...prev, commissionSelection: '' })); // Clear the error
-
-
-    //     let commissionValue = 0;
-    //     if (option === 'employee' && selectedEmployee?.salaryDetails?.salaryType?.commissionSalary?.commissionValue) {
-    //         commissionValue = typeof selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue === 'string'
-    //             ? parseFloat(selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue) || 0
-    //             : selectedEmployee.salaryDetails.salaryType.commissionSalary.commissionValue;
-    //     } else if (option === 'custom') {
-    //         commissionValue = parseFloat(customCommission) || 0;
-    //     } else if (option === 'none') {
-    //         commissionValue = 0; // Explicitly set to 0 for none option
-    //     }
-
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         employeeCommission: commissionValue
-    //     }));
-    // };
-
     const handleCommissionOptionSelect = (option: string) => {
         setCommissionOption(option);
         setErrors(prev => ({ ...prev, commissionSelection: '', commission: '' }));
@@ -399,52 +377,6 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
         }
     };
 
-    // const validateForm = () => {
-    //     let isValid = true;
-    //     const newErrors = {
-    //         product: '',
-    //         quantity: '',
-    //         employee: '',
-    //         commission: '',
-    //         commissionSelection: ''
-    //     };
-
-    //     if (!formData.productId) {
-    //         newErrors.product = 'Please select a product';
-    //         isValid = false;
-    //     }
-
-    //     if (!formData.stockQuantity || formData.stockQuantity <= 0) {
-    //         newErrors.quantity = 'Quantity must be at least 1';
-    //         isValid = false;
-    //     }
-
-    //     if (!formData.employeeId) {
-    //         newErrors.employee = 'Please select an employee';
-    //         isValid = false;
-    //     }
-
-    //     // if (formData.employeeCommission === undefined || formData.employeeCommission < 0 || formData.employeeCommission > 100) {
-    //     //     newErrors.commission = 'Please enter valid commission (0-100%)';
-    //     //     isValid = false;
-    //     // }
-
-    //      // Check if employee is selected but no commission option is chosen
-    // if (formData.employeeId && !commissionOption && getCommissionOptions().length > 0) {
-    //     newErrors.commissionSelection = 'Please select a commission option';
-    //     isValid = false;
-    // }
-
-    // // Validate commission value if custom commission is selected
-    // if (commissionOption === 'custom' && (!customCommission || parseFloat(customCommission) < 0 || parseFloat(customCommission) > 100)) {
-    //     newErrors.commission = 'Please enter valid commission (0-100%)';
-    //     isValid = false;
-    // }
-
-    //     setErrors(newErrors);
-    //     return isValid;
-    // };
-
     const validateForm = () => {
         let isValid = true;
         const newErrors = {
@@ -464,6 +396,16 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
         if (!formData.stockQuantity || formData.stockQuantity <= 0) {
             newErrors.quantity = 'Quantity must be at least 1';
             isValid = false;
+        }
+
+        // Check if quantity entered exceeds available stock
+        const selectedProduct = products.find(p => p.productId === formData.productId);
+        if (selectedProduct) {
+            const availableStock = selectedProduct.stockDetails?.stockQuantity || 0;
+            if (formData.stockQuantity > availableStock) {
+                newErrors.quantity = 'Entered quantity exceeds available stock';
+                isValid = false;
+            }
         }
 
         if (!formData.employeeId) {
@@ -496,55 +438,6 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
         setErrors(newErrors);
         return isValid;
     };
-
-    // const handleSubmit = () => {
-    //     console.log('Form Data before submit:', formData); // Add this line
-    // console.log('Commission Option:', commissionOption); // Add this line
-    //     if (!validateForm()) return;
-
-    //     const productData = {
-    //         id: formData.productId,
-    //         name: formData.productName,
-    //         brand: formData.brand, // Also add brand if needed
-    //         amount: formData.price,
-    //         count: formData.stockQuantity,
-    //         employeeId: formData.employeeId, // Add this line
-    //         employeeName: formData.employeeName,
-    //         employeeCommission: formData.employeeCommission
-    //     };
-
-    //     onProductAdd(productData);
-    //     console.log('Data Sent: ', JSON.stringify(productData, null, 2));
-    //     onClose();
-    // };
-
-    // const handleSubmit = () => {
-    //     console.log('Form Data before submit:', formData);
-    //     console.log('Commission Option:', commissionOption);
-
-    //     // Ensure commission is 0 when "None" is selected
-    //     const finalFormData = {
-    //         ...formData,
-    //         employeeCommission: commissionOption === 'none' ? 0 : formData.employeeCommission
-    //     };
-
-    //     if (!validateForm()) return;
-
-    //     const productData = {
-    //         id: finalFormData.productId,
-    //         name: finalFormData.productName,
-    //         brand: finalFormData.brand,
-    //         amount: finalFormData.price,
-    //         count: finalFormData.stockQuantity,
-    //         employeeId: finalFormData.employeeId,
-    //         employeeName: finalFormData.employeeName,
-    //         employeeCommission: finalFormData.employeeCommission // This will be 0 when "None" is selected
-    //     };
-
-    //     onProductAdd(productData);
-    //     console.log('Data Sent: ', JSON.stringify(productData, null, 2));
-    //     onClose();
-    // };
 
     const handleSubmit = () => {
         // console.log('Form Data before submit:', formData);
@@ -743,7 +636,15 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
                                     placeholderTextColor="grey"
                                     keyboardType="numeric"
                                     value={formData.price.toString()}
-                                    editable={false}
+                                    editable={true}
+                                    onChangeText={(text) => {
+                                        // Parse numeric value or empty if invalid
+                                        const value = text === '' ? 0 : parseFloat(text);
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            price: isNaN(value) ? 0 : value,
+                                        }));
+                                    }}
                                 />
                             </View>
                             <View style={styles.inputGroup}>
@@ -754,8 +655,10 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
                                     marginBottom: responsiveHeight(1),
                                 }}>Product count *</Text>
                                 <TextInput
-                                    style={[styles.input, errors.quantity ? styles.inputError : null]}
-                                    placeholder="Quantity *"
+                                    style={[styles.input,
+                                        //  errors.quantity ? styles.inputError : null
+                                    ]}
+                                    placeholder="Enter product count"
                                     placeholderTextColor="grey"
                                     keyboardType="numeric"
                                     value={formData.stockQuantity ? formData.stockQuantity.toString() : ''}
@@ -764,119 +667,11 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
                                         setErrors(prev => ({ ...prev, quantity: '' }));
                                     }}
                                 />
-                                {errors.quantity ? <Text style={styles.errorText}>{errors.quantity}</Text> : null}
-                            </View>
-                            {/* <View style={styles.inputGroup}>
-                                <Text style={{
-                                    color: '#666',
-                                    fontSize: responsiveFontSize(1.6),
-                                    fontWeight: '500',
+                                {errors.quantity ? <Text style={[styles.errorText, {
                                     marginBottom: responsiveHeight(1),
-                                }}>Select employee *</Text>
-                                {employees.length === 0 ? (
-                                    <View
-                                        style={{
-                                            backgroundColor: '#f5f5f5',
-                                            borderRadius: responsiveWidth(3),
-                                            paddingHorizontal: responsiveWidth(4),
-                                            height: responsiveHeight(6),
-                                            width: '100%',
-                                            justifyContent: 'center',
-                                            marginBottom: responsiveHeight(1)
-                                        }}
-                                    >
-                                        <Text style={{
-                                            color: '#888',
-                                            fontSize: responsiveFontSize(1.7)
-                                        }}>
-                                            No employees found
-                                        </Text>
-                                    </View>
-                                ) : (
-                                    <Dropdown
-                                        style={{
-                                            backgroundColor: '#f5f5f5',
-                                            borderRadius: responsiveWidth(3),
-                                            paddingHorizontal: responsiveWidth(4),
-                                            height: responsiveHeight(6),
-                                            marginBottom: responsiveHeight(1),
-                                            borderWidth: 0,
-                                        }}
-                                        placeholderStyle={{
-                                            color: '#888',
-                                            fontSize: responsiveFontSize(1.7),
-                                            paddingVertical: responsiveHeight(0.5),
-                                        }}
-                                        selectedTextStyle={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.7),
-                                            paddingVertical: responsiveHeight(0.5),
-                                        }}
-                                        itemTextStyle={{
-                                            color: '#000',
-                                            fontSize: responsiveFontSize(1.7),
-                                            paddingVertical: responsiveHeight(0.5),
-                                        }}
-                                        inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
-                                        data={employees}
-                                        maxHeight={180}
-                                        labelField="label"
-                                        valueField="value"
-                                        placeholder="Select employee"
-                                        searchPlaceholder="Search employee"
-                                        value={formData.employeeId}
-                                        // onChange={handleEmployeeSelect}
-                                        onChange={(item) => {
-                                            if (item) {
-                                                handleEmployeeSelect(item);
-                                            }
-                                        }}
-                                        iconStyle={{
-                                            tintColor: '#6643b5',
-                                            marginLeft: responsiveWidth(8),
-                                            backgroundColor: '#f5f5f5',
-                                        }}
-                                        containerStyle={{
-                                            borderRadius: responsiveWidth(3),
-                                            backgroundColor: '#FFFFFF',
-                                            marginTop: 2,
-                                            elevation: 5,
-                                            shadowColor: '#000',
-                                            shadowOffset: { width: 0, height: 2 },
-                                            shadowOpacity: 0.1,
-                                            shadowRadius: 4,
-                                        }}
-                                        activeColor="#E194D3"
-                                        dropdownPosition="bottom"
-                                        renderItem={(item, selected) => (
-                                            <View style={{
-                                                paddingVertical: responsiveHeight(1),
-                                                paddingHorizontal: responsiveWidth(3),
-                                                borderRadius: responsiveWidth(2),
-                                                backgroundColor: selected ? '#E194D3' : 'transparent',
-                                            }}>
-                                                <Text style={{
-                                                    color: selected ? '#fff' : '#000',
-                                                    fontSize: responsiveFontSize(1.7),
-                                                    paddingLeft: responsiveWidth(2),
-                                                }}>
-                                                    {item.label}
-                                                </Text>
-                                                {item.employeeType && (
-                                                    <Text style={{
-                                                        color: selected ? '#eee' : '#666',
-                                                        fontSize: responsiveFontSize(1.4),
-                                                        paddingLeft: responsiveWidth(2),
-                                                    }}>
-                                                        {item.employeeType} • {item.salaryDetails?.type}
-                                                    </Text>
-                                                )}
-                                            </View>
-                                        )}
-                                    />
-                                )}
-                                {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
-                            </View> */}
+                                    fontSize: 12,
+                                }]}>{errors.quantity}</Text> : null}
+                            </View>
 
                             <View style={styles.inputGroup}>
                                 <Text style={{
@@ -886,135 +681,135 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
                                     marginBottom: responsiveHeight(1),
                                 }}>Select employee *</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <View style={{ flex: 1 }}>
-                                    {employees.length === 0 ? (
-                                        <View
-                                            style={{
-                                                backgroundColor: '#f5f5f5',
-                                                borderRadius: responsiveWidth(3),
-                                                paddingHorizontal: responsiveWidth(4),
-                                                height: responsiveHeight(6),
-                                                justifyContent: 'center',
-                                                marginBottom: responsiveHeight(1),
-                                            }}
-                                        >
-                                            <Text style={{
-                                                color: '#888',
-                                                fontSize: responsiveFontSize(1.7),
-                                            }}>
-                                                No employees found
-                                            </Text>
-                                        </View>
-                                    ) : (
-                                        <Dropdown
-                                            style={{
-                                                backgroundColor: '#f5f5f5',
-                                                borderRadius: responsiveWidth(3),
-                                                paddingHorizontal: responsiveWidth(4),
-                                                height: responsiveHeight(6),
-                                                marginBottom: responsiveHeight(1),
-                                                borderWidth: 0,
-                                            }}
-                                            placeholderStyle={{
-                                                color: '#888',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                            }}
-                                            selectedTextStyle={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                            }}
-                                            itemTextStyle={{
-                                                color: '#000',
-                                                fontSize: responsiveFontSize(1.7),
-                                                paddingVertical: responsiveHeight(0.5),
-                                            }}
-                                            inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
-                                            data={employees}
-                                            maxHeight={180}
-                                            labelField="label"
-                                            valueField="value"
-                                            placeholder="Select employee"
-                                            searchPlaceholder="Search employee"
-                                            value={formData.employeeId}
-                                            onChange={item => { if (item) handleEmployeeSelect(item); }}
-                                            iconStyle={{
-                                                tintColor: '#6643b5',
-                                                marginLeft: responsiveWidth(8),
-                                                backgroundColor: '#f5f5f5',
-                                            }}
-                                            containerStyle={{
-                                                borderRadius: responsiveWidth(3),
-                                                backgroundColor: '#FFFFFF',
-                                                marginTop: 2,
-                                                elevation: 5,
-                                                shadowColor: '#000',
-                                                shadowOffset: { width: 0, height: 2 },
-                                                shadowOpacity: 0.1,
-                                                shadowRadius: 4,
-                                            }}
-                                            activeColor="#E194D3"
-                                            dropdownPosition="bottom"
-                                            onFocus={fetchEmployees}      // <-- ADD THIS: reload employees when opened!
-                                            disable={employees.length === 0}
-                                            renderItem={(item, selected) => (
-                                                <View style={{
-                                                    paddingVertical: responsiveHeight(1),
-                                                    paddingHorizontal: responsiveWidth(3),
-                                                    borderRadius: responsiveWidth(2),
-                                                    backgroundColor: selected ? '#E194D3' : 'transparent',
+                                    <View style={{ flex: 1 }}>
+                                        {employees.length === 0 ? (
+                                            <View
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    justifyContent: 'center',
+                                                    marginBottom: responsiveHeight(1),
+                                                }}
+                                            >
+                                                <Text style={{
+                                                    color: '#888',
+                                                    fontSize: responsiveFontSize(1.7),
                                                 }}>
-                                                    <Text style={{
-                                                        color: selected ? '#fff' : '#000',
-                                                        fontSize: responsiveFontSize(1.7),
-                                                        paddingLeft: responsiveWidth(2),
+                                                    No employees found
+                                                </Text>
+                                            </View>
+                                        ) : (
+                                            <Dropdown
+                                                style={{
+                                                    backgroundColor: '#f5f5f5',
+                                                    borderRadius: responsiveWidth(3),
+                                                    paddingHorizontal: responsiveWidth(4),
+                                                    height: responsiveHeight(6),
+                                                    marginBottom: responsiveHeight(1),
+                                                    borderWidth: 0,
+                                                }}
+                                                placeholderStyle={{
+                                                    color: '#888',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingVertical: responsiveHeight(0.5),
+                                                }}
+                                                selectedTextStyle={{
+                                                    color: '#000',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingVertical: responsiveHeight(0.5),
+                                                }}
+                                                itemTextStyle={{
+                                                    color: '#000',
+                                                    fontSize: responsiveFontSize(1.7),
+                                                    paddingVertical: responsiveHeight(0.5),
+                                                }}
+                                                inputSearchStyle={{ color: 'black', fontSize: responsiveFontSize(2), borderRadius: responsiveWidth(3) }}
+                                                data={employees}
+                                                maxHeight={180}
+                                                labelField="label"
+                                                valueField="value"
+                                                placeholder="Select employee"
+                                                searchPlaceholder="Search employee"
+                                                value={formData.employeeId}
+                                                onChange={item => { if (item) handleEmployeeSelect(item); }}
+                                                iconStyle={{
+                                                    tintColor: '#6643b5',
+                                                    marginLeft: responsiveWidth(8),
+                                                    backgroundColor: '#f5f5f5',
+                                                }}
+                                                containerStyle={{
+                                                    borderRadius: responsiveWidth(3),
+                                                    backgroundColor: '#FFFFFF',
+                                                    marginTop: 2,
+                                                    elevation: 5,
+                                                    shadowColor: '#000',
+                                                    shadowOffset: { width: 0, height: 2 },
+                                                    shadowOpacity: 0.1,
+                                                    shadowRadius: 4,
+                                                }}
+                                                activeColor="#E194D3"
+                                                dropdownPosition="bottom"
+                                                onFocus={fetchEmployees}      // <-- ADD THIS: reload employees when opened!
+                                                disable={employees.length === 0}
+                                                renderItem={(item, selected) => (
+                                                    <View style={{
+                                                        paddingVertical: responsiveHeight(1),
+                                                        paddingHorizontal: responsiveWidth(3),
+                                                        borderRadius: responsiveWidth(2),
+                                                        backgroundColor: selected ? '#E194D3' : 'transparent',
                                                     }}>
-                                                        {item.label}
-                                                    </Text>
-                                                    {item.employeeType && (
                                                         <Text style={{
-                                                            color: selected ? '#eee' : '#666',
-                                                            fontSize: responsiveFontSize(1.4),
+                                                            color: selected ? '#fff' : '#000',
+                                                            fontSize: responsiveFontSize(1.7),
                                                             paddingLeft: responsiveWidth(2),
                                                         }}>
-                                                            {item.employeeType} • {item.salaryDetails?.type}
+                                                            {item.label}
                                                         </Text>
-                                                    )}
-                                                </View>
-                                            )}
-                                        />
-                                    )}
-                                </View>
-                                <TouchableOpacity
-                                    onPress={() => setShowEmployeeFormModal(true)}
-                                    style={{
-                                        marginLeft: responsiveWidth(2),
-                                        borderRadius: responsiveWidth(2),
-                                        width: responsiveHeight(5.5),
-                                        height: responsiveHeight(5.5),
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    <LinearGradient
-                                        colors={['#E194D3', '#273186']}
-                                        start={{ x: 0.65, y: 0.95 }}
-                                        end={{ x: 0.41, y: 0.01 }}
-                                        locations={[0, 1]}
+                                                        {item.employeeType && (
+                                                            <Text style={{
+                                                                color: selected ? '#eee' : '#666',
+                                                                fontSize: responsiveFontSize(1.4),
+                                                                paddingLeft: responsiveWidth(2),
+                                                            }}>
+                                                                {item.employeeType} • {item.salaryDetails?.type}
+                                                            </Text>
+                                                        )}
+                                                    </View>
+                                                )}
+                                            />
+                                        )}
+                                    </View>
+                                    <TouchableOpacity
+                                        onPress={() => setShowEmployeeFormModal(true)}
                                         style={{
-                                            height: responsiveHeight(5),
-                                            width: responsiveHeight(5),
-                                            borderRadius: responsiveHeight(3),
+                                            marginLeft: responsiveWidth(2),
+                                            borderRadius: responsiveWidth(2),
+                                            width: responsiveHeight(5.5),
+                                            height: responsiveHeight(5.5),
                                             justifyContent: 'center',
                                             alignItems: 'center',
                                         }}
                                     >
-                                        <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
-                                    </LinearGradient>
-                                </TouchableOpacity>
-                            </View>
-                            {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
+                                        <LinearGradient
+                                            colors={['#E194D3', '#273186']}
+                                            start={{ x: 0.65, y: 0.95 }}
+                                            end={{ x: 0.41, y: 0.01 }}
+                                            locations={[0, 1]}
+                                            style={{
+                                                height: responsiveHeight(5),
+                                                width: responsiveHeight(5),
+                                                borderRadius: responsiveHeight(3),
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                            }}
+                                        >
+                                            <Text style={{ color: '#fff', fontSize: responsiveFontSize(2.5), fontWeight: 'bold' }}>+</Text>
+                                        </LinearGradient>
+                                    </TouchableOpacity>
+                                </View>
+                                {errors.employee ? <Text style={styles.errorText}>{errors.employee}</Text> : null}
 
                             </View>
 
@@ -1137,25 +932,25 @@ const AddProductModal: React.FC<AddProductModalProps & {employees?: any[]}> = ({
                             </TouchableOpacity>
                         </View>
                         <EmployeeFormModal
-  visible={showEmployeeFormModal}
-  setVisible={setShowEmployeeFormModal}
-  onClose={() => setShowEmployeeFormModal(false)}
-  onSubmit={async (newEmployee) => {
-    try {
-      setShowEmployeeFormModal(false); // Close modal after create
-      setEmployees(prev => [...prev, newEmployee]); // Add new employee to the dropdown
+                            visible={showEmployeeFormModal}
+                            setVisible={setShowEmployeeFormModal}
+                            onClose={() => setShowEmployeeFormModal(false)}
+                            onSubmit={async (newEmployee) => {
+                                try {
+                                    setShowEmployeeFormModal(false); // Close modal after create
+                                    setEmployees(prev => [...prev, newEmployee]); // Add new employee to the dropdown
 
-      // Optionally, show a message
-      Toast.show({
-        type: 'success',
-        text1: 'Employee created successfully',
-        position: 'bottom',
-      });
-    } catch (error) {
-      // Handle errors as needed
-    }
-  }}
-/>
+                                    // Optionally, show a message
+                                    Toast.show({
+                                        type: 'success',
+                                        text1: 'Employee created successfully',
+                                        position: 'bottom',
+                                    });
+                                } catch (error) {
+                                    // Handle errors as needed
+                                }
+                            }}
+                        />
 
                     </View>
                 </KeyboardAvoidingView>

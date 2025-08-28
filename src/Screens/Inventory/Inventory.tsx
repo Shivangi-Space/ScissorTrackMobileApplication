@@ -66,8 +66,8 @@ const Inventory = () => {
   const [isAddingBrand, setIsAddingBrand] = useState(false);
 
   // Barcode states
-  const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
-  const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
+  // const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
+  // const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
 
 
   // Add keyboard visibility state
@@ -477,8 +477,8 @@ const Inventory = () => {
         category: ''
       });
       // Barcode image reset karna yahan add karein
-      setBarcodeBase64(null);
-      setBarcodePreview(null);
+      // setBarcodeBase64(null);
+      // setBarcodePreview(null);
     }
   };
 
@@ -605,36 +605,36 @@ const Inventory = () => {
     }
   };
 
-  const handleBarcodeUpload = async () => {
-    try {
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        includeBase64: true,
-        maxHeight: 1024,
-        maxWidth: 1024,
-        quality: 0.7,
-      });
+  // const handleBarcodeUpload = async () => {
+  //   try {
+  //     const result = await launchImageLibrary({
+  //       mediaType: 'photo',
+  //       includeBase64: true,
+  //       maxHeight: 1024,
+  //       maxWidth: 1024,
+  //       quality: 0.7,
+  //     });
 
-      if (result.didCancel) return;
+  //     if (result.didCancel) return;
 
-      if (result.errorMessage) {
-        return;
-      }
+  //     if (result.errorMessage) {
+  //       return;
+  //     }
 
-      if (result.assets && result.assets.length > 0) {
-        const selectedImage = result.assets[0];
-        setBarcodePreview(selectedImage.uri || '');
+  //     if (result.assets && result.assets.length > 0) {
+  //       const selectedImage = result.assets[0];
+  //       setBarcodePreview(selectedImage.uri || '');
 
-        // ✅ prepend "data:image/png;base64," before base64
-        if (selectedImage.base64) {
-          setBarcodeBase64(`data:image/png;base64,${selectedImage.base64}`);
-        }
-      }
+  //       // ✅ prepend "data:image/png;base64," before base64
+  //       if (selectedImage.base64) {
+  //         setBarcodeBase64(`data:image/png;base64,${selectedImage.base64}`);
+  //       }
+  //     }
 
-    } catch (error) {
-      console.error("Error while uploading barcode:", error);
-    }
-  };
+  //   } catch (error) {
+  //     console.error("Error while uploading barcode:", error);
+  //   }
+  // };
 
 
   const handleAddProduct = async () => {
@@ -678,7 +678,7 @@ const Inventory = () => {
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         },
-        barcodeImage: barcodeBase64 || "",
+        // barcodeImage: barcodeBase64 || "",
       };
 
       console.log('Creating product with payload:', productPayload);
@@ -1540,7 +1540,7 @@ const Inventory = () => {
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(1) }}>
+              <View style={{ marginBottom: responsiveHeight(10) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1578,7 +1578,7 @@ const Inventory = () => {
                 )}
               </View>
 
-              <View style={{ marginBottom: responsiveHeight(10) }}>
+              {/* <View style={{ marginBottom: responsiveHeight(10) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1644,7 +1644,7 @@ const Inventory = () => {
                     </TouchableOpacity>
                   </View>
                 )}
-              </View>
+              </View> */}
 
 
               {/* Add Category Modal */}

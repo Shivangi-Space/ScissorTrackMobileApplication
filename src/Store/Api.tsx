@@ -116,6 +116,7 @@ import {
   REACT_APP_CREATE_BRAND,
   REACT_APP_GET_SINGLE_PRODUCT_CATEGORY,
   REACT_APP_GET_ALL_BRAND,
+  REACT_APP_GET_BARCODE,
 
   // CLIENT MODULE API VARIALES
   REACT_APP_CREATE_CLIENT,
@@ -966,6 +967,24 @@ export async function getSingleProduct(customerId: string, salonId: string, prod
     return response.data;
   } catch (error: any) {
     console.error('Error fetching single product:', error?.response?.data || error.message);
+    throw error;
+  }
+}
+
+export async function getBarcodeForProduct(customerId: string, salonId: string, productId: string) {
+  try {
+    const BARCODE_PRODUCT_URL = `${REACT_APP_API_BASE_URL}${REACT_APP_GET_BARCODE}`;
+    
+    const response = await axios.get(
+      `${BARCODE_PRODUCT_URL}?customerId=${customerId}&salonId=${salonId}&productId=${productId}`,
+      { headers: apiHeaders }
+    );
+    // console.log('Barcode Resp: ', response);
+
+    // console.log('Single product fetched successfully:', response.data);
+    return response.data;
+  } catch (error: any) {
+    // console.error('Error fetching single product:', error?.response?.data || error.message);
     throw error;
   }
 }

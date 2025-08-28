@@ -86,7 +86,7 @@ android {
          manifestPlaceholders = [
             appAuthRedirectScheme: "com.setupforazure"
         ]
-        missingDimensionStrategy "react-native-camera", "general"
+        // missingDimensionStrategy "react-native-camera", "general"
     }
     signingConfigs {
          release {

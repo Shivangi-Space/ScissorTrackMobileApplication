@@ -30,6 +30,7 @@ import { AuthContext } from '../Context/authContext';
 import LinearGradient from 'react-native-linear-gradient';  
 import { logoutSession } from '../../Store/Api';
 import AppMainHeader from '../../@ui/app-header/AppMainHeader';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 
 const More = ({navigation}: {navigation: NavigationProp<any>}) => {
@@ -311,7 +312,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
           <View style={{
             flexDirection: 'row'
           }}>
-          <Icon name="help-circle-outline" size={20} color="#6643B5" style={styles.icon} />
+          <Ionicons name="help-circle-outline" size={22} color="#6643B5" style={styles.icon} />
           <Text style={styles.menuTextEnabled}>Help & Support</Text>
           </View>
           <Icon name="chevron-forward" size={18} color="#6643B5" />
@@ -331,7 +332,7 @@ const More = ({navigation}: {navigation: NavigationProp<any>}) => {
         <View style={{
             flexDirection: 'row'
           }}>
-            <Icon name="document-outline" size={20} color="#6643B5" style={styles.icon} />
+            <Ionicons name="shield-checkmark-outline" size={20} color="#6643B5" style={styles.icon} />
             <Text style={styles.menuTextEnabled}>Privacy Policy</Text>
           </View>
           <Icon name="chevron-forward" size={18} color="#6643B5" />

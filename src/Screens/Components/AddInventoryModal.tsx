@@ -72,9 +72,9 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
   const [isAddingBrand, setIsAddingBrand] = useState(false);
 
-   // Barcode states
-    const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
-    const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
+  // Barcode states
+  // const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
+  // const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
 
   const validateInventoryName = (name) => {
     if (name.length > 100) {
@@ -583,31 +583,31 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     }
   };
 
-  const handleBarcodeUpload = async () => {
-      try {
-        const result = await launchImageLibrary({
-          mediaType: 'photo',
-          includeBase64: true,
-          maxHeight: 1024,
-          maxWidth: 1024,
-          quality: 0.7,
-        });
-        if (result.didCancel) return;
-        if (result.errorMessage) {
-          return;
-        }
-  
-        if (result.assets && result.assets) {
-          const selectedImage = result.assets[0];
-          setBarcodePreview(selectedImage.uri || '');
-          setBarcodeBase64(selectedImage.base64 || '');
-        }
-  
-      } catch (error) {
-  
-      }
-    }
-  
+  // const handleBarcodeUpload = async () => {
+  //     try {
+  //       const result = await launchImageLibrary({
+  //         mediaType: 'photo',
+  //         includeBase64: true,
+  //         maxHeight: 1024,
+  //         maxWidth: 1024,
+  //         quality: 0.7,
+  //       });
+  //       if (result.didCancel) return;
+  //       if (result.errorMessage) {
+  //         return;
+  //       }
+
+  //       if (result.assets && result.assets) {
+  //         const selectedImage = result.assets[0];
+  //         setBarcodePreview(selectedImage.uri || '');
+  //         setBarcodeBase64(selectedImage.base64 || '');
+  //       }
+
+  //     } catch (error) {
+
+  //     }
+  //   }
+
 
   const handleAddProduct = async () => {
     try {
@@ -650,7 +650,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
         stockDetails: {
           stockQuantity: parseInt(productFormData.stock)
         },
-        barcodeImage: barcodeBase64 || "",
+        // barcodeImage: barcodeBase64 || "",
       };
 
       // console.log('Creating product with payload:', productPayload);
@@ -1165,7 +1165,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                 </View>
               </View>
             </Modal>
-            
+
             <View style={{ marginBottom: responsiveHeight(1) }}>
               <Text style={{
                 color: '#666',
@@ -1282,45 +1282,45 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
               )}
             </View>
 
-            <View style={{ marginBottom: responsiveHeight(1) }}>
+            <View style={{ marginBottom: responsiveHeight(10) }}>
+              <Text style={{
+                color: '#666',
+                fontSize: responsiveFontSize(1.6),
+                fontWeight: '500',
+                marginLeft: responsiveWidth(3.5),
+                marginTop: responsiveHeight(1),
+                marginBottom: responsiveHeight(1)
+              }}>Stock keeping unit (SKU)</Text>
+              <TextInput
+                style={{
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: responsiveWidth(3),
+                  paddingHorizontal: responsiveWidth(4),
+                  height: responsiveHeight(6),
+                  marginBottom: responsiveHeight(1),
+                  fontSize: responsiveFontSize(1.7),
+                  marginHorizontal: responsiveWidth(3.5),
+                  borderWidth: 0,
+                  color: '#000',
+                  fontWeight: '400',
+                  textTransform: 'uppercase'
+                }}
+                placeholder="Enter SKU"
+                placeholderTextColor="grey"
+                value={productFormData.sku}
+                onChangeText={(value) => handleInputChange('sku', value.toUpperCase())}
+              />
+              {formErrors.sku && (
                 <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
+                  color: 'red',
+                  fontSize: 10,
                   marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(1),
-                  marginBottom: responsiveHeight(1)
-                }}>Stock keeping unit (SKU)</Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    fontSize: responsiveFontSize(1.7),
-                    marginHorizontal: responsiveWidth(3.5),
-                    borderWidth: 0,
-                    color: '#000',
-                    fontWeight: '400',
-                    textTransform: 'uppercase'
-                  }}
-                  placeholder="Enter SKU"
-                  placeholderTextColor="grey"
-                  value={productFormData.sku}
-                  onChangeText={(value) => handleInputChange('sku', value.toUpperCase())}
-                />
-                {formErrors.sku && (
-                  <Text style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginLeft: responsiveWidth(3.5),
-                    marginBottom: responsiveHeight(1),
-                  }}>{formErrors.sku}</Text>
-                )}
-              </View>
+                  marginBottom: responsiveHeight(1),
+                }}>{formErrors.sku}</Text>
+              )}
+            </View>
 
-              <View style={{ marginBottom: responsiveHeight(10) }}>
+            {/* <View style={{ marginBottom: responsiveHeight(10) }}>
                 <Text style={{
                   color: '#666',
                   fontSize: responsiveFontSize(1.6),
@@ -1386,7 +1386,7 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                     </TouchableOpacity>
                   </View>
                 )}
-              </View>
+              </View> */}
 
 
             {/* Add Category Modal */}

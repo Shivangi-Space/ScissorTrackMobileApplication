@@ -22,7 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
 import { Dropdown } from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct, getAllBrand, createBrand } from '../../Store/Api';
+import { getAllClientList, getAllEmployeeList, getProductCategoryList, createProductCategory, getSingleProduct, deleteProduct, updateProduct, getAllBrand, createBrand, getBarcodeForProduct } from '../../Store/Api';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import AppProfileScreenHeader from '../../@ui/app-header/AppProfileScreenHeader';
 import { CustomToastModal, showToast } from '../../@ui/CustomToast/CustomToastModal';
@@ -230,7 +230,8 @@ const SingleProduct = () => {
 
   // Barcode states
   const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
-  const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
+  const [isBarcodeModalVisible, setBarcodeModalVisible] = useState(false);
+
 
   // const [formErrors, setFormErrors] = useState({
   //   name: '',
@@ -341,6 +342,39 @@ const SingleProduct = () => {
   };
 
   useEffect(() => {
+    // console.log('Fetching barcode with:', customerId, salonId, product?.productId);
+
+    const fetchBarcode = async () => {
+      if (!customerId || !salonId || !product?.productId) {
+        // console.log('Missing required params for barcode fetch');
+        return;
+      }
+      try {
+        const response = await getBarcodeForProduct(customerId, salonId, product.productId);
+        // console.log('Barcode API response:', response);
+
+        if (response?.barcode) {
+          // Hamesha prefix ke sath hi state me save kar do
+          setBarcodeBase64(`data:image/png;base64,${response.barcode}`);
+        }
+      } catch (error) {
+        // console.error('Failed to fetch barcode:', error);
+        showToast(
+          'Error',
+          'No barcode found for this inventory',
+          'error'
+        )
+        setBarcodeBase64(null);
+      }
+    };
+
+    if (customerId && salonId && product?.productId) {
+      fetchBarcode();
+    }
+  }, [customerId, salonId, product?.productId]);
+
+
+  useEffect(() => {
     if (customerId && salonId) {
       fetchBrands();
     }
@@ -377,9 +411,9 @@ const SingleProduct = () => {
         brandName: brandName.trim(),
       };
 
-      console.log('Sending brand payload:', newBrand);
+      // console.log('Sending brand payload:', newBrand);
       const response = await createBrand(newBrand);
-      console.log('Brand creation response:', response);
+      // console.log('Brand creation response:', response);
 
       if (response?.data) {
         // Toast.show({
@@ -468,97 +502,6 @@ const SingleProduct = () => {
     }
   }, [customerId, salonId, product?.categoryId]);
 
-  // useEffect(() => {
-  //   const fetchProductDetails = async () => {
-  //     if (!customerId || !salonId || !product?.productId) return;
-
-  //     setIsLoadingProduct(true);
-  //     try {
-  //       console.log('SingleProduct API Request:', {
-  //         customerId,
-  //         salonId,
-  //         productId: product?.productId
-  //       });
-  //       const response = await getSingleProduct(customerId, salonId, product?.productId);
-
-  //       // Log the complete API response
-  //       console.log(' Full SingleProduct API Response:', JSON.stringify(response, null, 2));
-  //       console.log('Response Structure:', {
-  //         statusCode: response?.statuscode,
-  //         message: response?.message,
-  //         data: {
-  //           product: response?.data?.product,
-  //           customerList: response?.data?.customerList,
-  //           employeeList: response?.data?.employeeList
-  //         }
-  //       });
-
-  //       console.log('Product Inventory ID:', response?.data?.product?.inventoryId);
-  //       console.log('Final Data: ', response?.data)
-
-  //       if (response?.data?.product) {
-  //         const productData = response.data.product;
-  //         setProductDetails(productData);
-
-  //         // Set the selected brand with correct structure
-  //         if (productData.brand) {
-  //           const brandData = {
-  //             brandId: productData.brand.brandId,
-  //             brandName: productData.brand.brandName.charAt(0).toUpperCase() +
-  //               productData.brand.brandName.slice(1).toLowerCase()
-  //           };
-  //           setSelectedBrand(brandData);
-  //           setUpdateFormData(prev => ({
-  //             ...prev,
-  //             brand: productData.brand.brandId
-  //           }));
-  //         }
-
-  //         // Set the selected category with correct structure
-  //         if (productData.category) {
-  //           const categoryData = {
-  //             categoryId: productData.category.productCategoryId,
-  //             categoryName: productData.category.productCategoryName // Changed from categoryName to productCategoryName
-  //           };
-  //           setSelectedProductCategory(categoryData);
-  //           setUpdateFormData(prev => ({
-  //             ...prev,
-  //             category: productData.category.productCategoryId
-  //           }));
-  //         }
-
-  //         // Update other form data
-  //         setUpdateFormData(prev => ({
-  //           ...prev,
-  //           name: productData.productName || '-',
-  //           price: productData.price?.toString() || '-',
-  //           stock: productData.stockDetails?.stockQuantity?.toString() || '',
-  //         }));
-  //       }
-  //       // Set customer and employee lists
-  //       setCustomerList(response.data.customerList || []);
-  //       setEmployeeList(response.data.employeeList || []);
-  //     } catch (error: any) {
-  //       console.error('Error fetching product details:', error?.response?.data || error.message);
-  //       Toast.show({
-  //         text1: 'Failed to fetch product details',
-  //         type: 'error',
-  //         position: 'bottom',
-  //         visibilityTime: 3000,
-  //         autoHide: true,
-  //       });
-  //     } finally {
-  //       setIsLoadingProduct(false);
-  //     }
-  //   };
-
-  //   if (customerId && salonId && product?.productId) {
-  //     fetchProductDetails();
-  //   }
-  // }, [customerId, salonId, product?.productId]);
-
-
-  // fetchProductDetails function ko useEffect ke bahar move kariye
   const fetchProductDetails = async () => {
     if (!customerId || !salonId || !product?.productId) return;
     setIsLoadingProduct(true);
@@ -577,10 +520,10 @@ const SingleProduct = () => {
         setProductDetails(productData);
 
         // If API returned barcode image (base64 or URI)
-        if (productData.barcode) {
-          setBarcodePreview(productData.barcode); // directly use base64 string from API
-          setBarcodeBase64(productData.barcode);
-        }
+        // if (productData.barcode) {
+        //   setBarcodePreview(productData.barcode); // directly use base64 string from API
+        //   setBarcodeBase64(productData.barcode);
+        // }
 
         // Brand ko properly set kariye
         if (productData.brand) {
@@ -1038,34 +981,34 @@ const SingleProduct = () => {
   //   }
   // };
 
-  const handleBarcodeUpload = async () => {
-    try {
-      const result = await launchImageLibrary({
-        mediaType: "photo",
-        includeBase64: true,
-        maxHeight: 1024,
-        maxWidth: 1024,
-        quality: 0.7,
-      });
-      if (result.didCancel) return;
-      if (result.errorMessage) {
-        console.error("Image picker error:", result.errorMessage);
-        return;
-      }
+  // const handleBarcodeUpload = async () => {
+  //   try {
+  //     const result = await launchImageLibrary({
+  //       mediaType: "photo",
+  //       includeBase64: true,
+  //       maxHeight: 1024,
+  //       maxWidth: 1024,
+  //       quality: 0.7,
+  //     });
+  //     if (result.didCancel) return;
+  //     if (result.errorMessage) {
+  //       console.error("Image picker error:", result.errorMessage);
+  //       return;
+  //     }
 
-      if (result.assets && result.assets.length > 0) {
-        const selectedImage = result.assets[0];
-        setBarcodePreview(selectedImage.uri || "");
-        setBarcodeBase64(
-          selectedImage.base64
-            ? `data:${selectedImage.type};base64,${selectedImage.base64}`
-            : ""
-        );
-      }
-    } catch (error) {
-      console.error("Barcode upload failed:", error);
-    }
-  };
+  //     if (result.assets && result.assets.length > 0) {
+  //       const selectedImage = result.assets[0];
+  //       setBarcodePreview(selectedImage.uri || "");
+  //       setBarcodeBase64(
+  //         selectedImage.base64
+  //           ? `data:${selectedImage.type};base64,${selectedImage.base64}`
+  //           : ""
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Barcode upload failed:", error);
+  //   }
+  // };
 
   const handleUpdateProduct = async () => {
     try {
@@ -1178,7 +1121,7 @@ const SingleProduct = () => {
         price: parseFloat(updateFormData.price),
         costPrice: parseFloat(updateFormData.costPrice),
         productCategoryId: categoryIdToUse,
-        barcodeImage: barcodeBase64 || "",
+        // barcodeImage: barcodeBase64 || "",
       };
 
       // Add stockDetails only if stock operation is selected
@@ -1608,6 +1551,15 @@ const SingleProduct = () => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1);
   };
+  const StringReduce = ({ text, maxLength = 20 }: { text: string; maxLength?: number }) => {
+    if (!text) return null;
+
+    const reducedText = text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
+      : text;
+
+    return reducedText;
+  };
 
   if (isLoading) {
     return (
@@ -1761,6 +1713,118 @@ const SingleProduct = () => {
           </View>
         </View>
       </View>
+
+      {barcodeBase64 && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={{ alignItems: 'center', marginVertical: 16 }}
+          onPress={() => setBarcodeModalVisible(true)}
+        >
+          <Image
+            source={{ uri: barcodeBase64 }}  // yahan prefix already included hai
+            style={{
+              width: 180,
+              height: 60,
+              resizeMode: 'contain',
+              borderRadius: 8,
+              backgroundColor: '#fff'
+            }}
+          />
+          <Text style={{ color: '#888', marginTop: 6 }}>Tap to view details</Text>
+        </TouchableOpacity>
+      )}
+
+
+      <Modal
+        isVisible={isBarcodeModalVisible}
+        // onBackdropPress={() => setBarcodeModalVisible(false)}
+        useNativeDriver
+      >
+        <View
+          style={{
+            backgroundColor: '#fff',
+            borderRadius: 16,
+            padding: 20,
+            shadowColor: '#000',
+            shadowOpacity: 0.15,
+            shadowRadius: 8,
+            elevation: 5,
+          }}
+        >
+          {/* Title */}
+          <Text
+            style={{
+              fontWeight: '700',
+              fontSize: 20,
+              marginBottom: 16,
+              textAlign: 'center',
+              color: '#333',
+            }}
+          >
+            Inventory Details
+          </Text>
+          {/* <TouchableOpacity
+            onPress={() => setBarcodeModalVisible(false)}
+            style={{
+              backgroundColor: '#F9F9F9',
+              height: responsiveHeight(3),
+              width: responsiveWidth(5.9),
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 10,
+            }}
+          >
+            <Text style={{ color: '#333' }}>
+              {'\u00D7'}
+            </Text>
+          </TouchableOpacity> */}
+
+          {/* Details List */}
+          {[
+            { label: 'Inventory Name', value: StringReduce({ text: capitalizeFirstLetter(productDetails?.productName) || '-' }) },
+            { label: 'Category', value: StringReduce({ text: capitalizeFirstLetter(productDetails?.category?.categoryName) || '-' }) },
+            { label: 'Stock', value: productDetails?.stockDetails?.stockQuantity || '-' },
+            { label: 'Brand', value: StringReduce({ text: capitalizeFirstLetter(productDetails?.brand?.brandName) || '-' }) },
+            { label: 'Purchase Price', value: `₹${productDetails?.costPrice || '-'}` },
+            { label: 'Selling Price', value: `₹${productDetails?.price || '-'}` },
+            { label: 'SKU', value: productDetails?.sku || '-' },
+            { label: 'Date Created', value: productDetails?.dateCreated || '-' },
+          ].map((item, index) => (
+            <View
+              key={index}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                marginBottom: 10,
+                paddingVertical: 6,
+                borderBottomWidth: 0.5,
+                borderColor: '#eee',
+              }}
+            >
+              <Text style={{ fontWeight: '600', color: '#555' }}>{item.label}</Text>
+              <Text style={{ color: '#333' }}>{item.value}</Text>
+            </View>
+          ))}
+
+          {/* Close Button */}
+          <TouchableOpacity
+            style={{
+              alignSelf: 'center',
+              marginTop: 20,
+              backgroundColor: '#E194D3',
+              borderRadius: 10,
+              paddingHorizontal: 24,
+              paddingVertical: 10,
+            }}
+            onPress={() => setBarcodeModalVisible(false)}
+          >
+            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>
+              Close
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+
 
       <View style={styles.tabContainer}>
         <TouchableOpacity
@@ -2394,44 +2458,7 @@ const SingleProduct = () => {
                   )}
                 </View>
 
-
-
-
-                {/* <View style={{ marginBottom: responsiveHeight(0) }}>
-                  <Text style={{
-                    color: '#666',
-                    fontSize: responsiveFontSize(1.6),
-                    fontWeight: '500',
-                    marginTop: responsiveHeight(1),
-                    marginBottom: responsiveHeight(1)
-                  }}>Stock quantity *</Text>
-                  <TextInput
-                    style={[{
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: responsiveWidth(3),
-                      paddingHorizontal: responsiveWidth(4),
-                      height: responsiveHeight(6),
-                      marginBottom: responsiveHeight(1),
-                      fontSize: responsiveFontSize(1.7),
-                      borderWidth: 0,
-                      color: '#000',
-                      fontWeight: '400'
-                    }, formErrors.stock && styles.inputError]}
-                    placeholder="Enter stock quantity"
-                    placeholderTextColor="grey"
-                    keyboardType="numeric"
-                    value={updateFormData?.stockDetails?.stockQuantity || updateFormData?.stock || 0}
-                    onChangeText={(value) => handleUpdateInputChange('stock', value)}
-                  />
-                  {formErrors.stock && (
-                    <Text style={{
-                      color: 'red',
-                      fontSize: 10,
-                      marginBottom: responsiveHeight(1),
-                    }}>{formErrors.stock}</Text>
-                  )}
-                </View> */}
-
+                {/* Stock Quantity */}
                 <StockOperationSection />
 
                 {/* Minimum stock */}
@@ -2530,7 +2557,7 @@ const SingleProduct = () => {
                 </View>
 
                 {/* Barcode Image */}
-                <View style={{ marginBottom: responsiveHeight(2) }}>
+                {/* <View style={{ marginBottom: responsiveHeight(2) }}>
                   <Text
                     style={{
                       color: "#666",
@@ -2607,7 +2634,7 @@ const SingleProduct = () => {
                       </TouchableOpacity>
                     </View>
                   )}
-                </View>
+                </View> */}
 
 
                 {/* Add category modal */}
