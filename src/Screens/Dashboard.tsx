@@ -29,11 +29,11 @@ import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import {Dropdown} from 'react-native-element-dropdown';
-import {useFocusEffect} from '@react-navigation/native';
-import {BackHandler} from 'react-native';
-import {Alert} from 'react-native';
-import {AuthContext} from './Context/authContext';
+import { Dropdown } from 'react-native-element-dropdown';
+import { useFocusEffect } from '@react-navigation/native';
+import { BackHandler } from 'react-native';
+import { Alert } from 'react-native';
+import { AuthContext } from './Context/authContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getAllInvoice,
@@ -48,7 +48,7 @@ import {
   getProductIncome,
 } from '../Store/Api';
 import LinearGradient from 'react-native-linear-gradient';
-import {DrawerActions} from '@react-navigation/native';
+import { DrawerActions } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
 import DateTimePicker from 'react-native-modal-datetime-picker';
@@ -56,7 +56,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AppMainHeader from '../@ui/app-header/AppMainHeader';
 
-const Dashboard = ({navigation, route}: any) => {
+const Dashboard = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [org, setOrg]: any = useContext(AuthContext);
   const [salonId, setSalonId] = useState<string | null>('');
@@ -462,7 +462,7 @@ const Dashboard = ({navigation, route}: any) => {
             getProductIncome(customerId, salonId, invoiceDate),
           ]);
         console.log('📊 Today API Response (getNetProfit):', {
-          params: {customerId, salonId, invoiceDate, type: ''},
+          params: { customerId, salonId, invoiceDate, type: '' },
           response: profitRes?.data,
           range: selectedRange,
         });
@@ -485,19 +485,19 @@ const Dashboard = ({navigation, route}: any) => {
         // Log all API responses for non-Today ranges
         console.log('📊 API Responses:', {
           getTotalExpense: {
-            params: {customerId, salonId, invoiceDate},
+            params: { customerId, salonId, invoiceDate },
             response: expenseRes?.data,
           },
           getTotalService: {
-            params: {customerId, salonId, invoiceDate, type: ''},
+            params: { customerId, salonId, invoiceDate, type: '' },
             response: serviceRes?.data,
           },
           getTotalEarning: {
-            params: {customerId, salonId, invoiceDate},
+            params: { customerId, salonId, invoiceDate },
             response: earningRes?.data,
           },
           getNetProfit: {
-            params: {customerId, salonId, invoiceDate, type: ''},
+            params: { customerId, salonId, invoiceDate, type: '' },
             response: profitRes?.data,
           },
           range: selectedRange,
@@ -518,7 +518,7 @@ const Dashboard = ({navigation, route}: any) => {
 
       const invoiceRes = await getAllInvoice(customerId, salonId, invoiceDate);
       console.log('📜 Invoice API Response:', {
-        params: {customerId, salonId, invoiceDate},
+        params: { customerId, salonId, invoiceDate },
         count: invoiceRes?.data?.length || 0,
         range: selectedRange,
       });
@@ -592,26 +592,6 @@ const Dashboard = ({navigation, route}: any) => {
 
     initializeDashboard();
   }, [route.params?.isNewSalon, customerId, salonId]);
-
-  // const handleDateConfirm = (date: Date, isStart: boolean) => {
-  //   const formattedDate = moment(date).format('DD/MM/YYYY');
-  //   const apiFormattedDate = moment(date).format('YYYY/MM/DD'); // Format for API
-
-  //   if (isStart) {
-  //     setStartDate(date);
-  //     setCustomStartDate(formattedDate);
-  //     setIsStartDatePickerVisible(false);
-  //   } else {
-  //     setEndDate(date);
-  //     setCustomEndDate(formattedDate);
-  //     setIsEndDatePickerVisible(false);
-  //   }
-
-  //   // Only fetch if we have both dates
-  //   if ((isStart && customEndDate) || (!isStart && customStartDate)) {
-  //     fetchDashboardData();
-  //   }
-  // };
 
   const handleDateConfirm = (date: Date, isStart: boolean) => {
     const formattedDate = moment(date).format('DD/MM/YYYY');
@@ -695,9 +675,8 @@ const Dashboard = ({navigation, route}: any) => {
   }, [customStartDate, customEndDate, selectedRange]);
 
   const date = new Date();
-  const invoicDate = `${date.getFullYear()}/${
-    date.getMonth() + 1 > 9 ? date.getMonth() + 1 : `0${date.getMonth() + 1}`
-  }`;
+  const invoicDate = `${date.getFullYear()}/${date.getMonth() + 1 > 9 ? date.getMonth() + 1 : `0${date.getMonth() + 1}`
+    }`;
 
   let todayDate = new Date();
 
@@ -750,14 +729,14 @@ const Dashboard = ({navigation, route}: any) => {
   };
 
   const listdata = [
-    {label: 'Item 1', value: '1'},
-    {label: 'Item 2', value: '2'},
-    {label: 'Item 3', value: '3'},
-    {label: 'Item 4', value: '4'},
-    {label: 'Item 5', value: '5'},
-    {label: 'Item 6', value: '6'},
-    {label: 'Item 7', value: '7'},
-    {label: 'Item 8', value: '8'},
+    { label: 'Item 1', value: '1' },
+    { label: 'Item 2', value: '2' },
+    { label: 'Item 3', value: '3' },
+    { label: 'Item 4', value: '4' },
+    { label: 'Item 5', value: '5' },
+    { label: 'Item 6', value: '6' },
+    { label: 'Item 7', value: '7' },
+    { label: 'Item 8', value: '8' },
   ];
 
   const [value, setValue] = useState(null);
@@ -781,40 +760,6 @@ const Dashboard = ({navigation, route}: any) => {
     setIsExitModalVisible(false);
     BackHandler.exitApp();
   };
-
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     if (customerId && idSalon) {
-  //       invoiceAllLists(customerId, idSalon);
-  //     }
-  //   }, [customerId, idSalon]),
-  // );
-
-  // const invoiceAllLists = async (customerId: any, idSalon: any) => {
-  //   setIsLoading(true);
-  //   try {
-  //     // Always use today's date format for initial load
-  //     const todayFormattedDate = `${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`;
-
-  //     const response = await getAllInvoice(customerId, idSalon, todayFormattedDate);
-
-  //     if (response?.data) {
-  //       setAllInvoice(response.data);
-  //       // Filter to show only today's invoices   initially
-  //       const todayInvoices = filterInvoicesByRange(response.data, 'Today');
-  //       setFilteredInvoiceData(todayInvoices);
-  //     } else {
-  //       setAllInvoice([]);
-  //       setFilteredInvoiceData([]);
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ Error fetching invoices:', error);
-  //     setAllInvoice([]);
-  //     setFilteredInvoiceData([]);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   useFocusEffect(
     React.useCallback(() => {
@@ -1068,92 +1013,24 @@ const Dashboard = ({navigation, route}: any) => {
 
   return (
     <View style={styles.container}>
+
+      <AppMainHeader
+        title={capitalizeFirstLetter(salonData?.salonName || 'Salon')}
+        leftButtonType="menu"
+        showSalonInfo={true}
+        salonLogoUri={salonData?.salonLogo || null}
+      />
+
       <ScrollView
-        contentContainerStyle={{paddingBottom: 32}}
+        contentContainerStyle={{ paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
-        style={{overflow: 'hidden'}}>
-        {/* <Animated.View
-          style={[
-            styles.dashboardHeaderCard,
-            {
-              transform: [{ translateY: topCardTransY }],
-              opacity: fadeAnim,
-              overflow: 'hidden',
-              // marginTop: responsiveHeight(2)
-            }
-          ]}
-        >
-          <LinearGradient
-            colors={['#9C51B6', '#5946B2']}
-            start={{ x: 0.59, y: 0.99 }}
-            end={{ x: 0.41, y: 0.01 }}
-            locations={[0, 1]}
-            style={{ padding: 20 }}
-          >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', }}>
-              <TouchableOpacity
-                onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
-                style={styles.menuButton}
-              >
-                <Icon name="menu" size={28} color="#fff" />
-              </TouchableOpacity>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.dashboardTitle}>
-                  {(route?.params?.salonName || salonData?.salonName || '-')
-                    .split(' ')
-                    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-                    .join(' ')}
-                </Text>
-
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('SalonProfile', {
-                      salonData: {
-                        salonName: route?.params?.salonName || salonData?.salonName || org?.salonName,
-                        phoneNumber: salonData?.phoneNumber || org?.salonPhoneNumber,
-                        email: salonData?.email || org?.salonEmail,
-                        country: salonData?.country || org?.country,
-                        state: salonData?.state || org?.state,
-                        city: salonData?.city || org?.city,
-                        landmark: salonData?.landmark || org?.landmark,
-                        shopNumber: salonData?.shopNumber || org?.shopNumber,
-                        pincode: salonData?.pincode || org?.pincode,
-                        address: salonData?.address || org?.salonAddress,
-                        salonLogo: salonData?.salonLogo || null, // This will have the prefixed base64 logo
-                      }
-                    })
-                  }
-                  style={styles.profileButton}
-                >
-                  {salonData?.salonLogo ? (
-                    <Image
-                      source={{ uri: salonData.salonLogo }}
-                      style={{ width: 24, height: 24, borderRadius: 12 }}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <Icon name="person" size={24} color="#fff" />
-                  )}
-                </TouchableOpacity>
-
-              </View>
-
-            </View>
-          </LinearGradient>
-        </Animated.View> */}
-
-        <AppMainHeader
-          title={capitalizeFirstLetter(salonData?.salonName || 'Salon')}
-          leftButtonType="menu"
-          showSalonInfo={true}
-          salonLogoUri={salonData?.salonLogo || null}
-        />
+        style={{ overflow: 'hidden' }}>
 
         <Animated.View
           style={[
             styles.rangeButtonRow,
             {
-              transform: [{translateY: rangeButtonRowTransY}], // Apply translation
+              transform: [{ translateY: rangeButtonRowTransY }], // Apply translation
               opacity: fadeAnim, // Apply fade animation
             },
           ]}>
@@ -1243,7 +1120,7 @@ const Dashboard = ({navigation, route}: any) => {
         <View style={styles.cardsGrid}>
           {/* First Row */}
           <View style={styles.cardRow}>
-            <Animated.View style={{transform: [{translateX: card1TransX}]}}>
+            <Animated.View style={{ transform: [{ translateX: card1TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image
                   source={require('../assets/Icons/Expence.png')}
@@ -1255,7 +1132,7 @@ const Dashboard = ({navigation, route}: any) => {
                 <Text style={styles.cardLabel}>Expense</Text>
               </View>
             </Animated.View>
-            <Animated.View style={{transform: [{translateX: card2TransX}]}}>
+            <Animated.View style={{ transform: [{ translateX: card2TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image
                   source={require('../assets/Icons/Earnings.png')}
@@ -1269,17 +1146,17 @@ const Dashboard = ({navigation, route}: any) => {
                   {selectedRange === 'Today'
                     ? "Today's Earnings"
                     : selectedRange === 'Week'
-                    ? 'Weekly Earnings'
-                    : selectedRange === 'Month'
-                    ? 'Monthly Earnings'
-                    : 'Earnings'}
+                      ? 'Weekly Earnings'
+                      : selectedRange === 'Month'
+                        ? 'Monthly Earnings'
+                        : 'Earnings'}
                 </Text>
               </View>
             </Animated.View>
           </View>
           {/* Second Row */}
           <View style={styles.cardRow}>
-            <Animated.View style={{transform: [{translateX: card3TransX}]}}>
+            <Animated.View style={{ transform: [{ translateX: card3TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image
                   source={require('../assets/Images/Wallet.png')}
@@ -1291,7 +1168,7 @@ const Dashboard = ({navigation, route}: any) => {
                 <Text style={styles.cardLabel}>Service Income</Text>
               </View>
             </Animated.View>
-            <Animated.View style={{transform: [{translateX: card4TransX}]}}>
+            <Animated.View style={{ transform: [{ translateX: card4TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Image
                   source={require('../assets/Icons/netprofit.png')}
@@ -1307,7 +1184,7 @@ const Dashboard = ({navigation, route}: any) => {
 
           {/* Product Income Card - Centered */}
           <View style={styles.centerCardContainer}>
-            <Animated.View style={{transform: [{translateX: card5TransX}]}}>
+            <Animated.View style={{ transform: [{ translateX: card5TransX }] }}>
               <View style={styles.dashboardCard}>
                 <Ionicons
                   name="cube-outline"
@@ -1327,7 +1204,7 @@ const Dashboard = ({navigation, route}: any) => {
         <Animated.View
           style={[
             {
-              transform: [{translateX: invoiceTransX}],
+              transform: [{ translateX: invoiceTransX }],
               opacity: fadeAnim,
               width: '100%',
               overflow: 'hidden',
@@ -1367,9 +1244,9 @@ const Dashboard = ({navigation, route}: any) => {
                           {/* {formatInvoiceDate(invoice.dateCreated)} */}
                           {invoice?.invoiceDate
                             ? invoice?.invoiceDate
-                                .split('/')
-                                .reverse()
-                                .join('/')
+                              .split('/')
+                              .reverse()
+                              .join('/')
                             : ''}
                         </Text>
                       </View>
@@ -1421,8 +1298,8 @@ const Dashboard = ({navigation, route}: any) => {
               </TouchableOpacity>
               <LinearGradient
                 colors={['#E194D3', '#273186']}
-                start={{x: 0.65, y: 0.95}}
-                end={{x: 0.41, y: 0.01}}
+                start={{ x: 0.65, y: 0.95 }}
+                end={{ x: 0.41, y: 0.01 }}
                 locations={[0, 1]}
                 style={{
                   borderRadius: 6,
@@ -1436,7 +1313,7 @@ const Dashboard = ({navigation, route}: any) => {
                   <Text
                     style={[
                       styles.buttonExitText,
-                      {color: 'white', textAlign: 'center'},
+                      { color: 'white', textAlign: 'center' },
                     ]}>
                     Exit
                   </Text>
@@ -1789,7 +1666,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     shadowOpacity: 0.3,
     shadowRadius: 2,
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     display: 'flex',
     flexDirection: 'row',
     marginTop: responsiveHeight(2),
@@ -2034,7 +1911,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     margin: 16,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
@@ -2124,7 +2001,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,
@@ -2153,7 +2030,7 @@ const styles = StyleSheet.create({
     marginTop: responsiveHeight(1),
     padding: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,
@@ -2280,7 +2157,7 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(5),
     padding: 20,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,

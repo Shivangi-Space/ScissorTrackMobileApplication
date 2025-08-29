@@ -738,20 +738,8 @@ const SingleService = () => {
   const fetchServiceData = async () => {
     try {
       if (!service?.serviceId || !service?.customerId || !service?.salonId) {
-        // console.log('Missing required IDs for fetching service data:', {
-        //   serviceId: service?.serviceId,
-        //   customerId: service?.customerId,
-        //   salonId: service?.salonId
-        // });
         return;
       }
-
-      // console.log('Fetching complete service data with:', {
-      //   customerId: service.customerId,
-      //   salonId: service.salonId,
-      //   serviceId: service.serviceId
-      // });
-
       setIsLoading(true);
 
       const startTime = Date.now(); // Start timer
@@ -764,10 +752,6 @@ const SingleService = () => {
 
       const endTime = Date.now(); // End timer
       const duration = endTime - startTime; // ms
-      // console.log(`⏱ API response time: ${duration} ms (${(duration / 1000).toFixed(2)} seconds)`);
-
-      // console.log('Single Service API Response:', response);
-
       if (response?.data) {
         // console.log('Complete service data received:', response.data);
 
@@ -892,11 +876,6 @@ const SingleService = () => {
     }
   };
 
-  // Update useEffect to use the component-level fetchServiceData
-  // useEffect(() => {
-  //   fetchServiceData();
-  // }, [service]);
-
   const toggle = () => {
     setAddModalVisible(!isAddModalVisible);
     setCategoryName('');
@@ -1005,11 +984,6 @@ const SingleService = () => {
         console.error('Failed to fetch service data');
         return;
       }
-
-      // Log the complete service data for debugging
-      // console.log('Complete service data:', JSON.stringify(serviceResponse.data, null, 2));
-      // console.log('Service Provider Employees:', JSON.stringify(serviceResponse.data.serviceProviderEmployees, null, 2));
-
       // Get all employees
       const response = await getAllEmployeeList(customerId, idSalon);
       if (response?.data) {
@@ -4667,3 +4641,7 @@ const SingleService = () => {
 };
 
 export default SingleService;
+
+function setCurrentServiceData(data: any) {
+  throw new Error('Function not implemented.');
+}

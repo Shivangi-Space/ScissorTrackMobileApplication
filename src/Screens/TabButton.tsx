@@ -55,7 +55,7 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
             styles.centerTab,
             {
               transform: [
-                { translateY: translate.interpolate({ inputRange: [0, 1], outputRange:[0,-18]})},
+                { translateY: translate.interpolate({ inputRange: [0, 1], outputRange:[0,-5]})},
               ],
             },
           ]}
@@ -80,7 +80,9 @@ const TabButton: React.FC<TabButtonProps> = ({item, accessibilityState, onPress}
             </TouchableOpacity>
           </LinearGradient>
         </Animated.View>
-        {/* <Text style={styles.centerTabLabel}>{item.title}</Text> */}
+        <Text style={[styles.centerTabLabel, { color: isSelected ? '#6643b5' : '#888' }]}>
+        {item.title}
+      </Text>
       </View>
     );
   }
@@ -177,7 +179,7 @@ const styles = StyleSheet.create({
   },
   centerTabLabel: {
     color: '#6643b5',
-    fontSize: responsiveFontSize(1.3),
+    fontSize: responsiveFontSize(1.45),
     fontWeight: '700',
     marginTop: 8,
     textAlign: 'center', 

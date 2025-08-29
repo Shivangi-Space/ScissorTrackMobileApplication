@@ -228,11 +228,6 @@ const SingleProduct = () => {
   const [stockOperation, setStockOperation] = useState(''); // 'restock' or 'remove'
   const [stockOperationQuantity, setStockOperationQuantity] = useState('');
 
-  // Barcode states
-  const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
-  const [isBarcodeModalVisible, setBarcodeModalVisible] = useState(false);
-
-
   // const [formErrors, setFormErrors] = useState({
   //   name: '',
   //   brand: '',
@@ -340,39 +335,6 @@ const SingleProduct = () => {
       console.error('Error fetching brands:', error);
     }
   };
-
-  useEffect(() => {
-    // console.log('Fetching barcode with:', customerId, salonId, product?.productId);
-
-    const fetchBarcode = async () => {
-      if (!customerId || !salonId || !product?.productId) {
-        // console.log('Missing required params for barcode fetch');
-        return;
-      }
-      try {
-        const response = await getBarcodeForProduct(customerId, salonId, product.productId);
-        // console.log('Barcode API response:', response);
-
-        if (response?.barcode) {
-          // Hamesha prefix ke sath hi state me save kar do
-          setBarcodeBase64(`data:image/png;base64,${response.barcode}`);
-        }
-      } catch (error) {
-        // console.error('Failed to fetch barcode:', error);
-        showToast(
-          'Error',
-          'No barcode found for this inventory',
-          'error'
-        )
-        setBarcodeBase64(null);
-      }
-    };
-
-    if (customerId && salonId && product?.productId) {
-      fetchBarcode();
-    }
-  }, [customerId, salonId, product?.productId]);
-
 
   useEffect(() => {
     if (customerId && salonId) {
@@ -1713,118 +1675,6 @@ const SingleProduct = () => {
           </View>
         </View>
       </View>
-
-      {barcodeBase64 && (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={{ alignItems: 'center', marginVertical: 16 }}
-          onPress={() => setBarcodeModalVisible(true)}
-        >
-          <Image
-            source={{ uri: barcodeBase64 }}  // yahan prefix already included hai
-            style={{
-              width: 180,
-              height: 60,
-              resizeMode: 'contain',
-              borderRadius: 8,
-              backgroundColor: '#fff'
-            }}
-          />
-          <Text style={{ color: '#888', marginTop: 6 }}>Tap to view details</Text>
-        </TouchableOpacity>
-      )}
-
-
-      <Modal
-        isVisible={isBarcodeModalVisible}
-        // onBackdropPress={() => setBarcodeModalVisible(false)}
-        useNativeDriver
-      >
-        <View
-          style={{
-            backgroundColor: '#fff',
-            borderRadius: 16,
-            padding: 20,
-            shadowColor: '#000',
-            shadowOpacity: 0.15,
-            shadowRadius: 8,
-            elevation: 5,
-          }}
-        >
-          {/* Title */}
-          <Text
-            style={{
-              fontWeight: '700',
-              fontSize: 20,
-              marginBottom: 16,
-              textAlign: 'center',
-              color: '#333',
-            }}
-          >
-            Inventory Details
-          </Text>
-          {/* <TouchableOpacity
-            onPress={() => setBarcodeModalVisible(false)}
-            style={{
-              backgroundColor: '#F9F9F9',
-              height: responsiveHeight(3),
-              width: responsiveWidth(5.9),
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 10,
-            }}
-          >
-            <Text style={{ color: '#333' }}>
-              {'\u00D7'}
-            </Text>
-          </TouchableOpacity> */}
-
-          {/* Details List */}
-          {[
-            { label: 'Inventory Name', value: StringReduce({ text: capitalizeFirstLetter(productDetails?.productName) || '-' }) },
-            { label: 'Category', value: StringReduce({ text: capitalizeFirstLetter(productDetails?.category?.categoryName) || '-' }) },
-            { label: 'Stock', value: productDetails?.stockDetails?.stockQuantity || '-' },
-            { label: 'Brand', value: StringReduce({ text: capitalizeFirstLetter(productDetails?.brand?.brandName) || '-' }) },
-            { label: 'Purchase Price', value: `₹${productDetails?.costPrice || '-'}` },
-            { label: 'Selling Price', value: `₹${productDetails?.price || '-'}` },
-            { label: 'SKU', value: productDetails?.sku || '-' },
-            { label: 'Date Created', value: productDetails?.dateCreated || '-' },
-          ].map((item, index) => (
-            <View
-              key={index}
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                marginBottom: 10,
-                paddingVertical: 6,
-                borderBottomWidth: 0.5,
-                borderColor: '#eee',
-              }}
-            >
-              <Text style={{ fontWeight: '600', color: '#555' }}>{item.label}</Text>
-              <Text style={{ color: '#333' }}>{item.value}</Text>
-            </View>
-          ))}
-
-          {/* Close Button */}
-          <TouchableOpacity
-            style={{
-              alignSelf: 'center',
-              marginTop: 20,
-              backgroundColor: '#E194D3',
-              borderRadius: 10,
-              paddingHorizontal: 24,
-              paddingVertical: 10,
-            }}
-            onPress={() => setBarcodeModalVisible(false)}
-          >
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>
-              Close
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </Modal>
-
 
       <View style={styles.tabContainer}>
         <TouchableOpacity

@@ -150,6 +150,19 @@ const DrawerNavigation = () => {
           ),
         }}
       />
+      <Drawer.Screen 
+        name="More" 
+        component={MainAppWrapper}
+        options={{
+          drawerLabel: 'More',
+          drawerIcon: ({color}) => (
+            <Image 
+            source={ProductIcon} 
+            style={{ width: 20, height: 20, tintColor: color }} 
+          />
+          ),
+        }}
+      />
     </Drawer.Navigator>
   );
 };

@@ -91,6 +91,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
             'Inventory': 'Inventory',
             'Product': 'MainTabs',
             'Invoice': 'MainTabs',
+            'More': 'More'
           };
           
           setActiveRoute(tabToDrawerMap[activeTabName] || 'MainTabs');
@@ -165,6 +166,8 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
                     props.navigation.navigate('MainTabs', { screen: 'Expense' });
                   } else if (route.name === 'Inventory') {
                     props.navigation.navigate('MainTabs', { screen: 'Inventory' });
+                  } else if (route.name === 'More') {
+                    props.navigation.navigate('MainTabs', { screen: 'More' });
                   } else {
                     props.navigation.navigate(route.name);
                   }

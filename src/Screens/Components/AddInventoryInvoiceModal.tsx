@@ -252,36 +252,6 @@ const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = 
         }
     };
 
-    // const handleEmployeeSelect = (item: any) => {
-    //     const selectedEmp = employees.find(emp => emp.value === item.value);
-    //     if (selectedEmp) {
-    //         setSelectedEmployee(selectedEmp);
-    //         setFormData(prev => ({
-    //             ...prev,
-    //             employeeId: item.value,
-    //             employeeName: item.label,
-    //             employeeCommission: 0
-    //         }));
-    //         setErrors(prev => ({ ...prev, employee: '' }));
-    //         setCommissionOption('');
-    //         setCustomCommission('');
-    //     }
-    // };
-
-
-    // const handleEmployeeSelect = (item: any) => {
-    //     setSelectedEmployee(item);
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         employeeId: item.value,
-    //         employeeName: item.label,
-    //         employeeCommission: 0 // Reset commission when employee changes
-    //     }));
-    //     setErrors(prev => ({ ...prev, employee: '' }));
-    //     setCommissionOption('');
-    //     setCustomCommission('');
-    // };
-
     const handleEmployeeSelect = (item: any) => {
         // First update selectedEmployee
         setSelectedEmployee(item);
@@ -624,7 +594,7 @@ const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = 
                                     style={[styles.input]}
                                     placeholder="Brand"
                                     placeholderTextColor="grey"
-                                    value={formData.brand}
+                                    value={capitalizeFirstLetter(formData.brand)}
                                     editable={false}
                                 />
                             </View>
@@ -669,7 +639,7 @@ const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = 
                                 />
                                 {errors.quantity ? <Text style={[styles.errorText, {
                                     marginBottom: responsiveHeight(1),
-                                    fontSize: 12,
+                                    fontSize: 11,
                                 }]}>{errors.quantity}</Text> : null}
                             </View>
 

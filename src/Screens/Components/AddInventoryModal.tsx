@@ -72,10 +72,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
   const [productCategoryNameError, setProductCategoryNameError] = useState('');
   const [isAddingBrand, setIsAddingBrand] = useState(false);
 
-  // Barcode states
-  // const [barcodeBase64, setBarcodeBase64] = useState<string | null>(null);
-  // const [barcodePreview, setBarcodePreview] = useState<string | null>(null);
-
   const validateInventoryName = (name) => {
     if (name.length > 100) {
       return 'Inventory name cannot exceed 100 characters';
@@ -335,11 +331,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
     } catch (error) {
       console.error('Error fetching products:', error);
       setProductsError('Failed to fetch products');
-      // Toast.show({
-      //   text1: 'Failed to fetch products',
-      //   type: 'error',
-      //   position: 'top',
-      // });
     } finally {
       setIsLoadingProducts(false);
     }
@@ -384,12 +375,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       }
     } catch (error) {
       console.error('Error fetching categories:', error);
-      // Toast.show({
-      //   text1: 'Failed to fetch categories',
-      //   type: 'error',
-      //   position: 'top',
-      //   visibilityTime: 3000,
-      // });
     } finally {
       setIsLoadingProductCategories(false);
     }
@@ -528,15 +513,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       // console.log('Brand creation response:', response);
 
       if (response?.data) {
-        // Toast.show({
-        //   text1: 'Brand added successfully',
-        //   text1Style: { fontSize: 16 },
-        //   type: 'success',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
-
         showToast(
           'Success',
           'Brand created successfully',
@@ -582,32 +558,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       resetProductCategoryForm();
     }
   };
-
-  // const handleBarcodeUpload = async () => {
-  //     try {
-  //       const result = await launchImageLibrary({
-  //         mediaType: 'photo',
-  //         includeBase64: true,
-  //         maxHeight: 1024,
-  //         maxWidth: 1024,
-  //         quality: 0.7,
-  //       });
-  //       if (result.didCancel) return;
-  //       if (result.errorMessage) {
-  //         return;
-  //       }
-
-  //       if (result.assets && result.assets) {
-  //         const selectedImage = result.assets[0];
-  //         setBarcodePreview(selectedImage.uri || '');
-  //         setBarcodeBase64(selectedImage.base64 || '');
-  //       }
-
-  //     } catch (error) {
-
-  //     }
-  //   }
-
 
   const handleAddProduct = async () => {
     try {
@@ -658,13 +608,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
       // console.log('Product creation response:', response);
 
       if (response?.data) {
-        // Toast.show({
-        //   text1: 'Product added successfully',
-        //   type: 'success',
-        //   position: 'bottom',
-        //   visibilityTime: 3000,
-        //   autoHide: true,
-        // });
         showToast(
           'Success',
           'Inventory created successfully',
@@ -1319,75 +1262,6 @@ const AddInventoryModal: React.FC<AddInventoryModalProps> = ({
                 }}>{formErrors.sku}</Text>
               )}
             </View>
-
-            {/* <View style={{ marginBottom: responsiveHeight(10) }}>
-                <Text style={{
-                  color: '#666',
-                  fontSize: responsiveFontSize(1.6),
-                  fontWeight: '500',
-                  marginLeft: responsiveWidth(3.5),
-                  marginTop: responsiveHeight(0),
-                  marginBottom: responsiveHeight(1)
-                }}>
-                  Barcode Image
-                </Text>
-                <TouchableOpacity
-                  onPress={handleBarcodeUpload}
-                  style={{
-                    flexDirection: 'row',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: responsiveWidth(3),
-                    paddingHorizontal: responsiveWidth(4),
-                    marginHorizontal: responsiveWidth(3.5),
-                    height: responsiveHeight(6),
-                    marginBottom: responsiveHeight(1),
-                    alignItems: 'center'
-                  }}
-                >
-                  <Ionicons
-                    name="cloud-upload-outline"
-                    size={20}
-                    color="grey"
-                    style={{ marginRight: 10 }}
-                  />
-                  <Text style={{ color: barcodePreview ? '#000' : '#888', fontSize: responsiveFontSize(1.7) }}>
-                    {barcodePreview ? "Barcode uploaded" : "Upload barcode image"}
-                  </Text>
-                </TouchableOpacity>
-                {barcodePreview && (
-                  <View style={{
-                    marginBottom: responsiveHeight(2),
-                    borderRadius: responsiveWidth(3),
-                    overflow: 'hidden',
-                  }}>
-                    <Image
-                      source={{ uri: barcodePreview }}
-                      style={{
-                        width: '100%',
-                        height: responsiveHeight(15),
-                        borderRadius: responsiveWidth(3),
-                      }}
-                      resizeMode="contain"
-                    />
-                    <TouchableOpacity
-                      onPress={() => {
-                        setBarcodePreview(null);
-                        setBarcodeBase64(null);
-                      }}
-                      style={{
-                        position: 'absolute',
-                        top: responsiveHeight(1),
-                        right: responsiveWidth(2),
-                        backgroundColor: 'rgba(0,0,0,0.5)',
-                        borderRadius: responsiveWidth(2),
-                        padding: responsiveWidth(1),
-                      }}>
-                      <MaterialIcons name="close" size={20} color="#fff" />
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View> */}
-
 
             {/* Add Category Modal */}
             <Modal
