@@ -252,6 +252,36 @@ const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = 
         }
     };
 
+    // const handleEmployeeSelect = (item: any) => {
+    //     const selectedEmp = employees.find(emp => emp.value === item.value);
+    //     if (selectedEmp) {
+    //         setSelectedEmployee(selectedEmp);
+    //         setFormData(prev => ({
+    //             ...prev,
+    //             employeeId: item.value,
+    //             employeeName: item.label,
+    //             employeeCommission: 0
+    //         }));
+    //         setErrors(prev => ({ ...prev, employee: '' }));
+    //         setCommissionOption('');
+    //         setCustomCommission('');
+    //     }
+    // };
+
+
+    // const handleEmployeeSelect = (item: any) => {
+    //     setSelectedEmployee(item);
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         employeeId: item.value,
+    //         employeeName: item.label,
+    //         employeeCommission: 0 // Reset commission when employee changes
+    //     }));
+    //     setErrors(prev => ({ ...prev, employee: '' }));
+    //     setCommissionOption('');
+    //     setCustomCommission('');
+    // };
+
     const handleEmployeeSelect = (item: any) => {
         // First update selectedEmployee
         setSelectedEmployee(item);
@@ -369,14 +399,28 @@ const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = 
         }
 
         // Check if quantity entered exceeds available stock
+        // const selectedProduct = products.find(p => p.productId === formData.productId);
+        // if (selectedProduct) {
+        //     const availableStock = selectedProduct.stockDetails?.stockQuantity || 0;
+        //     if (formData.stockQuantity > availableStock) {
+        //         newErrors.quantity = 'Entered quantity exceeds available stock';
+        //         isValid = false;
+        //     }
+        // }
         const selectedProduct = products.find(p => p.productId === formData.productId);
-        if (selectedProduct) {
-            const availableStock = selectedProduct.stockDetails?.stockQuantity || 0;
-            if (formData.stockQuantity > availableStock) {
-                newErrors.quantity = 'Entered quantity exceeds available stock';
-                isValid = false;
-            }
-        }
+if (selectedProduct) {
+    const stockDetails = selectedProduct.stockDetails || {};
+    const stockQuantity = stockDetails.stockQuantity ?? 0;
+    const currentStock = stockDetails.currentStock ?? 0;
+    if (
+        formData.stockQuantity > stockQuantity ||
+        formData.stockQuantity > currentStock
+    ) {
+        newErrors.quantity = 'Entered quantity exceeds available stock';
+        isValid = false;
+    }
+}
+
 
         if (!formData.employeeId) {
             newErrors.employee = 'Please select an employee';
@@ -594,7 +638,7 @@ const AddProductModal: React.FC<AddProductModalProps & { employees?: any[] }> = 
                                     style={[styles.input]}
                                     placeholder="Brand"
                                     placeholderTextColor="grey"
-                                    value={capitalizeFirstLetter(formData.brand)}
+                                    value={formData.brand}
                                     editable={false}
                                 />
                             </View>

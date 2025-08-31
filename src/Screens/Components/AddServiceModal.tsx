@@ -1,5 +1,5 @@
-import React, {useCallback, useContext, useEffect, useState} from 'react';
-import {PanGestureHandler, State} from 'react-native-gesture-handler';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { PanGestureHandler, State } from 'react-native-gesture-handler';
 import * as yup from 'yup';
 // import Icon from 'react-native-vector-icons/Ionicons';
 import axios from 'axios';
@@ -45,18 +45,18 @@ import {
   getSingleServiceData,
   createCategoryService,
 } from '../../Store/Api';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../Navigation/AuthStack';
-import {AuthContext} from '../Context/authContext';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../Navigation/AuthStack';
+import { AuthContext } from '../Context/authContext';
 import Snackbar from 'react-native-snackbar';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {Dropdown} from 'react-native-element-dropdown';
-import {WheelPicker} from 'react-native-wheel-picker-android';
+import { Dropdown } from 'react-native-element-dropdown';
+import { WheelPicker } from 'react-native-wheel-picker-android';
 
-import {useInitialData} from '../useInitialData';
+import { useInitialData } from '../useInitialData';
 import EmployeeFormModal from '../EmployeeFormModal';
-import {showToast} from '../../@ui/CustomToast/CustomToastModal';
+import { showToast } from '../../@ui/CustomToast/CustomToastModal';
 import DropdownComponentUI from '../../@ui/dropdownUI/DropdownComponent';
 
 interface Employee {
@@ -163,6 +163,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     salonId,
     isLoading: initialDataLoading,
   } = useInitialData();
+  const [employeeSearchText, setEmployeeSearchText] = useState('');
   const [employeeCount, setEmployeeCount] = useState(0);
   const [isAdding, setIsAdding] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
@@ -206,14 +207,14 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   const [selectedSeconds, setSelectedSeconds] = useState(0);
   const [isFullScreenLoading, setIsFullScreenLoading] = useState(false);
 
-  const HoursItems = Array.from({length: 24}, (_, i) => i.toString());
-  const minuteItems = Array.from({length: 60}, (_, i) => i.toString());
-  const secondItems = Array.from({length: 60}, (_, i) => i.toString());
+  const HoursItems = Array.from({ length: 24 }, (_, i) => i.toString());
+  const minuteItems = Array.from({ length: 60 }, (_, i) => i.toString());
+  const secondItems = Array.from({ length: 60 }, (_, i) => i.toString());
 
   // 1. Add state for selected category filter (by ID)
-    const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<'All' | string>('All');
-    const [categorySearchText, setCategorySearchText] = useState('');
-    const [dropdownFocused, setDropdownFocused] = useState(false);
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<'All' | string>('All');
+  const [categorySearchText, setCategorySearchText] = useState('');
+  const [dropdownFocused, setDropdownFocused] = useState(false);
 
   // 2. Filter services based on selected category ID
   const filterList = (allList || []).filter(
@@ -252,8 +253,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     selectedCategoryFilter === 'All'
       ? filterList
       : filterList.filter(
-          (item: any) => item.serviceCategoryId === selectedCategoryFilter,
-        );
+        (item: any) => item.serviceCategoryId === selectedCategoryFilter,
+      );
 
   useEffect(() => {
     if (org) {
@@ -443,7 +444,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       setCustomerId(customerId || '');
       setIdSalon(salonIds || '');
       getEmployeeList();
-    } catch (err) {}
+    } catch (err) { }
   };
   useEffect(() => {
     getSalonIdFromLocalStorage();
@@ -465,7 +466,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       if (response?.data && response?.data.length > 0) {
         const serviceCategoryList = response.data
           .filter(
-            (d: {serviceCategoryStatus: string}) =>
+            (d: { serviceCategoryStatus: string }) =>
               d.serviceCategoryStatus === 'active',
           )
           // Sort categories by newest first (assuming there's a createdAt field)
@@ -497,7 +498,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       console.error('Error fetching categories:', error);
       Toast.show({
         text1: 'Error fetching categories',
-        text1Style: {fontSize: 14, color: 'red'},
+        text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
         position: 'top',
         visibilityTime: 5000,
@@ -538,7 +539,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   }, [customerIds, idSalon]);
 
   // ✅ Debugging Log
-  useEffect(() => {}, [employeeList]);
+  useEffect(() => { }, [employeeList]);
 
   // Improved error handling in API calls
   const getAllList = async (customerIds: any, idSalon: any) => {
@@ -547,7 +548,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       const response = await getAllServiceList(customerIds, idSalon);
 
       if (response?.data?.length > 0) {
-        const formattedList = response.data.map((item: {serviceName: any}) => {
+        const formattedList = response.data.map((item: { serviceName: any }) => {
           if (item.serviceName) {
             return {
               ...item,
@@ -641,7 +642,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
         if (categoryResponse?.data) {
           const activeCategories = categoryResponse.data.filter(
-            (d: {serviceCategoryStatus: string}) =>
+            (d: { serviceCategoryStatus: string }) =>
               d.serviceCategoryStatus === 'active',
           );
           setAllCategory(activeCategories);
@@ -724,7 +725,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   };
 
   const handleInputChange = (key: any, value: any) => {
-    setServiceFormData({...serviceFormData, [key]: value});
+    setServiceFormData({ ...serviceFormData, [key]: value });
     if (vailidationErrors[key]) {
       setVailidationErrors(prev => ({
         ...prev,
@@ -874,7 +875,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       };
 
       // 🔥 YUP VALIDATION
-      await serviceFormSchema.validate(dataToValidate, {abortEarly: false});
+      await serviceFormSchema.validate(dataToValidate, { abortEarly: false });
 
       // console.log('✅ All validation passed, proceeding with API call...');
 
@@ -943,7 +944,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         // Show success toast
         Toast.show({
           text1: 'Service created successfully',
-          text1Style: {fontSize: 16},
+          text1Style: { fontSize: 16 },
           type: 'success',
           position: 'bottom',
           visibilityTime: 3000,
@@ -1035,12 +1036,12 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
           serviceName: '',
           serviceDescription: '',
           serviceTime: '',
-          selectStaff: [{employeeId: ''}],
+          selectStaff: [{ employeeId: '' }],
           serviceAmount: '',
         });
         Toast.show({
           text1: 'Service updated successfully',
-          text1Style: {fontSize: 16},
+          text1Style: { fontSize: 16 },
           type: 'info',
           position: 'bottom',
           visibilityTime: 3000,
@@ -1084,7 +1085,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       await getAllList(customerId, idSalon);
 
       setDeleteModalVisible(false);
-    } catch (err) {}
+    } catch (err) { }
   };
   const debouncedHandleDelete = debounce(handleDeletService, 100);
 
@@ -1118,7 +1119,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       serviceName: '',
       serviceDescription: '',
       serviceTime: '',
-      serviceProviderEmployees: [{employeeId: ''}],
+      serviceProviderEmployees: [{ employeeId: '' }],
       serviceAmount: '',
       avgProcessingTime: '',
       repetitionCount: '', // ✅ Add these validation fields
@@ -1133,9 +1134,9 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
   };
 
   const handleUpdateInputChange = (name: string, value: any) => {
-    setUpdateServiceFormData({...updateServiceFormData, [name]: value});
+    setUpdateServiceFormData({ ...updateServiceFormData, [name]: value });
 
-    setVailidationErrors({...vailidationErrors, [name]: ''});
+    setVailidationErrors({ ...vailidationErrors, [name]: '' });
     if (value !== '') {
       setVailidationErrors({
         ...vailidationErrors,
@@ -1163,7 +1164,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
       serviceAmount: amount,
     }));
     if (amount !== '') {
-      setVailidationErrors({...vailidationErrors, serviceAmount: ''});
+      setVailidationErrors({ ...vailidationErrors, serviceAmount: '' });
     } else {
       setVailidationErrors({
         ...vailidationErrors,
@@ -1172,13 +1173,13 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     }
   };
 
-  const servicesData: {[key: string]: {[key: string]: any[]}} = {}; // Define servicesData
+  const servicesData: { [key: string]: { [key: string]: any[] } } = {}; // Define servicesData
   const filteredCategories = allCategory.filter((category: any) =>
     category.serviceCategoryName
       ?.toLowerCase()
       .includes(searchQuery.toLowerCase()),
   );
-  useEffect(() => {}, [allCategory]);
+  useEffect(() => { }, [allCategory]);
 
   const handleServiceToggle = (service: string) => {
     if (expandedService === service && isModalVisible) {
@@ -1283,7 +1284,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
     } catch (error) {
       Toast.show({
         text1: 'Failed to add category',
-        text1Style: {fontSize: 14, color: 'red'},
+        text1Style: { fontSize: 14, color: 'red' },
         type: 'error',
         position: 'bottom',
         visibilityTime: 3000,
@@ -1434,8 +1435,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
           {/* Gradient Header */}
           <LinearGradient
             colors={['#273186', '#E194D3']}
-            start={{x: 0.1, y: 0.1}}
-            end={{x: 1, y: 0.5}}
+            start={{ x: 0.1, y: 0.1 }}
+            end={{ x: 1, y: 0.5 }}
             style={{
               borderTopLeftRadius: responsiveWidth(5),
               borderTopRightRadius: responsiveWidth(5),
@@ -1475,10 +1476,10 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 paddingBottom: responsiveHeight(12),
                 flexGrow: 1,
               }}
-              // showsVerticalScrollIndicator={false}
+            // showsVerticalScrollIndicator={false}
             >
               {/* Category Dropdown + Add Button */}
-              <View style={{marginBottom: responsiveHeight(1)}}>
+              <View style={{ marginBottom: responsiveHeight(1) }}>
                 <Text
                   style={{
                     color: '#666',
@@ -1542,34 +1543,34 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         setCategorySearchText('');
                         Keyboard.dismiss();
                       }}
-                      // onChange={(item) => {
-                      //   console.log('Category selected:', item);
-                      //   if (!item.disabled && item && item.categoryId !== 'no-options') {
-                      //     // Clear validation errors
-                      //     setVailidationErrors(prev => ({
-                      //       ...prev,
-                      //       serviceCategoryName: '',
-                      //       serviceCategoryId: ''
-                      //     }));
+                    // onChange={(item) => {
+                    //   console.log('Category selected:', item);
+                    //   if (!item.disabled && item && item.categoryId !== 'no-options') {
+                    //     // Clear validation errors
+                    //     setVailidationErrors(prev => ({
+                    //       ...prev,
+                    //       serviceCategoryName: '',
+                    //       serviceCategoryId: ''
+                    //     }));
 
-                      //     // Update selected category
-                      //     setSelectedCategory(item);
+                    //     // Update selected category
+                    //     setSelectedCategory(item);
 
-                      //     // Update form data
-                      //     setServiceFormData((prev) => ({
-                      //       ...prev,
-                      //       serviceCategoryId: item.categoryId,
-                      //       serviceCategoryName: item.categoryName
-                      //     }));
+                    //     // Update form data
+                    //     setServiceFormData((prev) => ({
+                    //       ...prev,
+                    //       serviceCategoryId: item.categoryId,
+                    //       serviceCategoryName: item.categoryName
+                    //     }));
 
-                      //     // Clear search and close dropdown
-                      //     setCategorySearchText('');
-                      //     setDropdownFocused(false);
-                      //     setShowDropdown(false);
+                    //     // Clear search and close dropdown
+                    //     setCategorySearchText('');
+                    //     setDropdownFocused(false);
+                    //     setShowDropdown(false);
 
-                      //     console.log('Category selection complete');
-                      //   }
-                      // }}
+                    //     console.log('Category selection complete');
+                    //   }
+                    // }}
                     />
                   ) : (
                     <View
@@ -1606,8 +1607,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     }}>
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
-                      start={{x: 0.65, y: 0.95}}
-                      end={{x: 0.41, y: 0.01}}
+                      start={{ x: 0.65, y: 0.95 }}
+                      end={{ x: 0.41, y: 0.01 }}
                       locations={[0, 1]}
                       style={{
                         flex: 1,
@@ -1643,7 +1644,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
               </View>
 
               {/* Service Name */}
-              <View style={{marginBottom: responsiveHeight(0)}}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text
                   style={{
                     color: '#666',
@@ -1691,7 +1692,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       }));
                     } else {
                       setVailidationErrors(prev => {
-                        const updated = {...prev};
+                        const updated = { ...prev };
                         delete updated.serviceName;
                         return updated;
                       });
@@ -1724,7 +1725,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
               </View>
 
               {/* Service amount */}
-              <View style={{marginBottom: responsiveHeight(0)}}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text
                   style={{
                     color: '#666',
@@ -1792,7 +1793,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
               </View>
 
               {/* Service processing time */}
-              <View style={{marginBottom: responsiveHeight(0.5)}}>
+              <View style={{ marginBottom: responsiveHeight(0.5) }}>
                 <Text
                   style={{
                     color: '#666',
@@ -1835,15 +1836,15 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           : 'Select service duration'} */}
                       {serviceFormData.avgProcessingTime
                         ? formatProcessingTime(
-                            serviceFormData.avgProcessingTime,
-                          )
+                          serviceFormData.avgProcessingTime,
+                        )
                         : 'Select service duration'}
                     </Text>
                     <Ionicons
                       name="time-outline"
                       size={18}
                       color="#888"
-                      style={{marginLeft: 10}}
+                      style={{ marginLeft: 10 }}
                     />
                     {/* <Image
                                 source={require('../../assets/Icons/clock.png')}
@@ -1876,8 +1877,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     }}>
                     <LinearGradient
                       colors={['#273186', '#E194D3']}
-                      start={{x: 0.1, y: 0.1}}
-                      end={{x: 1, y: 0.5}}
+                      start={{ x: 0.1, y: 0.1 }}
+                      end={{ x: 1, y: 0.5 }}
                       style={{
                         borderTopLeftRadius: responsiveWidth(5),
                         borderTopRightRadius: responsiveWidth(5),
@@ -1937,7 +1938,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           selectedItem={selectedHourss}
                           data={HoursItems}
                           onItemSelected={index => setSelectedHourss(index)}
-                          style={{width: 100, height: 150}}
+                          style={{ width: 100, height: 150 }}
                           selectedItemTextFontFamily="System"
                           itemTextFontFamily="System"
                         />
@@ -1945,7 +1946,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           selectedItem={selectedMinutes}
                           data={minuteItems}
                           onItemSelected={index => setSelectedMinutes(index)}
-                          style={{width: 100, height: 150}}
+                          style={{ width: 100, height: 150 }}
                           selectedItemTextFontFamily="System"
                           itemTextFontFamily="System"
                         />
@@ -2032,8 +2033,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                       }}>
                       <LinearGradient
                         colors={['#273186', '#E194D3']}
-                        start={{x: 0.1, y: 0.1}}
-                        end={{x: 1, y: 0.5}}
+                        start={{ x: 0.1, y: 0.1 }}
+                        end={{ x: 1, y: 0.5 }}
                         style={{
                           borderRadius: responsiveWidth(2),
                           height: responsiveHeight(6),
@@ -2124,7 +2125,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
 
                   <TouchableOpacity
                     onPress={() => setRepeatService('no')}
-                    style={{flexDirection: 'row', alignItems: 'center'}}>
+                    style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View
                       style={{
                         height: 12,
@@ -2159,7 +2160,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
               </View>
 
               {repeatService === 'yes' && (
-                <View style={{marginBottom: responsiveHeight(1)}}>
+                <View style={{ marginBottom: responsiveHeight(1) }}>
                   <Text
                     style={{
                       color: '#666',
@@ -2278,7 +2279,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 </View>
               )}
 
-              <View style={{marginBottom: responsiveHeight(0)}}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text
                   style={{
                     color: '#666',
@@ -2320,7 +2321,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                         alignItems: 'center',
                         width: '83%',
                       }}>
-                      <View style={{flex: 1}}>
+                      <View style={{ flex: 1 }}>
                         <Dropdown
                           key={dropdownKey} // ✅ Force re-render when key changes
                           onFocus={fetchEmployees}
@@ -2353,7 +2354,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                             marginTop: 2,
                             elevation: 5,
                             shadowColor: '#000',
-                            shadowOffset: {width: 0, height: 2},
+                            shadowOffset: { width: 0, height: 2 },
                             shadowOpacity: 0.1,
                             shadowRadius: 4,
                           }}
@@ -2373,6 +2374,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                           valueField="value"
                           search
                           searchPlaceholder="Search employee"
+                          searchValue={employeeSearchText} // Add this line
+                          onChangeText={text => setEmployeeSearchText(text)} // Add this line
                           value={null}
                           // value=''
                           placeholder="Select employees" // ✅ Add explicit placeholder
@@ -2669,8 +2672,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                     }}>
                     <LinearGradient
                       colors={['#E194D3', '#273186']}
-                      start={{x: 0.65, y: 0.95}}
-                      end={{x: 0.41, y: 0.01}}
+                      start={{ x: 0.65, y: 0.95 }}
+                      end={{ x: 0.41, y: 0.01 }}
                       locations={[0, 1]}
                       style={{
                         height: responsiveHeight(5),
@@ -2729,7 +2732,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 }}
               />
 
-              <View style={{marginBottom: responsiveHeight(0)}}>
+              <View style={{ marginBottom: responsiveHeight(0) }}>
                 <Text
                   style={{
                     color: '#666',
@@ -2873,8 +2876,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
             }>
             <LinearGradient
               colors={['#273186', '#E194D3']}
-              start={{x: 0.1, y: 0.1}}
-              end={{x: 1, y: 0.5}}
+              start={{ x: 0.1, y: 0.1 }}
+              end={{ x: 1, y: 0.5 }}
               style={{
                 borderRadius: responsiveWidth(2),
                 height: responsiveHeight(6),
@@ -2931,8 +2934,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
         <View style={styles.container2}>
           <LinearGradient
             colors={['#E194D3', '#273186']}
-            start={{x: 0.65, y: 0.95}}
-            end={{x: 0.41, y: 0.01}}
+            start={{ x: 0.65, y: 0.95 }}
+            end={{ x: 0.41, y: 0.01 }}
             locations={[0, 1]}
             style={styles.modalHeader}>
             <Text style={styles.modalHeaderText}>Add Category</Text>
@@ -2981,7 +2984,7 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 }
               }}
 
-              // maxLength={50}
+            // maxLength={50}
             />
             {categoryNameError ? (
               <Text style={styles.errorText}>{categoryNameError}</Text>
@@ -3032,8 +3035,8 @@ const AddServiceFormModal: React.FC<AddServiceFormModalProps> = ({
                 onPress={handleAddCategory}>
                 <LinearGradient
                   colors={['#E194D3', '#273186']}
-                  start={{x: 0.65, y: 0.95}}
-                  end={{x: 0.41, y: 0.01}}
+                  start={{ x: 0.65, y: 0.95 }}
+                  end={{ x: 0.41, y: 0.01 }}
                   locations={[0, 1]}
                   // style={styles.updateBtnGradient}
                   style={{
@@ -3092,7 +3095,7 @@ const styles = StyleSheet.create({
     marginHorizontal: responsiveWidth(5.2),
     marginBottom: responsiveHeight(1),
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
@@ -3139,7 +3142,7 @@ const styles = StyleSheet.create({
     marginBottom: responsiveHeight(1),
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginHorizontal: responsiveWidth(8), // Matches search bar
@@ -3410,7 +3413,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // gap: 20,
     shadowColor: '#171717',
-    shadowOffset: {width: -2, height: 4},
+    shadowOffset: { width: -2, height: 4 },
     // shadowOpacity: 0.2,
     shadowRadius: 3,
   },
@@ -3875,7 +3878,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     elevation: 5,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },

@@ -194,6 +194,7 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
   // 1. Add state for selected category filter (by ID)
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<'All' | string>('All');
   const [categorySearchText, setCategorySearchText] = useState('');
+  const [employeeSearchText, setEmployeeSearchText] = useState('');
   const [dropdownFocused, setDropdownFocused] = useState(false);
 
   // 2. Filter services based on selected category ID
@@ -1055,6 +1056,7 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
     // ✅ Reset any additional states
     setSelectedCategory(null);
     setCategorySearchText('');
+    setEmployeeSearchText('');
     setDropdownFocused(false);
     setShowDropdown(false);
     setRepeatService(''); // This might be controlling repeat fields
@@ -2237,6 +2239,8 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
                               valueField="value"
                               search
                               searchPlaceholder="Search employee"
+                              searchValue={employeeSearchText} // Add this line
+                              onChangeText={text => setEmployeeSearchText(text)} // Add this line
                               value={null}
                               // value=''
                               placeholder="Select employees" // ✅ Add explicit placeholder
@@ -2257,6 +2261,8 @@ const MainServiceScreen = ({ navigation: propNavigation }: AddServiceProps) => {
                                     ...prev,
                                     selectemployees: '',
                                   }));
+                                  setEmployeeSearchText('');
+                                  Keyboard.dismiss();
                                 }
                               }}
                               renderLeftIcon={() => (

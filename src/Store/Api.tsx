@@ -192,8 +192,8 @@ const apiHeaders = {
 export async function createCustomerAPI(payload: { id_token: string | null }) {
   try {
     // const url = `${REACT_APP_API_BASE_URL}${REACT_APP_SIGNUP_OR_SIGNIN}`;
-    // const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
-    const url = 'https://scissor-track-apim-prod.azure-api.net/customer-registration/signupOrSignin'
+    const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
+    // const url = 'https://scissor-track-apim-prod.azure-api.net/customer-registration/signupOrSignin'
     console.log('📡 Calling CreateCustomer API:', url);
 
     const response = await axios.post(url, payload, { headers: apiHeaders });

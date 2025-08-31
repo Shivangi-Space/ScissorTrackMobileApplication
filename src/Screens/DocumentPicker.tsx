@@ -28,7 +28,8 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
   const pickDocument = async () => {
     try {
       const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.images],
+        // type: [DocumentPicker.types.images],
+        type: ['image/png'], // Only PNG
       });
 
       const selectedFile = result[0];
@@ -39,7 +40,8 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
         const fileContent = await RNFS.readFile(selectedFile.uri, 'base64');
 
         const mimeType = selectedFile.type || `image/${fileType}`;
-        const base64WithPrefix = `data:${mimeType};base64,${fileContent}`;
+        // const base64WithPrefix = `data:${mimeType};base64,${fileContent}`;
+        const base64WithPrefix = `data:image/png;base64,${fileContent}`;
 
         setFormData({
           ...formData,
