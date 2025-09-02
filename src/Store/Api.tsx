@@ -186,14 +186,15 @@ import { BASE_URL } from '../config';
 
 const apiHeaders = {
   'Content-Type': REACT_APP_CONTENT_TYPE,
-  'Ocp-Apim-Subscription-Key': REACT_APP_SUBSCRIPTION_KEY
+  // 'Ocp-Apim-Subscription-Key': REACT_APP_SUBSCRIPTION_KEY
+  'Ocp-Apim-Subscription-Key': '47b3eafae3b14ccc88c615b0fc4a74db'
 };
 
 export async function createCustomerAPI(payload: { id_token: string | null }) {
   try {
     // const url = `${REACT_APP_API_BASE_URL}${REACT_APP_SIGNUP_OR_SIGNIN}`;
-    const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
-    // const url = 'https://scissor-track-apim-prod.azure-api.net/customer-registration/signupOrSignin'
+    // const url = 'https://scissor-track-apim-dev.azure-api.net/customer-registration/signupOrSignin'
+    const url = 'https://scissor-track-apim-prod.azure-api.net/customer-registration/signupOrSignin'
     console.log('📡 Calling CreateCustomer API:', url);
 
     const response = await axios.post(url, payload, { headers: apiHeaders });

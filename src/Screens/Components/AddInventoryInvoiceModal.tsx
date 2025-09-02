@@ -638,7 +638,7 @@ if (selectedProduct) {
                                     style={[styles.input]}
                                     placeholder="Brand"
                                     placeholderTextColor="grey"
-                                    value={formData.brand}
+                                    value={capitalizeFirstLetter(formData.brand)}
                                     editable={false}
                                 />
                             </View>

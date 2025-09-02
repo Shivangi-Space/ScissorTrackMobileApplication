@@ -2322,7 +2322,7 @@ const Employee = ({ }: EmployeeProps) => {
           />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search employees..."
+            placeholder="Search by name, job role or phone number"
             value={searchText}
             onChangeText={handleSearch}
             placeholderTextColor="#7A92A5"

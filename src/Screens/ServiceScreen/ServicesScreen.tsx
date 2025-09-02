@@ -228,14 +228,14 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         businessHours: salonData.businessHours || [],
       };
 
-      console.log('📤 Sending ordered payload to createOrganization:', JSON.stringify(payload));
-      console.log("✅ Final serviceCategories array & format:");
+      // console.log('📤 Sending payload to createOrganization:', JSON.stringify(payload, null, 2));
+      // console.log("✅ Final serviceCategories array & format:");
       transformedCategories.forEach((category, index) =>
         console.log(`  [${index}]`, JSON.stringify(category))
       );
 
       const response = await createOrganization(payload);
-      console.log('📥 Organization API Response:', response);
+      // console.log('📥 Organization API Response:', response);
 
       let salonId;
 
@@ -316,7 +316,7 @@ const ServicesScreen = ({ navigation, route }: ServicesScreenProps) => {
         businessHours: salonData.businessHours || [],
       };
 
-      console.log('🚀 Navigating to Dashboard with data:', navigationData);
+      console.log('🚀 Navigating to Dashboard');
 
       Toast.show({
         type: 'success',

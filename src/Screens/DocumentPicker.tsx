@@ -25,59 +25,106 @@ const DocumentPickerComponent: React.FC<DocumentPickerProps> = ({
   // Derive imageSelected from formData.salonLogo
   const imageSelected = !!formData.salonLogo;
 
+  // const pickDocument = async () => {
+  //   try {
+  //     const result = await DocumentPicker.pick({
+  //       // type: [DocumentPicker.types.images],
+  //       type: ['image/png'], // Only PNG
+  //     });
+
+  //     const selectedFile = result[0];
+  //     const fileType = selectedFile.name?.split('.').pop()?.toLowerCase();
+  //     const validTypes = ['jpg', 'jpeg', 'png', 'gif'];
+
+  //     if (fileType && validTypes.includes(fileType)) {
+  //       const fileContent = await RNFS.readFile(selectedFile.uri, 'base64');
+
+  //       const mimeType = selectedFile.type || `image/${fileType}`;
+  //       // const base64WithPrefix = `data:${mimeType};base64,${fileContent}`;
+  //       const base64WithPrefix = `data:image/png;base64,${fileContent}`;
+
+  //       setFormData({
+  //         ...formData,
+  //         salonLogo: base64WithPrefix,
+  //       });
+
+  //       setPickedDocument(selectedFile);
+
+  //       Toast.show({
+  //         text1: 'Logo uploaded successfully',
+  //         type: 'success',
+  //         position: 'bottom',
+  //         visibilityTime: 3000,
+  //       });
+  //     } else {
+  //       // Toast.show({
+  //       //   text1: 'Invalid file type',
+  //       //   text2: 'Please select a JPEG, PNG, or GIF image.',
+  //       //   type: 'error',
+  //       //   position: 'top',
+  //       //   visibilityTime: 3000,
+  //       // });
+  //       showToast(
+  //         'Error',
+  //         'Please select a JPG or PNG image.',
+  //         'error'
+  //       );
+        
+  //     }
+  //   } catch (err) {
+  //     if (!DocumentPicker.isCancel(err)) {
+  //       console.error(`Error picking document: ${err}`);
+  //     }
+  //   }
+  // };
+
   const pickDocument = async () => {
-    try {
-      const result = await DocumentPicker.pick({
-        // type: [DocumentPicker.types.images],
-        type: ['image/png'], // Only PNG
+  try {
+    const result = await DocumentPicker.pick({
+      type: [DocumentPicker.types.images],
+    });
+
+    const selectedFile = result[0];
+    const fileType = selectedFile.name?.split('.').pop()?.toLowerCase();
+    const validTypes = ['jpg', 'jpeg', 'png', 'gif'];
+
+    if (fileType && validTypes.includes(fileType)) {
+      const fileContent = await RNFS.readFile(selectedFile.uri, 'base64');
+
+      // Determine the correct MIME type based on file extension
+      let mimeType = 'image/jpeg'; // default
+      if (fileType === 'png') mimeType = 'image/png';
+      if (fileType === 'gif') mimeType = 'image/gif';
+      if (fileType === 'jpg' || fileType === 'jpeg') mimeType = 'image/jpeg';
+
+      const base64WithPrefix = `data:${mimeType};base64,${fileContent}`;
+
+      setFormData({
+        ...formData,
+        salonLogo: base64WithPrefix,
       });
 
-      const selectedFile = result[0];
-      const fileType = selectedFile.name?.split('.').pop()?.toLowerCase();
-      const validTypes = ['jpg', 'jpeg', 'png', 'gif'];
+      setPickedDocument(selectedFile);
 
-      if (fileType && validTypes.includes(fileType)) {
-        const fileContent = await RNFS.readFile(selectedFile.uri, 'base64');
-
-        const mimeType = selectedFile.type || `image/${fileType}`;
-        // const base64WithPrefix = `data:${mimeType};base64,${fileContent}`;
-        const base64WithPrefix = `data:image/png;base64,${fileContent}`;
-
-        setFormData({
-          ...formData,
-          salonLogo: base64WithPrefix,
-        });
-
-        setPickedDocument(selectedFile);
-
-        Toast.show({
-          text1: 'Logo uploaded successfully',
-          type: 'success',
-          position: 'bottom',
-          visibilityTime: 3000,
-        });
-      } else {
-        // Toast.show({
-        //   text1: 'Invalid file type',
-        //   text2: 'Please select a JPEG, PNG, or GIF image.',
-        //   type: 'error',
-        //   position: 'top',
-        //   visibilityTime: 3000,
-        // });
-        showToast(
-          'Error',
-          'Please select a JPG or PNG image.',
-          'error'
-        );
-        
-      }
-    } catch (err) {
-      if (!DocumentPicker.isCancel(err)) {
-        console.error(`Error picking document: ${err}`);
-      }
+      Toast.show({
+        text1: 'Logo uploaded successfully',
+        type: 'success',
+        position: 'bottom',
+        visibilityTime: 3000,
+      });
+    } else {
+      showToast(
+        'Error',
+        'Please select a JPG, JPEG, PNG, or GIF image.',
+        'error'
+      );
     }
-  };
-
+  } catch (err) {
+    if (!DocumentPicker.isCancel(err)) {
+      console.error(`Error picking document: ${err}`);
+    }
+  }
+};
   const removeImage = () => {
     setPickedDocument(null);
     setFormData({

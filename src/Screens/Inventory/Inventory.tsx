@@ -793,7 +793,7 @@ const Inventory = () => {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search inventory..."
+          placeholder="Search by name"
           placeholderTextColor="#7A92A5"
           value={searchText}
           onChangeText={handleSearch}

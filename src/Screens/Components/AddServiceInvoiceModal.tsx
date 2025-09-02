@@ -388,7 +388,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
 
             setServiceData({
                 id: newService.serviceId,
-                name: newService.serviceName,
+                name: capitalizeFirstLetter(newService.serviceName),
                 amount: newService.currentServiceAmount || 0,
                 count: 1,
                 employeeId: defaultEmployee?.employeeId || '',
@@ -461,7 +461,7 @@ const AddServiceModal: React.FC<AddServiceModalProps> = ({
             setServiceData(prev => ({
                 ...prev,
                 employeeId: item.value,
-                employeeName: item.label,
+                employeeName: capitalizeFirstLetter(item.label),
                 // Reset commission when changing employee
                 employeeCommission: 0
             }));
