@@ -1082,7 +1082,7 @@ const ExpenseCreate = () => {
           filterDate = 'all';
       }
 
-      console.log('Fetching with filterDate:', filterDate); // Debug log
+      // console.log('Fetching with filterDate:', filterDate); // Debug log
 
       const { expenses, summary } = await getAllExpensesList(customerId, salonId, filterDate);
 
@@ -1274,7 +1274,6 @@ const ExpenseCreate = () => {
 
       // Create Expense
       const response = await CreateExpenses(expensePayload);
-      console.log('Create Expense API Response:', JSON.stringify(response, null, 2));
 
       if (response?.data) {
         const newExpense = {

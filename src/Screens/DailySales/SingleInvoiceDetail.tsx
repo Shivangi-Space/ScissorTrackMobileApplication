@@ -447,8 +447,8 @@ const SingleInvoiceDetails: React.FC<Props> = ({ navigation, route }) => {
         <ViewShot ref={viewShotRef} style={styles.invoiceContainer}>
           <View style={styles.customerSection}>
             <View style={styles.customerInfo}>
-              <Text style={styles.customerName}>{capitalizeFirstLetter(invoiceData?.clientName)}</Text>
-              <Text style={styles.customerPhone}>{invoiceData?.clientPhoneNumber}</Text>
+              <Text style={styles.customerName}>{capitalizeFirstLetter(invoiceData?.clientName) || '-'}</Text>
+              <Text style={styles.customerPhone}>{invoiceData?.clientPhoneNumber || '-'}</Text>
             </View>
             <View style={{
               alignItems: 'flex-end'

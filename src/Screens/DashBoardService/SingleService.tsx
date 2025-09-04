@@ -560,7 +560,7 @@ interface UpdateServiceFormData {
   serviceProviderEmployees: string[]; // Array of employee IDs
   employeeCommission: { [key: string]: string }; // Object with commission values
   serviceDescription: string;
-  defaultServiceCommission: string;
+  defaultServiceCommission: string | number;
 }
 
 // Add the singleService function definition
@@ -635,7 +635,8 @@ const toggleUpdateModal = async (value: any) => {
     serviceProviderEmployees: employeeIds,
     employeeCommission: {},
     serviceDescription: value.serviceDescription || '',
-    defaultServiceCommission: value.defaultServiceCommission || ''
+    // defaultServiceCommission: value.defaultServiceCommission || ''
+    defaultServiceCommission: value.defaultServiceCommission?.toString() || ''
   });
 
   // Set initial commission values
@@ -1637,7 +1638,8 @@ const SingleService = () => {
           repetitionCount: data.repetitionCount?.toString() || '',
           repetitionIntervalDays: data.repetitionIntervalDays?.toString() || '',
           serviceDescription: data.serviceDescription || '',
-          defaultServiceCommission: data.defaultServiceCommission || '',
+          // defaultServiceCommission: data.defaultServiceCommission || '',
+          
         };
 
         setUpdateServiceFormData(freshFormData);

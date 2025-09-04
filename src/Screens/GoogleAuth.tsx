@@ -200,7 +200,7 @@ const GoogleSignInComponent = ({ navigation }: any) => {
   
       const userInfo = await GoogleSignin.signIn();
       console.log('✅ Google ID Token:', userInfo.idToken);
-  
+      console.log('customer registration: ', userInfo.idToken);
       const apiResponse = await createCustomerAPI({ id_token: userInfo.idToken });
   
       if (apiResponse.success && apiResponse.customerId) {

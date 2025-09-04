@@ -79,79 +79,85 @@ const SingleProduct = () => {
   };
 
   const handleUpdateInputChange = (field: string, value: string) => {
-    // Add character limit validation for inventory name
-    if (field === 'name' && value.length > 100) {
-      setFormErrors(prev => ({
-        ...prev,
-        [field]: 'Inventory name cannot exceed 100 characters'
-      }));
-      return; // Don't update the state if limit exceeded
-    }
+  // Pehle check karein agar value actually change hui hai
+  const currentValue = field === 'stockOperationQuantity' 
+    ? stockOperationQuantity 
+    : updateFormData[field as keyof typeof updateFormData];
+  
+  if (currentValue === value) return; // Agar value same hai to kuch na karein
 
-    // Add digit limit validation for price
-    if (field === 'price' && value.length > 10) {
-      setFormErrors(prev => ({
-        ...prev,
-        [field]: 'Price cannot exceed more than 10 digits'
-      }));
-      return; // Don't update the state if limit exceeded
-    }
+  // Add character limit validation for inventory name
+  if (field === 'name' && value.length > 100) {
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: 'Inventory name cannot exceed 100 characters'
+    }));
+    return;
+  }
 
-    if (field === 'costPrice' && value.length > 10) {
+  // Add digit limit validation for price
+  if (field === 'price' && value.length > 10) {
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: 'Price cannot exceed more than 10 digits'
+    }));
+    return;
+  }
+
+  if (field === 'costPrice' && value.length > 10) {
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: 'Cost price cannot exceed more than 10 digits'
+    }));
+    return;
+  }
+
+  // Add validation for stock operation quantity
+  if (field === 'stockOperationQuantity' && value.length > 5) {
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: 'Stock quantity cannot be more than 5 digits'
+    }));
+    return;
+  }
+
+  if (field === 'stock' && value.length > 5) {
+    setFormErrors(prev => ({
+      ...prev,
+      [field]: 'Stock Quantity cannot be more than 5 digits'
+    }));
+    return;
+  }
+
+  // Add character limit validation for SKU
+  if (field === 'sku') {
+    const skuError = validateSKU(value);
+    if (skuError) {
       setFormErrors(prev => ({
         ...prev,
-        [field]: 'Cost price cannot exceed more than 10 digits'
+        sku: skuError
       }));
       return;
     }
+    // Convert to uppercase if no error
+    value = value.toUpperCase();
+  }
 
-
-    // Add validation for stock operation quantity
-    if (field === 'stockOperationQuantity' && value.length > 5) {
-      setFormErrors(prev => ({
-        ...prev,
-        [field]: 'Stock quantity cannot be more than 5 digits'
-      }));
-      return;
-    }
-
-    if (field === 'stock' && value.length > 5) {
-      setFormErrors(prev => ({
-        ...prev,
-        [field]: 'Stock Quantity cannot be more than 5 digits'
-      }));
-      return; // Don't update the state if limit exceeded
-    }
-
-    // Add character limit validation for SKU
-    if (field === 'sku') {
-      const skuError = validateSKU(value);
-      if (skuError) {
-        setFormErrors(prev => ({
-          ...prev,
-          sku: skuError
-        }));
-        return;
-      }
-      // Convert to uppercase if no error
-      value = value.toUpperCase();
-    }
-
-    // Handle stock operation quantity
-    if (field === 'stockOperationQuantity') {
-      setStockOperationQuantity(value);
-    } else {
-      setUpdateFormData(prev => ({
-        ...prev,
-        [field]: value
-      }));
-    }
+  // Handle stock operation quantity
+  if (field === 'stockOperationQuantity') {
+    setStockOperationQuantity(value);
+  } else {
+    setUpdateFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  }
     // Clear error for the field being typed in
     setFormErrors(prev => ({
       ...prev,
       [field]: ''
     }));
-  };
+};
   const navigation = useNavigation();
   const route = useRoute();
   const params = route.params as SingleProductRouteParams;
@@ -292,7 +298,9 @@ const SingleProduct = () => {
         return;
       }
 
+      console.log('Deleting inventory with payload: ', payload);
       const response = await deleteProduct(payload);
+      console.log('Delete inventory response: ', response);
 
       setDeleteModalVisible(false);
 
@@ -1359,7 +1367,7 @@ const SingleProduct = () => {
           onPress={() => {
             setStockOperation('restock');
             setStockOperationQuantity('');
-            setFormErrors(prev => ({ ...prev, stockOperationQuantity: '' }));
+              setFormErrors(prev => ({ ...prev, stockOperationQuantity: '' }));
           }}
         >
           <View style={{
@@ -1395,7 +1403,7 @@ const SingleProduct = () => {
           onPress={() => {
             setStockOperation('remove');
             setStockOperationQuantity('');
-            setFormErrors(prev => ({ ...prev, stockOperationQuantity: '' }));
+              setFormErrors(prev => ({ ...prev, stockOperationQuantity: '' }));
           }}
         >
           <View style={{

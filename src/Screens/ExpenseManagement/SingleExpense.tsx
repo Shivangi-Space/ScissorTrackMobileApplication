@@ -1286,8 +1286,10 @@ const SingleExpenseScreen = () => {
         paymentStatus: expense.paymentStatus,
         expenseDescription: expense.expenseDescription,
       };
+      console.log('Deleting expense: ', deleteData);
 
       const response = await DeleteExpense(deleteData, storedSalonId, expense.expenseId, expense.expenseCreatedDate);
+      console.log('Response: ', deleteData, storedSalonId, expense.expenseId, expense.expenseCreatedDate);
 
       if (response && (response.status === 200 || response.status === 204 || response.data?.success)) {
         setIsDeleteModalVisible(false);

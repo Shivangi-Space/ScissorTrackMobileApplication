@@ -1382,7 +1382,7 @@ export async function getAllExpensesList(
       }
     );
     
-    console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
+    // console.log('Expense list fetched successfully:', JSON.stringify(response.data, null, 2));
     
     // Handle 404 case where data is not found
     if (response.data.statusCode === 404) {
